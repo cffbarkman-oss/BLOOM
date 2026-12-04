@@ -6,6 +6,8 @@ import type { LaunchStage } from "@bark/lifecycle";
 export type Commitment = "confirmed" | "finalized";
 export type AccountKind = "curve" | "pool" | "global";
 export type FixturePayload =
+  /** Explicit launch-attribution observation, not inferred from fee rights or activity. */
+  | { readonly type: "launch"; readonly creatorAddress: string }
   | { readonly type: "account"; readonly accountKind: AccountKind; readonly address: string; readonly dataHex: string }
   | { readonly type: "stage"; readonly stage: Exclude<LaunchStage, "graduated"> }
   | { readonly type: "migration"; readonly fromCurve: string }
@@ -71,6 +73,9 @@ export function assertFixtureEvent(event: EventEnvelope): asserts event is Fixtu
   if (!payload || typeof payload !== "object") throw new Error("Missing fixture payload");
   const hex = (v: unknown) => typeof v === "string" && /^(?:[a-fA-F0-9]{2})+$/.test(v);
   switch (payload.type) {
+    case "launch":
+      if (event.kind !== "launch" || !text(payload.creatorAddress) || /\s/.test(payload.creatorAddress)) break;
+      return;
     case "account":
       if (!["curve", "pool", "global"].includes(payload.accountKind) || !text(payload.address) || !hex(payload.dataHex)) break;
       return;

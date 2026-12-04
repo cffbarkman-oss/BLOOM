@@ -131,12 +131,13 @@ export function updateCounts({ root = process.cwd(), write = false, paths } = {}
       const routePaths = Object.keys(json("docs/surfaces.json").routes);
       const launchpadRoutes = routePaths.filter((path) => path.startsWith("/launchpad/")).length;
       const marketRoutes = routePaths.filter((path) => path.startsWith("/market/")).length;
-      const legacyRoutes = routePaths.length - launchpadRoutes - marketRoutes;
+      const intelRoutes = routePaths.filter((path) => path.startsWith("/intel/")).length;
+      const legacyRoutes = routePaths.length - launchpadRoutes - marketRoutes - intelRoutes;
       generate("docs/state-of-the-project.md", (text) => {
         text = replaceCount(text, /\*\*\d+ findings, [\d,]+ lines/, `**${findings} findings, ${mapLines.toLocaleString("en-US")} lines`, "state findings and map lines");
         text = replaceCount(text, /coverage audit of all \d+ targets/, `coverage audit of all ${auditRows.length} targets`, "state coverage count");
         text = replaceCount(text, /\*\*\d+ packages and \d+ tests\*\*/, `**${packages} packages and ${tests} tests**`, "state package and test counts");
-        text = replaceCount(text, /\d+ legacy routes; \d+ launchpad scaffold routes and \d+ marketplace\/listing routes/, `${legacyRoutes} legacy routes; ${launchpadRoutes} launchpad scaffold routes and ${marketRoutes} marketplace/listing routes`, "state route counts");
+        text = replaceCount(text, /\d+ legacy routes; \d+ launchpad scaffold routes(?: and|,) \d+ marketplace\/listing routes(?:, and \d+ intelligence read routes)?/, `${legacyRoutes} legacy routes; ${launchpadRoutes} launchpad scaffold routes, ${marketRoutes} marketplace/listing routes, and ${intelRoutes} intelligence read routes`, "state route counts");
         text = replaceCount(text, /(`scripts\/e2e\.mjs`, )\d+ steps/, (_match, prefix) => `${prefix}${e2eSteps} steps`, "state read path e2e count");
         text = replaceCount(text, /splits the \d+ ranked items into \*\*\d+ built, \d+ partial-code, \d+ partial-deploy and\n\d+ partial-human\*\*/, `splits the ${claimItems.length} ranked items into **${claims("built")} built, ${claims("partial-code")} partial-code, ${claims("partial-deploy")} partial-deploy and\n${claims("partial-human")} partial-human**`, "state ledger counts");
         text = replaceCount(text, /(npm run typecheck\s+# all )\d+ package projects/, (_match, prefix) => `${prefix}${packages} package projects`, "state typecheck package count");

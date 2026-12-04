@@ -63,7 +63,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 57 | @bark/chart, @bark/indexer, @bark/stream, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 22 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 108 | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 126 | @bark/api, @bark/auth, @bark/chart, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 45 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -74,4 +74,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 160 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 48 packages, 2289 tests.
+**Totals:** 48 packages, 2307 tests.

@@ -13,3 +13,4 @@ export * from "./routes/launchpad/identity.js";
 export type * from "./routes/launchpad/ports.js";
 export * from "./routes/launchpad/idempotency.js";
 export type { MarketOptions } from "./routes/market/http.js";
+export type { IntelOptions } from "./routes/intel/read.js";

@@ -83,6 +83,7 @@ payloads are:
 | Type | Supplied evidence |
 | --- | --- |
 | `account` | `accountKind` (`curve`, `pool`, `global`), address, hex account bytes. Registry invokes a pure existing decoder. |
+| `launch` | Explicit synthetic creator-address and launch block-time observation. Not inferred from fee recipients, wallet clusters, account ownership or first trade. |
 | `stage` | An explicitly observed `LaunchStage` from the lifecycle contract, except graduation. No eligibility or authorization is calculated. |
 | `migration` | Graduation envelope, successor `pool`, `fromCurve`, mint binding, program id and block time. Supplies explicit linkage and observed migration time, not evidence of settlement, protected liquidity or completed operational lifecycle guards. |
 | `venue-instruction` | Hex of an already observed migration or pool initialization instruction and its resolved account-key list; graduation envelope for migration, launch envelope for initialization. Program-specific pinned layout, not execution success. |

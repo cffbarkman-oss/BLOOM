@@ -37,12 +37,15 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /market/projects/:projectId/quote | none | 60 / 60s | json | none | preview a read-only venue route quote |
 | POST | /market/projects/:projectId/admission | key | 20 / 60s | json | none | record the configured listing admission policy decision |
 | POST | /market/projects/:projectId/delist | key | 20 / 60s | json | none | remove a listing while retaining the project and history |
+| GET | /intel/tokens/:mint/evidence | key | 120 / 60s | json | none | read token research observations with model limitations |
+| GET | /intel/creators/:address/history | key | 60 / 60s | json | none | read bounded prior project observations for one creator address |
+| GET | /intel/tokens/:mint/holders | key | 120 / 60s | json | none | read exact holder snapshot fractions and coverage |
 
-## Launchpad and market route policies
+## Launchpad, market and intelligence route policies
 
-These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial.
+These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market and intelligence routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial.
 
-A true idempotency requirement means an Idempotency-Key is required. Evidence has explicit state (observed, unknown or unavailable), source, observation time and coverage. Missing observation values remain null. Market evidence entries also carry method, kind, confidence and modelCard; market coverage counts may be unknown. Base-unit amounts are decimal strings on the wire.
+A true idempotency requirement means an Idempotency-Key is required. Evidence has explicit state (observed, unknown or unavailable), source, observation time and coverage. Missing observation values remain null. Market and intelligence evidence entries also carry method, kind, confidence and modelCard; market coverage counts may be unknown. Base-unit amounts are decimal strings on the wire.
 
 | Method | Path | Scope | Idempotency-Key required | Status | Evidence shape |
 | --- | --- | --- | --- | --- | --- |
@@ -63,3 +66,6 @@ A true idempotency requirement means an Idempotency-Key is required. Evidence ha
 | GET | /market/projects/:projectId/quote | public | no | requires-configuration; 501 not_implemented when unconfigured | {projectId, listing, state, coverage, preview}; preview may be null, otherwise request and individually evidence-qualified quote, fees and expiry; read-only |
 | POST | /market/projects/:projectId/admission | admin | yes | requires-configuration; 501 not_implemented when unconfigured | recorded listing detail/history, origin state, decision reason/evidence references, state and coverage; administrative metadata only |
 | POST | /market/projects/:projectId/delist | admin | yes | requires-configuration; 501 not_implemented when unconfigured | recorded listing detail/history, delist reason and retained admission evidence references, state and coverage; administrative metadata only |
+| GET | /intel/tokens/:mint/evidence | read | no | requires-configuration; 501 not_implemented when unconfigured | {synthetic, chain, commitment, asOf, bundle: EvidenceBundle, page}; selected entries and matching grade, independent field metadata and model cards |
+| GET | /intel/creators/:address/history | read | no | requires-configuration; 501 not_implemented when unconfigured | {synthetic, chain, commitment, asOf, subject, history: Evidence<DeveloperLaunch[]>, page}; address-scoped launch and outcome facts, pagination within configured maximum |
+| GET | /intel/tokens/:mint/holders | read | no | requires-configuration; 501 not_implemented when unconfigured | {synthetic, chain, commitment, asOf, subject, holders: Evidence<HolderDistribution>, page}; full snapshot coverage, exact supply fractions, labelled exclusions and paged token account rows |

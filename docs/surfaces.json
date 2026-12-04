@@ -240,6 +240,45 @@
         "code": "not_implemented"
       },
       "evidenceShape": "recorded listing detail/history, delist reason and retained admission evidence references, state and coverage; administrative metadata only"
+    },
+    "/intel/tokens/:mint/evidence": {
+      "cli": null,
+      "why": "private synthetic intelligence snapshot only; no CLI provider acquisition",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, chain, commitment, asOf, bundle: EvidenceBundle, page}; selected entries and matching grade, independent field metadata and model cards"
+    },
+    "/intel/creators/:address/history": {
+      "cli": null,
+      "why": "private synthetic intelligence snapshot only; no CLI provider acquisition",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, chain, commitment, asOf, subject, history: Evidence<DeveloperLaunch[]>, page}; address-scoped launch and outcome facts, pagination within configured maximum"
+    },
+    "/intel/tokens/:mint/holders": {
+      "cli": null,
+      "why": "private synthetic intelligence snapshot only; no CLI provider acquisition",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, chain, commitment, asOf, subject, holders: Evidence<HolderDistribution>, page}; full snapshot coverage, exact supply fractions, labelled exclusions and paged token account rows"
     }
   }
 }

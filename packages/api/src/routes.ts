@@ -27,6 +27,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   method: Method;
   /** Separate from legacy POST routes: listing writes are admin-only, not trade operations. */
   marketScope?: MarketScope;
+  /** Private synthetic intelligence, exact read-key scope. */
+  intelScope?: "read";
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -80,6 +82,15 @@ export const MARKET_ROUTES: RouteDef[] = [
     idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record the configured listing admission policy decision" },
   { method: "POST", path: "/market/projects/:projectId/delist", auth: "key", marketScope: "admin",
     idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "remove a listing while retaining the project and history" },
+];
+
+export const INTEL_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/intel/tokens/:mint/evidence", auth: "key", intelScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read token research observations with model limitations" },
+  { method: "GET", path: "/intel/creators/:address/history", auth: "key", intelScope: "read",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read bounded prior project observations for one creator address" },
+  { method: "GET", path: "/intel/tokens/:mint/holders", auth: "key", intelScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read exact holder snapshot fractions and coverage" },
 ];
 
 export const ROUTES: RouteDef[] = [
@@ -185,6 +196,7 @@ export const ROUTES: RouteDef[] = [
   },
   ...LAUNCHPAD_ROUTES,
   ...MARKET_ROUTES,
+  ...INTEL_ROUTES,
 ];
 
 export interface RouteMatch {

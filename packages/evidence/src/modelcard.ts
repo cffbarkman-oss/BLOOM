@@ -42,6 +42,15 @@ const METHODS = {
   "tokenpage.concentration": "Page summary, not an independent holder scan.",
   "tokenpage.risks": "Individual supplied concerns, not an overall rating.",
   "tokenpage.believeMarket": "Backend-reported values, capture-time context required.",
+  "projection.developerHistory": "Explicit projected launch records for one address; coverage is not a complete history census.",
+  "projection.launch": "Explicit synthetic launch observation, not a person attribution.",
+  "projection.graduation": "Observed project stage only, not proof of reconciled settlement.",
+  "lifecycle.recordedAbandonment": "Supplied lifecycle status, not an inference from inactivity.",
+  "projection.lastActivity": "Last indexed activity, not proof of no later activity.",
+  "projection.holderDistribution": "Account rows and exact mint-supply fractions; capped snapshots cannot establish a full distribution.",
+  "projection.holderExclusion": "Caller-supplied account classification, not an inferred owner or identity.",
+  "projection.holders.totalSupply": "Supplied mint denominator at the snapshot scope.",
+  "projection.venueFacts": "Projected venue identity and swap-state observations are not proof of execution, liquidity protection or exit eligibility.",
   "developer.attributionClaim": "Caller assertion only; legal and attribution review outstanding (Q05).",
 } as const;
 

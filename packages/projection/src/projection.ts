@@ -53,6 +53,8 @@ export type PoolLink = {
 
 /** Fields in one independent observation track; no confirmed -> finalized fallback. */
 export interface ProjectTrack {
+  /** Explicit synthetic launch record; current fee recipients are not creator attribution. */
+  readonly launch: Observation<{ readonly creatorAddress: string; readonly createdAt: number }>;
   readonly tokenId: Observation<CanonicalTokenId>;
   readonly stage: Observation<LaunchStage>;
   readonly curveId: Observation<string>;
@@ -102,7 +104,7 @@ type WorkingTrack = Omit<Mutable<ProjectTrack>, "tradeHistory" | "evidenceRefere
 
 function emptyTrack(commitment: Commitment): WorkingTrack {
   return {
-    tokenId: unknown(commitment), stage: unknown(commitment), curveId: unknown(commitment),
+    launch: unknown(commitment), tokenId: unknown(commitment), stage: unknown(commitment), curveId: unknown(commitment),
     curveState: unknown(commitment), curveProgramId: unknown(commitment), poolId: unknown(commitment),
     poolState: unknown(commitment), poolProgramId: unknown(commitment), migrationTime: unknown(commitment),
     poolLinks: [], migrationObservations: [], swapState: unknown(commitment), createdAtSlot: unknown(commitment), taxExemptCreator: unknown(commitment),
@@ -227,6 +229,13 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
     return;
   }
   switch (payload.type) {
+    case "launch": {
+      const fact = {creatorAddress: payload.creatorAddress, createdAt: event.blockTime};
+      if (track.launch.status === "observed" && (track.launch.value.creatorAddress !== fact.creatorAddress ||
+          track.launch.value.createdAt !== fact.createdAt)) throw new Error("Conflicting launch observation");
+      track.launch = observed(event, fact);
+      break;
+    }
     case "stage":
       track.stage = observed(event, payload.stage);
       break;

@@ -130,6 +130,92 @@ or service is implemented. **TODO(Q05)**: legal review before using or
 displaying developer history and wallet attribution; consent, permitted
 fields, authorization, retention and attribution policy remain undecided.
 
+## Private synthetic projection intelligence (wave 2)
+
+`IntelReader` accepts a detached synthetic projection for one explicit
+chain and commitment, and optional captured risk, lifecycle and holder
+classification records. No provider is selected or called. It is not a
+public developer-attribution or production data-admission service
+(TODO(frontier: F14), Q05/Q09).
+
+- `developerHistory` uses an explicit projected launch record (address and
+  launch block time). It does not identify a person, infer a creator from
+  tax-exempt/fee-recipient fields, or join confirmed with finalized
+  observations. Records are sorted by launch time descending, mint as the
+  deterministic tie-break; the private synthetic window defaults to three
+  and permits a configured maximum of 1–200. The existing legacy
+  `adaptDeveloperHistory` remains capped at three; no public history policy
+  is changed. In a token bundle, only records strictly before the target
+  launch and excluding its mint are considered. No matched prior records
+  is unknown; the total address-wide launch count is not established.
+  Graduation is the projected stage observation, not settlement evidence;
+  absence of an explicit graduation observation is unknown. Abandonment
+  is a separately supplied, project-, chain- and commitment-bound lifecycle
+  status observation (not inactivity or a market-cap rule). Activity is
+  the last recorded trade activity, not a claim of exhaustive history.
+  The facts have independent source, time and evidence state.
+- `holderDistribution` reports token account rows (a resolved owner, if
+  supplied, is not a person or complete wallet count). Coverage counts
+  token accounts examined and the explicitly supplied same-scope total
+  when established; the projected largest-account source remains truncated
+  even when its balances equal supply. A capped source cannot publish an
+  equal coverage denominator. The entire balance set must conserve against
+  the supplied mint supply before any exclusion is applied (AUD-131).
+  Shares are exact bigint numerator/denominator pairs of mint supply;
+  unknown or zero denominators cannot define shares. Each supplied
+  account-specific classification is evidence-qualified: curve, pool,
+  burn, team-vesting, known-program-account. Class totals plus the
+  remaining measured amount partition the observed amount exactly.
+  Unclassified accounts remain unknown classifications; the remainder is
+  **not** a claim of non-infrastructure holdings or circulating supply.
+  Counts and totals describe the snapshot, not the page of rows returned.
+  Classifications are bound to the snapshot reference and do not carry
+  across snapshots.
+- `IntelReader.token` composes the existing risk-contribution adapter
+  (not the detector's overall score), the holder distribution, developer
+  history and selected venue facts through `createEvidenceBundle`.
+  The bundle caps holder detail at 20 account rows and labels the number
+  displayed; the holders endpoint separately pages account rows. Curve
+  and pool IDs/programs, stage, migration time, observed pool links and
+  swap-state observations do not imply settled execution or exit
+  availability. All top-level entries have model cards with the
+  282-label benchmark caveats and absence of held-out validation.
+- `config/evidence.json` contains **PREFERRED** placeholders, all null
+  pending Q09. Use `loadFreshnessPolicy` to parse them or inject specified
+  synthetic per-method limits. With an explicit read time, age in seconds
+  is shown even where no limit is established. Where a provisional
+  limit is supplied, age greater than that limit is marked stale rather
+  than erasing the observation. Future timestamps or omitted read clocks
+  have unknown age. Nested observations retain independent age; no
+  artificial common timestamp is assigned to history or venue aggregates.
+
+### Intelligence HTTP reads
+
+These GET routes require an explicit legacy `read` API-key scope and an
+injected `ServerOptions.intel.reader`. No configured reader returns
+501 `not_implemented`; a configured reader with missing facts returns
+200 and unknown/unavailable evidence. They are private synthetic
+read contracts, not a public data policy or live deployment. There are
+no write methods.
+
+| Route | Paged unit |
+| --- | --- |
+| `GET /intel/tokens/:mint/evidence` | bundle evidence entries, grade recomputed for the page |
+| `GET /intel/creators/:address/history` | launches in the configured history window |
+| `GET /intel/tokens/:mint/holders` | observed token-account rows |
+
+Use `limit` (default 3 for history, 50 otherwise; bounded by the history
+maximum or 200) and opaque `cursor` from `page.nextCursor`. Cursors are
+route/chain/commitment/subject scoped; missing or out-of-scope positions
+are rejected rather than silently restarting. `page.displayed` is the
+count of rows returned, not source coverage; null next cursor means no
+additional rows in the current local window, not complete source coverage.
+Responses include synthetic/chain/commitment/asOf context and are not
+cached. All new evidence outputs pass the lexical guard; the HTTP adapter
+also scans keys and values before wire serialization. Bigint base units
+and fraction components are exact decimal strings. See
+[surfaces.json](surfaces.json) for the route contract.
+
 ## Research grade and display
 
 `createEvidenceBundle` groups observations for a token or developer wallet.

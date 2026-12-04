@@ -22,6 +22,7 @@ import { canonicalEventId, compareEvents } from "@bark/stream";
 import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
 import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
+import { readIntel, type IntelOptions } from "./routes/intel/read.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter } from "./rate-limit.js";
 
@@ -42,6 +43,8 @@ export interface ServerOptions {
   launchpad?: LaunchpadOptions;
   /** Injected discovery, listing data and read-only route preview service; no default provider. */
   market?: MarketOptions;
+  /** Private, synthetic read-only intelligence. */
+  intel?: IntelOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -254,7 +257,7 @@ export function createServer(options: ServerOptions): Server {
             authError = "authorization header is " + parsed.reason;
           } else {
             // writes need trade scope; reads need only read
-            const requiredScope: Scope = method === "POST" ? "trade" : "read";
+            const requiredScope: Scope = match.route.intelScope ?? (method === "POST" ? "trade" : "read");
             const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
             if (verified.ok) keyId = verified.key.id;
             else authError = "key " + verified.reason;
@@ -263,7 +266,7 @@ export function createServer(options: ServerOptions): Server {
       }
 
       const state = limiter.consumeRoute(match, keyId, at);
-      headers = rateLimitHeaders(state);
+      headers = { ...rateLimitHeaders(state), ...(match?.route.intelScope !== undefined ? { "cache-control": "no-store" } : {}) };
       if (isExhausted(state)) {
         tooManyRequests(res, requestId, headers);
         return;
@@ -279,6 +282,12 @@ export function createServer(options: ServerOptions): Server {
       }
       if (match.invalidParams) {
         fail("bad_request");
+        return;
+      }
+
+      if (match.route.intelScope !== undefined) {
+        const result = readIntel(options.intel, url, match, at, requestId);
+        json(res, result.status, result.body, { ...headers, "cache-control": "no-store" });
         return;
       }
 

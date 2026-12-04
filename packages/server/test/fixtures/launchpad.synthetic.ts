@@ -107,7 +107,7 @@ function discoveryRow(id: string, commitment: Commitment): DiscoveryRow {
   return {
     id, commitment,
     facts: {
-      tokenId: missing(commitment), stage, curveId: missing(commitment), curveState: missing(commitment),
+      launch: missing(commitment), tokenId: missing(commitment), stage, curveId: missing(commitment), curveState: missing(commitment),
       curveProgramId: missing(commitment), poolId: missing(commitment), poolState: missing(commitment),
       poolProgramId: missing(commitment), migrationTime: missing(commitment), swapState: missing(commitment),
       createdAtSlot: missing(commitment), taxExemptCreator: missing(commitment), globalBlock0TaxBps: missing(commitment),

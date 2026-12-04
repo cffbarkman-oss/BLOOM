@@ -236,7 +236,7 @@ export function decodePipelineEvent(sourceId: string, event: FixtureObservation,
     case "migration":
       if (venue?.role !== "pool") return quarantine(sourceId, event, "unsupported-migration-destination");
       break;
-    case "stage": case "trade": break; // Explicit supplied facts, not computed prices or outcomes.
+    case "launch": case "stage": case "trade": break; // Explicit supplied facts, not computed prices or outcomes.
   }
   return {sourceId, event, status: "decoded"};
 }
