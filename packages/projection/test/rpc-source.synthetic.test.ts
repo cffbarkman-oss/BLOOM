@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { inspect } from "node:util";
@@ -42,6 +43,101 @@ function tx(signature = "synthetic-signature", slot = 5) {
     signatures: [signature], message: { accountKeys: [address] },
   }, meta: { err: null } };
 }
+
+test("RPC source package is off by default in a fresh process with no environment and a throwing fetch", () => {
+  const result = spawnSync(process.execPath, ["--input-type=module", "--eval", `
+    import assert from "node:assert/strict";
+    let calls = 0;
+    globalThis.fetch = () => { calls++; throw new Error("Unexpected network request"); };
+    const { RpcEventSource } = await import(process.argv[1]);
+    assert.throws(() => new RpcEventSource({ address: "synthetic-watch" }), /BARK_RPC_URL/);
+    const source = new RpcEventSource({
+      env: { BARK_RPC_URL: "http://127.0.0.1:8899" }, address: "synthetic-watch",
+    });
+    assert.deepEqual(source.read(), []);
+    assert.equal(source.status().headSlot, null);
+    assert.equal(source.status().refreshedAt, null);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls, 0);
+  `, new URL("../src/index.js", import.meta.url).href], {
+    env: {}, encoding: "utf8", timeout: 10_000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("RPC confirmed commitment rejects every non-exact opt-in before I/O", () => {
+  let calls = 0;
+  const fetchImpl: FetchLike = async () => { calls++; throw new Error("Unexpected network request"); };
+  for (const value of [undefined, "", "0", "true", "false", "01", "1 ", " 1"]) {
+    assert.throws(() => new RpcEventSource(options({
+      env: { ...local, BARK_RPC_ALLOW_CONFIRMED: value }, commitment: "confirmed", fetchImpl,
+    })), /BARK_RPC_ALLOW_CONFIRMED/);
+  }
+  const optedIn = { ...local, BARK_RPC_ALLOW_CONFIRMED: "1" };
+  const source = new RpcEventSource(options({ env: optedIn, commitment: "confirmed", fetchImpl }));
+  assert.equal(source.commitment, "confirmed");
+  assert.equal(new RpcEventSource(options({ env: optedIn, fetchImpl })).commitment, "finalized");
+  assert.equal(calls, 0);
+});
+
+test("RPC refresh retains its original endpoint, commitment and requested addresses after caller configuration changes", async () => {
+  const env = { ...local, BARK_RPC_ALLOW_CONFIRMED: "1" };
+  const accounts = ["synthetic-account"];
+  const requests: unknown[] = [];
+  const data = fake({
+    getSlot: 5, getSignaturesForAddress: [row("synthetic-signature", 5, "confirmed")],
+    getTransaction: tx(), getBlock: { signatures: ["synthetic-signature"] },
+    getAccountInfo: { context: { slot: 5 }, value: null },
+  });
+  const config = {
+    env, accounts, address, commitment: "confirmed" as Commitment, ...fast,
+    fetchImpl: (async (url, init) => {
+      assert.equal(url, local.BARK_RPC_URL + "/");
+      const request = JSON.parse(init.body);
+      requests.push([request.method, request.params]);
+      return data(url, init);
+    }) satisfies FetchLike,
+  };
+  const source = new RpcEventSource(config);
+  env.BARK_RPC_URL = "http://localhost:8899";
+  env.BARK_RPC_ALLOW_CONFIRMED = "0";
+  config.address = "synthetic-other-address";
+  config.commitment = "finalized";
+  config.fetchImpl = forbiddenFetch;
+  accounts.splice(0, 1, "synthetic-other-account", "synthetic-added-account");
+
+  const commitment = { commitment: "confirmed" };
+  const expected = [
+    ["getSlot", [commitment]],
+    ["getSignaturesForAddress", [address, { ...commitment, limit: 50 }]],
+    ["getTransaction", ["synthetic-signature", { ...commitment, encoding: "json", maxSupportedTransactionVersion: 0 }]],
+    ["getBlock", [5, { ...commitment, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0 }]],
+    ["getAccountInfo", ["synthetic-account", { ...commitment, encoding: "base64" }]],
+  ];
+  for (let round = 0; round < 2; round++) {
+    await source.refresh();
+    assert.deepEqual(requests.splice(0), expected);
+    assert.equal(source.commitment, "confirmed");
+    assert.equal(source.chain, "solana-localnet");
+    assert.equal(source.synthetic, false);
+    assert.equal(source.read().length, 1);
+    assert.equal(source.read()[0]!.commitment, "confirmed");
+    const status = source.status();
+    assert.equal(status.commitment, "confirmed");
+    assert.equal(status.gaps.length, 1);
+    assert.equal(status.gaps[0]!.commitment, "confirmed");
+    assert.equal(status.gaps[0]!.chain, "solana-localnet");
+  }
+});
+
+test("RPC source rejects a missing entry in the optional account address list before I/O", () => {
+  let calls = 0;
+  const fetchImpl: FetchLike = async () => { calls++; throw new Error("Unexpected network request"); };
+  assert.throws(() => new RpcEventSource(options({ accounts: new Array<string>(1), fetchImpl })), /Invalid RPC account list/);
+  assert.equal(calls, 0);
+});
 
 test("RPC adapter replay is a detached read snapshot with exact slot gaps and no fabricated observations", async () => {
   assert.equal(fixture.synthetic, true);

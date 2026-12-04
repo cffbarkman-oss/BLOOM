@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -326,3 +327,15 @@ test("production/public intelligence input is not enabled by the synthetic read 
 });
 
 test.todo("FRONTIER-WORK F14 / Q05/Q09: qualify public developer history and provider-backed attribution before enabling non-synthetic reads");
+
+test("independent intelligence replays produce identical bundle digests at a fixed read clock", () => {
+  const digest = (rows: typeof events | readonly (typeof events)[number][]) =>
+    createHash("sha256").update(serializeBundle(reader({projection: projection(rows)}).token(mint, now))).digest("hex");
+  const first = digest(structuredClone(events));
+  assert.equal(digest(structuredClone(events)), first);
+  assert.equal(digest([...events].reverse()), first);
+  // A changed read clock changes age metadata, not the captured observation.
+  const r = reader();
+  assert.notEqual(serializeBundle(r.token(mint, now + 1)), serializeBundle(r.token(mint, now)));
+  assert.equal(r.holders(mint, now + 1).observedAt, r.holders(mint, now).observedAt);
+});

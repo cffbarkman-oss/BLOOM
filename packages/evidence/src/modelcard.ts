@@ -90,7 +90,7 @@ function metric(value: unknown, expected: number | null): ModelCardMetric {
   const bounds = record(entry.interval);
   const low = unit(bounds.low);
   const high = unit(bounds.high);
-  if (low > point || point > high || Math.abs(point - expected) > 1e-9) {
+  if (low >= high || low > point || point > high || Math.abs(point - expected) > 1e-9) {
     throw new TypeError("Inconsistent holdout interval or estimate");
   }
   return Object.freeze({ value: point, interval: Object.freeze({ low, high }) });
@@ -100,7 +100,8 @@ function ratio(numerator: number, denominator: number): number | null {
   return denominator === 0 ? null : numerator / denominator;
 }
 
-function resultFor(value: unknown, split: HoldoutSplit, labels: ModelCardLabelCounts): ModelCardHoldoutResult {
+function resultFor(value: unknown, split: HoldoutSplit, labels: ModelCardLabelCounts,
+  scored: ModelCardLabelCounts | null): ModelCardHoldoutResult {
   const result = record(value);
   const thresholdStatus = result.thresholdStatus;
   if (thresholdStatus !== "selected" && thresholdStatus !== "disabled" && thresholdStatus !== "unavailable") {
@@ -108,7 +109,10 @@ function resultFor(value: unknown, split: HoldoutSplit, labels: ModelCardLabelCo
   }
   const threshold = thresholdStatus === "selected" ? unit(result.threshold) : null;
   if (threshold === null && result.threshold !== null) throw new TypeError("Inconsistent holdout threshold");
-  if (result.metrics === null) return Object.freeze({ split, threshold, thresholdStatus, metrics: null });
+  if (result.metrics === null) {
+    if (thresholdStatus !== "unavailable") throw new TypeError("Training decision requires metrics");
+    return Object.freeze({ split, threshold, thresholdStatus, metrics: null });
+  }
   if (thresholdStatus === "unavailable") throw new TypeError("Metrics require a training decision");
   const metrics = record(result.metrics);
   const matrix = record(metrics.matrix);
@@ -118,6 +122,9 @@ function resultFor(value: unknown, split: HoldoutSplit, labels: ModelCardLabelCo
   const fn = count(matrix.falseNegatives);
   if (tp + fn > labels.rug || tn + fp > labels.survivor || (thresholdStatus === "disabled" && tp + fp > 0)) {
     throw new TypeError("Inconsistent holdout confusion matrix");
+  }
+  if (scored !== null && (tp + fn !== scored.rug || tn + fp !== scored.survivor)) {
+    throw new TypeError("Inconsistent scored test coverage");
   }
   const recall = ratio(tp, tp + fn);
   const specificity = ratio(tn, tn + fp);
@@ -150,7 +157,18 @@ export function parseModelCardHoldoutReport(value: unknown): ModelCardHoldoutRep
     const splits = record(report.splits);
     const byDetector: Record<HoldoutDetector, ModelCardHoldoutResult[]> = { share: [], owners: [], union: [] };
     for (const split of ["temporal", "stratified"] as const) {
-      const rows = record(splits[split]).detectors;
+      const partition = record(splits[split]);
+      // Reduced aggregate inputs need not include coverage. When declared,
+      // the scored binary test population must match every measured matrix.
+      let scored: ModelCardLabelCounts | null = null;
+      if (Object.hasOwn(partition, "test")) {
+        const coverage = record(record(partition.test).scored);
+        scored = { total: count(coverage.total), rug: count(coverage.rug),
+          unclear: count(coverage.unclear), survivor: count(coverage.survivor) };
+        if (scored.unclear !== 0 || scored.total !== scored.rug + scored.survivor
+            || scored.rug > labels.rug || scored.survivor > labels.survivor) return null;
+      }
+      const rows = partition.detectors;
       if (!Array.isArray(rows)) return null;
       const seen = new Set<HoldoutDetector>();
       for (const row of rows) {
@@ -158,7 +176,7 @@ export function parseModelCardHoldoutReport(value: unknown): ModelCardHoldoutRep
         if (id !== "share" && id !== "owners" && id !== "union") return null;
         if (seen.has(id)) return null;
         seen.add(id);
-        byDetector[id].push(resultFor(row, split, labels));
+        byDetector[id].push(resultFor(row, split, labels, scored));
       }
       // Absence of a method's row is unavailability, not a zero metric.
       for (const id of ["share", "owners", "union"] as const) {

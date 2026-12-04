@@ -124,6 +124,16 @@ function declaredDate(text) {
 function collectParts(documents) {
   const parts = [];
   for (const { file, text } of documents) {
+    // Prompt 53 explicitly requires a separate claim-evidence report in this
+    // directory. It is a companion, not a handoff with its own prompt/counts.
+    // Keep strict filename validation for every other Markdown document.
+    if (file === "VERIFY-24-29.md") {
+      const owner = documents.find(doc => doc.file === "wave3-53-verify-ingest-read-paths.md");
+      if (!owner || !owner.text.includes("](VERIFY-24-29.md)")) {
+        throw new Error("verification companion must be linked from wave3-53 handoff");
+      }
+      continue;
+    }
     const numbered = /^(\d+)-[\w-]+\.md$/.exec(file);
     const prefixed = /^((?:wave[23]|harden)-\d+)-[\w-]+\.md$/.exec(file);
     const id = numbered ? "wave1-" + numbered[1] : prefixed?.[1];

@@ -131,3 +131,35 @@ test("ModelCard report projections are deeply immutable and cannot be mutated th
 });
 
 test.todo("FRONTIER-WORK F15 / Q09: qualify prospective observation windows and independent calibration before enabling forecasts");
+
+test("ModelCard report refuses point-only intervals disguised as bounds", () => {
+  const input = syntheticReport();
+  const precision = input.splits.stratified.detectors[0]!.metrics.precision;
+  precision.interval = { low: precision.value!, high: precision.value! };
+  assert.equal(parseModelCardHoldoutReport(input), null);
+});
+
+test("ModelCard report requires metric presence to agree with the training decision", () => {
+  const input = syntheticReport();
+  for (const row of input.splits.stratified.detectors) {
+    const inconsistent = { ...input, splits: {
+      ...input.splits, stratified: { detectors: [{ ...row, metrics: null }] },
+    }};
+    assert.equal(parseModelCardHoldoutReport(inconsistent), null);
+  }
+});
+
+test("ModelCard report checks confusion counts against supplied scored test coverage", () => {
+  const input = syntheticReport();
+  const stratified = input.splits.stratified;
+  const withCoverage = (scored: unknown) => ({
+    ...input, splits: { ...input.splits, stratified: { ...stratified, test: { scored } } },
+  });
+  assert.ok(parseModelCardHoldoutReport(withCoverage({ total: 6, rug: 4, unclear: 0, survivor: 2 })));
+  for (const scored of [
+    { total: 5, rug: 3, unclear: 0, survivor: 2 },
+    { total: 7, rug: 4, unclear: 1, survivor: 2 },
+    { total: 5, rug: 4, unclear: 0, survivor: 2 },
+    null,
+  ]) assert.equal(parseModelCardHoldoutReport(withCoverage(scored)), null);
+});

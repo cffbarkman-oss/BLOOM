@@ -208,3 +208,61 @@ test("holdout check fails on corrupt inputs, split or either report without repa
     rmSync(scratch, { recursive: true, force: true });
   }
 });
+
+test("independent report writers reproduce both committed hashes with the frozen seed and corpus", async t => {
+  const scratch = mkdtempSync(join(tmpdir(), "bark-holdout-reproduce-"));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const { runHoldout } = await import(new URL("../../../../scripts/eval-holdout.mjs", import.meta.url).href);
+  const inputs = [protocolFile, protocol.labelFile.path, protocol.signalCache.path];
+  const hashes = [];
+  for (const run of ["first", "second"]) {
+    const root = join(scratch, run);
+    for (const path of inputs) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), read(path), "utf8");
+    }
+    // Initialize from the original inputs, rather than copying the derived split or reports.
+    runHoldout(root, "init-split");
+    runHoldout(root, "write");
+    runHoldout(root, "check");
+    const paths = [splitFile, markdownFile, machineFile];
+    hashes.push(paths.map(path => sha256(readFileSync(join(root, path)))));
+    assert.deepEqual(hashes.at(-1), paths.map(path => sha256(read(path))));
+  }
+  assert.deepEqual(hashes[0], hashes[1]);
+});
+
+test("fixed holdout membership isolates training decisions from changed test observations", () => {
+  const labels = Array.from({ length: 20 }, (_, i) => syntheticLabel(
+    String(i), i % 2 === 0 ? "rug" : "survivor", i,
+  ));
+  const splits = createHoldoutSplits(labels, protocol);
+  const cache = readSignalCache(labels.map(row => JSON.stringify({
+    synthetic: true, mint: row.id, share: row.verdict === "rug" ? .8 : .2,
+    owners: row.verdict === "rug" ? 10 : 100,
+  })).join("\n"));
+  const baseline = buildHoldoutResults(labels, splits, cache, protocol);
+  for (const name of ["temporal", "stratified"] as const) {
+    const partition = splits[name];
+    assert.ok(partition.train.length > 0);
+    assert.ok(partition.test.length > 0);
+    const trainingIds = new Set(partition.train);
+    const testIds = new Set(partition.test);
+    assert.ok(partition.test.every(id => !trainingIds.has(id)));
+    // Keep the frozen IDs, as the report runner does. Flip only held-out
+    // features (not the training observations or the allocation protocol).
+    const changed = new Map(cache);
+    for (const id of testIds) {
+      const row = cache.get(id)!;
+      changed.set(id, { ...row, share: 1 - row.share, owners: row.owners === 10 ? 100 : 10 });
+    }
+    const alternate = buildHoldoutResults(labels, splits, changed, protocol).splits[name];
+    const original = baseline.splits[name];
+    assert.deepEqual(alternate.train, original.train);
+    assert.deepEqual(alternate.detectors.map(d => [d.id, d.threshold, d.thresholdStatus]),
+      original.detectors.map(d => [d.id, d.threshold, d.thresholdStatus]));
+    assert.ok(original.detectors.every(d => d.thresholdStatus === "selected"));
+    assert.ok(original.detectors.every(d => d.metrics?.balancedAccuracy.value === 1));
+    assert.ok(alternate.detectors.every(d => d.metrics?.balancedAccuracy.value === 0));
+  }
+});

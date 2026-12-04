@@ -46,7 +46,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/curve/test/types.test.ts:112](../packages/curve/test/types.test.ts#L112) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
 | [packages/eval/src/dataset.ts:292](../packages/eval/src/dataset.ts#L292) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/evidence/src/intelligence.ts:79](../packages/evidence/src/intelligence.ts#L79) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/evidence/src/modelcard.ts:256](../packages/evidence/src/modelcard.ts#L256) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
+| [packages/evidence/src/modelcard.ts:274](../packages/evidence/src/modelcard.ts#L274) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/frontier/test/frontier.test.ts:10](../packages/frontier/test/frontier.test.ts#L10) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/frontier/test/frontier.test.ts:28](../packages/frontier/test/frontier.test.ts#L28) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/frontier/test/frontier.test.ts:30](../packages/frontier/test/frontier.test.ts#L30) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |

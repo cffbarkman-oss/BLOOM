@@ -181,3 +181,37 @@ test("private watchlist replay refuses malformed historical domain rows without 
   });
   assert.deepEqual(readFileSync(path), before);
 });
+
+test("reopened account capabilities retain independent private exports after interleaved changes", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-watchlist-reverify-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "watchlists.synthetic.jsonl");
+  const scopes: AccountReference[] = [
+    fixture.account,
+    fixture.other,
+    { id: fixture.account.id, mode: "demo" },
+    { id: fixture.account.id, mode: "event", eventId: "synthetic-event-a" },
+    { id: fixture.account.id, mode: "event", eventId: "synthetic-event-b" },
+  ];
+  const store = PrivateWatchlistStore.file(path, clock);
+  const projects = scopes.map((_, i) => "synthetic-private-project-" + i);
+  scopes.forEach((scope, i) => store.forAccount(scope).add(fixture.list, projects[i]!));
+  const reopened = PrivateWatchlistStore.file(path, clock);
+  const clients = scopes.map(scope => reopened.forAccount(scope));
+  for (const [i, client] of clients.entries()) {
+    const before = client.exportJson();
+    for (const [j, project] of projects.entries()) if (i !== j) {
+      client.remove(fixture.list, project);
+    }
+    assert.equal(client.exportJson(), before);
+    assert.deepEqual(JSON.parse(before), {
+      account: scopes[i], watchlists: [{ id: fixture.list, projectIds: [projects[i]] }],
+    });
+  }
+  clients[0]!.remove(fixture.list, projects[0]!);
+  const final = PrivateWatchlistStore.file(path, clock);
+  assert.deepEqual(final.forAccount(scopes[0]!).get(fixture.list)?.projectIds, []);
+  for (let i = 1; i < scopes.length; i++) {
+    assert.deepEqual(final.forAccount(scopes[i]!).get(fixture.list)?.projectIds, [projects[i]]);
+  }
+});

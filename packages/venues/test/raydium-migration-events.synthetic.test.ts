@@ -178,3 +178,18 @@ test("migration and CPI observations preserve opposite protocol mint ordering wi
   assert.equal(migration.value.signature, initialized.value.signature);
   assert.equal(migration.value.slot, initialized.value.slot);
 });
+
+test("Raydium: every fixed IDL role is validated", () => {
+  for (const c of cases) {
+    const ix = c.idl.instructions.find(candidate => candidate.name === c.name);
+    assert.ok(ix);
+    const input = observed(c.fixture);
+    assert.equal(c.decode(input).status, "decoded");
+    for (const [position, role] of ix.accounts.entries()) {
+      if (role.address === undefined) continue;
+      const accounts = [...input.accounts];
+      accounts[position] = c.fixture.expected.poolId;
+      assert.equal(c.decode({ ...input, accounts }).status, "unsupported", `${c.name}:${role.name}`);
+    }
+  }
+});

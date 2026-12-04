@@ -133,8 +133,14 @@ const time = (value: unknown): value is number | null =>
 // Public identifiers are kept as supplied (the offline fixtures use synthetic labels).
 const identifier = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 128 && /^[A-Za-z0-9_-]+$/.test(value);
-const identifiers = (value: unknown, max: number): value is string[] =>
-  Array.isArray(value) && value.length <= max && value.every(identifier);
+const identifiers = (value: unknown, max: number): value is string[] => {
+  if (!Array.isArray(value) || value.length > max) return false;
+  // `every` skips missing entries, but an omitted observation address is invalid.
+  for (let index = 0; index < value.length; index++) {
+    if (!Object.hasOwn(value, index) || !identifier(value[index])) return false;
+  }
+  return true;
+};
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 function integer(name: string, value: number, min: number, max: number): number {

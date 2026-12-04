@@ -476,9 +476,12 @@ export function runPipeline(source: EventSource<EventEnvelope, true>, store: Pip
   });
 }
 
-function processPipeline(source: EventSource<EventEnvelope, true>, store: PipelineStore, registry: ProgramRegistry, options: PipelineOptions, observer: PipelineObserver): PipelineResult {
+function processPipeline(source: EventSource<EventEnvelope, true>, store: PipelineStore, callerRegistry: ProgramRegistry, options: PipelineOptions, observer: PipelineObserver): PipelineResult {
   if (source.synthetic !== true) throw new Error("Only synthetic fixture replay is supported; real-data admission not established");
   if (!text(options.sourceId) || !slot(options.from) || !slot(options.to) || options.from > options.to) throw new Error("Invalid pipeline source or slot range");
+  // A caller-owned Map can change during source.read() or store/observer
+  // callbacks. Use the same validated, detached registry for the entire run.
+  const registry = parseProgramRegistry(registryEntries(callerRegistry));
   const state = checkedState(store, registry);
   const snapshot = structuredClone(source.read());
   if (!Array.isArray(snapshot)) throw new Error("Expected a fixture event array");

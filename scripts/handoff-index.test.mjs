@@ -138,3 +138,11 @@ test("check detects stale content or omitted handoffs and never rewrites documen
   assert.match(readFileSync(join(dir, "INDEX.md"), "utf8"), /\[wave2-02\]/);
   assert.equal(readFileSync(join(dir, "wave2-01-synthetic.md"), "utf8"), simple);
 });
+
+test("the verification companion belongs to the numbered handoff, not a separate prompt", () => {
+  const report = { file: "VERIFY-24-29.md", text: "# Synthetic claim review" };
+  const handoff = { file: "wave3-53-verify-ingest-read-paths.md", text: simple + "\n[Claim review](VERIFY-24-29.md)\n" };
+  assert.equal(renderIndex([handoff, report], new Map()), renderIndex([handoff], new Map()));
+  assert.throws(() => renderIndex([report], new Map()), /companion/);
+  assert.throws(() => renderIndex([handoff, { file: "unrecognized.md", text: simple }], new Map()), /unrecognized handoff/);
+});
