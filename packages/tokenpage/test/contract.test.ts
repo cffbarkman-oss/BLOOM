@@ -16,6 +16,7 @@ const NOW = 1_700_000_120;
 function input(overrides: Partial<TokenPageInput> = {}): TokenPageInput {
   return {
     identity: { mint: MINT, symbol: "BONK", name: "Bonk", decimals: 5 },
+    tradeSubject: { mint: MINT, chain: "solana" },
     candles: [
       { time: 1_700_000_060, open: 1, high: 2, low: 0.5, close: 1.5, volumeBase: 10n, volumeQuote: 15n, trades: 2 },
     ],

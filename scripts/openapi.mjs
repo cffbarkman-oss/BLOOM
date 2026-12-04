@@ -68,12 +68,17 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     if (shape.response) responses[status] = response("Recorded result", shape.response, responseTypes[route.responseType ?? "json"]);
     responses["400"] = error("Invalid input");
     if (route.auth === "key") {
-      responses["401"] = error("Credential missing or invalid");
+      responses["401"] = {
+        ...error("Credential missing or invalid"),
+        headers: { "WWW-Authenticate": { required: true, schema: { type: "string", enum: ["Bearer"] } } },
+      };
       if (route.launchpadScope || route.marketScope === "admin" || route.socialScope || route.requiredScope)
         responses["403"] = error("Required grant missing");
     }
     responses["404"] = error("Record not found or route disabled");
     if (route.idempotencyRequired) responses["409"] = error("Conflicting request or uncertain recorded outcome");
+    if (route.path === "/tokens/:mint" || route.path === "/tokens/:mint/page")
+      responses["409"] = error("Token page identity mismatch");
     responses["429"] = error("Rate limited");
     responses["500"] = error("Internal failure");
     if (frontier) responses["501"] = response("Financial effect denied; frontier pending", ref("FrontierPendingResponse"));

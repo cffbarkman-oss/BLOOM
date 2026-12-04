@@ -12,14 +12,14 @@ import { indexTransactions, type IndexStats, type RpcTransaction, type TradeDeco
 import type { EventSource } from "@bark/stream";
 import { createLogger, currentRequestId, newRequestId, observabilityMetrics, withRequestId,
   type Logger, type ObservabilityMetrics } from "@bark/telemetry";
-import { composeTokenPage, type TokenPage } from "@bark/tokenpage";
+import { assertPageSubject, composeTokenPage, type PageSubject, type TokenPage } from "@bark/tokenpage";
 import type {
   Concentration,
   CostSummary,
   FlowSummary,
   LaunchState,
   RiskFactor,
-  TokenIdentity,
+  PageIdentity,
 } from "@bark/tokenpage";
 import type { DecodeFailure, FileEventStore, HistoryGap } from "./store.js";
 
@@ -174,7 +174,7 @@ export function runOnce(
 }
 
 export interface PageInputs {
-  identity: TokenIdentity;
+  identity: PageIdentity;
   cost: CostSummary;
   risks: RiskFactor[];
   concentration: Concentration;
@@ -197,10 +197,15 @@ export function pageFromStore(
   inputs: PageInputs,
   now: number,
 ): TokenPage {
-  const trades = store.tradesFor(mint);
+  // The legacy FileEventStore is a Solana-only stream, indexed by exact mint.
+  const tradeSubject: PageSubject = { mint, chain: "solana" };
+  assertPageSubject(tradeSubject, inputs.identity);
+  const { subject, trades } = store.pageTradeSeries(mint);
+  assertPageSubject(subject, inputs.identity);
   const candles: Candle[] = buildCandles(trades, inputs.interval ?? "1m");
   return composeTokenPage({
     identity: inputs.identity,
+    tradeSubject: subject,
     candles,
     markers: inputs.markers ?? [],
     cost: inputs.cost,

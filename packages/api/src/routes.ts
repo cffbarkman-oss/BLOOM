@@ -312,7 +312,7 @@ export const ROUTES: RouteDef[] = [
     path: "/launches",
     auth: "none",
     rateLimit: { windowSeconds: 60, max: 60 },
-    description: "launches by status, paginated",
+    description: "indexed mints by first-trade time, paginated (no status filter)",
   },
   {
     method: "GET",

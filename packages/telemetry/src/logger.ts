@@ -43,7 +43,7 @@ const EVENTS = [
 const LEVELS = ["debug", "info", "warn", "error"] as const;
 const ERROR_CODES = [
   "bad_request", "unauthorized", "not_found", "rate_limited", "invalid_cursor", "upstream_unavailable", "not_implemented",
-  "mode-mismatch", "secret-fields-forbidden", "frontier-pending", "idempotency-conflict", "reconciliation-required",
+  "mode-mismatch", "identity-mismatch", "secret-fields-forbidden", "frontier-pending", "idempotency-conflict", "reconciliation-required",
   "internal", "aborted", "disabled", "unknown",
 ] as const;
 const OPERATIONS = ["append", "recover", "history_gaps", "decode_failures", "pending_batch", "clear_pending", "history_status", "load", "save"] as const;

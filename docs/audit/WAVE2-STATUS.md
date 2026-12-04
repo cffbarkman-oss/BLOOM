@@ -261,3 +261,19 @@ that commit without requiring its not-yet-known self-hash.
 
 See the [prompt 42 handoff](../handoff/wave3-42-health-store-freshness.md)
 and [health contract](../health.md).
+
+## Prompt 43 — read server and legacy token page
+
+Recorded local fixes for round-4 surface findings. The runner commits these
+rows with the implementation; `Prompt: wave3-43` identifies that commit.
+These dispositions do not establish independent review or production readiness.
+
+| ID | Status | Commit | Regression / remaining work |
+| --- | --- | --- | --- |
+| AUD-171 | Fixed | Prompt: wave3-43 | Bind legacy Solana page composition to the exact trade, registration and venue-snapshot subject; both page routes return a typed 409 on mismatch. |
+| AUD-176 | Fixed | Prompt: wave3-43 | Bounded, list-scoped cursor traversal of first-trade observations; unsupported status filtering is explicitly rejected and removed from the advertised contract. |
+| AUD-179 | Fixed | Prompt: wave3-43 | Static HTML facts render all supplied authenticity cautions with escaping, or explicitly identify unavailable evidence. |
+| AUD-185 | Fixed | Prompt: wave3-43 | Standalone startup rejects venue configuration without page registrations; no protected credential-region changes. Programmatic snapshots remain supported. |
+| AUD-186 | Fixed | Prompt: wave3-43 | Shared HTTP JSON writer supplies the Bearer challenge on 401 for all legacy and specialized key-gated routes. |
+
+See the [prompt 43 handoff](../handoff/wave3-43-server-surface-tokenpage.md).

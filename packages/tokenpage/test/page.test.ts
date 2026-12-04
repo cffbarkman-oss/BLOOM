@@ -11,6 +11,7 @@ function input(overrides: Partial<TokenPageInput> = {}): TokenPageInput {
   const candles = buildCandles([trade(60, 1), trade(120, 2), trade(180, 3)], "1m");
   return {
     identity: { mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", symbol: "BONK", name: "Bonk", decimals: 5 },
+    tradeSubject: { mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", chain: "solana" },
     candles,
     markers: [
       { time: 180, kind: "graduation", label: "graduated" },
@@ -114,4 +115,29 @@ test("the fairness verdict states the flow instead of scoring it", () => {
   assert.equal(fairnessVerdict(page), "late buyers are net down 5000 lamports");
   const flat = composeTokenPage(input({ flow: { lateBuyerNetLamports: 0n, earlyBuyerNetLamports: 0n, topClusterVolumeBps: 0 } }));
   assert.equal(fairnessVerdict(flat), "no late-buyer flow recorded yet");
+});
+
+test("AUD-171: page composition requires one exact trade and identity subject", () => {
+  const base = {
+    ...input({ candles: [] }), synthetic: true,
+    identity: { mint: "synthetic-mint", symbol: "TST", name: "Synthetic", decimals: 6 },
+  };
+  const matching = { ...base, tradeSubject: { mint: base.identity.mint, chain: "solana" } };
+  assert.equal(composeTokenPage(matching).identity.mint, base.identity.mint);
+  for (const tradeSubject of [
+    { mint: "synthetic-other-mint", chain: "solana" },
+    { mint: base.identity.mint, chain: "ethereum" },
+    { mint: "", chain: "solana" },
+  ]) {
+    const candidate = { ...matching, tradeSubject };
+    assert.throws(() => composeTokenPage(candidate), /identity-mismatch/);
+  }
+  const { tradeSubject: _unused, ...unscoped } = matching;
+  assert.throws(() => composeTokenPage(unscoped as unknown as TokenPageInput), /identity-mismatch/);
+  for (const candidate of [
+    { ...matching, tradeSubject: null },
+    { ...matching, identity: null },
+  ]) {
+    assert.throws(() => composeTokenPage(candidate as unknown as TokenPageInput), /identity-mismatch/);
+  }
 });

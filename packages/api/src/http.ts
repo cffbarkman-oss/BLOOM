@@ -15,6 +15,7 @@ export type ErrorCode =
   | "upstream_unavailable"
   | "not_implemented"
   | "mode-mismatch"
+  | "identity-mismatch"
   | "secret-fields-forbidden"
   | "frontier-pending"
   | "idempotency-conflict"

@@ -3,13 +3,13 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { createServer, type PageRegistration } from "../src/server.js";
+import { createServer, type PageRegistration, type PageVenueSnapshot } from "../src/server.js";
 import { FileEventStore } from "@bark/runner";
 import { ROUTES } from "@bark/api";
 
 const MINT = "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump";
 
-function startServer(snapshots?: Map<string, { venues: Array<{ venue: string; pairs: number; liquidityUsd: number; volume24hUsd: number }>; spread: { low: number; high: number; lowVenue: string; highVenue: string; ratio: number } | null; capturedAt: string }>) {
+function startServer(snapshots?: Map<string, PageVenueSnapshot>) {
   const dir = mkdtempSync(join(tmpdir(), "bark-html-"));
   const store = new FileEventStore(join(dir, "events.jsonl"));
   const registration: PageRegistration = {
@@ -41,9 +41,9 @@ test("the page route returns a document with a content-security-policy", async (
     const body = await response.text();
     assert.match(body, /^<!doctype html>/);
     assert.equal(/<script/i.test(body), false);
-    // only facts the caller did not supply are listed as missing; with warnings present,
-    // authenticity is neither claimed nor listed (the pre-existing page semantics)
+    // Only facts the caller did not supply are listed as missing. Supplied cautions are rendered.
     assert.match(body, /Not shown/);
+    assert.match(body, /creator claim not signed/);
   } finally {
     server.close();
   }
@@ -56,6 +56,8 @@ test("the page route returns a document with a content-security-policy", async (
  */
 test("a stored venue snapshot appears on the page with its capture time", async () => {
   const snapshots = new Map([[MINT, {
+    mint: MINT,
+    chain: "solana",
     venues: [{ venue: "orca", pairs: 10, liquidityUsd: 392847, volume24hUsd: 311355 }],
     spread: { low: 0.000002056, high: 0.000002719, lowVenue: "orca", highVenue: "raydium", ratio: 1.3225 },
     capturedAt: "2026-11-20T15:00:00.000Z",

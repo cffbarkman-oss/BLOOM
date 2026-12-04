@@ -11,13 +11,7 @@ non-money backlog. F16 covers money-moving and retained frontier boundaries (inc
 AUD-016's F17 review). An assignment does not authorize edits across protected regions.
 See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.md).
 
-## medium (37)
-
-### Prompt 43
-
-| ID | Status | Commit | Source row | Disposition |
-| --- | --- | --- | --- | --- |
-| AUD-171 | open | — | — | No disposition in either table. |
+## medium (36)
 
 ### Prompt 44
 
@@ -70,16 +64,7 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-151 | document-only | — | [FIX-STATUS.md:81](FIX-STATUS.md#L81) | documented only (money-moving) — money-moving area: documented only |
 | AUD-152 | document-only | — | [FIX-STATUS.md:82](FIX-STATUS.md#L82) | documented only (money-moving) — money-moving area: documented only |
 
-## low (45)
-
-### Prompt 43
-
-| ID | Status | Commit | Source row | Disposition |
-| --- | --- | --- | --- | --- |
-| AUD-176 | open | — | — | No disposition in either table. |
-| AUD-179 | open | — | — | No disposition in either table. |
-| AUD-185 | open | — | — | No disposition in either table. |
-| AUD-186 | open | — | — | No disposition in either table. |
+## low (41)
 
 ### Prompt 45
 

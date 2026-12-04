@@ -71,9 +71,13 @@ a port, or a fixture.
 
     GET /tokens/:mint/page    text/html, Content-Security-Policy: default-src 'none'
 
-The route composes the same view model as /tokens/:mint and renders it through the shared
+When page inputs are registered programmatically, the route composes the same view model as /tokens/:mint and renders it through the shared
 @bark/tokenpage renderer, so the JSON and the document can never tell different stories: same page,
 same missing list, same risks.
+
+The standalone launcher does not register page inputs: both token page paths return 404 without
+a caller-supplied registration. Stored trades alone do not provide identity, cost, launch, risk,
+or other required page inputs.
 
 Three headers are part of the contract, not decoration:
 
@@ -101,32 +105,22 @@ presents a token should not be able to run one. Same policy, one helper, two con
 
 ---
 
-## Venue snapshots at startup
+## Venue snapshots are unsupported by the standalone launcher
 
     $ node scripts/serve.mjs --data .bark-data --venues <mint>=pairs.json
-    venues 8KWea9MNs6rz: 2 venue(s) from pairs.json
+    serve: venue snapshots unsupported without page registrations; this launcher does not accept --venues or --venues-max-age
+    exit 2
 
-The page route draws a Venues section from a snapshot loaded at startup. The capture time is the
-file's mtime, so the page prints when the numbers were true rather than when the process started.
+The launcher refuses both `--venues` and `--venues-max-age` (even on their own) before
+creating a store or starting the server. A venue snapshot cannot substitute for the token
+page registration, and accepting the file would not produce a page that displays it.
 
-Nothing is fetched per request: a page must not depend on someone else's uptime, and a slow third
-party cannot turn a document request into a timeout. Refreshing the snapshot is a restart with a new
-file, which is a deliberate act rather than a side effect.
-
----
-
-## A stale snapshot is a startup failure
-
-    $ node scripts/serve.mjs --venues <mint>=pairs.json --venues-max-age 3600
-    serve: venue snapshot for 8KWea9MNs6rz is 27969517s old, limit 3600s (pairs.json)
-
-Without the flag the page prints the snapshot's age. With it, a snapshot older than the limit is
-refused at startup and the process exits 2: a page must not print a price it cannot stand behind,
-and a startup failure is louder than a line of grey text.
-
-The rule matches the CLI cache: staleness is a named state, never a silent one. The difference is
-what happens next - the cache refetches, while a venue snapshot has no fetcher and so the operator
-must produce a new file.
+Programmatic `createServer` callers may provide a matching `pages` registration and captured
+`venueSnapshots` entry with explicit mint and chain. The HTML page shows the supplied observation time, not the process start
+time. No venue requests are made per page request. Callers must validate snapshot identity and
+freshness when loading snapshots; refuse stale observations under their startup freshness policy
+rather than representing them as current. The standalone launcher has no snapshot freshness
+configuration because it does not support the snapshots.
 
 ---
 
@@ -139,5 +133,6 @@ must produce a new file.
 
 A flag that does not exist used to be ignored, which is why an example with --store looked like it
 worked: the process accepted it, used the default data directory, and said nothing. The parser now
-refuses any unknown --flag and prints the known set, so a typo fails at startup instead of producing
+refuses any unknown --flag and prints the known set (including explicitly rejected legacy venue
+flags), so a typo fails at startup instead of producing
 a plausible run with the wrong settings.

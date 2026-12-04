@@ -19,7 +19,7 @@ cannot quietly diverge from it.
 | GET | /tokens/:mint/markers | none | 120/min | launch, fee, reserve and graduation markers |
 | GET | /tokens/search | none | 60/min | search by mint, symbol or name |
 | GET | /trades | none | 120/min | paginated trades, newest first |
-| GET | /launches | none | 60/min | launches by status, paginated |
+| GET | /launches | none | 60/min | indexed mints by first-trade time, paginated (no status filter) |
 | GET | /wallets/:address | key | 30/min | labels, clusters, realised PnL from deltas |
 | POST | /orders | key | 20/min | a quote and an unsigned transaction |
 | GET | /orders/:requestId | key | 120/min | the order lifecycle state |
@@ -36,11 +36,18 @@ An offset over an append-only stream is wrong the moment a new event arrives: pa
 skips an item. A cursor names the last id returned, so the next page is stable regardless of what
 landed in between.
 
-Cursors are base64url so they survive being pasted into a URL, and a malformed or unknown cursor
-yields the first page rather than an error - a stale bookmark should not look like a failure.
+Cursors are versioned, list-scoped base64url values so they survive being pasted into a URL.
+Malformed or unrelated-route cursors return 400 `invalid_cursor`. A well-formed cursor for an
+unknown position yields the first page rather than an error - a stale bookmark should not look
+like a failure.
 
 Limits are clamped to 1..200 with a default of 50. Clamping rather than rejecting means a client
 that asks for 10,000 gets a page, not a validation error it will retry.
+
+`GET /launches` pages observed first-trade summaries, not authoritative launch statuses.
+The optional `nextCursor` continues the existing `{ launches, total, missing }` envelope.
+The `status` query parameter is unsupported and returns 400 `bad_request`. See
+[the read route details](read-routes.md#get-launcheslimitcursor).
 
 ---
 
@@ -64,6 +71,10 @@ a fresh window.
 An API that answers 200 with prose leaves clients parsing sentences to decide whether they
 succeeded. The code is stable; the message is for humans; the request id ties the response to a
 server log without asking the user to reproduce anything.
+
+Every HTTP 401 response includes the non-sensitive `WWW-Authenticate: Bearer`
+challenge, including legacy key routes. The JSON error envelope and rate-limit
+headers are retained.
 
 ---
 
@@ -102,9 +113,9 @@ Six contract tests pin it, and every assertion corresponds to a real consumer bu
 | --- | --- |
 | cursor present **only** when more remain | a cursor on the last page causes an **infinite poll** |
 | cursor is **exclusive** | an inclusive cursor returns the same item twice |
-| unreadable cursor starts from the beginning | a malformed cursor crashes a client |
+| unreadable cursor returns a typed 400 | a malformed cursor silently restarts a list |
 | cursor for an evicted item starts from the beginning | retention deletes a row and paging dies |
-| limit clamped to 1..10000 | `?limit=0` silently returns nothing |
+| limit clamped to 1..200 | `?limit=0` silently returns nothing |
 | paging visits each item exactly once | the property the tests exist for |
 
 That last test is the one that would catch a regression the others could miss: it walks the whole

@@ -52,11 +52,15 @@ the paper reported the association, and so does this.
 
 ## What it refuses
 
+- Trades whose declared mint/chain subject does not match the supplied page
+  identity. The legacy composer requires a `tradeSubject` even for empty
+  candles; only Solana is supported. It does not infer a subject from identity
+  or normalize mint strings.
 - Candles that fail assertCandles (unordered, high below low, open outside range).
 - A platform fee outside 0..10000 bps.
 - Negative priority or rent components.
 
-Those three are the failures that produce a page which looks fine and is wrong.
+These are failures that can produce a page which looks fine and is wrong.
 
 ---
 

@@ -76,6 +76,17 @@ callers, not from stored events, and a page made of zeroes would look like a tok
 Registrations are passed to createServer rather than held in module state, so two servers in one
 process cannot see each other's pages.
 
+The legacy token page is Solana-only. Both page routes check the registration's
+identity against the exact requested mint and the store's trade subject. An
+explicit identity chain must be Solana; legacy identity registrations without
+a chain are scoped to Solana by this contract. A supplied venue snapshot must
+carry its own matching mint and chain. Neither page is assembled on a
+mismatch: both return HTTP 409 with code `identity-mismatch`. A snapshot alone
+is still not a registration.
+
+The HTML page includes the supplied authenticity verdict and escaped cautions,
+or an explicit `cautions unavailable` line when the evidence is absent.
+
 
 ---
 

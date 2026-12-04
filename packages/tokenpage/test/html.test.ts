@@ -58,3 +58,21 @@ test("AUD-093: the HTML chart slot accepts the static candle renderer's output",
   assert.throws(() => renderHtmlPage({ ...view, svg: '<svg><circle r="2"/></svg>' }), /invalid chart SVG/);
   assert.throws(() => renderHtmlPage({ ...view, svg: '<svg><rect class="bar" width="2" height="2"/></svg>' }), /invalid chart SVG/);
 });
+
+test("AUD-179: every supplied authenticity caution is shown as escaped text", () => {
+  const candidate = {
+    ...view, authenticity: { verified: false, warnings: ["synthetic <unverified>", "creator & publisher pending"] },
+  };
+  const html = renderHtmlPage(candidate);
+  assert.match(html, /synthetic &lt;unverified&gt;/);
+  assert.match(html, /creator &amp; publisher pending/);
+  assert.match(html, /not verified/i);
+});
+
+test("AUD-179: empty or absent authenticity evidence is explicit, not an all-clear", () => {
+  const unknown = { ...view, authenticity: { verified: false, warnings: [] } };
+  const verified = { ...view, authenticity: { verified: true, warnings: [] } };
+  assert.match(renderHtmlPage(view), /cautions unavailable/i);
+  assert.match(renderHtmlPage(unknown), /cautions unavailable/i);
+  assert.match(renderHtmlPage(verified), /verified \(supplied\)/i);
+});

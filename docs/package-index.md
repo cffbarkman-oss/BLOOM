@@ -64,20 +64,20 @@ a package has no description.
 | @bark/quote | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 85 | @bark/frontier | - |
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 31 | - | #8, #12 |
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
-| @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 73 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
+| @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 75 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 22 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 164 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 178 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 45 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
 | @bark/support | Offline support cases, append-only history, evidence references and response targets. | 31 | @bark/project, @bark/frontier | - |
 | @bark/telemetry | Order timing, redacted structured logs, and bounded in-process operational metrics. | 27 | @bark/api, @bark/support | #20 |
-| @bark/tokenpage | The token page view-model: one typed object every surface renders. | 48 | @bark/chart | - |
+| @bark/tokenpage | The token page view-model: one typed object every surface renders. | 51 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 160 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 50 packages, 2587 tests.
+**Totals:** 50 packages, 2606 tests.
 
 ## Package READMEs
 
@@ -818,7 +818,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/server` ([src/index.ts](../packages/server/src/index.ts))
-  - From [src/server.ts](../packages/server/src/server.ts): `PageRegistration`, `ServerOptions`, `createServer`.
+  - From [src/server.ts](../packages/server/src/server.ts): `PageRegistration`, `PageVenueSnapshot`, `ServerOptions`, `createServer`.
   - From [src/shutdown.ts](../packages/server/src/shutdown.ts): `ShutdownOptions`, `ShutdownResult`, `closeGracefully`.
   - From [src/metrics.ts](../packages/server/src/metrics.ts): `MetricsSnapshot`, `RequestRecord`, `RouteMetrics`, `ServerMetrics`, `UNMATCHED_ROUTE`, `createMetrics`, `formatRecord`.
   - Types only from [src/routes/launchpad/http.ts](../packages/server/src/routes/launchpad/http.ts): `LaunchpadOptions`.
@@ -932,7 +932,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/tokenpage` ([src/index.ts](../packages/tokenpage/src/index.ts))
-  - From [src/page.ts](../packages/tokenpage/src/page.ts): `Concentration`, `CostSummary`, `FlowSummary`, `LaunchState`, `Phase`, `RiskFactor`, `Severity`, `TokenIdentity`, `TokenPage`, `TokenPageInput`, `composeTokenPage`, `fairnessVerdict`, `launchPhase`.
+  - From [src/page.ts](../packages/tokenpage/src/page.ts): `Concentration`, `CostSummary`, `FlowSummary`, `LaunchState`, `PageIdentity`, `PageIdentityMismatch`, `PageSubject`, `Phase`, `RiskFactor`, `Severity`, `TokenIdentity`, `TokenPage`, `TokenPageInput`, `assertPageSubject`, `composeTokenPage`, `fairnessVerdict`, `launchPhase`.
   - From [src/html.ts](../packages/tokenpage/src/html.ts): `PageHtmlView`, `VenueRow`, `escapeHtml`, `renderHtmlPage`.
   - From [src/demo.ts](../packages/tokenpage/src/demo.ts): `DemoAlertSample`, `DemoOptions`, `renderDemoPage`.
   - From [src/believe-record.ts](../packages/tokenpage/src/believe-record.ts): `BelieveCoinRecord`, `BelieveCoinStatus`, `BelieveMarketSummary`, `parseBelieveCoinRecord`.

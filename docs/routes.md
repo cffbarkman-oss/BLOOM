@@ -16,7 +16,7 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /tokens/:mint/markers | none | 120 / 60s | json | none | launch, fee-change, reserve-release and graduation markers |
 | GET | /tokens/search | none | 60 / 60s | json | none | search by mint, symbol or name |
 | GET | /trades | none | 120 / 60s | json | none | paginated trades, newest first |
-| GET | /launches | none | 60 / 60s | json | none | launches by status, paginated |
+| GET | /launches | none | 60 / 60s | json | none | indexed mints by first-trade time, paginated (no status filter) |
 | GET | /wallets/:address | key | 30 / 60s | json | none | wallet labels, clusters and realised PnL from deltas |
 | POST | /orders | key | 20 / 60s | json | none | request a quote and an unsigned transaction |
 | GET | /orders/:requestId | key | 120 / 60s | json | none | the order lifecycle state, never a guess |

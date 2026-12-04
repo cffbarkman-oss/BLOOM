@@ -9,5 +9,5 @@ Generated from scripts/serve.mjs and docs/serve-flags.json. Regenerate with node
 | --interval | milliseconds | 3000 | how often the indexing loop runs, when a fetcher is supplied |
 | --fetcher | module path | none | a module exporting fetchBatch(); without it /health reports indexer: null |
 | --self-test | nothing | off | start, hit /health, exit 0 or 1; used by CI |
-| --venues | mint=path | none | a stored DEX Screener response for the page route; repeatable |
-| --venues-max-age | seconds | no limit | refuse a venue snapshot older than this at startup, exit 2 |
+| --venues | mint=path | none | unsupported; rejected at startup (exit 2) because the launcher has no page registrations |
+| --venues-max-age | seconds | none | unsupported; rejected at startup (exit 2) even without --venues |

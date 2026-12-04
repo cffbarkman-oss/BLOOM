@@ -74,7 +74,12 @@ function main() {
   const results = [];
   for (const [name, command] of GATES.slice(begin)) {
     const started = Date.now();
-    const run = spawnSync(command[0], command.slice(1), { stdio: "pipe", encoding: "utf8" });
+    // The full workspace's TAP output now exceeds spawnSync's default 1 MiB
+    // buffer. Keep a bounded capture for failure diagnostics without truncating
+    // or terminating a passing test run before its summary.
+    const run = spawnSync(command[0], command.slice(1), {
+      stdio: "pipe", encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
+    });
     const ms = Date.now() - started;
     if (run.status === 0) {
       results.push({ name, ok: true, ms });
@@ -85,6 +90,7 @@ function main() {
     process.stdout.write("FAIL " + name + " (" + ms + "ms)" + String.fromCharCode(10));
     const output = (run.stdout ?? "") + (run.stderr ?? "");
     process.stdout.write(output.split(String.fromCharCode(10)).slice(-25).join(String.fromCharCode(10)) + String.fromCharCode(10));
+    if (run.error) process.stderr.write("gate process error: " + run.error.message + String.fromCharCode(10));
     const failed = results.filter((result) => !result.ok).map((result) => result.name);
     process.stderr.write("failed: " + failed.join(", ") + String.fromCharCode(10));
     process.exit(1);

@@ -19,6 +19,33 @@ export interface TokenIdentity {
   decimals: number;
 }
 
+/** The legacy page is a Solana-only report. This binds the candle series to its source token. */
+export interface PageSubject {
+  mint: string;
+  chain: string;
+}
+
+/** Legacy identity registrations without an explicit chain were always Solana registrations. */
+export type PageIdentity = TokenIdentity & { chain?: string };
+
+export class PageIdentityMismatch extends Error {
+  constructor() {
+    super("identity-mismatch");
+    this.name = "PageIdentityMismatch";
+  }
+}
+
+/** Do not normalize case or infer a chain from an unrelated observation. */
+export function assertPageSubject(subject: PageSubject, identity: Pick<PageIdentity, "mint" | "chain">, snapshot?: PageSubject): void {
+  if (typeof subject !== "object" || subject === null || typeof subject.mint !== "string" || subject.mint.trim().length === 0
+    || subject.chain !== "solana" || typeof identity !== "object" || identity === null || identity.mint !== subject.mint
+    || (identity.chain !== undefined && identity.chain !== subject.chain)
+    || (snapshot !== undefined && (typeof snapshot !== "object" || snapshot === null
+      || snapshot.mint !== subject.mint || snapshot.chain !== subject.chain))) {
+    throw new PageIdentityMismatch();
+  }
+}
+
 export type Severity = "low" | "medium" | "high";
 
 export interface RiskFactor {
@@ -91,7 +118,9 @@ export function launchPhase(launch: { raisedLamports: bigint; targetLamports: bi
 }
 
 export interface TokenPageInput {
-  identity: TokenIdentity;
+  identity: PageIdentity;
+  /** Affirmative scope of the candles supplied by the caller, including an empty series. */
+  tradeSubject: PageSubject;
   candles: Candle[];
   markers: Marker[];
   cost: CostSummary;
@@ -108,6 +137,7 @@ export interface TokenPageInput {
 const ORDER: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
 
 export function composeTokenPage(input: TokenPageInput): TokenPage {
+  assertPageSubject(input.tradeSubject, input.identity);
   assertCandles(input.candles);
 
   if (input.cost.priorityLamports < 0n || input.cost.rentLamports < 0n) {
@@ -127,7 +157,13 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
   const sortedRisks = [...input.risks].sort((a, b) => ORDER[b.severity] - ORDER[a.severity]);
 
   return {
-    identity: input.identity,
+    // The legacy response identity is still the original Solana-only wire shape.
+    identity: {
+      mint: input.identity.mint,
+      symbol: input.identity.symbol,
+      name: input.identity.name,
+      decimals: input.identity.decimals,
+    },
     phase: launchPhase(input.launch),
     candles: input.candles,
     markers: markersInWindow(input.markers, from, to),

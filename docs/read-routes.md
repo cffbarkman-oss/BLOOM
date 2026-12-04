@@ -1,6 +1,6 @@
 # The read routes, and where the 501s went
 
-Nine read routes answer; the ones that do not are writes or need data the store cannot hold.
+The initial nine read routes were implemented before the remaining launch and wallet reads below.
 
 | Route | Source | Honesty property |
 | --- | --- | --- |
@@ -14,8 +14,8 @@ Nine read routes answer; the ones that do not are writes or need data the store 
 | `GET /tokens/search` | store | returns mints and activity, not invented symbols |
 | `GET /metrics` | process-local observability registry | off by default; admin scope plus explicit env opt-in |
 
-Still `501`: `/launches` and `/wallets/:address` (they need a launch ledger and a label store the
-server does not hold), plus the write routes, which are gated and honest about being unbuilt.
+At that stage, `/launches` and `/wallets/:address` still returned `501`. The implementations below
+answer from indexed observations without pretending to have a launch ledger or a label store.
 
 ---
 
@@ -46,7 +46,7 @@ symbol nobody stored.
 
 ---
 
-## `GET /launches`
+## `GET /launches?limit=&cursor=`
 
 Derived from the store, no launch ledger required:
 
@@ -58,6 +58,19 @@ Derived from the store, no launch ledger required:
 
 **A launch is a mint with a first trade.** That is all the trade stream proves, and the route says so
 rather than inventing a launch time from a create event it never indexed.
+
+Results are ordered by newest observed first-trade time, then by mint ascending for ties. The
+limit defaults to 50 and is clamped to 1..200. When more rows remain, the response also includes
+`nextCursor`: pass that opaque, route-scoped cursor back to resume **after** the last returned
+mint. A malformed cursor or one for another route returns 400 `invalid_cursor`; an unknown
+position in a well-formed cursor restarts at the first page. `total` counts all indexed mints in
+the current view, not just those on this page. There is no pinned snapshot: historical backfill
+can change the observed first-trade time of a mint and therefore its ordering.
+
+Launch status and lifecycle are **not established** by the trade observations. Status is not
+returned, and a `status` query parameter returns 400 `bad_request` rather than silently returning
+unfiltered data. The absence of a continuation means the end of this indexed result, not complete
+coverage of actual launches.
 
 Two details worth stating:
 

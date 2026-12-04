@@ -92,6 +92,7 @@ record("tokenpage: compose a page", () => {
   );
   page = composeTokenPage({
     identity: { mint: MINT, symbol: "BONK", name: "Bonk", decimals: 5 },
+    tradeSubject: { mint: MINT, chain: "solana" },
     candles,
     markers: [launchMarker(1_700_000_000)],
     cost: { platformFeeBps: 95, priorityLamports: 1_000n, rentLamports: 2_000n, totalLamports: 3_000n },

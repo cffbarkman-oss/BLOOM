@@ -30,6 +30,8 @@ export interface PageHtmlView {
   /** Rendered label/value pairs, in the order a reader should meet them. */
   facts: Array<{ label: string; value: string }>;
   risks: RiskFactor[];
+  /** Supplied caller verdict and cautions, never inferred by the renderer. */
+  authenticity?: { verified: boolean; warnings: string[] };
   missing: string[];
   /** Static output of @bark/chart (or an empty SVG placeholder); not arbitrary markup. */
   svg: string | null;
@@ -48,7 +50,14 @@ export interface PageHtmlView {
  */
 export function renderHtmlPage(view: PageHtmlView): string {
   if (view.svg !== null && !isStaticChartSvg(view.svg)) throw new Error("invalid chart SVG");
-  const rows = view.facts.map((fact) => "    <tr><th>" + escapeHtml(fact.label) + "</th><td>" + escapeHtml(fact.value) + "</td></tr>");
+  const authenticity = view.authenticity;
+  const cautionFacts = authenticity === undefined || (!authenticity.verified && authenticity.warnings.length === 0)
+    ? [{ label: "authenticity", value: "cautions unavailable" }]
+    : [
+      { label: "authenticity", value: authenticity.verified ? "verified (supplied)" : "not verified (supplied)" },
+      ...authenticity.warnings.map(value => ({ label: "authenticity caution", value })),
+    ];
+  const rows = [...view.facts, ...cautionFacts].map((fact) => "    <tr><th>" + escapeHtml(fact.label) + "</th><td>" + escapeHtml(fact.value) + "</td></tr>");
   const riskItems = view.risks.map((risk) =>
     '      <li class="risk ' + escapeHtml(risk.severity) + '"><strong>' + escapeHtml(risk.severity) + "</strong> " + escapeHtml(risk.id) + ": " + escapeHtml(risk.sentence) + "</li>",
   );

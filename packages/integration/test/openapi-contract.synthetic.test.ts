@@ -21,7 +21,10 @@ interface OperationDocument {
   "x-required-scopes": string[];
   "x-client": string;
   parameters: { name: string; in: string; required: boolean; schema: Schema }[];
-  responses: Record<string, { content: Record<string, { schema: Schema }> }>;
+  responses: Record<string, {
+    content: Record<string, { schema: Schema }>;
+    headers?: Record<string, { required: boolean; schema: Schema }>;
+  }>;
 }
 interface Document {
   openapi: string;
@@ -98,6 +101,13 @@ async function checkResponse(method: string, path: string, response: Response, s
   const mime = response.headers.get("content-type")?.split(";")[0] ?? "";
   const content = operation.responses[String(status)]?.content[mime];
   assert.ok(content, method + " " + path + " has documented status and media type");
+  if (status === 401) {
+    assert.equal(response.headers.get("WWW-Authenticate"), "Bearer");
+    const challenge = operation.responses["401"]?.headers?.["WWW-Authenticate"];
+    assert.equal(challenge?.required, true);
+    assert.deepEqual(schemaProblems(challenge!.schema, response.headers.get("WWW-Authenticate"),
+      document.components.schemas), [], "challenge matches OpenAPI");
+  }
   assert.ok(response.headers.get("x-request-id"), "server supplies correlation id");
   const body: unknown = mime === "application/json" ? await response.json() : await response.text();
   assert.deepEqual(schemaProblems(content.schema, body, document.components.schemas), [], method + " " + path);
@@ -142,6 +152,7 @@ test("OpenAPI paths and registered server routes are identical, with matching po
     assert.deepEqual(op.parameters.filter(p => p.in === "path" && p.required).map(p => p.name), pathNames);
     assert.equal(op.parameters.some(p => p.in === "header" && p.name === "Idempotency-Key" && p.required), route.idempotencyRequired === true);
     assert.equal(op.security.length > 0, route.auth === "key");
+    assert.equal(op.responses["401"]?.headers?.["WWW-Authenticate"]?.required, route.auth === "key" ? true : undefined);
     for (const requirement of op.security) for (const key of Object.keys(requirement)) {
       assert.ok(document.components.securitySchemes[key]);
     }

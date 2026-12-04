@@ -19,7 +19,7 @@ import type { Resolution as LabelResolution } from "@bark/labels";
 import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
 import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { canonicalEventId, compareEvents } from "@bark/stream";
-import { renderHtmlPage, type PageHtmlView } from "@bark/tokenpage";
+import { assertPageSubject, PageIdentityMismatch, renderHtmlPage, type PageHtmlView, type PageSubject, type TokenPage } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
 import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
 import { readIntel, type IntelOptions } from "./routes/intel/read.js";
@@ -42,6 +42,13 @@ export interface PageRegistration extends Omit<PageInputs, "risks"> {
   riskChecked?: boolean;
 }
 
+/** A snapshot must independently identify its subject; a map key is not evidence of identity. */
+export interface PageVenueSnapshot extends PageSubject {
+  venues: import("@bark/tokenpage").VenueRow[];
+  spread: PageHtmlView["spread"];
+  capturedAt: string;
+}
+
 export interface ServerOptions {
   /** Injected account-scoped launchpad ports; no provider calls are configured by default. */
   launchpad?: LaunchpadOptions;
@@ -56,7 +63,7 @@ export interface ServerOptions {
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
    * request must not depend on someone else's uptime.
    */
-  venueSnapshots?: Map<string, { venues: import("@bark/tokenpage").VenueRow[]; spread: import("@bark/tokenpage").PageHtmlView["spread"]; capturedAt: string }>;
+  venueSnapshots?: Map<string, PageVenueSnapshot>;
   /** Page inputs keyed by mint; a mint without one cannot be rendered. */
   pages?: Map<string, PageRegistration>;
   /** Override for tests; defaults to Date.now. */
@@ -106,7 +113,7 @@ interface RouteContext {
   params: Record<string, string>;
   store: FileEventStore;
   pages: Map<string, PageRegistration>;
-  venueSnapshots: Map<string, { venues: import("@bark/tokenpage").VenueRow[]; spread: import("@bark/tokenpage").PageHtmlView["spread"]; capturedAt: string }>;
+  venueSnapshots: Map<string, PageVenueSnapshot>;
   now: number;
   observability: ObservabilityMetrics;
   metricsEnabled: boolean;
@@ -159,7 +166,7 @@ function observe(observer: () => unknown): void {
 
 const ERROR_CODES: ReadonlySet<string> = new Set<ErrorCode>([
   "bad_request", "unauthorized", "not_found", "rate_limited", "invalid_cursor",
-  "upstream_unavailable", "not_implemented", "mode-mismatch", "secret-fields-forbidden",
+  "upstream_unavailable", "not_implemented", "mode-mismatch", "identity-mismatch", "secret-fields-forbidden",
   "frontier-pending", "idempotency-conflict", "reconciliation-required", "internal",
 ]);
 const responseErrors = new WeakMap<ServerResponse, string>();
@@ -177,6 +184,9 @@ function json(res: ServerResponse, status: number, body: unknown, headers: Recor
     "content-type": "application/json; charset=utf-8",
     "content-length": Buffer.byteLength(payload),
     ...headers,
+    // All authentication denials, including specialized adapter replies, use
+    // the same non-sensitive HTTP challenge.
+    ...(status === 401 ? { "WWW-Authenticate": "Bearer" } : {}),
   });
   res.end(payload);
 }
@@ -522,7 +532,19 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
   if (path === "/launches") {
     const limitParam = Number(url.searchParams.get("limit") ?? "50");
-    const limit = Number.isFinite(limitParam) ? Math.min(200, Math.max(1, Math.trunc(limitParam))) : 50;
+    // First-trade observations do not establish a launch lifecycle or status.
+    if (url.searchParams.has("status")) {
+      json(res, 400, apiError("bad_request", "launch status filtering is unavailable", requestId),
+        { ...headers, "cache-control": "no-store" });
+      return;
+    }
+    const cursor = url.searchParams.get("cursor") ?? undefined;
+    if (url.searchParams.getAll("cursor").length > 1 ||
+        (cursor !== undefined && decodeCursor(cursor, path) === null)) {
+      const failure = mapRequestError("invalid_cursor", requestId);
+      json(res, failure.status, failure.body, { ...headers, "cache-control": "no-store" });
+      return;
+    }
 
     interface Draft {
       mint: string;
@@ -566,10 +588,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       if (draft !== undefined) draft.creator = creator;
     }
 
-    const launches = [...byMint.values()]
-      .sort((a, b) => b.firstTradeAt - a.firstTradeAt)
-      .slice(0, limit)
-      .map((draft) => ({
+    const ordered = [...byMint.values()]
+      .sort((a, b) => b.firstTradeAt - a.firstTradeAt || (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0))
+      .map(draft => ({ id: draft.mint, draft }));
+    const { items, nextCursor } = paginate(ordered, limitParam, cursor, path);
+    const launches = items
+      .map(({ draft }) => ({
         mint: draft.mint,
         firstTradeAt: draft.firstTradeAt,
         lastTradeAt: draft.lastTradeAt,
@@ -584,6 +608,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       {
         launches,
         total: byMint.size,
+        ...(nextCursor === undefined ? {} : { nextCursor }),
         // named rather than omitted: a null creator means no launch event is indexed, not "no creator"
         missing: launches.some((launch) => launch.creator === null) ? ["creator (no launch event indexed)"] : [],
       },
@@ -681,29 +706,41 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       return;
     }
 
+    const snapshot = ctx.venueSnapshots.get(mint);
+    let page: TokenPage;
+    try {
+      // Both representations reject an inconsistent local registration or snapshot before
+      // assembling any facts, even when that representation would not display venue data.
+      if (registration === null || typeof registration !== "object") throw new PageIdentityMismatch();
+      assertPageSubject({ mint, chain: "solana" }, registration.identity, snapshot);
+      page = pageFromStore(
+        store,
+        mint,
+        {
+          identity: registration.identity,
+          cost: registration.cost,
+          risks: registration.risks ?? [],
+          concentration: registration.concentration,
+          flow: registration.flow,
+          launch: registration.launch,
+          authenticity: registration.authenticity,
+          markers: registration.markers,
+          interval: registration.interval,
+        },
+        ctx.now,
+      );
+    } catch (error) {
+      if (!(error instanceof PageIdentityMismatch)) throw error;
+      json(res, 409, apiError("identity-mismatch", "page inputs do not identify the same Solana mint", requestId), headers);
+      return;
+    }
+
     const riskChecked = registration.riskChecked === true;
     const missing: string[] = [];
     if (!riskChecked) missing.push("risk");
     if (registration.authenticity.warnings.length === 0 && registration.authenticity.verified !== true) {
       missing.push("authenticity");
     }
-
-    const page = pageFromStore(
-      store,
-      mint,
-      {
-        identity: registration.identity,
-        cost: registration.cost,
-        risks: registration.risks ?? [],
-        concentration: registration.concentration,
-        flow: registration.flow,
-        launch: registration.launch,
-        authenticity: registration.authenticity,
-        markers: registration.markers,
-        interval: registration.interval,
-      },
-      ctx.now,
-    );
 
     if (path === "/tokens/:mint/page") {
       const lastCandle = page.candles[page.candles.length - 1];
@@ -714,7 +751,6 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         { label: "holders", value: "top 10 hold " + (page.concentration.top10Bps / 100).toFixed(1) + "% of supply, HHI " + page.concentration.hhi.toFixed(3) },
         { label: "cost to trade", value: page.cost.totalLamports.toString() + " lamports" },
       ];
-      const snapshot = ctx.venueSnapshots.get(mint);
       const renderedHtml = renderHtmlPage({
         mint,
         venues: snapshot?.venues,
@@ -722,6 +758,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         venuesCapturedAt: snapshot?.capturedAt,
         facts: rows,
         risks: page.risks,
+        authenticity: page.authenticity,
         missing,
         svg: page.candles.length > 0 ? renderCandlesSvg(page.candles) : null,
         store: "registered page inputs",

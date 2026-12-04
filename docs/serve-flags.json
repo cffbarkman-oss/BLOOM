@@ -34,13 +34,13 @@
       "flag": "--venues",
       "takes": "mint=path",
       "default": "none",
-      "why": "a stored DEX Screener response for the page route; repeatable"
+      "why": "unsupported; rejected at startup (exit 2) because the launcher has no page registrations"
     },
     {
       "flag": "--venues-max-age",
       "takes": "seconds",
-      "default": "no limit",
-      "why": "refuse a venue snapshot older than this at startup, exit 2"
+      "default": "none",
+      "why": "unsupported; rejected at startup (exit 2) even without --venues"
     }
   ]
 }

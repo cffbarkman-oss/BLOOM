@@ -226,3 +226,54 @@ test("a page is composed from stored trades", () => {
   assert.equal(page.candles.length, 2);
   assert.equal(page.candles[0]?.trades, 1);
 });
+
+test("AUD-171: page inputs are validated against the mint-scoped Solana store", (t) => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const store = new FileEventStore(path);
+  const mint = "synthetic-mint";
+  const inputs = {
+    synthetic: true,
+    identity: { mint, chain: "solana", symbol: "TST", name: "Synthetic", decimals: 6 },
+    cost: { platformFeeBps: 0, priorityLamports: 0n, rentLamports: 0n, totalLamports: 0n },
+    concentration: { holders: 1, top10Bps: 0, hhi: 0 },
+    flow: { lateBuyerNetLamports: 0n, earlyBuyerNetLamports: 0n, topClusterVolumeBps: 0 },
+    launch: { targetLamports: 1n, raisedLamports: 0n, reservedReleasedBps: 0 },
+    authenticity: { verified: false, warnings: [] },
+    risks: [],
+  };
+  assert.equal(pageFromStore(store, mint, inputs, 1).identity.mint, mint);
+  for (const identity of [
+    { ...inputs.identity, mint: "synthetic-other-mint" },
+    { ...inputs.identity, chain: "ethereum" },
+  ]) {
+    const candidate = { ...inputs, identity };
+    assert.throws(() => pageFromStore(store, mint, candidate, 1), /identity-mismatch/);
+  }
+});
+
+test("AUD-171: a page trade series retains its scope before projecting to anonymous chart trades", t => {
+  const path = storePath();
+  t.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+  const store = new FileEventStore(path);
+  const mint = "synthetic-mint";
+  const row = {
+    synthetic: true,
+    kind: "trade" as const,
+    source: "pumpfun" as const,
+    id: "synthetic-row:pumpfun:trade:0",
+    signature: "synthetic-row",
+    slot: 1, index: 0, blockTime: 1,
+    mint, chain: "solana",
+    payload: { price: 1, baseSize: 1n, quoteSize: 1n },
+  };
+  store.append([row]);
+  const series = store.pageTradeSeries(mint);
+  assert.deepEqual(series.subject, { mint, chain: "solana" });
+  assert.equal(series.trades.length, 1);
+  assert.equal(store.pageTradeSeries("synthetic-other-mint").trades.length, 0);
+  const incompatibleImport = { ...row, id: "synthetic-import:pumpfun:trade:0",
+    signature: "synthetic-import", chain: "ethereum" };
+  store.append([incompatibleImport]);
+  assert.throws(() => store.pageTradeSeries(mint), /identity-mismatch/);
+});

@@ -19,6 +19,7 @@ import { dirname } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { canonicalEventId, compareEvents, mergeReplayOccurrence, validateEvent, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
 import type { Trade } from "@bark/chart";
+import { PageIdentityMismatch, type PageSubject } from "@bark/tokenpage";
 import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
 import { appendGapJournal, clearPendingMarker, isRecord, isSlot, readGapJournal, readPendingMarker,
   replacePendingMarker, unknownIntervals, type HistoryGap, type HistoryStatus } from "./history.js";
@@ -619,22 +620,43 @@ export class FileEventStore {
     return this.view.tradesByMint.get(mint)?.length ?? 0;
   }
 
-  /** Trades for one mint in replay order, in the shape the chart contract expects. */
-  tradesFor(mint: string): Trade[] {
+  private tradeRowsFor(mint: string): EventEnvelope[] {
     this.refresh();
     const bucket = this.view.tradesByMint.get(mint) ?? [];
-    return [...bucket]
-      .sort(compareEvents)
-      .map((event) => {
-        const payload = event.payload as TradePayload;
-        return {
-          timestamp: event.blockTime,
-          price: payload.price,
-          baseSize: payload.baseSize,
-          quoteSize: payload.quoteSize,
-          ...(payload.quoteMint === undefined ? {} : { quoteMint: payload.quoteMint }),
-        };
-      });
+    return [...bucket].sort(compareEvents);
+  }
+
+  private chartTrades(rows: readonly EventEnvelope[]): Trade[] {
+    return rows.map((event) => {
+      const payload = event.payload as TradePayload;
+      return {
+        timestamp: event.blockTime,
+        price: payload.price,
+        baseSize: payload.baseSize,
+        quoteSize: payload.quoteSize,
+        ...(payload.quoteMint === undefined ? {} : { quoteMint: payload.quoteMint }),
+      };
+    });
+  }
+
+  /** Trades for one mint in replay order, in the shape the chart contract expects. */
+  tradesFor(mint: string): Trade[] {
+    return this.chartTrades(this.tradeRowsFor(mint));
+  }
+
+  /** A legacy Solana page's series and asserted source subject from the same observed view.
+   * Check the rows before converting to chart trades, which no longer carry their mint.
+   * A chain declaration on an imported row may not contradict the Solana-only stream.
+   */
+  pageTradeSeries(mint: string): { subject: PageSubject; trades: Trade[] } {
+    const subject = { mint, chain: "solana" };
+    const rows = this.tradeRowsFor(mint);
+    for (const row of rows) {
+      if (row.mint !== mint || ("chain" in row && row.chain !== undefined && row.chain !== subject.chain)) {
+        throw new PageIdentityMismatch();
+      }
+    }
+    return { subject, trades: this.chartTrades(rows) };
   }
 
   size(): number {

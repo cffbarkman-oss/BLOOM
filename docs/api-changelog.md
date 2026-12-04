@@ -42,3 +42,30 @@ against the base of the PR or push, not only the generated file in the checkout.
   nullable observations as unavailable, and handle the new component states
   instead of inferring readiness from the presence of a response.
 - Contract: d7b6d8b44321955d632b58621c64a0279c24a6483d2303e0e7fb09c72754fd4d -> a8a17ae9155f67c9520747e7247ee2b055381ed27c87ff5370b7137280b9d2cd
+
+## 0.1.0 — 2026-12-04 (read server and legacy token pages, wave3-43)
+
+- `GET /launches` supports the optional shared route-scoped `cursor` and
+  returns `nextCursor` only when more first-trade summaries remain.
+  Clients should follow the returned opaque cursor until it is absent,
+  handling 400 `invalid_cursor` and the shared stale-position restart.
+  The unsupported `status` filter is not part of the contract and is
+  now explicitly rejected rather than silently ignored. No lifecycle
+  status is inferred from the presence of trade observations.
+- `GET /tokens/{mint}` and `GET /tokens/{mint}/page` now return 409
+  with `identity-mismatch` when registrations, stored trade subjects
+  or supplied venue snapshots disagree. The successful JSON identity
+  and page shapes are unchanged. Programmatic page composition now
+  requires the caller's trade subject, and server venue snapshots
+  require explicit matching mint and chain. The HTML facts include
+  supplied authenticity cautions or state their unavailability.
+- All HTTP 401 responses include `WWW-Authenticate: Bearer`. No
+  grant, credential, quota or error-envelope semantics are changed.
+- Regenerate clients and update strict response validators for the
+  optional launch continuation and expanded public error-code enum.
+  The prior closed schemas reject these additions, so the compatibility
+  gate treats them as response changes even for routes whose actual
+  error behavior is unchanged. Clients migrating from before wave3-42
+  must also apply the health-observation changes above.
+- Contract: a8a17ae9155f67c9520747e7247ee2b055381ed27c87ff5370b7137280b9d2cd -> 2223628e9876d8b5a762d50ed603dbaad861ca6d1acc35d91404c67e8d88992c
+- Contract: d7b6d8b44321955d632b58621c64a0279c24a6483d2303e0e7fb09c72754fd4d -> 2223628e9876d8b5a762d50ed603dbaad861ca6d1acc35d91404c67e8d88992c
