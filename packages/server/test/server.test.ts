@@ -626,7 +626,9 @@ test("markers come from non-trade events, not from price heuristics", async () =
       const s = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-markers-")), "e.jsonl"));
       s.append([
         {
-          id: "g-1",
+          synthetic: true,
+          id: "synthetic-graduation:pumpswap:graduation:0",
+          signature: "synthetic-graduation",
           kind: "graduation",
           source: "pumpswap",
           mint: MINT,
@@ -634,7 +636,7 @@ test("markers come from non-trade events, not from price heuristics", async () =
           index: 0,
           blockTime: 1_700_000_060,
           payload: { label: "graduated to PumpSwap", amount: "1000" },
-        } as never,
+        } as import("@bark/stream").EventEnvelope,
       ]);
       return s;
     })(),

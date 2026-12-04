@@ -83,7 +83,7 @@ export async function deliver(
     ruleId: rule.id,
     mint: event.mint,
     channels: rule.channels,
-    message: rule.id + " fired for " + event.mint.slice(0, 8) + "... at " + new Date(event.at * 1000).toISOString() + " (quote " + event.quoteSize.toString() + ")",
+    message: rule.id + " fired for " + event.mint.slice(0, 8) + "... at " + new Date(event.at * 1000).toISOString() + " (quote " + event.quoteSize.toString() + ") [raw units; quote mint " + (event.quoteMint ?? "unknown") + "; precision " + (event.quoteDecimals ?? "unknown") + "]",
     at: event.at,
   };
   const results: DeliveryResult[] = [];

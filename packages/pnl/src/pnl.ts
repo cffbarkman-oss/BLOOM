@@ -18,6 +18,10 @@ export interface Fill {
   baseSize: bigint;
   /** Quote units paid or received. */
   quoteSize: bigint;
+  /** Read-only denomination evidence, absent on unresolved legacy fills. */
+  quoteMint?: string;
+  /** Explicit precision, absent or null when not observed. */
+  quoteDecimals?: number | null;
   /** Unix seconds. */
   at: number;
   /** Chain order, when available; absent on legacy fills. */

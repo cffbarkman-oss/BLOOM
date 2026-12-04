@@ -43,7 +43,7 @@ export function fixture(venue?: ReadOnlyQuoteVenue) {
       liquidityUsd: evidence("fact", "synthetic.liquidity", { state: "unknown" }),
       evidence: [evidence("fact", "synthetic.snapshot", { state: "observed", value: 0n }, context)],
       chart: evidence("fact", "synthetic.chart", { state: "observed", value: {
-        interval: "1m", candles: [{ time: 1767225600, open: 1, high: 1, low: 1, close: 1, volumeBase: 9007199254740993n, volumeQuote: 42n, quoteMint: "synthetic-quote", trades: 1 }],
+        interval: "1m", candles: [{ time: 1767225600, open: 1, high: 1, low: 1, close: 1, volumeBase: 9007199254740993n, volumeQuote: 42n, quoteMint: "synthetic-quote", quoteDecimals: 6, trades: 1 }],
         markers: [{ time: 1767225600, kind: "launch", label: "publication" }],
       } }, context),
     }],

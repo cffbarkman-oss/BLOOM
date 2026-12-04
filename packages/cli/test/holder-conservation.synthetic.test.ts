@@ -33,7 +33,32 @@ test("AUD-132/133: RPC holder reader validates amount and precision before an em
   await assert.rejects(holderShares(makeSource("100", 6, [{ address: "a", amount: "10" }, { address: "a", amount: "10" }]), "mint"), /duplicate token account/);
   const empty = await holderShareReport(makeSource("100", 6, []), "mint");
   assert.deepEqual(empty, { facts: [], identity: "owner", coverage: "largest-accounts-only",
-    observationContext: "unknown", totalSupply: 100n, listedSupply: 0n, observedSupply: 0n, largestRows: 0, resolvedAccounts: 0 });
+    observationContext: "unknown", totalSupply: 100n, decimals: 6, listedSupply: 0n, observedSupply: 0n, largestRows: 0, resolvedAccounts: 0 });
 });
 
-test.todo("TODO(frontier: F16) AUD-132/133: protected CLI holder fixture/live report carries validated precision, account versus owner identity, actual scan coverage and observation context");
+test("AUD-132/133: RPC-derived alert proposal output retains measured holder coverage and context", async (t) => {
+  const { commandAlerts } = await import("../src/commands/alerts.js");
+  const { SolanaRpc } = await import("@bark/solana");
+  t.mock.method(SolanaRpc.prototype, "getTokenSupply", async () => ({ amount: "9007199254740993", decimals: 6 }));
+  t.mock.method(SolanaRpc.prototype, "getTokenLargestAccounts", async () => []);
+  t.mock.method(SolanaRpc.prototype, "getMultipleAccounts", async () => { throw new Error("unexpected metadata query"); });
+  const argv = process.argv;
+  const mint = "11111111111111111111111111111111";
+  process.argv = [argv[0]!, argv[1]!, "alerts", "from", mint, "--rpc", "http://example.invalid"];
+  let stdout = "";
+  const capture = t.mock.method(process.stdout, "write", (chunk: string) => { stdout += chunk; return true; });
+  try {
+    await commandAlerts({ command: "alerts", target: "from", extra: [], rpcUrl: "http://example.invalid",
+      json: true, seconds: 0, taker: "", watchSeconds: 0, outPath: "" });
+    const output = JSON.parse(stdout);
+    assert.equal(output.proposals.length, 1);
+    assert.deepEqual(output.holderObservation, {
+      source: "rpc", identity: "owner", coverage: "largest-accounts-only", observationContext: "unknown",
+      totalSupply: "9007199254740993", listedSupply: "0", observedSupply: "0", largestRows: 0, resolvedAccounts: 0,
+      decimals: 6,
+    });
+  } finally {
+    capture.mock.restore();
+    process.argv = argv;
+  }
+});

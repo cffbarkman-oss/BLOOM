@@ -66,6 +66,16 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     const status = route.path === "/launchpad/projects" ? "201" : "200";
     const responses = {};
     if (shape.response) responses[status] = response("Recorded result", shape.response, responseTypes[route.responseType ?? "json"]);
+    if (["/trades", "/tokens/:mint", "/tokens/:mint/page", "/tokens/:mint/markers", "/tokens/:mint/candles", "/tokens/:mint/chart.svg"].includes(route.path)) {
+      responses[status].headers = {
+        "X-Bark-History-Partial": { required: false, schema: { type: "string", enum: ["true"] },
+          description: "Another indexed history window is available; not a completeness attestation." },
+        "X-Bark-History-Cursor": { required: false, schema: { type: "string" },
+          description: "Opaque continuation for the same history query." },
+        "X-Bark-History-Stale": { required: false, schema: { type: "string", enum: ["true"] },
+          description: "Refresh could not establish a current view; results are retained last-known observations." },
+      };
+    }
     responses["400"] = error("Invalid input");
     if (route.auth === "key") {
       responses["401"] = {

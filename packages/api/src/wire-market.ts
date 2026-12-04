@@ -79,7 +79,7 @@ const marketProjection = { listing, commitment, stage: observedString, group, st
 const chart = obj({
   interval: choices("1m", "5m", "15m", "1h", "4h", "1d"),
   candles: array(obj({ time: num, open: num, high: num, low: num, close: num,
-    volumeBase: rawUnits, volumeQuote: rawUnits, trades: nonnegative, quoteMint: str }, ["quoteMint"])),
+    volumeBase: rawUnits, volumeQuote: rawUnits, trades: nonnegative, quoteMint: str, quoteDecimals: nullable(nonnegative) }, ["quoteMint", "quoteDecimals"])),
   markers: array(obj({ time: num, kind: choices("launch", "graduation", "fee-change", "reserve-release"),
     label: str, amount: rawUnits }, ["amount"])),
 });

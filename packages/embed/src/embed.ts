@@ -6,16 +6,16 @@
  * spreads a brand without paid acquisition.
  *
  * The cost of that strategy is abuse: an embeddable frame is a widget that can be dropped on a
- * phishing page next to a token it does not belong to. This module is the contract that makes the
- * distribution safe:
+ * phishing page next to a token it does not belong to. This module is the server-side parameter
+ * contract for distribution:
  *
  *   - every embed is signed, so parameters cannot be edited in the URL bar
- *   - every partner is allowlisted, so an unknown site cannot render Bark's brand
+ *   - every partner is allowlisted before serving data
  *   - every partner can be switched off without a deploy, so one bad actor is contained
  *   - every embed expires, so a leaked signed URL stops working
  *
- * Deliberately dependency-free and deterministic: the same canonical string must produce the same
- * signature on a server and in a test, and the client verifier can reimplement it in WebCrypto.
+ * Deliberately dependency-free and deterministic. This verifier is not a framing policy; the
+ * future HTTP host must enforce framing independently. It must keep the signing material server-side.
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -35,14 +35,18 @@ export interface EmbedRequest {
   partnerId: string;
   mint: string;
   theme: "light" | "dark";
-  /** Unix seconds after which the embed is refused. */
+  /** Exclusive expiry, an exact nonnegative Unix second. */
   expiresAt: number;
-  /** Origin of the framing page, when known. */
+  /** Observed framing origin, when known; absence does not establish permitted framing. */
   origin?: string;
   signature?: string;
 }
 
 export type EmbedFailure =
+  | "invalid-request"
+  | "invalid-policy"
+  | "invalid-clock"
+  | "invalid-expiry"
   | "missing-signature"
   | "malformed-signature"
   | "bad-signature"
@@ -56,6 +60,57 @@ export type EmbedFailure =
 export type EmbedResult = { ok: true } | { ok: false; reason: EmbedFailure };
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/** Inputs are plain decoded data records, not class instances or executable accessors. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return (prototype === Object.prototype || prototype === null)
+    && Object.values(Object.getOwnPropertyDescriptors(value)).every((descriptor) => Object.hasOwn(descriptor, "value"));
+}
+
+function ownValue(record: Record<string, unknown>, key: string): unknown {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
+function isNonblankString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isUnixSecond(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+/** An exact serialized HTTP(S) origin; no paths, opaque origins or implicit canonicalization. */
+function isOrigin(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const parsed = new URL(value);
+    return (parsed.protocol === "https:" || parsed.protocol === "http:")
+      && !parsed.hostname.includes("*") && parsed.origin === value;
+  } catch {
+    return false;
+  }
+}
+
+function isPolicy(value: unknown): value is EmbedPolicy {
+  if (!isRecord(value) || !isNonblankString(ownValue(value, "secret"))) return false;
+  const partners = ownValue(value, "partners");
+  if (!isRecord(partners)) return false;
+  for (const partnerId of Object.getOwnPropertyNames(partners)) {
+    const partner = partners[partnerId];
+    if (!isNonblankString(partnerId) || !isRecord(partner)
+      || typeof ownValue(partner, "enabled") !== "boolean") return false;
+    const origins = ownValue(partner, "origins");
+    if (!Array.isArray(origins)) return false;
+    // Array.every would skip missing elements; sparse configuration is not valid.
+    for (let i = 0; i < origins.length; i++) {
+      const descriptor = Object.getOwnPropertyDescriptor(origins, i);
+      if (descriptor === undefined || !Object.hasOwn(descriptor, "value") || !isOrigin(descriptor.value)) return false;
+    }
+  }
+  return true;
+}
 
 /**
  * The canonical string that gets signed.
@@ -81,43 +136,71 @@ function signaturesMatch(expected: string, provided: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function verifyEmbed(request: EmbedRequest, policy: EmbedPolicy, nowSeconds: number): EmbedResult {
-  if (request.mint.length === 0) return { ok: false, reason: "missing-mint" };
-  if (!BASE58.test(request.mint)) return { ok: false, reason: "invalid-mint" };
+/**
+ * Validate decoded input and configuration before cryptographic verification. Invalid input
+ * produces a fixed reason rather than a thrown exception or a coerced value. The clock is supplied
+ * by the trusted server; an indeterminate observation is not a time value.
+ */
+export function verifyEmbed(request: unknown, policy: unknown, nowSeconds: unknown): EmbedResult {
+  if (!isRecord(request)) return { ok: false, reason: "invalid-request" };
+  const partnerId = ownValue(request, "partnerId");
+  const theme = ownValue(request, "theme");
+  const origin = ownValue(request, "origin");
+  if (!isNonblankString(partnerId) || (theme !== "light" && theme !== "dark")
+    || (origin !== undefined && !isOrigin(origin))) return { ok: false, reason: "invalid-request" };
 
-  const partner = policy.partners[request.partnerId];
-  if (partner === undefined) return { ok: false, reason: "unknown-partner" };
+  const mint = ownValue(request, "mint");
+  if (mint === undefined || mint === "") return { ok: false, reason: "missing-mint" };
+  if (typeof mint !== "string" || !BASE58.test(mint)) return { ok: false, reason: "invalid-mint" };
+  const expiresAt = ownValue(request, "expiresAt");
+  if (!isUnixSecond(expiresAt)) return { ok: false, reason: "invalid-expiry" };
+  if (!isUnixSecond(nowSeconds)) return { ok: false, reason: "invalid-clock" };
+  if (!isPolicy(policy)) return { ok: false, reason: "invalid-policy" };
+
+  if (!Object.hasOwn(policy.partners, partnerId)) return { ok: false, reason: "unknown-partner" };
+  const partner = policy.partners[partnerId];
   if (!partner.enabled) return { ok: false, reason: "partner-disabled" };
 
-  if (request.origin !== undefined && !partner.origins.includes(request.origin)) {
+  if (origin !== undefined && !Array.prototype.includes.call(partner.origins, origin)) {
     return { ok: false, reason: "origin-not-allowed" };
   }
 
-  if (request.signature === undefined || request.signature.length === 0) {
+  const signature = ownValue(request, "signature");
+  if (signature === undefined || signature === "") {
     return { ok: false, reason: "missing-signature" };
   }
-  if (!/^[A-Za-z0-9_-]{43}$/.test(request.signature)) {
+  if (typeof signature !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(signature)) {
     return { ok: false, reason: "malformed-signature" };
   }
 
   const expected = signEmbed(
     {
-      partnerId: request.partnerId,
-      mint: request.mint,
-      theme: request.theme,
-      expiresAt: request.expiresAt,
+      partnerId,
+      mint,
+      theme,
+      expiresAt,
     },
     policy.secret,
   );
-  if (!signaturesMatch(expected, request.signature)) {
+  if (!signaturesMatch(expected, signature)) {
     return { ok: false, reason: "bad-signature" };
   }
 
-  if (request.expiresAt <= nowSeconds) {
+  if (expiresAt <= nowSeconds) {
     return { ok: false, reason: "expired" };
   }
 
   return { ok: true };
+}
+
+/**
+ * Presentation contract for a future, separately approved host: never reflect verifier reasons
+ * or decoded query parameters in a failed widget. A ready result is not framing authorization.
+ */
+export type EmbedRenderState = { state: "ready" } | { state: "unavailable"; message: "Widget unavailable" };
+
+export function embedRenderState(result: EmbedResult): EmbedRenderState {
+  return result.ok === true ? { state: "ready" } : { state: "unavailable", message: "Widget unavailable" };
 }
 
 /** Builds the iframe URL a partner embeds, signature included. */

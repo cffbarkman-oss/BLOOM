@@ -15,6 +15,8 @@ test("the html page matches the golden document", () => {
     facts: {
       trades: 3,
       candles: 2,
+      quoteMint: "synthetic-quote",
+      quoteDecimals: 6,
       firstAt: 1_795_000_000,
       lastAt: 1_795_000_120,
       spanSeconds: 120,
@@ -27,7 +29,7 @@ test("the html page matches the golden document", () => {
       concentration: { top10Share: 0.66, hhi: 0.212 },
       missing: ["identity", "authenticity"],
     },
-    candles: { candles: 2, firstClose: 0.000031, lastClose: 0.0000381632, high: 0.00004, low: 0.00003, change: 0.23 },
+    candles: { candles: 2, quoteMint: "synthetic-quote", quoteDecimals: 6, firstClose: 0.000031, lastClose: 0.0000381632, high: 0.00004, low: 0.00003, change: 0.23 },
     svg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>',
     mint: "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
     store: "fixture://store",

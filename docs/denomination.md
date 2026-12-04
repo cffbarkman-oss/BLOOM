@@ -87,3 +87,32 @@ explicit quote provenance from decoder or verified history, and tests
 for unknown/mixed legacy rows across every consumer. Preserve original
 history; do not retroactively relabel by inference. [F17 KEEP](handoff/wave2-14-integrate-wave1-and-audit.md)
 is unchanged. Independent review remains required.
+
+## Wave 3 prompt 47 follow-up
+
+The inventory above records wave-2 call sites and protections. Prompt 40
+split the legacy command file and narrowed protection to exact named
+regions. Prompt 47 updates the permitted read-only paths; the protected
+quote adapter and keeper remain unchanged.
+
+- The fill reader retains supplied quote metadata (and counts malformed
+  supplied metadata). The CLI fill import requires a known mint and
+  compatible denomination across the single-unit input before calling the
+  unchanged PnL/leaderboard routines. Known mint plus null precision may
+  be reported as raw base units, not human-unit values. Heterogeneous or
+  unlabelled inputs are rejected instead of collapsed into one total.
+- The CLI candle/page summary requires one named compatible quote and
+  discloses mint and precision. Chart/stream/market copies retain supplied
+  precision; the historical all-absent series is not validated denomination.
+- Alert rules with a minimum quote size require a matching known mint
+  and precision on the rule and observation. Unavailable and incompatible
+  denomination suppress evaluation without consuming first-touch or
+  throttle state; existing comparison arithmetic is unchanged.
+- Capture JSON discloses quote and token denomination evidence beside
+  its exact decimal-string observations. No settlement figures were
+  changed, and missing mint/precision is not invented.
+
+Per-denomination wallet grouping/valuation, legacy observation provenance,
+multi-quote chart selection and coverage, and protected quote reporting
+remain F16. See [prompt 47](handoff/wave3-47-remaining-lows.md) for local
+regression status and remaining boundaries.

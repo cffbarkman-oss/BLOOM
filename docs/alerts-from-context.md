@@ -47,12 +47,18 @@ the stored stream, and the dry run reports which rules would fire and which watc
 
     bark-recon alerts from <mint> --rpc <url>
 
-Two RPC calls - supply and largest accounts - and the same arithmetic as the holders command: a
-share is a holder's amount over the supply, in basis points, rounded down so a rounded share never
-overstates a holder's weight.
+Reads supply and largest token accounts, then resolves listed nonzero accounts to their owners
+with a batched metadata read. The existing share arithmetic uses the observed balance per
+owner and the independently read supply, rounded down to basis points. The largest-account
+selection is not a complete distribution. The report discloses owner identity, the exact
+listed/observed supply, the source precision and the resolved account count; the observation
+context is unknown because the RPC methods do not retain the context slots. An unresolved
+owner does not become a wallet proposal.
 
-Five fixture tests cover the arithmetic without a node: basis points, floor rounding, zero balances
-excluded, a missing supply throwing, a zero supply refused, and sorting by share.
+Offline tests cover exact amount/precision validation, owner/account distinction and
+coverage, basis points and floor rounding, zero balances excluded, missing/zero supply
+refused, and sorting by share. Fixture-supplied owner facts have explicitly unknown
+coverage and context.
 
 ### The endpoint is the blocker
 

@@ -42,6 +42,7 @@ export function renderHolders(
       "decoded    " + (observation.accountsDecoded ?? "unknown"),
       "skipped    " + (observation.skipped ?? "unknown"),
       "context    " + observation.observationContext,
+      "observed   " + snapshot.observedSupply.toString() + " / " + report.totalSupply.toString() + " raw units",
     );
   }
   lines.push("top1       " + formatPercent(report.topShares["1"] ?? 0));

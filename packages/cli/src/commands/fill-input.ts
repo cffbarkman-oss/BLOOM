@@ -1,4 +1,5 @@
 import type { Fill } from "@bark/pnl";
+import { denominationKey, quoteDenomination, sameDenomination, type Denomination } from "@bark/solana";
 import { readFileSync } from "node:fs";
 import { assertPlainIntegerTokens, parseExactAmount } from "../exact-amount.js";
 
@@ -21,12 +22,12 @@ function optionalOrdinal(value: unknown, field: string): number | undefined {
   return value;
 }
 
-function parseFill(value: unknown, json: string): Fill {
+function parseFill(value: unknown, json: string): Fill & { quoteMint: string; quoteDecimals: number | null } {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new TypeError("fill must be a JSON object");
   }
   const row = value as Record<string, unknown>;
-  assertPlainIntegerTokens(json, row, ["baseSize", "quoteSize", "slot", "transactionIndex", "index"]);
+  assertPlainIntegerTokens(json, row, ["baseSize", "quoteSize", "slot", "transactionIndex", "index", "quoteDecimals"]);
   const id = requiredText(row.id, "id");
   const wallet = requiredText(row.wallet, "wallet");
   const mint = requiredText(row.mint, "mint");
@@ -42,8 +43,13 @@ function parseFill(value: unknown, json: string): Fill {
   if (typeof at !== "number" || !Number.isFinite(at) || at < 0 || at > Number.MAX_SAFE_INTEGER) {
     throw new RangeError("at must be a finite non-negative number of Unix seconds within the safe range");
   }
+  const quote = quoteDenomination(row.quoteMint, row.quoteDecimals);
+  if (denominationKey(quote) === null || /[\s\u0000-\u001f\u007f]/.test(quote.mint)) {
+    throw new TypeError("quoteMint and quoteDecimals must establish a valid quote denomination");
+  }
   return {
     id, wallet, mint, side, baseSize, quoteSize, at,
+    quoteMint: quote.mint, quoteDecimals: quote.decimals,
     slot: optionalOrdinal(row.slot, "slot"),
     transactionIndex: optionalOrdinal(row.transactionIndex, "transactionIndex"),
     index: optionalOrdinal(row.index, "index"),
@@ -52,9 +58,13 @@ function parseFill(value: unknown, json: string): Fill {
   };
 }
 
-/** Validate the entire file before publishing analytics; never skip a malformed fill. */
-export function readFills(path: string): Fill[] {
+/** Validate the entire file and its common denomination before publishing analytics.
+ * TODO(frontier: F16) Heterogeneous quote portfolios require separately reviewed accounting;
+ * do not feed unresolved or incompatible denominations into the legacy single-unit report.
+ */
+export function readFills(path: string): { fills: Fill[]; quote: Denomination | null } {
   const fills: Fill[] = [];
+  let quote: Denomination | null = null;
   const lines = readFileSync(path, "utf8").split("\n");
   for (const [index, line] of lines.entries()) {
     if (line.trim().length === 0) continue;
@@ -66,10 +76,16 @@ export function readFills(path: string): Fill[] {
       throw new Error(location + "malformed JSON");
     }
     try {
-      fills.push(parseFill(row, line));
+      const fill = parseFill(row, line);
+      const denomination = { mint: fill.quoteMint, decimals: fill.quoteDecimals };
+      if (quote !== null && !sameDenomination(quote, denomination)) {
+        throw new TypeError("mixed quote denominations cannot be aggregated by this report");
+      }
+      quote = denomination;
+      fills.push(fill);
     } catch (error) {
       throw new Error(location + (error instanceof Error ? error.message : "invalid fill"));
     }
   }
-  return fills;
+  return { fills, quote };
 }

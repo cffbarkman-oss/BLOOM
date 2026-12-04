@@ -30,6 +30,47 @@ answer from indexed observations without pretending to have a launch ledger or a
 
 ---
 
+## Bounded history windows
+
+The legacy trade, candle, marker, preview and registered-page reads select from
+ordered indexes maintained with accepted event writes. Trades retain newest-first
+replay order and the existing canonical occurrence cursor (`limit` defaults to
+50, clamped to 1..200). Markers retain ascending replay order. Candles are
+preaggregated by the shared chart contract: a read does not split an OHLC
+bucket. Candle and registered-page responses select the latest window first,
+with candles within the window in ascending bucket time; continue toward older
+windows. The SVG preview selects at most its requested candle `limit` (default
+90). Markers, candles and both registered-page forms accept `limit` in
+1..500 (default 500); every history request copies at most 500 results.
+
+Where more rows remain, JSON responses have `partial: true` and an opaque
+`nextCursor`. All six representations expose the same continuation in
+`X-Bark-History-Partial: true` and `X-Bark-History-Cursor` headers.
+Pass the cursor as `cursor=` on the same route and subject, preserving its
+candle interval where applicable. Malformed or unrelated list cursors
+return 400 `invalid_cursor`; unknown positions in well-formed cursors
+restart at that list's first window. Trades retain the historical route-scoped
+cursor format and therefore a mint filter change may restart the list.
+Marker `events` continues to count all indexed markers for the subject, not
+only this page. A missing continuation means the current indexed direction
+is exhausted, not that the chain history is complete. No historical snapshot
+is pinned; backfills and compatible enrichments can change the observations.
+
+On normal unchanged reads, selection is a position lookup and bounded copy;
+on acknowledged writes or separate-reader refresh, only affected candle
+buckets are recomputed (older buckets remain indexed). Separate-reader refresh
+retains the existing fixed 16 MiB byte limit, verifies the retained prefix
+before applying new complete rows, and never writes the journal. Refresh still
+reads/hashes the bounded image and a heavily populated affected bucket may be
+expensive to rebuild: this is a bounded local reference, not a throughput
+or capacity claim. A failed refresh returns retained observations with
+`stale: true` (JSON) and `X-Bark-History-Stale: true`. Partial/stale
+representations are not cached. If the history is stale, even an empty result
+or exhausted cursor describes only the last known view, not fresh absence.
+Check `/health` for independent store and completeness diagnostics.
+The registered page also names the bounded/unknown history in its existing
+missing-evidence field. No new UI or financial calculations are involved.
+
 ## Markers
 
 `GET /tokens/:mint/markers` maps stored non-trade events to `{ time, kind, label, amount?, source }`.

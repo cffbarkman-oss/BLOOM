@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 const CLI = fileURLToPath(new URL("../src/main.js", import.meta.url));
 const MINT = "11111111111111111111111111111111";
 const WALLET = "So11111111111111111111111111111111111111112";
-const RULE = { id: "min", source: { kind: "token", mint: MINT } };
+const RULE = { id: "min", source: { kind: "token", mint: MINT }, quoteMint: WALLET, quoteDecimals: 9 };
 
 function trade(quoteSize = "1") {
-  return { id: "trade-1", kind: "trade", mint: MINT, blockTime: 1, payload: { quoteSize, trader: WALLET } };
+  return { id: "trade-1", kind: "trade", mint: MINT, blockTime: 1, payload: { quoteSize, trader: WALLET, quoteMint: WALLET, quoteDecimals: 9 } };
 }
 
 function fixture(t: TestContext, quoteSize = "1") {
@@ -112,7 +112,7 @@ test("alert dry run accepts omitted options and valid zero and boolean options",
   const run = fixture(t);
   const result = run(JSON.stringify([
     RULE,
-    { id: "wallet", source: { kind: "wallet", address: WALLET }, minQuote: "0", firstTouchOnly: false, throttleSeconds: 0 },
+    { id: "wallet", source: { kind: "wallet", address: WALLET }, minQuote: "0", quoteMint: WALLET, quoteDecimals: 9, firstTouchOnly: false, throttleSeconds: 0 },
     { ...RULE, id: "first", firstTouchOnly: true, throttleSeconds: 0.5 },
   ]));
   assert.equal(result.status, 0, result.stderr);
@@ -229,15 +229,28 @@ test("alert dry run deterministically orders lightweight equal-time trades by th
   const tied = { ...trade("20"), id: "z" };
   const rules = JSON.stringify([{ ...RULE, firstTouchOnly: true }]);
   const flags = ["--json", "--channel", "webhook", "--webhook", "https://example.invalid/alerts"];
-  // Invalid optional ordering metadata is treated as unknown, not a replay position.
-  for (const row of [tied, { ...tied, slot: -1 }, { ...tied, signature: ["0"], index: -1, transactionIndex: "unknown" }]) {
-    const line = JSON.stringify(row);
-    for (const lines of [[early, line], [line, early]]) {
+  // Absent optional order metadata retains deterministic fallback order.
+  const line = JSON.stringify(tied);
+  for (const lines of [[early, line], [line, early]]) {
+    const result = storeFixture(t, lines)(rules, flags);
+    assert.equal(result.status, 0, result.stderr);
+    const summary = JSON.parse(result.stdout);
+    assert.equal(summary.events, 2);
+    assert.equal(summary.malformedStoreLines, 0);
+    assert.equal(summary.orderUnknown, true);
+    assert.equal(summary.wouldDeliver, 1);
+    assert.match(summary.previews[0].body.message, /quote 10\)/);
+  }
+  // Present malformed metadata is not evidence of a valid legacy observation.
+  for (const row of [{ ...tied, slot: -1 }, { ...tied, signature: ["0"], index: -1, transactionIndex: "unknown" }]) {
+    const invalid = JSON.stringify(row);
+    for (const lines of [[early, invalid], [invalid, early]]) {
       const result = storeFixture(t, lines)(rules, flags);
       assert.equal(result.status, 0, result.stderr);
       const summary = JSON.parse(result.stdout);
-      assert.equal(summary.events, 2);
-      assert.equal(summary.malformedStoreLines, 0);
+      assert.equal(summary.events, 1);
+      assert.equal(summary.malformedStoreLines, 1);
+      assert.equal(summary.historyIncomplete, true);
       assert.equal(summary.wouldDeliver, 1);
       assert.match(summary.previews[0].body.message, /quote 10\)/);
     }
@@ -295,4 +308,9 @@ test("AUD-096: a malformed HTTPS destination is refused without a preview", (t) 
   assertRejected(run(JSON.stringify([{ ...RULE, synthetic: true }]), [
     "--json", "--channel", "webhook", "--webhook", "https://",
   ]), /webhook URL/);
+});
+
+test("alert dry run rejects duplicate configured rule identities", (t) => {
+  const run = fixture(t);
+  assertRejected(run(JSON.stringify([RULE, RULE])), /duplicate rule id/);
 });

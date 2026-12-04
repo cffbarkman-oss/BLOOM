@@ -25,6 +25,31 @@ test("a complete trade event becomes a fill", () => {
   assert.equal(fills[0]?.at, 1_700_000_000);
 });
 
+test("AUD-021/AUD-054: extraction preserves quote evidence without inventing a mint or precision", () => {
+  const legacy = event();
+  const observed = event({
+    id: "known",
+    payload: { ...(legacy.payload as object), quoteMint: "synthetic-quote", quoteDecimals: 6 },
+  });
+  const result = fillsFromEvents([legacy, observed]);
+  assert.equal(result.malformed, 0);
+  assert.equal(result.fills[0]?.quoteMint, undefined);
+  assert.equal(result.fills[0]?.quoteDecimals, undefined);
+  assert.equal(result.fills[1]?.quoteMint, "synthetic-quote");
+  assert.equal(result.fills[1]?.quoteDecimals, 6);
+  const mintOnly = fillsFromEvents([event({ payload: { ...(legacy.payload as object), quoteMint: "synthetic-quote" } })]);
+  assert.equal(mintOnly.fills[0]?.quoteMint, "synthetic-quote");
+  assert.equal(mintOnly.fills[0]?.quoteDecimals, undefined);
+});
+
+test("AUD-054: malformed supplied quote evidence is diagnosed, not promoted to a fill", () => {
+  for (const evidence of [{ quoteMint: null }, { quoteMint: " " }, { quoteDecimals: 256 }, { quoteDecimals: "6" }]) {
+    const { fills, malformed } = fillsFromEvents([event({ payload: { ...(event().payload as object), ...evidence } })]);
+    assert.equal(fills.length, 0);
+    assert.equal(malformed, 1);
+  }
+});
+
 test("events without a trader or side are counted, not invented", () => {
   const result = fillsFromEvents([
     event({ id: "a", payload: { price: 1, baseSize: 1n, quoteSize: 1n } }),

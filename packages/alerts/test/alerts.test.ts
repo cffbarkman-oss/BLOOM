@@ -7,11 +7,11 @@ const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const OTHER_MINT = "So11111111111111111111111111111111111111112";
 
 function rule(overrides: Partial<AlertRule> = {}): AlertRule {
-  return { id: "r1", source: { kind: "wallet", address: WALLET }, channels: ["telegram"], ...overrides };
+  return { id: "r1", source: { kind: "wallet", address: WALLET }, channels: ["telegram"], quoteMint: OTHER_MINT, quoteDecimals: 9, ...overrides };
 }
 
 function event(overrides: Partial<AlertEvent> = {}): AlertEvent {
-  return { wallet: WALLET, mint: MINT, quoteSize: 1_000_000n, at: 1_000, ...overrides };
+  return { wallet: WALLET, mint: MINT, quoteSize: 1_000_000n, quoteMint: OTHER_MINT, quoteDecimals: 9, at: 1_000, ...overrides };
 }
 
 test("a matching event fires and records the time", () => {
@@ -81,4 +81,28 @@ test("AUD-162: standalone value-state evaluation retains only the configured fir
   assert.deepEqual(second.state.seen, { "r1:B": true });
   assert.equal(evaluateAlert(rule({ firstTouchOnly: true }), event({ mint: "B" }), second.state, 1).fire, false);
   assert.equal(evaluateAlert(rule({ firstTouchOnly: true }), event({ mint: "A" }), second.state, 1).fire, true);
+});
+
+test("threshold comparisons require a known matching quote denomination before consuming state", () => {
+  const state = emptyAlertState();
+  const threshold = rule({ minQuote: 0n, quoteMint: MINT, quoteDecimals: 6, firstTouchOnly: true, throttleSeconds: 60 });
+  for (const candidate of [
+    event({ quoteMint: undefined, quoteDecimals: undefined }),
+    event({ quoteMint: MINT, quoteDecimals: undefined }),
+  ]) {
+    const verdict = evaluateAlert(threshold, candidate, state);
+    assert.equal(verdict.fire, false);
+    assert.equal(verdict.reason, "quote denomination unavailable");
+    assert.deepEqual(verdict.state, state);
+  }
+  for (const candidate of [
+    event({ quoteMint: OTHER_MINT, quoteDecimals: 9 }),
+    event({ quoteMint: MINT, quoteDecimals: 9 }),
+  ]) {
+    const verdict = evaluateAlert(threshold, candidate, state);
+    assert.equal(verdict.fire, false);
+    assert.equal(verdict.reason, "incompatible quote denomination");
+    assert.deepEqual(verdict.state, state);
+  }
+  assert.equal(evaluateAlert(threshold, event({ quoteMint: MINT, quoteDecimals: 6 }), state).fire, true);
 });

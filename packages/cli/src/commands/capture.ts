@@ -1,4 +1,4 @@
-import { SolanaRpc } from "@bark/solana";
+import { SolanaRpc, quoteDenomination } from "@bark/solana";
 import { parsePumpTransaction, reconcileTrade } from "@bark/pumpfun";
 import { renderTransaction } from "../render.js";
 import { type Args, fail, bigintReplacer } from "./shared.js";
@@ -12,7 +12,14 @@ async function runCapture(rpc: SolanaRpc, signature: string, json: boolean): Pro
   const settlements = parsed.trades.map((trade) => reconcileTrade(trade, transaction, parsed));
 
   if (json) {
-    process.stdout.write(JSON.stringify({ parsed, settlements }, bigintReplacer, 2) + String.fromCharCode(10));
+    // The decoded trade has mint identities but does not establish arbitrary
+    // token precision. Keep raw decimal strings and disclose that uncertainty.
+    const trades = parsed.trades.map((trade) => ({
+      ...trade,
+      tokenDenomination: quoteDenomination(trade.mint.toBase58()),
+      quoteDenomination: quoteDenomination(trade.quoteMint?.toBase58()),
+    }));
+    process.stdout.write(JSON.stringify({ parsed: { ...parsed, trades }, settlements }, bigintReplacer, 2) + String.fromCharCode(10));
     return;
   }
   process.stdout.write(renderTransaction(parsed, settlements) + String.fromCharCode(10));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -196,5 +196,31 @@ test("AUD-089: label add writes a new valid file and keeps JSONL framing on appe
   assert.deepEqual(all.records.map(record => record.mint), [MINT, NEXT_MINT]);
 });
 
-test.todo("TODO(frontier: F16) AUD-030: label export refuses output paths aliasing either input by path or filesystem identity");
-test.todo("TODO(frontier: F16) AUD-134: CLI export passes label import diagnostics into the dataset join and reports rejected counts");
+test("AUD-030: label export preserves both source files when an output aliases a source", (t) => {
+  const { dir, store, labels } = fixture(t);
+  for (const input of [store, labels]) {
+    const hardlink = join(dir, "hardlink.synthetic.jsonl");
+    const symlink = join(dir, "symlink.synthetic.jsonl");
+    linkSync(input, hardlink);
+    symlinkSync(input, symlink);
+    for (const output of [input, hardlink, symlink]) {
+      const result = exportDataset(store, labels, output);
+      assert.ifError(result.error);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /output aliases an input/);
+      assert.equal(readFileSync(store, "utf8"), STORE);
+      assert.equal(readFileSync(labels, "utf8"), LABELS);
+    }
+    rmSync(hardlink);
+    rmSync(symlink);
+  }
+});
+
+test("AUD-134: export diagnostics count rejected source label rows", (t) => {
+  const { store, labels, out } = fixture(t);
+  writeFileSync(labels, LABELS + "not JSON\n");
+  const result = exportDataset(store, labels, out);
+  assertRejected(result, out);
+  assert.match(result.stderr, /rejected labels 1/);
+  assert.doesNotMatch(result.stderr, /upstream import count unavailable/);
+});

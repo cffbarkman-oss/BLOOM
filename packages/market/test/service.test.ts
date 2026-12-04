@@ -76,6 +76,7 @@ test("delisting removes only discovery and search; project, chart, exact history
   assert.deepEqual(page.history, before.history);
   assert.deepEqual(page.chart, before.chart);
   assert.equal(page.chart.state === "observed" && page.chart.value.candles[0]?.quoteMint, "synthetic-quote");
+  assert.equal(page.chart.state === "observed" && page.chart.value.candles[0]?.quoteDecimals, 6);
   assert.equal(page.history.state, "observed");
   assert.ok(page.history.state === "observed" && page.history.value[0]?.state === "observed");
   assert.equal(page.history.value[0].value.baseSize, 9007199254740993n);

@@ -203,6 +203,29 @@ export function pageFromStore(
   const { subject, trades } = store.pageTradeSeries(mint);
   assertPageSubject(subject, inputs.identity);
   const candles: Candle[] = buildCandles(trades, inputs.interval ?? "1m");
+  return composeStoredPage(inputs, subject, candles, now);
+}
+
+/** HTTP page composition takes only a bounded set of whole, preaggregated candles. */
+export function pageFromHistory(
+  store: FileEventStore,
+  mint: string,
+  inputs: PageInputs,
+  now: number,
+  limit: number,
+  position?: string,
+): { page: TokenPage; nextPosition?: string; stale?: true } {
+  const subject: PageSubject = { mint, chain: "solana" };
+  assertPageSubject(subject, inputs.identity);
+  const { items, nextPosition, stale } = store.candleHistoryPage(mint, inputs.interval ?? "1m", limit, position, true);
+  return {
+    page: composeStoredPage(inputs, subject, items, now),
+    ...(nextPosition === undefined ? {} : { nextPosition }),
+    ...(stale ? { stale } : {}),
+  };
+}
+
+function composeStoredPage(inputs: PageInputs, subject: PageSubject, candles: Candle[], now: number): TokenPage {
   return composeTokenPage({
     identity: inputs.identity,
     tradeSubject: subject,

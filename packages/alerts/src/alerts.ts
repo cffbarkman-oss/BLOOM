@@ -10,6 +10,8 @@
  * a predicate, and a throttle so a busy wallet does not become a denial of service.
  */
 
+import { isSolanaAddress } from "./telegram-commands.js";
+
 export type Channel = "app" | "telegram" | "discord" | "webhook";
 
 export type AlertSource =
@@ -26,8 +28,10 @@ export interface AlertRule {
    * the host must validate the scoped reference. Delivery omits this metadata.
    */
   watchlistId?: string;
-  /** Minimum quote size, in lamports, for the event to count. */
+  /** Minimum quote size in the declared mint's exact base units. */
   minQuote?: bigint;
+  quoteMint?: string;
+  quoteDecimals?: number;
   /** Fire once per token within the retained first-touch history, rather than on every matching trade. */
   firstTouchOnly?: boolean;
   /** Minimum seconds between fires for this rule. */
@@ -39,6 +43,8 @@ export interface AlertEvent {
   wallet?: string;
   mint: string;
   quoteSize: bigint;
+  quoteMint?: string;
+  quoteDecimals?: number;
   at: number;
 }
 
@@ -66,6 +72,13 @@ export function emptyAlertState(): AlertState {
 
 export function firstTouchKey(rule: AlertRule, event: AlertEvent): string {
   return rule.id + ":" + event.mint;
+}
+
+function hasKnownQuote(value: { quoteMint?: string; quoteDecimals?: number }): boolean {
+  const { quoteMint, quoteDecimals } = value;
+  return typeof quoteMint === "string" && quoteMint.length >= 32 && quoteMint.length <= 44 && isSolanaAddress(quoteMint)
+    && typeof quoteDecimals === "number" && Number.isInteger(quoteDecimals) && quoteDecimals >= 0 && quoteDecimals <= 255
+    && (quoteMint !== "So11111111111111111111111111111111111111112" || quoteDecimals === 9);
 }
 
 /**
@@ -98,8 +111,12 @@ export function checkAlert(
     };
   }
 
-  if (rule.minQuote !== undefined && event.quoteSize < rule.minQuote) {
-    return { fire: false, reason: "below the value threshold" };
+  if (rule.minQuote !== undefined) {
+    if (!hasKnownQuote(rule) || !hasKnownQuote(event)) return { fire: false, reason: "quote denomination unavailable" };
+    if (rule.quoteMint !== event.quoteMint || rule.quoteDecimals !== event.quoteDecimals) {
+      return { fire: false, reason: "incompatible quote denomination" };
+    }
+    if (event.quoteSize < rule.minQuote) return { fire: false, reason: "below the value threshold" };
   }
 
   if (rule.throttleSeconds !== undefined && last !== undefined && event.at - last < rule.throttleSeconds) {

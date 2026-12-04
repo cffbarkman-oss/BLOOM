@@ -63,6 +63,12 @@ test("capture JSON preserves exact trade and nested settlement amounts", async (
   assert.equal(output.parsed.trades[0].solAmount, "1559679685");
   assert.equal(output.parsed.trades[0].cashback, "0");
   assert.equal(output.parsed.trades[0].user, user);
+  // This decoded capture does not attest to token precision. Do not supply a
+  // guessed quote mint or precision to make the raw amount appear usable.
+  const trade = output.parsed.trades[0];
+  assert.deepEqual(trade.tokenDenomination, { mint: trade.mint, decimals: null });
+  assert.deepEqual(trade.quoteDenomination, { mint: trade.quoteMint ?? "unknown",
+    decimals: trade.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : null });
   assert.deepEqual(output.settlements, [{
     signature: TRADE_CAPTURE.signature,
     grossQuote: "1559679685",

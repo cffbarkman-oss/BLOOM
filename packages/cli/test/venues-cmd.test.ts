@@ -61,6 +61,7 @@ test("basis --venues-file compares prices only for the requested Solana mint", (
   assert.match(result.stdout, /spread {4}100\.00% between orca \(low 0\.1\) and raydium \(high 0\.2\)/);
   assert.match(result.stdout, /coverage {2}3 pair\(s\), 1 without a price/);
   assert.match(result.stdout, /meteora\s+1\s+300/);
+  assert.match(result.stderr, /rejected pair rows 2.*incomplete/);
   assert.doesNotMatch(result.stdout, /unrelated|wrong-chain/);
 });
 
@@ -78,9 +79,16 @@ test("page --venues-file does not attribute another token's price to the page mi
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   const page = readFileSync(html, "utf8");
+  assert.match(result.stderr, /rejected venue pairs: 2/);
   assert.match(page, /Spread 100\.00% between orca \(low 0\.1\) and raydium \(high 0\.2\)/);
   assert.match(page, /<th>meteora<\/th><td>1 pair\(s\), 300 USD liquidity/);
   assert.doesNotMatch(page, /<th>unrelated<\/th>|<th>wrong-chain<\/th>/);
+  const json = spawnSync(process.execPath, [CLI, "page", MINT, "--store", store, "--venues-file", fixture, "--json"], {
+    encoding: "utf8", timeout: 10_000, env: {},
+  });
+  assert.ifError(json.error);
+  assert.equal(json.status, 0, json.stderr);
+  assert.equal(JSON.parse(json.stdout).rejectedVenuePairs, 2);
 });
 
 test("AUD-136: a missing finite spread is not always missing price coverage", () => {

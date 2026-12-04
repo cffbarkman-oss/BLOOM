@@ -3,8 +3,9 @@ import { test } from "node:test";
 import { evaluateAlert, emptyAlertState, type AlertRule, type AlertEvent } from "../src/alerts.js";
 import { deliver, stdoutChannel, fileChannel, type AlertChannel } from "../src/delivery.js";
 
-const rule: AlertRule = { id: "whale-sol", source: { kind: "token", mint: "MINT" }, minQuote: 1_000n, channels: ["app"] };
-const event: AlertEvent = { mint: "MINT", quoteSize: 5_000n, at: 1_795_000_000 };
+const QUOTE = "So11111111111111111111111111111111111111112";
+const rule: AlertRule = { id: "whale-sol", source: { kind: "token", mint: "MINT" }, minQuote: 1_000n, quoteMint: QUOTE, quoteDecimals: 9, channels: ["app"] };
+const event: AlertEvent = { mint: "MINT", quoteSize: 5_000n, quoteMint: QUOTE, quoteDecimals: 9, at: 1_795_000_000 };
 
 test("a decision that does not fire sends nothing and fails nothing", async () => {
   const decision = evaluateAlert({ ...rule, minQuote: 10_000n }, event, emptyAlertState());

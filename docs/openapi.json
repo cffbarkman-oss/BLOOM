@@ -100,6 +100,24 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -110,6 +128,35 @@
                 "schema": {
                   "$ref": "#/components/schemas/LegacyTokenPage"
                 }
+              }
+            },
+            "headers": {
+              "X-Bark-History-Partial": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Another indexed history window is available; not a completeness attestation."
+              },
+              "X-Bark-History-Cursor": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque continuation for the same history query."
+              },
+              "X-Bark-History-Stale": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Refresh could not establish a current view; results are retained last-known observations."
               }
             }
           },
@@ -190,6 +237,24 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -200,6 +265,35 @@
                 "schema": {
                   "type": "string"
                 }
+              }
+            },
+            "headers": {
+              "X-Bark-History-Partial": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Another indexed history window is available; not a completeness attestation."
+              },
+              "X-Bark-History-Cursor": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque continuation for the same history query."
+              },
+              "X-Bark-History-Stale": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Refresh could not establish a current view; results are retained last-known observations."
               }
             }
           },
@@ -296,6 +390,24 @@
                 "1d"
               ]
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -306,6 +418,35 @@
                 "schema": {
                   "$ref": "#/components/schemas/LegacyCandles"
                 }
+              }
+            },
+            "headers": {
+              "X-Bark-History-Partial": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Another indexed history window is available; not a completeness attestation."
+              },
+              "X-Bark-History-Cursor": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque continuation for the same history query."
+              },
+              "X-Bark-History-Stale": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Refresh could not establish a current view; results are retained last-known observations."
               }
             }
           },
@@ -589,6 +730,14 @@
               "minimum": 1,
               "maximum": 500
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -599,6 +748,35 @@
                 "schema": {
                   "type": "string"
                 }
+              }
+            },
+            "headers": {
+              "X-Bark-History-Partial": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Another indexed history window is available; not a completeness attestation."
+              },
+              "X-Bark-History-Cursor": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque continuation for the same history query."
+              },
+              "X-Bark-History-Stale": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Refresh could not establish a current view; results are retained last-known observations."
               }
             }
           },
@@ -669,6 +847,24 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -679,6 +875,35 @@
                 "schema": {
                   "$ref": "#/components/schemas/LegacyMarkers"
                 }
+              }
+            },
+            "headers": {
+              "X-Bark-History-Partial": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Another indexed history window is available; not a completeness attestation."
+              },
+              "X-Bark-History-Cursor": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque continuation for the same history query."
+              },
+              "X-Bark-History-Stale": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Refresh could not establish a current view; results are retained last-known observations."
               }
             }
           },
@@ -865,6 +1090,35 @@
                 "schema": {
                   "$ref": "#/components/schemas/LegacyTrades"
                 }
+              }
+            },
+            "headers": {
+              "X-Bark-History-Partial": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Another indexed history window is available; not a completeness attestation."
+              },
+              "X-Bark-History-Cursor": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Opaque continuation for the same history query."
+              },
+              "X-Bark-History-Stale": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "description": "Refresh could not establish a current view; results are retained last-known observations."
               }
             }
           },
@@ -15130,6 +15384,17 @@
           "quoteMint": {
             "type": "string"
           },
+          "quoteDecimals": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "trades": {
             "type": "integer",
             "minimum": 0
@@ -15435,6 +15700,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "partial": {
+            "const": true
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "stale": {
+            "const": true
           }
         },
         "required": [
@@ -15468,6 +15742,15 @@
           },
           "orderingUncertain": {
             "type": "boolean"
+          },
+          "partial": {
+            "const": true
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "stale": {
+            "const": true
           }
         },
         "required": [
@@ -15925,6 +16208,15 @@
           "events": {
             "type": "integer",
             "minimum": 0
+          },
+          "partial": {
+            "const": true
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "stale": {
+            "const": true
           }
         },
         "required": [
@@ -16046,8 +16338,14 @@
               "$ref": "#/components/schemas/LegacyTradeEvent"
             }
           },
+          "partial": {
+            "const": true
+          },
           "nextCursor": {
             "type": "string"
+          },
+          "stale": {
+            "const": true
           }
         },
         "required": [
@@ -27378,6 +27676,17 @@
                             },
                             "quoteMint": {
                               "type": "string"
+                            },
+                            "quoteDecimals": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [

@@ -3,6 +3,7 @@ token 8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump
   store      fixture://store
   trades     3
   window     120s between first and last trade
+  quote mint synthetic-quote (precision 6)
   last price 0.0000360000
   phase      curve (from the supplied launch config)
   risks      2 supplied by file (not fetched):
@@ -16,6 +17,7 @@ token chart 8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump
 
   store      fixture://store
   candles    3
+  quote mint synthetic-quote (precision 6)
   close      0.0000310000 -> 0.0000360000 (16.1% over this window)
   range      0.0000310000 .. 0.0000380000
 

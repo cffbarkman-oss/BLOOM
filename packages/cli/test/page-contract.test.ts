@@ -14,9 +14,9 @@ import { renderCandleSummary, renderPageFacts, summariseCandles, summarisePage }
 
 const MINT = "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump";
 const trades = [
-  { timestamp: 1_795_000_000, price: 0.000031, baseSize: 10n, quoteSize: 20n },
-  { timestamp: 1_795_000_060, price: 0.000038, baseSize: 10n, quoteSize: 20n },
-  { timestamp: 1_795_000_120, price: 0.000036, baseSize: 10n, quoteSize: 20n },
+  { timestamp: 1_795_000_000, price: 0.000031, baseSize: 10n, quoteSize: 20n, quoteMint: "synthetic-quote", quoteDecimals: 6 },
+  { timestamp: 1_795_000_060, price: 0.000038, baseSize: 10n, quoteSize: 20n, quoteMint: "synthetic-quote", quoteDecimals: 6 },
+  { timestamp: 1_795_000_120, price: 0.000036, baseSize: 10n, quoteSize: 20n, quoteMint: "synthetic-quote", quoteDecimals: 6 },
 ];
 
 const launch = { targetLamports: 85_000_000_000n, raisedLamports: 40_000_000_000n, reservedReleasedBps: 0 };

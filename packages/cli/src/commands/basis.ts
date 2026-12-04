@@ -147,7 +147,12 @@ async function commandBasis(args: Args): Promise<void> {
       }
       const parsed = parseDexScreenerPairs(payload, mint);
       const summary = summariseDexVenues(parsed.pairs);
-      if (summary.venues.length === 0) fail("venues: no pairs for " + mint, 1);
+      if (parsed.skipped > 0) {
+        process.stderr.write("venues: rejected pair rows " + parsed.skipped + " (scope or identity); report is incomplete" + String.fromCharCode(10));
+      }
+      if (summary.venues.length === 0) {
+        fail(parsed.skipped > 0 ? "venues: no accepted pair observations for " + mint : "venues: no pairs for " + mint, 1);
+      }
       process.stdout.write(
         renderVenueSpread({
           mint,

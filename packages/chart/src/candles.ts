@@ -32,6 +32,8 @@ export interface Trade {
   quoteSize: bigint;
   /** Explicit quote token mint, absent for legacy or implicit-quote sources. */
   quoteMint?: string;
+  /** Independently supplied quote precision, absent/null when unknown. */
+  quoteDecimals?: number | null;
 }
 
 export interface Candle {
@@ -46,6 +48,7 @@ export interface Candle {
   volumeQuote: bigint;
   /** Same denomination as the trades used to build the candle. */
   quoteMint?: string;
+  quoteDecimals?: number | null;
   trades: number;
 }
 
@@ -61,10 +64,16 @@ export function bucketStart(unixSeconds: number, interval: Interval): number {
 }
 
 /** Incomparable quote amounts and prices must not share a chart series. */
-function assertSingleQuoteMint(entries: readonly { quoteMint?: string }[]): void {
+function assertSingleQuoteMint(entries: readonly { quoteMint?: string; quoteDecimals?: number | null }[]): void {
   const quoteMint = entries[0]?.quoteMint;
+  const quoteDecimals = entries[0]?.quoteDecimals ?? null;
   if (entries.some((entry) => entry.quoteMint !== quoteMint)) {
     throw new Error("cannot combine different quote mints in one candle series");
+  }
+  if (entries.some((entry) => (entry.quoteDecimals ?? null) !== quoteDecimals
+    || (entry.quoteDecimals !== undefined && entry.quoteDecimals !== null &&
+        (!Number.isInteger(entry.quoteDecimals) || entry.quoteDecimals < 0 || entry.quoteDecimals > 255)))) {
+    throw new Error("incompatible quote precision in candle series");
   }
 }
 
@@ -101,6 +110,7 @@ export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
         volumeBase: trade.baseSize,
         volumeQuote: trade.quoteSize,
         ...(trade.quoteMint === undefined ? {} : { quoteMint: trade.quoteMint }),
+        ...(trade.quoteDecimals === undefined ? {} : { quoteDecimals: trade.quoteDecimals }),
         trades: 1,
       });
       continue;
@@ -144,6 +154,7 @@ export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
       volumeBase: existing.volumeBase + candle.volumeBase,
       volumeQuote: existing.volumeQuote + candle.volumeQuote,
       ...(candle.quoteMint === undefined ? {} : { quoteMint: candle.quoteMint }),
+      ...(candle.quoteDecimals === undefined ? {} : { quoteDecimals: candle.quoteDecimals }),
       trades: existing.trades + candle.trades,
     });
   }

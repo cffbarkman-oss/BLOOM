@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { summarisePage, renderPageFacts } from "../src/chart-page.js";
 
-const trade = (timestamp: number, price: number) => ({ timestamp, price });
+const trade = (timestamp: number, price: number) => ({ timestamp, price, quoteMint: "synthetic-quote", quoteDecimals: 6 });
 
 test("an empty store reports no activity and lists what is missing", () => {
   const facts = summarisePage([], []);
@@ -19,6 +19,13 @@ test("the window is between the first and last trade, not the process clock", ()
   assert.equal(facts.lastAt, 1_090);
   assert.equal(facts.spanSeconds, 90);
   assert.equal(facts.lastPrice, 2);
+});
+
+test("AUD-064: the page's last observation follows time, retaining supplied order for ties", () => {
+  const facts = summarisePage([trade(1_090, 2), trade(1_090, 3), trade(1_000, 1)], [{ time: 1_000 }]);
+  assert.equal(facts.lastPrice, 3);
+  assert.equal(facts.quoteMint, "synthetic-quote");
+  assert.equal(facts.quoteDecimals, 6);
 });
 
 test("phase is never inferred from the presence of trades", () => {

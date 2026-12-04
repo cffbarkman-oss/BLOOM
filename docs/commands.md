@@ -50,6 +50,8 @@ script cannot trust.
 **Exit codes:** 0 decoded · 1 transaction not found
 **JSON shape:** not checked: needs an RPC endpoint and a known signature
 
+Capture JSON preserves raw bigint decimal strings and adds token and quote denomination metadata to each decoded trade. A missing observed quote mint is unknown; unestablished precision is null. This is decoded evidence, not settlement or valuation approval.
+
 ## curve
 
     bark-recon curve <mint>
@@ -180,7 +182,7 @@ Watch pairs each lag sample with the event count from that same reading; an abse
 
 **Exit codes:** 0 ok · 1 not ready / duplicate / malformed existing label file · 2 usage error
 
-Invalid label add candidates exit 2; duplicate or malformed existing label files exit 1 without appending. Label cost reports parse problems on stderr and exits 1 without an estimate for malformed rows.
+Invalid label add candidates exit 2; duplicate or malformed existing label files exit 1 without appending. Label cost reports parse problems on stderr and exits 1 without an estimate for malformed rows. Label export includes rejected source label counts and refuses output paths aliasing either input, including hard links and symlinks.
 
 ## alerts
 
@@ -191,7 +193,7 @@ Invalid label add candidates exit 2; duplicate or malformed existing label files
 **Exit codes:** 0 ok · 2 usage error
 **JSON shape:** checked in the CLI harness
 
-Discord and generic webhook dry-run previews show HTTPS scheme and host (including nondefault port) only. Request bodies remain available; destination paths, queries, credentials and fragments are omitted.
+Dry-run minQuote is a canonical decimal base-unit string and requires an explicit quoteMint with known quoteDecimals (the canonical native SOL mint establishes nine). Unknown or incompatible quote denominations do not consume rule state. Replay canonicalizes occurrences before event-time sorting, retains the first conflicting observation and reports malformed rows, conflictingTrades, identityIncomplete and orderUnknown. RPC holder proposals expose owner identity, largest-account coverage and unknown observation context. Discord and generic webhook previews show HTTPS scheme and host (including nondefault port) only. Request bodies remain available; destination paths, queries, credentials and fragments are omitted.
 
 ## page
 
@@ -202,7 +204,7 @@ Discord and generic webhook dry-run previews show HTTPS scheme and host (includi
 **Exit codes:** 0 ok · 1 read or artifact write failed · 2 usage or invalid configuration
 **JSON shape:** checked in the CLI harness
 
-JSON output is a single document on stdout after requested artifact writes succeed. HTML and SVG are written only to files; progress goes to stderr in JSON mode. SVG is generated when there are candles.
+JSON output is a single document on stdout after requested artifact writes succeed. HTML and SVG are written only to files; progress goes to stderr in JSON mode. SVG is generated when there are candles. Nonempty chart history must establish one compatible quote mint and precision key; unresolved or mixed quote identity is rejected before publishing artifacts. JSON and terminal summaries name the quote mint; null precision is unknown, not zero. Empty history has no quote denomination. Optional venue input reports its rejected-pair count in JSON or on stderr.
 
 ## believe
 
@@ -222,6 +224,8 @@ JSON output is a single document on stdout after requested artifact writes succe
 **Exit codes:** 0 alert or no alert · 1 no pair (text and JSON; JSON liquidityUsd and alert are null) · 2 usage, invalid observation or unreadable baseline error
 **JSON shape:** checked in the CLI harness
 
+The observation must contain an explicit pair list scoped to the requested mint on Solana, with pair and venue identities and finite nonnegative liquidity. Fixture arrays are also accepted if every row has this evidence. An empty list means no pair; unknown, malformed, mixed-scope or failed observations preserve the baseline.
+
 ## leaderboard
 
     bark-recon leaderboard fills.jsonl --top 10
@@ -231,7 +235,7 @@ JSON output is a single document on stdout after requested artifact writes succe
 **Exit codes:** 0 ranked · 2 missing or malformed fills
 **JSON shape:** checked in the CLI harness
 
-Both leaderboard and pnlcard accept JSON Lines fills: nonempty string id, wallet and mint; side exactly buy or sell; at as finite, nonnegative Unix seconds within the safe numeric range. baseSize (positive) and quoteSize (nonnegative) are integer base units, supplied as quoted decimal integers to preserve exact bigint values, or nonnegative safe JSON integer numbers in plain decimal notation (no fraction or exponent). The original integer number tokens are checked before accepting them, so rounding during JSON decoding cannot disguise a fraction. Optional slot, transactionIndex and index must be nonnegative safe integers in plain decimal notation; optional signature and source must be nonempty strings. Blank lines are ignored. A malformed fill aborts the entire import with exit 2 and a line/field diagnostic rather than producing a partial report.
+Both leaderboard and pnlcard accept JSON Lines fills: nonempty string id, wallet and mint; side exactly buy or sell; at as finite, nonnegative Unix seconds within the safe numeric range. baseSize (positive) and quoteSize (nonnegative) are integer base units, supplied as quoted decimal integers to preserve exact bigint values, or nonnegative safe JSON integer numbers in plain decimal notation (no fraction or exponent). The original integer number tokens are checked before accepting them, so rounding during JSON decoding cannot disguise a fraction. Optional slot, transactionIndex and index must be nonnegative safe integers in plain decimal notation; optional signature and source must be nonempty strings. Blank lines are ignored. A malformed fill aborts the entire import with exit 2 and a line/field diagnostic rather than producing a partial report. Each fill must name its quoteMint; optional quoteDecimals is null or an integer 0..255. A canonical native SOL mint establishes precision 9. The legacy single-unit report refuses unknown mints or unlike denomination keys, including incompatible precision. A known mint with unresolved precision is retained as null in raw-unit reporting, never inferred as a human-unit value. JSON includes quoteMint and quoteDecimals alongside exact-string amounts.
 
 ## sentiment
 
@@ -251,7 +255,7 @@ Both leaderboard and pnlcard accept JSON Lines fills: nonempty string id, wallet
 **Exit codes:** 0 rendered · 2 missing wallet, missing or malformed fills
 **JSON shape:** not checked: undefined
 
-Uses the same exact base-unit JSON Lines validation as leaderboard. Any malformed fill is reported with its physical line number and exit 2; no PnL card is produced.
+Uses the same exact base-unit JSON Lines and quote denomination validation as leaderboard. Any malformed fill is reported with its physical line number and exit 2; no PnL card is produced. A wallet with no observed fills cannot produce a denomination-qualified card.
 
 ## resolve
 

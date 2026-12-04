@@ -28,33 +28,51 @@ export interface HolderShareReport {
   /** These RPC methods discard context slots; no same-slot or freshness guarantee. */
   observationContext: "unknown";
   totalSupply: bigint;
+  decimals: number;
   listedSupply: bigint;
   observedSupply: bigint;
   largestRows: number;
   resolvedAccounts: number;
 }
 
+/** Validate supply and largest-account input identically for RPC and fixture adapters. */
+export function parseHolderSupply(value: unknown): { amount: bigint; decimals: number } {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new TypeError("invalid token supply record");
+  const { amount, decimals } = value as Record<string, unknown>;
+  if (typeof decimals !== "number" || !Number.isInteger(decimals) || decimals < 0 || decimals > 255) {
+    throw new RangeError("invalid token supply decimals");
+  }
+  return { amount: parseHolderAmount(amount), decimals };
+}
+
+export function parseLargestHolderRows(value: unknown): Array<{ address: string; amount: bigint }> {
+  if (!Array.isArray(value)) throw new TypeError("expected a largest-accounts array");
+  const seen = new Set<string>();
+  return value.map((row: unknown) => {
+    if (typeof row !== "object" || row === null || Array.isArray(row)) throw new TypeError("invalid largest-account row");
+    const { address, amount } = row as Record<string, unknown>;
+    if (typeof address !== "string" || address.trim() === "") throw new TypeError("missing token account address");
+    if (seen.has(address)) throw new Error("duplicate token account in largest-account snapshot");
+    seen.add(address);
+    return { address, amount: parseHolderAmount(amount) };
+  });
+}
+
 export async function holderShareReport(source: HolderSource, mint: string): Promise<HolderShareReport> {
-  const supply = await source.getTokenSupply(mint);
-  if (supply === null) {
+  const live = await source.getTokenSupply(mint);
+  if (live === null) {
     throw new Error("no token supply for " + mint);
   }
-  if (!Number.isInteger(supply.decimals) || supply.decimals < 0 || supply.decimals > 255) {
-    throw new RangeError("invalid token supply decimals for " + mint);
-  }
-  const total = parseHolderAmount(supply.amount);
+  const supply = parseHolderSupply(live);
+  const total = supply.amount;
   if (total <= 0n) {
     throw new Error("token supply is zero for " + mint);
   }
-  const largest = await source.getTokenLargestAccounts(mint);
-  const seen = new Set<string>();
+  const largest = parseLargestHolderRows(await source.getTokenLargestAccounts(mint));
   const listedAmounts: bigint[] = [];
   const addresses: string[] = [];
   for (const account of largest) {
-    if (typeof account.address !== "string" || account.address.trim() === "") throw new TypeError("missing token account address");
-    if (seen.has(account.address)) throw new Error("duplicate token account in largest-account snapshot");
-    seen.add(account.address);
-    const amount = parseHolderAmount(account.amount);
+    const amount = account.amount;
     listedAmounts.push(amount);
     if (amount > 0n) addresses.push(account.address);
   }
@@ -66,7 +84,7 @@ export async function holderShareReport(source: HolderSource, mint: string): Pro
   const resolvedAmounts: bigint[] = [];
   for (const [index, address] of addresses.entries()) {
     const account = accounts[index];
-    if (!account || account.executable || !isTokenProgram(account.owner)) {
+    if (!account || account.executable !== false || !isTokenProgram(account.owner)) {
       throw new Error("could not resolve token account owner for " + address);
     }
     const data = decodeAccountData(account);
@@ -92,11 +110,10 @@ export async function holderShareReport(source: HolderSource, mint: string): Pro
   const facts: HolderFact[] = [...byOwner].map(([address, amount]) => ({ address, shareBps: Number((amount * 10_000n) / total) }));
   facts.sort((a, b) => b.shareBps - a.shareBps);
   return { facts, identity: "owner", coverage: "largest-accounts-only", observationContext: "unknown",
-    totalSupply: total, listedSupply, observedSupply, largestRows: largest.length, resolvedAccounts: accounts.length };
+    totalSupply: total, decimals: supply.decimals, listedSupply, observedSupply, largestRows: largest.length, resolvedAccounts: accounts.length };
 }
 
 export async function holderShares(source: HolderSource, mint: string): Promise<HolderFact[]> {
-  // TODO(frontier: F16) The protected CLI caller must propagate coverage and unknown context
-  // rather than presenting these observed owner-account balances as a complete distribution.
+  // Legacy facts-only helper; proposal callers should use holderShareReport for coverage.
   return (await holderShareReport(source, mint)).facts;
 }

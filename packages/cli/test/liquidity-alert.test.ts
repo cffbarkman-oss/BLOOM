@@ -15,11 +15,11 @@ test("liqalert rejects invalid liquidity without corrupting the persisted baseli
   const dir = mkdtempSync(join(tmpdir(), "bark-liqalert-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const state = join(dir, "state.json");
-  const fixture = join(dir, "pairs.json");
+  const fixture = join(dir, "pairs.synthetic.json");
   const baseline = JSON.stringify({ [MINT]: { usd: 100, observedAt: 1, peakUsd: 100 } }) + "\n";
   writeFileSync(state, baseline);
   const run = (usd: number) => {
-    writeFileSync(fixture, JSON.stringify({ pairs: [{ liquidity: { usd } }] }));
+    writeFileSync(fixture, JSON.stringify({ synthetic: true, pairs: [scopedPair(usd)] }));
     const result = spawnSync(process.execPath, [CLI, "liqalert", MINT, "--fixture", fixture, "--state", state, "--json"], {
       encoding: "utf8", timeout: 10_000, env: {},
     });
@@ -187,4 +187,44 @@ test("AUD-108: script and CLI preserve persisted cooldown between invocations", 
   assert.equal(JSON.parse(expired.stdout).alert.dropBps, 5000);
 });
 
-test.todo("TODO(frontier: F16) AUD-130/010: protected liqalert CLI reader validates chain and scoped pair identity and distinguishes malformed from empty; FRONTIER-WORK F16 Money-moving audit remediation");
+function scopedPair(usd: number) {
+  return { synthetic: true, chainId: "solana", dexId: "synthetic-dex", pairAddress: "synthetic-pair",
+    baseToken: { address: MINT }, quoteToken: { address: "synthetic-quote" }, liquidity: { usd } };
+}
+
+test("AUD-010/130: liquidity preview only persists complete scoped observations", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-liqalert-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const state = join(dir, "state.synthetic.json");
+  const fixture = join(dir, "pairs.synthetic.json");
+  const baseline = JSON.stringify({ [MINT]: { usd: 100, observedAt: 1, peakUsd: 100 } });
+  writeFileSync(state, baseline);
+  for (const [payload, expected] of [
+    [{ synthetic: true, pairs: [] }, 1],
+    [{ synthetic: true, pairs: null }, 2],
+    [{ synthetic: true, pairs: [{ ...scopedPair(50), chainId: "base" }] }, 2],
+  ] as const) {
+    writeFileSync(fixture, JSON.stringify(payload));
+    const result = runWriter([CLI, "liqalert", MINT, "--fixture", fixture, "--state", state, "--json"]);
+    assert.equal(result.status, expected, result.stderr);
+    assert.equal(readFileSync(state, "utf8"), baseline);
+    if (expected === 1) assert.equal(JSON.parse(result.stdout).liquidityUsd, null);
+    else assert.match(result.stderr, /liquidity observation/);
+  }
+});
+
+test("AUD-010: an unavailable provider response preserves the last liquidity observation", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-liqalert-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const state = join(dir, "state.synthetic.json");
+  const baseline = JSON.stringify({ [MINT]: { usd: 100, observedAt: 1, peakUsd: 100 } });
+  writeFileSync(state, baseline);
+  const offline = "data:text/javascript," + encodeURIComponent(
+    'globalThis.fetch = async () => Response.json({ synthetic: true, pairs: [] }, { status: 503 });',
+  );
+  const result = runWriter(["--import", offline, CLI, "liqalert", MINT, "--state", state, "--json"]);
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /liquidity HTTP status 503/);
+  assert.equal(readFileSync(state, "utf8"), baseline);
+});

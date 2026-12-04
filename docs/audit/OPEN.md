@@ -11,25 +11,17 @@ non-money backlog. F16 covers money-moving and retained frontier boundaries (inc
 AUD-016's F17 review). An assignment does not authorize edits across protected regions.
 See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.md).
 
-## medium (33)
+## medium (25)
 
 ### Prompt 47
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-010 | partial | bbcc18f | [WAVE2-STATUS.md:185](WAVE2-STATUS.md#L185) | Read-only capture/sampler/decay residual addressed — Shared observed/empty/unavailable result, complete scoped pair evidence with distinct timeout, provider failure, malformed and mismatch outcomes. Eval capture/sampler and venue identity tests. Legacy CLI liquidity adapter open (F16). |
-| AUD-021 | partial | b114359 | [WAVE2-STATUS.md:164](WAVE2-STATUS.md#L164) | Partial — STOP F16 — Exact mint/precision key and per-denomination token metrics, unknown rows excluded from monetary statistics; market preserves supplied chart mint. PnL, alert, legacy chart and CLI contract remain open; protected CLI main drops quote provenance. Existing indexed amounts unchanged. |
-| AUD-030 | partial | bbcc18f | [WAVE2-STATUS.md:188](WAVE2-STATUS.md#L188) | Original fix retained; STOP F16 — Protected CLI export must reject output aliases of either source (path and file identity); existing preservation tests retained and new TODO. |
-| AUD-033 | partial | b114359 | [WAVE2-STATUS.md:165](WAVE2-STATUS.md#L165) | Original serialization fix retained; residual open — STOP F16 — Metrics API emits decimal string with denomination, but protected CLI capture/quote/leaderboard JSON adapters require review. |
-| AUD-053 | partial | bbcc18f | [WAVE2-STATUS.md:191](WAVE2-STATUS.md#L191) | Chronology residual addressed; prior denomination STOP remains — Known-slot/transaction/occurrence subsequence contradictions through legacy rows mark orderUnknown. No FIFO calculation change or claim of economic reconciliation. |
-| AUD-054 | partial | b114359 | [WAVE2-STATUS.md:167](WAVE2-STATUS.md#L167) | Original amount extraction fix retained; denomination residual open — Missing quote mint is not evidence of SOL; legacy imports still lack proven denomination. |
-| AUD-064 | partial | b114359 | [WAVE2-STATUS.md:168](WAVE2-STATUS.md#L168) | Read-only metrics denomination residual addressed — Time/replay-order price range separately per known quote key; property regression rejects single raw range for mixed quotes. Legacy chart/report contracts remain open. |
-| AUD-066 | partial | bbcc18f | [WAVE2-STATUS.md:194](WAVE2-STATUS.md#L194) | Original non-trade fix retained; STOP F16 — CLI canonical occurrence validation/dedupe and earlier denomination contract remain open; TODO for protected replay adapter. |
-| AUD-130 | partial | bbcc18f | [WAVE2-STATUS.md:195](WAVE2-STATUS.md#L195) | Partial — STOP F16 — Shared pair chain/venue/address/base/quote identity validator in DexScreener reports and label/liquidity/watchlist observations; mismatch cannot become label evidence. Protected CLI liquidity and diagnostics integration remains open. |
-| AUD-132 | partial | bbcc18f | [WAVE2-STATUS.md:197](WAVE2-STATUS.md#L197) | Partial — STOP F16 — Owner/account identities and largest-account coverage, separate observation contexts and exact listed/refreshed conservation in read helper; protected CLI coverage/full-mode propagation remains open. |
-| AUD-133 | partial | bbcc18f | [WAVE2-STATUS.md:198](WAVE2-STATUS.md#L198) | Read helper residual addressed; STOP F16 for protected CLI — Canonical exact nonnegative decimal amounts and valid precision at fixture/read helper boundaries. Protected live/fixture adapter parsing cannot fully migrate. |
-| AUD-134 | partial | bbcc18f | [WAVE2-STATUS.md:199](WAVE2-STATUS.md#L199) | Partial — STOP F16 — FileLabelStore diagnoses conflicting duplicate claims and exposes accepted/rejected/duplicate counts in wallet resolution; label join and readiness carry import rejections; CLI export discards parsed diagnostics (existing line warnings retained, upstream count not asserted). TODO to pass full LabelFile. |
-| AUD-153 | partial | bbcc18f | [WAVE2-STATUS.md:200](WAVE2-STATUS.md#L200) | Original event-time fix retained; STOP F16 — Existing distinct-event dry-run throttle regression green. Canonical dedupe/conflict selection before sort and equal-time fallback uncertainty require protected CLI entry point; TODO tests. |
+| AUD-021 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:353](WAVE2-STATUS.md#L353) | Partial — STOP F16 — CLI imports, reports, alert thresholds and chart copies preserve quote evidence; reject unknown or mixed quote units before legacy single-unit reporting. Per-denomination wallet grouping, legacy provenance and scoped multi-quote chart views remain F16. |
+| AUD-033 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:346](WAVE2-STATUS.md#L346) | Partial — STOP F16 — Existing exact-decimal serializer retained; decoded capture reports token and quote identity/precision evidence without inferring missing metadata. Protected quote adapter remains open. |
+| AUD-053 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:354](WAVE2-STATUS.md#L354) | Partial — STOP F16 — Retain original chronology fix and reject incompatible quote inputs at CLI report boundary; denomination-aware FIFO grouping and valuation remain F16. |
+| AUD-054 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:355](WAVE2-STATUS.md#L355) | Partial — STOP F16 — Fill extraction validates and preserves supplied quote mint/precision, CLI report rejects unknown or incompatible denomination. No invented legacy mint; wallet-side grouping remains F16. |
+| AUD-064 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:356](WAVE2-STATUS.md#L356) | Partial — STOP F16 — CLI chart summary requires a named compatible series, carries precision evidence, and page last follows observation time. Server/legacy mixed-quote selection and coverage require reviewed contract. |
 
 ### F16
 
@@ -56,7 +48,7 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-151 | document-only | — | [FIX-STATUS.md:81](FIX-STATUS.md#L81) | documented only (money-moving) — money-moving area: documented only |
 | AUD-152 | document-only | — | [FIX-STATUS.md:82](FIX-STATUS.md#L82) | documented only (money-moving) — money-moving area: documented only |
 
-## low (30)
+## low (27)
 
 ### Prompt 45
 
@@ -71,14 +63,6 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-068 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:325](WAVE2-STATUS.md#L325) | Partial — STOP F16 — Pumpfun/PumpSwap log parsers, detailed decoders and migration markers require expected-program invocation context; the protected PumpLaunchWatcher remains open. |
 | AUD-071 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:327](WAVE2-STATUS.md#L327) | Partial — STOP F16 — Local cancellation cannot become subscribed again on a late acknowledgement; protected message/open methods still require pending-request correlation and socket isolation. |
 | AUD-113 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:328](WAVE2-STATUS.md#L328) | Partial — STOP F16 — Shared sanitized read errors for venue market-data adapters; raw protected HTTP client and transaction-adjacent quote/reporting paths remain open. |
-
-### Prompt 47
-
-| ID | Status | Commit | Source row | Disposition |
-| --- | --- | --- | --- | --- |
-| AUD-177 | open | — | — | No disposition in either table. |
-| AUD-178 | open | — | — | No disposition in either table. |
-| AUD-182 | open | — | — | No disposition in either table. |
 
 ### F16
 
@@ -97,7 +81,7 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-106 | open | — | — | No disposition in either table. |
 | AUD-110 | open | — | — | No disposition in either table. |
 | AUD-111 | open | — | — | No disposition in either table. |
-| AUD-112 | open | — | [WAVE2-STATUS.md:116](WAVE2-STATUS.md#L116) | Open — STOP F16 — Out of scope (fee/reward unit naming; F16). |
+| AUD-112 | open | — | [WAVE2-STATUS.md:347](WAVE2-STATUS.md#L347) | Open — STOP F16 — Protected rewards unit terminology and representation require frontier review; no fee/rate arithmetic or unit reinterpretation. |
 | AUD-114 | open | — | — | No disposition in either table. |
 | AUD-149 | open | — | — | No disposition in either table. |
 | AUD-157 | open | — | — | No disposition in either table. |
@@ -108,13 +92,7 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-183 | open | — | — | No disposition in either table. |
 | AUD-184 | open | — | — | No disposition in either table. |
 
-## info (2)
-
-### Prompt 47
-
-| ID | Status | Commit | Source row | Disposition |
-| --- | --- | --- | --- | --- |
-| AUD-187 | open | — | — | No disposition in either table. |
+## info (1)
 
 ### F16
 

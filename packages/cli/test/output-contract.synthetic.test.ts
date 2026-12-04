@@ -17,7 +17,7 @@ function setup(t: TestContext) {
   writeFileSync(store, JSON.stringify({
     synthetic: true, id: "synthetic:0", kind: "trade", source: "pumpfun", slot: 1, index: 0,
     signature: "synthetic", mint, blockTime: 1795000000,
-    payload: { price: 1, baseSize: "10", quoteSize: "10", trader: "synthetic-trader", side: "buy" },
+    payload: { price: 1, baseSize: "10", quoteSize: "10", quoteMint: "synthetic-quote", quoteDecimals: 6, trader: "synthetic-trader", side: "buy" },
   }) + "\n");
   const run = (...args: string[]) => {
     const result = spawnSync(process.execPath, ["--import", offline, CLI, ...args], {
@@ -35,13 +35,39 @@ test("AUD-180: page JSON is one document and requested HTML and SVG go to files"
   const html = join(dir, "page.html");
   const result = run("page", mint, "--store", store, "--out", svg, "--html", html, "--json");
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(JSON.parse(result.stdout).mint, mint);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.mint, mint);
+  assert.equal(report.quoteMint, "synthetic-quote");
+  assert.equal(report.quoteDecimals, 6);
+  assert.equal(report.chart.quoteMint, "synthetic-quote");
+  assert.equal(report.chart.quoteDecimals, 6);
   assert.match(readFileSync(svg, "utf8"), /<svg/);
   assert.match(readFileSync(html, "utf8"), /<html/);
   assert.match(result.stderr, /wrote /);
   const text = run("page", mint, "--store", store, "--html", html);
   assert.equal(text.status, 0, text.stderr);
   assert.match(text.stdout, /wrote /);
+});
+
+test("AUD-021/AUD-064: unresolved or mixed chart history refuses JSON and artifacts", t => {
+  const { dir, store, run } = setup(t);
+  const first = JSON.parse(readFileSync(store, "utf8"));
+  const svg = join(dir, "chart.svg");
+  const html = join(dir, "page.html");
+  for (const payload of [
+    { ...first.payload, quoteMint: undefined },
+    { ...first.payload, quoteMint: "another-quote" },
+    { ...first.payload, quoteDecimals: 9 },
+  ]) {
+    writeFileSync(store, [first, { ...first, id: "synthetic-next:0", signature: "synthetic-next", slot: 2, payload }]
+      .map(row => JSON.stringify(row)).join("\n") + "\n");
+    const result = run("page", mint, "--store", store, "--out", svg, "--html", html, "--json");
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /quote denomination/);
+    assert.equal(result.stdout, "");
+    assert.equal(existsSync(svg), false);
+    assert.equal(existsSync(html), false);
+  }
 });
 
 test("AUD-180: optional input and artifact failures do not print a JSON success result", t => {
@@ -60,11 +86,13 @@ test("AUD-181: liquidity observation exit status is independent of output format
   const { dir, run } = setup(t);
   const fixture = join(dir, "pairs.synthetic.json");
   const state = join(dir, "state.synthetic.json");
+  const identity = { synthetic: true, chainId: "solana", dexId: "synthetic-dex", pairAddress: "p",
+    baseToken: { address: mint }, quoteToken: { address: "synthetic-quote" } };
   for (const [pairs, expected, usd] of [
     [[], 1, null],
-    [[{ liquidity: { usd: 100 } }], 0, 100],
-    [[{ liquidity: { usd: 0 } }], 0, 0],
-    [[{ liquidity: { usd: -1 } }], 2, null],
+    [[{ ...identity, liquidity: { usd: 100 } }], 0, 100],
+    [[{ ...identity, liquidity: { usd: 0 } }], 0, 0],
+    [[{ ...identity, liquidity: { usd: -1 } }], 2, null],
   ] as const) {
     writeFileSync(fixture, JSON.stringify({ synthetic: true, pairs }));
     for (const json of [false, true]) {

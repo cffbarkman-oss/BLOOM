@@ -19,6 +19,8 @@ export interface TradePayload {
   quoteSize: bigint;
   /** Explicit quote token mint, absent for legacy or implicit-quote sources. */
   quoteMint?: string;
+  /** Independently supplied quote precision, absent/null when unknown. */
+  quoteDecimals?: number | null;
   /** The wallet that traded, when the venue exposes it. Absent means unknown, not zero. */
   trader?: string;
   /** Which side the trader took. Absent means the decoder could not determine it. */
@@ -42,6 +44,7 @@ export function tradeFromEvent(event: EventEnvelope<TradePayload>): Trade {
     baseSize: event.payload.baseSize,
     quoteSize: event.payload.quoteSize,
     ...(event.payload.quoteMint === undefined ? {} : { quoteMint: event.payload.quoteMint }),
+    ...(event.payload.quoteDecimals === undefined ? {} : { quoteDecimals: event.payload.quoteDecimals }),
   };
 }
 

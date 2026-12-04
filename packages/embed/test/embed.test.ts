@@ -131,3 +131,9 @@ test("embedUrl produces a verifiable URL", () => {
   );
   assert.deepEqual(verified, { ok: true });
 });
+
+test("the exact expiry second is excluded", () => {
+  const signed = request();
+  assert.deepEqual(verifyEmbed(signed, policy(), signed.expiresAt - 1), { ok: true });
+  assert.deepEqual(verifyEmbed(signed, policy(), signed.expiresAt), { ok: false, reason: "expired" });
+});

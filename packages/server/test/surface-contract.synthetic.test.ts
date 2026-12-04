@@ -91,7 +91,7 @@ test("ordinary legacy read failure uses the shared public error envelope and req
   const dir = mkdtempSync(join(tmpdir(), "bark-read-unavailable-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const store = new FileEventStore(join(dir, "events.synthetic.jsonl"));
-  store.snapshot = () => { throw new Error("synthetic store read unavailable"); };
+  store.tradeHistoryPage = () => { throw new Error("synthetic store read unavailable"); };
   const h = fixture(t, {
     store,
     sink: record => { records.push(record); },

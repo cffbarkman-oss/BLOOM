@@ -10,15 +10,14 @@
  */
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { apiError, decodeCursor, isExhausted, mapRequestError, matchRoute, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
+import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, mapRequestError, matchRoute, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
-import { buildCandles, renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
-import { pageFromStore, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
-import { canonicalEventId, compareEvents } from "@bark/stream";
+import { renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
+import { MAX_HISTORY_ITEMS, pageFromHistory, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { assertPageSubject, PageIdentityMismatch, renderHtmlPage, type PageHtmlView, type PageSubject, type TokenPage } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
 import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
@@ -409,6 +408,38 @@ export function createServer(options: ServerOptions): Server {
   return server;
 }
 
+/** Parse one route-scoped position. Unknown positions in a well-formed cursor restart
+ * at the latest (or first, for markers) page, as with existing trade cursors. */
+function historyPosition(url: URL, scope: string, res: ServerResponse, requestId: string, headers: Record<string, string>):
+  { position?: string } | null {
+  const values = url.searchParams.getAll("cursor");
+  if (values.length === 0) return {};
+  const position = values.length === 1 ? decodeCursor(values[0]!, scope) : null;
+  if (position !== null) return { position };
+  const failure = mapRequestError("invalid_cursor", requestId);
+  json(res, failure.status, failure.body, { ...headers, "cache-control": "no-store" });
+  return null;
+}
+
+type HistoryContinuation = { partial?: true; nextCursor?: string; stale?: true };
+function historyContinuation(nextPosition: string | undefined, scope: string, stale?: true): HistoryContinuation {
+  return {
+    ...(nextPosition === undefined ? {} : { partial: true, nextCursor: encodeCursor(nextPosition, scope) }),
+    ...(stale ? { stale } : {}),
+  };
+}
+
+function historyHeaders(continuation: HistoryContinuation): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (continuation.nextCursor !== undefined) {
+    headers["x-bark-history-partial"] = "true";
+    headers["x-bark-history-cursor"] = continuation.nextCursor;
+  }
+  if (continuation.stale) headers["x-bark-history-stale"] = "true";
+  if (continuation.nextCursor !== undefined || continuation.stale) headers["cache-control"] = "no-store";
+  return headers;
+}
+
 function dispatch(path: string, ctx: RouteContext, requestId: string, headers: Record<string, string>): void {
   const { res, url, params, store } = ctx;
 
@@ -421,24 +452,13 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/trades") {
     const mint = url.searchParams.get("mint") ?? undefined;
     const limitParam = Number(url.searchParams.get("limit") ?? "50");
-    const cursor = url.searchParams.get("cursor") ?? undefined;
-    if (url.searchParams.getAll("cursor").length > 1 ||
-        (cursor !== undefined && decodeCursor(cursor, path) === null)) {
-      const failure = mapRequestError("invalid_cursor", requestId);
-      json(res, failure.status, failure.body, { ...headers, "cache-control": "no-store" });
-      return;
-    }
-    const events = store
-      .snapshot()
-      .filter((event) => event.kind === "trade" && (mint === undefined || event.mint === mint))
-      .sort((a, b) => compareEvents(b, a));
-    // The display ID on a legacy row need not be unique. Page by the canonical occurrence
-    // instead, retaining the original event envelope on the wire. Old raw-ID cursors are
-    // stale positions and restart at the first page.
-    const { items, nextCursor } = paginate(events.map(event => ({
-      id: canonicalEventId(event), event,
-    })), limitParam, cursor, path);
-    json(res, 200, { items: items.map(item => item.event), ...(nextCursor === undefined ? {} : { nextCursor }) }, headers);
+    const cursor = historyPosition(url, path, res, requestId, headers);
+    if (cursor === null) return;
+    // Preserve the existing canonical occurrence cursor and replay order, using a stored
+    // ordered index instead of copying/sorting the full journal before applying the limit.
+    const { items, nextPosition, stale } = store.tradeHistoryPage(mint, clampLimit(limitParam), cursor.position);
+    const continuation = historyContinuation(nextPosition, path, stale);
+    json(res, 200, { items, ...continuation }, { ...headers, ...historyHeaders(continuation) });
     return;
   }
 
@@ -454,8 +474,13 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       );
       return;
     }
-    const candles = buildCandles(store.tradesFor(mint), interval);
-    json(res, 200, { mint, interval, candles, orderingUncertain: store.orderingUncertainFor(mint) }, headers);
+    const scope = JSON.stringify([path, mint, interval]);
+    const cursor = historyPosition(url, scope, res, requestId, headers);
+    if (cursor === null) return;
+    const limit = Number(url.searchParams.get("limit") ?? MAX_HISTORY_ITEMS);
+    const { items: candles, orderingUncertain, nextPosition, stale } = store.candleHistoryPage(mint, interval, limit, cursor.position);
+    const continuation = historyContinuation(nextPosition, scope, stale);
+    json(res, 200, { mint, interval, candles, orderingUncertain, ...continuation }, { ...headers, ...historyHeaders(continuation) });
     return;
   }
 
@@ -651,9 +676,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const mint = params.mint ?? "";
     // markers come from events that carry them, never from price heuristics: an empty array means
     // "no launch, graduation or fee-change event is stored", which is different from "no markers"
-    const events = store.snapshot().filter((event) => event.mint === mint && event.kind !== "trade");
-    const markers = events
-      .sort(compareEvents)
+    const scope = JSON.stringify([path, mint]);
+    const cursor = historyPosition(url, scope, res, requestId, headers);
+    if (cursor === null) return;
+    const limit = Number(url.searchParams.get("limit") ?? MAX_HISTORY_ITEMS);
+    const { items, total, nextPosition, stale } = store.markerHistoryPage(mint, limit, cursor.position);
+    const markers = items
       .map((event) => {
         const payload = event.payload as { label?: string; amount?: string } | undefined;
         return {
@@ -664,7 +692,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
           source: event.source,
         };
       });
-    json(res, 200, { mint, markers, events: events.length }, headers);
+    const continuation = historyContinuation(nextPosition, scope, stale);
+    json(res, 200, { mint, markers, events: total, ...continuation }, { ...headers, ...historyHeaders(continuation) });
     return;
   }
 
@@ -682,10 +711,15 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     }
     const limitParam = Number(url.searchParams.get("limit") ?? "90");
     const limit = Number.isFinite(limitParam) ? Math.min(500, Math.max(1, Math.trunc(limitParam))) : 90;
-    const candles = buildCandles(store.tradesFor(mint), rawInterval).slice(-limit);
+    const scope = JSON.stringify([path, mint, rawInterval]);
+    const cursor = historyPosition(url, scope, res, requestId, headers);
+    if (cursor === null) return;
+    const { items: candles, nextPosition, stale } = store.candleHistoryPage(mint, rawInterval, limit, cursor.position);
+    const continuation = historyContinuation(nextPosition, scope, stale);
     const svg = renderCandlesSvg(candles, { width: 960, height: 360 });
-    // previews are cached by every client in the path; a short max-age keeps a trade visible quickly
-    svgResponse(res, svg, { ...headers, "cache-control": "public, max-age=30" });
+    // Complete previews retain the short cache lifetime; a partial window explicitly carries
+    // its continuation and is not an implicitly complete or indefinitely cached result.
+    svgResponse(res, svg, { ...headers, "cache-control": "public, max-age=30", ...historyHeaders(continuation) });
     return;
   }
 
@@ -708,12 +742,17 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
     const snapshot = ctx.venueSnapshots.get(mint);
     let page: TokenPage;
+    let continuation: HistoryContinuation = {};
+    let historicalWindow = false;
     try {
       // Both representations reject an inconsistent local registration or snapshot before
       // assembling any facts, even when that representation would not display venue data.
       if (registration === null || typeof registration !== "object") throw new PageIdentityMismatch();
       assertPageSubject({ mint, chain: "solana" }, registration.identity, snapshot);
-      page = pageFromStore(
+      const scope = JSON.stringify([path, mint, registration.interval ?? "1m"]);
+      const cursor = historyPosition(url, scope, res, requestId, headers);
+      if (cursor === null) return;
+      const result = pageFromHistory(
         store,
         mint,
         {
@@ -728,7 +767,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
           interval: registration.interval,
         },
         ctx.now,
+        Number(url.searchParams.get("limit") ?? MAX_HISTORY_ITEMS),
+        cursor.position,
       );
+      page = result.page;
+      continuation = historyContinuation(result.nextPosition, scope, result.stale);
+      historicalWindow = cursor.position !== undefined || continuation.partial === true;
     } catch (error) {
       if (!(error instanceof PageIdentityMismatch)) throw error;
       json(res, 409, apiError("identity-mismatch", "page inputs do not identify the same Solana mint", requestId), headers);
@@ -738,6 +782,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const riskChecked = registration.riskChecked === true;
     const missing: string[] = [];
     if (!riskChecked) missing.push("risk");
+    if (historicalWindow) missing.push("history (bounded window)");
+    if (continuation.stale) missing.push("history (last verified view; freshness unknown)");
     if (registration.authenticity.warnings.length === 0 && registration.authenticity.verified !== true) {
       missing.push("authenticity");
     }
@@ -765,11 +811,11 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         generatedAt: new Date(ctx.now * 1000).toISOString(),
       });
       // a document, not a script: nothing may execute and nothing may load from elsewhere
-      html(res, renderedHtml, headers);
+      html(res, renderedHtml, { ...headers, ...historyHeaders(continuation) });
       return;
     }
 
-    json(res, 200, { page, missing }, headers);
+    json(res, 200, { page, missing, ...continuation }, { ...headers, ...historyHeaders(continuation) });
     return;
   }
 

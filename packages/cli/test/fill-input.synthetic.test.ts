@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 const CLI = fileURLToPath(new URL("../src/main.js", import.meta.url));
 const buy = {
   synthetic: true, id: "a", wallet: "synthetic-wallet", mint: "synthetic-mint",
+  quoteMint: "synthetic-quote", quoteDecimals: 6,
   at: 10, side: "buy", baseSize: "1", quoteSize: "100",
 };
 const sell = { ...buy, id: "b", at: 20, side: "sell", quoteSize: "150" };
@@ -74,6 +75,20 @@ for (const command of ["leaderboard", "pnlcard"] as const) {
     }
   });
 
+  test("AUD-021/AUD-054: " + command + " refuses unresolved and unlike quote units", (t) => {
+    for (const row of [
+      { ...sell, quoteMint: undefined },
+      { ...sell, quoteMint: "unknown" },
+      { ...sell, quoteMint: "another-quote" },
+      { ...sell, quoteDecimals: 9 },
+      { ...sell, quoteDecimals: undefined },
+      { ...sell, quoteDecimals: -1 },
+      { ...sell, quoteDecimals: "6" },
+    ]) {
+      assertInvalid(t, command, JSON.stringify(row), "quote");
+    }
+  });
+
   test("AUD-173: " + command + " keeps exact quoted amounts and accepts ordinary safe integers", (t) => {
     const result = run(t, command, [
       JSON.stringify({ ...buy, baseSize: 1, quoteSize: 0 }),
@@ -81,12 +96,16 @@ for (const command of ["leaderboard", "pnlcard"] as const) {
     ]);
     assert.equal(result.status, 0, result.stderr);
     if (command === "leaderboard") {
-      const row = JSON.parse(result.stdout).rows[0];
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.quoteMint, buy.quoteMint);
+      assert.equal(report.quoteDecimals, buy.quoteDecimals);
+      const row = report.rows[0];
       assert.equal(row.realizedPnl, "9007199254740993");
       assert.equal(row.volume, "9007199254740993");
       assert.equal(row.incomplete, false);
     } else {
       assert.match(result.stdout, /Realized: \+9007199254740993 quote units/);
+      assert.match(result.stdout, /synthetic-quote; precision 6/);
     }
   });
 }
@@ -105,4 +124,13 @@ test("AUD-173: numeric base-unit inputs must be integer tokens before JSON numbe
   for (const command of ["leaderboard", "pnlcard"] as const) {
     assertInvalid(t, command, row, "quoteSize");
   }
+});
+
+test("AUD-021: known quote mint with unavailable precision stays explicitly unknown in the report", (t) => {
+  const rows = [buy, sell].map(row => JSON.stringify({ ...row, quoteDecimals: undefined }));
+  const result = run(t, "leaderboard", rows);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.quoteMint, buy.quoteMint);
+  assert.equal(report.quoteDecimals, null);
 });

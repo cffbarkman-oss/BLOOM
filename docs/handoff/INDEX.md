@@ -69,4 +69,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-43](wave3-43-server-surface-tokenpage.md) | 2026-12-04 | `c8878f5` | 2,618 / 2,532 / 86 / 0 | None recorded |
 | [wave3-44](wave3-44-cli-exact-inputs.md) | 2026-12-04 | `a50da03` | 2,652 / 2,566 / 86 / 0 | None recorded |
 | [wave3-45](wave3-45-cli-lows.md) | 2026-12-04 | `706cff5` | 2,663 / 2,585 / 78 / 0 | None recorded |
-| [wave3-46](wave3-46-decoder-ws-transport-lows.md) | 2026-12-04 | `Prompt: wave3-46` | 2,679 / 2,603 / 76 / 0 | STOP F16 — AUD-068, AUD-071, AUD-113, AUD-073. |
+| [wave3-46](wave3-46-decoder-ws-transport-lows.md) | 2026-12-04 | `b059ae6` | 2,679 / 2,603 / 76 / 0 | STOP F16 — AUD-068, AUD-071, AUD-113, AUD-073. |
+| [wave3-47](wave3-47-remaining-lows.md) | 2026-12-04 | `Prompt: wave3-47` | 2,711 / 2,642 / 69 / 0 | STOP F16 — AUD-021, AUD-033, AUD-053, AUD-054, AUD-064, AUD-112. |

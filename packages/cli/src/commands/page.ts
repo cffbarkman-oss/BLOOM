@@ -1,6 +1,6 @@
 import { FileEventStore } from "@bark/runner";
 import { parseDexScreenerPairs, summariseDexVenues } from "@bark/venues";
-import { parseHolderConfig, parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "../chart-page.js";
+import { chartQuote, parseHolderConfig, parseRiskConfig, renderCandleSummary, renderPageFacts, summariseCandles, summarisePage, type LaunchFacts } from "../chart-page.js";
 import { renderPageHtml } from "../page-html.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,7 +22,13 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   if (!existsSync(storePath)) fail("page: no such store: " + storePath, 2);
   const store = new FileEventStore(storePath);
   const trades = store.tradesFor(mint);
-  const candles = buildCandles(trades, "1m");
+  let candles: ReturnType<typeof buildCandles>;
+  try {
+    chartQuote(trades);
+    candles = buildCandles(trades, "1m");
+  } catch (error) {
+    fail("page: " + (error instanceof Error ? error.message : "invalid chart history"), 2);
+  }
   let launch: LaunchFacts | null = null;
   const launchPath = pageFile("--launch");
   if (launchPath.length > 0) {
@@ -86,9 +92,11 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   // the venue snapshot is optional: without it the page is the same document it was before
   const venuePath = pageFile("--venues-file");
   let venueView: { venues: import("@bark/venues").DexVenueSummary[]; spread: import("@bark/venues").DexSpread | null } | null = null;
+  let rejectedVenuePairs: number | undefined;
   if (venuePath.length > 0) {
     try {
       const parsed = parseDexScreenerPairs(JSON.parse(readFileSync(venuePath, "utf8")), mint);
+      rejectedVenuePairs = parsed.skipped;
       const summary = summariseDexVenues(parsed.pairs);
       venueView = { venues: summary.venues, spread: summary.spread };
     } catch (error) {
@@ -117,10 +125,13 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   }
   // Do not emit a success result before validation and all requested writes finish.
   if (json) {
-    process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary, rejectedVenuePairs }, null, 2) + String.fromCharCode(10));
   } else {
     process.stdout.write(renderPageFacts(facts, mint, storePath) + String.fromCharCode(10) + String.fromCharCode(10));
     if (candles.length > 0) process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));
+    if (rejectedVenuePairs !== undefined) {
+      process.stderr.write("rejected venue pairs: " + rejectedVenuePairs + String.fromCharCode(10));
+    }
   }
   for (const message of progress) (json ? process.stderr : process.stdout).write(message);
 }

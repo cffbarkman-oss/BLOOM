@@ -7,12 +7,12 @@ import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const CLI = fileURLToPath(new URL("../src/main.js", import.meta.url));
-const fill = { wallet: "wallet", mint: "mint", at: 1, baseSize: "10" };
+const fill = { synthetic: true, wallet: "wallet", mint: "mint", at: 1, baseSize: "10", quoteMint: "synthetic-quote" };
 
 function run(t: TestContext, command: string, fills: object[], args: string[]) {
   const dir = mkdtempSync(join(tmpdir(), "bark-pnl-order-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const path = join(dir, "fills.jsonl");
+  const path = join(dir, "fills.synthetic.jsonl");
   writeFileSync(path, fills.map((row) => JSON.stringify(row)).join("\n") + "\n");
   const result = spawnSync(process.execPath, [CLI, command, path, ...args], {
     encoding: "utf8", timeout: 10_000, env: {},

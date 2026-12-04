@@ -132,6 +132,22 @@ test("candles retain quote denominations and cannot combine unlike quotes", () =
   assert.throws(() => assertCandles([...expected, ...buildCandles([trade(200, 3)], "1m")]), /quote mint/);
 });
 
+test("AUD-021: candles preserve supplied quote precision and reject inconsistent evidence", () => {
+  const first = { ...trade(100, 2), quoteMint: "synthetic-quote", quoteDecimals: 6 };
+  const second = { ...first, timestamp: 110 };
+  const bars = buildCandles([first, second], "1m");
+  assert.equal(bars[0]?.quoteDecimals, 6);
+  assert.equal(mergeCandles(buildCandles([first], "1m"), buildCandles([second], "1m"))[0]?.quoteDecimals, 6);
+  for (const quoteDecimals of [undefined, 9, 256]) {
+    const incompatible = { ...second, quoteDecimals };
+    assert.throws(() => buildCandles([first, incompatible], "1m"), /quote precision/);
+    if (quoteDecimals !== 256) {
+      assert.throws(() => mergeCandles(bars, buildCandles([incompatible], "1m")), /quote precision/);
+      assert.throws(() => assertCandles([...bars, ...buildCandles([{ ...incompatible, timestamp: 120 }], "1m")]), /quote precision/);
+    }
+  }
+});
+
 test("a broken series is rejected before it reaches a renderer", () => {
   const base = buildCandles([trade(100, 1), trade(200, 2)], "1m");
   assert.doesNotThrow(() => assertCandles(base));

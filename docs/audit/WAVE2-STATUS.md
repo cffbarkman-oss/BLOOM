@@ -332,3 +332,30 @@ AUD-073 remains document-only F16 (shared numeric conversion). The sampler
 still leaves provider timeout/cancellation policy to the read adapter, as
 required by the revised read-start/late-completion contract. See the
 [prompt 46 handoff](../handoff/wave3-46-decoder-ws-transport-lows.md).
+
+## Prompt 47 — remaining non-money lows and information findings
+
+Recorded read-path and schema verification fixes; the exact runner commit
+trailer is `Prompt: wave3-47`. These are local dispositions, not independent
+review or production approval.
+
+| ID | Status | Commit | Regression / remaining work |
+| --- | --- | --- | --- |
+| AUD-010 | Fixed | Prompt: wave3-47 | CLI liquidity preview now uses the shared complete scoped pair measurement, distinguishes explicit empty from unavailable and failed HTTP reads, and preserves prior state. Original capture/sampler/decay fixes retained. |
+| AUD-030 | Fixed | Prompt: wave3-47 | Export rejects either source as output by path or file identity before staging; both inputs and existing atomic output safeguards preserved. |
+| AUD-033 | Partial — STOP F16 | Prompt: wave3-47 | Existing exact-decimal serializer retained; decoded capture reports token and quote identity/precision evidence without inferring missing metadata. Protected quote adapter remains open. |
+| AUD-112 | Open — STOP F16 | — | Protected rewards unit terminology and representation require frontier review; no fee/rate arithmetic or unit reinterpretation. |
+| AUD-130 | Fixed | Prompt: wave3-47 | CLI liquidity reader validates chain, venue, pair and scoped base/quote identities through the shared measurement helper; no filtered or failed result becomes observed absence. Exploratory basis/page reports disclose rejected pair counts. |
+| AUD-134 | Fixed | Prompt: wave3-47 | CLI passes full parsed label diagnostics into dataset join, reports rejected source counts and refuses incomplete export. |
+| AUD-178 | Fixed | Prompt: wave3-47 | Flat series uses one explicit midpoint tick, exact flat-price label and finite geometry; existing static SVG parser and finite positive-price property coverage. |
+| AUD-182 | Fixed | Prompt: wave3-47 | Decoded runtime schema validates request and policy, clocks and exclusive expiry; failures map to one fixed unavailable presentation state without exposing details. No HTTP route or UI. |
+| AUD-187 | Fixed | Prompt: wave3-47 | Document server-only verifier, scoped read-only browser bearer URL, trusted clock and separately browser-enforced framing policy; guidance only, no endpoint or production attestation. |
+| AUD-021 | Partial — STOP F16 | Prompt: wave3-47 | CLI imports, reports, alert thresholds and chart copies preserve quote evidence; reject unknown or mixed quote units before legacy single-unit reporting. Per-denomination wallet grouping, legacy provenance and scoped multi-quote chart views remain F16. |
+| AUD-053 | Partial — STOP F16 | Prompt: wave3-47 | Retain original chronology fix and reject incompatible quote inputs at CLI report boundary; denomination-aware FIFO grouping and valuation remain F16. |
+| AUD-054 | Partial — STOP F16 | Prompt: wave3-47 | Fill extraction validates and preserves supplied quote mint/precision, CLI report rejects unknown or incompatible denomination. No invented legacy mint; wallet-side grouping remains F16. |
+| AUD-064 | Partial — STOP F16 | Prompt: wave3-47 | CLI chart summary requires a named compatible series, carries precision evidence, and page last follows observation time. Server/legacy mixed-quote selection and coverage require reviewed contract. |
+| AUD-066 | Fixed | Prompt: wave3-47 | Dry-run validates and canonicalizes occurrence identities before evaluating events, preserves non-trade/malformed diagnostics, and checks known matching quote mint/precision before threshold comparison. |
+| AUD-132 | Fixed | Prompt: wave3-47 | RPC owner proposal output carries explicit identity, largest-account coverage, unknown observation context, precision and observed/listed supply counts; existing full-scan coverage behavior retained. |
+| AUD-133 | Fixed | Prompt: wave3-47 | Shared exact supply/largest-row parser validates runtime fixture and RPC values before report computation; precision and raw decimal amounts disclosed without lossy coercion. |
+| AUD-153 | Fixed | Prompt: wave3-47 | Validate/canonicalize before event-time sort, merge compatible occurrences, retain first observation for conflicts and disclose malformed, incomplete identity and uncertain equal-time order. |
+| AUD-177 | Fixed | Prompt: wave3-47 | Ordered indexed trade/marker positions and preaggregated whole candle windows under explicit cap; partial/cursor and stale last-known disclosure for JSON and SVG/HTML. Existing bounded refresh policy retained; only dirty buckets are recomputed. Local work bound, not a throughput claim. |

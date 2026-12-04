@@ -30,3 +30,8 @@ test("frontier guard always denies and reports the item and supplied reason", ()
     allowed: false, reason: "TODO(frontier: F3): consent not implemented",
   });
 });
+
+// The legacy precise cashback unit is implemented under a different denominator
+// than its name suggests. Do not reinterpret existing amounts or change rewards
+// while the fee/reward boundary remains protected.
+test.todo("TODO(frontier: F16) AUD-112: agree precise legacy centi-bps terminology and explicit unit representation before any reward-unit migration");

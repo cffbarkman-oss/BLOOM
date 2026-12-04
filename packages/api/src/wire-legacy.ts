@@ -1,4 +1,4 @@
-import { array, bool, choices, decimal, int, literal, nullable, nonnegative, num, obj, page, pagination, query, ref, str, unknown,
+import { array, bool, choices, decimal, int, literal, nullable, nonnegative, num, obj, pagination, query, ref, str, unknown,
   type WireRoute, type WireSchema } from "./wire-schema.js";
 
 const count = nullable(nonnegative);
@@ -11,6 +11,9 @@ const denomination = obj({ mint: str, decimals: nullable(nonnegative) });
 const price = obj({ open: num, last: num, high: num, low: num });
 const source = choices("pumpfun", "pumpswap", "bags", "raydium", "meteora", "bark");
 const interval = choices("1m", "5m", "15m", "1h", "4h", "1d");
+const historyPaging = { limit: query({ ...int, minimum: 1, maximum: 500 }), cursor: query(str) };
+const historyContinuation = { partial: literal(true), nextCursor: str, stale: literal(true) };
+const optionalContinuation = ["partial", "nextCursor", "stale"];
 const orderState = choices("quoted", "signed", "submitted", "pending", "landed", "failed", "expired", "rejected");
 const risk = obj({ id: str, severity: choices("low", "medium", "high"), sentence: str, evidence: str }, ["evidence"]);
 const marker = obj({ time: num, kind: choices("launch", "graduation", "fee-change", "reserve-release"), label: str, amount: units }, ["amount"]);
@@ -40,7 +43,7 @@ export const legacySchemas = {
       indexer: obj({ state: choices("ok", "starting", "stopped", "failed", "stale", "unknown") }),
       pipeline: obj({ state, lagSlots: count, lastCheckpointAgeSeconds: count }) }) }),
   LegacyCandle: obj({ time: num, open: num, high: num, low: num, close: num,
-    volumeBase: units, volumeQuote: units, quoteMint: str, trades: nonnegative }, ["quoteMint"]),
+    volumeBase: units, volumeQuote: units, quoteMint: str, quoteDecimals: nullable(nonnegative), trades: nonnegative }, ["quoteMint", "quoteDecimals"]),
   LegacyTokenPage: obj({ page: obj({
     identity: obj({ mint: str, symbol: str, name: str, decimals: nonnegative }), phase: choices("curve", "graduated"),
     candles: array(ref("LegacyCandle")), markers: array(marker),
@@ -49,8 +52,9 @@ export const legacySchemas = {
     flow: obj({ lateBuyerNetLamports: signedLamports, earlyBuyerNetLamports: signedLamports, topClusterVolumeBps: num }),
     launch: obj({ targetLamports: lamports, raisedLamports: lamports, reservedReleasedBps: num }),
     authenticity: obj({ verified: bool, warnings: array(str) }), generatedAt: num,
-  }), missing: array(str) }),
-  LegacyCandles: obj({ mint: str, interval, candles: array(ref("LegacyCandle")), orderingUncertain: bool }),
+  }), missing: array(str), ...historyContinuation }, optionalContinuation),
+  LegacyCandles: obj({ mint: str, interval, candles: array(ref("LegacyCandle")), orderingUncertain: bool,
+    ...historyContinuation }, optionalContinuation),
   LegacyTokenMetrics: obj({ mint: str, trades: nonnegative, buys: nonnegative, sells: nonnegative,
     volumeQuote: nullable(units), quoteDenomination: nullable(denomination),
     quoteUnavailable: nullable(choices("mixed-denomination", "unknown-denomination", "missing-amount", "no-trades")),
@@ -61,13 +65,13 @@ export const legacySchemas = {
   DenominatedAmount: obj({ mint: str, decimals: nullable(nonnegative), amount: units }),
   LegacyMarkers: obj({ mint: str, markers: array(obj({ time: num,
     kind: choices("launch", "graduation", "liquidity", "settlement", "fee-claim"), label: str, source, amount: units }, ["amount"])),
-    events: nonnegative }),
+    events: nonnegative, ...historyContinuation }, optionalContinuation),
   LegacySearch: obj({ query: str, results: array(obj({ mint: str, trades: nonnegative, lastTradeAt: num })), total: nonnegative }),
   // The persisted event payload is opaque: historical incomplete/malformed rows can still be returned.
   LegacyTradeEvent: obj({ id: str, kind: literal("trade"), source, slot: nonnegative, transactionIndex: nonnegative,
     index: nonnegative, blockTime: num, signature: str, mint: str, pool: str, payload: unknown, synthetic: literal(true) },
     ["transactionIndex", "mint", "pool", "synthetic"], true),
-  LegacyTrades: page(ref("LegacyTradeEvent")),
+  LegacyTrades: obj({ items: array(ref("LegacyTradeEvent")), ...historyContinuation }, optionalContinuation),
   LegacyLaunches: obj({ launches: array(obj({ mint: str, firstTradeAt: num, lastTradeAt: num, trades: nonnegative,
     creator: nullable(str), sources: array(source) })), total: nonnegative, missing: array(str), nextCursor: str }, ["nextCursor"]),
   LegacyWallet: obj({ wallet: str, fills: nonnegative, unattributedTrades: nonnegative, malformedTrades: nonnegative,
@@ -82,13 +86,13 @@ export const legacySchemas = {
 
 export const legacyWire: Readonly<Record<string, WireRoute>> = {
   "/health": { response: ref("LegacyHealth") },
-  "/tokens/:mint": { response: ref("LegacyTokenPage") },
-  "/tokens/:mint/page": { response: str },
-  "/tokens/:mint/candles": { response: ref("LegacyCandles"), query: { interval: query(interval) } },
+  "/tokens/:mint": { response: ref("LegacyTokenPage"), query: historyPaging },
+  "/tokens/:mint/page": { response: str, query: historyPaging },
+  "/tokens/:mint/candles": { response: ref("LegacyCandles"), query: { interval: query(interval), ...historyPaging } },
   "/metrics": { response: str },
   "/tokens/:mint/metrics": { response: ref("LegacyTokenMetrics") },
-  "/tokens/:mint/chart.svg": { response: str, query: { interval: query(interval), limit: query({ ...int, minimum: 1, maximum: 500 }) } },
-  "/tokens/:mint/markers": { response: ref("LegacyMarkers") },
+  "/tokens/:mint/chart.svg": { response: str, query: { interval: query(interval), ...historyPaging } },
+  "/tokens/:mint/markers": { response: ref("LegacyMarkers"), query: historyPaging },
   "/tokens/search": { response: ref("LegacySearch"), query: { q: query(str), limit: query({ ...int, minimum: 1, maximum: 100 }) } },
   "/trades": { response: ref("LegacyTrades"), query: { mint: query(str), ...pagination } },
   "/launches": { response: ref("LegacyLaunches"), query: { ...pagination } },

@@ -1,4 +1,5 @@
-import { LiquidityWatch, deepestLiquidityUsd, withLockedLiquidityState } from "@bark/alerts";
+import { LiquidityWatch, withLockedLiquidityState } from "@bark/alerts";
+import { measureDexScreenerPairs } from "@bark/venues";
 import { readFileSync } from "node:fs";
 import { type Args, fail } from "./shared.js";
 
@@ -26,11 +27,23 @@ async function commandLiqalert(args: Args): Promise<void> {
     try {
       ({ usd, alert } = await withLockedLiquidityState(statePath, async (_path, save, watch) => {
         const fixture = valueOf("--fixture");
-        const payload = fixture.length > 0
-          ? JSON.parse(readFileSync(fixture, "utf8"))
-          : await (await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, { headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000) })).json();
-        const pairs = Array.isArray(payload) ? payload : ((payload as { pairs?: unknown }).pairs ?? []);
-        const usd = deepestLiquidityUsd(pairs as Array<{ liquidity?: { usd?: number } }>);
+        let payload: unknown;
+        if (fixture.length > 0) {
+          const parsed: unknown = JSON.parse(readFileSync(fixture, "utf8"));
+          // Legacy fixture arrays are accepted, but still require scoped pair identity.
+          payload = Array.isArray(parsed) ? { pairs: parsed } : parsed;
+        } else {
+          const response = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + mint, {
+            headers: { "user-agent": "bark-recon/0.1" }, signal: AbortSignal.timeout(15000),
+          });
+          if (!response.ok) throw new Error("liquidity HTTP status " + response.status);
+          payload = await response.json();
+        }
+        const observation = measureDexScreenerPairs(payload, mint, false);
+        if (observation.status === "unavailable") {
+          throw new Error("liquidity observation " + observation.reason);
+        }
+        const usd = observation.status === "empty" ? null : observation.value.liquidityUsd;
         const alert = watch.observe(mint, usd, Math.floor(Date.now() / 1000));
         if (usd !== null) save(watch);
         return { usd, alert };

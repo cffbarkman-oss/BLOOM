@@ -71,6 +71,18 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
       malformed += 1;
       continue;
     }
+    // Preserve the supplied evidence, never promote an unlabelled quote to SOL.
+    // Denomination-aware report grouping remains a separate F16 boundary.
+    const quoteMint = payload.quoteMint;
+    const quoteDecimals = payload.quoteDecimals;
+    if ((quoteMint !== undefined && (typeof quoteMint !== "string" ||
+          quoteMint.trim() !== quoteMint || quoteMint.length === 0))
+      || (quoteDecimals !== undefined && quoteDecimals !== null &&
+          (typeof quoteDecimals !== "number" || !Number.isInteger(quoteDecimals)
+            || quoteDecimals < 0 || quoteDecimals > 255))) {
+      malformed += 1;
+      continue;
+    }
     if (wallet !== undefined && payload.trader !== wallet) continue;
 
     fills.push({
@@ -80,6 +92,8 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
       side: payload.side,
       baseSize: payload.baseSize,
       quoteSize: payload.quoteSize,
+      ...(quoteMint === undefined ? {} : { quoteMint }),
+      ...(quoteDecimals === undefined ? {} : { quoteDecimals }),
       at: event.blockTime,
       slot: event.slot,
       transactionIndex: event.transactionIndex,

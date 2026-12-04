@@ -3,11 +3,11 @@ import { test } from "node:test";
 import { escapeHtml, renderPageHtml } from "../src/page-html.js";
 
 const facts = {
-  trades: 3, candles: 2, firstAt: 1, lastAt: 2, spanSeconds: 60, lastPrice: 0.0000381632,
+  trades: 3, candles: 2, quoteMint: "synthetic-quote", quoteDecimals: 6, firstAt: 1, lastAt: 2, spanSeconds: 60, lastPrice: 0.0000381632,
   phase: "curve", risks: [{ id: "mint-authority", severity: "high" as const, sentence: "the mint authority can still print tokens" }],
   concentration: { top10Share: 0.66, hhi: 0.212 }, missing: ["identity", "authenticity"],
 };
-const candles = { candles: 2, firstClose: 1, lastClose: 2, high: 2, low: 1, change: 1 };
+const candles = { candles: 2, quoteMint: "synthetic-quote", quoteDecimals: 6, firstClose: 1, lastClose: 2, high: 2, low: 1, change: 1 };
 const base = { facts, candles, svg: "<svg></svg>", mint: "8KWea9MNs6rz", store: "events.jsonl", generatedAt: "2026-11-20T16:00:00Z" };
 
 test("user-supplied text is escaped everywhere it appears", () => {

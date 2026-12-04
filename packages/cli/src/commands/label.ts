@@ -1,5 +1,5 @@
 import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { auditDataset, joinDataset, labellingCost, parseLabels, labellingProgress, readStoredMints, renderAudit, renderCost, renderJoin, renderProgress } from "@bark/eval";
 import { appendFileSync as appendLabel } from "node:fs";
 import { type Args, fail } from "./shared.js";
@@ -44,9 +44,9 @@ async function runLabel(args: string[]): Promise<void> {
       const parsed = parseLabels(readFileSync(labelsFile, "utf8"));
       const stored = readStoredMints(readFileSync(store, "utf8"));
       for (const problem of parsed.problems) process.stderr.write("  " + problem + String.fromCharCode(10));
-      const dataset = joinDataset(stored, parsed.records);
+      const dataset = joinDataset(stored, parsed);
       const summary = renderJoin(dataset, store, labelsFile) + String.fromCharCode(10);
-      if (parsed.problems.length > 0 || dataset.malformedStoreLines > 0 || dataset.labelsWithoutTrades.length > 0) {
+      if (dataset.rejectedLabelRows > 0 || dataset.malformedStoreLines > 0 || dataset.labelsWithoutTrades.length > 0) {
         process.stderr.write(summary);
         process.exitCode = 1;
         return;
@@ -55,6 +55,16 @@ async function runLabel(args: string[]): Promise<void> {
       const lines = dataset.rows.map((row) => JSON.stringify(row)).join(String.fromCharCode(10));
       const content = lines.length > 0 ? lines + String.fromCharCode(10) : "";
       if (out.length > 0) {
+        // A user can accidentally name a source as the output, including via
+        // a symlink or hard link. Reject before staging or replacing anything.
+        const outputStat = statSync(out, { bigint: true, throwIfNoEntry: false });
+        for (const source of [store, labelsFile]) {
+          const sourceStat = statSync(source, { bigint: true });
+          if (resolve(out) === resolve(source) ||
+              (outputStat !== undefined && outputStat.dev === sourceStat.dev && outputStat.ino === sourceStat.ino)) {
+            throw new Error("output aliases an input");
+          }
+        }
         // Stage on the same filesystem so a failed write cannot truncate the old export.
         const temporary = mkdtempSync(join(dirname(out), ".label-export-"));
         try {

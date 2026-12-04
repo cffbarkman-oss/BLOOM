@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**168 markers** (one row per occurrence, in file and line order).
+**162 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -19,19 +19,12 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/bags/idl/README.md:62](../packages/bags/idl/README.md#L62) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/src/index.ts:134](../packages/bags/src/index.ts#L134) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
-| [packages/cli/src/holders-data.ts:99](../packages/cli/src/holders-data.ts#L99) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/src/chart-page.ts:21](../packages/cli/src/chart-page.ts#L21) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/src/commands/fill-input.ts:62](../packages/cli/src/commands/fill-input.ts#L62) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/src/project-cmd.ts:97](../packages/cli/src/project-cmd.ts#L97) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
-| [packages/cli/test/chronology.synthetic.test.ts:5](../packages/cli/test/chronology.synthetic.test.ts#L5) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/chronology.synthetic.test.ts:6](../packages/cli/test/chronology.synthetic.test.ts#L6) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/chronology.synthetic.test.ts:7](../packages/cli/test/chronology.synthetic.test.ts#L7) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/denomination.synthetic.test.ts:5](../packages/cli/test/denomination.synthetic.test.ts#L5) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/denomination.synthetic.test.ts:6](../packages/cli/test/denomination.synthetic.test.ts#L6) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/denomination.synthetic.test.ts:7](../packages/cli/test/denomination.synthetic.test.ts#L7) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/denomination.synthetic.test.ts:8](../packages/cli/test/denomination.synthetic.test.ts#L8) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/holder-conservation.synthetic.test.ts:39](../packages/cli/test/holder-conservation.synthetic.test.ts#L39) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/label-export.test.ts:199](../packages/cli/test/label-export.test.ts#L199) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/label-export.test.ts:200](../packages/cli/test/label-export.test.ts#L200) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/cli/test/liquidity-alert.test.ts:190](../packages/cli/test/liquidity-alert.test.ts#L190) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/denomination.synthetic.test.ts:62](../packages/cli/test/denomination.synthetic.test.ts#L62) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/denomination.synthetic.test.ts:70](../packages/cli/test/denomination.synthetic.test.ts#L70) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/cli/test/denomination.synthetic.test.ts:71](../packages/cli/test/denomination.synthetic.test.ts#L71) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/project-cmd.synthetic.test.ts:131](../packages/cli/test/project-cmd.synthetic.test.ts#L131) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/cli/test/read-cmd.synthetic.test.ts:311](../packages/cli/test/read-cmd.synthetic.test.ts#L311) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/social-consent.ts:152](../packages/community/src/social-consent.ts#L152) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -57,6 +50,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/frontier/test/frontier.test.ts:10](../packages/frontier/test/frontier.test.ts#L10) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/frontier/test/frontier.test.ts:28](../packages/frontier/test/frontier.test.ts#L28) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/frontier/test/frontier.test.ts:30](../packages/frontier/test/frontier.test.ts#L30) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/frontier/test/frontier.test.ts:37](../packages/frontier/test/frontier.test.ts#L37) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/harness/scenarios/abandoned-launch.synthetic.json:28](../packages/harness/scenarios/abandoned-launch.synthetic.json#L28) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/harness/scenarios/claim-replay.synthetic.json:19](../packages/harness/scenarios/claim-replay.synthetic.json#L19) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/harness/scenarios/curve-launch.synthetic.json:30](../packages/harness/scenarios/curve-launch.synthetic.json#L30) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |

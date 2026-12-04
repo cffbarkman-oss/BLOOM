@@ -1,16 +1,38 @@
 import { launchPhase } from "@bark/tokenpage";
 import type { Candle } from "@bark/chart";
+import { denominationKey, quoteDenomination, sameDenomination, type Denomination } from "@bark/solana";
 
 const NL = String.fromCharCode(10);
 
 export interface CandleSummary {
   candles: number;
+  quoteMint: string | null;
+  quoteDecimals: number | null;
   firstClose: number | null;
   lastClose: number | null;
   high: number | null;
   low: number | null;
   /** Change from first to last close, as a fraction; null with fewer than two candles. */
   change: number | null;
+}
+
+/** A legacy CLI report represents only one named quote series; it cannot combine
+ * unknown or incompatible units. Null precision is retained as unknown.
+ * TODO(frontier: F16) Multi-quote report selection and coverage need a scoped view.
+ */
+export function chartQuote(entries: readonly { quoteMint?: string; quoteDecimals?: number | null }[]): Denomination | null {
+  let quote: Denomination | null = null;
+  for (const entry of entries) {
+    const candidate = quoteDenomination(entry.quoteMint, entry.quoteDecimals);
+    if (denominationKey(candidate) === null || /[\s\u0000-\u001f\u007f]/.test(candidate.mint)) {
+      throw new Error("quote denomination unavailable for this chart");
+    }
+    if (quote !== null && !sameDenomination(quote, candidate)) {
+      throw new Error("mixed quote denominations cannot share this chart");
+    }
+    quote = candidate;
+  }
+  return quote;
 }
 
 /**
@@ -21,8 +43,9 @@ export interface CandleSummary {
  */
 export function summariseCandles(candles: Candle[]): CandleSummary {
   if (candles.length === 0) {
-    return { candles: 0, firstClose: null, lastClose: null, high: null, low: null, change: null };
+    return { candles: 0, quoteMint: null, quoteDecimals: null, firstClose: null, lastClose: null, high: null, low: null, change: null };
   }
+  const quote = chartQuote(candles)!;
   const first = candles[0] as Candle;
   const last = candles[candles.length - 1] as Candle;
   let high = first.high;
@@ -33,6 +56,8 @@ export function summariseCandles(candles: Candle[]): CandleSummary {
   }
   return {
     candles: candles.length,
+    quoteMint: quote.mint,
+    quoteDecimals: quote.decimals,
     firstClose: first.close,
     lastClose: last.close,
     high,
@@ -49,6 +74,7 @@ export function renderCandleSummary(summary: CandleSummary, mint: string, store:
   }
   lines.push(
     "  candles    " + summary.candles,
+    "  quote mint " + summary.quoteMint + " (precision " + (summary.quoteDecimals ?? "unknown") + ")",
     "  close      " + (summary.firstClose as number).toPrecision(6) + " -> " + (summary.lastClose as number).toPrecision(6) +
       (summary.change === null ? " (change needs two candles)" : " (" + (summary.change * 100).toFixed(1) + "% over this window)"),
     "  range      " + (summary.low as number).toPrecision(6) + " .. " + (summary.high as number).toPrecision(6),
@@ -69,6 +95,8 @@ export interface LaunchFacts {
 export interface PageFacts {
   trades: number;
   candles: number;
+  quoteMint: string | null;
+  quoteDecimals: number | null;
   firstAt: number | null;
   lastAt: number | null;
   spanSeconds: number | null;
@@ -92,7 +120,7 @@ export interface PageFacts {
  * most tokens are on the curve is a fabrication with a friendly face.
  */
 export function summarisePage(
-  trades: Array<{ timestamp: number; price: number }>,
+  trades: Array<{ timestamp: number; price: number; quoteMint?: string; quoteDecimals?: number | null }>,
   candles: Array<{ time: number }>,
   launch: LaunchFacts | null = null,
   risks: RiskFactor[] | null = null,
@@ -100,12 +128,17 @@ export function summarisePage(
 ): PageFacts {
   let firstAt: number | null = null;
   let lastAt: number | null = null;
-  for (const { timestamp } of trades) {
+  let lastPrice: number | null = null;
+  const quote = chartQuote(trades);
+  // Match the time-bucket chart: a tied timestamp retains supplied replay order.
+  for (const { timestamp, price } of trades) {
     if (!Number.isFinite(timestamp)) continue;
     firstAt = firstAt === null ? timestamp : Math.min(firstAt, timestamp);
-    lastAt = lastAt === null ? timestamp : Math.max(lastAt, timestamp);
+    if (lastAt === null || timestamp >= lastAt) {
+      lastAt = timestamp;
+      lastPrice = price;
+    }
   }
-  const lastPrice = trades.length === 0 ? null : (trades[trades.length - 1] as { price: number }).price;
   const phase = launch === null ? null : launch.raisedLamports === null ? "unavailable" : launchPhase({
     targetLamports: launch.targetLamports,
     raisedLamports: launch.raisedLamports,
@@ -117,6 +150,8 @@ export function summarisePage(
   return {
     trades: trades.length,
     candles: candles.length,
+    quoteMint: quote?.mint ?? null,
+    quoteDecimals: quote?.decimals ?? null,
     firstAt,
     lastAt,
     spanSeconds: firstAt === null || lastAt === null ? null : lastAt - firstAt,
@@ -141,7 +176,8 @@ export function renderPageFacts(facts: PageFacts, mint: string, store: string): 
     lines.push(
       "  trades     " + facts.trades,
       "  window     " + span,
-      "  last price " + (facts.lastPrice as number).toPrecision(6),
+      "  quote mint " + facts.quoteMint + " (precision " + (facts.quoteDecimals ?? "unknown") + ")",
+      "  last price " + (facts.lastPrice === null ? "unknown" : facts.lastPrice.toPrecision(6)),
     );
   }
   if (facts.phase === "unavailable") {

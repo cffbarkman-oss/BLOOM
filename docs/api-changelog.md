@@ -69,3 +69,25 @@ against the base of the PR or push, not only the generated file in the checkout.
   must also apply the health-observation changes above.
 - Contract: a8a17ae9155f67c9520747e7247ee2b055381ed27c87ff5370b7137280b9d2cd -> 2223628e9876d8b5a762d50ed603dbaad861ca6d1acc35d91404c67e8d88992c
 - Contract: d7b6d8b44321955d632b58621c64a0279c24a6483d2303e0e7fb09c72754fd4d -> 2223628e9876d8b5a762d50ed603dbaad861ca6d1acc35d91404c67e8d88992c
+
+## 0.1.0 — 2026-12-04 (bounded indexed history, wave3-47)
+
+- Trade, marker, candle and registered-token-page JSON responses optionally
+  expose `partial: true` and `nextCursor`; stale retained observations
+  optionally expose `stale: true`. The trade position encoding is retained.
+  Candle, marker, chart SVG and both registered-page routes accept optional
+  bounded `limit` and opaque `cursor`. Candle windows contain whole
+  preaggregated buckets, newest window first; markers remain replay-ordered
+  ascending. Limits default to 500 (SVG 90, trades 50), and are capped at
+  500 (trades 200). Advance the returned cursor for another window instead
+  of treating an individual response as full history.
+- Partial/stale responses declare `X-Bark-History-Partial`,
+  `X-Bark-History-Cursor`, and/or `X-Bark-History-Stale`; inspect these
+  headers for SVG and HTML responses, whose existing MIME types are retained.
+  See [bounded history windows](read-routes.md#bounded-history-windows).
+- Chart candle quote precision may now be explicitly supplied (including
+  null when unknown), never inferred from quote identity.
+- Existing clients with closed response schemas must regenerate to accept the
+  additional optional history and candle fields. No existing required field
+  is removed; defaults now return a bounded window rather than all rows.
+- Contract: 2223628e9876d8b5a762d50ed603dbaad861ca6d1acc35d91404c67e8d88992c -> f3c8fb2bd5b56be51efd2597f0ffbce9fef02a04f43788e4e9237596532f5708

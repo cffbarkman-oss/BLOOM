@@ -42,7 +42,7 @@ const write = (name, content) => {
 };
 
 const NL = String.fromCharCode(10);
-const store = write("events.jsonl", JSON.stringify({ id: "sig:0", kind: "trade", source: "pumpfun", slot: 1, index: 0, blockTime: 1795000000, signature: "sig", mint: MINT, payload: { price: 0.000031, baseSize: "10", quoteSize: "20", trader: "7PHhAMyEFyxRuS2jt8WwYNQufX93QjFNmiNyj5NdciMW", side: "buy" } }));
+const store = write("events.synthetic.jsonl", JSON.stringify({ synthetic: true, id: "sig:0", kind: "trade", source: "pumpfun", slot: 1, index: 0, blockTime: 1795000000, signature: "sig", mint: MINT, payload: { price: 0.000031, baseSize: "10", quoteSize: "20", quoteMint: "11111111111111111111111111111111", quoteDecimals: 6, trader: "7PHhAMyEFyxRuS2jt8WwYNQufX93QjFNmiNyj5NdciMW", side: "buy" } }));
 const labels = write("labels.jsonl", JSON.stringify({ mint: MINT, verdict: "rug", verifier: "cli-check", labelledAt: "2026-11-19T15:00:00Z", notes: "fixture for the cli check", evidence: [] }));
 const basis = write("basis.jsonl", [JSON.stringify({ at: "2026-11-19T15:00:00Z", metric: "basis", bps: 1, venuePrice: 75, chainPrice: 75 }), JSON.stringify({ at: "2026-11-19T15:00:06Z", metric: "basis", bps: 2, venuePrice: 75, chainPrice: 75 })].join(NL));
 const lag = write("lag.jsonl", JSON.stringify({ at: "2026-11-19T15:00:00Z", metric: "lag", lagSeconds: 0, events: 1 }));
@@ -60,9 +60,11 @@ const launchlabFixture = join(ROOT, "packages/venues/test/fixtures/raydium-launc
 const quotesFixture = write("quotes.json", JSON.stringify({ quotes: [{ venue: "raydium-amm-v4", pool: "p1", price: 100 }, { venue: "orca-whirlpool", pool: "p2", price: 101 }] }));
 const moonshotFixture = join(ROOT, "packages/venues/test/fixtures/moonshot-curve.json");
 const believeFixture = join(ROOT, "packages/cli/test/fixtures/believe-record.json");
-const liqHigh = write("liq-high.json", JSON.stringify({ pairs: [{ liquidity: { usd: 100_000 } }] }));
-const liqLow = write("liq-low.json", JSON.stringify({ pairs: [{ liquidity: { usd: 10_000 } }] }));
-const liqEmpty = write("liq-empty.json", JSON.stringify({ pairs: [] }));
+const liqIdentity = { synthetic: true, chainId: "solana", dexId: "synthetic-dex", pairAddress: "p",
+  baseToken: { address: MINT }, quoteToken: { address: "synthetic-quote" } };
+const liqHigh = write("liq-high.synthetic.json", JSON.stringify({ synthetic: true, pairs: [{ ...liqIdentity, liquidity: { usd: 100_000 } }] }));
+const liqLow = write("liq-low.synthetic.json", JSON.stringify({ synthetic: true, pairs: [{ ...liqIdentity, liquidity: { usd: 10_000 } }] }));
+const liqEmpty = write("liq-empty.synthetic.json", JSON.stringify({ synthetic: true, pairs: [] }));
 const liqState = join(DIR, "liq-state.json");
 const postsFixture = write("posts.jsonl", [
   JSON.stringify({ id: "1", author: "a", followers: 100, at: 100, text: "this will moon" }),
@@ -70,11 +72,12 @@ const postsFixture = write("posts.jsonl", [
   JSON.stringify({ id: "3", author: "a", followers: 100, at: 300, text: "still bullish" }),
   "bad line",
 ].join(String.fromCharCode(10)) + String.fromCharCode(10));
-const fillsFixture = write("fills.jsonl", [
-  JSON.stringify({ id: "a1", wallet: "alice", mint: "MintA", side: "buy", baseSize: "10", quoteSize: "100", at: 1 }),
-  JSON.stringify({ id: "a2", wallet: "alice", mint: "MintA", side: "sell", baseSize: "10", quoteSize: "150", at: 2 }),
-  JSON.stringify({ id: "b1", wallet: "bob", mint: "MintA", side: "buy", baseSize: "10", quoteSize: "100", at: 1 }),
-  JSON.stringify({ id: "b2", wallet: "bob", mint: "MintA", side: "sell", baseSize: "10", quoteSize: "90", at: 2 }),
+const fillQuote = { synthetic: true, quoteMint: "synthetic-quote", quoteDecimals: 6 };
+const fillsFixture = write("fills.synthetic.jsonl", [
+  JSON.stringify({ ...fillQuote, id: "a1", wallet: "alice", mint: "MintA", side: "buy", baseSize: "10", quoteSize: "100", at: 1 }),
+  JSON.stringify({ ...fillQuote, id: "a2", wallet: "alice", mint: "MintA", side: "sell", baseSize: "10", quoteSize: "150", at: 2 }),
+  JSON.stringify({ ...fillQuote, id: "b1", wallet: "bob", mint: "MintA", side: "buy", baseSize: "10", quoteSize: "100", at: 1 }),
+  JSON.stringify({ ...fillQuote, id: "b2", wallet: "bob", mint: "MintA", side: "sell", baseSize: "10", quoteSize: "90", at: 2 }),
 ].join(String.fromCharCode(10)) + String.fromCharCode(10));
 const holdersFixture = write("holders-fixture.json", JSON.stringify({
   supply: { amount: "1000000", decimals: 6 },

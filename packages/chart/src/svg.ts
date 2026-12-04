@@ -180,20 +180,27 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
     if (candle.high > high) high = candle.high;
     if (candle.volumeQuote > maxVolume) maxVolume = candle.volumeQuote;
   }
-  // a flat series has zero range; give it a nominal one so the candle is not a zero-height line
-  if (high === low) {
-    high += 1;
-    low = Math.max(0, low - 1);
-  }
-
-  const priceToY = (price: number): number => padding + ((high - price) / (high - low)) * plotHeight;
+  // Valid candle prices are positive and finite, so a varying series has a finite,
+  // positive range. A degenerate range instead maps every price to the midpoint;
+  // inventing bounds would misrepresent the price and might not even change the
+  // underlying floating-point value.
+  const flat = high === low;
+  const range = high - low;
+  const priceToY = (price: number): number => padding + (flat ? 0.5 : (high - price) / range) * plotHeight;
   const slot = plotWidth / candles.length;
   const bodyWidth = Math.max(1, Math.min(12, slot * 0.6));
 
-  // grid: three horizontal lines with price labels
-  for (let i = 0; i <= 2; i += 1) {
-    const y = padding + (plotHeight / 2) * i;
-    const price = high - ((high - low) / 2) * i;
+  // A flat scale has one observed price, not artificial upper and lower ticks.
+  // For a varying scale preserve the exact endpoints even for subnormal ranges.
+  const ticks = flat
+    ? [{ fraction: 0.5, label: "Flat price: " + high }]
+    : [
+        { fraction: 0, label: formatPrice(high) },
+        { fraction: 0.5, label: formatPrice(high - range / 2) },
+        { fraction: 1, label: formatPrice(low) },
+      ];
+  for (const { fraction, label } of ticks) {
+    const y = padding + plotHeight * fraction;
     parts.push(
       '<line x1="' + padding + '" y1="' + y.toFixed(2) + '" x2="' + (width - padding) + '" y2="' + y.toFixed(2) +
         '" stroke="' + grid + '" stroke-width="1"/>',
@@ -202,7 +209,7 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
     parts.push(
       '<text x="' + (padding + 4) + '" y="' + (y + 4).toFixed(2) +
         '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="10">' +
-        escape(formatPrice(price)) + "</text>",
+        escape(label) + "</text>",
     );
   }
 
