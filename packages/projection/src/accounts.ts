@@ -21,7 +21,10 @@ export type CurveFact =
 export type PoolFact =
   | { readonly venue: "pumpswap"; readonly baseMint: string; readonly quoteMint: string;
       readonly lpSupply: bigint }
-  | ({ readonly venue: "meteora-damm-v2" } & Readonly<DammV2Pool>)
+  | ({ readonly venue: "meteora-damm-v2" } & Omit<Readonly<DammV2Pool>, "tokenAAmount" | "tokenBAmount"> &
+      ({ readonly tokenAmountsStatus: "observed"; readonly tokenAAmount: bigint; readonly tokenBAmount: bigint }
+        | { readonly tokenAmountsStatus: "unavailable"; readonly tokenAAmount: null; readonly tokenBAmount: null;
+            readonly tokenAmountsUnavailableReason: string }))
   | OtherVenueFact;
 
 export type SwapState = "swaps paused" | "swaps not paused";
@@ -104,8 +107,14 @@ const referenceVenues: readonly VenueDefinition[] = [
       pool: (event, payload) => {
         const p = decodeDammV2Pool(bytes(payload));
         assertMint(event, p.tokenAMint, p.tokenBMint);
+        // The pinned IDL tracks token_a_amount and token_b_amount only in layout v1.
+        // Raw bytes at those offsets in v0 (or an undocumented version) are not balance evidence.
+        const value: PoolFact = p.layoutVersion === 1
+          ? {venue: "meteora-damm-v2", ...p, tokenAmountsStatus: "observed"}
+          : {venue: "meteora-damm-v2", ...p, tokenAmountsStatus: "unavailable", tokenAAmount: null,
+            tokenBAmount: null, tokenAmountsUnavailableReason: "Token amounts not established for DAMM v2 layout " + p.layoutVersion};
         // Prompt 00 did not establish a circuit-breaker bitmask. Do not infer an exit is available.
-        return {kind: "pool", value: {venue: "meteora-damm-v2", ...p},
+        return {kind: "pool", value,
           swapStateUnavailable: "DAMM v2 circuit-breaker bitmask not decoded (TODO(frontier))"};
       },
     },

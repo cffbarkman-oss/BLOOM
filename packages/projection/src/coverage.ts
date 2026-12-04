@@ -1,5 +1,5 @@
 import { dedupe, orderEvents, slotGaps, missingSlotCount, type EventEnvelope, type SlotRange } from "@bark/stream";
-import type { Commitment, FixtureEvent } from "./source.js";
+import { assertFixtureEvent, type Commitment, type FixtureEvent } from "./source.js";
 
 export interface UnknownInterval extends SlotRange {
   readonly status: "unknown";
@@ -29,8 +29,10 @@ export function prepareReplay(input: readonly FixtureEvent[]): {
   readonly events: readonly FixtureEvent[];
   readonly streamCoverage: readonly StreamCoverage[];
 } {
+  if (!Array.isArray(input)) throw new Error("Expected a fixture event array");
   const buckets = new Map<string, FixtureEvent[]>();
   for (const event of input) {
+    assertFixtureEvent(event);
     const key = JSON.stringify([event.chain, event.commitment]);
     const bucket = buckets.get(key);
     if (bucket) bucket.push(event);

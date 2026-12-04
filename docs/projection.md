@@ -14,6 +14,7 @@ The package uses the existing MIT Bark event envelope and decoders. A
   in the name).
 - `projectId`, `chain`, `mint`: an explicit project binding; stable
   project identity comes from `@bark/project`, not the venue or pool.
+  Project ids must round-trip through the UTF-8 discovery cursor encoding.
 - `programId`: the owning or emitting program; used for decoder dispatch,
   never guess from a discriminator alone.
 - `commitment`: exactly `confirmed` or `finalized`.
@@ -35,6 +36,7 @@ payloads are:
 
 `FixtureReplaySource` returns detached repeated snapshots, accepting
 only marked synthetic events with valid envelope and observation metadata.
+Sparse fixture arrays are rejected rather than treated as absent observations.
 `FixtureReplaySource.fromStores(...stores)` consumes the read-only
 `snapshot()` of `@bark/runner`'s `FileEventStore`; the projector never
 appends. That store deduplicates by id alone, so fixture stores must be
@@ -164,7 +166,10 @@ A registered pool decoder can report `swaps paused` or
 `swaps not paused` as an observed state, independently of risk. Prompt
 00 did not establish the DAMM v2 circuit-breaker bitmask (the pinned MIT
 IDL has no documented bitmask), so the current DAMM v2 projection
-reports unavailable. TODO(frontier): wait for documented layout and
+reports unavailable. The pinned DAMM v2 IDL establishes tracked token
+amounts only for layout version 1; older or unrecognized versions expose
+null amounts with an explicit unavailable status rather than padding bytes
+as balances. TODO(frontier): wait for documented layout and
 decoder support. Neither paused swaps nor missing pause evidence is
 labelled a lock, honeypot or safe exit.
 

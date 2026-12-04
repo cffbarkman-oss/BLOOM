@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fc from "fast-check";
 import {
   DISCOVERY_SORTS, FixtureReplaySource, discover, projectEvents,
   type DiscoveryRow, type DiscoverySortKey, type FixtureEvent, type FixturePayload,
@@ -211,4 +212,125 @@ test("holder age is based on observation time; freshness is unknown absent calle
   assert.equal(noSnapshot.interpretation.holderAge.freshness, "unknown");
   assert.equal(noSnapshot.risk.status, "unknown");
   assert.equal(stale.risk.status, "unknown");
+});
+
+test("holder facts keep zero rows, shared owners and bigint amounts exact across bounded snapshots", () => {
+  const max = (1n << 64n) - 1n;
+  const perAccountMax = max / 21n; // Keep the generated supply within u64 even with twenty rows and slack.
+  fc.assert(fc.property(
+    fc.array(fc.bigInt({ min: 0n, max: perAccountMax }), { maxLength: 20 }),
+    fc.bigInt({ min: 0n, max: perAccountMax }),
+    (amounts, unobservedSupply) => {
+      const accounts = amounts.map((amount, i) => ({
+        address: key(70 + i), amount: amount.toString(),
+        ...(i % 3 === 0 ? {} : { owner: key(100) }),
+      }));
+      const sum = amounts.reduce((total, amount) => total + amount, 0n);
+      const supply = sum + unobservedSupply;
+      const fact = holderRow(accounts, supply.toString()).value;
+      assert.equal(fact.coveredAccounts, amounts.length);
+      assert.equal(fact.truncated, true);
+      assert.deepEqual(fact.accounts, accounts.map((account, i) => ({ ...account, amount: amounts[i] })));
+      assert.equal(fact.observedSupply, sum);
+      assert.equal(fact.totalSupply.status, "observed");
+      assert.equal(fact.totalSupply.value, supply);
+      if (supply === 0n) {
+        assert.equal(fact.coverageFraction.status, "unavailable");
+        assert.equal(fact.coverageFraction.coverage, "unknown");
+      } else {
+        assert.equal(fact.coverageFraction.status, "observed");
+        assert.equal(fact.coverageFraction.coverage, "truncated");
+        assert.deepEqual(fact.coverageFraction.value, { numerator: sum, denominator: supply });
+      }
+      if (sum > 0n) {
+        const inconsistent = holderRow(accounts, (sum - 1n).toString()).value;
+        assert.equal(inconsistent.coverageFraction.status, "unavailable");
+        assert.equal(inconsistent.coverageFraction.coverage, "unknown");
+      }
+    },
+  ), { seed: 20261204, numRuns: 60, examples: [[[], 0n], [[0n, max / 2n, max / 2n], 1n]] });
+});
+
+test("holder amounts reject Number coercion and malformed strings; account rows require nonblank identities", () => {
+  // Runtime inputs may not satisfy FixturePayload's compile-time field types.
+  for (const malformed of [0, 1n, -1, Infinity, null, "", " ", "+1", "0x10", " 1", "1\n", "1 ", "1_000"]) {
+    const amount = malformed as string;
+    assert.throws(() => holderRow([{ address: key(91), amount }]), /base units/);
+    assert.throws(() => holderRow([], amount), /base units/);
+  }
+  for (const malformed of ["", " ", null, 42]) {
+    const identity = malformed as string;
+    assert.throws(() => holderRow([{ address: identity, amount: "1" }]), /token account/);
+    assert.throws(() => holderRow([{ address: key(91), owner: identity, amount: "1" }]), /token account/);
+  }
+  const sparse = new Array<Extract<FixturePayload, {type: "holders"}>["accounts"][number]>(2);
+  sparse[0] = { address: key(91), amount: "1" };
+  assert.throws(() => replay([holderEvent(sparse)]), Error);
+});
+
+test("holder freshness retains sub-second precision and treats future observations as unknown", () => {
+  const snapshot = holderEvent([{ address: key(91), amount: "0" }], "1");
+  const observedAtMs = Date.parse(snapshot.observedAt);
+  for (const [offsetMs, limitSeconds, ageSeconds, freshness] of [
+    [-1, 0, null, "unknown"], [0, 0, 0, "fresh"], [1, 0, 0.001, "stale"],
+    [499, 0.5, 0.499, "fresh"], [500, 0.5, 0.5, "fresh"], [501, 0.5, 0.501, "stale"],
+  ] as const) {
+    const asOf = new Date(observedAtMs + offsetMs).toISOString();
+    assert.deepEqual(row([snapshot], asOf, limitSeconds).interpretation.holderAge, {
+      ageSeconds, freshness, asOf, limitSeconds,
+    });
+  }
+});
+
+test("holder age policy is validated even for an empty discovery snapshot", () => {
+  for (const projection of [replay([holderEvent([])]), replay([])]) {
+    for (const asOf of ["", "2026-12-04", "2026-12-04T00:00:00Z", "2026-02-30T00:00:00.000Z"]) {
+      assert.throws(() => discover(projection, { commitment: "confirmed", asOf }), /reference time/);
+    }
+    for (const holderFreshnessLimitSeconds of [-1, NaN, Infinity, -Infinity]) {
+      assert.throws(() => discover(projection, { commitment: "confirmed", holderFreshnessLimitSeconds }), /freshness limit/);
+    }
+  }
+  assert.deepEqual(discover(replay([]), { commitment: "confirmed", asOf: time(0), holderFreshnessLimitSeconds: 0 }), {
+    items: [],
+  });
+});
+
+test("stable discovery pages respect clamped limits and round-trip valid Unicode project IDs", () => {
+  const projectIds = Array.from({ length: 205 }, (_, i) => i === 0 ? "é-project" : i === 1 ? "🌱-project" : `project-${i.toString().padStart(3, "0")}`);
+  const events = projectIds.map((projectId, i) => fixture(`project-published-${i}`, 300,
+    { type: "stage", stage: "published" }, { projectId, mint: key(i + 1) }));
+  const projection = replay(events);
+  const expected = [...projectIds].sort();
+  const query = { commitment: "confirmed", groups: ["new"], sort: "stageObservedAt" } as const;
+  const limits = [[undefined, 50], [NaN, 50], [Infinity, 50], [-1, 1], [0, 1], [3.7, 3], [200, 200], [1000, 200]] as const;
+  for (const [limit, clamped] of limits) {
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    for (let start = 0; start < expected.length; start += clamped) {
+      const page = discover(projection, { ...query, limit, cursor });
+      const ids = page.items.map(item => item.id);
+      assert.deepEqual(ids, expected.slice(start, start + clamped));
+      seen.push(...ids);
+      cursor = page.nextCursor;
+      assert.equal(cursor !== undefined, start + clamped < expected.length);
+    }
+    assert.deepEqual(seen, expected);
+  }
+});
+
+test("fixture replay refuses malformed Unicode project IDs that cannot round-trip pagination cursors", () => {
+  for (const projectId of ["\ud800", "project-\udc00"]) {
+    const event = fixture("malformed-project-id", 300, { type: "stage", stage: "published" }, { projectId });
+    assert.throws(() => replay([event]), /identity|project/i);
+  }
+});
+
+test("discovery refuses unknown commitment and sort even with no projects", () => {
+  for (const projection of [replay([]), replay(pumpEvents)]) {
+    const commitment = "processed" as "confirmed";
+    const sort = "price" as DiscoverySortKey;
+    assert.throws(() => discover(projection, { commitment }), /commitment/);
+    assert.throws(() => discover(projection, { commitment: "confirmed", sort }), /sort/);
+  }
 });

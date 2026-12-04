@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { eventId } from "@bark/stream";
 import {
   createVenueRegistry, discover, FixtureReplaySource, projectEvents,
   type FixtureEvent, type Observation, type Observed, type VenueDefinition,
@@ -252,4 +253,168 @@ test("explicit zero-valued Block 0 fields remain observed, not missing evidence 
   const track = replay([event]).projects.get(event.projectId)!.confirmed;
   assert.equal(expectObserved(track.globalBlock0TaxBps, event).value, 0n);
   assert.equal(track.risk.status, "unknown");
+});
+
+test("stable project binding spans commitments and chains, but identical mint strings on distinct chains are independent", () => {
+  const stage = {type: "stage", stage: "published"} as const;
+  const confirmed = fixture("confirmed-binding", 100, stage);
+  const finalized = fixture("finalized-binding", 101, stage, {commitment: "finalized"});
+  const devnet = fixture("devnet-binding", 102, stage, {chain: "solana-devnet", projectId: "project-devnet"});
+  const model = replay([devnet, finalized, confirmed]);
+  assert.equal(model.projects.size, 2);
+  const main = model.projects.get(confirmed.projectId)!;
+  assert.deepEqual(expectObserved(main.confirmed.tokenId, confirmed).value,
+    {chain: confirmed.chain, address: confirmed.mint});
+  assert.deepEqual(expectObserved(main.finalized.tokenId, finalized).value,
+    {chain: finalized.chain, address: finalized.mint});
+  assert.deepEqual(expectObserved(model.projects.get(devnet.projectId)!.confirmed.tokenId, devnet).value,
+    {chain: devnet.chain, address: devnet.mint});
+  for (const conflict of [
+    {...finalized, mint: key(99)},
+    {...finalized, chain: devnet.chain},
+    {...finalized, projectId: devnet.projectId},
+  ]) {
+    assert.throws(() => replay([confirmed, conflict]), /Conflicting stable project identity/);
+  }
+});
+
+test("curve and pool identities are pinned within a commitment, not copied between commitments", () => {
+  const firstCurve = pumpEvents[1]!;
+  const firstPool = pumpEvents[6]!;
+  const curve = pumpCurve();
+  const pool = pumpPool();
+  if (curve.type !== "account" || pool.type !== "account") assert.fail("Expected account fixtures");
+  const differentCurve = fixture("different-curve", 110, {...curve, address: key(77)});
+  const differentPool = fixture("different-pool", 111, {...pool, address: key(78)},
+    {programId: PUMP_SWAP, source: "pumpswap", pool: key(78)});
+  assert.throws(() => replay([firstCurve, differentCurve]), /Conflicting curve\/pool identity/);
+  assert.throws(() => replay([firstPool, differentPool]), /Conflicting pool identity/);
+  assert.throws(() => replay([{...firstPool, pool: key(79)}]), /Pool account\/address mismatch/);
+  const finalCurve = {...differentCurve, commitment: "finalized"} as const;
+  const finalPool = {...differentPool, commitment: "finalized"} as const;
+  const project = replay([firstPool, finalCurve, firstCurve, finalPool]).projects.get(firstCurve.projectId)!;
+  assert.equal(expectObserved(project.confirmed.curveId, firstCurve).value, PUMP_CURVE);
+  assert.equal(expectObserved(project.finalized.curveId, finalCurve).value, key(77));
+  assert.deepEqual(expectObserved(project.confirmed.poolId, firstPool).value,
+    {chain: firstPool.chain, address: PUMP_POOL});
+  assert.deepEqual(expectObserved(project.finalized.poolId, finalPool).value,
+    {chain: finalPool.chain, address: key(78)});
+  assert.equal(project.confirmed.migrationTime.status, "unknown");
+  assert.equal(project.finalized.migrationTime.status, "unknown");
+});
+
+test("last observed trade follows chain slot/index, retaining exact quantities and per-trade optional evidence", () => {
+  const amounts = [0n, 1n, 2n ** 53n + 1n, 2n ** 64n - 1n];
+  const trades = amounts.map((baseSize, i) => fixture("trade-" + i, 120 + Math.min(i, 2),
+    i === 0 ? {type: "trade", baseSize, quoteSize: 0n, price: 0, side: "buy"}
+      : {type: "trade", baseSize, quoteSize: amounts[amounts.length - 1 - i]!},
+    // Timestamps need not increase with chain order or replay order.
+    {blockTime: blockTime(140 - i), observedAt: time(blockTime(150 - i)),
+      ...(i === 0 ? {pool: PUMP_POOL} : {}), ...(i === 3 ? {index: 1, id: eventId("trade-" + i, 1)} : {})}));
+  const model = replay([...trades].reverse());
+  const track = model.projects.get(trades[0]!.projectId)!.confirmed;
+  const history = expectObserved(track.tradeHistory, trades[3]!).value;
+  assert.equal(history.length, amounts.length);
+  for (let i = 0; i < history.length; i++) {
+    const trade = expectObserved(history[i]!, trades[i]!).value;
+    assert.equal(trade.id, trades[i]!.id);
+    assert.equal(trade.baseSize, amounts[i]);
+    assert.equal(trade.quoteSize, i === 0 ? 0n : amounts[amounts.length - 1 - i]);
+    assert.equal(trade.blockTime, trades[i]!.blockTime);
+    assert.equal(trade.block0Fee.status, "unknown");
+    if (i === 0) {
+      assert.equal(expectObserved(trade.price, trades[i]!).value, 0);
+      assert.equal(expectObserved(trade.side, trades[i]!).value, "buy");
+      assert.equal(expectObserved(trade.pool, trades[i]!).value, PUMP_POOL);
+    } else {
+      for (const field of [trade.price, trade.side, trade.pool]) {
+        assert.equal(field.status, "unknown");
+        assert.equal(field.evidence, null);
+        assert.equal(field.commitment, "confirmed");
+      }
+    }
+  }
+  assert.equal(expectObserved(track.lastObservedActivity, trades[3]!).value, time(trades[3]!.blockTime));
+  assert.equal(track.lastObservedActivity.coverage, "partial");
+  assert.equal(track.poolId.status, "unknown");
+  assert.equal(track.stage.status, "unknown");
+  assert.equal(track.risk.status, "unknown");
+});
+
+test("unsupported observations remain evidenced without inventing stages, migration, trades or pool state", () => {
+  const events = pumpEvents.map(event => ({...event, programId: key(79)}));
+  const project = replay(events).projects.get(events[0]!.projectId)!;
+  const track = project.confirmed;
+  assert.equal(track.evidenceReferences.length, events.length);
+  assert.equal(track.unavailableEvents.length, events.length);
+  for (let i = 0; i < events.length; i++) {
+    const event = events[i]!;
+    const reference = expectObserved(track.evidenceReferences[i]!, event);
+    assert.equal(reference.value.id, event.id);
+    const unavailable = track.unavailableEvents[i]!;
+    assert.equal(unavailable.status, "unavailable");
+    assert.equal(unavailable.evidence.id, event.id);
+    assert.equal(unavailable.programId, event.programId);
+    assert.equal(unavailable.slot, event.slot);
+    assert.equal(unavailable.observedAt, event.observedAt);
+    assert.equal(unavailable.commitment, event.commitment);
+    assert.equal(unavailable.coverage, "unknown");
+  }
+  for (const field of [track.stage, track.curveId, track.curveState, track.poolId, track.poolState,
+    track.migrationTime, track.swapState, track.tradeHistory, track.lastObservedActivity, track.risk]) {
+    assert.equal(field.status, "unknown");
+    assert.equal(field.evidence, null);
+  }
+  assert.equal(project.finalized.evidenceReferences.length, 0);
+  assert.equal(project.finalized.unavailableEvents.length, 0);
+});
+
+test("rebuilding a projection never shares mutable history or decoded evidence between results", () => {
+  const source = new FixtureReplaySource([...pumpEvents, ...meteoraEvents]);
+  const first = projectEvents(source);
+  const expected = projectEvents(source);
+  const track = first.projects.get("project-pump")!.confirmed;
+  const history = expectObserved(track.tradeHistory, pumpEvents[7]!).value;
+  Object.assign(history[0]!.value, {baseSize: 0n});
+  Object.assign(track.evidenceReferences[0]!.evidence, {id: "changed"});
+  Object.assign(expectObserved(track.curveState, pumpEvents[1]!).value, {complete: true});
+  assert.notDeepEqual(first, expected);
+  assert.deepEqual(projectEvents(source), expected);
+});
+
+test("a second registered program cannot reassign the same curve or pool address within a track", () => {
+  const registry = createVenueRegistry([...createVenueRegistry().values(),
+    {
+      programId: key(76), name: "Synthetic curve", role: "curve",
+      accounts: {curve: () => ({kind: "curve", value: {venue: "other", fields: {synthetic: true}}})},
+    },
+    {
+      programId: key(77), name: "Synthetic pool", role: "pool",
+      accounts: {pool: () => ({kind: "pool", value: {venue: "other", fields: {synthetic: true}}})},
+    },
+  ]);
+  const otherCurve = fixture("reassigned-curve", 110, pumpCurve(), {programId: key(76)});
+  const otherPool = fixture("reassigned-pool", 111, pumpPool(), {programId: key(77), pool: PUMP_POOL});
+  for (const [prior, later] of [[pumpEvents[1]!, otherCurve], [pumpEvents[6]!, otherPool]] as const) {
+    assert.throws(() => projectEvents(new FixtureReplaySource([prior, later]), registry), /Conflicting curve\/pool identity/);
+  }
+});
+
+test("unsupported account kinds and migration destinations stay unavailable, and mismatched decoder kinds are rejected", () => {
+  const poolWithCurveProgram = fixture("no-pool-decoder", 111, pumpPool(), {pool: PUMP_POOL});
+  const migrationWithCurveProgram = fixture("no-destination-pool", 112, {type: "migration", fromCurve: PUMP_CURVE},
+    {pool: PUMP_POOL});
+  const track = replay([poolWithCurveProgram, migrationWithCurveProgram]).projects.get(poolWithCurveProgram.projectId)!.confirmed;
+  assert.equal(track.poolState.status, "unavailable");
+  assert.equal(track.poolState.evidence.id, poolWithCurveProgram.id);
+  assert.equal(track.poolId.status, "unknown");
+  assert.equal(track.stage.status, "unknown");
+  assert.equal(track.migrationTime.status, "unknown");
+  assert.deepEqual(track.unavailableEvents.map(event => event.evidence?.id), [poolWithCurveProgram.id, migrationWithCurveProgram.id]);
+  const invalidRegistry = createVenueRegistry([{
+    programId: PUMP, name: "Synthetic mismatched decoder", role: "curve",
+    accounts: {curve: () => ({kind: "global", block0TaxBps: null, minConfigurableCreatorFeeBps: null})},
+  }]);
+  assert.throws(() => projectEvents(new FixtureReplaySource([pumpEvents[1]!]), invalidRegistry),
+    /Registered decoder returned incorrect account kind/);
 });

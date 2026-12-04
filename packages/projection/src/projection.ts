@@ -1,7 +1,7 @@
 import { prepareReplay, type StreamCoverage } from "./coverage.js";
 import type { CanonicalTokenId, PoolId, ProjectId, Timestamp, EvidenceReference } from "@bark/project";
 import type { LaunchStage } from "@bark/lifecycle";
-import { assertFixtureEvent, type Commitment, type EventSource, type FixtureEvent } from "./source.js";
+import type { Commitment, EventSource, FixtureEvent } from "./source.js";
 import { type Observation, type Observed, observed, unknown, unavailable } from "./observations.js";
 import { createVenueRegistry, type VenueRegistry, type VenueDefinition, type CurveFact, type PoolFact, type SwapState } from "./accounts.js";
 import { holderFact, type HolderFact } from "./holders.js";
@@ -185,8 +185,9 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
 /** Rebuild the read model from a detached synthetic event snapshot, never mutate source/storage. */
 export function projectEvents(source: EventSource, registry: VenueRegistry = createVenueRegistry()): Projection {
   if (source.synthetic !== true) throw new Error("Only synthetic fixture replay is supported");
-  const input = structuredClone([...source.read()]);
-  for (const event of input) assertFixtureEvent(event);
+  const snapshot = source.read();
+  if (!Array.isArray(snapshot)) throw new Error("Expected a fixture event array");
+  const input = structuredClone(snapshot);
   const bindings = new Map<ProjectId, string>();
   const projects = new Map<ProjectId, { id: ProjectId; confirmed: WorkingTrack; finalized: WorkingTrack }>();
   const projectsByMint = new Map<string, ProjectId>();

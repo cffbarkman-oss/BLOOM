@@ -222,3 +222,78 @@ support, not a guess or a blocker. Deferred provider, policy and
 datastore choices remain undecided. Final verification passed; runner
 may commit the working tree. This is the second completion state
 (tests passing), not an independent review or production readiness.
+
+## Harden notes (Codex, 2026-12-04)
+
+Reviewed prompt 05, implementation commit `5b1290a`, later history
+through `cedb560` and hardening checkout `04e1b29`. No subsequent
+commits changed the projection package itself; the later workspace
+additions retained its build/test wiring.
+
+**Tests added (32; all existing tests retained):**
+
+- `packages/projection/test/source.test.ts` (8): sparse and non-array
+  snapshots (including custom sources), malformed envelope/payload and
+  retry rejection, detached nested holders, exact safe-integer slot
+  bounds, exhaustive six-slot subset gap/count checks across chain and
+  commitment partitions with retries, torn store lines remaining partial
+  coverage and read-only.
+- `packages/projection/test/projection.test.ts` (7): stable identity
+  across chains/commitments, per-track curve and pool address/program
+  consistency, chain-order activity despite nonmonotonic timestamps,
+  exact zero and large bigint trades with independent optional evidence,
+  unsupported venues/kinds and migration destinations retaining
+  unavailable evidence, wrong-kind decoder rejection, detached replays.
+- `packages/projection/test/discovery.test.ts` (7): seeded holder
+  properties for exact sums/fractions, shared owners and inconsistent
+  supply, malformed rows and numeric coercions, millisecond freshness
+  boundaries, policy validation for empty results, complete 205-project
+  cursor traversal with clamped limits and Unicode ids, malformed
+  Unicode id rejection, explicit commitment and sort validation.
+- `packages/projection/test/accounts.synthetic.test.ts` (10): DAMM
+  untracked/unknown layouts versus exact tracked zero/u64 amounts;
+  required decoder prefixes, truncations and discriminators; mint
+  mismatches; exact Pump v2 quote/token observations and zero Block 0
+  fee; legacy v1 and partial v2 tail fail-closed behavior; historical
+  curve extension absence; detached registry definitions.
+
+**Bugs fixed (new regressions failed before the fixes):**
+
+- `packages/projection/src/source.ts:44–47,93–100`,
+  `src/projection.ts:188–190`, `src/coverage.ts:32–35`: require actual
+  event arrays and validate sparse/malformed entries before folding or
+  direct coverage preparation (including retries). The fold now uses
+  the same validation in `prepareReplay` instead of validating twice.
+- `packages/projection/src/source.ts:45–46`: refuse project ids that
+  cannot round-trip through the existing UTF-8 pagination cursor.
+- `packages/projection/src/discovery.ts:107–110`: validate caller
+  freshness parameters even on an empty projection.
+- `packages/projection/src/accounts.ts:24–27,110–118`: the pinned MIT
+  DAMM v2 IDL documents tracked token amounts only for layout version 1.
+  Mark v0 and undocumented-version amounts unavailable (null plus
+  status/reason) rather than exposing raw bytes as balances; v1 amounts
+  remain exact observed bigints. No decoder layout or economic change.
+
+**Documented-only / still open:** the upstream historical Pump TradeEvent
+v1 decoder's declared body length is 161 bytes, but its common read plus
+two u64 fields requires 169 (`packages/pumpfun/src/events.ts:21,95–108,
+151–152`). New test pins fail-closed rejection rather than fabricated
+trade observations. The shared upstream boolean reader accepts any
+nonzero byte as true (`packages/solana/src/bytes.ts:102–104`); decoder
+canonicality remains out of scope. The inherited FileEventStore
+deserializer can lose precision on malformed numeric JSON amounts before
+conversion to bigint (`packages/runner/src/store.ts:43–55`); the
+projection cannot recover the original spelling after that conversion.
+No upstream decoder or persistence logic was changed. Q01 venue binding,
+Q08 store consistency/serialization, Q09 providers/freshness/confidence,
+and the DAMM pause-state frontier TODO remain open; no new policy
+defaults or safety/exit claims.
+
+**Verification:** refreshed the package index/counts with
+`node scripts/index.mjs` (twice), updated passing-count prose, and passed
+the index check. `npm run build && npm test && npm run typecheck` passed
+across 47 packages: 1,689 registered (up from 1,657), 1,643 passing, 46
+unchanged TODO, zero failures/skips/cancellations. Projection tests rose
+from 27 to 59. No integration/API/system test changes; system tests are
+included in the full suite. No dependencies, secrets, Git writes or
+money-moving logic; no existing test weakened. No STOP condition.

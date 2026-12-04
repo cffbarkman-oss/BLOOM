@@ -41,7 +41,10 @@ export function isObservationTime(value: unknown): value is Timestamp {
 
 export function assertFixtureEvent(event: EventEnvelope): asserts event is FixtureEvent {
   const candidate = event as Partial<FixtureEvent>;
-  if (candidate.synthetic !== true || !text(candidate.projectId) || !text(candidate.chain) ||
+  if (!candidate || typeof candidate !== "object" || candidate.synthetic !== true ||
+      // Project ids must round-trip through discovery's UTF-8 cursor encoding.
+      !text(candidate.projectId) || Buffer.from(candidate.projectId, "utf8").toString("utf8") !== candidate.projectId ||
+      !text(candidate.chain) ||
       !text(candidate.mint) || !text(candidate.programId) ||
       (candidate.commitment !== "confirmed" && candidate.commitment !== "finalized") ||
       !isObservationTime(candidate.observedAt) || !text(candidate.signature) ||
@@ -88,8 +91,10 @@ export class FixtureReplaySource implements EventSource {
   private readonly events: readonly FixtureEvent[];
 
   constructor(events: readonly EventEnvelope[]) {
+    if (!Array.isArray(events)) throw new Error("Expected a fixture event array");
     const snapshot = structuredClone(events);
-    this.events = snapshot.map(event => {
+    // Array.from visits absent entries too; map would silently skip a hole.
+    this.events = Array.from(snapshot, event => {
       assertFixtureEvent(event);
       return event;
     });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileEventStore } from "@bark/runner";
@@ -179,4 +179,192 @@ test("a slot from another fixture chain does not cover a local replay gap", () =
   assert.deepEqual(localWindow.gaps.map(gap => [gap.from, gap.to, gap.status]), [[21, 21, "unknown"]]);
   assert.equal(localWindow.missingSlots, 1);
   assert.equal(result.streamCoverage.find(c => c.chain === "solana-devnet")!.coverage, "partial");
+});
+
+test("fixture replay rejects sparse snapshots instead of accepting missing events", () => {
+  const valid = fixture("present-entry", 8, {type: "stage", stage: "published"});
+  const sparse = [valid];
+  sparse.length = 2;
+  assert.throws(() => new FixtureReplaySource(sparse), /explicit project identity/);
+  assert.throws(() => new FixtureReplaySource(new Array<FixtureEvent>(1)), /explicit project identity/);
+  assert.throws(() => prepareReplay(sparse), /explicit project identity/);
+  assert.throws(() => projectEvents({synthetic: true, read: () => sparse}), /explicit project identity/);
+  for (const malformed of [{}, {length: 0}, "", null]) {
+    assert.throws(() => new FixtureReplaySource(malformed as unknown as FixtureEvent[]));
+  }
+  // An explicitly empty replay, unlike a missing entry, is valid.
+  assert.deepEqual(new FixtureReplaySource([]).read(), []);
+  assert.deepEqual(prepareReplay([]), {events: [], streamCoverage: []});
+});
+
+test("prepareReplay and custom sources reject malformed envelope entries before reporting coverage", () => {
+  const valid = fixture("valid-entry", 8, {type: "stage", stage: "published"});
+  for (const malformed of [
+    {...valid, slot: -1}, {...valid, slot: NaN}, {...valid, slot: 1.5},
+    {...valid, slot: Number.MAX_SAFE_INTEGER + 1},
+    {...valid, index: Infinity}, {...valid, blockTime: 8_640_000_000_001},
+    {...valid, observedAt: "2026-12-03T00:00:00+00:00"},
+    {...valid, observedAt: "2026-02-30T00:00:00.000Z"},
+    undefined, null, 0, "not an event",
+  ]) {
+    const invalid = malformed as FixtureEvent;
+    assert.throws(() => new FixtureReplaySource([invalid]));
+    assert.throws(() => prepareReplay([invalid]));
+    assert.throws(() => projectEvents({synthetic: true, read: () => [invalid]}));
+  }
+  // A retry is not a license to bypass validation of a malformed observation.
+  const malformedRetry = {...valid, payload: {type: "stage", stage: "not-a-stage"}} as unknown as FixtureEvent;
+  assert.throws(() => prepareReplay([valid, malformedRetry]), /Invalid fixture payload/);
+  assert.throws(() => projectEvents({synthetic: true, read: () => [valid, malformedRetry]}), /Invalid fixture payload/);
+});
+
+test("fixture replay rejects malformed payload forms without coercing missing or invalid data", () => {
+  const account = fixture("account-form", 10, {type: "account", accountKind: "curve", address: "curve", dataHex: "ff"});
+  const trade = fixture("trade-form", 11, {type: "trade", baseSize: 0n, quoteSize: 9_007_199_254_740_993n});
+  const migration = fixture("migration-form", 12, {type: "migration", fromCurve: "curve"}, {pool: "pool"});
+  const holders = fixture("holders-form", 13, {type: "holders", snapshotReference: "snapshot", accounts: []});
+  const stage = fixture("stage-form", 9, {type: "stage", stage: "published"});
+  const pumpTrade = fixture("pump-trade-form", 14, {type: "pump-trade", dataHex: "ff"});
+  const malformed = [
+    {...stage, payload: null}, {...stage, payload: {type: "stage", stage: "graduated"}},
+    {...stage, payload: {type: "unknown"}}, {...stage, payload: {}},
+    ...["", "f", "ff0", "ffxx", " ff", "0xff", "ff\n"].map(dataHex => (
+      {...account, payload: {...account.payload, dataHex}}
+    )),
+    {...account, payload: {...account.payload, accountKind: "unknown"}},
+    {...account, payload: {...account.payload, address: " "}},
+    ...[-1n, 0, "0", undefined].map(baseSize => ({...trade, payload: {...trade.payload, baseSize}})),
+    ...[-1n, 1, "1", undefined].map(quoteSize => ({...trade, payload: {...trade.payload, quoteSize}})),
+    ...[-0.1, NaN, Infinity, "1", null].map(price => ({...trade, payload: {...trade.payload, price}})),
+    {...trade, payload: {...trade.payload, side: "unknown"}},
+    {...trade, kind: "launch"}, {...pumpTrade, kind: "launch"},
+    {...pumpTrade, payload: {...pumpTrade.payload, dataHex: "f"}},
+    {...migration, kind: "trade"}, {...migration, pool: undefined}, {...migration, pool: "curve"},
+    {...holders, payload: {...holders.payload, snapshotReference: ""}},
+    {...holders, payload: {...holders.payload, accounts: null}},
+  ];
+  for (const event of malformed) {
+    assert.throws(() => new FixtureReplaySource([event as FixtureEvent]), /fixture payload/i);
+  }
+  assert.deepEqual(new FixtureReplaySource([trade]).read()[0]!.payload, trade.payload);
+});
+
+test("fixture replay detaches nested holder rows as well as the outer payload", () => {
+  const row = {address: "token-account", amount: "9007199254740993"};
+  const accounts = [row];
+  const event = fixture("holder-detached", 9, {type: "holders", snapshotReference: "holder-snapshot", accounts});
+  const source = new FixtureReplaySource([event]);
+  row.amount = "0";
+  accounts.push({address: "another-account", amount: "1"});
+  const captured = source.read()[0]!.payload;
+  assert.equal(captured.type, "holders");
+  assert.deepEqual(captured.accounts, [{address: "token-account", amount: "9007199254740993"}]);
+  Object.assign(captured.accounts[0]!, {amount: "10"});
+  assert.deepEqual(source.read()[0]!.payload, {
+    type: "holders", snapshotReference: "holder-snapshot",
+    accounts: [{address: "token-account", amount: "9007199254740993"}],
+  });
+});
+
+test("slot gaps use exact safe-integer endpoints and never expand a large gap into events", () => {
+  const max = Number.MAX_SAFE_INTEGER;
+  const first = fixture("zero-slot", 0, {type: "stage", stage: "published"});
+  const last = fixture("max-slot-index", 0, {type: "stage", stage: "published"}, {
+    slot: max, index: max, id: eventId("max-slot-index", max),
+    blockTime: 8_640_000_000_000,
+  });
+  const replay = prepareReplay(new FixtureReplaySource([last, first]).read());
+  assert.deepEqual(replay.events, [first, last]);
+  assert.deepEqual(replay.streamCoverage, [{
+    chain: first.chain, commitment: first.commitment,
+    window: {from: 0, to: max}, coverage: "partial",
+    gaps: [{
+      from: 1, to: max - 1, status: "unknown", coverage: "unknown", source: null,
+      observedAt: null, evidence: null, commitment: first.commitment,
+    }],
+    missingSlots: max - 1,
+  }]);
+});
+
+test("bounded replay coverage property: missing slots equal the unobserved in-window slots in each partition", () => {
+  // Exhaustive six-slot subsets, including empty and single-slot windows; differing masks
+  // have overlapping ids across both chain and commitment partitions.
+  for (let mask = 0; mask < 64; mask++) {
+    const partitions = [
+      ["solana-localnet", "confirmed", mask],
+      ["solana-localnet", "finalized", mask ^ 63],
+      ["solana-devnet", "confirmed", ((mask << 1) | (mask >> 5)) & 63],
+      ["solana-devnet", "finalized", 63],
+    ] as const;
+    const events = partitions.flatMap(([chain, commitment, bits]) =>
+      Array.from({length: 6}, (_, n) => n).filter(n => (bits & (1 << n)) !== 0)
+        .flatMap(n => [0, 1].map(index => fixture("subset-" + n, n + 100,
+          {type: "stage", stage: "published"}, {
+            chain, commitment, projectId: chain, index, id: eventId("subset-" + n, index),
+          }))));
+    const canonical = prepareReplay(events);
+    const retries = events.map(event => ({
+      ...event, slot: event.slot + 100, payload: {type: "stage", stage: "draft"} as const,
+    }));
+    // The first observation wins even when a retry has different slot metadata.
+    assert.deepEqual(prepareReplay([...events].reverse().concat(retries)), canonical);
+    assert.equal(canonical.events.length, events.length);
+    assert.equal(canonical.streamCoverage.length, partitions.filter(([, , bits]) => bits !== 0).length);
+    for (const [chain, commitment, bits] of partitions) {
+      const observed = Array.from({length: 6}, (_, n) => n + 100)
+        .filter((_, n) => (bits & (1 << n)) !== 0);
+      const coverage = canonical.streamCoverage.find(c => c.chain === chain && c.commitment === commitment);
+      if (observed.length === 0) {
+        assert.equal(coverage, undefined);
+        continue;
+      }
+      assert.ok(coverage);
+      const from = observed[0]!;
+      const to = observed[observed.length - 1]!;
+      assert.deepEqual(coverage.window, {from, to});
+      assert.equal(coverage.coverage, "partial");
+      const missing = Array.from({length: to - from + 1}, (_, n) => from + n)
+        .filter(slot => !observed.includes(slot));
+      const actualMissing = coverage.gaps.flatMap(gap => {
+        assert.equal(gap.status, "unknown");
+        assert.equal(gap.coverage, "unknown");
+        assert.equal(gap.evidence, null);
+        assert.equal(gap.commitment, commitment);
+        return Array.from({length: gap.to - gap.from + 1}, (_, n) => gap.from + n);
+      });
+      assert.deepEqual(actualMissing, missing);
+      assert.equal(coverage.missingSlots, missing.length);
+    }
+  }
+});
+
+test("a torn fixture store line never becomes an observed event or complete coverage", t => {
+  const directory = mkdtempSync(join(tmpdir(), "bark-projection-torn-"));
+  t.after(() => rmSync(directory, {recursive: true, force: true}));
+  const path = join(directory, "torn.synthetic.jsonl");
+  const store = new FileEventStore(path);
+  const valid = fixture("persisted", 8, {type: "stage", stage: "published"});
+  store.append([valid]);
+  appendFileSync(path, '{"synthetic":true,"slot":9,');
+  const before = readFileSync(path);
+  const source = FixtureReplaySource.fromStores(new FileEventStore(path));
+  assert.deepEqual(source.read(), [valid]);
+  const projection = projectEvents(source);
+  assert.deepEqual(projection.streamCoverage, [{
+    chain: valid.chain, commitment: valid.commitment,
+    window: {from: 8, to: 8}, coverage: "partial", gaps: [], missingSlots: 0,
+  }]);
+  const track = projection.projects.get(valid.projectId)!.confirmed;
+  assert.equal(track.tradeHistory.status, "unknown");
+  assert.equal(track.risk.status, "unknown");
+  assert.deepEqual(track.evidenceReferences.map(ref => ref.value.id), [valid.id]);
+  assert.deepEqual(readFileSync(path), before);
+});
+
+test("custom source snapshots and direct replay require an event array, even if another iterable is empty", () => {
+  for (const nonArray of ["", new Set<FixtureEvent>()]) {
+    const malformed = nonArray as unknown as FixtureEvent[];
+    assert.throws(() => projectEvents({synthetic: true, read: () => malformed}), /fixture event array/);
+    assert.throws(() => prepareReplay(malformed), /fixture event array/);
+  }
 });

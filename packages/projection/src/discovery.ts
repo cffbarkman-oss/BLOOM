@@ -1,7 +1,7 @@
 import { paginate, clampLimit, type Page } from "@bark/api";
 import type { ProjectId, Timestamp } from "@bark/project";
 import type { Commitment } from "./source.js";
-import type { Observation } from "./observations.js";
+import { unknown, type Observation } from "./observations.js";
 import type { Projection, ProjectState, ProjectTrack } from "./projection.js";
 import type { StreamCoverage } from "./coverage.js";
 import { holderAge, type HolderAge } from "./holders.js";
@@ -104,6 +104,10 @@ export function discover(projection: Projection, query: DiscoveryQuery): Page<Di
   const sort = query.sort ?? "lastObservedActivity";
   if (!DISCOVERY_SORTS.some(option => option.key === sort)) throw new Error("Unknown discovery sort");
   if (query.commitment !== "confirmed" && query.commitment !== "finalized") throw new Error("Explicit commitment required");
+  // Validate the caller's freshness policy even when there is no row to interpret.
+  if (projection.projects.size === 0) {
+    holderAge(unknown(query.commitment), query.asOf, query.holderFreshnessLimitSeconds);
+  }
   const rows = [...projection.projects.values()].map(project => row(project, projection, query))
     .filter(item => {
       if (query.groups && !query.groups.includes(item.interpretation.group)) return false;
