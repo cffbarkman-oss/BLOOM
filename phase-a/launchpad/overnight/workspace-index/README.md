@@ -8,10 +8,21 @@ Each original harness keeps its own routes, temporary token where applicable, or
 
 Validation:
 
+`index.test.mjs` reads pinned historical commits (for example `git show 8719151e…:…RUNTIME-ASSEMBLY-CP-C03-CLOCK.json`) that exist only in the offline history pack, so a plain local run fails with missing-object errors. Restore the objects first, then point Git at them (CI does the same in `.github/workflows/bark-workflow-v2.yml`):
+
 ```sh
-node --test phase-a/launchpad/overnight/launcher.test.mjs phase-a/launchpad/overnight/workspace-index/index.test.mjs
+DEST="$(mktemp -d)/bark-source-history.git"   # must NOT exist yet
+python3 scripts/restore_bark_source_objects.py --destination "$DEST"
+GIT_ALTERNATE_OBJECT_DIRECTORIES="$DEST/objects" GIT_NO_REPLACE_OBJECTS=1 \
+  node --test phase-a/launchpad/overnight/launcher.test.mjs phase-a/launchpad/overnight/workspace-index/index.test.mjs
 node phase-a/launchpad/overnight/workspace-index/browser-check.mjs
 ```
+
+- `--destination` is required; running the script without it exits with an argparse usage error.
+- The destination must be a new path. If it already exists or is a symlink, the script fails with `New destination required`. Use a fresh temporary path (as above) and do not pre-create the directory. To re-run, choose a new destination; never delete or reuse an existing one implicitly.
+- The restore is offline and creates a bare lookup store with no refs, checkout or hooks.
+- `GIT_ALTERNATE_OBJECT_DIRECTORIES` must point at `<destination>/objects`; `GIT_NO_REPLACE_OBJECTS=1` matches CI.
+- Two `launcher.test.mjs` checks ("explicit companion mode retains the exact admitted renderer gate" and "project readers receive exact started loopback destinations…") also need the reviewed Lightweight Charts bundle at the fixed path in that test. Where the bundle is absent (for example on netcup) they fail with `REVIEWED_BUNDLE_UNAVAILABLE_NO_AUTO_DOWNLOAD`; this is independent of the history restore, and nothing is downloaded automatically. CI runs only `index.test.mjs`.
 
 Fifteen Node checks cover previous behavior, independent tokens, durable isolation/restart, exact chart admission, late failure, signal cleanup, strict index projection, routes and source receipt integrity/corruption controls. Browser checks visit every actual link by keyboard, inspect accessible names, verify 320/390px reflow and neutral pixels, and confirm that navigation leaves every log/manifest unchanged. The browser test reuses the exact existing local chart cache; it does not download a renderer. Its CDP helper permits only this run's started origins. An existing inline SVG calendar image has no network transport; it is recorded separately from loopback requests. New captures/results are in this directory; historical evidence is unchanged.
 
