@@ -26,7 +26,8 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
 | @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 98 | - | - |
-| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 28 | - | #18 |
+| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 30 | - | #18 |
+| @bark/api-client | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 7 | - | - |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 21 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
@@ -43,7 +44,7 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 3 | - | - |
 | @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 48 | - | - |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 15 | @bark/stream | #24 |
-| @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 40 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
+| @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 44 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
 | @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 31 | @bark/frontier | - |
@@ -75,4 +76,4 @@ hand; run the script. CI fails if this file is stale or a package has no descrip
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 160 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 49 packages, 2495 tests.
+**Totals:** 50 packages, 2508 tests.

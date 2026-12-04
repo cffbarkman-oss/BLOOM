@@ -111,6 +111,11 @@
       "fails": "a stale route reference, unknown path, missing evidence shape or inconsistent route metadata"
     },
     {
+      "command": "node scripts/openapi.mjs --check",
+      "proves": "OpenAPI and standalone client agree with typed routes and wire shapes; committed breaking changes require a matching changelog entry",
+      "fails": "missing or stale generated contract, undocumented route, or unacknowledged breaking change"
+    },
+    {
       "command": "node scripts/plan-check.mjs",
       "proves": "every build-plan item marked done cites a path that exists",
       "fails": "a done item with no path, or a path that has been renamed or removed"

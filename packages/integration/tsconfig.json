@@ -93,6 +93,15 @@
     },
     {
       "path": "../support"
+    },
+    {
+      "path": "../api-client"
+    },
+    {
+      "path": "../messaging"
+    },
+    {
+      "path": "../evidence"
     }
   ]
 }

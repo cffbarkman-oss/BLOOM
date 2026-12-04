@@ -45,6 +45,9 @@
     "@bark/quote": "0.1.0",
     "@bark/rpc": "0.1.0",
     "@bark/server": "0.1.0",
-    "@bark/support": "0.1.0"
+    "@bark/support": "0.1.0",
+    "@bark/api-client": "0.1.0",
+    "@bark/messaging": "0.1.0",
+    "@bark/evidence": "0.1.0"
   }
 }

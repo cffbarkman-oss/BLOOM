@@ -1,0 +1,30 @@
+/** Wire shapes supplement the route policy table. Every route must have a deliberate
+ * contract entry: generator checks the mapping in both directions. */
+import { choices, literal, obj, str, type WireRoute, type WireSchema } from "./wire-schema.js";
+import { launchpadSchemas, launchpadWire, mode } from "./wire-launchpad.js";
+import { legacySchemas, legacyWire } from "./wire-legacy.js";
+import { marketIntelSchemas, marketIntelWire } from "./wire-market.js";
+import { socialSchemas, socialWire } from "./wire-social.js";
+import type { ErrorCode } from "./http.js";
+
+const codes = [
+  "bad_request", "unauthorized", "not_found", "rate_limited", "invalid_cursor",
+  "upstream_unavailable", "not_implemented", "mode-mismatch", "secret-fields-forbidden",
+  "frontier-pending", "idempotency-conflict", "reconciliation-required", "internal",
+] as const satisfies readonly ErrorCode[];
+// A newly added public error code must be accounted for here as well.
+type AssertNever<T extends never> = T;
+type MissingErrorCodes = AssertNever<Exclude<ErrorCode, typeof codes[number]>>;
+const error = (code: WireSchema) => obj({ code, message: str, requestId: str });
+export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
+  ApiError: obj({ error: error(choices(...codes)), mode }, ["mode"]),
+  FrontierPendingResponse: obj({ error: error(literal("frontier-pending")), mode }),
+  NotImplemented: obj({ error: error(literal("not_implemented")) }),
+  ...legacySchemas,
+  ...launchpadSchemas,
+  ...marketIntelSchemas,
+  ...socialSchemas,
+};
+export const WIRE_ROUTES: Readonly<Record<string, WireRoute>> = {
+  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire,
+};

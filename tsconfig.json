@@ -147,6 +147,9 @@
     },
     {
       "path": "./packages/messaging"
+    },
+    {
+      "path": "./packages/api-client"
     }
   ]
 }

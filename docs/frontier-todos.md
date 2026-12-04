@@ -9,10 +9,13 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**170 markers** (one row per occurrence, in file and line order).
+**173 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
+| [packages/api-client/src/index.ts:46](../packages/api-client/src/index.ts#L46) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/api-client/src/index.ts:47](../packages/api-client/src/index.ts#L47) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/api-client/src/index.ts:48](../packages/api-client/src/index.ts#L48) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/bags/idl/README.md:62](../packages/bags/idl/README.md#L62) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/src/index.ts:134](../packages/bags/src/index.ts#L134) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |

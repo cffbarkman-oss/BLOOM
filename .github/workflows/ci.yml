@@ -17,6 +17,8 @@ jobs:
         node: [20, 22, 24]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # OpenAPI compatibility compares the committed base contract.
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
@@ -24,5 +26,5 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
-      # Includes the checked frontier TODO registry; keep the aggregate as the single gate list.
+      # Includes the OpenAPI contract and checked frontier TODO registry; keep the aggregate as the single gate list.
       - run: npm run check

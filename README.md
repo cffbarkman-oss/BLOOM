@@ -38,6 +38,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | --- | --- | --- |
 | [@bark/alerts](packages/alerts) | Alert rules over the event stream: first-touch, value thresholds and throttling. | none |
 | [@bark/api](packages/api) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | none |
+| [@bark/api-client](packages/api-client) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | none |
 | [@bark/auth](packages/auth) | API keys: issue, hash at rest, verify in constant time, scope. | none |
 | [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |
 | [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |
@@ -126,7 +127,7 @@ npm run build
 npm test
 ~~~
 
-All 2495 tests run offline. No API keys, no RPC endpoint, no network.
+All 2508 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

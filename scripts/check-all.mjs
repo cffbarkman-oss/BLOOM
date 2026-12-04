@@ -29,6 +29,7 @@ export const GATES = [
   ["cli", ["node", "scripts/cli-check.mjs"]],
   ["commands doc", ["node", "scripts/commands-doc.mjs", "--check"]],
   ["routes doc", ["node", "scripts/routes-doc.mjs", "--check"]],
+  ["OpenAPI contract", ["node", "scripts/openapi.mjs", "--check"]],
   ["plan", ["node", "scripts/plan-check.mjs"]],
   ["blockers", ["node", "scripts/blockers-check.mjs"]],
   ["sources", ["node", "scripts/sources-check.mjs", "--offline"]],
