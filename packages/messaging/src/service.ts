@@ -1,0 +1,662 @@
+import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import { decodeCursor, paginate, MAX_LIMIT, type Page } from "@bark/api";
+import {
+  FileCommunityRepository, InMemoryCommunityRepository, hasRole, requireRead,
+  sanitize, validateAllowedHosts, type CommunityIdentity, type CommunityRepository, type MarkupNode,
+} from "@bark/community";
+import { detectSecret } from "@bark/support";
+import type { Eligibility } from "./gates.js";
+import type {
+  Conversation, Membership, Message, MessageEvent, MessageModerationPort, MessageRequest, MessageScope,
+  MessageTarget, MessagingOptions, MessagingPageOptions, MessagingRecord, RequestState, Room, RoomInput,
+} from "./types.js";
+
+export class MessagingDenied extends Error {
+  override readonly name = "MessagingDenied";
+  constructor() { super("Messaging access denied"); }
+}
+export class MessagingInputError extends Error {
+  override readonly name = "MessagingInputError";
+  constructor() { super("Invalid messaging input"); }
+}
+export class MessagingConflict extends Error {
+  override readonly name = "MessagingConflict";
+  constructor() { super("Messaging state conflicts with request"); }
+}
+export class MessagingRateLimited extends Error {
+  override readonly name = "MessagingRateLimited";
+  constructor() { super("Messaging rate limit exceeded"); }
+}
+
+function invalid(): never { throw new MessagingInputError(); }
+function denied(): never { throw new MessagingDenied(); }
+function conflict(): never { throw new MessagingConflict(); }
+function id(value: unknown): asserts value is string {
+  if (typeof value !== "string" || value.length === 0 || value.length > 256 ||
+      /[\s\u0000-\u001f\u007f-\u009f]/u.test(value)) invalid();
+}
+function time(value: unknown): asserts value is number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) invalid();
+}
+function positive(value: unknown): asserts value is number {
+  time(value);
+  if (value === 0) invalid();
+}
+function exact(value: unknown, keys: readonly string[]): asserts value is Record<string, unknown> {
+  if (value === null || typeof value !== "object" ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(value)) ||
+      Reflect.ownKeys(value).length !== keys.length ||
+      !keys.every(key => {
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        return descriptor?.enumerable && "value" in descriptor;
+      })) invalid();
+}
+function actor(identity: CommunityIdentity): string {
+  try { requireRead(identity); id(identity.principalId); }
+  catch { return denied(); }
+  return identity.principalId;
+}
+function scopeCheck(scope: MessageScope): void {
+  exact(scope, ["kind", "id"]); id(scope.id);
+  if (scope.kind !== "room" && scope.kind !== "dm") invalid();
+}
+function sameScope(a: MessageScope, b: MessageScope): boolean {
+  return a.kind === b.kind && a.id === b.id;
+}
+const pair = (a: string, b: string): readonly [string, string] => a < b ? [a, b] : [b, a];
+const pairKey = (a: string, b: string): string => JSON.stringify(pair(a, b));
+const membershipKey = (roomId: string, principalId: string): string => JSON.stringify([roomId, principalId]);
+
+function sanitized(text: string, hosts: readonly string[]): readonly MarkupNode[] {
+  if (typeof text !== "string" || !text.trim() || text.length > 16_000 || detectSecret(text)) invalid();
+  let content: readonly MarkupNode[];
+  try { content = sanitize(text, hosts); } catch { return invalid(); }
+  if (!content.some(node => node.text.trim()) ||
+      detectSecret(content.map(node => node.text).join("")) ||
+      content.some(node => detectSecret(node.text) || (node.kind === "link" && detectSecret(node.href)))) invalid();
+  return content;
+}
+/** Revalidate historical accepted link hosts without granting them to new messages. */
+function storedContent(original: string, content: readonly MarkupNode[]): readonly MarkupNode[] {
+  if (!Array.isArray(content)) invalid();
+  const hosts = content.flatMap(node => node.kind === "link" ? [new URL(node.href).hostname] : []);
+  const normalized = sanitized(original, hosts);
+  if (!isDeepStrictEqual(normalized, content)) invalid();
+  return normalized;
+}
+function roomInput(input: RoomInput): RoomInput {
+  if (!input || typeof input !== "object") invalid();
+  const extra = input.kind === "group" ? [] : input.kind === "holder-gated" ? ["projectId", "assetId"] :
+    input.kind === "project" || input.kind === "tier-gated" ? ["projectId"] : invalid();
+  exact(input, ["kind", "title", ...extra]);
+  if (typeof input.title !== "string" || input.title.trim() !== input.title || input.title.length > 120) invalid();
+  // A title is plain text, not another markup surface or credential field.
+  const title = sanitized(input.title, []);
+  if (title.length !== 1 || title[0].kind !== "text" || title[0].text !== input.title || /[\r\n]/u.test(input.title)) invalid();
+  if (input.kind !== "group") id(input.projectId);
+  if (input.kind === "holder-gated") id(input.assetId);
+  return structuredClone(input);
+}
+
+interface ContentRevision { readonly original: string; readonly content: readonly MarkupNode[] }
+
+interface State {
+  readonly rooms: Map<string, Room>;
+  readonly memberships: Map<string, Membership>;
+  readonly conversations: Map<string, Conversation>;
+  readonly pairConversations: Map<string, Conversation>;
+  readonly requests: Map<string, MessageRequest>;
+  readonly pairRequests: Map<string, MessageRequest>;
+  readonly messages: Map<string, Message>;
+  readonly content: Map<string, ContentRevision>;
+  readonly contentHistory: Map<string, Map<number, ContentRevision>>;
+  readonly events: MessageEvent[];
+  readonly charges: { readonly at: number; readonly actorId: string; readonly roomId?: string; readonly request?: boolean }[];
+  lastAt: number;
+}
+function getMember(s: State, roomId: string, principalId: string): Membership | undefined {
+  return s.memberships.get(membershipKey(roomId, principalId));
+}
+function scopeMember(s: State, scope: MessageScope, principal: string): boolean {
+  if (scope.kind === "room") return getMember(s, scope.id, principal)?.state === "active";
+  const conversation = s.conversations.get(scope.id);
+  return conversation?.participants.includes(principal) === true &&
+    s.pairRequests.get(pairKey(...conversation.participants))?.state !== "blocked";
+}
+function messageEvent(s: State, event: MessagingRecord, message: Message, kind: MessageEvent["kind"]): void {
+  s.messages.set(message.id, message);
+  s.events.push({ id: event.id, messageId: message.id, revision: message.revision, state: message.state, kind, at: event.at });
+}
+function rememberContent(s: State, message: Message, source: ContentRevision): void {
+  s.content.set(message.id, source);
+  const history = s.contentHistory.get(message.id) ?? new Map<number, ContentRevision>();
+  history.set(message.revision, source);
+  s.contentHistory.set(message.id, history);
+}
+function charge(s: State, at: number, actorId: string, scope?: MessageScope): void {
+  s.charges.push({ at, actorId, ...(scope?.kind === "room" ? { roomId: scope.id } : {}) });
+}
+function validateConversation(s: State, conversation: Conversation, at: number, expected: readonly [string, string], origin: Conversation["origin"]): void {
+  exact(conversation, ["id", "participants", "origin", "createdAt"]);
+  id(conversation.id);
+  if (conversation.createdAt !== at || conversation.origin !== origin ||
+      !isDeepStrictEqual(conversation.participants, expected) || expected[0] === expected[1] ||
+      s.conversations.has(conversation.id) || s.pairConversations.has(pairKey(...expected))) invalid();
+  s.conversations.set(conversation.id, conversation);
+  s.pairConversations.set(pairKey(...expected), conversation);
+}
+function requestShape(request: MessageRequest): void {
+  exact(request, ["id", "senderId", "recipientId", "createdAt", "updatedAt", "state"]);
+  id(request.id); id(request.senderId); id(request.recipientId);
+  time(request.createdAt); time(request.updatedAt);
+  if (request.senderId === request.recipientId || !["pending", "accepted", "declined", "blocked"].includes(request.state)) invalid();
+}
+function requestDecision(prior: MessageRequest, by: string, decision: Exclude<RequestState, "pending">): boolean {
+  if (decision === "blocked") return prior.state !== "blocked" &&
+    (by === prior.recipientId || (prior.state === "accepted" && by === prior.senderId));
+  return prior.state === "pending" && by === prior.recipientId && (decision === "accepted" || decision === "declined");
+}
+
+/** Validate every historical transition, including superseded content. External
+ * grants/evidence are checked at live access; replay is not proof that they
+ * were authentic in the past. No raw journal returned to participants. */
+function replay(records: readonly MessagingRecord[]): State {
+  const s: State = {
+    rooms: new Map(), memberships: new Map(), conversations: new Map(), pairConversations: new Map(),
+    requests: new Map(), pairRequests: new Map(), messages: new Map(), content: new Map(), contentHistory: new Map(), events: [], charges: [], lastAt: 0,
+  };
+  const ids = new Set<string>();
+  for (const r of records) {
+    id(r.id); time(r.at);
+    if (r.at < s.lastAt || ids.has(r.id)) invalid();
+    ids.add(r.id); s.lastAt = r.at;
+    const base = ["id", "at", "kind"];
+    if (r.kind !== "expired") { id(r.actorId); base.push("actorId"); }
+    switch (r.kind) {
+      case "room": {
+        exact(r, [...base, "room"]);
+        const keys = ["id", "ownerId", "createdAt", "kind", "title"];
+        if (r.room?.kind !== "group") keys.push("projectId");
+        if (r.room?.kind === "holder-gated") keys.push("assetId");
+        exact(r.room, keys);
+        const { id: roomId, ownerId, createdAt, ...input } = r.room;
+        id(roomId); id(ownerId); roomInput(input);
+        if (ownerId !== r.actorId || createdAt !== r.at || s.rooms.has(roomId)) invalid();
+        s.rooms.set(roomId, r.room);
+        s.memberships.set(membershipKey(roomId, ownerId),
+          { roomId, principalId: ownerId, state: "active", updatedAt: r.at });
+        break;
+      }
+      case "membership": {
+        exact(r, [...base, "membership"]);
+        const m = r.membership;
+        exact(m, ["roomId", "principalId", "state", "updatedAt"]);
+        id(m.roomId); id(m.principalId);
+        const room = s.rooms.get(m.roomId), prior = getMember(s, m.roomId, m.principalId)?.state;
+        if (!room || m.updatedAt !== r.at || prior === m.state ||
+            (m.state === "invited" ? (r.actorId !== room.ownerId || r.actorId === m.principalId || prior === "active") :
+              m.state === "active" ? (r.actorId !== m.principalId || (prior !== "invited" && r.actorId !== room.ownerId)) :
+              m.state === "left" ? (!prior || (r.actorId !== m.principalId && r.actorId !== room.ownerId)) : true)) invalid();
+        s.memberships.set(membershipKey(m.roomId, m.principalId), m);
+        break;
+      }
+      case "conversation": {
+        exact(r, [...base, "conversation"]);
+        const participants = r.conversation.participants;
+        if (!Array.isArray(participants) || participants.length !== 2 || !participants.includes(r.actorId)) invalid();
+        id(participants[0]); id(participants[1]);
+        if (s.pairRequests.get(pairKey(participants[0], participants[1]))?.state === "blocked") invalid();
+        validateConversation(s, r.conversation, r.at, pair(participants[0], participants[1]), "friends");
+        break;
+      }
+      case "request": {
+        exact(r, [...base, "request"]);
+        const req = r.request;
+        requestShape(req);
+        if (req.senderId !== r.actorId || req.state !== "pending" || req.createdAt !== r.at || req.updatedAt !== r.at ||
+            s.requests.has(req.id) || s.pairRequests.has(pairKey(req.senderId, req.recipientId))) invalid();
+        s.requests.set(req.id, req);
+        s.pairRequests.set(pairKey(req.senderId, req.recipientId), req);
+        s.charges.push({ at: r.at, actorId: r.actorId, request: true });
+        break;
+      }
+      case "request-decision": {
+        exact(r, [...base, "request", "conversation"]);
+        const req = r.request;
+        requestShape(req);
+        const prior = s.requests.get(req.id);
+        if (!prior || req.state === "pending" || !requestDecision(prior, r.actorId, req.state) ||
+            !isDeepStrictEqual(req, { ...prior, state: req.state, updatedAt: r.at })) invalid();
+        const k = pairKey(req.senderId, req.recipientId);
+        if (req.state === "accepted") {
+          const existing = s.pairConversations.get(k);
+          if (!existing) {
+            if (!r.conversation) invalid();
+            validateConversation(s, r.conversation, r.at, pair(req.senderId, req.recipientId), "request");
+          } else if (r.conversation !== null) invalid();
+        } else if (r.conversation !== null) invalid();
+        s.requests.set(req.id, req); s.pairRequests.set(k, req);
+        break;
+      }
+      case "sent":
+      case "edited": {
+        exact(r, [...base, "message", "original"]);
+        const m = r.message;
+        exact(m, ["id", "scope", "authorId", "createdAt", "updatedAt", "expiresAt", "revision", "state", "content"]);
+        id(m.id); id(m.authorId); scopeCheck(m.scope); time(m.createdAt); time(m.expiresAt); positive(m.revision);
+        if (m.state !== "active" || m.updatedAt !== r.at || m.authorId !== r.actorId ||
+            m.expiresAt <= r.at || !scopeMember(s, m.scope, r.actorId)) invalid();
+        storedContent(r.original, m.content);
+        const prior = s.messages.get(m.id);
+        if (r.kind === "sent") {
+          if (prior || m.createdAt !== r.at || m.revision !== 1) invalid();
+        } else if (!prior || prior.state !== "active" || !isDeepStrictEqual(m, {
+          ...prior, revision: prior.revision + 1, updatedAt: r.at, content: m.content,
+        })) invalid();
+        rememberContent(s, m, { original: r.original, content: m.content });
+        messageEvent(s, r, m, r.kind); charge(s, r.at, r.actorId, m.scope);
+        break;
+      }
+      case "reverted": {
+        exact(r, [...base, "messageId", "targetRevision"]);
+        id(r.messageId); positive(r.targetRevision);
+        const prior = s.messages.get(r.messageId);
+        if (!prior || prior.state !== "active" || prior.authorId !== r.actorId || r.at >= prior.expiresAt ||
+            !scopeMember(s, prior.scope, r.actorId) || r.targetRevision >= prior.revision) invalid();
+        const source = s.contentHistory.get(prior.id)?.get(r.targetRevision);
+        if (!source) invalid();
+        const message: Message = { ...prior, content: source.content, revision: prior.revision + 1, updatedAt: r.at };
+        rememberContent(s, message, source);
+        messageEvent(s, r, message, "reverted");
+        charge(s, r.at, r.actorId, prior.scope);
+        break;
+      }
+      case "deleted":
+      case "restored":
+      case "expired": {
+        exact(r, [...base, "messageId"]);
+        id(r.messageId);
+        const prior = s.messages.get(r.messageId);
+        if (!prior || prior.state === "expired") invalid();
+        const revision = prior.revision + 1;
+        if (r.kind === "expired") {
+          if (r.at < prior.expiresAt) invalid();
+          const { content: _unused, ...tombstone } = prior;
+          messageEvent(s, r, { ...tombstone, revision, state: "expired", updatedAt: r.at }, "expired");
+          s.content.delete(prior.id); s.contentHistory.delete(prior.id);
+          break;
+        }
+        if (prior.authorId !== r.actorId || r.at >= prior.expiresAt ||
+            (r.kind === "restored" && !scopeMember(s, prior.scope, r.actorId))) invalid();
+        if (r.kind === "deleted") {
+          if (prior.state !== "active") invalid();
+          const { content: _unused, ...tombstone } = prior;
+          messageEvent(s, r, { ...tombstone, revision, state: "deleted", updatedAt: r.at }, "deleted");
+        } else {
+          if (prior.state !== "deleted") invalid();
+          const source = s.content.get(prior.id);
+          if (!source) invalid();
+          const message: Message = { ...prior, content: source.content, revision, state: "active", updatedAt: r.at };
+          rememberContent(s, message, source);
+          messageEvent(s, r, message, "restored");
+          charge(s, r.at, r.actorId, prior.scope);
+        }
+        break;
+      }
+      default: invalid();
+    }
+  }
+  return s;
+}
+
+export function messagingPageScope(viewer: string, scope: MessageScope, list: "messages" | "events"): string {
+  return "messaging:" + createHash("sha256").update(JSON.stringify([viewer, scope.kind, scope.id, list])).digest("hex");
+}
+
+function page<T extends { readonly id: string }>(items: T[], options: MessagingPageOptions, viewer: string,
+  scope: MessageScope, list: "messages" | "events"): Page<T> {
+  const cursorScope = messagingPageScope(viewer, scope, list);
+  if (options.after !== undefined && decodeCursor(options.after, cursorScope) === null) invalid();
+  if (options.limit !== undefined && (!Number.isInteger(options.limit) || options.limit < 1 || options.limit > MAX_LIMIT)) invalid();
+  return structuredClone(paginate(items, options.limit ?? 50, options.after, cursorScope));
+}
+
+/** Private local reference service over one append-only journal. Trusted
+ * in-process host supplies the clock, repository and identity/evidence ports.
+ * No network transport, credentials, payments or moderation grants inferred. */
+export class MessagingService {
+  private uncertain = false;
+  private lastClock = 0;
+  private readonly options: MessagingOptions;
+  private readonly hosts: readonly string[];
+
+  constructor(private readonly repository: CommunityRepository<MessagingRecord>, private readonly clock: () => number,
+    options: MessagingOptions) {
+    for (const k of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax"] as const) positive(options[k]);
+    if (options.requestMax >= options.accountMax || typeof options.relationship !== "function" ||
+        typeof options.eligibility !== "function") invalid();
+    validateAllowedHosts(options.allowedHosts ?? []);
+    this.hosts = Object.freeze([...(options.allowedHosts ?? [])]);
+    const { captureModerationPort, ...serviceOptions } = options;
+    this.options = Object.freeze(serviceOptions);
+    this.state(); // validate complete historical journal on reopen
+    captureModerationPort?.(this.#moderationPort());
+  }
+  static memory(clock: () => number, options: MessagingOptions): MessagingService {
+    return new MessagingService(new InMemoryCommunityRepository(() => new Date(clock() * 1000).toISOString()), clock, options);
+  }
+  static file(path: string, clock: () => number, options: MessagingOptions): MessagingService {
+    return new MessagingService(new FileCommunityRepository(path, () => new Date(clock() * 1000).toISOString()), clock, options);
+  }
+  private now(s: State): number {
+    const at = this.clock(); time(at);
+    if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
+    this.lastClock = at;
+    return at;
+  }
+  private rawState(): State {
+    if (this.uncertain) throw new Error("Messaging journal outcome unknown; reopen and validate");
+    try { return replay(this.repository.all()); }
+    catch { throw new Error("Invalid messaging journal"); }
+  }
+  private base(at: number, actorId: string) { return { id: "message-event-" + randomUUID(), at, actorId }; }
+  private append(record: MessagingRecord): void {
+    replay([...this.repository.all(), record]);
+    try { this.repository.append(record); }
+    catch { this.uncertain = true; throw new Error("Messaging journal outcome unknown; reopen and validate"); }
+  }
+  private state(): State & { readonly at: number } {
+    const s = this.rawState(), at = this.now(s);
+    return { ...(this.sweep(s, at) === 0 ? s : this.rawState()), at };
+  }
+  private sweep(s: State, at: number): number {
+    let count = 0;
+    for (const m of s.messages.values()) {
+      if (m.state !== "expired" && at >= m.expiresAt) {
+        this.append({ id: "message-event-" + randomUUID(), at, kind: "expired", messageId: m.id });
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /** TODO(Q05): actual retention/erasure, legal hold, audit minimization and
+   * backups require an approved policy. Expiration permanently suppresses
+   * content in every local read/review, but raw append-only text stays private
+   * in the journal until an independently approved erasure design. */
+  expire(): number {
+    const s = this.rawState();
+    return this.sweep(s, this.now(s));
+  }
+  private roomMetadata(s: State, roomId: string, principalId: string): Room {
+    id(roomId);
+    const room = s.rooms.get(roomId), membership = getMember(s, roomId, principalId);
+    if (!room || (room.ownerId !== principalId && (!membership || membership.state === "left"))) return denied();
+    return room;
+  }
+  private gate(room: Room, identity: CommunityIdentity, at: number): Eligibility {
+    return this.options.eligibility(room, identity, at);
+  }
+  private relationship(identity: CommunityIdentity, peerId: string) {
+    if (identity.principalId === peerId) return denied();
+    return this.options.relationship(identity, peerId);
+  }
+  private conversationAllowed(s: State, identity: CommunityIdentity, conversation: Conversation): boolean {
+    if (!conversation.participants.includes(identity.principalId)) return false;
+    const peer = conversation.participants.find(p => p !== identity.principalId)!;
+    const relationship = this.relationship(identity, peer);
+    const request = s.pairRequests.get(pairKey(identity.principalId, peer));
+    return (relationship === "friends" || relationship === "others") && request?.state !== "blocked" &&
+      (relationship === "friends" || request?.state === "accepted");
+  }
+  private scopeAccess(s: State, identity: CommunityIdentity, scope: MessageScope, at: number): void {
+    scopeCheck(scope);
+    if (scope.kind === "room") {
+      const room = s.rooms.get(scope.id);
+      if (!room || getMember(s, scope.id, identity.principalId)?.state !== "active" ||
+          this.gate(room, identity, at).eligible !== true) denied();
+    } else {
+      const conversation = s.conversations.get(scope.id);
+      if (!conversation || !this.conversationAllowed(s, identity, conversation)) denied();
+    }
+  }
+  private messageVisible(identity: CommunityIdentity, m: Message): boolean {
+    // A global social block also suppresses affected room messages. Unknown
+    // relationship isn't a room membership grant or a fact about the author.
+    return (m.scope.kind !== "room" || m.authorId === identity.principalId ||
+      this.relationship(identity, m.authorId) !== "blocked") &&
+      (this.options.moderation === undefined || this.options.moderation(m.id) === false);
+  }
+  private budget(s: State, principalId: string, at: number, scope?: MessageScope, isRequest = false): void {
+    const recent = s.charges.filter(c => at - c.at < this.options.windowSeconds);
+    if (recent.filter(c => c.actorId === principalId).length >= this.options.accountMax ||
+        (scope?.kind === "room" && recent.filter(c => c.roomId === scope.id).length >= this.options.roomMax) ||
+        (isRequest && recent.filter(c => c.actorId === principalId && c.request).length >= this.options.requestMax)) {
+      throw new MessagingRateLimited();
+    }
+  }
+  /** Host adapter preflight before reserving an idempotency fingerprint;
+   * send/edit/create still revalidate before storing any content. */
+  validateMessageText(text: string): void { sanitized(text, this.hosts); }
+  validateRoomInput(input: RoomInput): void { roomInput(input); }
+
+  createRoom(identity: CommunityIdentity, input: RoomInput, roomId = "room-" + randomUUID()): Room {
+    const principal = actor(identity); id(roomId);
+    const data = roomInput(input), s = this.state(), at = s.at;
+    if (data.kind !== "group" && !hasRole(identity, "creator", data.projectId)) denied();
+    if (s.rooms.has(roomId)) conflict();
+    const room: Room = { ...data, id: roomId, ownerId: principal, createdAt: at };
+    this.append({ ...this.base(at, principal), kind: "room", room });
+    return structuredClone(room);
+  }
+  setMembership(identity: CommunityIdentity, roomId: string, principalId: string, active: boolean): Membership {
+    const by = actor(identity); id(principalId);
+    if (typeof active !== "boolean") invalid();
+    const s = this.state(), at = s.at, room = this.roomMetadata(s, roomId, by);
+    if (by !== room.ownerId && by !== principalId) denied();
+    const prior = getMember(s, roomId, principalId);
+    let state: Membership["state"];
+    if (active) {
+      if (by === principalId) {
+        if (by !== room.ownerId && prior?.state !== "invited" && prior?.state !== "active") denied();
+        if (this.gate(room, identity, at).eligible !== true) denied();
+        state = "active";
+      } else {
+        state = prior?.state === "active" ? "active" : "invited";
+      }
+    } else {
+      if (!prior) denied();
+      state = "left";
+    }
+    if (state === prior?.state) return structuredClone(prior);
+    const membership = { roomId, principalId, state, updatedAt: at } as const;
+    this.append({ ...this.base(at, by), kind: "membership", membership });
+    return structuredClone(membership);
+  }
+  room(identity: CommunityIdentity, roomId: string): Room {
+    const principal = actor(identity), s = this.state();
+    return structuredClone(this.roomMetadata(s, roomId, principal));
+  }
+  rooms(identity: CommunityIdentity): readonly Room[] {
+    const principal = actor(identity), s = this.state();
+    return structuredClone([...s.rooms.values()].filter(room => room.ownerId === principal ||
+      ["active", "invited"].includes(getMember(s, room.id, principal)?.state ?? "")));
+  }
+  memberships(identity: CommunityIdentity, roomId: string): readonly Membership[] {
+    const principal = actor(identity), s = this.state(), room = this.roomMetadata(s, roomId, principal);
+    return structuredClone([...s.memberships.values()].filter(m => m.roomId === roomId &&
+      (room.ownerId === principal || m.principalId === principal)));
+  }
+  eligibility(identity: CommunityIdentity, roomId: string): Eligibility {
+    const principal = actor(identity), s = this.state(), room = this.roomMetadata(s, roomId, principal);
+    return structuredClone(this.gate(room, identity, s.at));
+  }
+  openConversation(identity: CommunityIdentity, peerId: string, conversationId = "dm-" + randomUUID()): Conversation {
+    const principal = actor(identity); id(peerId); id(conversationId);
+    const s = this.state(), at = s.at, k = pairKey(principal, peerId);
+    if (this.relationship(identity, peerId) !== "friends" || s.pairRequests.get(k)?.state === "blocked") denied();
+    if (s.pairConversations.has(k) || s.conversations.has(conversationId)) conflict();
+    const conversation = { id: conversationId, participants: pair(principal, peerId), createdAt: at, origin: "friends" } as const;
+    this.append({ ...this.base(at, principal), kind: "conversation", conversation });
+    return structuredClone(conversation);
+  }
+  conversations(identity: CommunityIdentity): readonly Conversation[] {
+    actor(identity); const s = this.state();
+    return structuredClone([...s.conversations.values()].filter(c => this.conversationAllowed(s, identity, c)));
+  }
+  request(identity: CommunityIdentity, peerId: string, requestId = "request-" + randomUUID()): MessageRequest {
+    const principal = actor(identity); id(peerId); id(requestId);
+    const s = this.state(), at = s.at, k = pairKey(principal, peerId);
+    if (this.relationship(identity, peerId) !== "others" || s.pairRequests.get(k)?.state === "blocked") denied();
+    if (s.pairRequests.has(k) || s.requests.has(requestId)) conflict();
+    this.budget(s, principal, at, undefined, true);
+    const request: MessageRequest = { id: requestId, senderId: principal, recipientId: peerId, createdAt: at, updatedAt: at, state: "pending" };
+    this.append({ ...this.base(at, principal), kind: "request", request });
+    return structuredClone(request);
+  }
+  requests(identity: CommunityIdentity): readonly MessageRequest[] {
+    const principal = actor(identity), s = this.state();
+    return structuredClone([...s.requests.values()].filter(request => request.senderId === principal || request.recipientId === principal));
+  }
+  decideRequest(identity: CommunityIdentity, requestId: string, decision: Exclude<RequestState, "pending">,
+    conversationId = "dm-" + randomUUID()): MessageRequest {
+    const principal = actor(identity); id(requestId); id(conversationId);
+    if (decision !== "accepted" && decision !== "declined" && decision !== "blocked") invalid();
+    const s = this.state(), at = s.at, prior = s.requests.get(requestId);
+    if (!prior || !requestDecision(prior, principal, decision)) return denied();
+    const peer = prior.senderId === principal ? prior.recipientId : prior.senderId;
+    if (decision === "accepted") {
+      const relation = this.relationship(identity, peer);
+      if (relation !== "friends" && relation !== "others") denied();
+    }
+    const request = { ...prior, state: decision, updatedAt: at };
+    const k = pairKey(prior.senderId, prior.recipientId);
+    let conversation: Conversation | null = null;
+    if (decision === "accepted" && !s.pairConversations.has(k)) {
+      if (s.conversations.has(conversationId)) conflict();
+      conversation = { id: conversationId, participants: pair(principal, peer), createdAt: at, origin: "request" };
+    }
+    // Request acceptance and conversation creation are one durable record.
+    this.append({ ...this.base(at, principal), kind: "request-decision", request, conversation });
+    return structuredClone(request);
+  }
+  send(identity: CommunityIdentity, scope: MessageScope, text: string, messageId = "msg-" + randomUUID()): Message {
+    const principal = actor(identity); id(messageId);
+    const s = this.state(), at = s.at;
+    this.scopeAccess(s, identity, scope, at);
+    if (s.messages.has(messageId)) conflict();
+    const content = sanitized(text, this.hosts), expiresAt = at + this.options.retentionSeconds;
+    time(expiresAt); this.budget(s, principal, at, scope);
+    const message: Message = { id: messageId, scope: structuredClone(scope), authorId: principal,
+      createdAt: at, updatedAt: at, expiresAt, revision: 1, state: "active", content };
+    this.append({ ...this.base(at, principal), kind: "sent", message, original: text });
+    return structuredClone(message);
+  }
+  edit(identity: CommunityIdentity, scope: MessageScope, messageId: string, text: string): Message {
+    const principal = actor(identity); id(messageId);
+    const s = this.state(), at = s.at;
+    this.scopeAccess(s, identity, scope, at);
+    const prior = s.messages.get(messageId);
+    if (!prior || prior.authorId !== principal || !sameScope(prior.scope, scope) || prior.state !== "active") return denied();
+    if (!this.messageVisible(identity, prior)) denied();
+    const content = sanitized(text, this.hosts); this.budget(s, principal, at, scope);
+    const message: Message = { ...prior, revision: prior.revision + 1, updatedAt: at, content };
+    this.append({ ...this.base(at, principal), kind: "edited", message, original: text });
+    return structuredClone(message);
+  }
+  /** Undo an edit by recording a new revision referring to an earlier active
+   * content revision. No historical content read, retention extension or
+   * bypass of current eligibility, moderation or content policy. */
+  revertEdit(identity: CommunityIdentity, scope: MessageScope, messageId: string, revision: number): Message {
+    const principal = actor(identity); id(messageId); positive(revision);
+    const s = this.state(), at = s.at;
+    this.scopeAccess(s, identity, scope, at);
+    const prior = s.messages.get(messageId);
+    if (!prior || prior.authorId !== principal || !sameScope(prior.scope, scope) || prior.state !== "active" ||
+        revision >= prior.revision || !this.messageVisible(identity, prior)) return denied();
+    const source = s.contentHistory.get(messageId)?.get(revision);
+    if (!source) return denied();
+    const content = this.validateHistoricalContent(source);
+    this.budget(s, principal, at, scope);
+    this.append({ ...this.base(at, principal), kind: "reverted", messageId, targetRevision: revision });
+    return structuredClone({ ...prior, content, revision: prior.revision + 1, updatedAt: at });
+  }
+  private validateHistoricalContent(source: ContentRevision): readonly MarkupNode[] {
+    let content: readonly MarkupNode[];
+    try { content = sanitized(source.original, this.hosts); }
+    catch { return denied(); }
+    if (!isDeepStrictEqual(content, source.content)) return denied();
+    return content;
+  }
+  setDeleted(identity: CommunityIdentity, scope: MessageScope, messageId: string, deleted: boolean): void {
+    const principal = actor(identity); id(messageId); scopeCheck(scope);
+    if (typeof deleted !== "boolean") invalid();
+    const s = this.state(), at = s.at, prior = s.messages.get(messageId);
+    if (!prior || prior.authorId !== principal || !sameScope(prior.scope, scope) || prior.state === "expired") return denied();
+    if (deleted) {
+      // Authors can withdraw their own content after losing room/DM access,
+      // without reading it or disclosing any other message.
+      if (prior.state === "deleted") return;
+      this.append({ ...this.base(at, principal), kind: "deleted", messageId });
+    } else {
+      this.scopeAccess(s, identity, scope, at);
+      if (!this.messageVisible(identity, prior)) denied();
+      if (prior.state === "active") return;
+      this.budget(s, principal, at, scope);
+      // Re-apply present link policy before restoring historical content.
+      const source = s.content.get(messageId);
+      if (!source) denied();
+      this.validateHistoricalContent(source);
+      this.append({ ...this.base(at, principal), kind: "restored", messageId });
+    }
+  }
+  messages(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<Message> {
+    const principal = actor(identity), s = this.state(), at = s.at;
+    this.scopeAccess(s, identity, scope, at);
+    const items = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope) && this.messageVisible(identity, m));
+    return page(items, options, principal, scope, "messages");
+  }
+  events(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<MessageEvent> {
+    const principal = actor(identity), s = this.state(), at = s.at;
+    this.scopeAccess(s, identity, scope, at);
+    const items = s.events.slice().reverse().filter(event => {
+      const m = s.messages.get(event.messageId)!;
+      return sameScope(m.scope, scope) && this.messageVisible(identity, m);
+    });
+    return page(items, options, principal, scope, "events");
+  }
+
+  private target(s: State, messageId: string): MessageTarget | null {
+    id(messageId);
+    const m = s.messages.get(messageId);
+    if (!m) return null;
+    return {
+      id: m.id, authorId: m.authorId, revision: m.revision,
+      roomId: m.scope.kind === "room" ? m.scope.id : null,
+      roomOwnerId: m.scope.kind === "room" ? s.rooms.get(m.scope.id)!.ownerId : null,
+      conversationId: m.scope.kind === "dm" ? m.scope.id : null,
+      participantIds: m.scope.kind === "dm" ? s.conversations.get(m.scope.id)!.participants : null,
+    };
+  }
+  /** Constructor-time wiring seam for the separately authorized report/
+   * moderation service. No staff read, list, generic ID lookup or export. */
+  #moderationPort(): MessageModerationPort {
+    return Object.freeze({
+      reportTarget: (identity: CommunityIdentity, messageId: string) => {
+        actor(identity); id(messageId);
+        const s = this.state(), at = s.at, m = s.messages.get(messageId);
+        if (!m || m.state !== "active") return null;
+        try { this.scopeAccess(s, identity, m.scope, at); }
+        catch (error) { if (error instanceof MessagingDenied) return null; throw error; }
+        return this.messageVisible(identity, m) ? structuredClone(this.target(s, messageId)) : null;
+      },
+      lookupModerationTarget: (messageId: string) => structuredClone(this.target(this.rawState(), messageId)),
+      reportedMessage: (messageId: string, revision: number) => {
+        id(messageId); positive(revision);
+        const message = this.state().messages.get(messageId);
+        return message?.state === "active" && message.revision === revision ? structuredClone(message) : null;
+      },
+    });
+  }
+}

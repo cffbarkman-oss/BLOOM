@@ -8,6 +8,7 @@ import {
   socialFeedScope, MODERATION_GROUNDS, SocialBackend, type CommunityIdentity, type RoleGrant,
   type ProfileInput, type SocialPostInput, type SocialEditInput, type Visibility,
 } from "@bark/community";
+import { assertNoSecrets, MessagingBackend, messagingPageScope, type MessageScope, type RoomInput } from "@bark/messaging";
 import type { ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore, type StoredResponse } from "../launchpad/idempotency.js";
@@ -20,12 +21,16 @@ export interface SocialPrincipalBinding {
   readonly principalId: string;
   readonly canWrite: boolean;
   readonly roles: readonly RoleGrant[];
+  /** Explicit, host-bound chat grants, not inferred from subscription status. */
+  readonly chatProjects?: readonly string[];
 }
 
 export interface SocialOptions {
   readonly bind: (credentialId: string) => SocialPrincipalBinding | null;
   /** Composed factory instance; writes, moderation and privacy reads share the same domain. */
   readonly backend: SocialBackend;
+  /** Optional messaging composition tied to exactly this social relationship source. */
+  readonly messaging?: MessagingBackend;
   readonly idempotency: IdempotencyStore;
 }
 
@@ -131,6 +136,189 @@ interface Acknowledgement {
 }
 
 const ACK: Acknowledgement = Object.freeze({ recorded: true });
+
+
+/** Validate authored text before reserving any idempotency key. In particular
+ * suspicious raw text never reaches an idempotency reservation. The domain
+ * rechecks the detector and link sanitizer before journal append.
+ */
+function messageText(value: unknown): string {
+  const text = string(value);
+  assertNoSecrets(text);
+  return text;
+}
+
+function roomInput(value: unknown): RoomInput {
+  const candidate = shape(value, ["kind", "title"], ["projectId", "assetId"]);
+  const kind = choice(candidate.kind, ["group", "project", "holder-gated", "tier-gated"]);
+  switch (kind) {
+    case "group": {
+      const body = shape(candidate, ["kind", "title"]);
+      return { kind, title: messageText(body.title) };
+    }
+    case "holder-gated": {
+      const body = shape(candidate, ["kind", "title", "projectId", "assetId"]);
+      return { kind, title: messageText(body.title), projectId: identifier(body.projectId), assetId: identifier(body.assetId) };
+    }
+    default: {
+      const body = shape(candidate, ["kind", "title", "projectId"]);
+      return { kind, title: messageText(body.title), projectId: identifier(body.projectId) };
+    }
+  }
+}
+
+function isMessagingRoute(path: string): boolean {
+  return path.startsWith("/social/rooms/") || path.startsWith("/social/dm/");
+}
+
+function messageKind(match: RouteMatch): MessageScope["kind"] {
+  return match.route.path.startsWith("/social/rooms/") ? "room" : "dm";
+}
+
+function messageScope(match: RouteMatch): MessageScope {
+  const kind = messageKind(match);
+  const id = identifier(kind === "room" ? match.params.roomId : match.params.conversationId);
+  return { kind, id };
+}
+
+function messageSuffix(match: RouteMatch): string {
+  return match.route.path.replace(/^\/social\/(?:rooms|dm)/, "");
+}
+
+function messagingIdRequired(path: string): boolean {
+  return path.endsWith("/create") || path.endsWith("/open") ||
+    path.endsWith("/requests/send") || path.endsWith("/messages/send") ||
+    path.endsWith("/reports/send") || path.endsWith("/moderation/actions") || path.endsWith("/appeal");
+}
+
+function prepareMessagingMutation(backend: MessagingBackend, identity: CommunityIdentity, match: RouteMatch,
+  value: unknown, recordId: string): () => Acknowledgement {
+  const { service, moderation } = backend;
+  const { principalId, roomId, requestId, messageId, actionId, appealId } = match.params;
+  switch (match.route.path) {
+    case "/social/rooms/create": {
+      const input = roomInput(value);
+      service.validateRoomInput(input);
+      return () => ({ recorded: true, id: service.createRoom(identity, input, recordId).id });
+    }
+    case "/social/rooms/:roomId/memberships/:principalId": {
+      const room = identifier(roomId), member = identifier(principalId);
+      const active = boolean(shape(value, ["active"]).active);
+      return () => { service.setMembership(identity, room, member, active); return ACK; };
+    }
+    case "/social/dm/conversations/open": {
+      const peer = identifier(shape(value, ["peerId"]).peerId);
+      return () => ({ recorded: true, id: service.openConversation(identity, peer, recordId).id });
+    }
+    case "/social/dm/requests/send": {
+      const peer = identifier(shape(value, ["peerId"]).peerId);
+      return () => ({ recorded: true, id: service.request(identity, peer, recordId).id });
+    }
+    case "/social/dm/requests/:requestId/decision": {
+      const id = identifier(requestId);
+      const decision = choice(shape(value, ["decision"]).decision, ["accepted", "declined", "blocked"]);
+      return () => { service.decideRequest(identity, id, decision, recordId); return ACK; };
+    }
+    case "/social/rooms/:roomId/messages/send":
+    case "/social/dm/conversations/:conversationId/messages/send": {
+      const scope = messageScope(match), text = messageText(shape(value, ["text"]).text);
+      service.validateMessageText(text);
+      return () => ({ recorded: true, id: service.send(identity, scope, text, recordId).id });
+    }
+    case "/social/rooms/:roomId/messages/:messageId/edit":
+    case "/social/dm/conversations/:conversationId/messages/:messageId/edit": {
+      const scope = messageScope(match), id = identifier(messageId);
+      const candidate = shape(value, [], ["text", "restoreRevision"]);
+      if (Object.hasOwn(candidate, "restoreRevision")) {
+        const revision = shape(candidate, ["restoreRevision"]).restoreRevision;
+        if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 1) return badInput();
+        return () => { service.revertEdit(identity, scope, id, revision); return ACK; };
+      }
+      const text = messageText(shape(candidate, ["text"]).text);
+      service.validateMessageText(text);
+      return () => { service.edit(identity, scope, id, text); return ACK; };
+    }
+    case "/social/rooms/:roomId/messages/:messageId/deletion":
+    case "/social/dm/conversations/:conversationId/messages/:messageId/deletion": {
+      const scope = messageScope(match), id = identifier(messageId);
+      const deleted = boolean(shape(value, ["deleted"]).deleted);
+      return () => { service.setDeleted(identity, scope, id, deleted); return ACK; };
+    }
+  }
+  const kind = messageKind(match);
+  switch (messageSuffix(match)) {
+    case "/reports/send": {
+      const body = shape(value, ["messageId", "ground", "reason"]);
+      const id = identifier(body.messageId), ground = choice(body.ground, MODERATION_GROUNDS), reason = messageText(body.reason);
+      return () => ({ recorded: true, id: moderation.report(identity, recordId, id, ground, reason, kind).id });
+    }
+    case "/moderation/actions": {
+      const body = shape(value, ["messageId", "ground", "reason", "action"], ["reportId"]);
+      const id = identifier(body.messageId), ground = choice(body.ground, MODERATION_GROUNDS), reason = messageText(body.reason);
+      const action = choice(body.action, ["hide", "remove"]);
+      const reported = Object.hasOwn(body, "reportId") ? identifier(body.reportId) : undefined;
+      return () => ({ recorded: true, id: moderation.moderate(identity, recordId, id, ground, reason, reported, action, kind).id });
+    }
+    case "/moderation/:actionId/reversal": {
+      const id = identifier(actionId), reason = messageText(shape(value, ["reason"]).reason);
+      return () => { moderation.reverse(identity, recordId, id, reason, kind); return ACK; };
+    }
+    case "/moderation/:actionId/appeal": {
+      const id = identifier(actionId), reason = messageText(shape(value, ["reason"]).reason);
+      return () => ({ recorded: true, id: moderation.appeal(identity, recordId, id, reason, kind).id });
+    }
+    case "/appeals/:appealId/decision": {
+      const body = shape(value, ["outcome", "reason"]);
+      const id = identifier(appealId), outcome = choice(body.outcome, ["upheld", "overturned"]), reason = messageText(body.reason);
+      return () => { moderation.decide(identity, recordId, id, outcome, reason, kind); return ACK; };
+    }
+    default: return badInput();
+  }
+}
+
+function messagingPage(url: URL, viewer: string, scope: MessageScope, list: "messages" | "events") {
+  if (url.searchParams.getAll("cursor").length > 1) throw new LaunchpadInputError("invalid_cursor", "invalid messaging cursor");
+  queryKeys(url, ["limit", "cursor"]);
+  const limit = url.searchParams.get("limit"), cursor = url.searchParams.get("cursor");
+  if (limit !== null && (!/^[1-9][0-9]{0,2}$/.test(limit) || Number(limit) > 200)) return badInput();
+  if (cursor !== null && decodeCursor(cursor, messagingPageScope(viewer, scope, list)) === null)
+    throw new LaunchpadInputError("invalid_cursor", "invalid messaging cursor");
+  return { ...(limit === null ? {} : { limit: Number(limit) }), ...(cursor === null ? {} : { after: cursor }) };
+}
+
+function messagingQuery(backend: MessagingBackend, identity: CommunityIdentity, match: RouteMatch, url: URL): unknown {
+  const { service, moderation } = backend;
+  const { roomId, reportId, appealId } = match.params;
+  switch (match.route.path) {
+    case "/social/rooms/:roomId/messages":
+    case "/social/dm/conversations/:conversationId/messages": {
+      const scope = messageScope(match);
+      return service.messages(identity, scope, messagingPage(url, identity.principalId, scope, "messages"));
+    }
+    case "/social/rooms/:roomId/events":
+    case "/social/dm/conversations/:conversationId/events": {
+      const scope = messageScope(match);
+      return service.events(identity, scope, messagingPage(url, identity.principalId, scope, "events"));
+    }
+  }
+  queryKeys(url, []);
+  switch (match.route.path) {
+    case "/social/rooms/list": return service.rooms(identity);
+    case "/social/rooms/:roomId": return service.room(identity, identifier(roomId));
+    case "/social/rooms/:roomId/eligibility": return service.eligibility(identity, identifier(roomId));
+    case "/social/rooms/:roomId/memberships": return service.memberships(identity, identifier(roomId));
+    case "/social/dm/conversations": return service.conversations(identity);
+    case "/social/dm/requests": return service.requests(identity);
+  }
+  const kind = messageKind(match);
+  switch (messageSuffix(match)) {
+    case "/reports/:reportId": return moderation.reviewReport(identity, identifier(reportId), kind);
+    case "/moderation": return moderation.ownActions(identity, kind);
+    case "/appeals": return moderation.ownAppeals(identity, kind);
+    case "/appeals/:appealId": return moderation.reviewCase(identity, identifier(appealId), kind);
+    default: return badInput();
+  }
+}
 
 /** Parse the exact body before reserving an idempotency key. The closure is synchronous;
  * the trusted identity and current domain rules still authorize each new mutation.
@@ -240,15 +428,21 @@ function query(options: SocialOptions, identity: CommunityIdentity, match: Route
 /** Only known domain denials that occur before a write can safely complete a key.
  * Internal/persistence failures are deliberately not diagnosed by error message.
  */
-function denied(error: unknown): 400 | 403 | 409 | null {
+function denied(error: unknown): 400 | 403 | 409 | 429 | null {
   if (!(error instanceof Error)) return null;
   switch (error.name) {
     case "InvalidContent":
+    case "SecretInputError":
+    case "MessagingInputError":
     case "SocialInputError": return 400;
     case "SocialDeniedError":
     case "SocialModerationDenied":
+    case "MessagingDenied":
+    case "MessageModerationDenied":
     case "SocialConsentDenied": return 403;
+    case "MessagingConflict":
     case "SocialConflictError": return 409;
+    case "MessagingRateLimited": return 429;
     default: return null;
   }
 }
@@ -290,7 +484,8 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
     const missing = () => error(404, "not_found", "record not found");
     const uncertain = () => error(409, "reconciliation-required", "an earlier social mutation outcome may be unknown; do not retry");
     const denial = (status: number) => status === 400 ? failure("bad_request") :
-      status === 403 ? forbidden() : error(409, "bad_request", "social state conflicts with request");
+      status === 403 ? forbidden() : status === 429 ? error(429, "rate_limited", "message budget exceeded") :
+        error(409, "bad_request", "social state conflicts with request");
 
     if (isExhausted(quota)) return error(429, "rate_limited", "social rate limit exceeded");
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
@@ -307,6 +502,10 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
         return error(400, "bad_request", "a single Idempotency-Key is required");
       if (!options || !(options.backend instanceof SocialBackend))
         return error(501, "not_implemented", "social service is not configured");
+      const messagingRoute = isMessagingRoute(match.route.path);
+      const messaging = options.messaging;
+      if (messagingRoute && (!(messaging instanceof MessagingBackend) || messaging.social !== options.backend))
+        return error(501, "not_implemented", "messaging service is not configured");
       if (!binding || (write && binding.canWrite !== true)) return forbidden();
       const principalId = identifier(binding.principalId);
       if (!Array.isArray(binding.roles)) return failure();
@@ -324,21 +523,29 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
         principalId,
         credential: { id: currentKey.key.id, scopes: [...currentKey.key.scopes] },
         roles: structuredClone(current.roles),
-        chatProjects: [],
+        chatProjects: messagingRoute && current.chatProjects !== undefined
+          ? strings(current.chatProjects).map(identifier) : [],
       };
-      if (!write) return query(options, identity, match, url, reply, missing);
+      if (!write) {
+        if (!messagingRoute) return query(options, identity, match, url, reply, missing);
+        const result = messagingQuery(messaging!, identity, match, url);
+        return result === null ? missing() : reply(200, result);
+      }
       if (key === undefined) return failure();
       const namespace = fingerprint("social:idempotency", principalId, key);
+      const recordId = "social-record-" + namespace;
+      const run = messagingRoute
+        ? prepareMessagingMutation(messaging!, identity, match, body, recordId)
+        : prepareMutation(options, identity, match, body, recordId);
       const hash = fingerprint(match.route.path, JSON.stringify(match.params), body);
-      const run = prepareMutation(options, identity, match, body, "social-record-" + namespace);
-      const idRequired = ["/social/posts", "/social/moderation/actions", "/social/moderation/:actionId/appeal"].includes(match.route.path);
+      const idRequired = messagingRoute ? messagingIdRequired(match.route.path) : ["/social/posts", "/social/moderation/actions", "/social/moderation/:actionId/appeal"].includes(match.route.path);
       const validatedAck = (stored: unknown): Acknowledgement => {
         const ack = checkAck(stored, idRequired);
         if (ack.id !== undefined) {
           if (match.route.path === "/social/posts") {
             if (options.backend.service.ownerOf({ kind: "post", id: ack.id }) !== principalId)
               throw new Error("social post acknowledgement owner unavailable");
-          } else if (ack.id !== "social-record-" + namespace) {
+          } else if (ack.id !== recordId) {
             throw new Error("social record acknowledgement mismatch");
           }
         }
@@ -352,7 +559,7 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
         if (reservation.state === "completed") {
           const { status, body: stored } = reservation.response;
           if (status === 200) return reply(200, validatedAck(stored));
-          if ([400, 403, 409].includes(status) && stored === null) return denial(status);
+          if ([400, 403, 409, 429].includes(status) && stored === null) return denial(status);
           throw new Error("invalid stored social acknowledgement");
         }
         let response: StoredResponse;

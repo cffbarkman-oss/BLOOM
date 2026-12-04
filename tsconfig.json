@@ -144,6 +144,9 @@
     },
     {
       "path": "./packages/frontier"
+    },
+    {
+      "path": "./packages/messaging"
     }
   ]
 }

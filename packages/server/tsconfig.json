@@ -27,6 +27,7 @@
     { "path": "../ledger" },
     { "path": "../quote" },
     { "path": "../market" },
-    { "path": "../evidence" }
+    { "path": "../evidence" },
+    { "path": "../messaging" }
   ]
 }

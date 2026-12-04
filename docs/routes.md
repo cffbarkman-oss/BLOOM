@@ -63,6 +63,45 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /social/appeals | key | 120 / 60s | json | none | read own appeals and decisions |
 | GET | /social/appeals/:appealId | key | 120 / 60s | json | none | read the assigned independent review case |
 | POST | /social/appeals/:appealId/decision | key | 20 / 60s | json | none | record an assigned independent appeal decision |
+| POST | /social/rooms/create | key | 20 / 60s | json | none | create a room with explicit kind and ownership |
+| GET | /social/rooms/list | key | 120 / 60s | json | none | list rooms with a current membership invitation |
+| GET | /social/rooms/:roomId/eligibility | key | 120 / 60s | json | none | read current room access eligibility |
+| GET | /social/rooms/:roomId/memberships | key | 120 / 60s | json | none | read room membership records within viewer scope |
+| POST | /social/rooms/:roomId/memberships/:principalId | key | 20 / 60s | json | none | invite, join or leave a room within membership authority |
+| GET | /social/rooms/:roomId/messages | key | 120 / 60s | json | none | pull currently eligible room messages |
+| POST | /social/rooms/:roomId/messages/send | key | 20 / 60s | json | none | append a room message |
+| POST | /social/rooms/:roomId/messages/:messageId/edit | key | 20 / 60s | json | none | append an authorized room message edit or revision restoration |
+| POST | /social/rooms/:roomId/messages/:messageId/deletion | key | 20 / 60s | json | none | set reversible room message deletion before retention expiry |
+| GET | /social/rooms/:roomId/events | key | 120 / 60s | json | none | pull scoped room message event metadata |
+| GET | /social/dm/conversations | key | 120 / 60s | json | none | list viewer's own conversations |
+| POST | /social/dm/conversations/open | key | 20 / 60s | json | none | open a direct conversation between friends |
+| GET | /social/dm/conversations/:conversationId/messages | key | 120 / 60s | json | none | pull participant-visible DM messages |
+| POST | /social/dm/conversations/:conversationId/messages/send | key | 20 / 60s | json | none | append a direct message |
+| POST | /social/dm/conversations/:conversationId/messages/:messageId/edit | key | 20 / 60s | json | none | append an authorized direct message edit or revision restoration |
+| POST | /social/dm/conversations/:conversationId/messages/:messageId/deletion | key | 20 / 60s | json | none | set reversible DM deletion as its author before retention expiry |
+| GET | /social/dm/conversations/:conversationId/events | key | 120 / 60s | json | none | pull participant-scoped DM event metadata |
+| GET | /social/dm/requests | key | 120 / 60s | json | none | read viewer's own message requests |
+| POST | /social/dm/requests/send | key | 5 / 60s | json | none | send a nonfriend message request |
+| POST | /social/dm/requests/:requestId/decision | key | 5 / 60s | json | none | accept, decline or block a message request |
+| POST | /social/rooms/reports/send | key | 20 / 60s | json | none | report one visible room message |
+| GET | /social/rooms/reports/:reportId | key | 120 / 60s | json | none | read one authorized reported room message |
+| POST | /social/rooms/moderation/actions | key | 20 / 60s | json | none | record reversible scoped room message moderation |
+| GET | /social/rooms/moderation | key | 120 / 60s | json | none | read own affected room message moderation actions |
+| POST | /social/rooms/moderation/:actionId/reversal | key | 20 / 60s | json | none | reverse an authorized room message moderation action |
+| POST | /social/rooms/moderation/:actionId/appeal | key | 20 / 60s | json | none | submit an affected-author room message appeal |
+| GET | /social/rooms/appeals | key | 120 / 60s | json | none | read own room message appeals and decisions |
+| GET | /social/rooms/appeals/:appealId | key | 120 / 60s | json | none | read one assigned independent room message review case |
+| POST | /social/rooms/appeals/:appealId/decision | key | 20 / 60s | json | none | record assigned independent room message appeal decision |
+| POST | /social/dm/reports/send | key | 20 / 60s | json | none | report one visible DM message |
+| GET | /social/dm/reports/:reportId | key | 120 / 60s | json | none | read one authorized reported DM message |
+| POST | /social/dm/moderation/actions | key | 20 / 60s | json | none | record reversible scoped DM message moderation |
+| GET | /social/dm/moderation | key | 120 / 60s | json | none | read own affected DM message moderation actions |
+| POST | /social/dm/moderation/:actionId/reversal | key | 20 / 60s | json | none | reverse an authorized DM message moderation action |
+| POST | /social/dm/moderation/:actionId/appeal | key | 20 / 60s | json | none | submit an affected-author DM message appeal |
+| GET | /social/dm/appeals | key | 120 / 60s | json | none | read own DM message appeals and decisions |
+| GET | /social/dm/appeals/:appealId | key | 120 / 60s | json | none | read one assigned independent DM message review case |
+| POST | /social/dm/appeals/:appealId/decision | key | 20 / 60s | json | none | record assigned independent DM message appeal decision |
+| GET | /social/rooms/:roomId | key | 120 / 60s | json | none | read own invited or joined room metadata |
 
 ## Launchpad, market, intelligence and social route policies
 
@@ -115,3 +154,42 @@ A true idempotency requirement means an Idempotency-Key is required. Evidence ha
 | GET | /social/appeals | read | no | requires-configuration; 501 not_implemented when unconfigured | Own appeal records only |
 | GET | /social/appeals/:appealId | read | no | requires-configuration; 501 not_implemented when unconfigured | Assigned independent reviewer-only case metadata |
 | POST | /social/appeals/:appealId/decision | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only; requires assigned independent reviewer |
+| POST | /social/rooms/create | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with created room id |
+| GET | /social/rooms/list | read | no | requires-configuration; 501 not_implemented when unconfigured | Viewer's own room metadata |
+| GET | /social/rooms/:roomId/eligibility | read | no | requires-configuration; 501 not_implemented when unconfigured | Eligibility state and reason, never wallet or subscription grant records |
+| GET | /social/rooms/:roomId/memberships | read | no | requires-configuration; 501 not_implemented when unconfigured | Room owner sees room memberships; others see own membership only |
+| POST | /social/rooms/:roomId/memberships/:principalId | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| GET | /social/rooms/:roomId/messages | read | no | requires-configuration; 501 not_implemented when unconfigured | Paged message projections or tombstones; current eligibility required |
+| POST | /social/rooms/:roomId/messages/send | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with created message id |
+| POST | /social/rooms/:roomId/messages/:messageId/edit | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only; append authored edit or restore prior content revision |
+| POST | /social/rooms/:roomId/messages/:messageId/deletion | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| GET | /social/rooms/:roomId/events | read | no | requires-configuration; 501 not_implemented when unconfigured | Paged event metadata without message content; current eligibility required |
+| GET | /social/dm/conversations | read | no | requires-configuration; 501 not_implemented when unconfigured | Participant-scoped conversation metadata |
+| POST | /social/dm/conversations/open | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with created conversation id |
+| GET | /social/dm/conversations/:conversationId/messages | read | no | requires-configuration; 501 not_implemented when unconfigured | Paged message projections or tombstones; participants only |
+| POST | /social/dm/conversations/:conversationId/messages/send | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with created message id |
+| POST | /social/dm/conversations/:conversationId/messages/:messageId/edit | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only; append authored edit or restore prior content revision |
+| POST | /social/dm/conversations/:conversationId/messages/:messageId/deletion | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| GET | /social/dm/conversations/:conversationId/events | read | no | requires-configuration; 501 not_implemented when unconfigured | Paged event metadata without message content; participants only |
+| GET | /social/dm/requests | read | no | requires-configuration; 501 not_implemented when unconfigured | Participant-scoped request states without message content |
+| POST | /social/dm/requests/send | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with created request id |
+| POST | /social/dm/requests/:requestId/decision | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| POST | /social/rooms/reports/send | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with report id and closed moderation ground |
+| GET | /social/rooms/reports/:reportId | read | no | requires-configuration; 501 not_implemented when unconfigured | Report-specific metadata and eligible reported revision only; access recorded |
+| POST | /social/rooms/moderation/actions | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with action id |
+| GET | /social/rooms/moderation | read | no | requires-configuration; 501 not_implemented when unconfigured | Own affected moderation metadata only |
+| POST | /social/rooms/moderation/:actionId/reversal | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| POST | /social/rooms/moderation/:actionId/appeal | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with appeal id |
+| GET | /social/rooms/appeals | read | no | requires-configuration; 501 not_implemented when unconfigured | Own appeal metadata only |
+| GET | /social/rooms/appeals/:appealId | read | no | requires-configuration; 501 not_implemented when unconfigured | Assigned reviewer case metadata only |
+| POST | /social/rooms/appeals/:appealId/decision | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| POST | /social/dm/reports/send | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with report id and closed moderation ground |
+| GET | /social/dm/reports/:reportId | read | no | requires-configuration; 501 not_implemented when unconfigured | Report-specific metadata and eligible reported revision only; access recorded |
+| POST | /social/dm/moderation/actions | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with action id |
+| GET | /social/dm/moderation | read | no | requires-configuration; 501 not_implemented when unconfigured | Own affected moderation metadata only |
+| POST | /social/dm/moderation/:actionId/reversal | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| POST | /social/dm/moderation/:actionId/appeal | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement with appeal id |
+| GET | /social/dm/appeals | read | no | requires-configuration; 501 not_implemented when unconfigured | Own appeal metadata only |
+| GET | /social/dm/appeals/:appealId | read | no | requires-configuration; 501 not_implemented when unconfigured | Assigned reviewer case metadata only |
+| POST | /social/dm/appeals/:appealId/decision | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
+| GET | /social/rooms/:roomId | read | no | requires-configuration; 501 not_implemented when unconfigured | Viewer-scoped room metadata or access denial |

@@ -2,7 +2,9 @@
 
 **State: local scaffold (not independently reviewed or production-ready).**
 `@bark/community` is a synchronous backend for project announcements, moderated
-chat, typed post attribution, and [social profiles and posts](social.md). It pulls local snapshots; it has no UI, client,
+chat, typed post attribution, and [social profiles and posts](social.md).
+The separate [messaging backend](social-messaging.md) reuses these contracts for
+rooms, messages, DM requests and moderated conversations. It pulls local snapshots; it has no UI, client,
 provider calls, real-time transport, trading authority, financial calculation or
 payment integration. No community status is a safety verdict.
 

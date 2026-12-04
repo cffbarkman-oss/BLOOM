@@ -578,6 +578,513 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Mutation acknowledgement only; requires assigned independent reviewer"
+    },
+    "/social/rooms/create": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created room id"
+    },
+    "/social/rooms/list": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer's own room metadata"
+    },
+    "/social/rooms/:roomId/eligibility": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Eligibility state and reason, never wallet or subscription grant records"
+    },
+    "/social/rooms/:roomId/memberships": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Room owner sees room memberships; others see own membership only"
+    },
+    "/social/rooms/:roomId/memberships/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/:roomId/messages": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Paged message projections or tombstones; current eligibility required"
+    },
+    "/social/rooms/:roomId/messages/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created message id"
+    },
+    "/social/rooms/:roomId/messages/:messageId/edit": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; append authored edit or restore prior content revision"
+    },
+    "/social/rooms/:roomId/messages/:messageId/deletion": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/:roomId/events": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Paged event metadata without message content; current eligibility required"
+    },
+    "/social/dm/conversations": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Participant-scoped conversation metadata"
+    },
+    "/social/dm/conversations/open": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created conversation id"
+    },
+    "/social/dm/conversations/:conversationId/messages": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Paged message projections or tombstones; participants only"
+    },
+    "/social/dm/conversations/:conversationId/messages/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created message id"
+    },
+    "/social/dm/conversations/:conversationId/messages/:messageId/edit": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; append authored edit or restore prior content revision"
+    },
+    "/social/dm/conversations/:conversationId/messages/:messageId/deletion": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/dm/conversations/:conversationId/events": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Paged event metadata without message content; participants only"
+    },
+    "/social/dm/requests": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Participant-scoped request states without message content"
+    },
+    "/social/dm/requests/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created request id"
+    },
+    "/social/dm/requests/:requestId/decision": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/reports/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with report id and closed moderation ground"
+    },
+    "/social/rooms/reports/:reportId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Report-specific metadata and eligible reported revision only; access recorded"
+    },
+    "/social/rooms/moderation/actions": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with action id"
+    },
+    "/social/rooms/moderation": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own affected moderation metadata only"
+    },
+    "/social/rooms/moderation/:actionId/reversal": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/moderation/:actionId/appeal": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with appeal id"
+    },
+    "/social/rooms/appeals": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own appeal metadata only"
+    },
+    "/social/rooms/appeals/:appealId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Assigned reviewer case metadata only"
+    },
+    "/social/rooms/appeals/:appealId/decision": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/dm/reports/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with report id and closed moderation ground"
+    },
+    "/social/dm/reports/:reportId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Report-specific metadata and eligible reported revision only; access recorded"
+    },
+    "/social/dm/moderation/actions": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with action id"
+    },
+    "/social/dm/moderation": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own affected moderation metadata only"
+    },
+    "/social/dm/moderation/:actionId/reversal": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/dm/moderation/:actionId/appeal": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with appeal id"
+    },
+    "/social/dm/appeals": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own appeal metadata only"
+    },
+    "/social/dm/appeals/:appealId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Assigned reviewer case metadata only"
+    },
+    "/social/dm/appeals/:appealId/decision": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/:roomId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-scoped room metadata or access denial"
     }
   }
 }

@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**166 markers** (one row per occurrence, in file and line order).
+**168 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -117,6 +117,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/lifecycle/test/table.test.ts:215](../packages/lifecycle/test/table.test.ts#L215) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/lifecycle/test/table.test.ts:216](../packages/lifecycle/test/table.test.ts#L216) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/market-intel/src/metrics.ts:174](../packages/market-intel/src/metrics.ts#L174) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/messaging/src/backend.ts:90](../packages/messaging/src/backend.ts#L90) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/messaging/test/backend.synthetic.test.ts:116](../packages/messaging/test/backend.synthetic.test.ts#L116) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/paper/src/performance.ts:45](../packages/paper/src/performance.ts#L45) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/performance.ts:253](../packages/paper/src/performance.ts#L253) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/performance.ts:254](../packages/paper/src/performance.ts#L254) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |

@@ -5,8 +5,10 @@ production-ready.** Extends [the wave-1 community package](community.md)
 rather than adding a second store, sanitizer, role model or appeal engine.
 Use the same project-chat eligibility/grants when moving from a linked
 post into an eligible room; a social follow, friendship, evidence reference
-or moderation action does not grant room access. No DMs, delivery,
-notifications, UI, real-time transport, or money-moving capabilities.
+or moderation action does not grant room access. See the separate
+[rooms and direct messaging backend](social-messaging.md) for scoped local
+DMs and channels. No delivery, notifications, UI, real-time transport,
+or money-moving capabilities.
 
 ## Identity and disclosure
 
@@ -42,7 +44,8 @@ this configured local scaffold, not permission to publish on the internet.
   evidence validation. Neither an endorsement nor a promise of performance
   is implied. `Reputation`, `VerifiedPerformance` and
   `SubscriptionStatus` remain the three independent wave-1 types and
-  cannot affect access, sort order, verification or trade eligibility.
+  cannot affect profile/post access, sort order, verification or trade eligibility.
+  The separate messaging service uses the subscription type only for tier-channel content access.
 - Markup and links use the existing community sanitizer and exact ASCII
   HTTPS allowlist; default allowlist is empty. The optional local host
   allowlist means structurally admissible only, not checked destination,

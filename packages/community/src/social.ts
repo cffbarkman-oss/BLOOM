@@ -389,6 +389,21 @@ export class SocialService {
     this.append({ ...this.base(s), kind: "preference", ownerId, targetId, preference: kind, enabled });
   }
 
+  /** Trusted messaging composition only; never a general principal lookup route.
+   * Expose neither relationship initiator nor block direction. An unavailable
+   * social journal throws, so a messaging caller cannot infer permission. */
+  relationshipForMessaging(identity: CommunityIdentity, targetId: string): {
+    readonly known: boolean; readonly friends: boolean; readonly blocked: boolean;
+  } {
+    const actor = this.actor(identity);
+    identifier(targetId);
+    const s = this.state();
+    const known = actor !== targetId && s.profiles.has(actor) && s.profiles.has(targetId);
+    const isBlocked = known && blocked(s, actor, targetId);
+    return { known, blocked: isBlocked, friends: known && !isBlocked &&
+      friendship(s, actor, targetId)?.state === "accepted" };
+  }
+
   ownRelations(identity: CommunityIdentity): { following: readonly Follow[]; friendships: readonly Friendship[]; muted: readonly string[]; blocked: readonly string[] } {
     const actor = this.actor(identity), s = this.state();
     return structuredClone({

@@ -2,6 +2,6 @@
 export const SUPPORT_SCHEMA_VERSION = 1 as const;
 export * from "./types.js";
 export * from "./case.js";
-export { detectSecret, SecretInputError, redactForLog } from "./secrets.js";
+export { assertNoSecrets, detectSecret, SecretInputError, redactForLog } from "./secrets.js";
 export * from "./sla.js";
 export * from "./payments.js";
