@@ -21,3 +21,6 @@ export * from "./scoring.js";
 export * from "./audit.js";
 export * from "./pacing.js";
 export * from "./targets.js";
+export * from "./protocol.js";
+export * from "./holdout-metrics.js";
+export * from "./holdout.js";

@@ -249,11 +249,21 @@ field is implemented.
 
 `ModelCard` is attached by method and available as the `MODEL_CARDS`
 registry; the bundle binds cards to their catalogued methods, not to caller-supplied
-ratings. All cards carry the benchmark snapshot (282 rules-based labels:
+ratings. Cards read the aggregate companion `docs/eval/holdout-latest.json` relative
+to the module, generated alongside the [dated retrospective report](eval/holdout-2026-12-04.md).
+All cards carry the benchmark snapshot (282 rules-based labels:
 213 rug, 47 unclear, 22 survivor), heavily skewed and not a representative
-sample. There is no established held-out validation for these methods:
-historical exploratory checks on small groups do not establish validation.
-235 rows are decidable, 63 remain unscored, 27 are untimed and the blind
+sample. The exact methods `eval.holderShare`, `eval.holderOwnerCount` and
+`eval.holderUnion` carry their split-specific threshold status, confusion counts
+and interval-backed metrics. Unmatched methods have null results rather than
+inheriting the historical holder-rule results. Missing or malformed reports
+produce no metrics or report reference; historical label counts are identified as such.
+
+The primary launch-slot split is unavailable; the secondary stratified split
+is a retrospective exercise with prior exploratory exposure and unqualified
+feature timing, not a production accuracy claim. Prospective held-out
+validation has not been established, and `heldOutValidated` remains false.
+235 rows are decidable, 63 remain unscored, all 282 lack launch slots, and the blind
 human audit is outstanding. See [evaluation](evaluation.md) and
 [benchmark checkpoint](recon/resume-checkpoint.md). The benchmark does not
 measure each detector's accuracy. No calibrated outcome probability is

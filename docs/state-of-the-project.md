@@ -14,7 +14,7 @@ surface with authentication, and an evaluation harness.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,160 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 33 targets. The code is **48 packages and 2307 tests**, all offline, including explicitly
+coverage audit of all 33 targets. The code is **48 packages and 2330 tests**, all offline, including explicitly
 pending TODO tests. The test runner reports actual pass, TODO and failure counts. Pump.fun is a reference venue only;
 the product decision Q01 remains undecided.
 
@@ -107,7 +107,7 @@ produces numbers Bark has never had - its own p50/p99 and indexer lag.
 ~~~text
 npm run typecheck            # all 48 package projects
 npm run build                # compile the workspace
-npm test                     # 2307 tests; actual pass/TODO/failure counts in the runner summary
+npm test                     # 2330 tests; actual pass/TODO/failure counts in the runner summary
 npm run test:system          # the seams, 38 tests (included in npm test)
 node scripts/e2e.mjs         # 19 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
@@ -117,5 +117,6 @@ node scripts/selftest.mjs    # the guards fail when they should
 node scripts/sources-check.mjs --offline # Appendix B citation bookkeeping (offline)
 # Manual network job: npm run check:sources
 node scripts/calibration.mjs --check     # the synthetic harness numbers reproduce
+npm run eval:holdout -- --check           # the frozen retrospective holdout reproduces
 node scripts/validator.mjs   # write path: SKIPPED, exit 0, by design
 ~~~

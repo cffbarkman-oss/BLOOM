@@ -56,6 +56,11 @@
       "fails": "the harness, split or rules changing silently"
     },
     {
+      "command": "node scripts/eval-holdout.mjs --check",
+      "proves": "the retrospective held-out results match the pinned protocol, label and signal snapshots and frozen split IDs, including intervals and report caveats",
+      "fails": "input, split or generated report drift"
+    },
+    {
       "command": "npm run test:system",
       "proves": "the failure scenario and cross-package flows behave",
       "fails": "a component contract breaking in composition"

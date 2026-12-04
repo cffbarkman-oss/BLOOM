@@ -1,0 +1,817 @@
+{
+  "version": 1,
+  "reportDate": "2026-12-04",
+  "protocolSha256": "d3d707c4085cd5483ca1d2ed0ba9ef29cf3af8e09dc3cee90e6cea87fe5d4e1d",
+  "splitSha256": "27a1c1f145475e122500d6d504961b5334cc4d68473f3a745969c77874f5fb50",
+  "labelFile": {
+    "path": "labels.jsonl",
+    "commit": "c57b3822ac5a53bbac21f94eb1183e99f685d823",
+    "sha256": "7547342005962eee1337e7c3dadac1a7f5d890d2589d100e5895a2b68c300b50"
+  },
+  "signalCache": {
+    "path": "docs/evidence/signals-cache.jsonl",
+    "commit": "23e37ada55aca1b073020d576f36ff7517df6db6",
+    "sha256": "32479eff6d266faddb8f87dea35e6793dff59ff56a68d08bd3993a12db0558aa"
+  },
+  "labels": {
+    "total": 282,
+    "rug": 213,
+    "unclear": 47,
+    "survivor": 22
+  },
+  "coverage": {
+    "labels": {
+      "total": 282,
+      "rug": 213,
+      "unclear": 47,
+      "survivor": 22
+    },
+    "unclearExcluded": 47,
+    "scored": {
+      "total": 172,
+      "rug": 158,
+      "unclear": 0,
+      "survivor": 14
+    },
+    "missingSignals": {
+      "total": 63,
+      "rug": 55,
+      "unclear": 0,
+      "survivor": 8
+    }
+  },
+  "missingLaunchSlots": 282,
+  "splits": {
+    "temporal": {
+      "train": {
+        "labels": {
+          "total": 0,
+          "rug": 0,
+          "unclear": 0,
+          "survivor": 0
+        },
+        "unclearExcluded": 0,
+        "scored": {
+          "total": 0,
+          "rug": 0,
+          "unclear": 0,
+          "survivor": 0
+        },
+        "missingSignals": {
+          "total": 0,
+          "rug": 0,
+          "unclear": 0,
+          "survivor": 0
+        }
+      },
+      "test": {
+        "labels": {
+          "total": 0,
+          "rug": 0,
+          "unclear": 0,
+          "survivor": 0
+        },
+        "unclearExcluded": 0,
+        "scored": {
+          "total": 0,
+          "rug": 0,
+          "unclear": 0,
+          "survivor": 0
+        },
+        "missingSignals": {
+          "total": 0,
+          "rug": 0,
+          "unclear": 0,
+          "survivor": 0
+        }
+      },
+      "excluded": {
+        "total": 282,
+        "rug": 213,
+        "unclear": 47,
+        "survivor": 22
+      },
+      "cohorts": [
+        {
+          "cohort": "promoted feeds",
+          "train": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 135,
+            "rug": 68,
+            "unclear": 45,
+            "survivor": 22
+          }
+        },
+        {
+          "cohort": "LaunchLab sample",
+          "train": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 53,
+            "rug": 53,
+            "unclear": 0,
+            "survivor": 0
+          }
+        },
+        {
+          "cohort": "Moonshot sample",
+          "train": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 43,
+            "rug": 43,
+            "unclear": 0,
+            "survivor": 0
+          }
+        },
+        {
+          "cohort": "Boop sample",
+          "train": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 27,
+            "rug": 27,
+            "unclear": 0,
+            "survivor": 0
+          }
+        },
+        {
+          "cohort": "Gecko sample",
+          "train": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 24,
+            "rug": 22,
+            "unclear": 2,
+            "survivor": 0
+          }
+        }
+      ],
+      "detectors": [
+        {
+          "id": "share",
+          "description": "Top-ten owner concentration (raw share)",
+          "calibration": "not-calibrated",
+          "threshold": null,
+          "thresholdStatus": "unavailable",
+          "metrics": null
+        },
+        {
+          "id": "owners",
+          "description": "Low owner count (1 / (1 + owners))",
+          "calibration": "not-calibrated",
+          "threshold": null,
+          "thresholdStatus": "unavailable",
+          "metrics": null
+        },
+        {
+          "id": "union",
+          "description": "Existing concentration >= 0.3 OR owners < 50 (binary rule)",
+          "calibration": "not-calibrated",
+          "threshold": null,
+          "thresholdStatus": "unavailable",
+          "metrics": null
+        }
+      ]
+    },
+    "stratified": {
+      "train": {
+        "labels": {
+          "total": 194,
+          "rug": 147,
+          "unclear": 32,
+          "survivor": 15
+        },
+        "unclearExcluded": 32,
+        "scored": {
+          "total": 119,
+          "rug": 108,
+          "unclear": 0,
+          "survivor": 11
+        },
+        "missingSignals": {
+          "total": 43,
+          "rug": 39,
+          "unclear": 0,
+          "survivor": 4
+        }
+      },
+      "test": {
+        "labels": {
+          "total": 88,
+          "rug": 66,
+          "unclear": 15,
+          "survivor": 7
+        },
+        "unclearExcluded": 15,
+        "scored": {
+          "total": 53,
+          "rug": 50,
+          "unclear": 0,
+          "survivor": 3
+        },
+        "missingSignals": {
+          "total": 20,
+          "rug": 16,
+          "unclear": 0,
+          "survivor": 4
+        }
+      },
+      "excluded": {
+        "total": 0,
+        "rug": 0,
+        "unclear": 0,
+        "survivor": 0
+      },
+      "cohorts": [
+        {
+          "cohort": "promoted feeds",
+          "train": {
+            "labels": {
+              "total": 93,
+              "rug": 47,
+              "unclear": 31,
+              "survivor": 15
+            },
+            "unclearExcluded": 31,
+            "scored": {
+              "total": 36,
+              "rug": 25,
+              "unclear": 0,
+              "survivor": 11
+            },
+            "missingSignals": {
+              "total": 26,
+              "rug": 22,
+              "unclear": 0,
+              "survivor": 4
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 42,
+              "rug": 21,
+              "unclear": 14,
+              "survivor": 7
+            },
+            "unclearExcluded": 14,
+            "scored": {
+              "total": 17,
+              "rug": 14,
+              "unclear": 0,
+              "survivor": 3
+            },
+            "missingSignals": {
+              "total": 11,
+              "rug": 7,
+              "unclear": 0,
+              "survivor": 4
+            }
+          },
+          "excluded": {
+            "total": 0,
+            "rug": 0,
+            "unclear": 0,
+            "survivor": 0
+          }
+        },
+        {
+          "cohort": "LaunchLab sample",
+          "train": {
+            "labels": {
+              "total": 37,
+              "rug": 37,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 37,
+              "rug": 37,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 16,
+              "rug": 16,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 16,
+              "rug": 16,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 0,
+            "rug": 0,
+            "unclear": 0,
+            "survivor": 0
+          }
+        },
+        {
+          "cohort": "Moonshot sample",
+          "train": {
+            "labels": {
+              "total": 30,
+              "rug": 30,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 28,
+              "rug": 28,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 2,
+              "rug": 2,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 13,
+              "rug": 13,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 11,
+              "rug": 11,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 2,
+              "rug": 2,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 0,
+            "rug": 0,
+            "unclear": 0,
+            "survivor": 0
+          }
+        },
+        {
+          "cohort": "Boop sample",
+          "train": {
+            "labels": {
+              "total": 18,
+              "rug": 18,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 18,
+              "rug": 18,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 9,
+              "rug": 9,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "unclearExcluded": 0,
+            "scored": {
+              "total": 9,
+              "rug": 9,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 0,
+            "rug": 0,
+            "unclear": 0,
+            "survivor": 0
+          }
+        },
+        {
+          "cohort": "Gecko sample",
+          "train": {
+            "labels": {
+              "total": 16,
+              "rug": 15,
+              "unclear": 1,
+              "survivor": 0
+            },
+            "unclearExcluded": 1,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 15,
+              "rug": 15,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "test": {
+            "labels": {
+              "total": 8,
+              "rug": 7,
+              "unclear": 1,
+              "survivor": 0
+            },
+            "unclearExcluded": 1,
+            "scored": {
+              "total": 0,
+              "rug": 0,
+              "unclear": 0,
+              "survivor": 0
+            },
+            "missingSignals": {
+              "total": 7,
+              "rug": 7,
+              "unclear": 0,
+              "survivor": 0
+            }
+          },
+          "excluded": {
+            "total": 0,
+            "rug": 0,
+            "unclear": 0,
+            "survivor": 0
+          }
+        }
+      ],
+      "detectors": [
+        {
+          "id": "share",
+          "description": "Top-ten owner concentration (raw share)",
+          "calibration": "not-calibrated",
+          "threshold": 0.9473,
+          "thresholdStatus": "selected",
+          "metrics": {
+            "matrix": {
+              "truePositives": 49,
+              "falsePositives": 1,
+              "trueNegatives": 2,
+              "falseNegatives": 1
+            },
+            "precision": {
+              "value": 0.98,
+              "interval": {
+                "low": 0.8950455641036219,
+                "high": 0.9964607407283539
+              }
+            },
+            "recall": {
+              "value": 0.98,
+              "interval": {
+                "low": 0.8950455641036219,
+                "high": 0.9964607407283539
+              }
+            },
+            "specificity": {
+              "value": 0.6666666666666666,
+              "interval": {
+                "low": 0.2076596008020477,
+                "high": 0.9385080552796037
+              }
+            },
+            "balancedAccuracy": {
+              "value": 0.8233333333333333,
+              "interval": {
+                "low": 0.5251219107258058,
+                "high": 0.973366242339488
+              }
+            }
+          }
+        },
+        {
+          "id": "owners",
+          "description": "Low owner count (1 / (1 + owners))",
+          "calibration": "not-calibrated",
+          "threshold": 0.0009398496240601503,
+          "thresholdStatus": "selected",
+          "metrics": {
+            "matrix": {
+              "truePositives": 50,
+              "falsePositives": 1,
+              "trueNegatives": 2,
+              "falseNegatives": 0
+            },
+            "precision": {
+              "value": 0.9803921568627451,
+              "interval": {
+                "low": 0.8969543127385502,
+                "high": 0.9965303073589391
+              }
+            },
+            "recall": {
+              "value": 1,
+              "interval": {
+                "low": 0.9286524008666414,
+                "high": 1
+              }
+            },
+            "specificity": {
+              "value": 0.6666666666666666,
+              "interval": {
+                "low": 0.2076596008020477,
+                "high": 0.9385080552796037
+              }
+            },
+            "balancedAccuracy": {
+              "value": 0.8333333333333333,
+              "interval": {
+                "low": 0.5418388640276521,
+                "high": 0.9748232143870028
+              }
+            }
+          }
+        },
+        {
+          "id": "union",
+          "description": "Existing concentration >= 0.3 OR owners < 50 (binary rule)",
+          "calibration": "not-calibrated",
+          "threshold": 1,
+          "thresholdStatus": "selected",
+          "metrics": {
+            "matrix": {
+              "truePositives": 50,
+              "falsePositives": 3,
+              "trueNegatives": 0,
+              "falseNegatives": 0
+            },
+            "precision": {
+              "value": 0.9433962264150944,
+              "interval": {
+                "low": 0.8462979168981911,
+                "high": 0.9805633385150642
+              }
+            },
+            "recall": {
+              "value": 1,
+              "interval": {
+                "low": 0.9286524008666414,
+                "high": 1
+              }
+            },
+            "specificity": {
+              "value": 0,
+              "interval": {
+                "low": 0,
+                "high": 0.5614970317550454
+              }
+            },
+            "balancedAccuracy": {
+              "value": 0.5,
+              "interval": {
+                "low": 0.45434813373402644,
+                "high": 0.8130581659581143
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

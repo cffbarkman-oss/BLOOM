@@ -11,10 +11,11 @@ matrix, not a screenshot.**
 
 ## The four rules
 
-### 1. Split by time, never at random
+### 1. For prospective claims, split by time, never at random
 
-A random split on time-series data leaks the future into training. Every label Bark evaluates has
-a timestamp, so every split is temporal:
+A random split on time-series data can leak the future into training. A label decision or
+outcome-capture timestamp is not a launch timestamp. Prospective validation requires the actual
+launch order and evidence available before outcome observation:
 
 ~~~ts
 const { train, test } = temporalSplit(samples, splitAt);
@@ -29,7 +30,7 @@ is scored on information it could not have had.
 thresholdFromTraining() returns the **lowest** threshold that meets a precision target on the
 training set - lowest because that maximises recall subject to the precision the product promises.
 The test set never informs the choice. Both threshold selectors search the hundredth-step grid
-from 0 through 1, inclusive. If no threshold with true positives meets the precision target,
+from 0 through 1, inclusive, plus distinct training-score boundaries. If no threshold with true positives meets the precision target,
 they return `null` to explicitly disable flags. Evaluation treats this as flagging nothing, not
 as a threshold of 0 or 1, and warns that the detector is disabled.
 
@@ -69,8 +70,42 @@ A published result has five parts, and omitting any of them makes it marketing:
 5. **The placebo comparison** - detector performance against activity-matched controls, and the
    match rate.
 
-Brier score and calibration come too, because a detector that is right on average and wrong at the
-extremes is worse than useless on a trading screen.
+Brier score and reliability tables apply only to actual probability outputs. A heuristic score
+within 0..1 is not an event probability; report such detectors as `not-calibrated`.
+
+---
+
+## Frozen retrospective holdout (2026-12-04)
+
+The [generated report](eval/holdout-2026-12-04.md) is reproducible offline from the fixed
+[protocol](../config/eval-protocol.json), [split IDs](../data/eval/split-ids.json), historical
+labels and holder signal cache. The protocol pins both source commits and byte hashes. The
+split and protocol are checksum-pinned by tests; the normal runner never overwrites split IDs.
+
+The labels have decision/capture times but **no actual launch slots**, so the primary
+chronological split is unavailable. The secondary split stratifies by verdict and source
+cohort, not by score or feature availability. The existing holder concentration, owner-count
+and binary union signals are evaluated at thresholds chosen only from their training rows.
+Unclear verdicts and missing signals are counted, not assigned binary outcomes or scores.
+The report includes confusion counts, precision, recall, specificity, balanced accuracy and
+nominal uncertainty intervals (null for undefined rates); it is not a production accuracy claim.
+
+There are only 22 survivors among 282 labels, and only 14 have usable cached holder signals.
+The snapshot has prior exploratory exposure and lacks per-observation timing, so a retrospective
+train/test partition cannot establish prospective validation. Neither an activity-matched
+placebo comparison nor a completed blind human audit is available here. The report must not
+be used to choose detector weights or a new threshold on the test subset. No detector changes
+or new data acquisition are performed.
+
+~~~sh
+npm run build
+npm run eval:holdout
+npm run eval:holdout -- --check
+~~~
+
+The report and its aggregate JSON companion are generated together. Check mode is read-only
+and is included in the aggregate offline gates. A new evaluation requires a deliberately
+versioned protocol and independently qualified data, not just a different seed.
 
 ---
 
@@ -88,7 +123,9 @@ extremes is worse than useless on a trading screen.
 
 ## Tests
 
-Twelve tests cover the confusion matrix at thresholds including all-flagged and none-flagged,
+Tests cover the confusion matrix at thresholds including all-flagged and none-flagged,
 precision/recall/F1 consistency, Brier punishing confident errors, calibration bucket bounds, the
 warning triggers, temporal splitting and leakage detection, threshold selection on training data,
-and placebo matching with bucket exhaustion.
+and placebo matching with bucket exhaustion. The frozen holdout tests additionally cover protocol
+validation, temporal slot ties and missingness, deterministic stratification, snapshot and split
+checksums, training-only selection, interval arithmetic, and read-only report verification.
