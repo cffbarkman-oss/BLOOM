@@ -1,13 +1,14 @@
 /** Reference paper analytics from supplied fictional observations, never an accounting authority. */
-import type { Fill } from "@bark/pnl";
+import type { Fill, ReportingFill } from "@bark/pnl";
 import {
   PAPER_QUOTE_ASSET, type PaperAccount, type PaperAccountId, type PaperFill,
-  type PaperObservation, type PaperPerformance, type PaperPosition, type PaperResult, type ReturnRatio,
+  type PaperLifetimeObservation, type PaperObservation, type PaperPerformance, type PaperPosition,
+  type PaperReportingObservation, type PaperResult, type PaperWeightedAveragePosition, type ReturnRatio,
 } from "./types.js";
 import { checkAccount, checkContext, nonempty, validId, validTime } from "./validation.js";
 
 /** Inject the existing @bark/pnl implementation; no new runtime dependencies. */
-export type PaperPnlReader = Pick<typeof import("@bark/pnl"), "portfolio">;
+export type PaperPnlReader = Pick<typeof import("@bark/pnl"), "portfolio" | "weightedAverageCost" | "roundTrips" | "xirr">;
 
 export interface PaperMark {
   readonly baseAssetId: string;
@@ -42,12 +43,10 @@ export interface PaperPerformanceInput extends PaperResult {
   readonly externalFlows: PaperObservation<readonly PaperExternalFlow[]>;
 }
 
-/** TODO(frontier: F15): this checkout's @bark/pnl has FIFO but no WAC, round-trip or XIRR API.
- * Future paper-only analytics adapter contract; no solver, placeholder result or live data path.
- */
+/** Reference paper-only analytics port. Independent review and calibrated claims remain outside this contract. */
 export interface PaperExtendedAnalytics {
   report(account: PaperAccount, input: PaperPerformanceInput): PaperResult &
-    Pick<PaperPerformance, "accountId" | "weightedAverageCost" | "roundTrips" | "moneyWeightedReturn">;
+    Pick<PaperPerformance, "purpose" | "accountId" | "weightedAverageCost" | "roundTrips" | "moneyWeightedReturn">;
 }
 
 type Missing = Exclude<PaperObservation<never>, { status: "observed" }>;
@@ -62,6 +61,14 @@ function unavailable(reason: string): Missing {
 
 function observed<T>(value: T): PaperObservation<T> {
   return { status: "observed", value };
+}
+
+function reporting<T>(observation: PaperObservation<T>): PaperReportingObservation<T> {
+  return { ...observation, purpose: "reporting-only" };
+}
+
+function lifetime<T>(observation: PaperObservation<T>): PaperLifetimeObservation<T> {
+  return { ...reporting(observation), scope: "account-lifetime-through-end" };
 }
 
 /** Detach observation wrappers; explicitly absent observations propagate rather than default to zero. */
@@ -123,8 +130,8 @@ function markRecords(marks: readonly PaperMark[]): Record<string, ReturnRatio> {
   return prices;
 }
 
-function fifo(account: PaperAccount, input: PaperPerformanceInput, pnl: PaperPnlReader): PaperPerformance["fifo"] {
-  const fills = read(input.fillHistory, (records) => fillRecords(account, input.endsAtMs, records));
+function fifo(account: PaperAccount, input: PaperPerformanceInput, fills: PaperObservation<Fill[]>,
+  pnl: PaperPnlReader): PaperPerformance["fifo"] {
   const marks = read(input.marks, markRecords);
   const scope = "account-lifetime-through-end" as const;
   const absent = (reason: Missing): PaperPerformance["fifo"] => ({
@@ -145,6 +152,31 @@ function fifo(account: PaperAccount, input: PaperPerformanceInput, pnl: PaperPnl
     unvalued: observed([...result.unvalued]),
     // @bark/pnl reports a partial aggregate when a held asset is unvalued; do not expose it as total PnL.
     unrealizedPnl: result.unvalued.length === 0 ? observed(result.unrealizedPnl) : unavailable("missing-end-marks"),
+  };
+}
+
+function lifetimeMetrics(fills: PaperObservation<Fill[]>, pnl: PaperPnlReader):
+  Pick<PaperPerformance, "weightedAverageCost" | "roundTrips"> {
+  if (fills.status !== "observed") return { weightedAverageCost: lifetime(fills), roundTrips: lifetime(fills) };
+  // Only explicit paper units here. The append sequence is known even when chain chronology
+  // is not: the legacy FIFO reader above continues to report its own uncertainty unchanged.
+  const records: ReportingFill[] = fills.value.map((fill, sequence) => ({
+    ...fill, quoteMint: PAPER_QUOTE_ASSET, quoteDecimals: 0, sequence,
+  }));
+  const wac = pnl.weightedAverageCost(records);
+  const trips = pnl.roundTrips(records);
+  const positions: PaperObservation<readonly PaperWeightedAveragePosition[]> = wac.status === "observed"
+    ? observed(wac.value.map((position) => ({
+      purpose: position.purpose, baseAssetId: position.mint, quoteAsset: PAPER_QUOTE_ASSET,
+      baseHeld: position.baseHeld, costBasis: position.costBasis, averageCost: position.averageCost,
+      releasedCost: position.releasedCost, realizedPnl: position.realizedPnl,
+    })))
+    : unavailable(wac.reason);
+  return {
+    weightedAverageCost: lifetime(positions),
+    roundTrips: lifetime(trips.status === "observed"
+      ? observed(trips.value.reduce((count, position) => count + position.matches.length, 0))
+      : unavailable(trips.reason)),
   };
 }
 
@@ -219,11 +251,14 @@ function boundaryConflict(
   }
 }
 
-function flowMetrics(input: PaperPerformanceInput): Pick<PaperPerformance, "flowNeutralPnl" | "timeWeightedReturn"> {
+function flowMetrics(input: PaperPerformanceInput, pnl: PaperPnlReader):
+  Pick<PaperPerformance, "flowNeutralPnl" | "timeWeightedReturn" | "moneyWeightedReturn"> {
   const start = read(input.startingEquity, equity);
   const end = read(input.endingEquity, equity);
   const flows = read(input.externalFlows, (records) => flowRecords(input, records));
-  const absent = (reason: Missing) => ({ flowNeutralPnl: reason, timeWeightedReturn: reason });
+  const absent = (reason: Missing) => ({
+    flowNeutralPnl: reason, timeWeightedReturn: reason, moneyWeightedReturn: reporting<number>(reason),
+  });
   if (start.status !== "observed") return absent(start);
   if (end.status !== "observed") return absent(end);
   if (flows.status !== "observed") return absent(flows);
@@ -234,6 +269,13 @@ function flowMetrics(input: PaperPerformanceInput): Pick<PaperPerformance, "flow
   return {
     flowNeutralPnl: observed(end.value - start.value - netFlow),
     timeWeightedReturn: timeWeighted(start.value, end.value, flows.value),
+    // Investor perspective: contributions are outflows, withdrawals are inflows, and period
+    // ending equity is the terminal simulated value (not an actual liquidation).
+    moneyWeightedReturn: pnl.xirr([
+      { atMs: input.startsAtMs, amount: -start.value },
+      ...flows.value.map(flow => ({ atMs: flow.atMs, amount: -flow.quoteUnits })),
+      { atMs: input.endsAtMs, amount: end.value },
+    ]),
   };
 }
 
@@ -246,12 +288,11 @@ export function paperPerformance(account: PaperAccount, input: PaperPerformanceI
       input.startsAtMs < account.openedAtMs || input.endsAtMs <= input.startsAtMs) {
     throw new TypeError("Invalid paper performance window or account binding");
   }
+  const fills = read(input.fillHistory, (records) => fillRecords(account, input.endsAtMs, records));
   return {
-    mode: "paper", disclosure, accountId: account.id, quoteAsset: PAPER_QUOTE_ASSET,
+    mode: "paper", disclosure, purpose: "reporting-only", accountId: account.id, quoteAsset: PAPER_QUOTE_ASSET,
     period: { startsAtMs: input.startsAtMs, endsAtMs: input.endsAtMs },
-    primaryReturn: "time-weighted", ...flowMetrics(input), fifo: fifo(account, input, pnl),
-    weightedAverageCost: unavailable("TODO(frontier: F15): WAC not exported by @bark/pnl"),
-    roundTrips: unavailable("TODO(frontier: F15): round trips not exported by @bark/pnl"),
-    moneyWeightedReturn: unavailable("TODO(frontier: F15): XIRR not exported by @bark/pnl"),
+    primaryReturn: "time-weighted", ...flowMetrics(input, pnl), fifo: fifo(account, input, fills, pnl),
+    ...lifetimeMetrics(fills, pnl),
   };
 }

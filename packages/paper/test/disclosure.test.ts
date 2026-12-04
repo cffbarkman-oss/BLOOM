@@ -40,10 +40,19 @@ test("every simulated result, including rejected/empty outputs, carries consiste
   }), pnl);
   assert.deepEqual(report.flowNeutralPnl, seen(50n));
   assert.deepEqual(report.fifo.unrealizedPnl, seen(50n));
+  assert.equal(report.purpose, "reporting-only");
+  assert.equal(report.weightedAverageCost.status, "observed");
+  assert.equal(report.weightedAverageCost.purpose, "reporting-only");
+  assert.equal(report.roundTrips.status, "observed");
+  assert.equal(report.roundTrips.purpose, "reporting-only");
+  assert.equal(report.moneyWeightedReturn.purpose, "reporting-only");
   const missingReport = paperPerformance(account, performanceInput(account, {
     endingEquity: { status: "unknown" }, fillHistory: { status: "unknown" },
   }), pnl);
   assert.equal(missingReport.timeWeightedReturn.status, "unknown");
+  assert.equal(missingReport.moneyWeightedReturn.status, "unknown");
+  assert.equal(missingReport.weightedAverageCost.status, "unknown");
+  assert.equal(missingReport.roundTrips.status, "unknown");
 
   const rank = paperRank(account, seen(quote.allInQuoteUnits));
   const leaderboard = new UnassignedLeaderboard().list(account);

@@ -1,7 +1,7 @@
 import type { PaperAccount as ProjectPaperAccount, Order as ProjectOrder } from "@bark/project";
 import type { Quote } from "@bark/orderentry";
 import type { OrderRecord, SettlementReport, SwapIntent } from "@bark/execution";
-import type { Position } from "@bark/pnl";
+import type { Position, WeightedAveragePosition } from "@bark/pnl";
 
 export type PaperAccountId = `paper:account:${string}`;
 export type PaperOrderId = `paper:order:${string}`;
@@ -92,14 +92,30 @@ export interface PaperPosition extends Omit<Readonly<Position>, "wallet" | "mint
   readonly baseAssetId: string;
 }
 
+/** Never an input to settlement, rewards, allocation or live PnL. */
+export type PaperReportingObservation<T> = PaperObservation<T> & {
+  readonly purpose: "reporting-only";
+};
+
+export type PaperLifetimeObservation<T> = PaperReportingObservation<T> & {
+  readonly scope: "account-lifetime-through-end";
+};
+
+/** Exact rational average, cost and released basis; no rounding for paper reporting. */
+export interface PaperWeightedAveragePosition extends Omit<Readonly<WeightedAveragePosition>, "wallet" | "mint" | "quoteMint" | "quoteDecimals"> {
+  readonly baseAssetId: string;
+  readonly quoteAsset: typeof PAPER_QUOTE_ASSET;
+}
+
 export interface PaperPerformance extends PaperResult {
+  readonly purpose: "reporting-only";
   readonly accountId: PaperAccountId;
   readonly quoteAsset: typeof PAPER_QUOTE_ASSET;
   readonly period: { readonly startsAtMs: number; readonly endsAtMs: number };
   readonly primaryReturn: "time-weighted";
   readonly timeWeightedReturn: PaperObservation<ReturnRatio>;
-  /** XIRR (annualized), when an appropriate paper-only analytics implementation exists. */
-  readonly moneyWeightedReturn: PaperObservation<number>;
+  /** Annualized XIRR (Actual/365), separate from the primary non-annualized time-weighted return. */
+  readonly moneyWeightedReturn: PaperReportingObservation<number>;
   readonly flowNeutralPnl: PaperObservation<bigint>;
   readonly fifo: {
     readonly scope: "account-lifetime-through-end";
@@ -108,6 +124,7 @@ export interface PaperPerformance extends PaperResult {
     readonly unrealizedPnl: PaperObservation<bigint>;
     readonly unvalued: PaperObservation<readonly string[]>;
   };
-  readonly weightedAverageCost: PaperObservation<readonly PaperPosition[]>;
-  readonly roundTrips: PaperObservation<number>;
+  readonly weightedAverageCost: PaperLifetimeObservation<readonly PaperWeightedAveragePosition[]>;
+  /** Count of FIFO matched buy/sell slices, excluding open lots; not the count of flat-to-flat cycles. */
+  readonly roundTrips: PaperLifetimeObservation<number>;
 }

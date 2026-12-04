@@ -50,3 +50,15 @@ export function performanceFills(account: PaperAccount): readonly PaperFill[] {
     fillFixture(sell, { quoteUnits: 60n, filledAtMs: 1501 }),
   ];
 }
+
+export function weightedAverageFills(account: PaperAccount): readonly PaperFill[] {
+  // Three different ids at the same timestamp, with fractional cost allocations in both methods.
+  const first = orderFixture(account, "z-first", { baseUnits: 2n });
+  const second = orderFixture(account, "y-second", { baseUnits: 2n });
+  const sell = orderFixture(account, "a-sell", { side: "sell", baseUnits: 3n });
+  return [
+    fillFixture(first, { quoteUnits: 1n, filledAtMs: 1501 }),
+    fillFixture(second, { quoteUnits: 2n, filledAtMs: 1501 }),
+    fillFixture(sell, { quoteUnits: 6n, filledAtMs: 1501 }),
+  ];
+}

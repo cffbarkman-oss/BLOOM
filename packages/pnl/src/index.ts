@@ -9,3 +9,6 @@ export * from "./pnl.js";
 export * from "./fills.js";
 export * from "./leaderboard.js";
 export * from "./card.js";
+// Separate reporting-only analytics; the legacy FIFO paths are unchanged.
+export * from "./reporting-cost.js";
+export * from "./xirr.js";

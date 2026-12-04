@@ -95,8 +95,8 @@ undecided. No collector or live source is attached.
 ## Performance reporting
 
 `paperPerformance(account, input, pnl)` wraps the existing `@bark/pnl`
-`portfolio` implementation (inject the module as `pnl`; no new runtime
-dependency). Input explicitly binds the account, quote asset and simulation
+`portfolio` implementation and its additional reporting-only analytics
+(inject the module as `pnl`; no new runtime dependency). Input explicitly binds the account, quote asset and simulation
 disclosure. Provide complete lifetime fill history through period end in
 append order, supplied end marks (rational fictional cents per base unit),
 reporting window, start/end equity and external flows as tagged observations.
@@ -120,11 +120,39 @@ available even when the intra-period marks required for TWR are missing.
 A mid-period deposit with two 10% growth segments reports 21% TWR, excluding
 the deposit itself from PnL.
 
-This checkout's `@bark/pnl` has FIFO, not WAC, round trips, TWR or XIRR.
-Paper-only reference TWR works from caller-supplied valuations; weighted
-average cost, round-trip count and separately displayed money-weighted return
-(XIRR) stay **unavailable**, with `PaperExtendedAnalytics` as a TODO port.
-No root solver or new cost-basis model is introduced.
+Three additional observations are explicitly **reporting-only**:
+
+- Weighted average cost is a per-asset lifetime-through-end report in
+  exact bigint rational fictional quote units. Cost basis, cost released
+  and realized PnL are not rounded inside WAC; average cost is null when
+  the holding is flat. The explicit quote identity is `paper-usd-cent`
+  (whole fictional cents, precision zero), never a live token or a
+  currency conversion.
+- Round trips count FIFO matched buy/sell slices over the same lifetime
+  history, not flat-to-flat account cycles. A sell spanning two buy lots
+  contributes two matches; open remainders are not counted as closed
+  matches. The upstream reporting-only API also returns the open lots.
+  The paper adapter supplies the validated append order, including
+  equal-time observations; it does not infer live chain chronology.
+- Money-weighted return (XIRR) is annualized on an actual/365-day basis
+  and is separate from the primary, non-annualized time-weighted return.
+  For the stated period, starting equity and deposits/allocation
+  increases are negative investor cashflows, ending equity and
+  withdrawals/allocation decreases are positive. Equal-time flows net
+  before solving. Endpoints and complete flow amounts suffice even
+  without intra-period equity observations; known conflicting
+  boundaries still invalidate the return. No sign change or a failed
+  solve gives an explicit unavailable reason, never NaN or infinity.
+
+Missing or incomplete fill history propagates unknown/unavailable to
+the lifetime reports; missing marks alone do not erase observed cost
+basis or matched quantities. An observed empty history has no positions
+and zero matches. See [PnL reporting contracts](pnl.md#paper-account-reporting-only-analytics)
+for denomination, rounding, pairing and solver details. These reference
+figures retain the simulated-results disclosure. They are not verified,
+calibrated performance, live account PnL, settlement, claims, fee or
+reward authority. F15 calibration and independent qualification remain
+open, as do F12/F5 live presentation and claims boundaries.
 
 ## Rank and leaderboard
 

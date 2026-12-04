@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**182 markers** (one row per occurrence, in file and line order).
+**177 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -130,13 +130,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/market-intel/src/metrics.ts:174](../packages/market-intel/src/metrics.ts#L174) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/messaging/src/backend.ts:90](../packages/messaging/src/backend.ts#L90) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/messaging/test/backend.synthetic.test.ts:116](../packages/messaging/test/backend.synthetic.test.ts#L116) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/paper/src/performance.ts:45](../packages/paper/src/performance.ts#L45) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
-| [packages/paper/src/performance.ts:253](../packages/paper/src/performance.ts#L253) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
-| [packages/paper/src/performance.ts:254](../packages/paper/src/performance.ts#L254) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
-| [packages/paper/src/performance.ts:255](../packages/paper/src/performance.ts#L255) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/simulator.ts:84](../packages/paper/src/simulator.ts#L84) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/simulator.ts:102](../packages/paper/src/simulator.ts#L102) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
-| [packages/paper/test/performance.test.ts:179](../packages/paper/test/performance.test.ts#L179) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:81](../packages/paper/test/simulator.test.ts#L81) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:89](../packages/paper/test/simulator.test.ts#L89) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/projection/src/accounts.ts:151](../packages/projection/src/accounts.ts#L151) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
