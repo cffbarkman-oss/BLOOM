@@ -27,8 +27,8 @@ a package has no description.
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
 | @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 107 | - | - |
-| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 44 | - | #18 |
-| @bark/api-client | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 11 | - | - |
+| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 71 | - | #18 |
+| @bark/api-client | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 16 | - | - |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 21 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
@@ -46,7 +46,7 @@ a package has no description.
 | @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 6 | - | - |
 | @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 15 | @bark/stream | #24 |
-| @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 55 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
+| @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 56 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
 | @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 62 | @bark/frontier | - |
@@ -67,7 +67,7 @@ a package has no description.
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 76 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 208 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 226 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -78,7 +78,7 @@ a package has no description.
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 165 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 
-**Totals:** 51 packages, 3078 tests.
+**Totals:** 51 packages, 3129 tests.
 
 ## Package READMEs
 
@@ -130,14 +130,18 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/api` ([src/index.ts](../packages/api/src/index.ts))
-  - From [src/routes.ts](../packages/api/src/routes.ts): `AuthMode`, `INTEL_ROUTES`, `LAUNCHPAD_ROUTES`, `MARKET_ROUTES`, `MESSAGING_ROUTES`, `MarketScope`, `Method`, `ROUTES`, `RateLimit`, `RouteDef`, `RouteMatch`, `SOCIAL_ROUTES`, `SocialScope`, `matchRoute`.
+  - From [src/routes.ts](../packages/api/src/routes.ts): `AuthMode`, `INTEL_ROUTES`, `LAUNCHPAD_ROUTES`, `MARKET_ROUTES`, `MESSAGING_ROUTES`, `MarketScope`, `Method`, `R1_ROUTES`, `ROUTES`, `RateLimit`, `RouteDef`, `RouteMatch`, `SOCIAL_ROUTES`, `SocialScope`, `matchRoute`.
   - From [src/pagination.ts](../packages/api/src/pagination.ts): `DEFAULT_LIMIT`, `MAX_CURSOR_LENGTH`, `MAX_LIMIT`, `Page`, `clampLimit`, `decodeCursor`, `encodeCursor`, `paginate`.
   - From [src/http.ts](../packages/api/src/http.ts): `ApiError`, `ErrorCode`, `RateLimitState`, `RequestFailureCode`, `apiError`, `consume`, `isExhausted`, `mapRequestError`, `rateLimitHeaders`.
   - From [src/launchpad.ts](../packages/api/src/launchpad.ts): `IDEMPOTENCY_KEY_HEADER`, `LAUNCHPAD_MODES`, `LaunchpadAmount`, `LaunchpadAsset`, `LaunchpadCoverage`, `LaunchpadDraftRequest`, `LaunchpadEvidence`, `LaunchpadMode`, `LaunchpadRoutePolicy`, `LaunchpadScope`.
   - From [src/wire-schema.ts](../packages/api/src/wire-schema.ts): `QueryDef`, `WireRoute`, `WireSchema`, `array`, `bool`, `choices`, `decimal`, `int`, `literal`, `nil`, `nonnegative`, `nullable`, `num`, `obj`, `page`, `pagination`, `positiveDecimal`, `query`, `ref`, `str`, `union`, `unknown`.
   - From [src/wire.ts](../packages/api/src/wire.ts): `WIRE_ROUTES`, `WIRE_SCHEMAS`.
+  - From [src/views/r1/core.ts](../packages/api/src/views/r1/core.ts): `ClaimFactSourceValue`, `ClaimStatusSource`, `DiscoveryFactRow`, `DiscoverySource`, `DraftSource`, `DraftSourceValue`, `LifecycleSource`, `LifecycleSourceValue`, `Pending`, `R1Activity`, `R1Claims`, `R1Commitment`, `R1Discovery`, `R1Envelope`, `R1Lifecycle`, `R1Project`, `R1Quote`, `R1Screen`, `R1Source`, `R1State`, `R1Studio`, `R1_STATES`, `ReceiptSource`, `Unavailable`, `activitySchema`, `buildActivity`, `buildClaims`, `buildDiscovery`, `buildLifecycle`, `buildProject`, `buildQuote`, `buildStudio`, `claimFactSchema`, `claimFactSelection`, `claimsSchema`, `commitmentValues`, `disclosureRegions`, `disclosureRegionsSchema`, `discoverySchema`, `draftSelection`, `draftSelectionSchema`, `knownLabel`, `launchStages`, `lifecycleSchema`, `lifecycleSelection`, `lifecycleSelectionSchema`, `mapEvidence`, `mapSource`, `pending`, `pendingSchema`, `projectDisclosures`, `projectDisclosuresSchema`, `projectSchema`, `quoteSchema`, `r1CoreSchemas`, `r1Envelope`, `r1EnvelopeSchema`, `r1SourceSchema`, `receiptPageSchema`, `receiptPageSelection`, `sourceState`, `studioSchema`, `unavailable`, `unavailableEvidence`, `unavailableSchema`, `unknownEvidence`, `unknownSource`.
+  - From [src/views/r1/account.ts](../packages/api/src/views/r1/account.ts): `R1AccountView`, `accountSchema`, `accountView`.
+  - From [src/views/r1/community.ts](../packages/api/src/views/r1/community.ts): `CommunitySnapshot`, `R1Announcement`, `R1Appeal`, `R1ChatMessage`, `R1CommunityEvent`, `R1CommunityView`, `R1MarkupNode`, `R1ModerationGround`, `R1ModerationRole`, `R1ModerationState`, `R1PostAttribution`, `communitySchema`, `communityView`.
+  - From [src/views/r1/support.ts](../packages/api/src/views/r1/support.ts): `R1CaseCategory`, `R1CaseEntryType`, `R1CaseRole`, `R1CaseStatus`, `R1FinancialImpact`, `R1PaymentState`, `R1Reconciliation`, `R1ReferenceKind`, `R1SupportCase`, `R1SupportEntry`, `R1SupportPayment`, `R1SupportView`, `SupportSnapshot`, `supportSchema`, `supportView`.
 
-**Frontier stubs / TODOs:** No direct registered markers.
+**Frontier stubs / TODOs:** [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) (4 markers); [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) (2 markers); [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (3 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (2 markers); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (4 markers); [F7: Liquidity controller and LP locks](frontier/liquidity-controller-and-lp-locks.md) (3 markers); [F8: Migration and graduation execution](frontier/migration.md) (2 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (2 markers).
 
 ### @bark/api-client
 
@@ -149,7 +153,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/api-client` ([src/index.ts](../packages/api-client/src/index.ts))
   - Declared: `ApiClientError`, `BarkApiClient`, `FetchTransport`.
-  - Types only from [src/generated.ts](../packages/api-client/src/generated.ts): `ApiError`, `ClientContract`, `ClientResponseContract`, `DenominatedAmount`, `ExactFraction`, `FrontierPending`, `FrontierPendingResponse`, `Inputs`, `IntelDeveloperHistory`, `IntelTokenEvidence`, `IntelTokenHolders`, `LaunchpadAmount`, `LaunchpadAsset`, `LaunchpadClaimStatus`, `LaunchpadDiscovery`, `LaunchpadDraft`, `LaunchpadDraftRequest`, `LaunchpadLifecycle`, `LaunchpadQuote`, `LaunchpadReceipts`, `LegacyCandle`, `LegacyCandles`, `LegacyHealth`, `LegacyHistory`, `LegacyLaunches`, `LegacyMarkers`, `LegacyOrder`, `LegacySearch`, `LegacyTokenMetrics`, `LegacyTokenPage`, `LegacyTradeEvent`, `LegacyTrades`, `LegacyWallet`, `MarketEvidence`, `MarketHolders`, `MarketListingResult`, `MarketObservationAge`, `MarketProject`, `MarketQuote`, `MarketSearch`, `Message`, `MessageAppealCase`, `MessageConversation`, `MessageEvent`, `MessageEventPage`, `MessageModerationAction`, `MessageModerationState`, `MessagePage`, `MessageReport`, `MessageReportReview`, `MessageRequest`, `NotImplemented`, `Operation`, `Outputs`, `PublicMarketListing`, `ResearchBundle`, `ResearchConfidence`, `ResearchCoverage`, `ResearchEvidence`, `ResearchFreshness`, `ResearchModelCard`, `ResearchSubject`, `Room`, `RoomEligibility`, `RoomMembership`, `SocialAcknowledgement`, `SocialAcknowledgementWithId`, `SocialAppeal`, `SocialAppealCase`, `SocialAppealRecord`, `SocialMarkup`, `SocialModerationAction`, `SocialModerationState`, `SocialPost`, `SocialPostConsent`, `SocialPostConsents`, `SocialPostPage`, `SocialProfile`, `SocialRelations`, `contracts`, `schemas`.
+  - Types only from [src/generated.ts](../packages/api-client/src/generated.ts): `ApiError`, `ClientContract`, `ClientResponseContract`, `DenominatedAmount`, `ExactFraction`, `FrontierPending`, `FrontierPendingResponse`, `Inputs`, `IntelDeveloperHistory`, `IntelTokenEvidence`, `IntelTokenHolders`, `LaunchpadAmount`, `LaunchpadAsset`, `LaunchpadClaimStatus`, `LaunchpadDiscovery`, `LaunchpadDraft`, `LaunchpadDraftRequest`, `LaunchpadLifecycle`, `LaunchpadQuote`, `LaunchpadReceipts`, `LegacyCandle`, `LegacyCandles`, `LegacyHealth`, `LegacyHistory`, `LegacyLaunches`, `LegacyMarkers`, `LegacyOrder`, `LegacySearch`, `LegacyTokenMetrics`, `LegacyTokenPage`, `LegacyTradeEvent`, `LegacyTrades`, `LegacyWallet`, `MarketEvidence`, `MarketHolders`, `MarketListingResult`, `MarketObservationAge`, `MarketProject`, `MarketQuote`, `MarketSearch`, `Message`, `MessageAppealCase`, `MessageConversation`, `MessageEvent`, `MessageEventPage`, `MessageModerationAction`, `MessageModerationState`, `MessagePage`, `MessageReport`, `MessageReportReview`, `MessageRequest`, `NotImplemented`, `Operation`, `Outputs`, `PublicMarketListing`, `R1Account`, `R1Activity`, `R1Claims`, `R1Community`, `R1Discovery`, `R1Lifecycle`, `R1Project`, `R1Quote`, `R1Studio`, `R1Support`, `ResearchBundle`, `ResearchConfidence`, `ResearchCoverage`, `ResearchEvidence`, `ResearchFreshness`, `ResearchModelCard`, `ResearchSubject`, `Room`, `RoomEligibility`, `RoomMembership`, `SocialAcknowledgement`, `SocialAcknowledgementWithId`, `SocialAppeal`, `SocialAppealCase`, `SocialAppealRecord`, `SocialMarkup`, `SocialModerationAction`, `SocialModerationState`, `SocialPost`, `SocialPostConsent`, `SocialPostConsents`, `SocialPostPage`, `SocialProfile`, `SocialRelations`, `contracts`, `schemas`.
   - From [src/schema.ts](../packages/api-client/src/schema.ts): `Schema`, `schemaProblems`.
 
 **Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (1 marker); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (1 marker).
@@ -871,10 +875,12 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - Types only from [src/routes/market/http.ts](../packages/server/src/routes/market/http.ts): `MarketOptions`.
   - Types only from [src/routes/intel/read.ts](../packages/server/src/routes/intel/read.ts): `IntelOptions`.
   - Types only from [src/routes/social/http.ts](../packages/server/src/routes/social/http.ts): `SocialOptions`, `SocialPrincipalBinding`.
+  - Types only from [src/routes/r1/http.ts](../packages/server/src/routes/r1/http.ts): `R1Options`.
+  - Types only from [src/routes/r1/peripheral.ts](../packages/server/src/routes/r1/peripheral.ts): `R1PeripheralPorts`.
 - `@bark/server/test-kit` ([test-kit/index.ts](../packages/server/test-kit/index.ts))
   - Declared: `idempotencyRepositoryContract`.
 
-**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (4 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (3 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers).
+**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (4 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (3 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
 
 ### @bark/simulate
 

@@ -1,0 +1,35 @@
+{
+  "screen": "R1-01",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "empty",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "commitment": "confirmed",
+    "projects": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "items": []
+        },
+        "source": "synthetic-discovery",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "observed"
+      }
+    },
+    "identityMetadata": {
+      "status": "unavailable",
+      "reason": "discovery projection does not expose name or symbol"
+    },
+    "pricesAndVolume": {
+      "status": "frontier-pending",
+      "item": "F1"
+    },
+    "protection": {
+      "status": "unavailable",
+      "reason": "discovery stage is not protection evidence"
+    }
+  }
+}

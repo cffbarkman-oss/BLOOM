@@ -20,6 +20,7 @@ import { renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
 import { MAX_HISTORY_ITEMS, pageFromHistory, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
 import { assertPageSubject, PageIdentityMismatch, renderHtmlPage, type PageHtmlView, type PageSubject, type TokenPage } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
+import { createR1Handler, type R1Options } from "./routes/r1/http.js";
 import { createMarketHandler, type MarketOptions } from "./routes/market/http.js";
 import { readIntel, type IntelOptions } from "./routes/intel/read.js";
 import { createSocialHandler, type SocialOptions } from "./routes/social/http.js";
@@ -51,6 +52,8 @@ export interface PageVenueSnapshot extends PageSubject {
 export interface ServerOptions {
   /** Injected account-scoped launchpad ports; no provider calls are configured by default. */
   launchpad?: LaunchpadOptions;
+  /** Explicit synthetic-only release-one view service, never automatically wired to live ports. */
+  r1?: R1Options;
   /** Injected discovery, listing data and read-only route preview service; no default provider. */
   market?: MarketOptions;
   /** Private, synthetic read-only intelligence. */
@@ -208,6 +211,7 @@ export function createServer(options: ServerOptions): Server {
   // Exact opt-in, read at construction. Nothing exposes the scrape by default.
   const metricsEnabled = process.env.BARK_METRICS_ENABLED === "1";
   const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute);
+  const r1 = createR1Handler(options.keys, options.r1, limiter.consumeRoute);
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
   const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute);
 
@@ -315,6 +319,13 @@ export function createServer(options: ServerOptions): Server {
 
       if (match?.route.marketScope !== undefined) {
         void market(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
+      if (match?.route.r1Scope !== undefined) {
+        void r1(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);
         }).catch(() => fail());
         return;

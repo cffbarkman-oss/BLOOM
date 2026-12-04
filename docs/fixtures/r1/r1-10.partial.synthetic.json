@@ -1,0 +1,141 @@
+{
+  "screen": "R1-10",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "partial",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "snapshot": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "items": [
+            {
+              "id": "synthetic-case",
+              "category": "claims",
+              "summary": "Synthetic question about a recorded claim.",
+              "openedAt": "2026-12-03T09:00:00.000Z",
+              "updatedAt": "2026-12-03T09:15:00.000Z",
+              "status": "open",
+              "financialImpact": "unknown",
+              "references": [
+                {
+                  "kind": "reconciliation",
+                  "state": "unavailable"
+                }
+              ],
+              "reconciliations": [
+                {
+                  "state": "unknown"
+                }
+              ],
+              "corrections": [],
+              "compensations": [],
+              "paymentInstructions": [
+                {
+                  "state": "proposed",
+                  "amount": {
+                    "status": "frontier-pending",
+                    "item": "F15"
+                  },
+                  "settlement": {
+                    "status": "frontier-pending",
+                    "item": "F4"
+                  }
+                }
+              ],
+              "flags": [
+                "compliance-review-required"
+              ],
+              "intendedNotifications": [],
+              "version": 5,
+              "historyCoverage": "observed",
+              "history": [
+                {
+                  "id": "synthetic-case-opened",
+                  "role": "requester",
+                  "at": "2026-12-03T09:00:00.000Z",
+                  "type": "opened",
+                  "summary": "Synthetic question about a recorded claim.",
+                  "financialImpact": "unknown"
+                },
+                {
+                  "id": "synthetic-case-reference",
+                  "role": "requester",
+                  "at": "2026-12-03T09:15:00.000Z",
+                  "type": "reference-linked",
+                  "referenceKind": "reconciliation"
+                },
+                {
+                  "id": "synthetic-case-reconciliation",
+                  "role": "support-agent",
+                  "at": "2026-12-03T09:15:00.000Z",
+                  "type": "reconciliation-recorded",
+                  "reconciliation": {
+                    "state": "unknown"
+                  }
+                },
+                {
+                  "id": "synthetic-case-payment",
+                  "role": "support-agent",
+                  "at": "2026-12-03T09:15:00.000Z",
+                  "type": "payment-instruction-recorded",
+                  "payment": {
+                    "state": "proposed",
+                    "amount": {
+                      "status": "frontier-pending",
+                      "item": "F15"
+                    },
+                    "settlement": {
+                      "status": "frontier-pending",
+                      "item": "F4"
+                    }
+                  }
+                },
+                {
+                  "id": "synthetic-case-compliance",
+                  "role": "support-agent",
+                  "at": "2026-12-03T09:15:00.000Z",
+                  "type": "compliance-review-required"
+                }
+              ]
+            }
+          ]
+        },
+        "source": "support.synthetic-journal",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "observed"
+      }
+    },
+    "subject": {
+      "status": "unavailable",
+      "reason": "no-reviewed-subject-binding"
+    },
+    "links": {
+      "status": "unavailable",
+      "reason": "no-scoped-reference-resolution"
+    },
+    "responseTarget": {
+      "status": "unavailable",
+      "reason": "no-approved-response-policy"
+    },
+    "continuation": {
+      "status": "unavailable",
+      "reason": "no-reviewed-private-cursor-transport"
+    },
+    "notifications": {
+      "status": "unavailable",
+      "reason": "no-reviewed-delivery"
+    },
+    "paymentAmount": {
+      "status": "frontier-pending",
+      "item": "F15"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  }
+}

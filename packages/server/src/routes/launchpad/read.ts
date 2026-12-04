@@ -6,7 +6,7 @@ function badQuery(): never {
   throw new LaunchpadInputError("bad_request", "invalid launchpad query");
 }
 
-function checkKeys(url: URL, allowed: readonly string[], repeated: readonly string[] = []): void {
+export function checkKeys(url: URL, allowed: readonly string[], repeated: readonly string[] = []): void {
   for (const key of new Set(url.searchParams.keys())) {
     if (!allowed.includes(key) || (!repeated.includes(key) && url.searchParams.getAll(key).length !== 1)) {
       badQuery();
@@ -14,7 +14,7 @@ function checkKeys(url: URL, allowed: readonly string[], repeated: readonly stri
   }
 }
 
-function pageQuery(url: URL, scope: string): ReceiptPageQuery {
+export function pageQuery(url: URL, scope: string): ReceiptPageQuery {
   const limitText = url.searchParams.get("limit");
   if (limitText !== null && (!/^[0-9]+$/.test(limitText) || !Number.isSafeInteger(Number(limitText)))) {
     return badQuery();
@@ -29,7 +29,7 @@ function pageQuery(url: URL, scope: string): ReceiptPageQuery {
   return { limit, cursor: encodeCursor(id) };
 }
 
-function discoveryQuery(url: URL): DiscoveryQuery {
+export function discoveryQuery(url: URL, scope = "/launchpad/discovery"): DiscoveryQuery {
   checkKeys(url, ["mode", "limit", "cursor", "commitment", "sort", "group", "programId", "chain"], ["group", "programId"]);
   const commitment = url.searchParams.get("commitment");
   if (commitment !== "confirmed" && commitment !== "finalized") return badQuery();
@@ -44,7 +44,7 @@ function discoveryQuery(url: URL): DiscoveryQuery {
   if (chain?.trim() === "" || programIds.some(id => id.trim() === "")) return badQuery();
   return {
     commitment,
-    ...pageQuery(url, "/launchpad/discovery"),
+    ...pageQuery(url, scope),
     ...(sort === null ? {} : { sort: sort as DiscoverySortKey }),
     ...(groups.length === 0 ? {} : { groups: groups as DiscoveryGroup[] }),
     ...(programIds.length === 0 ? {} : { programIds }),

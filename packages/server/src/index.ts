@@ -15,3 +15,6 @@ export * from "./routes/launchpad/idempotency.js";
 export type { MarketOptions } from "./routes/market/http.js";
 export type { IntelOptions } from "./routes/intel/read.js";
 export type { SocialOptions, SocialPrincipalBinding } from "./routes/social/http.js";
+
+export type { R1Options } from "./routes/r1/http.js";
+export type { R1PeripheralPorts } from "./routes/r1/peripheral.js";

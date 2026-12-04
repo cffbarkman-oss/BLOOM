@@ -1085,6 +1085,136 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Viewer-scoped room metadata or access denial"
+    },
+    "/v1/views/r1/discovery": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/studio/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/project/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/quote-review/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/activity/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/lifecycle/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/claims/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/account": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/community/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/support": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
     }
   }
 }

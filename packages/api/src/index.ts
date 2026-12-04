@@ -13,3 +13,8 @@ export * from "./launchpad.js";
 
 export * from "./wire-schema.js";
 export * from "./wire.js";
+
+export * from "./views/r1/core.js";
+export * from "./views/r1/account.js";
+export * from "./views/r1/community.js";
+export * from "./views/r1/support.js";

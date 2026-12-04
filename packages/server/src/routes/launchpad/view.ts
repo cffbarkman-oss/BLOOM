@@ -238,7 +238,7 @@ function pageView<T>(page: { items: T[]; nextCursor?: string }, scope: string) {
 }
 
 /** The transport already checks authorization. Guard scoped data before serializing as well. */
-export function safeView(result: LaunchpadResult, context: AccountContext, projectId?: string): object {
+export function safeView(result: LaunchpadResult, context: AccountContext, projectId?: string, cursorScope?: string): object {
   const record = result.record;
   if (!record || record.account.id !== context.account.id || record.account.mode !== context.account.mode ||
       (record.account.mode === "event" && (context.account.mode !== "event" || record.account.eventId !== context.account.eventId))) {
@@ -258,7 +258,7 @@ export function safeView(result: LaunchpadResult, context: AccountContext, proje
       break;
     case "discovery":
       view = evidence(result.record!.value, value =>
-        pageView({ items: value.items.map(discoveryView), nextCursor: value.nextCursor }, "/launchpad/discovery"));
+        pageView({ items: value.items.map(discoveryView), nextCursor: value.nextCursor }, cursorScope ?? "/launchpad/discovery"));
       break;
     case "claimStatus": {
       if (projectId === undefined) throw new LaunchpadViewError();
@@ -283,7 +283,7 @@ export function safeView(result: LaunchpadResult, context: AccountContext, proje
       else {
         const authorized = receiptEvidence.value.filter(fact => fact.kind === "claimReceipt" && permitted(fact, context, projectId));
         if (receiptEvidence.value.length !== 0 && authorized.length === 0) view = absent("unknown");
-        else view = present(pageView(paginate(authorized.map(recordView), result.page.limit, result.page.cursor), "/launchpad/projects/:projectId/receipts"), receiptEvidence.evidence);
+        else view = present(pageView(paginate(authorized.map(recordView), result.page.limit, result.page.cursor), cursorScope ?? "/launchpad/projects/:projectId/receipts"), receiptEvidence.evidence);
       }
       break;
     }

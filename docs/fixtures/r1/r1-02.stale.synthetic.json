@@ -1,0 +1,86 @@
+{
+  "screen": "R1-02",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "stale",
+  "freshness": "stale",
+  "action": "blocked",
+  "data": {
+    "draft": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "id": "synthetic-project-01",
+          "identity": {
+            "name": "Synthetic launch",
+            "symbol": "SYN",
+            "description": "Synthetic requested configuration, not a published project."
+          },
+          "chain": "solana:localnet",
+          "templateVersion": "synthetic-template-v1",
+          "path": {
+            "kind": "curve"
+          },
+          "supply": {
+            "fixedSupply": {
+              "status": "frontier-pending",
+              "item": "F1"
+            },
+            "team": {
+              "kind": "none",
+              "allocationBps": {
+                "status": "frontier-pending",
+                "item": "F5"
+              }
+            },
+            "ecosystemBps": {
+              "status": "frontier-pending",
+              "item": "F5"
+            }
+          }
+        },
+        "source": "synthetic-project-draft",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "unknown"
+      }
+    },
+    "presentation": "requested-configuration",
+    "disclosures": {
+      "regions": [
+        "identity",
+        "warnings",
+        "authority",
+        "fees"
+      ],
+      "warnings": {
+        "status": "unavailable",
+        "reason": "reviewed warning disclosure not supplied by the draft reader"
+      },
+      "authority": {
+        "status": "unavailable",
+        "reason": "requested and observed authority disclosure not supplied"
+      },
+      "fees": {
+        "status": "frontier-pending",
+        "item": "F3"
+      }
+    },
+    "configurationPolicy": {
+      "status": "unavailable",
+      "reason": "advanced configuration and field constraints are not exposed"
+    },
+    "contentAndLayout": {
+      "status": "unavailable",
+      "reason": "draft reader does not supply reviewed content, links or template layout"
+    },
+    "creatorBuy": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "protection": {
+      "status": "frontier-pending",
+      "item": "F7"
+    }
+  }
+}

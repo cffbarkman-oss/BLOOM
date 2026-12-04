@@ -8,6 +8,7 @@ import { test, type TestContext } from "node:test";
 import type { Server } from "node:http";
 import fc from "fast-check";
 import { ROUTES, matchRoute } from "@bark/api";
+import { hashKey, type KeyStore } from "@bark/auth";
 import { ApiClientError, BarkApiClient, schemaProblems, type FetchTransport, type Inputs, type Operation, type Schema } from "@bark/api-client";
 import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
@@ -46,6 +47,28 @@ interface ReadCase {
   query?: Record<string, string | number>;
   token?: string;
 }
+const r1Cases: ReadCase[] = [
+  { path: "/v1/views/r1/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
+  ...["studio", "project", "quote-review", "activity", "lifecycle", "claims", "community"].map(screen => ({
+    path: "/v1/views/r1/" + screen + "/:projectId", params: { projectId }, query: { mode: "paper" }, token,
+  })),
+  ...["account", "support"].map(screen => ({
+    path: "/v1/views/r1/" + screen, query: { mode: "paper" }, token,
+  })),
+];
+
+/** Keep the separate ordinary read and launchpad fixture grants bound to the same
+ * synthetic principal. Pass only the existing read ports, never write/quote ports. */
+function r1Fixture(launchpad: ReturnType<typeof createFixture>, keys: KeyStore): NonNullable<ServerOptions["r1"]> {
+  const identity = launchpad.launchpad.identity;
+  const binding = identity.authenticate("Bearer " + token, now);
+  assert.ok(binding);
+  keys.add({ id: binding.principalId, hash: hashKey(token), prefix: "synthetic",
+    scopes: ["read"], label: "synthetic R1 contract fixture", createdAt: now, expiresAt: null });
+  const { readDraft, listDiscovery, readLifecycle, readClaimStatus, listReceipts } = launchpad.launchpad.ports;
+  return { synthetic: true, identity, ports: { readDraft, listDiscovery, readLifecycle, readClaimStatus, listReceipts } };
+}
+
 function storeFor(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "bark-openapi-synthetic-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -121,7 +144,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -148,6 +171,14 @@ async function readCase(server: Server, value: ReadCase) {
   const raw = await checkResponse("GET", value.path, response, 200);
   if (caught) throw caught;
   assert.deepEqual(result, raw, operation + " typed client returns validated wire value");
+  if (value.path.startsWith("/v1/views/r1/")) {
+    const screen = raw as { synthetic: true; mode: string; freshness: string; action: string; state: string };
+    assert.equal(screen.synthetic, true);
+    assert.equal(screen.mode, "paper");
+    assert.equal(screen.freshness, "not-established");
+    assert.equal(screen.action, "blocked");
+    if (value.path.includes("/quote-review/") || value.path.includes("/claims/")) assert.equal(screen.state, "frontier-pending");
+  }
 }
 
 test("OpenAPI paths and registered server routes are identical, with matching policy and media types", () => {
@@ -173,8 +204,18 @@ test("OpenAPI paths and registered server routes are identical, with matching po
     for (const requirement of op.security) for (const key of Object.keys(requirement)) {
       assert.ok(document.components.securitySchemes[key]);
     }
-    const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope;
+    const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope;
     if (requiredScope && route.auth === "key") assert.ok(op["x-required-scopes"].includes(requiredScope));
+    if (route.r1Scope) {
+      assert.equal(route.method, "GET");
+      assert.deepEqual(op["x-required-scopes"], ["read", "launchpad:read"]);
+      assert.deepEqual(op.security, [{ "bark-read": [], "bark-launchpad-read": [] }]);
+      assert.ok(op.responses["403"]);
+      assert.ok(op.responses["501"]);
+      for (const response of Object.values(op.responses)) {
+        assert.equal(response.headers?.["Cache-Control"]?.required, true);
+      }
+    }
   }
 });
 
@@ -195,7 +236,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     else process.env.BARK_METRICS_ENABLED = wasMetrics;
   }
   const serviceServer = serverFor({ store, now: fixture.clock, keys: social.keys, social: social.social,
-    market: market.market, intel: market.intel, launchpad: launchpad.launchpad });
+    market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys) });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
   await draftClient.request("POST /launchpad/projects", { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-seed-draft" });
@@ -205,7 +246,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const serviceCases = [...social.cases, ...market.cases, ...launchCases];
+  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases];
   const covered = [...legacy.cases, ...serviceCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -260,6 +301,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["GET", "/market/discovery", "/market/discovery"],
     ["GET", "/intel/tokens/:mint/evidence", "/intel/tokens/synthetic-mint/evidence"],
     ["GET", "/social/relations", "/social/relations"],
+    ["GET", "/v1/views/r1/discovery", "/v1/views/r1/discovery?mode=paper&commitment=confirmed"],
   ] as const) {
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
     assert.equal(body.error.code, "not_implemented");
@@ -320,13 +362,14 @@ test("seeded ordinary request variations preserve every registered route contrac
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const reads = new Map([...legacy.cases, ...market.cases, ...social.cases, ...launchCases].map(value => [value.path, value]));
+  const reads = new Map([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
   let server: Server;
   try {
     server = serverFor({ store, ...legacy.options, now: () => requestNow, keys: social.keys, market: market.market, intel: market.intel,
+      r1: r1Fixture(launchpad, social.keys),
       social: { ...social.social, bind(id) {
         const binding = social.social.bind(id);
         return binding && { ...binding, canWrite: true };
@@ -364,7 +407,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   for (const [index, route] of ROUTES.entries()) {
     requestNow += route.rateLimit.windowSeconds;
     const read = reads.get(route.path);
-    const credential = read?.token ?? (route.launchpadScope ? token : route.socialScope
+    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope) ? token : route.socialScope
       ? social.cases[0]!.token : legacy.token);
     await fc.assert(fc.asyncProperty(variations, async sample => {
       const actualMethod = sample.registeredMethod ? route.method : "PUT";
@@ -374,7 +417,7 @@ test("seeded ordinary request variations preserve every registered route contrac
       const url = new URL(path, origin);
       if (sample.normalQuery) {
         for (const [key, value] of Object.entries(read?.query ?? {})) url.searchParams.set(key, String(value));
-        if (route.launchpadScope) url.searchParams.set("mode", "paper");
+        if (route.launchpadScope || route.r1Scope) url.searchParams.set("mode", "paper");
       } else {
         // An optional user-entered list/search value. Strict query handlers
         // may reject an undeclared field, while legacy routes may ignore it.

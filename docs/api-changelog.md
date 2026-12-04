@@ -118,3 +118,14 @@ against the base of the PR or push, not only the generated file in the checkout.
 - The wave3-54 eligibility-response change remains acknowledged when
   comparing the regenerated contract to its earlier baseline.
 - Contract: f3c8fb2bd5b56be51efd2597f0ffbce9fef02a04f43788e4e9237596532f5708 -> 11d59269908d7441cf4e4a90e80d58f086e7d3d5089ca59489145051a4be4163
+
+## 0.1.0 — 2026-12-04 (release-one read views, wave3-61)
+
+- Adds ten private, synthetic-only GET operations under `/v1/views/r1/`.
+  Each requires a verified read key, explicit bound `launchpad:read` grant,
+  matching mode and synthetic host read configuration. Successful results
+  are labelled synthetic, evidence-qualified and action-blocked; no financial
+  fields, quote authority, claimability or effect are computed.
+- These paths and response schemas are additive. The existing launchpad,
+  market, evidence and social contracts and clients are not changed.
+  See [R1 view field mapping and fixture contract](views-r1.md).

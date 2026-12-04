@@ -1,0 +1,129 @@
+{
+  "screen": "R1-07",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "empty",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "claimStatus": {
+      "evidence": {
+        "state": "unknown",
+        "value": null,
+        "source": null,
+        "observedAt": null,
+        "coverage": "unknown"
+      }
+    },
+    "receipts": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "items": []
+        },
+        "source": "synthetic-receipts",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "observed"
+      }
+    },
+    "asset": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "accrued": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "owed": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "backing": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "claimable": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "reserved": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "requested": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "deliveredNet": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "reconciledDischarge": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "disputedResidual": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "fundClasses": {
+      "userFunds": {
+        "status": "frontier-pending",
+        "item": "F5"
+      },
+      "restrictedProgrammeFunds": {
+        "status": "frontier-pending",
+        "item": "F5"
+      },
+      "beneficiaryLiabilities": {
+        "status": "frontier-pending",
+        "item": "F5"
+      },
+      "operatingMoney": {
+        "status": "frontier-pending",
+        "item": "F5"
+      }
+    },
+    "splitTerms": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "effectivePeriod": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "beneficiary": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "destination": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "exactCarry": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "batchThreshold": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "claimCharge": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "payout": {
+      "status": "frontier-pending",
+      "item": "F5"
+    },
+    "claimRequest": {
+      "status": "frontier-pending",
+      "item": "F5"
+    }
+  }
+}

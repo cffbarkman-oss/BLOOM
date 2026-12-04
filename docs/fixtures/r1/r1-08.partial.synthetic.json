@@ -1,0 +1,60 @@
+{
+  "screen": "R1-08",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "partial",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "binding": "authenticated-account",
+    "grant": "read",
+    "browserSession": {
+      "status": "unavailable",
+      "reason": "no-reviewed-session"
+    },
+    "chain": {
+      "status": "unavailable",
+      "reason": "no-qualified-chain-binding"
+    },
+    "environment": {
+      "status": "unavailable",
+      "reason": "no-qualified-environment"
+    },
+    "identityVisibility": {
+      "status": "unavailable",
+      "reason": "no-reviewed-visibility-policy"
+    },
+    "proofFreshness": {
+      "status": "unavailable",
+      "reason": "no-wallet-proof"
+    },
+    "walletProvider": {
+      "status": "frontier-pending",
+      "item": "F9"
+    },
+    "walletProof": {
+      "status": "frontier-pending",
+      "item": "F9"
+    },
+    "balances": {
+      "status": "frontier-pending",
+      "item": "F9"
+    },
+    "recovery": {
+      "status": "frontier-pending",
+      "item": "F9"
+    },
+    "independentExit": {
+      "status": "frontier-pending",
+      "item": "F9"
+    },
+    "pendingAttempts": {
+      "status": "unavailable",
+      "reason": "no-authorized-attempt-read"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { launchpadSchemas, launchpadWire, mode } from "./wire-launchpad.js";
 import { legacySchemas, legacyWire } from "./wire-legacy.js";
 import { marketIntelSchemas, marketIntelWire } from "./wire-market.js";
 import { socialSchemas, socialWire } from "./wire-social.js";
+import { r1Schemas, r1Wire } from "./views/r1/wire.js";
 import type { ErrorCode } from "./http.js";
 
 const codes = [
@@ -24,7 +25,8 @@ export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
   ...launchpadSchemas,
   ...marketIntelSchemas,
   ...socialSchemas,
+  ...r1Schemas,
 };
 export const WIRE_ROUTES: Readonly<Record<string, WireRoute>> = {
-  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire,
+  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire, ...r1Wire,
 };

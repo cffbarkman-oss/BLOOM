@@ -32,6 +32,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   requiredScope?: "admin";
   /** Separate from legacy POST routes: listing writes are admin-only, not trade operations. */
   marketScope?: MarketScope;
+  /** Synthetic R1 view routes also require an explicit bound launchpad:read grant. */
+  r1Scope?: "read";
   /** Private synthetic intelligence, exact read-key scope. */
   intelScope?: "read";
   /** Separate nonfinancial scope: never implied by trade/admin scope. */
@@ -69,6 +71,30 @@ export const LAUNCHPAD_ROUTES: RouteDef[] = [
     idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "submit consent (frontier pending)" },
   { method: "POST", path: "/launchpad/projects/:projectId/claims", auth: "key", launchpadScope: "launchpad:claim",
     idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "request a claim (frontier pending)" },
+];
+
+/** Release-one views are GET-only and require both read authority and a launchpad binding. */
+export const R1_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/v1/views/r1/discovery", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read release-one discovery observations" },
+  { method: "GET", path: "/v1/views/r1/studio/:projectId", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read stored draft and disabled studio preview" },
+  { method: "GET", path: "/v1/views/r1/project/:projectId", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read project and lifecycle observations" },
+  { method: "GET", path: "/v1/views/r1/quote-review/:projectId", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read disabled quote review terms" },
+  { method: "GET", path: "/v1/views/r1/activity/:projectId", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read scoped activity and receipt records" },
+  { method: "GET", path: "/v1/views/r1/lifecycle/:projectId", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read observed lifecycle and migration status" },
+  { method: "GET", path: "/v1/views/r1/claims/:projectId", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read claim record presence and disabled entitlement" },
+  { method: "GET", path: "/v1/views/r1/account", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read bound account context without wallet operations" },
+  { method: "GET", path: "/v1/views/r1/community/:projectId", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read scoped synthetic project community" },
+  { method: "GET", path: "/v1/views/r1/support", auth: "key", r1Scope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read synthetic scoped support case history" },
 ];
 
 /** Discovery and quote previews only; no order, custody or transaction endpoints. */
@@ -340,6 +366,7 @@ export const ROUTES: RouteDef[] = [
   ...INTEL_ROUTES,
   ...SOCIAL_ROUTES,
   ...MESSAGING_ROUTES,
+  ...R1_ROUTES,
 ];
 
 export interface RouteMatch {

@@ -102,10 +102,20 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /social/dm/appeals/:appealId | key | 120 / 60s | json | none | read one assigned independent DM message review case |
 | POST | /social/dm/appeals/:appealId/decision | key | 20 / 60s | json | none | record assigned independent DM message appeal decision |
 | GET | /social/rooms/:roomId | key | 120 / 60s | json | none | read own invited or joined room metadata |
+| GET | /v1/views/r1/discovery | key | 60 / 60s | json | none | read release-one discovery observations |
+| GET | /v1/views/r1/studio/:projectId | key | 120 / 60s | json | none | read stored draft and disabled studio preview |
+| GET | /v1/views/r1/project/:projectId | key | 120 / 60s | json | none | read project and lifecycle observations |
+| GET | /v1/views/r1/quote-review/:projectId | key | 120 / 60s | json | none | read disabled quote review terms |
+| GET | /v1/views/r1/activity/:projectId | key | 120 / 60s | json | none | read scoped activity and receipt records |
+| GET | /v1/views/r1/lifecycle/:projectId | key | 120 / 60s | json | none | read observed lifecycle and migration status |
+| GET | /v1/views/r1/claims/:projectId | key | 120 / 60s | json | none | read claim record presence and disabled entitlement |
+| GET | /v1/views/r1/account | key | 120 / 60s | json | none | read bound account context without wallet operations |
+| GET | /v1/views/r1/community/:projectId | key | 120 / 60s | json | none | read scoped synthetic project community |
+| GET | /v1/views/r1/support | key | 120 / 60s | json | none | read synthetic scoped support case history |
 
-## Launchpad, market, intelligence and social route policies
+## Launchpad, market, intelligence, social and R1 view route policies
 
-These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market, intelligence and social routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial. Social routes also require a verified read credential with an explicit trusted host principal binding; read+social-write additionally requires an explicit host write grant. Trade and admin do not imply social authority. Social mutations return acknowledgement only, not a historical private response or permission to publish.
+These are scaffold contracts, not production approval. A launchpad scaffold needs the injected account-scoped ports and explicit grant; the frontier-pending routes always deny valid effect requests with 501. All market, intelligence and social routes need a configured service; otherwise a valid request returns 501 not_implemented, distinct from a financial frontier denial. Social routes also require a verified read credential with an explicit trusted host principal binding; read+social-write additionally requires an explicit host write grant. Trade and admin do not imply social authority. Social mutations return acknowledgement only, not a historical private response or permission to publish. R1 views additionally require an explicit launchpad:read account binding and an opt-in synthetic-only read service; all financial effects remain unavailable.
 
 A true idempotency requirement means an Idempotency-Key is required. Evidence has explicit state (observed, unknown or unavailable), source, observation time and coverage. Missing observation values remain null. Market and intelligence evidence entries also carry method, kind, confidence and modelCard; market coverage counts may be unknown. Base-unit amounts are decimal strings on the wire.
 
@@ -193,3 +203,13 @@ A true idempotency requirement means an Idempotency-Key is required. Evidence ha
 | GET | /social/dm/appeals/:appealId | read | no | requires-configuration; 501 not_implemented when unconfigured | Assigned reviewer case metadata only |
 | POST | /social/dm/appeals/:appealId/decision | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Mutation acknowledgement only |
 | GET | /social/rooms/:roomId | read | no | requires-configuration; 501 not_implemented when unconfigured | Viewer-scoped room metadata or access denial |
+| GET | /v1/views/r1/discovery | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/studio/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/project/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/quote-review/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/activity/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/lifecycle/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/claims/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/account | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/community/:projectId | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |
+| GET | /v1/views/r1/support | read | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant |

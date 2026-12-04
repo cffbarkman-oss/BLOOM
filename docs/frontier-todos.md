@@ -9,13 +9,43 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**175 markers** (one row per occurrence, in file and line order).
+**208 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
 | [packages/api-client/src/index.ts:46](../packages/api-client/src/index.ts#L46) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/api-client/src/index.ts:47](../packages/api-client/src/index.ts#L47) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/api-client/src/index.ts:48](../packages/api-client/src/index.ts#L48) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/api/src/views/r1/account.ts:15](../packages/api/src/views/r1/account.ts#L15) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/api/src/views/r1/account.ts:22](../packages/api/src/views/r1/account.ts#L22) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/src/views/r1/claims.ts:8](../packages/api/src/views/r1/claims.ts#L8) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/api/src/views/r1/community.ts:86](../packages/api/src/views/r1/community.ts#L86) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/src/views/r1/discovery.ts:51](../packages/api/src/views/r1/discovery.ts#L51) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
+| [packages/api/src/views/r1/lifecycle.ts:41](../packages/api/src/views/r1/lifecycle.ts#L41) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
+| [packages/api/src/views/r1/lifecycle.ts:61](../packages/api/src/views/r1/lifecycle.ts#L61) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [packages/api/src/views/r1/lifecycle.ts:63](../packages/api/src/views/r1/lifecycle.ts#L63) | [F8: Migration and graduation execution](frontier/migration.md) | Q01 |
+| [packages/api/src/views/r1/lifecycle.ts:65](../packages/api/src/views/r1/lifecycle.ts#L65) | [F7: Liquidity controller and LP locks](frontier/liquidity-controller-and-lp-locks.md) | Q01 |
+| [packages/api/src/views/r1/project.ts:17](../packages/api/src/views/r1/project.ts#L17) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
+| [packages/api/src/views/r1/project.ts:22](../packages/api/src/views/r1/project.ts#L22) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/api/src/views/r1/quote.ts:7](../packages/api/src/views/r1/quote.ts#L7) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/api/src/views/r1/receipts.ts:20](../packages/api/src/views/r1/receipts.ts#L20) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/api/src/views/r1/studio.ts:27](../packages/api/src/views/r1/studio.ts#L27) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
+| [packages/api/src/views/r1/studio.ts:30](../packages/api/src/views/r1/studio.ts#L30) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/api/src/views/r1/studio.ts:46](../packages/api/src/views/r1/studio.ts#L46) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/api/src/views/r1/studio.ts:63](../packages/api/src/views/r1/studio.ts#L63) | [F7: Liquidity controller and LP locks](frontier/liquidity-controller-and-lp-locks.md) | Q01 |
+| [packages/api/src/views/r1/support.ts:75](../packages/api/src/views/r1/support.ts#L75) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
+| [packages/api/src/views/r1/support.ts:77](../packages/api/src/views/r1/support.ts#L77) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/test/r1-core.synthetic.test.ts:193](../packages/api/test/r1-core.synthetic.test.ts#L193) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
+| [packages/api/test/r1-core.synthetic.test.ts:194](../packages/api/test/r1-core.synthetic.test.ts#L194) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [packages/api/test/r1-core.synthetic.test.ts:195](../packages/api/test/r1-core.synthetic.test.ts#L195) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/api/test/r1-core.synthetic.test.ts:196](../packages/api/test/r1-core.synthetic.test.ts#L196) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
+| [packages/api/test/r1-core.synthetic.test.ts:197](../packages/api/test/r1-core.synthetic.test.ts#L197) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/api/test/r1-core.synthetic.test.ts:198](../packages/api/test/r1-core.synthetic.test.ts#L198) | [F7: Liquidity controller and LP locks](frontier/liquidity-controller-and-lp-locks.md) | Q01 |
+| [packages/api/test/r1-core.synthetic.test.ts:199](../packages/api/test/r1-core.synthetic.test.ts#L199) | [F8: Migration and graduation execution](frontier/migration.md) | Q01 |
+| [packages/api/test/r1-core.synthetic.test.ts:200](../packages/api/test/r1-core.synthetic.test.ts#L200) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/api/test/r1-peripheral.synthetic.test.ts:56](../packages/api/test/r1-peripheral.synthetic.test.ts#L56) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/api/test/r1-peripheral.synthetic.test.ts:57](../packages/api/test/r1-peripheral.synthetic.test.ts#L57) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/api/test/r1-peripheral.synthetic.test.ts:58](../packages/api/test/r1-peripheral.synthetic.test.ts#L58) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/bags/idl/README.md:62](../packages/bags/idl/README.md#L62) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/src/index.ts:134](../packages/bags/src/index.ts#L134) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
@@ -161,6 +191,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/launchpad/frontier.ts:9](../packages/server/src/routes/launchpad/frontier.ts#L9) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/src/routes/launchpad/frontier.ts:10](../packages/server/src/routes/launchpad/frontier.ts#L10) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/src/routes/launchpad/frontier.ts:20](../packages/server/src/routes/launchpad/frontier.ts#L20) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/server/src/routes/r1/http.ts:73](../packages/server/src/routes/r1/http.ts#L73) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/r1/peripheral.ts:213](../packages/server/src/routes/r1/peripheral.ts#L213) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/server/test/launchpad-frontier.test.ts:5](../packages/server/test/launchpad-frontier.test.ts#L5) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:6](../packages/server/test/launchpad-frontier.test.ts#L6) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:7](../packages/server/test/launchpad-frontier.test.ts#L7) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
@@ -169,6 +201,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/test/launchpad-idempotency.test.ts:96](../packages/server/test/launchpad-idempotency.test.ts#L96) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/test/launchpad-idempotency.test.ts:96](../packages/server/test/launchpad-idempotency.test.ts#L96) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/test/launchpad-idempotency.test.ts:97](../packages/server/test/launchpad-idempotency.test.ts#L97) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/server/test/r1-views.synthetic.test.ts:271](../packages/server/test/r1-views.synthetic.test.ts#L271) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/solana/src/ws.ts:82](../packages/solana/src/ws.ts#L82) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/solana/test/units.test.ts:47](../packages/solana/test/units.test.ts#L47) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/solana/test/ws.test.ts:169](../packages/solana/test/ws.test.ts#L169) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
