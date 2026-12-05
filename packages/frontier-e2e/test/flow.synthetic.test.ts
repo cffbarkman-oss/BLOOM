@@ -407,7 +407,8 @@ test("composition pins every participating workspace contract version", () => {
     ["curve", "model.synthetic", "2365b391e6589ed003a02ce4ed6ce9fc0d3b48713add8d233b1bd627cadbb8be"],
     ["fees", "store", "e496b8b94903d545fa0251710e3a41ab1f6675d9bdad1337a8b5d58d9de672f7"],
     ["reconcile", "journal.synthetic", "c0062d2027b179dc14fa3715c2fd138f5debbd7ac61f25602311892a60bb14ab"],
-    ["ledger", "session", "34b190538bda3ab8fbf7d489efbc803db3f376b09f0fa26f77c0a0e01121a3d2"],
+    ["ledger", "session", "af780cd030a96efa98c89ca808773e5a35a5926b662a470480b50cfc70202a45"],
+    ["ledger", "clock", "061e3be0bbb00e9ca154b3ab089eef968d006d4520963e414ae9ebb5b1fd9d4d"],
     ["migration", "coordinator.synthetic", "b88fef8d53d88d6e14b8f9e66a3083eaccd3d6eabdeb1b2de7ba78555b4104a3"],
     ["compliance", "hooks", "56228320bc1f3ac4a6d641cc8895457beca05ed8608833a3acf6c3a45920067c"],
   ] as const;

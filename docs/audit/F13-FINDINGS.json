@@ -49,10 +49,11 @@
     ],
     "area": "crosscutting",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-001",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-001",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A24-f13-fixes-ledger.md",
+    "commit": "self",
+    "reviewStatus": "pending independent review"
   },
   {
     "id": "F13-ASTRA-002",
@@ -146,10 +147,11 @@
     ],
     "area": "crosscutting",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-007",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-007",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A24-f13-fixes-ledger.md",
+    "commit": "self",
+    "reviewStatus": "pending independent review"
   },
   {
     "id": "F13-ASTRA-008",

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { TrustedClock } from "./clock.js";
 import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
 import { profile } from "@bark/frontier-gates/profile";
 import { fixtureDeliveryEvidence } from "./delivery.synthetic.js";
@@ -120,11 +122,16 @@ export function splitCreatorShare(amount: Exact, directions: readonly Direction[
   return directions.map(direction => ({ direction, amount: scale(validated, direction.shareMillionths, 1000000n) }));
 }
 
+export const ledgerContract = Object.freeze({
+  synthetic: true, lane: "synthetic", profile: "test", contractVersion: 1
+} as const);
+
 /** One isolated synthetic project, asset and vault. No RPC, dispatch or production storage. */
-export function openSimulation(input: Policy, now: () => bigint, matrix?: MatrixSource) {
+export function openSimulation(input: Policy, source: (() => bigint) | TrustedClock, matrix?: MatrixSource) {
   if (profile !== "test") requireDecision("Q03");
   requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
   requireAssumption("ASSUME-SETTLEMENT-OPTION-3");
+  const clock = typeof source === "function" ? new TrustedClock(source) : source;
   const p = structuredClone(input);
   check(p.synthetic === true && p.openingCustody === "verified-empty" && p.project && p.vault && p.holderMint && p.asset.kind === "chainAsset" &&
     p.asset.chain === "synthetic-localnet" && p.asset.assetId && p.asset.assetId !== p.holderMint &&
@@ -198,7 +205,7 @@ export function openSimulation(input: Policy, now: () => bigint, matrix?: Matrix
   function accrue(e: Earning) {
     const event = inspect("earning", e);
     if (event.duplicate) return;
-    check(!held && typeof e.occurrence === "bigint" && e.occurrence >= 0n && e.occurrence <= now(), "earning held");
+    check(!held && typeof e.occurrence === "bigint" && e.occurrence >= 0n && e.occurrence <= clock.highWaterMark, "earning held");
     const value = exact(e.creator.numerator, e.creator.denominator);
     const version = versions.filter(v => v.effective <= e.occurrence).at(-1)!;
     const period = e.occurrence / duration * duration;
@@ -230,7 +237,7 @@ export function openSimulation(input: Policy, now: () => bigint, matrix?: Matrix
   }
   function close(history: History & { project: string; mint: string; earningsComplete: boolean }) {
     check(!held && history.project === p.project && history.mint === p.holderMint &&
-      history.earningsComplete === true && now() >= history.end &&
+      history.earningsComplete === true && clock.highWaterMark >= history.end &&
       fingerprint([...history.excludedOwners].sort()) === fingerprint([...p.exclusions].sort()), "period unavailable");
     const weights = holderWeights(history, duration);
     const digest = fingerprint({
@@ -257,7 +264,7 @@ export function openSimulation(input: Policy, now: () => bigint, matrix?: Matrix
     closes.set(history.start, digest);
   }
   function plan(r: ClaimRequest, price: Price, grant: Grant) {
-    const t = now();
+    const t = clock.highWaterMark;
     check(!held && r.synthetic === true && r.id && r.idempotencyKey && typeof r.amount === "bigint" && r.amount > 0n &&
       r.projectId === p.project && sameAsset(r.assetOwed, p.asset) &&
       instructions.get(r.beneficiaryInstructionId)?.beneficiary === r.beneficiaryId &&
@@ -347,7 +354,7 @@ export function openSimulation(input: Policy, now: () => bigint, matrix?: Matrix
     requireHook("claim-handoff", { request, price, grant }, matrix);
     const key = request.idempotencyKey;
     const c = claims.get(key);
-    const t = now();
+    const t = clock.highWaterMark;
     check(!held && c && !handedOff.has(key) && !released.has(key) && !receipts.has(key) &&
       fingerprint(c.request) === fingerprint(request) && fingerprint(c.grant) === fingerprint(grant) &&
       fingerprint(c.price) === fingerprint(price) && grant.issued <= t && t < grant.expires &&
@@ -415,9 +422,23 @@ export function openSimulation(input: Policy, now: () => bigint, matrix?: Matrix
   }
   function snapshot() {
     return structuredClone({
+      ...ledgerContract, sourceJournalHead: createHash("sha256").update(fingerprint([p, journal])).digest("hex"),
+      highWaterMark: clock.highWaterMark, clockIncidents: clock.incidents,
       held, faults, handedOff: [...handedOff].sort(), consumedGrants: [...usedGrants].sort(), lots: [...lots].sort((a, b) => order(a.source, b.source) || order(a.instruction, b.instruction)),
       journal, receipts: [...receipts.values()]
     });
   }
-  return { accrue, collect, close, canClaim, reserve, reserveBatch, handoff, settle, release, reserveExpenses, recordExpense, balance, snapshot };
+  // Admit one sample per public operation, including retries, queries and entire batches.
+  function timed<A extends unknown[], R>(operation: (...args: A) => R) {
+    return (...args: A): R => {
+      clock.read();
+      return operation(...args);
+    };
+  }
+  return {
+    accrue: timed(accrue), collect: timed(collect), close: timed(close), canClaim: timed(canClaim),
+    reserve: timed(reserve), reserveBatch: timed(reserveBatch), handoff: timed(handoff),
+    settle: timed(settle), release: timed(release), reserveExpenses: timed(reserveExpenses),
+    recordExpense: timed(recordExpense), balance: timed(balance), snapshot: timed(snapshot)
+  };
 }

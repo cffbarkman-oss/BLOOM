@@ -45,7 +45,8 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A21](../handoff/astra-A21-f13-independent-review.md) | None | STOP at reviewer selection. The assigned model authored code in scope. |\n" +
   "| [A22](../handoff/astra-A22-synthetic-e2e-composition.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE, ASSUME-SETTLEMENT-OPTION-3 | In-process composition in the test profile. G4 review open. |\n" +
   "| [A22c](../handoff/astra-A22c-e2e-engine-reintegration.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q01-CANDIDATE-A-PROTECTION, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE, ASSUME-SETTLEMENT-OPTION-3 | F1 comparison and continuous balance history in the test profile. G4 review open. |\n" +
-  "| [A23c](../handoff/astra-A23c-localnet-harness-rework.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | A12b controller fixture on loopback. Independent G7b infrastructure review remains open. |\n");
+  "| [A23c](../handoff/astra-A23c-localnet-harness-rework.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | A12b controller fixture on loopback. Independent G7b infrastructure review remains open. |\n" +
+  "| [A24](../handoff/astra-A24-f13-fixes-ledger.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | Synthetic ledger recovery and provenance in the test profile. G5 open. |\n");
 const gates = json("gates.json");
 if (gates.length !== 11 || !gates.every((g,i) => g.id === "G" + (i+1) && g.status === "open" &&
   [g.definition,g.signers,g.evidence].every(v => typeof v === "string" && v.trim()))) throw Error("Invalid review gates");

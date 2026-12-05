@@ -1,7 +1,9 @@
 import type { MatrixSource } from "@bark/frontier-compliance/hooks";
 import { createHash } from "node:crypto";
 import { check } from "./exact.js";
-import { openSimulation, type Policy } from "./session.js";
+import { ClockRollback, ClockUnavailable, TrustedClock, type ClockEvent } from "./clock.js";
+import { isDeepStrictEqual } from "node:util";
+import { ledgerContract, openSimulation, type Policy } from "./session.js";
 
 type Session = ReturnType<typeof openSimulation>;
 type Operation = "accrue" | "collect" | "close" | "reserve" | "settle" | "release" | "reserveExpenses" | "recordExpense" | "reserveBatch" | "handoff";
@@ -39,44 +41,92 @@ function hash(content: string) {
   return createHash("sha256").update(content).digest("hex");
 }
 
-/** In-memory frame model. The expected head for restore comes from outside the supplied bytes. */
-export function openHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource) {
-  let time = 0n;
-  const session = openSimulation(policy, () => time, matrix);
+type Snapshot = ReturnType<Session["snapshot"]>;
+type Checkpoint = typeof ledgerContract & {
+  sourceJournalHead: string; head: string; bytes: Uint8Array; highWaterMark: bigint;
+};
+type Recovery = { expectedHead: string } & ({ bytes: Uint8Array } | { snapshot: Snapshot; checkpoint: Checkpoint });
+
+/** Recover privately with recorded samples before exposing any live operation. */
+function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource, recovery?: Recovery) {
   const frames: string[] = [];
-  let head = hash(encode(policy));
-  function append(command: Command) {
-    const next = now();
-    check(typeof next === "bigint" && next >= time, "regressive clock");
-    const payload = encode(command);
-    const copy = decode(payload) as Command;
-    time = next;
-    let outcome: "accepted" | "refused" = "accepted";
-    try { apply(session, copy); } catch { outcome = "refused"; }
-    // Refusals can quarantine an already observed conflict. Replay those transitions too.
-    const frame = encode({ synthetic: true, parent: head, time, payload, outcome }) + "\n";
+  let head = hash(encode([ledgerContract, policy]));
+  let replayTime: bigint | undefined = recovery && 0n;
+
+  function record(event: ClockEvent | { kind: "command"; payload: string; time: bigint; outcome: "accepted" | "refused" }) {
+    const frame = encode({ ...ledgerContract, parent: head, ...event }) + "\n";
     head = hash(frame);
     frames.push(frame);
+  }
+  const clock = new TrustedClock(() => replayTime ?? now(), record);
+  const session = openSimulation(policy, clock, matrix);
+  function append(command: Command) {
+    const payload = encode(command);
+    const copy = decode(payload) as Command;
+    let outcome: "accepted" | "refused" = "accepted";
+    try { apply(session, copy); } catch (error) {
+      if (error instanceof ClockRollback || error instanceof ClockUnavailable) throw error;
+      outcome = "refused";
+    }
+    record({ kind: "command", payload, time: clock.highWaterMark, outcome });
     return outcome;
   }
-  return { append, snapshot: session.snapshot, checkpoint: () => ({ head, bytes: Buffer.from(frames.join(""), "utf8") }) };
+  function snapshot() {
+    return { ...session.snapshot(), sourceJournalHead: head };
+  }
+  function checkpoint() {
+    clock.read();
+    return { ...ledgerContract, sourceJournalHead: head, head, highWaterMark: clock.highWaterMark,
+      bytes: Buffer.from(frames.join(""), "utf8") };
+  }
+
+  if (recovery) {
+    if ("snapshot" in recovery) {
+      check(recovery.snapshot?.lane === ledgerContract.lane && recovery.checkpoint?.lane === ledgerContract.lane,
+        "incompatible ledger lane");
+    }
+    const bytes = "bytes" in recovery ? recovery.bytes : recovery.checkpoint.bytes;
+    const records = new TextDecoder("utf-8", { fatal: true }).decode(bytes).split("\n");
+    check(records.pop() === "", "incomplete frame");
+    for (const raw of records) {
+      const frame = decode(raw);
+      const start = frames.length;
+      replayTime = frame.time;
+      switch (frame.kind) {
+        case "advance": clock.read(); break;
+        case "rollback":
+          replayTime = BigInt(frame.observed);
+          try { clock.read(); } catch (error) { if (!(error instanceof ClockRollback)) throw error; }
+          break;
+        case "command": append(decode(frame.payload)); break;
+        default: throw new Error("unknown frame");
+      }
+      check(frames.length === start + 1 && frames[start] === raw + "\n", "inconsistent frame");
+    }
+    replayTime = clock.highWaterMark;
+    const verified = checkpoint();
+    check(head === recovery.expectedHead && verified.bytes.equals(bytes), "inconsistent history");
+    if ("checkpoint" in recovery) {
+      const { bytes, ...metadata } = recovery.checkpoint;
+      const { bytes: verifiedBytes, ...expected } = verified;
+      check(isDeepStrictEqual(metadata, expected), "checkpoint provenance mismatch");
+      check(isDeepStrictEqual(recovery.snapshot, snapshot()), "snapshot provenance or accounting mismatch");
+    }
+    replayTime = undefined;
+  }
+  return { append, snapshot, checkpoint };
+}
+
+export function openHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource) {
+  return ledgerHistory(policy, now, matrix);
 }
 
 export function restoreHistory(policy: Policy, bytes: Uint8Array, expectedHead: string, now: () => bigint, matrix?: MatrixSource) {
-  const serialized = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  const records = serialized.split("\n");
-  check(records.pop() === "", "incomplete frame");
-  let time = 0n;
-  let replaying = true;
-  const history = openHistory(policy, () => replaying ? time : now(), matrix);
-  for (const raw of records) {
-    const frame = decode(raw);
-    check(frame.synthetic === true && typeof frame.time === "bigint" && typeof frame.payload === "string", "invalid frame");
-    time = frame.time;
-    check(history.append(decode(frame.payload)) === frame.outcome, "invalid transition");
-  }
-  const checkpoint = history.checkpoint();
-  check(checkpoint.head === expectedHead && checkpoint.bytes.equals(bytes), "inconsistent history");
-  replaying = false;
-  return history;
+  return ledgerHistory(policy, now, matrix, { bytes, expectedHead });
+}
+
+/** Detached balances require the matching journal and an independently retained head. */
+export function importSnapshot(policy: Policy, snapshot: Snapshot, checkpoint: Checkpoint, expectedHead: string,
+  now: () => bigint, matrix?: MatrixSource) {
+  return ledgerHistory(policy, now, matrix, { expectedHead, snapshot, checkpoint });
 }
