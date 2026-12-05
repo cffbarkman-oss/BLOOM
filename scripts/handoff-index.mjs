@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSkipRecords, validateSkipCommit } from "./skip-record.mjs";
 
 const UNKNOWN = "unknown";
 const number = "[0-9][0-9,]*";
@@ -22,15 +23,39 @@ function gitRead(root, args) {
   return command.stdout;
 }
 
+const SKIP_SUBJECT = /^r3-runner\(skip\): (astra-[A-Z]\d{2}[a-z]?(?:-\d+)?)(?:\s|$)/;
+const HISTORY_FORMAT = "%H%x00%as%x00%s%x00%(trailers:key=Prompt,valueonly,separator=%x1f,unfold=true)%x00%(trailers:key=Result,valueonly,separator=%x1f,unfold=true)";
+
 function readHistory(root) {
-  return parseHistory(gitRead(root, ["log", "--topo-order", "--format=%H%x09%as%x09%s", "HEAD"]));
+  return parseHistory(gitRead(root, ["log", "--topo-order", "-z", "--format=" + HISTORY_FORMAT, "HEAD"]));
 }
 
 export function parseHistory(text) {
   const commits = new Map();
-  for (const line of text.trim().split("\n")) {
-    const [hash, date, subject] = line.split("\t");
+  let lines;
+  if (text.includes("\0")) {
+    const fields = text.split("\0");
+    if (fields.pop() !== "" || fields.length % 5 !== 0) throw new Error("invalid handoff history record");
+    lines = [];
+    for (let i = 0; i < fields.length; i += 5) lines.push(fields.slice(i, i + 5));
+  } else {
+    // Preserve the lightweight tab-separated synthetic history input format.
+    lines = text.trim().split("\n").map(line => line.split("\t"));
+  }
+  for (const [hash, date, subject, promptField = "", resultField = ""] of lines) {
     if (!subject) continue;
+    const skipSubject = subject.startsWith("r3-runner(skip)");
+    const skippedTrailer = resultField.split("\x1f").some(result => result.trim().toLowerCase() === "skipped");
+    if (skipSubject || skippedTrailer) {
+      const id = SKIP_SUBJECT.exec(subject)?.[1];
+      if (!id || promptField.trim() !== id || resultField.trim() !== "skipped" || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(hash)) {
+        throw new Error("invalid runner skip commit identity or trailers");
+      }
+      const records = commits.get(id) ?? [];
+      records.unshift({ hash: hash.slice(0, 7), fullHash: hash, date, result: "skipped", prompt: id });
+      commits.set(id, records);
+      continue;
+    }
     const wave1 = /^recon prompt (\d+):/.exec(subject);
     const harden = /^harden (harden-\d+):/.exec(subject);
     const runnerWave = /^(wave[234]-\d+)\(/.exec(subject);
@@ -186,15 +211,41 @@ function escapeCell(text) {
 const runnerPrompt = id => /^(?:wave[234]-|astra-)/.test(id);
 const PENDING = "pending runner commit";
 
-export function renderIndex(documents, history, { pending } = {}) {
+// A skip-only runner commit cannot introduce its generated index row. It is
+// recorded by the next regeneration, with its real commit hash, never a pending
+// marker. An inferred historical skip is distinct from a committed runner skip.
+function collectSkipAttempts(skips, history) {
+  const byPrompt = new Map();
+  for (const record of skips) {
+    if (byPrompt.has(record.prompt)) throw new Error("duplicate prompt skip record");
+    byPrompt.set(record.prompt, record);
+  }
+  for (const [prompt, commits] of history) {
+    const skipped = commits.filter(commit => commit.result === "skipped");
+    if (!skipped.length) continue;
+    const record = byPrompt.get(prompt);
+    if (!record || record.historical || skipped.length !== 1) {
+      throw new Error(prompt + ": missing, inferred or ambiguous runner skip record");
+    }
+  }
+  return [...byPrompt.values()].sort((a, b) => a.prompt.localeCompare(b.prompt, "en", { numeric: true })).map(record => {
+    const commit = (history.get(record.prompt) ?? []).find(commit => commit.result === "skipped");
+    if (!record.historical && !commit) throw new Error(record.prompt + ": runner skip record has no reachable commit");
+    return { record, commit };
+  });
+}
+
+export function renderIndex(documents, history, { pending, skips = [] } = {}) {
   const parts = collectParts(documents);
+  const skipAttempts = collectSkipAttempts(skips, history);
   // For explicitly injected (synthetic) histories without a tree, only an
   // absent runner record is prospective. Production supplies tree evidence.
-  pending ??= new Map(parts.filter(part => runnerPrompt(part.id) && !history.has(part.id))
+  pending ??= new Map(parts.filter(part => runnerPrompt(part.id) && !(history.get(part.id) ?? []).some(commit => commit.result !== "skipped"))
     .map(part => [part.id, "worktree"]));
   const rows = parts.map((part) => {
     const prospective = pending.get(part.id);
-    const commits = history.get(part.id) ?? [];
+    const attempts = history.get(part.id) ?? [];
+    const commits = attempts.filter(commit => commit.result !== "skipped");
     const date = part.date ?? declaredDate(part.text) ?? commits[0]?.date ?? UNKNOWN;
     // HEAD's hash is not available to the tree it commits. Retain every older
     // recorded commit, replacing only the introducing HEAD or appending a
@@ -207,7 +258,7 @@ export function renderIndex(documents, history, { pending } = {}) {
       throw new Error(part.id + ": write a Date: YYYY-MM-DD line in the new handoff before committing the index");
     }
     const counts = workspaceCounts(part.text, part.embeddedHarden);
-    const stops = escapeCell(stopNote(part.text));
+    const stops = escapeCell(stopNote(part.text)) + (!prospective && attempts.at(-1)?.result === "skipped" ? "; latest attempt: skipped (see skip record below)" : "");
     return `| [${part.id}](${part.file}) | ${date} | ${commitCell} | ${counts} | ${stops} |`;
   });
   return [
@@ -221,7 +272,8 @@ export function renderIndex(documents, history, { pending } = {}) {
     "local Git history on HEAD. A new worktree handoff or a prompt whose latest commit is",
     "HEAD and introduced its handoff uses `pending runner commit` for that commit only.",
     "Check also accepts the exact real hash for the eligible HEAD row. The next handoff",
-    "or later regeneration records the previous hash(es); no extra runner commit is needed.",
+    "or later regeneration records the previous hash(es); no extra runner commit is needed for handoffs.",
+    "Skip-only commits add only their skip record; regenerate both registers afterwards.",
     "Missing recorded information is unknown.",
     "",
     "The counts are each prompt's final full-workspace runtime suite (registered / pass /",
@@ -233,6 +285,18 @@ export function renderIndex(documents, history, { pending } = {}) {
     "| --- | --- | --- | --- | --- |",
     ...rows,
     "",
+    "## Skip records",
+    "",
+    "These are skipped attempts, not completed handoffs. No workspace test totals are inferred.",
+    "Historical cause inferences have no verified runner commit or date. The record links preserve",
+    "the redacted check evidence and cause classification even if a later attempt succeeds.",
+    "",
+    "| Prompt (skip record) | Date | Commit | Result | Class | Cause |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...skipAttempts.map(({ record, commit }) => "| [" + record.prompt + "](../frontier/skips/" + record.file + ") | " +
+      (commit?.date ?? UNKNOWN) + " | " + (commit ? "`" + commit.hash + "`" : UNKNOWN) +
+      " | skipped | " + record.class + " | " + (record.historical ? "inferred, not verified" : record.cause) + " |"),
+    "",
   ].join("\n");
 }
 
@@ -242,9 +306,13 @@ export function updateIndex({ root = process.cwd(), write = false, history } = {
   const documents = readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".md") && entry.name !== "INDEX.md")
     .map(({ name }) => ({ file: name, text: readFileSync(join(dir, name), "utf8") }));
+  const skips = readSkipRecords(root);
   let pending;
   if (history === undefined) {
     history = readHistory(root);
+    for (const { record, commit } of collectSkipAttempts(skips, history)) {
+      if (commit) validateSkipCommit(root, { hash: commit.fullHash, prompt: record.prompt }, record);
+    }
     const head = gitRead(root, ["rev-parse", "HEAD"]).trim();
     const headFiles = new Set(gitRead(root, ["ls-tree", "-rz", "--name-only", "HEAD", "--", "docs/handoff/"]).split("\0"));
     const parts = collectParts(documents).filter(part => runnerPrompt(part.id));
@@ -262,7 +330,7 @@ export function updateIndex({ root = process.cwd(), write = false, history } = {
       }
     }
   }
-  const rendered = renderIndex(documents, history, { pending });
+  const rendered = renderIndex(documents, history, { pending, skips });
   if (existsSync(path)) {
     const actual = readFileSync(path, "utf8");
     if (actual === rendered) return [];
@@ -270,7 +338,7 @@ export function updateIndex({ root = process.cwd(), write = false, history } = {
     // substitution. No other row, field or diagnostics can become stale.
     if (!write && pending && [...pending.values()].includes("head")) {
       const exact = new Map([...pending].filter(([, kind]) => kind !== "head"));
-      if (actual === renderIndex(documents, history, { pending: exact })) return [];
+      if (actual === renderIndex(documents, history, { pending: exact, skips })) return [];
     }
   }
   if (!write) return ["docs/handoff/INDEX.md is stale; run node scripts/handoff-index.mjs --write"];

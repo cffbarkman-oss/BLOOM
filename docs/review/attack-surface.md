@@ -382,6 +382,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/serve-args.mjs](../../scripts/serve-args.mjs)
 - [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs)
 - [scripts/serve.mjs](../../scripts/serve.mjs)
+- [scripts/skip-record.mjs](../../scripts/skip-record.mjs)
+- [scripts/skip-record.synthetic.test.mjs](../../scripts/skip-record.synthetic.test.mjs)
 - [scripts/source-probe.mjs](../../scripts/source-probe.mjs)
 - [scripts/source-rows.mjs](../../scripts/source-rows.mjs)
 - [scripts/sources-check.mjs](../../scripts/sources-check.mjs)
@@ -411,9 +413,9 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:274`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:296`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs:20` |
-| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:274` |
+| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:296` |
 | `BARK_DATA_DIR` | `packages/cli/src/read-cmd.ts:177`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:30` |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs:142` |
@@ -451,7 +453,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs:134` |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:282`, `scripts/openapi.mjs:283` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
-| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:21`, `scripts/handoff-index.mjs:17`, `scripts/register-self-row.mjs:8` |
+| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:47`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs:43` |
@@ -1211,6 +1213,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/serve-args.mjs](../../scripts/serve-args.mjs) | `parseServeArgs` |
 | [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs) | `JSON.parse` |
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `.json`, `JSON.stringify` |
+| [scripts/skip-record.mjs](../../scripts/skip-record.mjs) | `parseSkipRecord`, `sanitize`, `validateSkipCommit` |
 | [scripts/source-probe.mjs](../../scripts/source-probe.mjs) | `URL` |
 | [scripts/source-rows.mjs](../../scripts/source-rows.mjs) | `URL`, `parseSourceRows` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `JSON.parse`, `JSON.stringify`, `scan` |

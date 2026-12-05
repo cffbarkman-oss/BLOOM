@@ -232,3 +232,34 @@ test("commit-bound approval checks the exact introduction", t => {
   const unchanged = repo.commit("astra-A06c(synthetic): unrelated doc", "Prompt: astra-A06c");
   assert.equal(check(unchanged, actual), false);
 });
+
+test("runner skip commit authorizes only the one added matching record with exact trailers", () => {
+  const path = "docs/frontier/skips/A02c.md";
+  const valid = { ...next("astra-A02c", "r3-runner(skip): astra-A02c synthetic check failure"), results: ["skipped"] };
+  const check = (candidate = valid, paths = [path], skipValidation = () => {}) =>
+    checkCommitScope({
+      commits: [candidate], registry, changedPaths: () => paths,
+      readPolicy: () => policy, auditIds: () => new Set(["AUD-006"]),
+      validateRunnerSkip: skipValidation,
+    });
+  assert.deepEqual(check(), { checked: 1, errors: [] });
+  for (const paths of [[], [path, implPath], ["docs/frontier/skips/A06c.md"], [path, "docs/frontier/STATUS.md"]]) {
+    assert.ok(check(valid, paths).errors.length);
+  }
+  for (const candidate of [
+    { ...valid, subject: "r3-runner(status): synthetic" },
+    { ...valid, subject: "r3-runner(skip): astra-A06c mismatched" },
+    { ...valid, prompts: ["r3-runner"] },
+    { ...valid, results: ["pass"] },
+    { ...valid, results: ["skipped", "skipped"] },
+    { ...valid, results: [""] },
+    { ...valid, parents: [base, two] },
+    { ...valid, subject: "astra-A02c(synthetic): forged skip" },
+  ]) assert.ok(check(candidate).errors.length);
+  assert.ok(check(valid, [path], () => { throw new Error("synthetic record was not added"); }).errors.length);
+});
+
+test("runner skip Result is parsed as a real trailer, not inferred from its subject", () => {
+  const raw = Buffer.from([one, base, "astra-A02c", "r3-runner(skip): astra-A02c synthetic", "skipped"].join("\0") + "\0");
+  assert.deepEqual(parseCommitRecords(raw, { subjects: true })[0].results, ["skipped"]);
+});

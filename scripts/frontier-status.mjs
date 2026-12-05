@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { STOP_CLASSES, readSkipRecords, validateSkipCommit } from "./skip-record.mjs";
 
 const TARGET = "docs/frontier/STATUS.md";
 const PROMPT = /^astra-[A-Z]\d+[a-z]?(?:-\d+)?$/;
@@ -13,6 +14,31 @@ const QUESTIONS = Array.from({ length: 17 }, (_, i) => "Q" + String(i + 1).padSt
 const QUESTION_SET = new Set(QUESTIONS);
 const ASSUMPTION = /^ASSUME-[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
 const UNKNOWN = "unknown";
+const SKIP_SUBJECT = /^r3-runner\(skip\): (astra-[A-Z]\d{2}[a-z]?(?:-\d+)?)(?:\s|$)/;
+
+/** A single explicit class wins; otherwise only clear, non-conflicting legacy
+ * subject phrases have a class. A STOP on its own does not explain the cause. */
+export function classifyStop(subject, result) {
+  if (!["stop", "blocked", "decision-needed"].includes(result)) return UNKNOWN;
+  const explicit = [...subject.matchAll(/(?:STOP-RECORDED\s+\[([a-z-]+)\]|\bclass:\s*([a-z-]+)\b)/gi)]
+    .map(match => (match[1] ?? match[2]).toLowerCase());
+  if (explicit.length) {
+    return explicit.length === 1 && STOP_CLASSES.includes(explicit[0]) ? explicit[0] : UNKNOWN;
+  }
+  const rules = [
+    ["process", /frontier-status|handoff-index|stale (?:register|generated)|register (?:bug|gate|failure)|(?:pre-commit|verify) gate (?:fail|reject)/i],
+    ["test-contract", /conflict(?:s|ed)? with an existing .+test|test[- ]expectation|test[- ]contract|verdict test conflict/i],
+    ["boundary", /import boundary|protected region|reviewer model authored code in scope|lifetime principal restriction/i],
+    ["toolchain", /io_uring|toolchain|compiler unavailable/i],
+    ["evidence", /missing (?:qualified .+|offline document|wave-3 ledger contract kit|F10 fee destination)|(?:evidence|consent) unavailable|insufficient qualified|funding unproven|IDLs conflict with pinned|no allow-listed complete .+ layout/i],
+    ["decision", /owner decision|requires Q\d+|\bQ\d+(?:\/O\d+)?\b.*(?:decision|unresolved)|\bunresolved Q\d+/i],
+    ["timeout", /\btimed out\b|\btimeout\b/i],
+  ];
+  // Slugs name the work, not why the attempt stopped.
+  const reason = subject.replace(/^(?:STOP-RECORDED\s+)?astra-[A-Z]\d+[a-z]?(?:-\d+)?(?:\([^)]*\))?:\s*/, "");
+  const matches = rules.filter(([, pattern]) => pattern.test(reason));
+  return matches.length === 1 ? matches[0][0] : UNKNOWN;
+}
 const FORMAT = "%H%x00%s%x00%(trailers:key=Prompt,valueonly,separator=%x1f)%x00%(trailers:key=Gate,valueonly,separator=%x1f)%x00%(trailers:key=Result,valueonly,separator=%x1f)";
 
 function gitRead(root, args) {
@@ -50,6 +76,27 @@ export function parseHistory(raw) {
       continue;
     }
     const trailers = promptField.split("\x1f").map(value => value.trim());
+    // A skip-only runner commit has no handoff, and may have no Gate trailer.
+    // Accept it only with the runner subject and an exact matching Prompt and
+    // Result. In particular, an ordinary Astra commit cannot claim skipped.
+    if (/^r3-runner\(skip\):/.test(subject)) {
+      const subjectId = SKIP_SUBJECT.exec(subject)?.[1];
+      const prompt = trailers.length === 1 && PROMPT.test(trailers[0]) ? trailers[0] : undefined;
+      const samePrompt = prompt && subjectId === prompt;
+      const validResult = resultField.trim() === "skipped";
+      const gate = gateField.trim();
+      const validGate = !/[\x00-\x1f\x7f]/.test(gate);
+      if (!samePrompt) problems.push(hash + ": malformed or conflicting runner skip Prompt trailer/subject");
+      if (!validResult) problems.push(hash + ": runner skip requires exactly one Result: skipped");
+      if (!validGate) problems.push(hash + ": ambiguous runner skip Gate trailer");
+      // Keep the malformed attempt visible as unknown rather than reviving an
+      // earlier pass; never infer a prompt from arbitrary diagnostic prose.
+      if (subjectId ?? prompt) commits.push({
+        hash, prompt: subjectId ?? prompt, gate: validGate && gate ? gate : UNKNOWN,
+        result: samePrompt && validResult ? "skipped" : UNKNOWN, skipAttempt: true,
+      });
+      continue;
+    }
     const subjectId = /^(?:STOP-RECORDED\s+)?(astra-[A-Z]\d+[a-z]?(?:-\d+)?)(?=[(:\s]|$)/.exec(subject)?.[1];
     const astraSubject = /^(?:STOP-RECORDED\s+)?astra-/.test(subject);
     if (!astraSubject && !trailers.some(value => value.startsWith("astra-"))) continue;
@@ -74,7 +121,7 @@ export function parseHistory(raw) {
     const validResult = RESULTS.has(result) && !(stopPrefix && result !== "stop");
     if (!validResult) issue("missing, unknown or conflicting Result trailer for " + prompt);
     commits.push({ hash, prompt, gate: validGate ? gate : UNKNOWN, result: validResult ? result : UNKNOWN,
-      stopReason: stopMarker?.[1].replace(/^[:\s]+/, "").trim() });
+      class: validResult ? classifyStop(subject, result) : UNKNOWN, stopReason: stopMarker?.[1].replace(/^[:\s]+/, "").trim() });
   }
   return { commits, problems };
 }
@@ -224,12 +271,27 @@ function list(values) {
   return values.length > 0 ? values.map(cell).join("; ") : "none recorded";
 }
 
-export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts, headHash, headIntroducedHandoffs }) {
+export function buildStatus({ history, handoffs, assumptions, skips = [], headHandoffPrompts, headHash, headIntroducedHandoffs, extraProblems = [] }) {
   const { commits, problems } = parseHistory(history);
+  problems.push(...extraProblems);
   const { catalog, mappings } = parseAssumptions(assumptions, problems);
-  const latest = new Map();
+  const latest = new Map(), latestOrdinary = new Map(), skipCommits = new Map();
   for (const commit of commits) {
     if (!latest.has(commit.prompt)) latest.set(commit.prompt, commit);
+    if (commit.skipAttempt) {
+      if (skipCommits.has(commit.prompt)) problems.push(commit.prompt + ": multiple runner skip commits for a single skip record");
+      else skipCommits.set(commit.prompt, commit);
+    } else if (!latestOrdinary.has(commit.prompt)) latestOrdinary.set(commit.prompt, commit);
+  }
+  const skipRecords = new Map();
+  for (const skip of skips) {
+    if (skipRecords.has(skip.prompt)) problems.push(skip.prompt + ": duplicate skip records");
+    else skipRecords.set(skip.prompt, skip);
+    if (!skip.historical && !skipCommits.has(skip.prompt)) problems.push(skip.prompt + ": skip record has no reachable runner skip commit");
+    if (skip.historical && skipCommits.has(skip.prompt)) problems.push(skip.prompt + ": historical inferred skip cannot stand in for runner skip evidence");
+  }
+  for (const [prompt] of skipCommits) {
+    if (!skipRecords.has(prompt)) problems.push(prompt + ": no matching skip record for runner skip commit");
   }
 
   const documents = new Map();
@@ -243,24 +305,43 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
 
   const reverse = new Map(QUESTIONS.map(id => [id, []]));
   const rows = [];
-  for (const prompt of [...new Set([...latest.keys(), ...documents.keys()])].sort()) {
+  const skipLink = (prompt, skip) => skip ? "[" + prompt + "](skips/" + skip.file + ")" : prompt + " (skip record unavailable)";
+  const skipDisposition = skip => skip?.historical ? "skipped — inferred, not verified" : skip ? "skipped — runner skip record" : UNKNOWN;
+  const skipBlocker = skip => skip?.historical ? skip.inference : skip?.stop ?? UNKNOWN;
+  for (const prompt of [...new Set([...latest.keys(), ...documents.keys(), ...skipRecords.keys()])].sort()) {
     const commit = latest.get(prompt);
     const doc = documents.get(prompt);
-    // A new worktree handoff precedes the runner-owned commit. Once HEAD
-    // contains the handoff, the matching commit and trailers are mandatory.
-    const worktreePending = !commit && headHandoffPrompts !== undefined && !headHandoffPrompts.has(prompt);
-    // The exact pre-commit row remains valid for the single owning runner
-    // commit. A later attempt or unrelated HEAD cannot claim this exception.
-    const headPending = commit && commit.hash === headHash && headIntroducedHandoffs?.has(doc?.file);
+    const skip = skipRecords.get(prompt);
+    const prior = latestOrdinary.get(prompt);
+    // A new worktree handoff precedes the runner-owned commit. Allow a
+    // first implementation retry after a skip record. The old skip remains in
+    // the separate runs table, never becomes evidence of the new attempt.
+    const worktreePending = doc && !prior && headHandoffPrompts !== undefined && !headHandoffPrompts.has(prompt);
+    const headPending = commit && !commit.skipAttempt && commit.hash === headHash && headIntroducedHandoffs?.has(doc?.file);
     const pending = worktreePending || headPending;
-    if (!commit && !pending) problems.push(prompt + ": handoff has no reachable Astra commit");
+
+    // An older handoff may exist after a retry was skipped. Validate it
+    // against its latest ordinary attempt, not the runner-only skip commit.
+    if (prior && doc && prior.result !== UNKNOWN && doc.result !== UNKNOWN && prior.result !== doc.result) {
+      problems.push(prior.hash + ": " + prompt + " Result and handoff disposition conflict");
+    }
+    if (prior && doc?.gate !== undefined && prior.gate !== UNKNOWN && prior.gate !== doc.gate) {
+      problems.push(prior.hash + ": " + prompt + " Gate and handoff declaration conflict");
+    }
+    if ((commit?.skipAttempt && !pending) || (!commit && !doc && skip)) {
+      if (doc && !prior) problems.push(prompt + ": handoff has no reachable Astra commit");
+      if (prior && !doc) problems.push(prompt + ": no matching handoff for commit " + prior.hash);
+      // Historical inference is reported as such and has no execution commit.
+      // A malformed runner attempt still has unknown result, never a pass.
+      const result = commit?.result ?? (skip.historical ? "skipped" : UNKNOWN);
+      rows.push("| " + [skipLink(prompt, skip), cell(result), cell(commit?.gate ?? UNKNOWN),
+        commit ? "`" + commit.hash + "`" : UNKNOWN, cell(skipDisposition(skip)), cell(skipBlocker(skip)),
+        UNKNOWN, "Invoked: unknown", cell(skip?.class ?? UNKNOWN)].join(" | ") + " |");
+      for (const q of questionsIn(skip?.stop ?? "", prompt, [])) reverse.get(q).push(prompt);
+      continue;
+    }
+    if (!prior && !pending) problems.push(prompt + ": handoff has no reachable Astra commit");
     if (!doc) problems.push(prompt + ": no matching handoff for commit " + commit.hash);
-    if (commit && doc && commit.result !== UNKNOWN && doc.result !== UNKNOWN && commit.result !== doc.result) {
-      problems.push(commit.hash + ": " + prompt + " Result and handoff disposition conflict");
-    }
-    if (commit && doc?.gate !== undefined && commit.gate !== UNKNOWN && commit.gate !== doc.gate) {
-      problems.push(commit.hash + ": " + prompt + " Gate and handoff declaration conflict");
-    }
     // Render the actual pre-commit evidence in the pending representation, but
     // always validate the real history and trailer compatibility above.
     const visibleCommit = pending ? undefined : commit;
@@ -286,7 +367,19 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
     const handoffLink = doc ? "[" + prompt + "](../handoff/" + doc.file + ")" : prompt + " (handoff unavailable)";
     rows.push("| " + [handoffLink, cell(visibleCommit?.result ?? UNKNOWN), cell(visibleCommit?.gate ?? doc?.gate ?? UNKNOWN),
       visibleCommit ? "`" + visibleCommit.hash + "`" : pending ? "pending runner commit" : UNKNOWN, cell(doc?.disposition ?? UNKNOWN),
-      doc || blockers.length ? list(blockers) : UNKNOWN, doc ? list(doc.decisions) : UNKNOWN, cell(recorded)].join(" | ") + " |");
+      doc || blockers.length ? list(blockers) : UNKNOWN, doc ? list(doc.decisions) : UNKNOWN, cell(recorded), cell(visibleCommit?.class ?? UNKNOWN)].join(" | ") + " |");
+  }
+
+  // Retain skipped attempts after a later successful retry. The latest prompt
+  // evidence table above remains latest-only (including for ordinary results).
+  const skipRows = [];
+  for (const prompt of [...new Set([...skipRecords.keys(), ...skipCommits.keys()])].sort()) {
+    const skip = skipRecords.get(prompt);
+    const commit = skipCommits.get(prompt);
+    skipRows.push("| " + [skipLink(prompt, skip), cell(commit?.result ?? (skip?.historical ? "skipped" : UNKNOWN)),
+      cell(skip?.class ?? UNKNOWN), commit ? "`" + commit.hash + "`" : UNKNOWN, cell(skip?.cause ?? UNKNOWN),
+      skip?.base && skip.base !== UNKNOWN ? "`" + skip.base + "`" : UNKNOWN, cell(skip?.check ?? UNKNOWN),
+      cell(skipBlocker(skip))].join(" | ") + " |");
   }
 
   const diagnostics = [...new Set(problems)];
@@ -294,8 +387,9 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
     "# Frontier status register",
     "",
     "Generated by `node scripts/frontier-status.mjs --write`; `--check` rejects drift and invalid evidence.",
-    "Scope: reachable HEAD history and local Astra handoffs/assumption register only; other refs,",
-    "rounds not in this history and server runner logs are not inputs. A missing record is unknown.",
+    "Scope: reachable HEAD history, local Astra handoffs/assumption register and skip records;",
+    "other refs and server runner logs are not inputs. A missing record is unknown.",
+    "Historical skip cause inferences are reported as inferred, not verified.",
     "Results are recorded prompt dispositions, not independent gate approval or production readiness.",
     "Assumption applicability does not prove invocation. No question is closed by this report.",
     "",
@@ -304,6 +398,11 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
     "with one `Disposition: <result> — <reason>` line. Record explicit `blocked:` and",
     "`decision-needed: Qnn <question>` lines. Results: pass, pass-with-limitations, stop,",
     "blocked, decision-needed. Legacy STOP-RECORDED subjects may supply a missing Result only.",
+    "A runner skip commit uses `r3-runner(skip): astra-<id> …`, a matching `Prompt:` and",
+    "`Result: skipped` (Gate optional). It adds only the matching `docs/frontier/skips/<id>.md`.",
+    "Regenerate registers separately after the skip-only commit; stale tables are not valid evidence.",
+    "The class column follows [STOP taxonomy](STOP-TAXONOMY.md): source is the commit subject",
+    "or skip record, and unclassified/ambiguous causes are unknown.",
     "In ASSUMPTIONS.md, use registered IDs and prompt tables headed Applicable assumptions",
     "or Invoked assumptions; an explicit `assumptions-invoked:` handoff line can also cite the catalog.",
     "A new handoff uses pending runner commit, with unknown trailer fields until the commit exists",
@@ -315,9 +414,19 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
     "## Latest prompt evidence",
     "",
     ...(rows.length ? [] : ["No Astra prompt evidence in the current branch. Status is unavailable, not passed.", ""]),
-    "| Prompt | Result | Gate | Commit | Handoff disposition | Blockers | Decision-needed questions | Assumptions |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Prompt | Result | Gate | Commit | Handoff or skip disposition | Blockers | Decision-needed questions | Assumptions | class |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...rows,
+    "",
+    "## Skip runs",
+    "",
+    "Includes historical inferences and every recorded skip, even if a later ordinary attempt succeeded.",
+    "An inferred skip has no execution commit and cannot establish a failure's actual cause.",
+    "",
+    "| Prompt | Result | class | Runner commit | Cause provenance | Base commit | Failing check | Fix-attempt STOP or inference |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ...skipRows,
+    ...(skipRows.length ? [] : ["", "No skip records; absence of a record does not prove that all runs executed."]),
     "",
     "## Questions → blocked items",
     "",
@@ -348,7 +457,21 @@ export function updateStatus({ root = process.cwd(), write = false, history } = 
     });
   const assumptionPath = join(root, "docs/frontier/ASSUMPTIONS.md");
   const assumptions = existsSync(assumptionPath) ? readFileSync(assumptionPath, "utf8") : null;
-  const input = { history: history ?? readHistory(root), handoffs, assumptions };
+  const input = { history: history ?? readHistory(root), handoffs, assumptions, skips: readSkipRecords(root) };
+  const provenanceProblems = [];
+  if (history === undefined) {
+    const { commits } = parseHistory(input.history);
+    const skips = new Map(input.skips.map(skip => [skip.prompt, skip]));
+    for (const commit of commits.filter(commit => commit.skipAttempt && commit.result === "skipped")) {
+      const record = skips.get(commit.prompt);
+      if (!record || record.historical) continue; // buildStatus reports missing/inferred records.
+      try {
+        validateSkipCommit(root, commit, record);
+      } catch (error) {
+        provenanceProblems.push(commit.hash + ": " + error.message);
+      }
+    }
+  }
   if (history === undefined) {
     const headFiles = new Set(gitRead(root, ["ls-tree", "-rz", "--name-only", "HEAD", "--", "docs/handoff/"])
       .split("\0").filter(Boolean).map(file => basename(file)));
@@ -364,6 +487,7 @@ export function updateStatus({ root = process.cwd(), write = false, history } = 
         .split("\0").filter(Boolean).map(file => basename(file)));
     }
   }
+  input.extraProblems = provenanceProblems;
   const { markdown, problems } = buildStatus(input);
   const target = join(root, TARGET);
   const current = existsSync(target) ? readFileSync(target, "utf8") : null;

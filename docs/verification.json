@@ -122,13 +122,18 @@
     },
     {
       "command": "node scripts/handoff-index.mjs --check",
-      "proves": "the wave and hardening handoff index matches the recorded prompt metadata, test counts and known STOP notes",
+      "proves": "the wave and hardening handoff index matches recorded prompt metadata, test counts, known STOP notes and skip attempts",
       "fails": "a stale or missing handoff index entry"
     },
     {
       "command": "node scripts/frontier-status.mjs --check",
-      "proves": "the frontier status register matches the available HEAD history, matching handoff dispositions, decision blockers and assumption evidence without consulting runner logs",
+      "proves": "the frontier status register and skip-runs table match available HEAD history, handoffs, skip records, STOP classes, decision blockers and assumption evidence without consulting runner logs",
       "fails": "a stale or missing register, ambiguous or unreadable frontier commit metadata, missing handoff disposition, or unknown question ID"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/skip-record.synthetic.test.mjs",
+      "proves": "offline synthetic runner evidence is redacted before retention and skip-record shape and provenance reject unsafe or contradictory input",
+      "fails": "a redaction, truncation, skip schema or skip provenance regression"
     },
     {
       "command": "node --test --test-reporter=tap scripts/frontier-status.synthetic.test.mjs",
@@ -322,7 +327,7 @@
     },
     {
       "command": "node scripts/check-commit-scope.mjs",
-      "proves": "wave3 commits preserve the historical protections; round-3 commits respect role-specific scope, exact exceptions and commit-bound protected approvals against every parent",
+      "proves": "wave3 commits preserve the historical protections; round-3 commits respect role-specific scope, exact exceptions and commit-bound protected approvals against every parent; runner skip commits add only the matching validated skip record",
       "fails": "a forbidden path or region edit, mismatched or duplicate prompt trailer, missing approval or audit exception, or unreadable history"
     },
     {

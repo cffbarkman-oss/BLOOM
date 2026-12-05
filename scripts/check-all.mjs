@@ -38,6 +38,7 @@ export const GATES = [
   ["frontier TODO registry", ["node", "scripts/frontier-todos.mjs", "--check"]],
   ["handoff index", ["node", "scripts/handoff-index.mjs", "--check"]],
   ["frontier-status", ["node", "scripts/frontier-status.mjs", "--check"]],
+  ["skip record selftests", ["node", "--test", "--test-reporter=tap", "scripts/skip-record.synthetic.test.mjs"]],
   ["frontier status selftests", ["node", "--test", "--test-reporter=tap", "scripts/frontier-status.synthetic.test.mjs"]],
   ["workspace graph", ["node", "scripts/arch-graph.mjs", "--check"]],
   ["protected-regions", ["node", "scripts/check-protected.mjs"]],

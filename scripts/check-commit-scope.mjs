@@ -11,6 +11,7 @@ import { resolveBaseRef } from "./base-ref.mjs";
 import { regionHashSource, WHOLE_PATHS, requiredWholePaths, parseApprovals, approvalIntroducesDigest } from "./check-protected.mjs";
 import { readGitFile } from "./register-self-row.mjs";
 import { readFileSync } from "node:fs";
+import { parseSkipRecord, skipFileForPrompt, validateSkipCommit } from "./skip-record.mjs";
 import { git, nulFields } from "./security-scan-io.mjs";
 
 const OID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -42,30 +43,37 @@ const INITIAL_POLICY = { version: 1, allow: [{
 // Do not classify commits from subject text or arbitrary body lines.
 export function parseCommitRecords(records, { subjects = false } = {}) {
   const fields = nulFields(records);
-  const stride = subjects ? 4 : 3;
+  const stride = subjects ? 5 : 3;
   if (fields.length % stride !== 0) throw new Error("invalid commit records");
   const commits = [];
   for (let i = 0; i < fields.length; i += stride) {
-    const [id, parentField, prompts, subject] = fields.slice(i, i + stride);
+    const [id, parentField, prompts, subject, results] = fields.slice(i, i + stride);
     const parents = parentField ? parentField.split(" ") : [];
     if (!OID.test(id) || parents.some(parent => !OID.test(parent))) {
       throw new Error("invalid commit identity");
     }
-    commits.push({ id, parents, prompts: prompts.split("\x1f").map(value => value.trim()), ...(subjects ? { subject } : {}) });
+    commits.push({ id, parents, prompts: prompts.split("\x1f").map(value => value.trim()), ...(subjects ? { subject, results: results.split("\x1f").map(value => value.trim()) } : {}) });
   }
   return commits;
 }
 
-export const COMMIT_FORMAT = "--format=%H%x00%P%x00%(trailers:key=Prompt,valueonly,separator=%x1f,unfold=true)%x00%s";
+export const COMMIT_FORMAT = "--format=%H%x00%P%x00%(trailers:key=Prompt,valueonly,separator=%x1f,unfold=true)%x00%s%x00%(trailers:key=Result,valueonly,separator=%x1f,unfold=true)";
 
 function inScope(path, scope) {
   if (scope === "packages/frontier-*/") return /^packages\/frontier-[^/]+(?:\/|$)/.test(path);
   return scope.endsWith("/") ? path === scope.slice(0, -1) || path.startsWith(scope) : path === scope;
 }
 
-function classify({ subject, prompts }) {
+function classify({ subject, prompts, results }) {
   const prompt = prompts[0];
   if (prompts.length !== 1) return null;
+  const skip = /^r3-runner\(skip\): (astra-[A-Z]\d{2}[a-z]?(?:-\d+)?)(?:\s|$)/.exec(subject ?? "");
+  // The skip form has no authority to change a register or implementation; it
+  // must be a distinct commit with exactly one matching Result and Prompt.
+  if ((subject ?? "").startsWith("r3-runner(skip)")) {
+    return skip?.[1] === prompt && results?.length === 1 && results[0] === "skipped" ? "runner-skip" : null;
+  }
+  if (results?.some(value => value.toLowerCase() === "skipped")) return null;
   const named = /^([^() ]+)\([^()]+\): /.exec(subject ?? "")?.[1];
   if (named === prompt && SOL.test(prompt)) return "sol";
   if (named === prompt && ASTRA.test(prompt)) return "astra";
@@ -113,11 +121,25 @@ function astraOutside(path) {
     path.startsWith(".github/workflows/") || !path.includes("/"));
 }
 
-function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval }) {
+function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip }) {
   const { id, parents, prompts } = commit;
   const kind = classify(commit);
   if (!kind) return [id + ": invalid round3 subject/Prompt classification"];
   if (!parents.length) return [id + ": round3 commit has no parent"];
+  if (kind === "runner-skip") {
+    const expected = "docs/frontier/skips/" + skipFileForPrompt(prompts[0]);
+    if (parents.length !== 1 || JSON.stringify(changedPaths(parents[0], id)) !== JSON.stringify([expected])) {
+      return [id + ": runner skip must add only the matching skip record"];
+    }
+    try {
+      // Verify the immutable blob and its exact introduction, not a later
+      // edit or an inferred skip record. Missing validator fails closed.
+      validateRunnerSkip(commit, expected);
+    } catch {
+      return [id + ": invalid runner skip record or provenance"];
+    }
+    return [];
+  }
   const allowed = policyEntries(readPolicy(id), auditIds(id));
   const errors = [];
   for (const parent of parents) {
@@ -166,7 +188,7 @@ function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolic
 }
 
 export function checkCommitScope({ commits, registry, changedPaths, readSource, readPolicy,
-  auditIds, protectedApproval, headPaths }) {
+  auditIds, protectedApproval, headPaths, validateRunnerSkip }) {
   const errors = [];
   const byFile = new Map();
   if (registry.version !== 1 || registry.normalization !== "CRLF-to-LF only" ||
@@ -193,7 +215,7 @@ export function checkCommitScope({ commits, registry, changedPaths, readSource, 
     const { id, parents, prompts } = commit;
     if (commit.round3) {
       checked++;
-      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval }));
+      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip }));
       continue;
     }
     if (!prompts.some(prompt => prompt.startsWith("wave3-"))) continue;
@@ -317,6 +339,11 @@ function main() {
     const { checked, errors } = checkCommitScope({
       commits, registry, readSource, readPolicy, protectedApproval,
       auditIds: revision => new Set(jsonAt(revision, "docs/audit/findings.json").map(finding => finding.id)),
+      validateRunnerSkip: (commit, path) => {
+        const text = readSource(commit.id, path);
+        const record = parseSkipRecord({ file: path.split("/").at(-1), text });
+        validateSkipCommit(root, { hash: commit.id, prompt: commit.prompts[0] }, record);
+      },
       headPaths: nulFields(git(["ls-tree", "-rz", "--name-only", head])),
       changedPaths: (parent, commit) => nulFields(git([
         "diff-tree", "--no-commit-id", "--name-only", "-z", "--no-renames", "-r", parent, commit, "--",

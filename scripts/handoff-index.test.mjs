@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
+import { renderSkipRecord } from "./skip-record.mjs";
 import { parseHistory, renderIndex, stopNote, updateIndex, workspaceCounts } from "./handoff-index.mjs";
 
 const wave = (id, text) => ({ file: `wave2-${id}-synthetic.md`, text });
@@ -268,4 +269,92 @@ test("consecutive wave4 and Astra prompt commits mature the prior HEAD row befor
 test("plain A21b-2 pass disposition takes precedence over No STOP condition prose", () => {
   assert.equal(stopNote("Disposition: pass — independent recon review delivered with two open findings and explicit gate verdicts.\n\nNo STOP condition or owner decision blocked the recon review."),
     "pass — independent recon review delivered with two open findings and explicit gate verdicts.");
+});
+
+const syntheticSkip = (overrides = {}) => ({
+  synthetic: true,
+  file: "A23.md",
+  prompt: "astra-A23",
+  class: "toolchain",
+  historical: false,
+  cause: "recorded",
+  base: "a".repeat(40),
+  check: "npm run check",
+  stop: "R3-RESULT: STOP synthetic toolchain failure",
+  text: "# Synthetic skip evidence",
+  ...overrides,
+});
+const skipHistoryLine = (overrides = {}) => {
+  const record = {
+    hash: "b".repeat(40), date: "2026-12-05",
+    subject: "r3-runner(skip): astra-A23 synthetic failure",
+    prompt: "astra-A23", result: "skipped", ...overrides,
+  };
+  return [record.hash, record.date, record.subject, record.prompt, record.result].join("\t");
+};
+
+test("a runner skip has a separate linked attempt and cannot inherit an older handoff's pass", () => {
+  const documents = [{ file: "astra-A23-synthetic.md", text: simple + "\nDisposition: pass — synthetic prior attempt.\n" }];
+  const history = parseHistory(skipHistoryLine() + "\n" +
+    "aaaaaaa\t2026-12-04\tastra-A23(synthetic): prior attempt");
+  const record = syntheticSkip();
+  const index = renderIndex(documents, history, { skips: [record] });
+  assert.match(index, /\[astra-A23\]\(astra-A23-synthetic.md\).*\| `aaaaaaa` \| 102 \/ 100 \/ 2 \/ 0 \| pass — synthetic prior attempt\..*latest attempt: skipped/);
+  assert.match(index, /\[astra-A23\]\(\.\.\/frontier\/skips\/A23.md\).*\| 2026-12-05 \| `bbbbbbb` \| skipped \| toolchain \| recorded/);
+});
+
+test("historical inferred skip has explicit unknown date and commit without a synthetic handoff", () => {
+  const historical = syntheticSkip({ historical: true, cause: "inferred", base: "unknown", check: "unknown", stop: "unknown" });
+  const index = renderIndex([], new Map(), { skips: [historical] });
+  assert.match(index, /\[astra-A23\]\(\.\.\/frontier\/skips\/A23.md\) \| unknown \| unknown \| skipped \| toolchain \| inferred, not verified/);
+  assert.doesNotMatch(index, /pending runner commit \|/);
+});
+
+test("skip history requires matching unique trailers and cannot use a missing or inferred record", () => {
+  for (const fields of [{ prompt: "" }, { prompt: "astra-A24" }, { prompt: "astra-A23\x1fastra-A23" },
+    { result: "pass" }, { result: "skipped\x1fskipped" }, { subject: "astra-A23(synthetic): not a runner skip" }]) {
+    assert.throws(() => parseHistory(skipHistoryLine(fields)), /skip/i);
+  }
+  const history = parseHistory(skipHistoryLine());
+  assert.throws(() => renderIndex([], history), /skip record/i);
+  assert.throws(() => renderIndex([], history, { skips: [syntheticSkip({ historical: true, cause: "inferred" })] }), /skip record/i);
+  assert.throws(() => renderIndex([], new Map(), { skips: [syntheticSkip()] }), /skip record/i);
+});
+
+test("a skip-only commit needs regeneration and a later retry preserves its skipped attempt", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "bark-handoff-skip.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = join(root, "docs/handoff");
+  const skipDir = join(root, "docs/frontier/skips");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(skipDir, { recursive: true });
+  const record = syntheticSkip();
+  const skipText = renderSkipRecord({ ...record, output: "synthetic validation failure" });
+  assert.deepEqual(updateIndex({ root, history: new Map(), write: true }), []);
+  const previous = readFileSync(join(dir, "INDEX.md"), "utf8");
+  writeFileSync(join(skipDir, record.file), skipText);
+  const history = parseHistory(skipHistoryLine());
+  assert.notDeepEqual(updateIndex({ root, history }), []);
+  assert.equal(readFileSync(join(dir, "INDEX.md"), "utf8"), previous);
+  assert.deepEqual(updateIndex({ root, history, write: true }), []);
+  const regenerated = readFileSync(join(dir, "INDEX.md"), "utf8");
+  assert.match(regenerated, /\[astra-A23\]\(\.\.\/frontier\/skips\/A23.md\).*\| `bbbbbbb` \| skipped /);
+  assert.deepEqual(updateIndex({ root, history }), []);
+  writeFileSync(join(dir, "astra-A23-synthetic.md"), simple + "\nDisposition: pass — synthetic retry.\n");
+  const retried = parseHistory("ccccccc\t2026-12-06\tastra-A23(synthetic): later pass\n" + skipHistoryLine());
+  assert.deepEqual(updateIndex({ root, history: retried, write: true }), []);
+  const result = readFileSync(join(dir, "INDEX.md"), "utf8");
+  assert.match(result, /\[astra-A23\]\(astra-A23-synthetic.md\).*\| `ccccccc` \| 102 \/ 100 \/ 2 \/ 0 \| pass — synthetic retry\. \|/);
+  assert.match(result, /\[astra-A23\]\(\.\.\/frontier\/skips\/A23.md\).*\| `bbbbbbb` \| skipped /);
+});
+
+test("NUL-delimited Git history distinguishes actual trailers and preserves skip attempts", () => {
+  const raw = [
+    "c".repeat(40), "2026-12-06", "astra-A23(synthetic): later pass", "astra-A23", "pass",
+    "b".repeat(40), "2026-12-05", "r3-runner(skip): astra-A23 synthetic", "astra-A23", "skipped", "",
+  ].join("\0");
+  const history = parseHistory(raw);
+  assert.deepEqual(history.get("astra-A23").map(commit => [commit.hash, commit.result ?? "ordinary handoff"]),
+    [["bbbbbbb", "skipped"], ["ccccccc", "ordinary handoff"]]);
+  assert.throws(() => parseHistory(raw.slice(0, -1)), /invalid handoff history/);
 });

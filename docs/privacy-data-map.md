@@ -174,6 +174,13 @@ The A03b synthetic consent journal and SQL reference fall under execution. They 
 
 A05b adds in-memory test-profile lot versions, handoff markers, batch reservations and operating expense records to the ledger session. The ledger storage review remains open.
 
+S87 runner skip records are repository-only, redacted diagnostic evidence, not
+runtime user records. The skip-record helper reads the supplied failed output
+and STOP line, removes sensitive shapes before truncation, and emits only
+redacted Markdown; it does not persist raw logs or create a runtime storage
+surface. Review the retained record for residual sensitive information before
+committing; the original runner logs are outside this repository.
+
 Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
 
 
@@ -560,10 +567,10 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
 | `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
 | `nonstore` | `scripts/forbidden-source-check.mjs` | `fb54c3052d6e3d6e-707f9b7ba8d533c5-bc48f34a639edf1e-1f7d88200f3dec5b` |
-| `nonstore` | `scripts/frontier-status.mjs` | `bd87102e849728e0-203f486e47c75597-f22da230eb6e53a8-fa0867ff535d2fc4` |
+| `nonstore` | `scripts/frontier-status.mjs` | `8daa1d17742bd1c2-04bc42d96d87b6b7-ccaca6683a9f9759-8225d87001f084e6` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
-| `nonstore` | `scripts/handoff-index.mjs` | `11d79b13cdc04991-399ca2d8d4efbe82-5824e6129c9cf81c-17a1a15da5549d67` |
+| `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
@@ -612,6 +619,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/serve-doc.mjs` | `4bd7ad57b8b69c49-6639de60aea08046-6c54a5a3b65dea38-b0e41aafafd991dc` |
 | `runner-events, auth-keys` | `scripts/serve.mjs` | `1ff9ac99ea314579-938649b9ecb1f6b1-b770619c1af6d634-54ff1315ad27e2e6` |
 | `cli-cache` | `scripts/source-probe.mjs` | `78f638c7ad894deb-38ff5eaa31e8aaac-e3903b4749256e8b-9e88e3b77e851a90` |
+| `nonstore` | `scripts/skip-record.mjs` | `8bebbcbe7daefbac-bed761f24666aaf4-0c27e4dc31c78920-70bc69588394ba16` |
 | `nonstore` | `scripts/source-rows.mjs` | `b6215c77c268ba32-8fad09f2523e1336-3377474b9c49e63e-2a05eeda0f0b006c` |
 | `nonstore` | `scripts/sources-check.mjs` | `3fd60b5b34f2919f-89657fd5dc803501-464f3bf13f1d05c3-7b8ea027972ebab4` |
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |

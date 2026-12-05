@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { buildStatus, parseHistory, updateStatus } from "./frontier-status.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
+import { renderSkipRecord } from "./skip-record.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("./frontier-status.synthetic.json", import.meta.url), "utf8"));
 assert.equal(fixture.synthetic, true);
@@ -350,4 +351,148 @@ test("optional Gate declaration remains exact in a pending row and conflicts wit
   assert.match(row(repo.read("docs/frontier/STATUS.md"), prompt), /\| unknown \| G6 \| pending runner commit \|/);
   repo.commit(prompt + "(example): synthetic conflict", { Prompt: prompt, Gate: "G7", Result: "pass" });
   assert.match(updateStatus({ root: repo.root }).join("\n"), /Gate and handoff declaration conflict/);
+});
+
+// Skip fixtures are synthetic data, never live runner output or Git writes.
+const skipHash = "0000000000000000000000000000000000000020";
+const historicalSkip = {
+  file: "A23.md", prompt: "astra-A23", class: "toolchain", historical: true,
+  cause: "inferred", base: "unknown", check: "unknown", stop: "unknown",
+  inference: "inferred, not verified — synthetic inference",
+};
+const runnerSkip = {
+  file: "A01.md", prompt: "astra-A01", class: "process", historical: false,
+  cause: "recorded", base: fixture.records[0][0], check: "npm run check",
+  stop: "R3-RESULT: STOP synthetic gate failure",
+};
+const skipped = [skipHash, "r3-runner(skip): astra-A01 synthetic failed verify", "astra-A01", "", "skipped"];
+
+test("runner skip trailers permit no Gate, but require matching subject and exactly one Result: skipped", () => {
+  const { commits, problems } = parseHistory(encode([skipped]));
+  assert.deepEqual(problems, []);
+  assert.equal(commits[0].result, "skipped");
+  assert.equal(commits[0].gate, "unknown");
+  for (const bad of [
+    [skipHash, "r3-runner(skip): astra-A02 synthetic failure", "astra-A01", "", "skipped"],
+    [skipHash, skipped[1], "astra-A01", "", "pass"],
+    [skipHash, skipped[1], "astra-A01", "", "skipped\x1fskipped"],
+    [skipHash, "astra-A01(example): synthetic skip", "astra-A01", "G6", "skipped"],
+    [skipHash, skipped[1], "astra-A01\x1fastra-A01", "", "skipped"],
+  ]) {
+    assert.ok(parseHistory(encode([bad])).problems.length, "expected malformed skip diagnostic");
+  }
+});
+
+test("runner skip is latest evidence without a handoff, and an older pass cannot hide it", () => {
+  for (const olderAttempt of [true, false]) {
+    const handoffs = olderAttempt ? fixture.handoffs : fixture.handoffs.slice(1);
+    const records = olderAttempt ? fixture.records : fixture.records.filter(record => record[2] !== "astra-A01");
+    const { markdown, problems } = synthetic({
+      history: encode([skipped, ...records]), skips: [runnerSkip], handoffs,
+    });
+    assert.deepEqual(problems, []);
+    const latest = row(markdown, "astra-A01");
+    assert.match(latest, /\.\.\/frontier\/skips\/|\(skips\//);
+    assert.match(latest, /\| skipped \| unknown \|/);
+    assert.match(latest, /\| process \|/);
+    assert.ok(latest.includes(skipHash));
+    assert.doesNotMatch(latest, /\| pass \|/);
+  }
+});
+
+test("historical skip appears as inferred, not verified with no invented commit hash", () => {
+  const { markdown, problems } = synthetic({ skips: [historicalSkip] });
+  assert.deepEqual(problems, []);
+  const latest = row(markdown, "astra-A23");
+  assert.match(latest, /\| skipped \| unknown \| unknown \|/);
+  assert.match(latest, /inferred, not verified/);
+  assert.match(latest, /\| toolchain \|/);
+  assert.ok(markdown.includes("synthetic inference"));
+});
+
+test("runner skip without a record and a recorded skip without its runner commit fail", () => {
+  const missing = synthetic({ history: encode([skipped, ...fixture.records]) });
+  assert.match(missing.problems.join("\n"), /skip record/);
+  assert.match(row(missing.markdown, "astra-A01"), /\| skipped \|/);
+  const orphan = synthetic({ skips: [runnerSkip] });
+  assert.match(orphan.problems.join("\n"), /skip record.*commit|commit.*skip record/);
+  const historical = { ...historicalSkip, file: runnerSkip.file, prompt: runnerSkip.prompt };
+  assert.match(synthetic({
+    history: encode([skipped, ...fixture.records]), skips: [historical],
+  }).problems.join("\n"), /historical|inferred/);
+});
+
+test("skipped attempts stay visible in generated skip runs after a later retry", () => {
+  const { markdown, problems } = synthetic({
+    history: encode([fixture.records[0], skipped, ...fixture.records.slice(1)]),
+    skips: [runnerSkip],
+  });
+  assert.deepEqual(problems, []);
+  assert.match(row(markdown, "astra-A01"), /\| pass \| G6 \|/);
+  const runs = markdown.split("## Skip runs")[1];
+  assert.ok(runs, "expected generated skip runs table");
+  assert.match(row(runs, "astra-A01"), /skipped/);
+  assert.ok(row(runs, "astra-A01").includes(skipHash));
+});
+
+test("STOP class comes from explicit subject evidence, ambiguity and unclassified subjects stay unknown", () => {
+  const pairs = [
+    ["STOP-RECORDED frontier-status requires the runner-owned synthetic commit", "process"],
+    ["STOP-RECORDED conflicts with an existing synthetic verdict test", "test-contract"],
+    ["STOP-RECORDED reviewer model authored code in scope", "boundary"],
+    ["STOP-RECORDED io_uring unavailable", "toolchain"],
+    ["STOP-RECORDED insufficient qualified execution corpus", "evidence"],
+    ["STOP-RECORDED replacement-order evidence requires an owner decision", "decision"],
+    ["STOP-RECORDED verify timed out", "timeout"],
+    ["STOP-RECORDED [boundary] synthetic cause", "boundary"],
+    ["STOP-RECORDED unknown synthetic cause", "unknown"],
+    ["STOP-RECORDED register bug and io_uring unavailable", "unknown"],
+    ["STOP-RECORDED [bogus] register bug", "unknown"],
+  ];
+  for (const [reason, expected] of pairs) {
+    const records = fixture.records.map((record, i) => i === 2 ? [record[0], "astra-A03(example): " + reason, "astra-A03", "G7", "stop"] : record);
+    const { markdown, problems } = synthetic({ history: encode(records) });
+    assert.deepEqual(problems, []);
+    assert.ok(row(markdown, "astra-A03").endsWith("| " + expected + " |"), reason);
+  }
+});
+
+test("runner skip followed by first implementation retry supports exact pending handoff", () => {
+  const records = fixture.records.filter(record => record[2] !== "astra-A01");
+  const handoffs = fixture.handoffs;
+  const pending = synthetic({
+    history: encode([skipped, ...records]), skips: [runnerSkip], handoffs,
+    headHandoffPrompts: new Set(handoffs.slice(1).map(doc => /^astra-[A-Z]\d+/.exec(doc.file)[0])),
+  });
+  assert.deepEqual(pending.problems, []);
+  assert.match(row(pending.markdown, "astra-A01"), /pending runner commit/);
+  assert.ok(row(pending.markdown.split("## Skip runs")[1], "astra-A01").includes(skipHash));
+  const committed = synthetic({
+    history: encode([fixture.records[0], skipped, ...records]), skips: [runnerSkip], handoffs,
+    headHash: fixture.records[0][0], headIntroducedHandoffs: new Set([handoffs[0].file]),
+  });
+  assert.deepEqual(committed.problems, []);
+  assert.equal(committed.markdown, pending.markdown);
+});
+
+test("runner skip-only record leaves STATUS stale until explicitly regenerated", t => {
+  const root = mkdtempSync(join(tmpdir(), "bark-frontier-status.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const frontier = join(root, "docs/frontier"), target = join(frontier, "STATUS.md");
+  mkdirSync(join(root, "docs/handoff"), { recursive: true });
+  mkdirSync(join(frontier, "skips"), { recursive: true });
+  const initial = { root, history: "" };
+  assert.deepEqual(updateStatus({ ...initial, write: true }), []);
+  const before = readFileSync(target, "utf8");
+  writeFileSync(join(frontier, "skips", "A01.md"), renderSkipRecord({
+    ...runnerSkip, output: "Synthetic verification failed",
+  }));
+  const after = { root, history: encode([skipped]) };
+  assert.match(updateStatus(after).join("\n"), /stale/);
+  assert.equal(readFileSync(target, "utf8"), before);
+  assert.deepEqual(updateStatus({ ...after, write: true }), []);
+  assert.deepEqual(updateStatus(after), []);
+  const latest = row(readFileSync(target, "utf8"), "astra-A01");
+  assert.match(latest, /\| skipped \| unknown \|/);
+  assert.ok(latest.includes(skipHash));
 });

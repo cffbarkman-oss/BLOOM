@@ -8,7 +8,8 @@ Dates come from the handoff or the commit author date. Commit references come fr
 local Git history on HEAD. A new worktree handoff or a prompt whose latest commit is
 HEAD and introduced its handoff uses `pending runner commit` for that commit only.
 Check also accepts the exact real hash for the eligible HEAD row. The next handoff
-or later regeneration records the previous hash(es); no extra runner commit is needed.
+or later regeneration records the previous hash(es); no extra runner commit is needed for handoffs.
+Skip-only commits add only their skip record; regenerate both registers afterwards.
 Missing recorded information is unknown.
 
 The counts are each prompt's final full-workspace runtime suite (registered / pass /
@@ -110,7 +111,8 @@ Code written and tests passing do not establish independent review or production
 | [wave4-83](wave4-83-self-referencing-registers.md) | 2026-12-05 | `5119877` | 3,860 / 3,725 / 135 / 0 | pass — register verification supports the runner-owned introducing commit without a follow-up status commit; exact historical evidence and validation remain required. |
 | [wave4-84](wave4-84-node-portability-ci-matrix.md) | 2026-12-05 | `a7b56bd` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — reporter pinning and the Node 22/24 CI configuration are implemented; the complete Node 22 local check passed, but Node 24 was not locally available. |
 | [wave4-85](wave4-85-commit-scope-and-protected-granularity.md) | 2026-12-05 | `2692bae` | 3,860 / 3,725 / 135 / 0 | pass — round-3 commit scope and granular protected-source gates implemented, with historical approvals reconciled and synthetic history regressions passing. |
-| [wave4-86](wave4-86-recon-owner-decision-fence.md) | 2026-12-05 | pending runner commit | 3,868 / 3,733 / 135 / 0 | pass — the shared recon fence denies all unanswered decisions in every profile, validates packaged decision evidence, and has a deterministic call-site register; no protected call sites were installed. |
+| [wave4-86](wave4-86-recon-owner-decision-fence.md) | 2026-12-05 | `8853b84` | 3,868 / 3,733 / 135 / 0 | pass — the shared recon fence denies all unanswered decisions in every profile, validates packaged decision evidence, and has a deterministic call-site register; no protected call sites were installed. |
+| [wave4-87](wave4-87-skip-records-and-stop-taxonomy.md) | 2026-12-05 | pending runner commit | 3,868 / 3,733 / 135 / 0 | pass — runner skip records, redaction, STOP classification and generated skip-run visibility are implemented; all three historical skips are recorded as unverified inferences. |
 | [astra-A01](astra-A01-gates-and-boundary.md) | 2026-12-04 | `ae651ed` | 2,625 / 2,539 / 86 / 0 | pass — Build @bark/frontier-gates: owner-decision and assumption gates, profile and clu |
 | [astra-A02](astra-A02-f1-curve-engine.md) | 2026-12-04 | `2c8f72f` | unknown / unknown / unknown / unknown | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState. |
 | [astra-A03](astra-A03-f3-fees-consent.md) | 2026-12-04 | `0c51ee3` | 2,625 / 2,539 / 86 / 0 | STOP — the specified injected store cannot guarantee atomic consent consumption at `fabb67e`. |
@@ -148,3 +150,15 @@ Code written and tests passing do not establish independent review or production
 | [astra-A21b-1](astra-A21b-1-f13-review-astra-code.md) | 2026-12-05 | `e22b103` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — independent frontier review delivered with eleven open findings; G6 and the frontier part of G11 fail for closure, and source-contract regressions for effect/evidence-integrity findings need owning-team behavioral validation. |
 | [astra-A21b-2](astra-A21b-2-f13-review-recon-code.md) | 2026-12-05 | `c184299` | 3,860 / 3,725 / 135 / 0 | pass — independent recon review delivered with two open findings and explicit gate verdicts. |
 | [astra-A22](astra-A22-synthetic-e2e-composition.md) | 2026-12-05 | `4498789` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding. |
+
+## Skip records
+
+These are skipped attempts, not completed handoffs. No workspace test totals are inferred.
+Historical cause inferences have no verified runner commit or date. The record links preserve
+the redacted check evidence and cause classification even if a later attempt succeeds.
+
+| Prompt (skip record) | Date | Commit | Result | Class | Cause |
+| --- | --- | --- | --- | --- | --- |
+| [astra-A02b](../frontier/skips/A02b.md) | unknown | unknown | skipped | process | inferred, not verified |
+| [astra-A06b](../frontier/skips/A06b.md) | unknown | unknown | skipped | unknown | inferred, not verified |
+| [astra-A23](../frontier/skips/A23.md) | unknown | unknown | skipped | toolchain | inferred, not verified |
