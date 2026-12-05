@@ -626,7 +626,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `apps/web/src/release-two-fixture.ts` | `53195cb494010e29-c9ea636a8f5da149-592f4c0fa3ea14e0-5ef9e8e2cdb85c77` |
 | `nonstore` | `apps/web/src/release-two.tsx` | `be2d854aa3c54fa0-2f65500c9dd10de3-0ccf752747f92dee-97e8ac236572917e` |
 | `nonstore` | `apps/web/src/screens.tsx` | `82f712d3a3066f28-f08f881889545741-5c8f1beeb0023aa0-68c5cf12e6fabef1` |
-| `nonstore` | `packages/frontier-compliance/src/review.ts` | `f7a2df508394a5ab-e9a5b12cff868e19-d38090562998cd68-1cba12b8acfa324d` |
+| `execution` | `packages/frontier-compliance/src/review.ts` | `f7a2df508394a5ab-e9a5b12cff868e19-d38090562998cd68-1cba12b8acfa324d` |
 | `nonstore` | `packages/frontier-gates/src/cluster.ts` | `943d984901d6d895-e7656b3db330ff6c-c68de7e233d5496b-bbfab656d1f22481` |
 | `nonstore` | `packages/frontier-gates/src/decisions.ts` | `868ddd953d39e131-979b198d6d835198-3e1d90b331f4e1d1-118eff64d75cbe57` |
 | `nonstore` | `packages/frontier-gates/src/errors.ts` | `fa85d20e92b34be3-00e25cc2d8afe794-c58d162b981eca46-02d2bc32e5f1cab4` |
@@ -666,3 +666,5 @@ A07b staged changes to the existing auth binding file before publication. Retent
 A12b localnet program state falls under project history. It stores synthetic position, mint, fee intake and authority references and an amount floor and fee allowance. The test removes the temporary validator ledger. Project retention and privacy review remain open. The client computes a witness in one call.
 
 A13b stores synthetic launch bindings, plans, reservation phases, attributed receipts and graduation markers in an in-memory execution journal. Execution retention and deletion review remain open.
+
+F14 synthetic terms acceptance joins the execution group. It records the subject, scope, document version and digest, and acceptance time. The Q05 retention review stays open.

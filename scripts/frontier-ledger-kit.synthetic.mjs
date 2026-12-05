@@ -2,7 +2,7 @@
 // supplies the documented one-unit witnesses independently of the requested amount.
 import assert from "node:assert/strict";
 import { runContractKit } from "@bark/ledger/test-kit";
-import { openSimulation } from "../packages/frontier-ledger/dist/src/session.js";
+import { openSimulation } from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 import * as fx from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 
 const project = "synthetic-project-P";

@@ -39,3 +39,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:packages/frontier-*/ | 4dc09c2e7fb569955b0a52205b9ce4806868b5284964168800a1b2f7dde0a9a7 | 80a9ab5 | A10b test-profile synthetic curve models and parity corpus on runner base | frontier review: pending |
 | whole:packages/frontier-*/ | 45f2404e704301447bf995baba9e286650f65f70d93825cf03b5cf6714c8a0b2 | 8ab11ae | A12b test-profile controller verifier and isolated SPL custody corpus | frontier review: pending |
 | whole:packages/frontier-*/ | 919b7a601e79fcd1923412a068b49221812fc1d3413e2a4d0dab231ed0ca2320 | 3694656 | A13b sealed synthetic coordinator, F10 denial and migration recovery tests | frontier review: pending |
+| whole:packages/frontier-*/ | f6dfe1a391162c4ed5143d30382344e6ff6a79c540ec20c41e09de6accb3c421 | 1061b76 | A16b synthetic Q05 hooks at effect and publication boundaries | frontier review: pending |

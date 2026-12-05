@@ -1,6 +1,6 @@
 // Offline composition root for the public wave-2 @bark/ledger harness.
 import { runLedgerProperties } from "@bark/ledger/harness";
-import { openSimulation } from "../packages/frontier-ledger/dist/src/session.js";
+import { openSimulation } from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 import * as fx from "../packages/frontier-ledger/dist/test/fixtures.synthetic.js";
 
 const classes = ["user-funds","restricted-programme-funds","beneficiary-liabilities","bark-operating-money"];

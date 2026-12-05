@@ -17,7 +17,8 @@
   ],
   "dependencies": {
     "@bark/frontier-gates": "0.1.0",
-    "@bark/quote": "0.1.0"
+    "@bark/quote": "0.1.0",
+    "@bark/frontier-compliance": "0.1.0"
   },
   "private": true
 }

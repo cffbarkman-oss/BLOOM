@@ -19,6 +19,12 @@
 | frontier-solana | @bark/frontier-gates | 0.1.0 | MIT, Q01 assumption and decision guards |
 | frontier-solana | @bark/projection | 0.1.0 | MIT, projection event types for offline F11 measurement |
 | frontier-compliance | @bark/frontier-gates | 0.1.0 | MIT, Q05 decision and simulation profile checks |
+| frontier-compliance | @bark/compliance | 0.1.0 | MIT, matrix evaluator and privacy worker |
+| frontier-compliance | @bark/community | 0.1.0 | MIT, posting and promotional reuse contracts |
+| frontier-compliance | @bark/market | 0.1.0 | MIT, listing service and workflow types |
+| frontier-fees | @bark/frontier-compliance | 0.1.0 | MIT, quote and consent gates |
+| frontier-ledger | @bark/frontier-compliance | 0.1.0 | MIT, synthetic claim and expense reservation gates |
+| frontier-wallet | @bark/frontier-compliance | 0.1.0 | MIT, signing stage gates |
 | frontier-wallet | @bark/frontier-gates | 0.1.0 | MIT, Q02/Q05 profile and cluster guards |
 | frontier-wallet | @bark/server | 0.1.0 | MIT, type-only recon identity interface |
 | frontier-wallet | @bark/solana | 0.1.0 | MIT, public-address encoding and point validation |

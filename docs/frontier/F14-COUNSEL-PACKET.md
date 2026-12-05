@@ -15,3 +15,16 @@ Charlie and jurisdiction-qualified counsel must identify the accountable entity,
 | Q05-I, governance | Who approves, activates, expires, revokes and restores each matrix, terms manifest and channel-specific copy? How quickly must pending work and cached content observe a revocation? | Verify approval and release separately. Recheck generation at every effect boundary and assign an accountable reviewer for emergency changes. |
 
 Counsel and Charlie sign the approved scope before any public commitment. An independent frontier reviewer must verify the integrated hooks and their negative tests at G10. Synthetic fixtures supply no approval for a customer, territory, retention period or public message.
+
+## A16b hook inventory for G10
+
+| Entry and enforcement point | Q05 questions above | Evidence still needed |
+| --- | --- | --- |
+| F3 `reviewQuote` checks the quote row before issuing a review. Consent consumption, atomic commit, repeat reservation, status replay and exposure check current authority. The store checks the trusted current terms against the subject's acceptance at or before grant time. | A–E, G, I | Approved fee journey, versioned terms, subject and role evidence, authoritative time and revocation. |
+| F9 `rehearse` checks handoff, verified return, signed simulation and dispatch. Each external call repeats its stage check after reservation advancement. | A–E, I | Approval for each stage and revocation fencing at the actual wallet and delivery boundary. |
+| Synthetic ledger claim eligibility, reservation (including batch and replay), expense reservation and one-use handoff. Receipt reconciliation preserves observations. Native F10 delivery is absent. | A–D, F, G, I | Qualified segregated backing, instruction authority, beneficiary arrangements and receipt. |
+| Frontier listing adapters guard legacy review/delist and Sol 69 decide/remove. Native admission checks still apply. | A, B, E, G, I | Approved listing and removal scopes, copy, notices and appeals. |
+| Frontier posting and scheduled publication guard the full invocation before the service can return an idempotent replay. The frontier visibility filter re-evaluates each stored item for the audience and channel. Promotional reuse also requires the social-consent service's own verdict. | A, B, E, G–I | Approved copy revisions, audience, channel and withdrawal of cached material. Bind direct market/search, community feeds, notifications, embeds and scheduler callers to equivalent enforcement. |
+| Frontier Sol 74 worker checks create, run/retry, completed-job replay and bundle reads against every runtime inventory key. Adapter export, retention facts, tombstone, purge and pseudonymization recheck their own store scope. | C, F–I | Approved schedules per purpose, trigger, hold authority, outstanding obligations, and proof covering restore and processors. Bind the production composition only after G10. |
+
+All exercised permits come from a loaded synthetic matrix in the test profile. The publication and privacy adapters cover frontier composition. Existing recon services remain separately callable. No public activation is approved.

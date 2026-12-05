@@ -78,8 +78,7 @@ for (const seed of seeds) {
 }
 
 // Exercise A03b's actual serializable contract, including its durable budget posting.
-const { InMemorySerializableStore } = await import("../packages/frontier-fees/dist/src/store.js");
-const { grant,request,clock } = await import("../packages/frontier-fees/dist/test/fixtures.synthetic.js");
+const { InMemorySerializableStore,grant,request,clock } = await import("../packages/frontier-fees/dist/test/fixtures.synthetic.js");
 const funding = grant("synthetic-f4-store");
 const req = request(funding);
 const actualPlan = { ...plan,request:req,full:funding.review.gross.map((d,i) => ({

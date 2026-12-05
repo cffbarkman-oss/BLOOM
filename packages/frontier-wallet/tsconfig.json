@@ -18,6 +18,9 @@
     },
     {
       "path": "../server"
+    },
+    {
+      "path": "../frontier-compliance"
     }
   ]
 }

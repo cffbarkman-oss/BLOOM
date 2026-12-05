@@ -1,3 +1,4 @@
+import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
 import { profile } from "@bark/frontier-gates/profile";
 import { requireCluster, type GenesisProvider } from "@bark/frontier-gates/cluster";
 import { digest, publicBytes } from "./proof.js";
@@ -62,6 +63,7 @@ export interface Wallet {
 // delivery recorder are test ports. Native simulation is confined to the pinned local validator.
 export interface FixtureHost {
   // Trusted composition only. An absent policy or an unavailable decision blocks the stage.
+  matrix?: MatrixSource;
   eligibility?: { evaluate(consent: ConsumedConsent, stage: Stage): "permit" | "deny" };
   selected(): { wallet: Wallet; account: Account };
   session: WalletSession;
@@ -97,6 +99,7 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
     throw Error("Consent does not cover candidate");
 
   function current(stage: Stage): void {
+    requireHook(`wallet-${stage}`, c, host.matrix);
     if (profile !== "test" || !host.eligibility) throw Error("matrix-unapproved");
     let decision;
     try { decision = host.eligibility.evaluate(c, stage); }

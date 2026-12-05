@@ -1,7 +1,7 @@
 /** Independent mathematical observer: no production fraction helpers, posting or reducers. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { openSimulation } from "../src/session.js";
+import { openSimulation } from "./fixtures.synthetic.js";
 import { holderWeights } from "../src/holders.js";
 import { chargeCapacity, boostCap, remainingUnits } from "../src/bounds.js";
 import { claim, collection, delivery, direction, earning, grant, policy, price } from "./fixtures.synthetic.js";

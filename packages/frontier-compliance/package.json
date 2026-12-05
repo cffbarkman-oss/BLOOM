@@ -10,13 +10,24 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./hooks": {
+      "types": "./dist/src/hooks.d.ts",
+      "default": "./dist/src/hooks.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
     }
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "@bark/frontier-gates": "0.1.0"
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/compliance": "0.1.0",
+    "@bark/community": "0.1.0",
+    "@bark/market": "0.1.0"
   },
   "private": true
 }

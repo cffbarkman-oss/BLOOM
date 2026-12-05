@@ -1,3 +1,4 @@
+import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
 import { profile } from "@bark/frontier-gates/profile";
 import { fixtureDeliveryEvidence } from "./delivery.synthetic.js";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
@@ -120,7 +121,7 @@ export function splitCreatorShare(amount: Exact, directions: readonly Direction[
 }
 
 /** One isolated synthetic project, asset and vault. No RPC, dispatch or production storage. */
-export function openSimulation(input: Policy, now: () => bigint) {
+export function openSimulation(input: Policy, now: () => bigint, matrix?: MatrixSource) {
   if (profile !== "test") requireDecision("Q03");
   requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
   requireAssumption("ASSUME-SETTLEMENT-OPTION-3");
@@ -293,12 +294,14 @@ export function openSimulation(input: Policy, now: () => bigint) {
   }
   function canClaim(r: ClaimRequest, price: Price, grant: Grant) {
     try {
+      requireHook("claim-reserve", { request: r, price, grant }, matrix);
       if (claims.has(r.idempotencyKey)) return false;
       plan(r, price, grant);
       return true;
     } catch { return false; }
   }
   function reserve(r: ClaimRequest, price: Price, grant: Grant) {
+    requireHook("claim-reserve", { request: r, price, grant }, matrix);
     const old = claims.get(r.idempotencyKey);
     if (old) {
       check(fingerprint(old.request) === fingerprint(r) && fingerprint(old.grant) === fingerprint(grant) &&
@@ -341,6 +344,7 @@ export function openSimulation(input: Policy, now: () => bigint) {
   }
   /** Synthetic one-use handoff witness. No transaction or external dispatch. */
   function handoff(request: ClaimRequest, price: Price, grant: Grant) {
+    requireHook("claim-handoff", { request, price, grant }, matrix);
     const key = request.idempotencyKey;
     const c = claims.get(key);
     const t = now();
@@ -387,6 +391,7 @@ export function openSimulation(input: Policy, now: () => bigint) {
     event.commit();
   }
   function reserveExpenses(intent: string) {
+    requireHook("expense-reserve", { intent, budget }, matrix);
     check(!held && budget && intent === budget.intent, "unapproved expense intent");
     if (expenseApproved) return;
     check(balance("bark-operating-money", "available") >= budget.maximum, "insufficient operating backing");

@@ -1,9 +1,17 @@
+import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
+import type { SyntheticTermsReview, Terms } from "@bark/frontier-compliance/hooks";
 import { createHash } from "node:crypto";
 import { canonicalJson } from "@bark/quote";
 import { requireAssumption } from "@bark/frontier-gates/decisions";
 import { amount, check, evidence } from "./guard.js";
-import { resource, reviewQuote, type Debit, type Review } from "./quote.js";
+import { resource, verifyStoredReview, type Debit, type Review } from "./quote.js";
 
+export interface ConsentPolicy {
+  matrix: MatrixSource;
+  acceptances: SyntheticTermsReview;
+  // Host resolves the current terms for the stored review, independently of the request.
+  currentTerms(review: Review): Terms;
+}
 export interface Grant { effectDigest?: string; id: string; review: Review; grantedAt: number; expires: number }
 export interface Request {
   grant: string; operation: string; account: string; role: string; digest: string;
@@ -75,11 +83,11 @@ export class InMemorySerializableStore implements ConsentReservationStore {
   readonly #balances: readonly Debit[];
   readonly #clock: Clock;
   readonly #fault?: (point: "before" | "after") => void;
-  constructor(grants: readonly Grant[], balances: readonly Debit[], clock: Clock, fault?: (p: "before" | "after") => void) {
+  constructor(grants: readonly Grant[], balances: readonly Debit[], clock: Clock, fault?: (p: "before" | "after") => void, private readonly policy?: ConsentPolicy) {
     requireAssumption("ASSUME-Q08-ACID-STORE");
     this.#grants = grants.map(g => {
-      const review = reviewQuote(g.review.quote, g.review.scope, g.review.terms);
-      check(g.id.trim() && review.digest === g.review.digest && [g.grantedAt, g.expires].every(Number.isSafeInteger) && review.issued <= g.grantedAt && g.grantedAt < g.expires, "invalid stored grant");
+      const review = verifyStoredReview(g.review);
+      check(g.id.trim() && [g.grantedAt, g.expires].every(Number.isSafeInteger) && review.issued <= g.grantedAt && g.grantedAt < g.expires, "invalid stored grant");
       return { ...g, review };
     });
     check(new Set(grants.map(g => g.id)).size === grants.length, "duplicate grant");
@@ -113,8 +121,15 @@ export class InMemorySerializableStore implements ConsentReservationStore {
   history() { return structuredClone(this.#events); }
   projection(operation: string) { return structuredClone(state(this.#events.filter(e => e.operation === operation))); }
 
+  #requireConsent(g: Grant) {
+    requireHook("consent", g.review, this.policy?.matrix);
+    if (!this.policy) throw Error("terms-acceptance-required");
+    this.policy.acceptances.requireBeforeConsent(g.review.scope.account, this.policy.currentTerms(g.review), BigInt(g.grantedAt));
+  }
+
   async replay(key: string) {
     const event = this.#events.find((e): e is Reservation => e.type === "reserve" && e.idempotencyKey === key);
+    if (event) this.#requireConsent(this.#grants.find(g => g.id === event.grant)!);
     return event && status(event);
   }
 
@@ -128,6 +143,7 @@ export class InMemorySerializableStore implements ConsentReservationStore {
       const prior = head.find((e): e is Reservation => e.type === "reserve" && e.idempotencyKey === r.idempotencyKey);
       if (prior) {
         check(prior.fingerprint === fingerprint, "idempotency conflict");
+        this.#requireConsent(this.#grants.find(g => g.id === prior.grant)!);
         return { kind: "replayed" as const, status: status(prior) };
       }
       const g = this.#grants.find(v => v.id === r.grant);
@@ -162,6 +178,8 @@ export class InMemorySerializableStore implements ConsentReservationStore {
       check(clock.trusted === true && clock.validHash === true && typeof clock.height === "bigint" && clock.height >= 0n && clock.height <= v.lastHeight &&
         clock.generation === v.scope.generation && Number.isSafeInteger(clock.now) && clock.now >= g.grantedAt && clock.now < Math.min(g.expires, v.expires), "review expired or stale");
       if (head !== this.#events) continue;
+      this.#requireConsent(g);
+      if (head !== this.#events) continue;
       this.#events = [...head, record];
       this.#fault?.("after");
       return { kind: "committed" as const, status: status(record) };
@@ -184,6 +202,7 @@ export class InMemorySerializableStore implements ConsentReservationStore {
     check(!this.#events.some(e => e.type === "terminal" && e.key === attempt.idempotencyKey ||
       (e.type === "conflict" || e.type === "quarantine") && touched(e,attempts).some(d =>
         attempt.gross.some(a => a.resource === d.resource))), "terminal or disputed exposure");
+    this.#requireConsent(grant);
     const now = this.#clock();
     check(now.trusted === true && Number.isSafeInteger(now.now) && now.now >= this.#highTime, "untrusted exposure clock");
     this.#highTime = now.now;

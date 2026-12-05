@@ -1,9 +1,24 @@
+import { SyntheticTermsReview } from "@bark/frontier-compliance/hooks";
+import { matrixFixture } from "@bark/frontier-compliance/test-kit";
+import { InMemorySerializableStore as Store, type ConsentPolicy } from "../src/store.js";
 import { readFileSync } from "node:fs";
 import type { Quote } from "@bark/quote";
 import { priceTerms } from "../src/terms.js";
-import { reviewQuote } from "../src/quote.js";
+import { reviewQuote as rawReviewQuote, type Review } from "../src/quote.js";
 import type { Request, Grant } from "../src/store.js";
 import type { FeeSheet } from "../src/waterfall.js";
+
+const matrix = matrixFixture("quote", "consent");
+export const reviewQuote = (...args: Parameters<typeof rawReviewQuote>) => rawReviewQuote(args[0], args[1], args[2], matrix);
+export const currentTerms = (review: Review) => ({ scope: JSON.stringify([review.scope.operation, review.scope.role]),
+  version: "synthetic-terms-v1", hash: "a".repeat(64) });
+export const acceptances = new SyntheticTermsReview(() => 100n);
+export const consentPolicy: ConsentPolicy = { matrix, acceptances, currentTerms };
+export class InMemorySerializableStore extends Store {
+  constructor(...args: ConstructorParameters<typeof Store>) {
+    super(args[0], args[1], args[2], args[3], consentPolicy);
+  }
+}
 
 export const fixture = { synthetic: true, profile: "test" } as const;
 const file = JSON.parse(readFileSync(new URL("../../test/fee-sheet.synthetic.json", import.meta.url), "utf8"));
@@ -27,6 +42,7 @@ export function grant(id: string, operation = "op", x = 1_000n, gas = 40n): Gran
     totalPotentialDebit, aggregateRetryBound: { maxAttempts: 2, totalPotentialDebit: [fee(1_000n).amount, fee(50n, G).amount] } };
   const review = reviewQuote(quote, { account: "payer", role: "owner", operation, sheetVersion: "synthetic-v1",
     generation: 1n, operationExpiry: 210, evidenceExpiry: 195, sheetExpiry: 220 }, terms);
+  acceptances.accept(review.scope.account, currentTerms(review), currentTerms(review));
   return { id, review, grantedAt: 101, expires: 190 };
 }
 export function request(g: Grant, version = 0n): Request {

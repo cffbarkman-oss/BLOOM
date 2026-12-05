@@ -1,3 +1,4 @@
+import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
 import { createHash } from "node:crypto";
 import { canonicalJson, createDisclosure, type AssetAmount, type AssetIdentity, type DisclosureData } from "@bark/quote";
 import { matchTerms, type SyntheticTerms } from "./terms.js";
@@ -32,7 +33,13 @@ export interface ReviewScope {
   readonly sheetVersion: string; readonly generation: bigint;
   readonly operationExpiry: number; readonly evidenceExpiry: number; readonly sheetExpiry: number;
 }
-export function reviewQuote(input: DisclosureData, scope: ReviewScope, terms: SyntheticTerms) {
+export function reviewQuote(input: DisclosureData, scope: ReviewScope, terms: SyntheticTerms, matrix?: MatrixSource) {
+  requireHook("quote", { input, scope, terms }, matrix);
+  return reconstructReview(input, scope, terms);
+}
+
+/** Recompute stored evidence for reconciliation without issuing a new quote. */
+function reconstructReview(input: DisclosureData, scope: ReviewScope, terms: SyntheticTerms) {
   const quote = createDisclosure(input);
   check(quote.payer === scope.account && quote.payer && quote.aggregateRetryBound && scope.role.trim() && scope.operation.trim() && scope.sheetVersion.trim(), "incomplete review scope");
   check([scope.operationExpiry, scope.evidenceExpiry, scope.sheetExpiry].every(v => Number.isSafeInteger(v) && v >= 0) && typeof scope.generation === "bigint" && scope.generation >= 0n, "invalid scope validity");
@@ -59,3 +66,9 @@ export function reviewQuote(input: DisclosureData, scope: ReviewScope, terms: Sy
     expires: Math.min(quote.expiry.expiresAt, scope.operationExpiry, scope.evidenceExpiry, scope.sheetExpiry) });
 }
 export type Review = ReturnType<typeof reviewQuote>;
+
+export function verifyStoredReview(stored: Review): Review {
+  const review = reconstructReview(stored.quote, stored.scope, stored.terms);
+  check(review.digest === stored.digest, "invalid stored grant");
+  return review;
+}

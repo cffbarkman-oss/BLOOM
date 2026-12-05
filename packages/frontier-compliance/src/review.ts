@@ -1,7 +1,9 @@
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 
+import { flagEnabled } from "@bark/frontier-gates/flags";
+
 function testProfile(): void {
-  if (requireAssumption("ASSUME-Q05-DENY-EFFECTFUL").profile !== "test") requireDecision("Q05");
+  if (requireAssumption("ASSUME-Q05-DENY-EFFECTFUL").profile !== "test" || flagEnabled("F14")) requireDecision("Q05");
 }
 
 // Host-resolved opaque scope binds the account, action, environment and locale.
@@ -46,14 +48,14 @@ export class SyntheticTermsReview {
     return record;
   }
 
-  requireBeforeConsent(subject: string, current: Terms): void {
+  requireBeforeConsent(subject: string, current: Terms, grantedAt?: bigint): void {
     const record = this.#records.get(JSON.stringify([subject, current.scope]));
     if (!record || !valid(current) || record.version !== current.version || record.hash !== current.hash
-      || record.acceptedAt > this.#now()) throw Error("terms-acceptance-required");
+      || record.acceptedAt > this.#now() || (grantedAt !== undefined && record.acceptedAt > grantedAt)) throw Error("terms-acceptance-required");
   }
 }
 
-export interface RetentionRule {
+interface SyntheticReviewSchedule {
   readonly matrixVersion: string;
   readonly recordClass: string;
   readonly purpose: string;
@@ -63,7 +65,7 @@ export interface RetentionRule {
 // For an already collected synthetic record. The caller supplies authoritative
 // hold and unresolved-obligation status for this specific record and purpose.
 export function retentionReview(
-  rule: RetentionRule | undefined,
+  rule: SyntheticReviewSchedule | undefined,
   record: { matrixVersion: string; recordClass: string; purpose: string; trigger: bigint },
   now: bigint, held: boolean | undefined, unresolved: boolean | undefined,
 ): "policy-unavailable" | "held" | "not-due" | "disposal-review" {

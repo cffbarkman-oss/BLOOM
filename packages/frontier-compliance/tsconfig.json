@@ -7,11 +7,21 @@
   },
   "include": [
     "src/**/*.ts",
-    "test/**/*.ts"
+    "test/**/*.ts",
+    "test-kit/**/*.ts"
   ],
   "references": [
     {
       "path": "../frontier-gates"
+    },
+    {
+      "path": "../compliance"
+    },
+    {
+      "path": "../community"
+    },
+    {
+      "path": "../market"
     }
   ]
 }

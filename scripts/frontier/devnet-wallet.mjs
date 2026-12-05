@@ -25,7 +25,7 @@ if (validity?.value !== false) throw Error("Synthetic blockhash isolation unknow
 const fixture = scenario();
 try {
   fixture.host.genesis = genesis;
-  await assert.rejects(rehearse(fixture.host, fixture.store, fixture.unsigned), /matrix-unapproved/);
+  await assert.rejects(rehearse(fixture.host, fixture.store, fixture.unsigned), { name: "OwnerDecisionPending", message: /Q05/ });
   assert.deepEqual([fixture.state.signs, fixture.state.simulations, fixture.state.dispatches], [0, 0, 0]);
   console.log("Devnet genesis verified. Q05 blocked the wallet rehearsal before signing.");
 } finally { fixture.clean(); }

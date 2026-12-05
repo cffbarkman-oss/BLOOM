@@ -1,3 +1,8 @@
+import { matrixFixture } from "@bark/frontier-compliance/test-kit";
+import { openSimulation as open } from "../src/session.js";
+
+export const matrix = matrixFixture("claim-reserve", "claim-handoff", "expense-reserve");
+export const openSimulation = (policy: Policy, now: () => bigint) => open(policy, now, matrix);
 import type { ClaimRequest } from "@bark/ledger";
 import type { Collection, Delivery, Effect, Direction, Earning, Grant, Policy, Price } from "../src/session.js";
 

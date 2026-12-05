@@ -22,4 +22,4 @@ Markers for this package are recorded in the [Frontier TODO registry](../../fron
 
 ## Tests
 
-3 test file(s) under `packages/frontier-wallet/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.
+4 test files under `packages/frontier-wallet/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.

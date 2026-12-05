@@ -1,8 +1,10 @@
+import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
 import { canonicalJson, quoteHash, validateDisclosure, type ConsentContext } from "@bark/quote";
 import { amount } from "./guard.js";
 import { type Request, type ConsentReservationStore } from "./store.js";
 
-export function consumeConsent(store: ConsentReservationStore, request: Request) {
+export async function consumeConsent(store: ConsentReservationStore, request: Request, matrix?: MatrixSource) {
+  requireHook("consent", request, matrix);
   return store.commitReservation(request);
 }
 

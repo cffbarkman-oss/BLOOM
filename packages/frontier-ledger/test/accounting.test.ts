@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as publicLedger from "../src/index.js";
 import { spawnSync } from "node:child_process";
-import { openSimulation, splitCreatorShare } from "../src/session.js";
+import { splitCreatorShare } from "../src/session.js";
+import { openSimulation, matrix } from "./fixtures.synthetic.js";
 import { DAY, holderWeights } from "../src/holders.js";
 import { decodeFraction, exact, plus } from "../src/exact.js";
 import { claim, collection, delivery, direction, earning, policy, price, occurrence, grant } from "./fixtures.synthetic.js";
@@ -225,7 +226,7 @@ test("equivalent histories and replay preserve exact lot state, custody and one-
 test("§5a.3.12 restore binds every complete frame to the acknowledged checkpoint", async () => {
   const { openHistory, restoreHistory } = await import("../src/replay.js");
   const p = policy(), now = () => 98n;
-  const h = openHistory(p, now);
+  const h = openHistory(p, now, matrix);
   const r = claim(1n);
   for (const c of [{ kind: "accrue", args: [earning(1n)] }, { kind: "collect", args: [collection(1n)] },
   { kind: "reserve", args: [r, price, grant(r)] }, { kind: "settle", args: [delivery(1n)] }] as const) {
@@ -233,13 +234,13 @@ test("§5a.3.12 restore binds every complete frame to the acknowledged checkpoin
     assert.equal(h.append(structuredClone(c) as import("../src/replay.js").Command), "accepted");
     const { head, bytes } = h.checkpoint();
     for (let i = previous.bytes.length + 1; i < bytes.length; i++)
-      assert.throws(() => restoreHistory(p, bytes.subarray(0, i), previous.head, now));
-    assert.deepEqual(restoreHistory(p, bytes, head, now).snapshot(), h.snapshot());
-    assert.throws(() => restoreHistory(p, previous.bytes, head, now));
-    assert.throws(() => restoreHistory(p, Buffer.concat([bytes, bytes]), head, now));
+      assert.throws(() => restoreHistory(p, bytes.subarray(0, i), previous.head, now, matrix));
+    assert.deepEqual(restoreHistory(p, bytes, head, now, matrix).snapshot(), h.snapshot());
+    assert.throws(() => restoreHistory(p, previous.bytes, head, now, matrix));
+    assert.throws(() => restoreHistory(p, Buffer.concat([bytes, bytes]), head, now, matrix));
   }
   const { head, bytes } = h.checkpoint();
-  const recovered = restoreHistory(p, bytes, head, now);
+  const recovered = restoreHistory(p, bytes, head, now, matrix);
   recovered.append({ kind: "settle", args: [delivery(1n)] });
   assert.equal(recovered.snapshot().receipts.length, 1);
 });

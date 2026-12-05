@@ -47,6 +47,7 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A14](../handoff/astra-A14-f10-onchain-settlement.md) | ASSUME-SETTLEMENT-OPTION-3, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q06-UNASSIGNED | STOP at funding proof. Neither candidate supplies qualified segregated backing for a creator payout. |
 | [A15](../handoff/astra-A15-f11-conduct-mev.md) | ASSUME-Q04-NONE | Offline conduct measurement. All F6 control selections require written Q04 and G8 review. |
 | [A16](../handoff/astra-A16-f14-compliance.md) | ASSUME-Q05-DENY-EFFECTFUL | Synthetic terms, retention review and F9 rehearsal gating. Sol 60 and complete effect coverage are outstanding. |
+| [A16b](../handoff/astra-A16b-f14-hooks-deny-all.md) | ASSUME-Q05-DENY-EFFECTFUL | Test-profile Sol 60 effect checks. G10 and direct recon integration remain open. |
 | [A17](../handoff/astra-A17-f15-boundary-items.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q09-NO-CALIBRATION-SOURCE | STOP at pause-layout qualification. Devnet paper calibration also lacks an admitted fill corpus. |
 | [A18](../handoff/astra-A18-f12-ui-foundation.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic dark web preview only. Q13 and independent G9 review remain open. |
 | [A19](../handoff/astra-A19-f12-r1-screens.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | Fixture screens and read-only devnet smoke. F3 review binding and atomic consumption pending. |

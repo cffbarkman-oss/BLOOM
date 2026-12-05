@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { InMemorySerializableStore } from "../src/store.js";
 import { consumeConsent } from "../src/consent.js";
-import { reviewQuote } from "../src/quote.js";
-import { clock, fixture, grant, request } from "./fixtures.synthetic.js";
+import { InMemorySerializableStore, reviewQuote, consentPolicy, clock, fixture, grant, request } from "./fixtures.synthetic.js";
 import { runStoreContract } from "./store-contract.synthetic.js";
 
 test("one-use and shared source races against the store contract", async () => {
@@ -18,7 +16,7 @@ test("before and after publication crashes replay from detached committed checkp
   for (const point of ["before", "after"]) {
     const db = new InMemorySerializableStore([g], g.review.caps, clock, where => { if (where === point) throw Error(point); });
     const old = db.checkpoint();
-    await assert.rejects(consumeConsent(db, r), new RegExp(point));
+    await assert.rejects(consumeConsent(db, r, consentPolicy.matrix), new RegExp(point));
     const { snapshot, anchor } = db.checkpoint();
     const restarted = new InMemorySerializableStore([g], g.review.caps, clock);
     if (point === "after") assert.throws(() => restarted.restore(old.snapshot, anchor), /continuity/);
@@ -29,7 +27,7 @@ test("before and after publication crashes replay from detached committed checkp
     }
     restarted.restore(structuredClone(snapshot), anchor);
     assert.equal(Boolean(await restarted.replay(r.idempotencyKey)), point === "after");
-    assert.equal((await consumeConsent(restarted, r)).kind, point === "after" ? "replayed" : "committed");
+    assert.equal((await consumeConsent(restarted, r, consentPolicy.matrix)).kind, point === "after" ? "replayed" : "committed");
     assert.deepEqual(restarted.projection("op").holds, g.review.gross);
     assert.equal(restarted.history().length, 1);
   }

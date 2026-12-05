@@ -10,7 +10,7 @@ Scoped terms acceptance and retention review for synthetic F14 qualification.
 
 ## Public API
 
-The [package manifest](../../../packages/frontier-compliance/package.json) identifies the entry point. The [public source entry](../../../packages/frontier-compliance/src/index.ts) expose the package contract; read the source for the full list.
+The root exposes no runtime implementation. The `hooks` subpath checks the named Q05 assumption, F14 release flag and test profile before permitting a synthetic match. The `test-kit` subpath builds a synthetic matrix for explicitly named test operations. Internal publication adapters and the privacy worker exercise the wave-3 contracts. [Counsel packet](../../frontier/F14-COUNSEL-PACKET.md)
 
 ## Stability
 
@@ -22,4 +22,4 @@ Markers for this package are recorded in the [Frontier TODO registry](../../fron
 
 ## Tests
 
-1 test file(s) under `packages/frontier-compliance/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.
+2 test files under `packages/frontier-compliance/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.

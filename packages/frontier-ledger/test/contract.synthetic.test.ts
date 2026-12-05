@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { openSimulation } from "../src/session.js";
+import { openSimulation } from "./fixtures.synthetic.js";
 import { claim, collection, delivery, direction, earning, grant, occurrence, policy, price } from "./fixtures.synthetic.js";
 
 test("wave-3 public ledger kit runs on isolated test-profile sessions", () => {

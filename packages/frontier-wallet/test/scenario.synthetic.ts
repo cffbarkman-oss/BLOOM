@@ -1,3 +1,5 @@
+import { profile } from "@bark/frontier-gates/profile";
+import { matrixFixture } from "@bark/frontier-compliance/test-kit";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -58,7 +60,8 @@ export function scenario(version: Version = "legacy", override: Partial<Consumed
   const store = new FixtureReservation(directory, c);
   // Test-only row bound to this particular reviewed reservation.
   const approvedBinding = binding(c);
-  const host: FixtureHost = { eligibility: { evaluate: consent => binding(consent) === approvedBinding ? "permit" : "deny" },
+  const host: FixtureHost = { ...(profile === "test" && { matrix: matrixFixture("wallet-handoff", "wallet-verified", "wallet-simulation", "wallet-dispatch") }),
+    eligibility: { evaluate: consent => binding(consent) === approvedBinding ? "permit" : "deny" },
     selected: () => ({ account, wallet }), session,
     genesis: { async getGenesisHash() { return devnetGenesis; } }, now: () => state.now, height: () => state.height,
     async simulate() { state.simulations++; return true; }, async dispatch() { state.dispatches++; } };

@@ -1,3 +1,4 @@
+import type { MatrixSource } from "@bark/frontier-compliance/hooks";
 import { createHash } from "node:crypto";
 import { check } from "./exact.js";
 import { openSimulation, type Policy } from "./session.js";
@@ -39,9 +40,9 @@ function hash(content: string) {
 }
 
 /** In-memory frame model. The expected head for restore comes from outside the supplied bytes. */
-export function openHistory(policy: Policy, now: () => bigint) {
+export function openHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource) {
   let time = 0n;
-  const session = openSimulation(policy, () => time);
+  const session = openSimulation(policy, () => time, matrix);
   const frames: string[] = [];
   let head = hash(encode(policy));
   function append(command: Command) {
@@ -61,13 +62,13 @@ export function openHistory(policy: Policy, now: () => bigint) {
   return { append, snapshot: session.snapshot, checkpoint: () => ({ head, bytes: Buffer.from(frames.join(""), "utf8") }) };
 }
 
-export function restoreHistory(policy: Policy, bytes: Uint8Array, expectedHead: string, now: () => bigint) {
+export function restoreHistory(policy: Policy, bytes: Uint8Array, expectedHead: string, now: () => bigint, matrix?: MatrixSource) {
   const serialized = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   const records = serialized.split("\n");
   check(records.pop() === "", "incomplete frame");
   let time = 0n;
   let replaying = true;
-  const history = openHistory(policy, () => replaying ? time : now());
+  const history = openHistory(policy, () => replaying ? time : now(), matrix);
   for (const raw of records) {
     const frame = decode(raw);
     check(frame.synthetic === true && typeof frame.time === "bigint" && typeof frame.payload === "string", "invalid frame");
