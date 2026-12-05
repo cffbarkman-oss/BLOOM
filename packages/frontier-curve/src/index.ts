@@ -4,4 +4,6 @@ import { profile } from "@bark/frontier-gates/profile";
 import { flagEnabled } from "@bark/frontier-gates/flags";
 
 export type { ProviderFillAdapter } from "./model.synthetic.js";
-if (profile !== "test" || flagEnabled("F02")) requireDecision("Q01");
+if (profile !== "test" || flagEnabled("F02") || flagEnabled("F01")) requireDecision("Q01");
+export type { EngineAdapter, EngineQuote, Crossing } from "./engine.js";
+export type { RationalCurveState, ReservePolicy } from "./policy.js";

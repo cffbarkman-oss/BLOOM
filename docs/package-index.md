@@ -49,7 +49,7 @@ checks coverage and required sections for both locations.
 | [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
 | [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 14 | - | - |
 | [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 7 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |
-| [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 6 | @bark/frontier-gates | - |
+| [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 10 | @bark/frontier-gates | - |
 | [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 8 | @bark/frontier-gates | - |
 | [@bark/frontier-fees](../docs/packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 10 | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance | - |
 | [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 7 | @bark/frontier, @bark/solana | - |
@@ -98,7 +98,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 14 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 67 packages, 3820 tests.
+**Totals:** 67 packages, 3824 tests.
 
 ## Package READMEs
 
@@ -501,6 +501,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/frontier-curve` ([src/index.ts](../packages/frontier-curve/src/index.ts))
   - Types only from [src/model.synthetic.ts](../packages/frontier-curve/src/model.synthetic.ts): `ProviderFillAdapter`.
+  - Types only from [src/engine.ts](../packages/frontier-curve/src/engine.ts): `Crossing`, `EngineAdapter`, `EngineQuote`.
+  - Types only from [src/policy.ts](../packages/frontier-curve/src/policy.ts): `RationalCurveState`, `ReservePolicy`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 

@@ -290,6 +290,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs)
 - [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs)
 - [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs)
+- [scripts/frontier-curve-contract.synthetic.mjs](../../scripts/frontier-curve-contract.synthetic.mjs)
 - [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs)
 - [scripts/frontier-fees-kit.synthetic.mjs](../../scripts/frontier-fees-kit.synthetic.mjs)
 - [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs)
@@ -402,7 +403,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (52)
+## Environment variable names (53)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -444,6 +445,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_FRONTIER_PROFILE` | `packages/frontier-gates/src/profile.ts:11` |
 | `BARK_LOCALNET` | `packages/frontier-localnet/src/harness.localnet.ts:17` |
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:139`, `packages/telemetry/test/observability.synthetic.test.ts:183`, `packages/telemetry/test/observability.synthetic.test.ts:185`, `packages/telemetry/test/observability.synthetic.test.ts:191`, `packages/telemetry/test/observability.synthetic.test.ts:192` |
+| `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:14`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
 | `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:333`, `packages/integration/test/openapi-contract.synthetic.test.ts:334`, `packages/integration/test/openapi-contract.synthetic.test.ts:338`, `packages/integration/test/openapi-contract.synthetic.test.ts:339`, `packages/integration/test/openapi-contract.synthetic.test.ts:935`, `packages/integration/test/openapi-contract.synthetic.test.ts:936`, `packages/integration/test/openapi-contract.synthetic.test.ts:957`, `packages/integration/test/openapi-contract.synthetic.test.ts:958`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:64`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:65`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:68`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/server/src/server.ts:244`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
@@ -944,6 +946,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/execution/src/sniper.ts](../../packages/execution/src/sniper.ts) | `validateSniperConfig` |
 | [packages/frontier-compliance/src/review.ts](../../packages/frontier-compliance/src/review.ts) | `JSON.stringify` |
 | [packages/frontier-curve/src/corpus.ts](../../packages/frontier-curve/src/corpus.ts) | `validate` |
+| [packages/frontier-curve/src/engine.ts](../../packages/frontier-curve/src/engine.ts) | `BigInt` |
 | [packages/frontier-fees/src/quote.ts](../../packages/frontier-fees/src/quote.ts) | `BigInt` |
 | [packages/frontier-fees/src/store.ts](../../packages/frontier-fees/src/store.ts) | `BigInt` |
 | [packages/frontier-fees/src/waterfall.ts](../../packages/frontier-fees/src/waterfall.ts) | `validate` |

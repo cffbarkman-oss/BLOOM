@@ -20,6 +20,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@bark/curve": "0.1.0",
     "@bark/harness": "0.1.0"
   }
 }

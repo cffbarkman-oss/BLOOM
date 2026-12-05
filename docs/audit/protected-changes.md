@@ -54,6 +54,7 @@ approval of its behavior or qualification of a deployment.
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
+| whole:packages/frontier-curve/ | 36261c23f20aa847eace2292614d59f0ad4f1647425cf3c6904ce323a8b9ad23 | self | A02c test-only F1 reserve policies and contract coverage | frontier review: pending |
 | whole:packages/frontier-liquidity/ | 5508144d5422e2496ad1c0a9a2c5fe8b80e5e4c3c909f7d5298a445f9386917e | self | A23c test-only localnet harness and controller integration | frontier review: pending |
 | whole:packages/frontier-localnet/ | 35ee089909f47a1a00b06cc6487b5bc790fbe20116a7657c4f297be39857d739 | self | A23c test-only localnet harness and controller integration | frontier review: pending |
 | whole:programs/bark-liquidity-controller/ | b588d4f0ea7c615bdef3c94b790c3940164386b60cef84b107193a52fb714223 | self | A23c test-only localnet harness and controller integration | frontier review: pending |

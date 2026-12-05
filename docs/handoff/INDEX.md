@@ -115,6 +115,7 @@ Code written and tests passing do not establish independent review or production
 | [wave4-87](wave4-87-skip-records-and-stop-taxonomy.md) | 2026-12-05 | `5a3ce06` | 3,868 / 3,733 / 135 / 0 | pass — runner skip records, redaction, STOP classification and generated skip-run visibility are implemented; all three historical skips are recorded as unverified inferences. |
 | [astra-A01](astra-A01-gates-and-boundary.md) | 2026-12-04 | `ae651ed` | 2,625 / 2,539 / 86 / 0 | pass — Build @bark/frontier-gates: owner-decision and assumption gates, profile and clu |
 | [astra-A02](astra-A02-f1-curve-engine.md) | 2026-12-04 | `2c8f72f` | unknown / unknown / unknown / unknown | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState. |
+| [astra-A02c](astra-A02c-f1-curve-engine-rework.md) | 2026-12-05 | pending runner commit | 3,883 / 3,748 / 135 / 0 | pass-with-limitations — both candidates run in the test profile. The v1 property domain and two v1 exact-policy contract cases cannot represent the design. |
 | [astra-A03](astra-A03-f3-fees-consent.md) | 2026-12-04 | `0c51ee3` | 2,625 / 2,539 / 86 / 0 | STOP — the specified injected store cannot guarantee atomic consent consumption at `fabb67e`. |
 | [astra-A03b](astra-A03b-f3-atomic-consent-store.md) | 2026-12-05 | `dbc3281` | 3,756 / 3,621 / 135 / 0 | stop — the runner recorded STOP at the pre-commit frontier-status gate (dbc3281). Technical assessment at handoff: the synthetic consent store passes its contract tests. G3 remains open pending fee-policy approval, database qualification and independent integration evidence. |
 | [astra-A04](astra-A04-f4-reconciliation.md) | 2026-12-04 | `bbc35ea` | 2,625 / 2,539 / 86 / 0 | STOP — native successor custody and protection evidence required for observeGraduation is unavailable. |
@@ -150,7 +151,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A21b-1](astra-A21b-1-f13-review-astra-code.md) | 2026-12-05 | `e22b103` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — independent frontier review delivered with eleven open findings; G6 and the frontier part of G11 fail for closure, and source-contract regressions for effect/evidence-integrity findings need owning-team behavioral validation. |
 | [astra-A21b-2](astra-A21b-2-f13-review-recon-code.md) | 2026-12-05 | `c184299` | 3,860 / 3,725 / 135 / 0 | pass — independent recon review delivered with two open findings and explicit gate verdicts. |
 | [astra-A22](astra-A22-synthetic-e2e-composition.md) | 2026-12-05 | `4498789` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding. |
-| [astra-A23c](astra-A23c-localnet-harness-rework.md) | 2026-12-05 | pending runner commit | 3,871 / 3,736 / 135 / 0 | pass — cached Agave ran the synthetic localnet lifecycle and the A12b controller corpus. |
+| [astra-A23c](astra-A23c-localnet-harness-rework.md) | 2026-12-05 | `b2a8890` | 3,871 / 3,736 / 135 / 0 | pass — cached Agave ran the synthetic localnet lifecycle and the A12b controller corpus. |
 
 ## Skip records
 
