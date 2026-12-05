@@ -28,4 +28,5 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | --- | --- | --- |
 | [A04](../handoff/astra-A04-f4-reconciliation.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | STOP before runtime use. Native successor protection evidence is pending. |
 | [A05](../handoff/astra-A05-f5-claims-ledger.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | Offline fixture accounting only. G5 and F10 delivery qualification remain open. |
+| [A06](../handoff/astra-A06-f16a-execution-orders.md) | ASSUME-Q14-OFF | STOP at AUD-006. The evidence required to authorize a replacement order is unresolved. |
 | [A07](../handoff/astra-A07-f16b-venues-auth-launch.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q03-SYNTHETIC-FEE-SHEET | STOP before runtime use. AUD-050 requires the Q03 recipient rate basis. |
