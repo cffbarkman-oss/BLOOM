@@ -105,6 +105,9 @@
     },
     {
       "path": "../notify"
+    },
+    {
+      "path": "../search"
     }
   ]
 }

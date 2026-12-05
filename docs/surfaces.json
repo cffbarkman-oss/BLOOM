@@ -1384,6 +1384,19 @@
         "code": "not_implemented"
       },
       "evidenceShape": "{synthetic: true, acknowledged: true, id, acknowledgedAt}; idempotent by own notification ID"
+    },
+    "/v1/search": {
+      "cli": null,
+      "why": "Synthetic viewer-scoped search requires a trusted host binding.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Visible-only matches and suggestions; versioned ranking components; null means unknown."
     }
   }
 }

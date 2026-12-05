@@ -152,3 +152,14 @@ against the base of the PR or push, not only the generated file in the checkout.
   the inbox read only; acknowledgement remains excluded from its interface.
   This is additive to existing contracts and does not authorize external
   sending, wallet tracking, or claim eligibility.
+
+## 0.1.0 — 2026-12-05 (cross-entity search, wave3-64)
+
+- Adds `GET /v1/search`, a read-only, synthetic cross-entity search route.
+  A verified read credential, trusted principal binding and explicit
+  synthetic search configuration are required. Visibility is rechecked
+  before ranking, total counts and suggestions. Results report a versioned
+  ranking and neutral similar-name labels; no risk, popularity or other
+  endorsement score is implied. Query and viewer scope bind the opaque cursor.
+- This is additive; existing token and marketplace search contracts remain
+  unchanged. See [the search backend guide](search.md).

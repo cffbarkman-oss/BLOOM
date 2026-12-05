@@ -14,6 +14,8 @@ import { createServer, KeyIdentityProvider, type KeyBinding, type ServerOptions,
 import { createFixture, now, projectId, token } from "./fixtures/launchpad.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
+import { type SearchAudience } from "@bark/search";
+import { searchFixture } from "./fixtures/search-contract.synthetic.js";
 import { notificationFixture } from "./fixtures/notifications-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 
@@ -67,6 +69,7 @@ interface RequestCase {
   allowedStatus: number;
   socialBinding?: SocialPrincipalBinding;
   notifyBinding?: NotificationPrincipalBinding;
+  searchBinding?: SearchAudience;
 }
 /** Exercise the real request event with the same fixed local request each time.
  * No listeners, sockets, provider calls, signing, or effect-capable adapters. */
@@ -123,11 +126,16 @@ function setup(t: TestContext) {
   const market = marketFixture(clock);
   const social = socialFixture(clock);
   const notifications = notificationFixture(now);
+  const search = searchFixture(now);
   const launchpad = createFixture();
   const launchpadIdentity = launchpad.launchpad.identity.authenticate("Bearer " + token, now);
   assert.ok(launchpadIdentity);
   const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases].map(read => [read.path, read]));
   function requestFor(route: RouteDef): RequestCase {
+    if (route.searchScope !== undefined) {
+      const info: ReadCase = { path: route.path, query: { q: "Aurora" } };
+      return { target: target(route, info), allowedStatus: 200, searchBinding: search.binding };
+    }
     if (route.notifyScope !== undefined) {
       const info: ReadCase = { path: route.path, params: { notificationId: notifications.id } };
       return { target: target(route, info), allowedStatus: 200, notifyBinding: notifications.binding };
@@ -170,7 +178,7 @@ function setup(t: TestContext) {
     };
   }
   function create(scopes: Scope[], binding?: KeyBinding | null, socialBinding?: SocialPrincipalBinding | null,
-    notifyBinding?: NotificationPrincipalBinding | null) {
+    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null) {
     const keys = new KeyStore([{
       id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
       scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
@@ -183,6 +191,7 @@ function setup(t: TestContext) {
       r1: { synthetic: true, identity, ports: launchpad.launchpad.ports },
       social: { ...social.social, bind: id => id === fixture.credentialId ? socialBinding ?? null : null },
       notifications: { synthetic: true, backend: notifications.backend, bind: id => id === fixture.credentialId ? notifyBinding ?? null : null },
+      search: { synthetic: true, backend: search.backend, bind: id => id === fixture.credentialId ? searchBinding ?? null : null },
     });
   }
   const binding = (scopes: LaunchpadScope[]): KeyBinding => ({
@@ -192,7 +201,7 @@ function setup(t: TestContext) {
 }
 
 function requiresNoStore(route: RouteDef, status: number): boolean {
-  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.requiredScope ||
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.requiredScope ||
       (route.path === "/health" && status === 200));
 }
 
@@ -233,6 +242,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
     const scopes: string[] = route.launchpadScope !== undefined ? [route.launchpadScope]
       : route.r1Scope !== undefined ? ["read", "launchpad:read"]
       : route.r2Scope !== undefined ? [route.r2Scope]
+      : route.searchScope !== undefined ? ["read", "search:principal"]
       : route.notifyScope !== undefined ? ["read", "notification:principal", ...(route.notifyScope === "read+social-write" ? ["social:write"] : [])]
       : route.socialScope !== undefined ? ["read", "social:principal", ...(route.socialScope === "read+social-write" ? ["social:write"] : [])]
       : legacyRequired(route) === null ? [] : [legacyRequired(route)!];
@@ -250,7 +260,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
 
 test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
   const h = setup(t);
-  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined);
   for (const route of routes) {
     const request = h.requestFor(route);
     const required = legacyRequired(route);
@@ -348,6 +358,22 @@ test("notification reads and acknowledgements require exact read plus bound user
   }
 });
 
+test("search reads require exact read scope and a current bound principal", async t => {
+  const h = setup(t);
+  const route = ROUTES.find(route => route.searchScope !== undefined);
+  assert.ok(route);
+  const request = h.requestFor(route);
+  assert.ok(request.searchBinding);
+  assertResponse(await call(h.create([]), route, request, false), route, 401, label(route));
+  for (const scopes of subsets(legacyScopes)) {
+    for (const binding of [null, request.searchBinding]) {
+      const permitted = scopes.includes("read") && binding !== null;
+      assertResponse(await call(h.create(scopes, null, null, null, binding), route, request, true), route,
+        permitted ? request.allowedStatus : 403, label(route) + " " + JSON.stringify({ scopes, bound: binding !== null }));
+    }
+  }
+});
+
 test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
   for (const route of ROUTES) {
     // Each independent server has the same frozen local clock. Exercise a single
@@ -360,7 +386,7 @@ test("every route's declared window admits its budget, returns typed 429 at exha
       const request = h.requestFor(route);
       const server = h.create([...legacyScopes], h.binding([...launchpadScopes]),
         request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null);
+        request.notifyBinding ?? null, request.searchBinding ?? null);
       const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
       const context = label(route) + (authenticated ? " authorized" : " anonymous");
       for (let i = 0; i < max; i++) {

@@ -26744,6 +26744,306 @@
           }
         }
       }
+    },
+    "/v1/search": {
+      "get": {
+        "operationId": "getV1Search",
+        "summary": "search current visible tokens, projects and social content",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-search-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "search:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 60
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Synthetic viewer-scoped search requires a trusted host binding.",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Visible-only matches and suggestions; versioned ranking components; null means unknown."
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "Search text; at most 256 UTF-16 code units, with at least one searchable term or an exact address."
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPage"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Search responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Search responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Search responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Search responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Search responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Search responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Search responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Search responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -87404,6 +87704,158 @@
           "acknowledgedAt"
         ],
         "additionalProperties": false
+      },
+      "SearchRankingComponents": {
+        "type": "object",
+        "properties": {
+          "verifiedMatch": {
+            "type": "boolean"
+          },
+          "exactAddress": {
+            "type": "boolean"
+          },
+          "textMatch": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "3 exact name or ticker; 2 all exact words; 1 prefix or skeleton; 0 address only."
+          },
+          "recency": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "barkLaunched": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "verifiedMatch",
+          "exactAddress",
+          "textMatch",
+          "recency",
+          "barkLaunched"
+        ],
+        "additionalProperties": false
+      },
+      "SearchResultItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "token",
+              "project",
+              "profile",
+              "post",
+              "room"
+            ]
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "anyOf": [
+              {
+                "const": "similar name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "components": {
+            "$ref": "#/components/schemas/SearchRankingComponents"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "subjectId",
+          "title",
+          "ticker",
+          "address",
+          "label",
+          "components"
+        ],
+        "additionalProperties": false
+      },
+      "SearchPage": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "rankingVersion": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResultItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "synthetic",
+          "rankingVersion",
+          "items",
+          "total",
+          "suggestions"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -87456,6 +87908,11 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Host verifies notification:principal authority."
+      },
+      "bark-search-principal": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies search:principal authority."
       }
     }
   }

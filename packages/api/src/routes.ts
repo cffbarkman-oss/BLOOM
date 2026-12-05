@@ -42,6 +42,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   socialScope?: SocialScope;
   /** Explicitly configured private notifications; same read/write grant semantics as social. */
   notifyScope?: SocialScope;
+  /** Synthetic search requires a current host-bound read principal. */
+  searchScope?: "read";
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -296,6 +298,11 @@ export const NOTIFY_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 20 }, description: "acknowledge one own notification idempotently" },
 ];
 
+export const SEARCH_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/v1/search", auth: "key", searchScope: "read",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "search current visible tokens, projects and social content" },
+];
+
 export const ROUTES: RouteDef[] = [
   {
     method: "GET",
@@ -407,6 +414,7 @@ export const ROUTES: RouteDef[] = [
   ...R1_ROUTES,
   ...R2_ROUTES,
   ...NOTIFY_ROUTES,
+  ...SEARCH_ROUTES,
 ];
 
 export interface RouteMatch {

@@ -49,6 +49,7 @@
     "@bark/api-client": "0.1.0",
     "@bark/messaging": "0.1.0",
     "@bark/evidence": "0.1.0",
-    "@bark/notify": "0.1.0"
+    "@bark/notify": "0.1.0",
+    "@bark/search": "0.1.0"
   }
 }

@@ -13,6 +13,7 @@ import { ApiClientError, BarkApiClient, schemaProblems, type FetchTransport, typ
 import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
+import { searchFixture } from "./fixtures/search-contract.synthetic.js";
 import { notificationFixture } from "./fixtures/notifications-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
@@ -61,6 +62,7 @@ const r1Cases: ReadCase[] = [
   })),
 ];
 
+const searchCases: ReadCase[] = [{ path: "/v1/search", query: { q: "Aurora", limit: 1 }, token }];
 const notificationCases: ReadCase[] = [{ path: "/notifications/inbox", query: { limit: 1 }, token }];
 const marketProject = "synthetic-contract-market-project";
 const r2AdminToken = "bk_synthetic-contract-listing-fixture";
@@ -185,7 +187,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -251,7 +253,7 @@ test("OpenAPI paths and registered server routes are identical, with matching po
     for (const requirement of op.security) for (const key of Object.keys(requirement)) {
       assert.ok(document.components.securitySchemes[key]);
     }
-    const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope ?? route.r2Scope;
+    const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope ?? route.r2Scope ?? route.searchScope;
     if (requiredScope && route.auth === "key") assert.ok(op["x-required-scopes"].includes(requiredScope));
     if (route.r1Scope) {
       assert.equal(route.method, "GET");
@@ -284,7 +286,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
   }
   const serviceServer = serverFor({ store, now: fixture.clock, keys: social.keys, social: social.social,
     market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
-    notifications: notificationFixture(now).options("synthetic-system-key") });
+    notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key") });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
   await draftClient.request("POST /launchpad/projects", { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-seed-draft" });
@@ -294,7 +296,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases];
+  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases];
   const covered = [...legacy.cases, ...serviceCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -352,6 +354,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["GET", "/v1/views/r1/discovery", "/v1/views/r1/discovery?mode=paper&commitment=confirmed"],
     ["GET", "/v1/views/r2/marketplace", "/v1/views/r2/marketplace?mode=paper"],
     ["GET", "/notifications/inbox", "/notifications/inbox"],
+    ["GET", "/v1/search", "/v1/search?q=Aurora"],
     ["POST", "/notifications/inbox/:notificationId/ack", "/notifications/inbox/" + "a".repeat(64) + "/ack"],
   ] as const) {
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
@@ -438,7 +441,7 @@ test("seeded ordinary request variations preserve every registered route contrac
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases].map(value => [value.path, value]));
+  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
@@ -447,6 +450,7 @@ test("seeded ordinary request variations preserve every registered route contrac
     server = serverFor({ store, ...legacy.options, now: () => requestNow, keys: social.keys, market: market.market, intel: market.intel,
       r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
       notifications: notificationFixture(now).options("synthetic-system-key"),
+      search: searchFixture(now).options("synthetic-system-key"),
       social: { ...social.social, bind(id) {
         const binding = social.social.bind(id);
         return binding && { ...binding, canWrite: true };
@@ -484,7 +488,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   for (const [index, route] of ROUTES.entries()) {
     requestNow += route.rateLimit.windowSeconds;
     const read = reads.get(route.path);
-    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope) ? token : route.socialScope
+    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope) ? token : route.socialScope
       ? social.cases[0]!.token : legacy.token);
     await fc.assert(fc.asyncProperty(variations, async sample => {
       const actualMethod = sample.registeredMethod ? route.method : "PUT";

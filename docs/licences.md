@@ -51,6 +51,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/rewards` | @bark/rewards | 0.1.0 | MIT | `node_modules/@bark/rewards` |
 | `packages/rpc` | @bark/rpc | 0.1.0 | MIT | `node_modules/@bark/rpc` |
 | `packages/runner` | @bark/runner | 0.1.0 | MIT | `node_modules/@bark/runner` |
+| `packages/search` | @bark/search | 0.1.0 | MIT | `node_modules/@bark/search` |
 | `packages/series` | @bark/series | 0.1.0 | MIT | `node_modules/@bark/series` |
 | `packages/server` | @bark/server | 0.1.0 | MIT | `node_modules/@bark/server` |
 | `packages/simulate` | @bark/simulate | 0.1.0 | MIT | `node_modules/@bark/simulate` |

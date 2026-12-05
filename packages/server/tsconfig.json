@@ -29,6 +29,7 @@
     { "path": "../market" },
     { "path": "../evidence" },
     { "path": "../messaging" },
-    { "path": "../notify" }
+    { "path": "../notify" },
+    { "path": "../search" }
   ]
 }

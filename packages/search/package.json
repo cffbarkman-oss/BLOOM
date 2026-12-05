@@ -1,0 +1,25 @@
+{
+  "name": "@bark/search",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Synthetic cross-entity visibility-filtered search index with explainable ranking.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/community": "0.1.0",
+    "@bark/market": "0.1.0",
+    "@bark/messaging": "0.1.0",
+    "@bark/project": "0.1.0",
+    "@bark/projection": "0.1.0"
+  }
+}

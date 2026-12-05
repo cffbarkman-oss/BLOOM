@@ -26,3 +26,5 @@ export * from "./views/r2/paper.js";
 export * from "./views/r2/conditional.js";
 
 export type { NotificationInboxItem, NotificationInboxPage, NotificationAcknowledgement } from "./wire-notify.js";
+
+export type { SearchPage, SearchRankingComponents, SearchResultItem } from "./wire-search.js";

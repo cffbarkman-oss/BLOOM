@@ -1,0 +1,29 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../community"
+    },
+    {
+      "path": "../market"
+    },
+    {
+      "path": "../messaging"
+    },
+    {
+      "path": "../project"
+    },
+    {
+      "path": "../projection"
+    }
+  ]
+}
