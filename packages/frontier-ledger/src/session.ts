@@ -1,0 +1,321 @@
+import { requireAssumption } from "@bark/frontier-gates/decisions";
+import type { AssetIdentity, ClaimRequest, FundClass, SplitDirection } from "@bark/ledger";
+import { check, compare, exact, minus, plus, scale, type Exact } from "./exact.js";
+import { DAY, holderWeights, order, type History } from "./holders.js";
+
+export type Direction = SplitDirection & {
+  readonly purpose: "creator" | "holder-pool" | "charity-held";
+};
+export interface Version {
+  readonly id: string;
+  readonly effective: bigint;
+  readonly notice: bigint;
+  readonly directions: readonly Direction[];
+}
+export interface Policy {
+  readonly synthetic: true;
+  readonly project: string;
+  readonly asset: Extract<AssetIdentity, { kind: "chainAsset" }>;
+  readonly vault: string;
+  readonly holderMint: string;
+  readonly openingCustody: "verified-empty";
+  readonly exclusions: readonly string[];
+  readonly instructions: readonly { id: string; beneficiary: string; destination: string }[];
+  readonly versions: readonly Version[];
+  readonly thresholdCents: bigint;
+  readonly noticeSeconds: bigint;
+}
+export interface Effect {
+  readonly synthetic: true;
+  /** Canonical physical occurrence within the synthetic genesis (signature and invocation path). */
+  readonly effectId: string;
+  readonly manifest: {
+    readonly genesis: "synthetic-localnet"; readonly signature: string;
+    readonly invocation: string; readonly checkpoint: string; readonly verifier: "synthetic-fixture";
+    readonly succeeded: true; readonly complete: true
+  };
+  readonly finalized: boolean;
+  readonly verdict: "matched" | "unknown" | "mismatched";
+  readonly project: string;
+  readonly asset: AssetIdentity;
+}
+export interface Earning extends Effect {
+  readonly occurrence: bigint;
+  readonly creator: Exact;
+}
+export interface Collection extends Effect {
+  readonly vault: string;
+  readonly grossDebit: bigint;
+  readonly creator: bigint;
+  readonly operating: bigint;
+  readonly restricted: bigint;
+  readonly referral: bigint;
+}
+export interface Delivery extends Effect {
+  readonly claimKey: string;
+  readonly source: string;
+  readonly destination: string;
+  readonly sourceDebit: bigint;
+  readonly spendableCredit: bigint;
+  readonly otherDeltas: readonly bigint[];
+}
+export interface Closure extends Delivery {
+  readonly exposure: "permanently-closed";
+  readonly outcome: "verified-no-effect";
+}
+export interface Grant {
+  readonly synthetic: true;
+  readonly id: string;
+  readonly approved: true;
+  readonly request: ClaimRequest;
+  readonly destination: string;
+  readonly issued: bigint;
+  readonly expires: bigint;
+}
+export interface Price {
+  readonly synthetic: true;
+  readonly asset: AssetIdentity;
+  readonly centsPerUnit: Exact;
+  readonly issued: bigint;
+  readonly expires: bigint;
+}
+export interface Lot {
+  source: string; occurred: bigint; instruction: string; purpose: Direction["purpose"] | "holder" | "pending";
+  earned: Exact; remaining: Exact; locked: Exact;
+}
+type Bucket = "available" | "reserved" | "referral" | "external";
+export interface Movement { id: string; fundClass: FundClass; asset: AssetIdentity; from: Bucket; to: Bucket; units: bigint }
+
+function fingerprint(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) => {
+    if (typeof v === "bigint") return { integer: v.toString() };
+    if (v !== null && typeof v === "object" && !Array.isArray(v))
+      return Object.fromEntries(Object.entries(v).sort(([a], [b]) => order(a, b)));
+    return v;
+  });
+}
+function sameAsset(a: AssetIdentity, b: AssetIdentity) {
+  return fingerprint(a) === fingerprint(b);
+}
+export function splitCreatorShare(amount: Exact, directions: readonly Direction[]) {
+  const validated = exact(amount.numerator, amount.denominator);
+  const seen = new Set<string>();
+  let total = 0n;
+  for (const d of directions) {
+    check(d.source === "creator-share" && d.evidence.status === "observed" && d.evidence.reference.id &&
+      ["creator", "holder-pool", "charity-held"].includes(d.purpose) &&
+      d.beneficiaryInstructionId && !seen.has(d.beneficiaryInstructionId) &&
+      typeof d.shareMillionths === "bigint" && d.shareMillionths >= 0n && d.shareMillionths <= 1000000n, "invalid split");
+    seen.add(d.beneficiaryInstructionId);
+    total += d.shareMillionths;
+  }
+  check(total === 1000000n, "split sum");
+  return directions.map(direction => ({ direction, amount: scale(validated, direction.shareMillionths, 1000000n) }));
+}
+
+/** One isolated synthetic project, asset and vault. No RPC, dispatch or production storage. */
+export function openSimulation(input: Policy, now: () => bigint) {
+  requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
+  requireAssumption("ASSUME-SETTLEMENT-OPTION-3");
+  const p = structuredClone(input);
+  check(p.synthetic === true && p.openingCustody === "verified-empty" && p.project && p.vault && p.holderMint && p.asset.kind === "chainAsset" &&
+    p.asset.chain === "synthetic-localnet" && p.asset.assetId && p.asset.assetId !== p.holderMint &&
+    Number.isInteger(p.asset.decimals) && p.asset.decimals >= 0 && p.asset.decimals <= 255 &&
+    typeof p.thresholdCents === "bigint" && p.thresholdCents >= 0n && typeof p.noticeSeconds === "bigint" && p.noticeSeconds > 0n && p.versions[0]?.effective === 0n, "invalid simulation policy");
+  const instructions = new Map(p.instructions.map(i => [i.id, i]));
+  check(instructions.size === p.instructions.length && p.instructions.every(i => i.id && i.beneficiary && i.destination),
+    "invalid instructions");
+  const versions = p.versions;
+  check(new Set(versions.map(v => v.id)).size === versions.length, "duplicate version");
+  versions.forEach((v, i) => {
+    check(v.id && v.effective % DAY === 0n && (i === 0 || (v.notice >= versions[i - 1].effective &&
+      v.effective >= v.notice + p.noticeSeconds && v.effective > versions[i - 1].effective)), "invalid notice");
+  });
+  const effects = new Map<string, string>();
+  const faults: { effect: Delivery; reason: string }[] = [];
+  const lots: Lot[] = [];
+  const journal: Movement[] = [];
+  const receipts = new Map<string, Delivery>();
+  const released = new Set<string>();
+  const closes = new Map<bigint, string>();
+  const usedGrants = new Set<string>();
+  const claims = new Map<string, { grant: Grant; request: ClaimRequest; parts: { lot: Lot; amount: Exact }[] }>();
+  let held = false;
+  function quarantine(reason: string): never { held = true; throw new Error(reason); }
+  function inspect(kind: string, e: Effect) {
+    check(e.synthetic === true && e.effectId && e.finalized === true, "unqualified effect");
+    const m = e.manifest;
+    check(m && m.genesis === p.asset.chain && m.signature && m.invocation && m.checkpoint &&
+      m.verifier === "synthetic-fixture" && m.succeeded === true && m.complete === true &&
+      e.effectId === JSON.stringify([m.signature, m.invocation]), "incomplete effect identity");
+    if (e.verdict === "mismatched" && e.project === p.project && sameAsset(e.asset, p.asset)) {
+      quarantine("qualified contradictory evidence");
+    }
+    check(e.verdict === "matched", "unmatched effect");
+    const payload = fingerprint([kind, e]);
+    const old = effects.get(e.effectId);
+    if (old !== undefined && old !== payload) quarantine("conflicting physical effect");
+    check(e.project === p.project && sameAsset(e.asset, p.asset), "effect scope mismatch");
+    return { duplicate: old !== undefined, commit: () => effects.set(e.effectId, payload) };
+  }
+  function lot(source: string, occurred: bigint, instruction: string, purpose: Lot["purpose"], amount: Exact) {
+    if (amount.numerator) lots.push({ source, occurred, instruction, purpose, earned: amount, remaining: amount, locked: exact(0n) });
+  }
+  function move(id: string, fundClass: FundClass, from: Bucket, to: Bucket, units: bigint) {
+    if (units > 0n) journal.push({ id, fundClass, asset: p.asset, from, to, units });
+  }
+  function balance(fundClass: FundClass, bucket: Exclude<Bucket, "external">) {
+    check(!held, "custody unavailable");
+    return journal.filter(m => m.fundClass === fundClass).reduce((n, m) =>
+      n + (m.to === bucket ? m.units : 0n) - (m.from === bucket ? m.units : 0n), 0n);
+  }
+  function accrue(e: Earning) {
+    const event = inspect("earning", e);
+    if (event.duplicate) return;
+    check(!held && typeof e.occurrence === "bigint" && e.occurrence >= 0n && e.occurrence <= now(), "earning held");
+    const value = exact(e.creator.numerator, e.creator.denominator);
+    const version = versions.filter(v => v.effective <= e.occurrence).at(-1)!;
+    const period = e.occurrence / DAY * DAY;
+    if (closes.has(period)) quarantine("late earning after close");
+    let allocations;
+    try {
+      allocations = splitCreatorShare(value, version.directions);
+      check(allocations.every(a => a.direction.purpose !== "creator" || instructions.has(a.direction.beneficiaryInstructionId)),
+        "unapproved creator");
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      lot(e.effectId, e.occurrence, version.id, "pending", value);
+      event.commit();
+      return;
+    }
+    for (const a of allocations) lot(e.effectId, e.occurrence, a.direction.beneficiaryInstructionId, a.direction.purpose, a.amount);
+    event.commit();
+  }
+  function collect(e: Collection) {
+    const event = inspect("collection", e);
+    if (event.duplicate) return;
+    check(!held && e.vault === p.vault && [e.creator, e.operating, e.restricted, e.referral].every(x => typeof x === "bigint" && x >= 0n) &&
+      e.creator + e.operating + e.restricted + e.referral === e.grossDebit, "incomplete custody manifest");
+    move(e.effectId, "beneficiary-liabilities", "external", "available", e.creator);
+    move(e.effectId, "beneficiary-liabilities", "external", "referral", e.referral);
+    move(e.effectId, "bark-operating-money", "external", "available", e.operating);
+    move(e.effectId, "restricted-programme-funds", "external", "available", e.restricted);
+    event.commit();
+  }
+  function close(history: History & { project: string; mint: string; earningsComplete: boolean }) {
+    check(!held && history.project === p.project && history.mint === p.holderMint &&
+      history.earningsComplete === true && now() >= history.end &&
+      fingerprint([...history.excludedOwners].sort()) === fingerprint([...p.exclusions].sort()), "period unavailable");
+    const weights = holderWeights(history);
+    const digest = fingerprint({
+      ...history, accounts: [...history.accounts].sort((a, b) => order(a.id, b.id)),
+      excludedOwners: [...history.excludedOwners].sort(),
+      transfers: [...new Set(history.transfers.map(t => fingerprint(t)))].sort()
+    });
+    const old = closes.get(history.start);
+    if (old !== undefined) {
+      if (old !== digest) quarantine("conflicting closure");
+      return;
+    }
+    const sum = [...weights.values()].reduce((a, b) => a + b, 0n);
+    const holders = [...weights].filter(([, w]) => w > 0n).map(([owner, w]) => {
+      const bound = p.instructions.filter(i => i.beneficiary === owner);
+      check(bound.length === 1, "unknown holder instruction");
+      return { instruction: bound[0].id, w };
+    });
+    const pools = lots.filter(l => l.purpose === "holder-pool" && l.occurred >= history.start && l.occurred < history.end);
+    if (sum) for (const pool of pools) {
+      for (const h of holders) lot(pool.source, pool.occurred, h.instruction, "holder", scale(pool.remaining, h.w, sum));
+      pool.remaining = exact(0n);
+    }
+    closes.set(history.start, digest);
+  }
+  function plan(r: ClaimRequest, price: Price, grant: Grant) {
+    const t = now();
+    check(!held && r.synthetic === true && r.id && r.idempotencyKey && typeof r.amount === "bigint" && r.amount > 0n &&
+      r.projectId === p.project && sameAsset(r.assetOwed, p.asset) &&
+      instructions.get(r.beneficiaryInstructionId)?.beneficiary === r.beneficiaryId &&
+      r.conversionConsent.status === "unknown", "invalid claim");
+    check(grant.synthetic === true && grant.approved === true && grant.id && !usedGrants.has(grant.id) &&
+      typeof grant.issued === "bigint" && typeof grant.expires === "bigint" && grant.issued <= t && t < grant.expires && fingerprint(r) === fingerprint(grant.request) &&
+      grant.destination === instructions.get(r.beneficiaryInstructionId)!.destination, "unqualified grant");
+    check(price.synthetic === true && sameAsset(price.asset, p.asset) && typeof price.issued === "bigint" && typeof price.expires === "bigint" && price.issued <= t && t < price.expires &&
+      compare(scale(exact(price.centsPerUnit.numerator, price.centsPerUnit.denominator), r.amount, 1n), exact(p.thresholdCents)) >= 0n,
+      "threshold unavailable");
+    check(balance("beneficiary-liabilities", "available") >= r.amount, "insufficient backing");
+    let need = exact(r.amount);
+    const parts = [];
+    for (const l of [...lots].sort((a, b) => order(a.occurred, b.occurred) || order(a.source, b.source))) {
+      if (!need.numerator) break;
+      if ((l.purpose !== "creator" && l.purpose !== "holder") || l.instruction !== r.beneficiaryInstructionId) continue;
+      const free = minus(l.remaining, l.locked);
+      const amount = compare(need, free) < 0n ? need : free;
+      if (amount.numerator) parts.push({ lot: l, amount });
+      need = minus(need, amount);
+    }
+    check(need.numerator === 0n, "insufficient eligible rights");
+    return parts;
+  }
+  function canClaim(r: ClaimRequest, price: Price, grant: Grant) {
+    try {
+      if (claims.has(r.idempotencyKey)) return false;
+      plan(r, price, grant);
+      return true;
+    } catch { return false; }
+  }
+  function reserve(r: ClaimRequest, price: Price, grant: Grant) {
+    const old = claims.get(r.idempotencyKey);
+    if (old) {
+      check(fingerprint(old.request) === fingerprint(r) && fingerprint(old.grant) === fingerprint(grant), "claim key conflict");
+      return;
+    }
+    const parts = plan(r, price, grant);
+    const storedGrant = structuredClone(grant);
+    const request = structuredClone(r);
+    for (const part of parts) part.lot.locked = plus(part.lot.locked, part.amount);
+    move(r.idempotencyKey, "beneficiary-liabilities", "available", "reserved", r.amount);
+    usedGrants.add(grant.id);
+    claims.set(r.idempotencyKey, { request, parts, grant: storedGrant });
+  }
+  function settle(e: Delivery) {
+    const event = inspect("delivery", e);
+    if (event.duplicate) return;
+    const claim = claims.get(e.claimKey);
+    check(claim, "no reserved claim");
+    const r = claim.request;
+    check(!faults.some(f => f.effect.claimKey === e.claimKey), "claim under reconciliation");
+    if (released.has(e.claimKey) || receipts.has(e.claimKey) || e.source !== p.vault || e.destination !== instructions.get(r.beneficiaryInstructionId)!.destination ||
+      e.sourceDebit !== r.amount || e.spendableCredit !== r.amount || e.otherDeltas.length !== 0) {
+      faults.push({ effect: structuredClone(e), reason: "unexplained delivery" });
+      event.commit();
+      quarantine("unexplained delivery");
+    }
+    const receipt = structuredClone(e);
+    for (const part of claim.parts) {
+      part.lot.remaining = minus(part.lot.remaining, part.amount);
+      part.lot.locked = minus(part.lot.locked, part.amount);
+    }
+    move(e.effectId, "beneficiary-liabilities", "reserved", "external", r.amount);
+    receipts.set(e.claimKey, receipt);
+    event.commit();
+  }
+  function release(e: Closure) {
+    const event = inspect("final-no-effect", e);
+    if (event.duplicate) return;
+    const claim = claims.get(e.claimKey);
+    check(e.exposure === "permanently-closed" && e.outcome === "verified-no-effect" && claim && !held && !receipts.has(e.claimKey) && !released.has(e.claimKey) &&
+      e.source === p.vault && e.destination === instructions.get(claim.request.beneficiaryInstructionId)!.destination &&
+      e.sourceDebit === 0n && e.spendableCredit === 0n && e.otherDeltas.length === 0, "unresolved exposure");
+    for (const part of claim.parts) part.lot.locked = minus(part.lot.locked, part.amount);
+    move(e.effectId, "beneficiary-liabilities", "reserved", "available", claim.request.amount);
+    released.add(e.claimKey);
+    event.commit();
+  }
+  function snapshot() {
+    return structuredClone({
+      held, faults, consumedGrants: [...usedGrants].sort(), lots: [...lots].sort((a, b) => order(a.source, b.source) || order(a.instruction, b.instruction)),
+      journal, receipts: [...receipts.values()]
+    });
+  }
+  return { accrue, collect, close, canClaim, reserve, settle, release, balance, snapshot };
+}
