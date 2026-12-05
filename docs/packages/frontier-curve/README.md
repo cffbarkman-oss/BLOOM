@@ -1,0 +1,21 @@
+# @bark/frontier-curve
+
+## Purpose
+
+Replays synthetic final-fill, migration and refusal vectors for the two candidate paths. All amounts use bigint base units. The model covers one fee-free DBC segment and a fee-free virtual constant product for LaunchLab.
+
+## Public API
+
+The root exposes the ProviderFillAdapter type. Enabling F02 or loading a non-test profile requires Q01. Offline test composition uses internal modules and named assumptions.
+
+## Stability
+
+Research fixtures only. Each path reports its own synthetic verdict. The recorded lane requires pinned deployment, coherent state and instruction evidence, independent predictions and review. S80 wrappers contain only a subset.
+
+## Frontier markers
+
+G7 is open. The per-trade report compares actual model debit against a continuous ideal calibrated from synthetic sale, successor base and quote targets. Q01/O3 and G2 remain open.
+
+## Tests
+
+After the workspace build, run `node --test packages/frontier-curve/dist/test/*.test.js`. Run `node scripts/frontier/f2-parity.synthetic.mjs` to print the full per-trade JSON and recorded deficits. To regenerate the SDK vectors, put the two A08 pinned tarballs and bn.js-5.2.2.tgz in one directory and run `node scripts/frontier/sdk-quotes.synthetic.mjs DIRECTORY`. The generator verifies the archives and runs selected MIT arithmetic declarations in isolation. Workspace tests replay the committed results offline.

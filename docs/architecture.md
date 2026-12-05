@@ -38,6 +38,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/execution](../packages/execution/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/frontier](../packages/frontier/package.json) | — | — | — | — |
 | [@bark/frontier-compliance](../packages/frontier-compliance/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json) | — | — | — |
+| [@bark/frontier-curve](../packages/frontier-curve/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json) | — | — | [@bark/harness](../packages/harness/package.json) |
 | [@bark/frontier-fees](../packages/frontier-fees/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/quote](../packages/quote/package.json) | — | — | — |
 | [@bark/frontier-gates](../packages/frontier-gates/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/frontier-ledger](../packages/frontier-ledger/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/ledger](../packages/ledger/package.json) | — | — | — |
@@ -191,7 +192,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ## Testing strategy
 
-The suite is offline and deterministic: **3760 tests, no network**.
+The suite is offline and deterministic: **3764 tests, no network**.
 
 Three tiers:
 

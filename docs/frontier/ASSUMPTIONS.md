@@ -38,6 +38,7 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A09](../handoff/astra-A09-f6-raydium-plans.md) | ASSUME-Q01-CANDIDATE-PATHS | Synthetic instruction-data decoding only. The LaunchLab trade account layout is unqualified. |
 | [A09b](../handoff/astra-A09b-f6-raydium-partial.md) | ASSUME-Q01-CANDIDATE-PATHS | Disabled fixed-account descriptions and observed devnet parity. G7 remains open. |
 | [A10](../handoff/astra-A10-f2-final-fill-parity.md) | ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-GRAD-CROSSING | STOP before runtime use. Neither candidate has a qualified final-fill or migration execution corpus. |
+| [A10b](../handoff/astra-A10b-f2-synthetic-parity-plumbing.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q03-ZERO-FEE-PLANNING | Test-profile synthetic parity. G7 remains open. |
 | [A11](../handoff/astra-A11-f9-wallet-signing.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q05-DENY-EFFECTFUL | External-wallet synthetic rehearsal only. G8 and effectful use remain blocked. |
 | [A12](../handoff/astra-A12-f7-liquidity-controller.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | STOP at lifetime custody assessment. The retained controller upgrade key can change principal policy. |
 | [A13](../handoff/astra-A13-f8-migration.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION | STOP before runtime use. The A14 fee destination and rights contract is missing. |

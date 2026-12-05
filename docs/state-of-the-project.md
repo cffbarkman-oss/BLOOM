@@ -16,7 +16,7 @@ surface with authentication, and an evaluation harness.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,160 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 33 targets. The code is **62 packages and 3760 tests**, all offline, including explicitly
+coverage audit of all 33 targets. The code is **63 packages and 3764 tests**, all offline, including explicitly
 pending TODO tests. The test runner reports actual pass, TODO and failure counts. Pump.fun is a reference venue only;
 the product decision Q01 remains undecided. The
 [frontier designs](frontier/README.md) are constraints, not approval to implement financial effects.
@@ -140,9 +140,9 @@ tracks the unresolved implementation boundaries and their source/test sites.
 ## Verify it yourself
 
 ~~~text
-npm run typecheck            # all 62 package projects
+npm run typecheck            # all 63 package projects
 npm run build                # compile the workspace
-npm test                     # 3760 tests; actual pass/TODO/failure counts in the runner summary
+npm test                     # 3764 tests; actual pass/TODO/failure counts in the runner summary
 npm run test:system          # the seams, 76 tests (included in npm test)
 node scripts/e2e.mjs         # 19 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose

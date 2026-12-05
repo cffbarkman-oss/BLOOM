@@ -183,6 +183,9 @@
     },
     {
       "path": "./packages/wallet-tracking"
+    },
+    {
+      "path": "./packages/frontier-curve"
     }
   ]
 }
