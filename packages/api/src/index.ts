@@ -54,3 +54,5 @@ export * from "./wire-paper-records.js";
 export * from "./limit-policy.js";
 
 export * from "./limits.js";
+
+export type { PrivacyRequestKind, PrivacyRequestInput, PrivacyRequestDto, PrivacyStoreProgress, PrivacyStoreReason, PrivacyStoreStatus, PrivacyExportRow, PrivacyBundleDto } from "./wire-privacy.js";

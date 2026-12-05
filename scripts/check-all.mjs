@@ -37,6 +37,8 @@ export const GATES = [
   ["project docs", ["node", "scripts/project-docs.mjs", "--check"]],
   ["documentation selftests", ["node", "--test", "scripts/handoff-index.test.mjs", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs"]],
   ["SQL migrations", ["node", "scripts/migrations-check.mjs"]],
+  ["privacy data map", ["node", "scripts/privacy-data-map.mjs"]],
+  ["privacy map selftests", ["node", "--test", "scripts/privacy-data-map.synthetic.test.mjs"]],
   ["selftest", ["node", "scripts/selftest.mjs"]],
   ["map", ["node", "scripts/map-check.mjs"]],
   ["calibration", ["node", "scripts/calibration.mjs", "--check"]],

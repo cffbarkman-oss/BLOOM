@@ -286,3 +286,20 @@ against the base of the PR or push, not only the generated file in the checkout.
   route policies are unchanged. The delay reflects the refusing budget;
   a client should wait before retrying. This additive response header does
   not confer any grant or success guarantee.
+
+## 0.1.0 — 2026-12-05 (privacy requests, wave3-74)
+
+- Adds five synthetic-only, private privacy-request routes. A bound owner
+  with exact read scope and a separate write grant can register their own
+  export or deletion request. Active requests of the same kind coalesce;
+  creation does not execute a job and accepts no subject override or retry key.
+- Bound owners can read their own status and completed, unexpired export
+  bundle. Bundles carry a SHA-256 manifest and per-store payload digests.
+  Incomplete, expired or non-owned bundles are unavailable, not empty exports.
+- Exact admin credentials plus distinct host review/run grants permit review
+  of request metadata and execution of a registered synthetic job, never
+  disclosure of export contents. Unconfigured routes return 501. Unresolved
+  Q05 retention remains review-required; no real legal retention or erasure
+  approval follows. All dispatched privacy responses are no-store and
+  no-referrer. The three GETs enter the standalone read client; both POSTs
+  remain excluded. Existing route contracts and budgets are unchanged.

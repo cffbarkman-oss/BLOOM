@@ -79,7 +79,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage |
 | [@bark/search](packages/search) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection |
 | [@bark/series](packages/series) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | none |
-| [@bark/server](packages/server) | HTTP server implementing the @bark/api read routes over the file store. | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking |
+| [@bark/server](packages/server) | HTTP server implementing the @bark/api read routes over the file store. | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance |
 | [@bark/simulate](packages/simulate) | Sell-path simulation: build the request, classify the result, decide honeypot. | none |
 | [@bark/solana](packages/solana) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | none |
 | [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |
@@ -133,7 +133,7 @@ npm run build
 npm test
 ~~~
 
-All 3550 tests run offline. No API keys, no RPC endpoint, no network.
+All 3582 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

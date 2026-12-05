@@ -96,4 +96,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-70](wave3-70-candles-market-data.md) | 2026-12-05 | `15b2747` | 3,509 / 3,385 / 124 / 0 | None recorded |
 | [wave3-71](wave3-71-paper-orders-records.md) | 2026-12-05 | `3c4a604` | 3,537 / 3,409 / 128 / 0 | None recorded |
 | [wave3-72](wave3-72-astrasol-contract.md) | 2026-12-05 | `948f4dc` | 3,566 / 3,437 / 129 / 0 | None recorded |
-| [wave3-73](wave3-73-rate-limit-abuse.md) | 2026-12-05 | `Prompt: wave3-73` | 3,589 / 3,460 / 129 / 0 | None recorded |
+| [wave3-73](wave3-73-rate-limit-abuse.md) | 2026-12-05 | `43c29b9` | 3,589 / 3,460 / 129 / 0 | None recorded |
+| [wave3-74](wave3-74-privacy-export-delete.md) | 2026-12-05 | `Prompt: wave3-74` | 3,621 / 3,489 / 132 / 0 | STOP — Q05 legal-basis, retention, holds, disclosure and erasure decisions required; existing source records retained. |

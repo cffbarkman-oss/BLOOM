@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**273 markers** (one row per occurrence, in file and line order).
+**279 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -83,8 +83,10 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/community/test/moderation-workspace.synthetic.test.ts:297](../packages/community/test/moderation-workspace.synthetic.test.ts#L297) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/social-consent.synthetic.test.ts:124](../packages/community/test/social-consent.synthetic.test.ts#L124) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/compliance/src/evaluate.ts:12](../packages/compliance/src/evaluate.ts#L12) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/compliance/src/privacy.ts:183](../packages/compliance/src/privacy.ts#L183) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/compliance/src/retention.ts:23](../packages/compliance/src/retention.ts#L23) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/compliance/test/eligibility.synthetic.test.ts:326](../packages/compliance/test/eligibility.synthetic.test.ts#L326) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/compliance/test/privacy.synthetic.test.ts:346](../packages/compliance/test/privacy.synthetic.test.ts#L346) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/curve/src/engine.ts:28](../packages/curve/src/engine.ts#L28) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:32](../packages/curve/src/engine.ts#L32) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/curve/src/engine.ts:36](../packages/curve/src/engine.ts#L36) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
@@ -198,6 +200,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/paper/test/simulator.test.ts:89](../packages/paper/test/simulator.test.ts#L89) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/projection/src/accounts.ts:156](../packages/projection/src/accounts.ts#L156) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/projection/src/pipeline.ts:299](../packages/projection/src/pipeline.ts#L299) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
+| [packages/projection/src/privacy-view.ts:27](../packages/projection/src/privacy-view.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/projection/test/pipeline.synthetic.test.ts:253](../packages/projection/test/pipeline.synthetic.test.ts#L253) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/projection/test/projection.test.ts:164](../packages/projection/test/projection.test.ts#L164) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/pumpfun/src/curve.ts:221](../packages/pumpfun/src/curve.ts#L221) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
@@ -224,9 +227,10 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/quote/test/stubs.test.ts:111](../packages/quote/test/stubs.test.ts#L111) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/test/stubs.test.ts:112](../packages/quote/test/stubs.test.ts#L112) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/test/stubs.test.ts:113](../packages/quote/test/stubs.test.ts#L113) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
-| [packages/search/src/search.ts:9](../packages/search/src/search.ts#L9) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
-| [packages/search/src/sources.ts:52](../packages/search/src/sources.ts#L52) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/search/src/search.ts:11](../packages/search/src/search.ts#L11) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
+| [packages/search/src/sources.ts:53](../packages/search/src/sources.ts#L53) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/search/src/tokenizer.ts:157](../packages/search/src/tokenizer.ts#L157) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/search/test/privacy-replay.synthetic.test.ts:184](../packages/search/test/privacy-replay.synthetic.test.ts#L184) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/search/test/sources.synthetic.test.ts:240](../packages/search/test/sources.synthetic.test.ts#L240) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/launchpad/frontier.ts:7](../packages/server/src/routes/launchpad/frontier.ts#L7) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/server/src/routes/launchpad/frontier.ts:9](../packages/server/src/routes/launchpad/frontier.ts#L9) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
@@ -236,6 +240,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/notify/http.ts:54](../packages/server/src/routes/notify/http.ts#L54) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/paper/http.ts:207](../packages/server/src/routes/paper/http.ts#L207) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/paper/http.ts:310](../packages/server/src/routes/paper/http.ts#L310) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/privacy/http.ts:108](../packages/server/src/routes/privacy/http.ts#L108) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/r1/http.ts:73](../packages/server/src/routes/r1/http.ts#L73) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/r1/peripheral.ts:213](../packages/server/src/routes/r1/peripheral.ts#L213) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/server/src/routes/r2/http.ts:45](../packages/server/src/routes/r2/http.ts#L45) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -251,6 +256,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/test/launchpad-idempotency.test.ts:97](../packages/server/test/launchpad-idempotency.test.ts#L97) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/server/test/listing-http.synthetic.test.ts:266](../packages/server/test/listing-http.synthetic.test.ts#L266) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/notify-http.synthetic.test.ts:219](../packages/server/test/notify-http.synthetic.test.ts#L219) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/test/privacy-http.synthetic.test.ts:265](../packages/server/test/privacy-http.synthetic.test.ts#L265) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/r1-views.synthetic.test.ts:271](../packages/server/test/r1-views.synthetic.test.ts#L271) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/search-http.synthetic.test.ts:213](../packages/server/test/search-http.synthetic.test.ts#L213) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/wallet-tracking-http.synthetic.test.ts:349](../packages/server/test/wallet-tracking-http.synthetic.test.ts#L349) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |

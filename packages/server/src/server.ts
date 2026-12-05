@@ -32,6 +32,7 @@ import { createCreatorHandler, type CreatorOptions } from "./routes/creator/http
 import { createPaperHandler, type PaperRecordsOptions } from "./routes/paper/http.js";
 import { createListingHandler, type ListingWorkflowOptions } from "./routes/listing/http.js";
 import { createSupportHandler, type SupportOptions } from "./routes/support/http.js";
+import { createPrivacyHandler, type PrivacyOptions } from "./routes/privacy/http.js";
 import { createWalletTrackingHandler, type WalletTrackingOptions } from "./routes/wallet-tracking/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter, keySubject, type RateLimiterOptions } from "./rate-limit.js";
@@ -87,6 +88,8 @@ export interface ServerOptions {
   listing?: ListingWorkflowOptions;
   /** Default-off synthetic paper records; no HTTP quote or fill capability. */
   paperRecords?: PaperRecordsOptions;
+  /** Default-off synthetic private rights requests; no live store or policy inferred. */
+  privacy?: PrivacyOptions;
   /** Optional local quota storage and explicit observational abuse policy. */
   rateLimits?: RateLimiterOptions;
   store: FileEventStore;
@@ -270,6 +273,7 @@ export function createServer(options: ServerOptions): Server {
     throw new Error("Creator announcements and moderation routes must share a workspace");
   const creator = createCreatorHandler(options.keys, options.creator, limiter.consumeRoute, now);
   const support = createSupportHandler(options.keys, options.support, limiter.consumeRoute, now);
+  const privacy = createPrivacyHandler(options.keys, options.privacy, limiter.consumeRoute, now);
   const walletTracking = createWalletTrackingHandler(options.keys, options.walletTracking, limiter.consumeRoute, now);
   const notifications = createNotificationHandler(options.keys, options.notifications, limiter.consumeRoute, now);
 
@@ -369,6 +373,13 @@ export function createServer(options: ServerOptions): Server {
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.privacyScope !== undefined) {
+        void privacy(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
       if (match?.route.paperScope !== undefined) {
         void paper(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);

@@ -52,6 +52,7 @@
     "@bark/evidence": "0.1.0",
     "@bark/notify": "0.1.0",
     "@bark/search": "0.1.0",
-    "@bark/wallet-tracking": "0.1.0"
+    "@bark/wallet-tracking": "0.1.0",
+    "@bark/compliance": "0.1.0"
   }
 }

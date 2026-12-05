@@ -10,11 +10,12 @@ import { ROUTES, matchRoute, type ApiError, type LaunchpadScope, type RouteDef }
 import { schemaProblems, type Schema } from "@bark/api-client";
 import { hashKey, KeyStore, type Scope } from "@bark/auth";
 import { FileEventStore } from "@bark/runner";
-import { createServer, KeyIdentityProvider, type KeyBinding, type ServerOptions, type SocialPrincipalBinding, type NotificationPrincipalBinding, type ModerationPrincipalBinding, type CreatorPrincipalBinding, type SupportPrincipalBinding } from "@bark/server";
+import { createServer, KeyIdentityProvider, type KeyBinding, type ServerOptions, type SocialPrincipalBinding, type NotificationPrincipalBinding, type ModerationPrincipalBinding, type CreatorPrincipalBinding, type SupportPrincipalBinding, type PrivacyPrincipalBinding } from "@bark/server";
 import { createFixture, now, projectId, token } from "./fixtures/launchpad.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { type SearchAudience } from "@bark/search";
+import { privacyFixture, privacyOwnerBinding, privacyReviewBinding } from "./fixtures/privacy-contract.synthetic.js";
 import { paperRecordsFixture, paperBinding, type PaperBinding } from "./fixtures/paper-records-contract.synthetic.js";
 import { walletTrackingFixture } from "./fixtures/wallet-tracking-contract.synthetic.js";
 import { listingFixture, listingBinding, listingRequesterBinding, listingAppealBinding, syntheticListingRequest, syntheticListingProject, type ListingBinding } from "./fixtures/listing-contract.synthetic.js";
@@ -82,6 +83,7 @@ interface RequestCase {
   supportBinding?: SupportPrincipalBinding;
   listingBinding?: ListingBinding;
   paperBinding?: PaperBinding;
+  privacyBinding?: PrivacyPrincipalBinding;
 }
 /** Exercise the real request event with the same fixed local request each time.
  * No listeners, sockets, provider calls, signing, or effect-capable adapters. */
@@ -144,11 +146,19 @@ function setup(t: TestContext) {
   const support = supportFixture(clock);
   const listing = listingFixture(clock);
   const paper = paperRecordsFixture(now);
+  const privacy = privacyFixture(now);
   const launchpad = createFixture();
   const launchpadIdentity = launchpad.launchpad.identity.authenticate("Bearer " + token, now);
   assert.ok(launchpadIdentity);
   const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases].map(read => [read.path, read]));
   function requestFor(route: RouteDef): RequestCase {
+    if (route.privacyScope !== undefined) {
+      const info: ReadCase = { path: route.path, params: { requestId: privacy.requestId } };
+      // A registered completed export is read-only on retry, so running it
+      // repeatedly solely exercises admin authorization and the rate window.
+      return { target: target(route, info), allowedStatus: route.path === "/v1/privacy/requests" ? 400 : 200,
+        privacyBinding: route.privacyScope.startsWith("admin+") ? privacyReviewBinding : privacyOwnerBinding };
+    }
     if (route.paperScope !== undefined) {
       const info: ReadCase = { path: route.path,
         params: { accountId: route.path.endsWith("/archive") ? paper.old.id : paper.account.id, orderId: paper.current.id },
@@ -226,11 +236,12 @@ function setup(t: TestContext) {
     };
   }
   function create(scopes: Scope[], binding?: KeyBinding | null, socialBinding?: SocialPrincipalBinding | null,
-    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null, paperGrant?: PaperBinding | null) {
+    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null, paperGrant?: PaperBinding | null, privacyGrant?: PrivacyPrincipalBinding | null) {
     const keys = new KeyStore([{
       id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
       scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
     }]);
+    if (privacyGrant !== undefined) return serverFor({ store, now: clock, keys, privacy: privacy.options(fixture.credentialId, privacyGrant) });
     if (paperGrant !== undefined) return serverFor({ store, now: clock, keys, paperRecords: paper.options(fixture.credentialId, paperGrant) });
     if (listingGrant !== undefined) return serverFor({ store, now: clock, keys, listing: listing.options(fixture.credentialId, listingGrant) });
     const bindings = new Map<string, KeyBinding>();
@@ -255,7 +266,7 @@ function setup(t: TestContext) {
 }
 
 function requiresNoStore(route: RouteDef, status: number): boolean {
-  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.requiredScope ||
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.requiredScope ||
       (route.path === "/health" && status === 200));
 }
 
@@ -296,6 +307,9 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
     const scopes: string[] = route.launchpadScope !== undefined ? [route.launchpadScope]
       : route.r1Scope !== undefined ? ["read", "launchpad:read"]
       : route.r2Scope !== undefined ? [route.r2Scope]
+      : route.privacyScope !== undefined ? route.privacyScope.startsWith("admin+")
+        ? ["admin", "privacy:principal", "privacy:review", ...(route.privacyScope === "admin+privacy-run" ? ["privacy:run"] : [])]
+        : ["read", "privacy:principal", "privacy:owner", ...(route.privacyScope === "read+privacy-owner-write" ? ["privacy:write"] : [])]
       : route.paperScope !== undefined ? ["read", "paper:principal", ...(route.paperScope === "read+paper-write" ? ["paper:write"] : [])]
       : route.listingScope !== undefined ? route.listingScope === "public-notice" ? [] : ["admin", "listing:principal",
         ...(route.listingScope === "admin+listing-reviewer" ? ["listing:reviewer"] : []),
@@ -334,7 +348,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
 
 test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
   const h = setup(t);
-  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined && route.paperScope === undefined);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined && route.paperScope === undefined && route.privacyScope === undefined);
   for (const route of routes) {
     const request = h.requestFor(route);
     const required = legacyRequired(route);
@@ -563,6 +577,30 @@ test("paper records: read scope intersects the current owner grant", async t => 
   }
 });
 
+test("privacy routes require exact scope and distinct owner and reviewer grants", async t => {
+  const h = setup(t);
+  for (const route of ROUTES.filter(route => route.privacyScope !== undefined)) {
+    const request = h.requestFor(route);
+    const create = (scopes: Scope[], grant: PrivacyPrincipalBinding | null) =>
+      h.create(scopes, null, null, null, null, null, null, null, null, undefined, undefined, grant);
+    assertResponse(await call(create([], null), route, request, false), route, 401, label(route));
+    for (const scopes of subsets(legacyScopes)) {
+      for (const grant of [null, privacyOwnerBinding, { ...privacyOwnerBinding, canWrite: false },
+        privacyReviewBinding, { ...privacyReviewBinding, canRun: false }] as const) {
+        const allowed = route.privacyScope?.startsWith("admin+") ?
+          scopes.includes("admin") && grant?.role === "reviewer" && (route.method === "GET" || grant.canRun) :
+          scopes.includes("read") && grant?.role === "owner" && (route.method === "GET" || grant.canWrite);
+        assertResponse(await call(create(scopes, grant), route, request, true), route,
+          allowed ? request.allowedStatus : 403, label(route) + " " + JSON.stringify({ scopes, grant }));
+      }
+    }
+    if (route.privacyScope === "read+privacy-owner") {
+      const other = { ...privacyOwnerBinding, principalId: "synthetic-unrelated-owner" };
+      assertResponse(await call(create(["read", "admin"], other), route, request, true), route, 404, label(route));
+    }
+  }
+});
+
 test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
   for (const route of ROUTES) {
     // Each independent server has the same frozen local clock. Exercise a single
@@ -576,7 +614,7 @@ test("every route's declared window admits its budget, returns typed 429 at exha
       const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
       const server = h.create(scopes, h.binding([...launchpadScopes]),
         request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding);
+        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding);
       const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
       const context = label(route) + (authenticated ? " authorized" : " anonymous");
       for (let i = 0; i < max; i++) {

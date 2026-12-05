@@ -1,3 +1,5 @@
+import type { PrivacyExportRow } from "@bark/compliance";
+import { privacySubjectActive, type PrivacyVisibility } from "@bark/projection";
 import {
   MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, MAX_QUERY_LENGTH, MAX_TEXT_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH,
   confusableSkeleton, foldText, tokenize, wellFormed,
@@ -161,6 +163,20 @@ function compareHits(a: SearchHit, b: SearchHit): number {
  * Not a durable store or a public production-purpose discovery grant.
  */
 export class SearchIndex {
+  #privacy: PrivacyVisibility | undefined;
+
+  /** Bind once from the trusted source composition. Subsequent audiences or
+   * sources cannot replace a deletion sidecar with a more permissive one. */
+  bindPrivacy(privacy: PrivacyVisibility): void {
+    if (privacy?.synthetic !== true || (this.#privacy !== undefined && this.#privacy !== privacy)) {
+      throw new Error("Invalid privacy binding");
+    }
+    this.#privacy = privacy;
+  }
+
+  private subjectActive(ownerId: string | null): boolean {
+    return this.#privacy === undefined || privacySubjectActive(this.#privacy, ownerId);
+  }
   readonly #documents = new Map<string, IndexedDocument>();
   readonly #words = new Postings();
   readonly #skeletons = new Postings();
@@ -173,7 +189,7 @@ export class SearchIndex {
     // update for an identifiable record cannot leave stale searchable content.
     this.remove(doc.kind, doc.id);
     validateDocument(doc);
-    if (doc.state !== "visible" || doc.visibility === "private" || doc.visibility === "unknown") return;
+    if (!this.subjectActive(doc.ownerId) || doc.state !== "visible" || doc.visibility === "private" || doc.visibility === "unknown") return;
     const snapshot = Object.freeze({
       synthetic: true as const, kind: doc.kind, id: doc.id, title: doc.title, ticker: doc.ticker,
       text: doc.text, address: doc.address, ownerId: doc.ownerId, visibility: doc.visibility,
@@ -196,6 +212,41 @@ export class SearchIndex {
     for (const term of previous.skeletonTerms) this.#skeletons.remove(term, key);
     if (previous.doc.address !== null) this.#addresses.remove(previous.doc.address, key);
     this.#documents.delete(key);
+  }
+
+  /** Subject-bound export of the derived synthetic index. Content snippets,
+   * titles, links and source IDs are deliberately withheld: ownership of an
+   * index entry is not proof that those fields identify only its owner.
+   * Unknown sidecar status is unavailable rather than a known empty index.
+   */
+  privacyRows(ownerId: string): readonly PrivacyExportRow[] {
+    if (this.#privacy?.synthetic !== true) throw new Error("Privacy sidecar required");
+    const state = this.#privacy.state(ownerId);
+    if (state === "tombstoned") return [];
+    if (state !== "active") throw new Error("Subject privacy state unavailable");
+    const rows: PrivacyExportRow[] = [];
+    for (const { doc } of this.#documents.values()) {
+      if (doc.ownerId !== ownerId) continue;
+      rows.push({ fields: [
+        { name: "ownerId", subject: ownerId, disclosure: "subject-only", value: ownerId },
+        { name: "kind", subject: ownerId, disclosure: "subject-only", value: doc.kind },
+        { name: "visibility", subject: ownerId, disclosure: "subject-only", value: doc.visibility },
+      ] });
+    }
+    return rows;
+  }
+
+  /** Synthetic subject discard: remove document, text, skeleton and address
+   * postings together. This is not the authority to decide a deletion.
+   */
+  removeOwner(ownerId: string): readonly Pick<SearchDocument, "kind" | "id">[] {
+    const removed: Pick<SearchDocument, "kind" | "id">[] = [];
+    for (const { doc } of this.#documents.values()) {
+      if (doc.ownerId !== ownerId) continue;
+      this.remove(doc.kind, doc.id);
+      removed.push({ kind: doc.kind, id: doc.id });
+    }
+    return removed;
   }
 
   search(query: string, audience: SearchAudience): SearchResponse {
@@ -243,7 +294,7 @@ export class SearchIndex {
     const eligible: IndexedDocument[] = [];
     for (const id of candidates) {
       const item = this.#documents.get(id);
-      if (item && canSearch(item.doc, audience)) eligible.push(item);
+      if (item && this.subjectActive(item.doc.ownerId) && canSearch(item.doc, audience)) eligible.push(item);
     }
 
     let matchingVerified = false;

@@ -13,6 +13,7 @@ import { ApiClientError, BarkApiClient, schemaProblems, type FetchTransport, typ
 import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
+import { privacyFixture, privacyOwnerBinding, privacyReviewBinding } from "./fixtures/privacy-contract.synthetic.js";
 import { paperRecordsFixture } from "./fixtures/paper-records-contract.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
 import { listingFixture, syntheticListingRequest, syntheticListingProject, listingBinding, listingRequesterBinding, listingAppealBinding, type ListingBinding } from "./fixtures/listing-contract.synthetic.js";
@@ -68,6 +69,7 @@ const r1Cases: ReadCase[] = [
   })),
 ];
 
+const privacyReviewToken = "bk_synthetic-privacy-review-fixture";
 const listingToken = "bk_synthetic-contract-request-admin";
 const listingCases: ReadCase[] = [
   { path: "/v1/listing/queue", token: listingToken },
@@ -224,7 +226,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -292,6 +294,15 @@ test("OpenAPI paths and registered server routes are identical, with matching po
     }
     const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope ?? route.r2Scope ?? route.searchScope ?? (route.listingScope && route.listingScope !== "public-notice" ? "admin" : undefined);
     if (requiredScope && route.auth === "key") assert.ok(op["x-required-scopes"].includes(requiredScope));
+    if (route.privacyScope) {
+      const admin = route.path.includes("/admin/");
+      assert.deepEqual(op["x-required-scopes"], admin
+        ? ["admin", "privacy:principal", "privacy:review", ...(route.method === "POST" ? ["privacy:run"] : [])]
+        : ["read", "privacy:principal", "privacy:owner", ...(route.method === "POST" ? ["privacy:write"] : [])]);
+      assert.ok(op.responses["403"]);
+      assert.ok(op.responses["501"]);
+      for (const response of Object.values(op.responses)) assert.equal(response.headers?.["Cache-Control"]?.required, true);
+    }
     if (route.paperScope) {
       assert.deepEqual(op["x-required-scopes"], ["read", "paper:principal", ...(route.method === "POST" ? ["paper:write"] : [])]);
       assert.ok(op.responses["403"]);
@@ -329,6 +340,12 @@ test("every registered GET succeeds on seed data via the standalone client and v
   }
   const tracking = walletTrackingFixture(now);
   const paper = paperRecordsFixture(now);
+  const privacy = privacyFixture(now);
+  social.keys.add({ id: "synthetic-privacy-review-key", hash: hashKey(privacyReviewToken), prefix: "synthetic",
+    scopes: ["admin"], label: "synthetic privacy review", createdAt: now, expiresAt: null });
+  const privacyCases: ReadCase[] = ROUTES.filter(route => route.privacyScope !== undefined && route.method === "GET").map(route => ({
+    path: route.path, params: { requestId: privacy.requestId }, token: route.path.includes("/admin/") ? privacyReviewToken : token,
+  }));
   const listing = listingFixture(fixture.clock);
   social.keys.add({ id: "synthetic-listing-contract-key", hash: hashKey(listingToken), prefix: "synthetic",
     scopes: ["admin"], label: "synthetic listing contract", createdAt: now, expiresAt: null });
@@ -338,7 +355,9 @@ test("every registered GET succeeds on seed data via the standalone client and v
     moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
     creator: creatorFixture(fixture.clock, social.social.backend.workspace).options("synthetic-system-key"),
     support: supportFixture(fixture.clock).options("synthetic-system-key"),
-    paperRecords: paper.options("synthetic-system-key") });
+    paperRecords: paper.options("synthetic-system-key"),
+    privacy: { synthetic: true, backend: privacy.backend, bind: id => id === "synthetic-system-key" ? privacyOwnerBinding :
+      id === "synthetic-privacy-review-key" ? privacyReviewBinding : null } });
   const listingServer = serverFor({ store, now: fixture.clock, keys: social.keys, listing: listing.options("synthetic-listing-contract-key", listingBinding) });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
@@ -353,7 +372,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     path: r.path, params: { accountId: r.path.endsWith("/archive") ? paper.old.id : paper.account.id },
     query: { mode: "paper", ...(r.path.endsWith("/export") ? { format: "json" } : {}) }, token,
   }));
-  const serviceCases = [...paperCases, ...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases];
+  const serviceCases = [...paperCases, ...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases, ...privacyCases];
   const covered = [...legacy.cases, ...serviceCases, ...listingCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -461,7 +480,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["POST", "/v1/moderation/reports/:reportId/appeal", "/v1/moderation/reports/synthetic-id/appeal"],
     ["POST", "/v1/moderation/reports/:reportId/appeal-decision", "/v1/moderation/reports/synthetic-id/appeal-decision"],
     ["POST", "/v1/moderation/escalate-overdue", "/v1/moderation/escalate-overdue"],
-    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope || route.paperScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
+    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
     ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
     ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
@@ -1057,4 +1076,32 @@ test("conditional R2 capabilities require opted-in configuration and exact host 
   await checkResponse("GET", watchPath, await enabled(watchUrl), 200);
   await checkResponse("GET", embedPath, await enabled(embedUrl, { headers: { origin: r2Origin } }), 200);
   assert.deepEqual([watchReads, embedReads], [2, 1]);
+});
+
+test("privacy mutations match OpenAPI and keep requester and reviewer authority separate", async t => {
+  const privacy = privacyFixture(now);
+  const ownerCredential = "bk_synthetic-privacy-owner-fixture";
+  const ownerKey = "synthetic-privacy-owner-key";
+  const reviewKey = "synthetic-privacy-review-key";
+  const keys = new KeyStore([
+    { id: ownerKey, hash: hashKey(ownerCredential), prefix: "synthetic", scopes: ["read"], label: "synthetic owner", createdAt: now, expiresAt: null },
+    { id: reviewKey, hash: hashKey(privacyReviewToken), prefix: "synthetic", scopes: ["admin"], label: "synthetic reviewer", createdAt: now, expiresAt: null },
+  ]);
+  const server = serverFor({ store: storeFor(t), now: fixture.clock, keys,
+    privacy: { synthetic: true, backend: privacy.backend, bind: id => id === ownerKey ? privacyOwnerBinding :
+      id === reviewKey ? privacyReviewBinding : null } });
+  const owner = transport(server, ownerCredential);
+  const reviewer = transport(server, privacyReviewToken);
+  const route = "/v1/privacy/requests";
+  const input = { method: "POST", body: JSON.stringify({ kind: "export" }) };
+  await checkResponse("POST", route, await reviewer(origin + route, input), 403);
+  const created = await checkResponse("POST", route, await owner(origin + route, input), 200) as { id: string; status: string };
+  assert.equal(created.status, "pending");
+  const run = "/v1/privacy/admin/requests/:requestId/run";
+  const target = origin + run.replace(":requestId", created.id);
+  await checkResponse("POST", run, await owner(target, { method: "POST" }), 403);
+  const completed = await checkResponse("POST", run, await reviewer(target, { method: "POST" }), 200) as { id: string; status: string };
+  assert.equal(completed.status, "complete");
+  assert.equal(completed.id, created.id);
+  assert.ok(!Object.hasOwn(completed, "subject"));
 });

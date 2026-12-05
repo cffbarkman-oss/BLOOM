@@ -114,6 +114,9 @@
     },
     {
       "path": "../wallet-tracking"
+    },
+    {
+      "path": "../compliance"
     }
   ]
 }

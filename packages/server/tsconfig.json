@@ -32,6 +32,7 @@
     { "path": "../messaging" },
     { "path": "../notify" },
     { "path": "../search" },
-    { "path": "../wallet-tracking" }
+    { "path": "../wallet-tracking" },
+    { "path": "../compliance" }
   ]
 }

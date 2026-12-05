@@ -16,6 +16,7 @@ import { creatorSchemas, creatorWire } from "./wire-creator.js";
 import { supportSchemas, supportWire } from "./wire-support.js";
 import { listingSchemas, listingWire } from "./wire-listing.js";
 import { paperRecordSchemas, paperRecordWire } from "./wire-paper-records.js";
+import { privacySchemas, privacyWire } from "./wire-privacy.js";
 import type { ErrorCode } from "./http.js";
 
 const codes = [
@@ -46,7 +47,8 @@ export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
   ...supportSchemas,
   ...listingSchemas,
   ...paperRecordSchemas,
+  ...privacySchemas,
 };
 export const WIRE_ROUTES: Readonly<Record<string, WireRoute>> = {
-  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...candleWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...searchWire, ...walletTrackingWire, ...moderationWire, ...creatorWire, ...supportWire, ...listingWire, ...paperRecordWire,
+  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...candleWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...searchWire, ...walletTrackingWire, ...moderationWire, ...creatorWire, ...supportWire, ...listingWire, ...paperRecordWire, ...privacyWire,
 };

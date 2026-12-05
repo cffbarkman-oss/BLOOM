@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { LIMIT_POLICY_V1, routeLimit, routePolicyKey } from "../src/limit-policy.js";
 import { ROUTES } from "../src/routes.js";
 
-// Snapshot of the pre-v1 budgets, grouped by capacity, not derived from policy.
+// Snapshot of the established budgets plus additive route registrations, grouped by capacity.
 const fixture = {
   synthetic: true,
   windowSeconds: 60,
@@ -75,6 +75,9 @@ const fixture = {
       "POST /v1/listing/requests/:requestId/remove",
       "POST /v1/listing/requests/:requestId/appeal",
       "POST /v1/listing/requests/:requestId/appeal-decision",
+      "POST /v1/privacy/requests",
+      "GET /v1/privacy/requests/:requestId/bundle",
+      "POST /v1/privacy/admin/requests/:requestId/run",
       "POST /orders",
     ],
     30: [
@@ -179,6 +182,8 @@ const fixture = {
       "GET /tokens/:mint/chart.svg",
       "GET /tokens/:mint/markers",
       "GET /trades",
+      "GET /v1/privacy/requests/:requestId",
+      "GET /v1/privacy/admin/requests/:requestId",
       "GET /orders/:requestId",
     ],
     600: [

@@ -15,3 +15,4 @@ export * from "./pipeline.js";
 export * from "./pipeline-store.js";
 export * from "./pipeline-observer.js";
 export * from "./indexer-adapter.js";
+export * from "./privacy-view.js";

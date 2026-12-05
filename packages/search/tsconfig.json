@@ -24,6 +24,9 @@
     },
     {
       "path": "../projection"
+    },
+    {
+      "path": "../compliance"
     }
   ]
 }

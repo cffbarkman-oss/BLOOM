@@ -31,6 +31,9 @@ export type SupportScope = "read+support-owner" | "read+support-owner-write" | "
 /** Exact admin-key scope plus one explicit, mutually exclusive host workflow role. */
 export type ListingScope = "admin+listing-principal" | "admin+listing-requester" | "admin+listing-reviewer" | "admin+listing-independent-reviewer" | "public-notice";
 
+/** Privacy metadata review and request execution require a distinct admin grant. */
+export type PrivacyScope = "read+privacy-owner" | "read+privacy-owner-write" | "admin+privacy-review" | "admin+privacy-run";
+
 export type Method = "GET" | "POST";
 
 export type AuthMode = "none" | "key";
@@ -70,6 +73,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   listingScope?: ListingScope;
   /** Private synthetic paper records only; never implies trade authority. */
   paperScope?: "read" | "read+paper-write";
+  /** Synthetic privacy requests, no implicit trade or ordinary admin authority. */
+  privacyScope?: PrivacyScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -157,6 +162,20 @@ export const R2_ROUTES: RouteDef[] = withRouteLimits([
     description: "read administrative listing observations" },
   { method: "GET", path: "/v1/views/r2/embed/:projectId", auth: "key", r2Scope: "read",
     description: "read conditional synthetic chart preview" },
+]);
+
+/** Local synthetic privacy requests; jobs execute only from separately scoped admin paths. */
+export const PRIVACY_ROUTES: RouteDef[] = withRouteLimits([
+  { method: "POST", path: "/v1/privacy/requests", auth: "key", privacyScope: "read+privacy-owner-write",
+    description: "register own export or deletion request without executing it" },
+  { method: "GET", path: "/v1/privacy/requests/:requestId", auth: "key", privacyScope: "read+privacy-owner",
+    description: "read own privacy request status" },
+  { method: "GET", path: "/v1/privacy/requests/:requestId/bundle", auth: "key", privacyScope: "read+privacy-owner",
+    description: "read own completed unexpired redacted export bundle" },
+  { method: "GET", path: "/v1/privacy/admin/requests/:requestId", auth: "key", privacyScope: "admin+privacy-review",
+    description: "review privacy request progress without reading export contents" },
+  { method: "POST", path: "/v1/privacy/admin/requests/:requestId/run", auth: "key", privacyScope: "admin+privacy-run",
+    description: "run a registered synthetic privacy job subject to retention policy" },
 ]);
 
 /** Default-off local paper record transport. No quote issuance or fill submission. */
@@ -551,6 +570,7 @@ export const ROUTES: RouteDef[] = [
   ...SUPPORT_ROUTES,
   ...LISTING_ROUTES,
   ...PAPER_ROUTES,
+  ...PRIVACY_ROUTES,
 ];
 
 export interface RouteMatch {

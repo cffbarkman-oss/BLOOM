@@ -27,15 +27,15 @@ a package has no description.
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
 | @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 107 | - | - |
-| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 118 | - | #18 |
-| @bark/api-client | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 36 | - | - |
+| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 119 | - | #18 |
+| @bark/api-client | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 38 | - | - |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 21 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 231 | @bark/alerts, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 154 | @bark/project, @bark/api | - |
-| @bark/compliance | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 24 | - | - |
+| @bark/compliance | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 40 | - | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 58 | @bark/frontier | - |
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
@@ -46,7 +46,7 @@ a package has no description.
 | @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 6 | - | - |
 | @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
 | @bark/indexer | Reference indexer: RPC transactions in, @bark/stream events out. | 15 | @bark/stream | #24 |
-| @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 74 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
+| @bark/integration | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 76 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | @bark/labels | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
 | @bark/launch | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 52 | - | #3, #6, #7, #9 |
 | @bark/ledger | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 62 | @bark/frontier | - |
@@ -67,9 +67,9 @@ a package has no description.
 | @bark/rewards | Cashback tiers, multi-level referral splits and milestone creator fees. | 31 | - | #8, #12 |
 | @bark/rpc | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 76 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
-| @bark/search | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 30 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection | - |
+| @bark/search | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 33 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection | - |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 305 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 313 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -81,7 +81,7 @@ a package has no description.
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 | @bark/wallet-tracking | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 
-**Totals:** 54 packages, 3550 tests.
+**Totals:** 54 packages, 3582 tests.
 
 ## Package READMEs
 
@@ -133,7 +133,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/api` ([src/index.ts](../packages/api/src/index.ts))
-  - From [src/routes.ts](../packages/api/src/routes.ts): `AuthMode`, `CREATOR_ROUTES`, `CreatorScope`, `INTEL_ROUTES`, `LAUNCHPAD_ROUTES`, `LISTING_ROUTES`, `ListingScope`, `MARKET_ROUTES`, `MESSAGING_ROUTES`, `MODERATION_ROUTES`, `MarketScope`, `Method`, `ModerationScope`, `NOTIFY_ROUTES`, `PAPER_ROUTES`, `R1_ROUTES`, `R2_ROUTES`, `ROUTES`, `RateLimit`, `RouteDef`, `RouteMatch`, `SEARCH_ROUTES`, `SOCIAL_ROUTES`, `SUPPORT_ROUTES`, `SocialScope`, `SupportScope`, `WALLET_TRACKING_ROUTES`, `matchRoute`.
+  - From [src/routes.ts](../packages/api/src/routes.ts): `AuthMode`, `CREATOR_ROUTES`, `CreatorScope`, `INTEL_ROUTES`, `LAUNCHPAD_ROUTES`, `LISTING_ROUTES`, `ListingScope`, `MARKET_ROUTES`, `MESSAGING_ROUTES`, `MODERATION_ROUTES`, `MarketScope`, `Method`, `ModerationScope`, `NOTIFY_ROUTES`, `PAPER_ROUTES`, `PRIVACY_ROUTES`, `PrivacyScope`, `R1_ROUTES`, `R2_ROUTES`, `ROUTES`, `RateLimit`, `RouteDef`, `RouteMatch`, `SEARCH_ROUTES`, `SOCIAL_ROUTES`, `SUPPORT_ROUTES`, `SocialScope`, `SupportScope`, `WALLET_TRACKING_ROUTES`, `matchRoute`.
   - From [src/pagination.ts](../packages/api/src/pagination.ts): `DEFAULT_LIMIT`, `MAX_CURSOR_LENGTH`, `MAX_LIMIT`, `Page`, `clampLimit`, `decodeCursor`, `encodeCursor`, `paginate`.
   - From [src/http.ts](../packages/api/src/http.ts): `ApiError`, `ErrorCode`, `RateLimitState`, `RequestFailureCode`, `apiError`, `consume`, `isExhausted`, `mapRequestError`, `rateLimitHeaders`.
   - From [src/launchpad.ts](../packages/api/src/launchpad.ts): `IDEMPOTENCY_KEY_HEADER`, `LAUNCHPAD_MODES`, `LaunchpadAmount`, `LaunchpadAsset`, `LaunchpadCoverage`, `LaunchpadDraftRequest`, `LaunchpadEvidence`, `LaunchpadMode`, `LaunchpadRoutePolicy`, `LaunchpadScope`.
@@ -159,6 +159,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/wire-paper-records.ts](../packages/api/src/wire-paper-records.ts): `PaperOrderRecordDto`, `PaperRecordAccountDto`, `PaperRecordContextDto`, `PaperRecordExportDto`, `PaperRecordFillDto`, `PaperRecordHistoryDto`, `PaperRecordIntentDto`, `PaperRecordMutationDto`, `PaperRecordPerformanceDto`, `PaperRecordReasonDto`, `PaperRecordRulesDto`, `PaperRecordStatusDto`, `PaperRecordTransitionDto`, `paperRecordSchemas`, `paperRecordWire`.
   - From [src/limit-policy.ts](../packages/api/src/limit-policy.ts): `AbusePolicy`, `AbuseSignalKind`, `AbuseSignalPolicy`, `IpRateLimitPolicy`, `LIMIT_POLICY_V1`, `routeLimit`, `routePolicyKey`.
   - From [src/limits.ts](../packages/api/src/limits.ts): `BucketDecision`, `BucketKey`, `BucketPolicy`, `BucketState`, `BucketStore`, `BucketSubject`, `FileBucketStore`, `InMemoryBucketStore`, `LimitClock`, `TokenBucketService`, `rollingBudget`.
+  - Types only from [src/wire-privacy.ts](../packages/api/src/wire-privacy.ts): `PrivacyBundleDto`, `PrivacyExportRow`, `PrivacyRequestDto`, `PrivacyRequestInput`, `PrivacyRequestKind`, `PrivacyStoreProgress`, `PrivacyStoreReason`, `PrivacyStoreStatus`.
 
 **Frontier stubs / TODOs:** [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) (4 markers); [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) (2 markers); [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (4 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (2 markers); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (4 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (1 marker); [F7: Liquidity controller and LP locks](frontier/liquidity-controller-and-lp-locks.md) (3 markers); [F8: Migration and graduation execution](frontier/migration.md) (2 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (10 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (5 markers).
 
@@ -172,7 +173,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/api-client` ([src/index.ts](../packages/api-client/src/index.ts))
   - Declared: `ApiClientError`, `BarkApiClient`, `FetchTransport`.
-  - Types only from [src/generated.ts](../packages/api-client/src/generated.ts): `ApiError`, `ClientContract`, `ClientResponseContract`, `CreatorAnnouncementEditInput`, `CreatorAnnouncementPublishInput`, `CreatorAnnouncementRevision`, `CreatorAnnouncementSnapshot`, `CreatorContentSnapshotDto`, `CreatorDraftInput`, `CreatorDraftVersion`, `CreatorLaunchRequest`, `CreatorMediaInput`, `CreatorMediaRecord`, `CreatorMetadata`, `CreatorSubmitInput`, `CreatorValidationIssue`, `CreatorValidationReport`, `DenominatedAmount`, `ExactFraction`, `FrontierPending`, `FrontierPendingResponse`, `Inputs`, `IntelDeveloperHistory`, `IntelTokenEvidence`, `IntelTokenHolders`, `LaunchpadAmount`, `LaunchpadAsset`, `LaunchpadClaimStatus`, `LaunchpadDiscovery`, `LaunchpadDraft`, `LaunchpadDraftRequest`, `LaunchpadLifecycle`, `LaunchpadQuote`, `LaunchpadReceipts`, `LegacyCandle`, `LegacyCandles`, `LegacyHealth`, `LegacyHistory`, `LegacyLaunches`, `LegacyMarkers`, `LegacyOrder`, `LegacySearch`, `LegacyTokenMetrics`, `LegacyTokenPage`, `LegacyTradeEvent`, `LegacyTrades`, `LegacyWallet`, `ListingAppealDecisionInput`, `ListingAppealInput`, `ListingAssetDto`, `ListingMutationReceipt`, `ListingRemovalNoticeDto`, `ListingRemoveInput`, `ListingRequestDto`, `ListingRequestPage`, `ListingSubmitInput`, `MarketCandlePage`, `MarketConfirmedCandle`, `MarketConfirmedStats`, `MarketEvidence`, `MarketFinalizedCandle`, `MarketFinalizedStats`, `MarketHolders`, `MarketListingResult`, `MarketObservationAge`, `MarketProject`, `MarketQuote`, `MarketSearch`, `Message`, `MessageAppealCase`, `MessageConversation`, `MessageEvent`, `MessageEventPage`, `MessageModerationAction`, `MessageModerationState`, `MessagePage`, `MessageReport`, `MessageReportReview`, `MessageRequest`, `ModerationAppealDto`, `ModerationAppealInput`, `ModerationAppealReviewDto`, `ModerationAppealReviewInput`, `ModerationCaseDto`, `ModerationCasePage`, `ModerationDecisionDto`, `ModerationDecisionInput`, `ModerationReceiptDto`, `ModerationReportDto`, `ModerationReportInput`, `ModerationSweepDto`, `ModerationTargetDto`, `NotImplemented`, `NotificationAcknowledgement`, `NotificationInboxItem`, `NotificationInboxPage`, `Operation`, `Outputs`, `PaperOrderRecordDto`, `PaperRecordAccountDto`, `PaperRecordExportDto`, `PaperRecordFillDto`, `PaperRecordHistoryDto`, `PaperRecordIntentDto`, `PaperRecordMutationDto`, `PaperRecordPerformanceDto`, `PaperRecordRulesDto`, `PaperRecordTransitionDto`, `PublicMarketListing`, `R1Account`, `R1Activity`, `R1Claims`, `R1Community`, `R1Discovery`, `R1Lifecycle`, `R1Project`, `R1Quote`, `R1Studio`, `R1Support`, `R2Community`, `R2Embed`, `R2Intelligence`, `R2ListingOps`, `R2Marketplace`, `R2Moderation`, `R2PaperAccount`, `R2PaperTrade`, `R2Profile`, `R2Terminal`, `R2Watchlist`, `ResearchBundle`, `ResearchConfidence`, `ResearchCoverage`, `ResearchEvidence`, `ResearchFreshness`, `ResearchModelCard`, `ResearchSubject`, `Room`, `RoomEligibility`, `RoomMembership`, `SearchPage`, `SearchRankingComponents`, `SearchResultItem`, `SocialAcknowledgement`, `SocialAcknowledgementWithId`, `SocialAppeal`, `SocialAppealCase`, `SocialAppealRecord`, `SocialMarkup`, `SocialModerationAction`, `SocialModerationState`, `SocialPost`, `SocialPostConsent`, `SocialPostConsents`, `SocialPostPage`, `SocialProfile`, `SocialRelations`, `SupportAssignment`, `SupportAssignmentInput`, `SupportAttachmentInput`, `SupportAttachmentMetadata`, `SupportAttachmentRecord`, `SupportCaseExport`, `SupportQueueSnapshot`, `SupportRoutingEvent`, `SupportRoutingSnapshot`, `SupportSlaCategory`, `SupportSlaMetric`, `SupportSlaReport`, `WalletActivityGap`, `WalletActivityInterval`, `WalletActivityItem`, `WalletActivityPage`, `WalletActivityProvenance`, `WalletTrackingDeletion`, `WalletTrackingInput`, `WalletTrackingPage`, `WalletTrackingRecord`, `contracts`, `schemas`.
+  - Types only from [src/generated.ts](../packages/api-client/src/generated.ts): `ApiError`, `ClientContract`, `ClientResponseContract`, `CreatorAnnouncementEditInput`, `CreatorAnnouncementPublishInput`, `CreatorAnnouncementRevision`, `CreatorAnnouncementSnapshot`, `CreatorContentSnapshotDto`, `CreatorDraftInput`, `CreatorDraftVersion`, `CreatorLaunchRequest`, `CreatorMediaInput`, `CreatorMediaRecord`, `CreatorMetadata`, `CreatorSubmitInput`, `CreatorValidationIssue`, `CreatorValidationReport`, `DenominatedAmount`, `ExactFraction`, `FrontierPending`, `FrontierPendingResponse`, `Inputs`, `IntelDeveloperHistory`, `IntelTokenEvidence`, `IntelTokenHolders`, `LaunchpadAmount`, `LaunchpadAsset`, `LaunchpadClaimStatus`, `LaunchpadDiscovery`, `LaunchpadDraft`, `LaunchpadDraftRequest`, `LaunchpadLifecycle`, `LaunchpadQuote`, `LaunchpadReceipts`, `LegacyCandle`, `LegacyCandles`, `LegacyHealth`, `LegacyHistory`, `LegacyLaunches`, `LegacyMarkers`, `LegacyOrder`, `LegacySearch`, `LegacyTokenMetrics`, `LegacyTokenPage`, `LegacyTradeEvent`, `LegacyTrades`, `LegacyWallet`, `ListingAppealDecisionInput`, `ListingAppealInput`, `ListingAssetDto`, `ListingMutationReceipt`, `ListingRemovalNoticeDto`, `ListingRemoveInput`, `ListingRequestDto`, `ListingRequestPage`, `ListingSubmitInput`, `MarketCandlePage`, `MarketConfirmedCandle`, `MarketConfirmedStats`, `MarketEvidence`, `MarketFinalizedCandle`, `MarketFinalizedStats`, `MarketHolders`, `MarketListingResult`, `MarketObservationAge`, `MarketProject`, `MarketQuote`, `MarketSearch`, `Message`, `MessageAppealCase`, `MessageConversation`, `MessageEvent`, `MessageEventPage`, `MessageModerationAction`, `MessageModerationState`, `MessagePage`, `MessageReport`, `MessageReportReview`, `MessageRequest`, `ModerationAppealDto`, `ModerationAppealInput`, `ModerationAppealReviewDto`, `ModerationAppealReviewInput`, `ModerationCaseDto`, `ModerationCasePage`, `ModerationDecisionDto`, `ModerationDecisionInput`, `ModerationReceiptDto`, `ModerationReportDto`, `ModerationReportInput`, `ModerationSweepDto`, `ModerationTargetDto`, `NotImplemented`, `NotificationAcknowledgement`, `NotificationInboxItem`, `NotificationInboxPage`, `Operation`, `Outputs`, `PaperOrderRecordDto`, `PaperRecordAccountDto`, `PaperRecordExportDto`, `PaperRecordFillDto`, `PaperRecordHistoryDto`, `PaperRecordIntentDto`, `PaperRecordMutationDto`, `PaperRecordPerformanceDto`, `PaperRecordRulesDto`, `PaperRecordTransitionDto`, `PrivacyBundleDto`, `PrivacyExportRow`, `PrivacyRequestDto`, `PrivacyRequestInput`, `PrivacyStoreProgress`, `PublicMarketListing`, `R1Account`, `R1Activity`, `R1Claims`, `R1Community`, `R1Discovery`, `R1Lifecycle`, `R1Project`, `R1Quote`, `R1Studio`, `R1Support`, `R2Community`, `R2Embed`, `R2Intelligence`, `R2ListingOps`, `R2Marketplace`, `R2Moderation`, `R2PaperAccount`, `R2PaperTrade`, `R2Profile`, `R2Terminal`, `R2Watchlist`, `ResearchBundle`, `ResearchConfidence`, `ResearchCoverage`, `ResearchEvidence`, `ResearchFreshness`, `ResearchModelCard`, `ResearchSubject`, `Room`, `RoomEligibility`, `RoomMembership`, `SearchPage`, `SearchRankingComponents`, `SearchResultItem`, `SocialAcknowledgement`, `SocialAcknowledgementWithId`, `SocialAppeal`, `SocialAppealCase`, `SocialAppealRecord`, `SocialMarkup`, `SocialModerationAction`, `SocialModerationState`, `SocialPost`, `SocialPostConsent`, `SocialPostConsents`, `SocialPostPage`, `SocialProfile`, `SocialRelations`, `SupportAssignment`, `SupportAssignmentInput`, `SupportAttachmentInput`, `SupportAttachmentMetadata`, `SupportAttachmentRecord`, `SupportCaseExport`, `SupportQueueSnapshot`, `SupportRoutingEvent`, `SupportRoutingSnapshot`, `SupportSlaCategory`, `SupportSlaMetric`, `SupportSlaReport`, `WalletActivityGap`, `WalletActivityInterval`, `WalletActivityItem`, `WalletActivityPage`, `WalletActivityProvenance`, `WalletTrackingDeletion`, `WalletTrackingInput`, `WalletTrackingPage`, `WalletTrackingRecord`, `contracts`, `schemas`.
   - From [src/schema.ts](../packages/api-client/src/schema.ts): `Schema`, `schemaProblems`.
 
 **Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (1 marker); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (1 marker).
@@ -295,8 +296,14 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - Types only from [src/retention.ts](../packages/compliance/src/retention.ts): `DataClass`, `RetentionDecision`, `RetentionRule`, `reviewRetention`.
   - From [src/retention.ts](../packages/compliance/src/retention.ts): `reviewRetention`.
   - Types only from [src/ports.ts](../packages/compliance/src/ports.ts): `EligibilityPort`, `PolicyPort`, `PromotionPolicyPort`, `RecordLifecyclePort`, `RetentionPolicyPort`, `TermsPort`.
+  - Types only from [src/privacy.ts](../packages/compliance/src/privacy.ts): `PrivacyExportBundle`, `PrivacyExportField`, `PrivacyExportManifestEntry`, `PrivacyExportRow`, `PrivacyExportStore`, `PrivacyJsonScalar`, `PrivacyRequestKind`, `PrivacyRequestRecord`, `PrivacyRequestStatus`, `PrivacyRequests`, `PrivacyRequestsOptions`, `PrivacyRetentionConfig`, `PrivacyRetentionFacts`, `PrivacyStoreOutcome`, `PrivacyStorePort`, `PrivacyStoreReason`, `PrivacyStoreStatus`, `PrivacyTombstones`.
+  - From [src/privacy.ts](../packages/compliance/src/privacy.ts): `PrivacyRequests`, `PrivacyTombstones`.
+  - Types only from [src/privacy-inventory.ts](../packages/compliance/src/privacy-inventory.ts): `PRIVACY_STORES`, `PrivacyStoreDefinition`, `PrivacyStoreId`.
+  - From [src/privacy-inventory.ts](../packages/compliance/src/privacy-inventory.ts): `PRIVACY_STORES`.
+  - Types only from [src/privacy-reference.ts](../packages/compliance/src/privacy-reference.ts): `SyntheticPrivacyHistoryEntry`.
+  - From [src/privacy-reference.ts](../packages/compliance/src/privacy-reference.ts): `SyntheticPrivacyStore`.
 
-**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (3 markers).
+**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (5 markers).
 
 ### @bark/costs
 
@@ -774,10 +781,11 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/pipeline-store.ts](../packages/projection/src/pipeline-store.ts): `FilePipelineStore`, `PipelineStoreTelemetry`.
   - From [src/pipeline-observer.ts](../packages/projection/src/pipeline-observer.ts): `ObservedPipelineTip`, `PipelineObserver`, `PipelineObserverOptions`, `PipelineStage`, `observePipeline`.
   - From [src/indexer-adapter.ts](../packages/projection/src/indexer-adapter.ts): `FixtureTradeBinding`, `IndexedFixtureTrade`, `fixtureTradeFromIndexer`.
+  - From [src/privacy-view.ts](../packages/projection/src/privacy-view.ts): `PrivacyVisibility`, `managedProjectView`, `privacySubjectActive`.
 - `@bark/projection/test-kit` ([test-kit/index.ts](../packages/projection/test-kit/index.ts))
   - Declared: `MemoryPipelineRepository`, `ProjectionRepositoryAdapter`, `projectionRepositoryContract`.
 
-**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (2 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (2 markers).
+**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (2 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (1 marker); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (2 markers).
 
 ### @bark/pumpfun
 
@@ -902,7 +910,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/search.ts](../packages/search/src/search.ts): `MAX_SUGGESTIONS`, `RANKING_CONFIG`, `RANKING_VERSION`, `SearchIndex`.
   - From [src/sources.ts](../packages/search/src/sources.ts): `DiscoveryPermission`, `ProjectOriginObservation`, `ProjectSearchMetadata`, `ProjectVerificationObservation`, `SearchSourcePorts`, `SearchSources`, `SearchSubject`, `projectedTokenSearchId`.
 
-**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (3 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
+**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
 
 ### @bark/series
 
@@ -952,10 +960,11 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - Types only from [src/routes/listing/http.ts](../packages/server/src/routes/listing/http.ts): `ListingPrincipalBinding`, `ListingWorkflowOptions`.
   - Types only from [src/routes/paper/http.ts](../packages/server/src/routes/paper/http.ts): `PaperPrincipalBinding`, `PaperRecordsOptions`.
   - Types only from [src/rate-limit.ts](../packages/server/src/rate-limit.ts): `AbuseSignalRecord`, `RateLimiterOptions`.
+  - Types only from [src/routes/privacy/http.ts](../packages/server/src/routes/privacy/http.ts): `PrivacyOptions`, `PrivacyPrincipalBinding`.
 - `@bark/server/test-kit` ([test-kit/index.ts](../packages/server/test-kit/index.ts))
   - Declared: `idempotencyRepositoryContract`.
 
-**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (4 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (3 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (13 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
+**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (4 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (3 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (15 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
 
 ### @bark/simulate
 

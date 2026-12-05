@@ -1969,6 +1969,71 @@
         "status": 501,
         "code": "not_implemented"
       }
+    },
+    "/v1/privacy/requests": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "POST",
+      "scope": "read+privacy-owner-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic request metadata only; coalesces active requests"
+    },
+    "/v1/privacy/requests/:requestId": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "GET",
+      "scope": "read+privacy-owner",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic own request status and per-store retention disposition"
+    },
+    "/v1/privacy/requests/:requestId/bundle": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "GET",
+      "scope": "read+privacy-owner",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic own completed unexpired export; SHA-256 manifest and store payloads"
+    },
+    "/v1/privacy/admin/requests/:requestId": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "GET",
+      "scope": "admin+privacy-review",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic request status and per-store disposition; no subject reference or export data"
+    },
+    "/v1/privacy/admin/requests/:requestId/run": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "POST",
+      "scope": "admin+privacy-run",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic request execution status, unavailable or retained where policy unresolved"
     }
   }
 }

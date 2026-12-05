@@ -1,10 +1,11 @@
+import type { PrivacyRetentionFacts, PrivacyStorePort } from "@bark/compliance";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { CommunityIdentity, Post, Profile, SocialModerationRecord, SocialRecord, SocialService, SocialTarget, MarkupNode } from "@bark/community";
 import type { MessagingRecord, MessagingService, Room } from "@bark/messaging";
 import type { CanonicalTokenId, Evidence, Project } from "@bark/project";
 import type { LaunchOrigin, ListingWorkflow } from "@bark/market";
-import { assertFixtureEvent, isObservationTime, type FixtureEvent, type Projection } from "@bark/projection";
+import { assertFixtureEvent, isObservationTime, privacySubjectActive, type FixtureEvent, type Projection, type PrivacyVisibility } from "@bark/projection";
 import type { SearchAudience, SearchDocument } from "./types.js";
 import type { SearchIndex } from "./search.js";
 
@@ -54,6 +55,9 @@ export interface DiscoveryPermission {
  */
 export interface SearchSourcePorts {
   readonly synthetic: true;
+  /** Optional synthetic deletion sidecar; when composed, it must be current
+   * on refresh AND each read. It narrows, never grants, audience permission. */
+  readonly privacy?: PrivacyVisibility;
   readonly projection: () => Projection;
   readonly project: (projectId: string) => ProjectSearchMetadata | null;
   /** Share the same current workflow authority as MarketService. This is an
@@ -114,6 +118,7 @@ export class SearchSources {
 
   constructor(private readonly index: SearchIndex, private readonly ports: SearchSourcePorts) {
     if (ports?.synthetic !== true) throw new TypeError("Synthetic search sources required");
+    if (ports.privacy !== undefined) index.bindPrivacy(ports.privacy);
   }
 
   get listingWorkflow(): Pick<ListingWorkflow, "lookup"> | undefined { return this.ports.workflow; }
@@ -133,7 +138,12 @@ export class SearchSources {
     } catch { return false; }
   }
 
+  private subjectActive(ownerId: string | null): boolean {
+    return this.ports.privacy === undefined || privacySubjectActive(this.ports.privacy, ownerId);
+  }
+
   private grant(subject: SearchSubject, sourceVisibility?: SearchDocument["visibility"]): DiscoveryPermission | null {
+    if (!this.subjectActive(subject.ownerId)) return null;
     const policy = this.ports.discovery(subject);
     if (!policy || policy.state !== "visible" || !visible(policy.visibility) ||
         (sourceVisibility !== undefined && !visible(sourceVisibility))) return null;
@@ -267,7 +277,7 @@ export class SearchSources {
   refreshSocial(target: SocialTarget): void {
     this.index.remove(target.kind, target.id);
     const ownerId = this.ports.social.ownerOf(target);
-    if (!ownerId) return;
+    if (!ownerId || !this.subjectActive(ownerId)) return;
     if (target.kind === "post") this.remember(this.postsByOwner, ownerId, target.id);
     const identity = this.ownerIdentity(ownerId);
     if (!identity) return;
@@ -316,6 +326,7 @@ export class SearchSources {
   refreshRoom(id: string, ownerId: string): void {
     this.index.remove("room", id);
     this.roomOwners.delete(id);
+    if (!this.subjectActive(ownerId)) return;
     const identity = this.ownerIdentity(ownerId);
     if (!identity) return;
     const room = this.ports.messaging.room(identity, id);
@@ -331,6 +342,58 @@ export class SearchSources {
     if (record.kind === "room") this.refreshRoom(record.room.id, record.room.ownerId);
     // Membership and eligibility are live. Never index messages, DMs, invites
     // or message-request text as rooms/posts.
+  }
+
+  /** Bind this derived store to a synthetic privacy worker. The marker
+   * writer must persist first in a separate authoritative sidecar; neither
+   * the search service nor a request can supply an invented retention rule.
+   */
+  privacyStore(
+    facts: (ownerId: string) => PrivacyRetentionFacts,
+    appendMarker: (ownerId: string) => void,
+  ): PrivacyStorePort {
+    if (this.ports.privacy?.synthetic !== true) throw new Error("Privacy sidecar required");
+    return {
+      id: "search",
+      synthetic: true,
+      exportRows: ownerId => this.index.privacyRows(ownerId),
+      retentionFacts: facts,
+      tombstone: ownerId => {
+        appendMarker(ownerId);
+        if (this.ports.privacy?.state(ownerId) !== "tombstoned") throw new Error("Unconfirmed privacy marker");
+      },
+      purge: ownerId => this.withdrawSubject(ownerId),
+      pseudonymize: () => { throw new Error("Search index is not an append-only journal"); },
+    };
+  }
+
+  /** Discard subject-owned terms and transient ownership associations after
+   * a committed deletion marker. A stale event cannot restore them because
+   * grant() consults current privacy state. No call without a current
+   * tombstone is allowed to claim physical index withdrawal.
+   */
+  withdrawSubject(ownerId: string): void {
+    const privacy = this.ports.privacy;
+    if (!privacy || privacy.synthetic !== true || privacy.state(ownerId) !== "tombstoned") {
+      throw new Error("Current privacy tombstone required");
+    }
+    for (const { kind, id } of this.index.removeOwner(ownerId)) {
+      if (kind === "room") this.roomOwners.delete(id);
+      if (kind === "project") {
+        const token = this.tokenByProject.get(id);
+        if (token !== undefined) this.projectByToken.delete(token);
+        this.tokenByProject.delete(id);
+      }
+      if (kind === "token") {
+        const project = this.projectByToken.get(id);
+        if (project !== undefined) this.tokenByProject.delete(project);
+        this.projectByToken.delete(id);
+      }
+    }
+    // Previously non-indexable rooms may still have remembered ownership.
+    for (const [room, owner] of this.roomOwners) if (owner === ownerId) this.roomOwners.delete(room);
+    this.roomsByOwner.delete(ownerId);
+    this.postsByOwner.delete(ownerId);
   }
 
   /** Create for each trusted viewer/request. No retained authorization cache.
