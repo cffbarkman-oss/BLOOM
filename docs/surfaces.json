@@ -1839,6 +1839,136 @@
         "status": 501,
         "code": "not_implemented"
       }
+    },
+    "/v1/paper/accounts": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "POST",
+      "scope": "read+paper-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "recorded new local account acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "owner-scoped simulated account and balance summary through latest ledger receipt",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/orders": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "cursor-paged paper order records and status history",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/orders/create": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "POST",
+      "scope": "read+paper-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "recorded paper intent acknowledgement; no simulation or funds reservation",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/orders/:orderId/cancel": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "POST",
+      "scope": "read+paper-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "recorded paper cancellation acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/reset": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "POST",
+      "scope": "read+paper-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "recorded new paper account and retired archive acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/archive": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "retired local paper account snapshot",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/export": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "disclosed JSON or CSV export with exact decimal amounts",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/performance": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "reporting-only observed paper performance or unavailable observation",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/rules": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "unavailable competition and leaderboard policy",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
     }
   }
 }

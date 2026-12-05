@@ -3,7 +3,8 @@
 `@bark/paper` is a local, offline record and analytics package. **The results are
 simulated, not live or verified performance.** No custody, conversion, live
 authority, transactions, signing, wallet access, payout or on-chain calls exist in
-this package. No UI or API route is introduced. It is a deliberately naive
+this package. No UI is introduced. Its optional synthetic HTTP record service
+is described below. It is a deliberately naive
 reference implementation, not a calibrated simulator or production account system.
 
 ## Accounts and record boundaries
@@ -198,3 +199,85 @@ explicit missing observations, report-only adapters and canonical
 reference disclosure. These are local simulation invariants, not
 calibration, durable storage, live mode conversion or production
 qualification.
+
+## Order records and private history (wave 3 — 71)
+
+`PaperRecords(seed, configPath?)` owns its own local ledger and reference
+simulator. It adds lifecycle metadata without changing either implementation.
+A market or limit intent uses explicit paper mode and reference-naive simulator,
+a paper account ID, base asset, side, positive bigint base quantity, a quote
+request reference, and an event time in milliseconds. A limit intent records a
+positive `limitQuoteUnits` total in fictional cents for the entire order;
+market intents have null instead. This is not a unit price, trigger or reserve.
+
+New records begin open. A trusted local host can call `simulate` on an open
+market record with its independently supplied, bound `PaperQuoteInput`. The
+existing reference result is appended only if the ledger accepts it. A
+missing, unavailable or mismatched quote rejects the record; an insufficient
+fictional balance rejects the candidate without any fill. Cancellation also
+ends an open order. Terminal states cannot be reopened, overwritten or filled
+again. Limit simulation fails closed (F15); limit records can be cancelled but
+do not match prices or execute. No pending fill, trigger, expiry, time-in-force,
+queue, fee, slippage, price conversion, partial fill or calibration model is
+implemented. Every order record and transition carries explicit paper mode,
+simulator identity and canonical disclosure.
+
+`history(accountId, {cursor, limit})` returns records by reverse creation order,
+including immutable transition histories, with a bounded page and opaque,
+account-scoped continuation cursor. Appends cannot shift an existing cursor
+onto a duplicate record; status changes remain visible on subsequent reads.
+This is an instance-local journal, not a fixed snapshot across pages or a
+durable authenticated cursor. History reads return detached records.
+
+`reset(accountId, atMs)` cancels remaining open intents and archives the
+retired ledger snapshot and terminal record history. It creates a distinct
+account with the configured allocation, no carried balance, cost history or
+open intent. An archived account and its history stay readable but cannot
+mutate. Reset is permanent within this journal; neither an allocation override
+nor a refill is accepted.
+
+`exportPaperRecords(records, accountId, "json" | "csv")` returns a private
+disclosed export with a schema version, the account, exact balances, receipts,
+order records, fills, transitions and retirement metadata. JSON uses decimal
+strings for every bigint. CSV is lossless within the redacted export, with columns
+`path,type,value`: JSON Pointer paths, explicit array/object rows and scalar
+types, including `bigint` for exact decimal text. Arbitrary string values are
+JSON string literals inside quoted CSV cells, not executable spreadsheet
+formulas. For spreadsheet import set the value column to **text**; automatic
+numeric coercion in spreadsheet programs can round large integers. No network
+upload or public feed is provided. Exports omit private creator bindings,
+including embedded founding-allocation accounts; raw archives stay in the
+trusted host.
+
+`paperRecordsPerformance(records, accountId, input, pnl)` supplies the
+recorded fill history through the selected end time to the existing
+`paperPerformance` reporting API, rejecting a window past retirement.
+Valuations and flows remain independent tagged observations, not invented
+balances. WAC, round trips, XIRR, and the encompassing performance view remain
+reporting-only. `UnavailablePaperCompetitions` returns an explicit
+`unavailable` observation for the account, not an empty standing or rank.
+F14-18 (public competition policy), Q03 and Q12 are not decided by this work.
+
+### Synthetic HTTP record service
+
+The new owner-scoped endpoints under `/v1/paper/accounts` are default-off,
+independent of the existing R2 read projections. A trusted host injects the
+local journal, exact credential-to-creator binding, separate paper write
+grant, idempotency store, and optional export/report readers. The absence of
+configuration is unavailable, not a fabricated account or zero result.
+Every read requires explicit paper mode. Mutations require a paper write
+grant and an idempotency key, accept only declared fields, and return
+record acknowledgements. Reset requires explicit confirmation. Creator ID,
+allocation and time are host-controlled; no request-supplied creator identity
+or arbitrary fill, quote amounts, valuation, or real-mode record is accepted.
+Account and archive summaries, paginated order records, export, reporting and
+unavailable rules are private no-store responses. See the generated
+[route contract](routes.md) and [OpenAPI](openapi.json).
+
+The existing R2 quote/review/simulate surfaces remain fail-closed: no approved
+paper quote issuance, expiry/hash binding, single-use review or fill append
+transport (F15/Q09/Q08). The trusted local reference simulator is not an
+HTTP operation. No production identity, retention, durable idempotency,
+distributed journal/recovery, calibration, real funds or rewards authority
+is granted. The new HTTP surfaces are for explicitly configured synthetic
+fixtures only; independent review and production approval remain outstanding.

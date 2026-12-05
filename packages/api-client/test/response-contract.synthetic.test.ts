@@ -57,6 +57,10 @@ function example(schema: Schema): unknown {
     case "string": {
       // The notification contract adds a digest ID and an internal view path.
       // Exercise a nonempty row under both constraints, not an empty list.
+      // Paper records use distinct account/order/fill namespaces.
+      for (const record of ["account", "order", "fill"]) {
+        if (schema.pattern === "^paper:" + record + ":[A-Za-z0-9:._-]+$") return "paper:" + record + ":synthetic-contract";
+      }
       if (schema.pattern === "^[0-9a-f]{64}$") return "a".repeat(64);
       if (schema.pattern?.startsWith("^/v1/views/") || schema.pattern?.startsWith("^/v1/(wallet-tracking|views/")) return "/v1/views/r1/project/synthetic-project";
       if (schema.pattern === "^[1-9A-HJ-NP-Za-km-z]{32,44}$") return "1".repeat(32);

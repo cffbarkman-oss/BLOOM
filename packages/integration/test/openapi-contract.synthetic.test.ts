@@ -7,12 +7,13 @@ import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
 import type { Server } from "node:http";
 import fc from "fast-check";
-import { ROUTES, R2_ROUTES, matchRoute } from "@bark/api";
+import { ROUTES, R2_ROUTES, matchRoute, type PaperRecordMutationDto } from "@bark/api";
 import { hashKey, KeyStore } from "@bark/auth";
 import { ApiClientError, BarkApiClient, schemaProblems, type FetchTransport, type Inputs, type Operation, type Schema } from "@bark/api-client";
 import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
+import { paperRecordsFixture } from "./fixtures/paper-records-contract.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
 import { listingFixture, syntheticListingRequest, syntheticListingProject, listingBinding, listingRequesterBinding, listingAppealBinding, type ListingBinding } from "./fixtures/listing-contract.synthetic.js";
 import { supportFixture, supportBinding, syntheticSupportCase } from "./fixtures/support-contract.synthetic.js";
@@ -223,7 +224,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -291,6 +292,12 @@ test("OpenAPI paths and registered server routes are identical, with matching po
     }
     const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope ?? route.r2Scope ?? route.searchScope ?? (route.listingScope && route.listingScope !== "public-notice" ? "admin" : undefined);
     if (requiredScope && route.auth === "key") assert.ok(op["x-required-scopes"].includes(requiredScope));
+    if (route.paperScope) {
+      assert.deepEqual(op["x-required-scopes"], ["read", "paper:principal", ...(route.method === "POST" ? ["paper:write"] : [])]);
+      assert.ok(op.responses["403"]);
+      assert.ok(op.responses["501"]);
+      for (const response of Object.values(op.responses)) assert.equal(response.headers?.["Cache-Control"]?.required, true);
+    }
     if (route.r1Scope) {
       assert.equal(route.method, "GET");
       assert.deepEqual(op["x-required-scopes"], ["read", "launchpad:read"]);
@@ -321,6 +328,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     else process.env.BARK_METRICS_ENABLED = wasMetrics;
   }
   const tracking = walletTrackingFixture(now);
+  const paper = paperRecordsFixture(now);
   const listing = listingFixture(fixture.clock);
   social.keys.add({ id: "synthetic-listing-contract-key", hash: hashKey(listingToken), prefix: "synthetic",
     scopes: ["admin"], label: "synthetic listing contract", createdAt: now, expiresAt: null });
@@ -329,7 +337,8 @@ test("every registered GET succeeds on seed data via the standalone client and v
     notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key"),
     moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
     creator: creatorFixture(fixture.clock, social.social.backend.workspace).options("synthetic-system-key"),
-    support: supportFixture(fixture.clock).options("synthetic-system-key") });
+    support: supportFixture(fixture.clock).options("synthetic-system-key"),
+    paperRecords: paper.options("synthetic-system-key") });
   const listingServer = serverFor({ store, now: fixture.clock, keys: social.keys, listing: listing.options("synthetic-listing-contract-key", listingBinding) });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
@@ -340,7 +349,11 @@ test("every registered GET succeeds on seed data via the standalone client and v
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases];
+  const paperCases: ReadCase[] = ROUTES.filter(r => r.paperScope !== undefined && r.method === "GET").map(r => ({
+    path: r.path, params: { accountId: r.path.endsWith("/archive") ? paper.old.id : paper.account.id },
+    query: { mode: "paper", ...(r.path.endsWith("/export") ? { format: "json" } : {}) }, token,
+  }));
+  const serviceCases = [...paperCases, ...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases];
   const covered = [...legacy.cases, ...serviceCases, ...listingCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -448,7 +461,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["POST", "/v1/moderation/reports/:reportId/appeal", "/v1/moderation/reports/synthetic-id/appeal"],
     ["POST", "/v1/moderation/reports/:reportId/appeal-decision", "/v1/moderation/reports/synthetic-id/appeal-decision"],
     ["POST", "/v1/moderation/escalate-overdue", "/v1/moderation/escalate-overdue"],
-    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
+    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope || route.paperScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
     ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
     ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
@@ -458,6 +471,79 @@ test("all registered POSTs are gated by the actual server; existing financial st
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
     assert.equal(body.error.code, "not_implemented");
   }
+});
+
+test("paper intent, cancel and reset receipts match their declared contracts without exposing fill authority", async t => {
+  const paper = paperRecordsFixture(now);
+  const ownerCredential = "bk_synthetic-paper-contract-owner";
+  const strangerCredential = "bk_synthetic-paper-contract-stranger";
+  const keys = new KeyStore([
+    { id: "synthetic-owner", hash: hashKey(ownerCredential), prefix: "synthetic", scopes: ["read"], label: "synthetic owner", createdAt: now, expiresAt: null },
+    { id: "synthetic-stranger", hash: hashKey(strangerCredential), prefix: "synthetic", scopes: ["read"], label: "synthetic stranger", createdAt: now, expiresAt: null },
+  ]);
+  const options = paper.options("synthetic-owner");
+  const server = serverFor({ store: storeFor(t), now: fixture.clock, keys, paperRecords: {
+    ...options, bind: id => id === "synthetic-stranger" ? { creatorId: "synthetic-other-creator", canWrite: true } : options.bind(id),
+  } });
+  const path = "/v1/paper/accounts";
+  const account = path + "/:accountId";
+  const concrete = path + "/" + encodeURIComponent(paper.account.id);
+  const fetch = transport(server, ownerCredential);
+  const post = async (suffix: string, url: string, body: unknown, key: string, status = 200, actor = fetch) =>
+    checkResponse("POST", path + suffix, await actor(origin + url, {
+      method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify(body),
+    }), status);
+  const create = await post("", path, { mode: "paper" }, "synthetic-new-account", 200, transport(server, strangerCredential)) as PaperRecordMutationDto;
+  assert.equal(create.action, "created-account");
+  assert.notEqual(create.accountId, paper.account.id);
+  const body = { mode: "paper", kind: "market", side: "buy", baseAssetId: "synthetic-paper-asset",
+    baseUnits: "9007199254740993123", quoteRequestId: "synthetic-paper-review", limitQuoteUnits: null };
+  const before = paper.records.snapshot(paper.account.id);
+  for (const mode of ["live", "demo"]) {
+    const refusal = await post("/:accountId/orders/create", concrete + "/orders/create", { ...body, mode }, "synthetic-other-mode", 400);
+    assert.equal((refusal as { error: { code: string } }).error.code, "mode-mismatch");
+  }
+  await post("/:accountId/orders/create", concrete + "/orders/create", { ...body, allInQuoteUnits: "1" }, "synthetic-caller-quote", 400);
+  assert.deepEqual(paper.records.snapshot(paper.account.id), before);
+  const record = await post("/:accountId/orders/create", concrete + "/orders/create", body, "synthetic-paper-create") as PaperRecordMutationDto;
+  assert.deepEqual(await post("/:accountId/orders/create", concrete + "/orders/create", body, "synthetic-paper-create"), record);
+  assert.ok(record.orderId);
+  assert.deepEqual(paper.records.snapshot(paper.account.id).balance, before.balance);
+  assert.deepEqual(paper.records.snapshot(paper.account.id).fills, before.fills);
+  const cancelled = await post("/:accountId/orders/:orderId/cancel", concrete + "/orders/" + encodeURIComponent(record.orderId) + "/cancel",
+    { mode: "paper" }, "synthetic-paper-cancel") as PaperRecordMutationDto;
+  assert.equal(cancelled.action, "cancelled-order");
+  const reset = await post("/:accountId/reset", concrete + "/reset", { mode: "paper", confirm: true }, "synthetic-paper-reset") as PaperRecordMutationDto;
+  assert.equal(reset.archiveAccountId, paper.account.id);
+  assert.deepEqual(await post("/:accountId/reset", concrete + "/reset", { mode: "paper", confirm: true }, "synthetic-paper-reset"), reset);
+  const client = new BarkApiClient(origin, fetch);
+  const query = { mode: "paper" as const };
+  const params = { accountId: paper.account.id };
+  const history = await client.request("GET /v1/paper/accounts/:accountId/orders", { params, query: { ...query, limit: 1 } });
+  assert.equal(history.records[0]?.status, "cancelled");
+  assert.equal(history.records[0]?.baseUnits, body.baseUnits);
+  assert.equal(history.records[0]?.simulator, "reference-naive");
+  assert.ok(history.nextCursor);
+  const tail = await client.request("GET /v1/paper/accounts/:accountId/orders", { params, query: { ...query, cursor: history.nextCursor } });
+  assert.equal(tail.records[0]?.reason, "account-reset");
+  const archive = await client.request("GET /v1/paper/accounts/:accountId/archive", { params, query });
+  assert.equal(archive.status, "retired");
+  const exportParams = { accountId: paper.old.id };
+  const json = await client.request("GET /v1/paper/accounts/:accountId/export", { params: exportParams, query: { ...query, format: "json" } });
+  const csv = await client.request("GET /v1/paper/accounts/:accountId/export", { params: exportParams, query: { ...query, format: "csv" } });
+  assert.ok(json.content.includes(body.baseUnits) && csv.content.includes(body.baseUnits));
+  assert.ok(!json.content.includes("creatorId") && !csv.content.includes("creatorId"));
+  const report = await client.request("GET /v1/paper/accounts/:accountId/performance", { params: exportParams, query });
+  assert.equal(report.purpose, "reporting-only");
+  assert.equal(report.performance.status, "observed");
+  if (report.performance.status !== "observed") assert.fail("expected local report");
+  assert.equal(report.performance.value.weightedAverageCost.purpose, "reporting-only");
+  assert.equal(report.performance.value.roundTrips.purpose, "reporting-only");
+  assert.equal(report.performance.value.moneyWeightedReturn.purpose, "reporting-only");
+  const rules = await client.request("GET /v1/paper/accounts/:accountId/rules", { params, query });
+  assert.equal(rules.status, "unavailable");
+  await checkResponse("GET", account + "/export", await transport(server, strangerCredential)(origin + concrete + "/export?mode=paper&format=csv"), 404);
+  assert.equal((await fetch(origin + concrete + "/simulate", { method: "POST" })).status, 404, "no simulation transport");
 });
 
 test("listing lifecycle mutations, appeal and redacted notice match their HTTP contracts", async t => {

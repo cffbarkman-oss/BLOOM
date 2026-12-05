@@ -15,6 +15,7 @@ import { createFixture, now, projectId, token } from "./fixtures/launchpad.synth
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { type SearchAudience } from "@bark/search";
+import { paperRecordsFixture, paperBinding, type PaperBinding } from "./fixtures/paper-records-contract.synthetic.js";
 import { walletTrackingFixture } from "./fixtures/wallet-tracking-contract.synthetic.js";
 import { listingFixture, listingBinding, listingRequesterBinding, listingAppealBinding, syntheticListingRequest, syntheticListingProject, type ListingBinding } from "./fixtures/listing-contract.synthetic.js";
 import { supportFixture, supportBinding, syntheticSupportCase } from "./fixtures/support-contract.synthetic.js";
@@ -80,6 +81,7 @@ interface RequestCase {
   creatorBinding?: CreatorPrincipalBinding;
   supportBinding?: SupportPrincipalBinding;
   listingBinding?: ListingBinding;
+  paperBinding?: PaperBinding;
 }
 /** Exercise the real request event with the same fixed local request each time.
  * No listeners, sockets, provider calls, signing, or effect-capable adapters. */
@@ -141,11 +143,18 @@ function setup(t: TestContext) {
   const creator = creatorFixture(clock, social.social.backend.workspace);
   const support = supportFixture(clock);
   const listing = listingFixture(clock);
+  const paper = paperRecordsFixture(now);
   const launchpad = createFixture();
   const launchpadIdentity = launchpad.launchpad.identity.authenticate("Bearer " + token, now);
   assert.ok(launchpadIdentity);
   const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases].map(read => [read.path, read]));
   function requestFor(route: RouteDef): RequestCase {
+    if (route.paperScope !== undefined) {
+      const info: ReadCase = { path: route.path,
+        params: { accountId: route.path.endsWith("/archive") ? paper.old.id : paper.account.id, orderId: paper.current.id },
+        query: route.method === "GET" ? { mode: "paper", ...(route.path.endsWith("/export") ? { format: "json" } : {}) } : {} };
+      return { target: target(route, info), allowedStatus: route.method === "POST" ? 400 : 200, paperBinding };
+    }
     if (route.listingScope !== undefined) {
       const info: ReadCase = { path: route.path, params: { requestId: syntheticListingRequest, projectId: syntheticListingProject } };
       return { target: target(route, info), allowedStatus: route.method === "POST" ? 400 : 200,
@@ -217,11 +226,12 @@ function setup(t: TestContext) {
     };
   }
   function create(scopes: Scope[], binding?: KeyBinding | null, socialBinding?: SocialPrincipalBinding | null,
-    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null) {
+    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null, paperGrant?: PaperBinding | null) {
     const keys = new KeyStore([{
       id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
       scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
     }]);
+    if (paperGrant !== undefined) return serverFor({ store, now: clock, keys, paperRecords: paper.options(fixture.credentialId, paperGrant) });
     if (listingGrant !== undefined) return serverFor({ store, now: clock, keys, listing: listing.options(fixture.credentialId, listingGrant) });
     const bindings = new Map<string, KeyBinding>();
     if (binding) bindings.set(fixture.credentialId, binding);
@@ -245,7 +255,7 @@ function setup(t: TestContext) {
 }
 
 function requiresNoStore(route: RouteDef, status: number): boolean {
-  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.requiredScope ||
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.requiredScope ||
       (route.path === "/health" && status === 200));
 }
 
@@ -286,6 +296,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
     const scopes: string[] = route.launchpadScope !== undefined ? [route.launchpadScope]
       : route.r1Scope !== undefined ? ["read", "launchpad:read"]
       : route.r2Scope !== undefined ? [route.r2Scope]
+      : route.paperScope !== undefined ? ["read", "paper:principal", ...(route.paperScope === "read+paper-write" ? ["paper:write"] : [])]
       : route.listingScope !== undefined ? route.listingScope === "public-notice" ? [] : ["admin", "listing:principal",
         ...(route.listingScope === "admin+listing-reviewer" ? ["listing:reviewer"] : []),
         ...(route.listingScope === "admin+listing-requester" ? ["listing:requester"] : []),
@@ -320,7 +331,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
 
 test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
   const h = setup(t);
-  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined && route.paperScope === undefined);
   for (const route of routes) {
     const request = h.requestFor(route);
     const required = legacyRequired(route);
@@ -535,6 +546,20 @@ test("listing routes intersect admin scope with the current principal and distin
   }
 });
 
+test("paper records: read scope intersects the current owner grant", async t => {
+  const h = setup(t);
+  for (const route of ROUTES.filter(route => route.paperScope !== undefined)) {
+    const request = h.requestFor(route);
+    assertResponse(await call(h.create([], null, null, null, null, null, null, null, null, undefined, null), route, request, false), route, 401, label(route));
+    for (const scopes of subsets(legacyScopes)) for (const grant of [null, paperBinding, { ...paperBinding, canWrite: false }]) {
+      const allowed = scopes.includes("read") && grant !== null && (route.method === "GET" || grant.canWrite);
+      const server = h.create(scopes, null, null, null, null, null, null, null, null, undefined, grant);
+      assertResponse(await call(server, route, request, true), route, allowed ? request.allowedStatus : 403,
+        label(route) + " " + JSON.stringify({ scopes, grant }));
+    }
+  }
+});
+
 test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
   for (const route of ROUTES) {
     // Each independent server has the same frozen local clock. Exercise a single
@@ -548,7 +573,7 @@ test("every route's declared window admits its budget, returns typed 429 at exha
       const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
       const server = h.create(scopes, h.binding([...launchpadScopes]),
         request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding);
+        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding);
       const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
       const context = label(route) + (authenticated ? " authorized" : " anonymous");
       for (let i = 0; i < max; i++) {

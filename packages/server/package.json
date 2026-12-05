@@ -46,6 +46,7 @@
     "@bark/ledger": "0.1.0",
     "@bark/quote": "0.1.0",
     "@bark/market": "0.1.0",
+    "@bark/paper": "0.1.0",
     "@bark/evidence": "0.1.0"
   }
 }

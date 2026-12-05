@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**265 markers** (one row per occurrence, in file and line order).
+**271 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -186,8 +186,12 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/notify/test/core.synthetic.test.ts:286](../packages/notify/test/core.synthetic.test.ts#L286) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/test/delivery.synthetic.test.ts:27](../packages/notify/test/delivery.synthetic.test.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/test/sources.synthetic.test.ts:219](../packages/notify/test/sources.synthetic.test.ts#L219) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/paper/src/record-reporting.ts:163](../packages/paper/src/record-reporting.ts#L163) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/paper/src/records.ts:231](../packages/paper/src/records.ts#L231) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/simulator.ts:84](../packages/paper/src/simulator.ts#L84) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/simulator.ts:102](../packages/paper/src/simulator.ts#L102) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
+| [packages/paper/test/record-reporting.synthetic.test.ts:255](../packages/paper/test/record-reporting.synthetic.test.ts#L255) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/paper/test/records.synthetic.test.ts:116](../packages/paper/test/records.synthetic.test.ts#L116) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:81](../packages/paper/test/simulator.test.ts#L81) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:89](../packages/paper/test/simulator.test.ts#L89) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/projection/src/accounts.ts:156](../packages/projection/src/accounts.ts#L156) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
@@ -228,6 +232,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/launchpad/frontier.ts:20](../packages/server/src/routes/launchpad/frontier.ts#L20) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/src/routes/listing/http.ts:144](../packages/server/src/routes/listing/http.ts#L144) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/notify/http.ts:54](../packages/server/src/routes/notify/http.ts#L54) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/paper/http.ts:207](../packages/server/src/routes/paper/http.ts#L207) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/paper/http.ts:310](../packages/server/src/routes/paper/http.ts#L310) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/r1/http.ts:73](../packages/server/src/routes/r1/http.ts#L73) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/r1/peripheral.ts:213](../packages/server/src/routes/r1/peripheral.ts#L213) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/server/src/routes/r2/http.ts:45](../packages/server/src/routes/r2/http.ts#L45) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |

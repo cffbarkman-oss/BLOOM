@@ -29,6 +29,7 @@ import { createSearchHandler, type SearchOptions } from "./routes/search/http.js
 import { createNotificationHandler, type NotificationOptions } from "./routes/notify/http.js";
 import { createModerationHandler, type ModerationOptions } from "./routes/moderation/http.js";
 import { createCreatorHandler, type CreatorOptions } from "./routes/creator/http.js";
+import { createPaperHandler, type PaperRecordsOptions } from "./routes/paper/http.js";
 import { createListingHandler, type ListingWorkflowOptions } from "./routes/listing/http.js";
 import { createSupportHandler, type SupportOptions } from "./routes/support/http.js";
 import { createWalletTrackingHandler, type WalletTrackingOptions } from "./routes/wallet-tracking/http.js";
@@ -84,6 +85,8 @@ export interface ServerOptions {
   support?: SupportOptions;
   /** Default-off synthetic listing workflow with explicit roles and publication grants. */
   listing?: ListingWorkflowOptions;
+  /** Default-off synthetic paper records; no HTTP quote or fill capability. */
+  paperRecords?: PaperRecordsOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -246,6 +249,7 @@ export function createServer(options: ServerOptions): Server {
        (options.search?.synthetic === true && (options.search.sources?.listingWorkflow !== options.listing.workflow ||
         typeof options.search.sources?.listingAllows !== "function"))))
     throw new Error("Listing operations and market/search routes must share a workflow");
+  const paper = createPaperHandler(options.keys, options.paperRecords, limiter.consumeRoute, now);
   const listing = createListingHandler(options.keys, options.listing, limiter.consumeRoute, now);
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
   const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute);
@@ -362,6 +366,13 @@ export function createServer(options: ServerOptions): Server {
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.paperScope !== undefined) {
+        void paper(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
       if (match?.route.listingScope !== undefined) {
         void listing(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);

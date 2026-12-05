@@ -67,6 +67,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   supportScope?: SupportScope;
   /** Local synthetic listing workflow and separately granted public notice. */
   listingScope?: ListingScope;
+  /** Private synthetic paper records only; never implies trade authority. */
+  paperScope?: "read" | "read+paper-write";
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -150,6 +152,30 @@ export const R2_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 120 }, description: "read administrative listing observations" },
   { method: "GET", path: "/v1/views/r2/embed/:projectId", auth: "key", r2Scope: "read",
     rateLimit: { windowSeconds: 60, max: 60 }, description: "read conditional synthetic chart preview" },
+];
+
+/** Default-off local paper record transport. No quote issuance or fill submission. */
+export const PAPER_ROUTES: RouteDef[] = [
+  { method: "POST", path: "/v1/paper/accounts", auth: "key", paperScope: "read+paper-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "create a fictional account for the bound creator" },
+  { method: "GET", path: "/v1/paper/accounts/:accountId", auth: "key", paperScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own fictional account and balance snapshot" },
+  { method: "GET", path: "/v1/paper/accounts/:accountId/orders", auth: "key", paperScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "page through own paper order records including terminal states" },
+  { method: "POST", path: "/v1/paper/accounts/:accountId/orders/create", auth: "key", paperScope: "read+paper-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "register a paper market or limit intent as a record only" },
+  { method: "POST", path: "/v1/paper/accounts/:accountId/orders/:orderId/cancel", auth: "key", paperScope: "read+paper-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "cancel an open fictional order record" },
+  { method: "POST", path: "/v1/paper/accounts/:accountId/reset", auth: "key", paperScope: "read+paper-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "retire own fictional account and start a new account without carryover" },
+  { method: "GET", path: "/v1/paper/accounts/:accountId/archive", auth: "key", paperScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read the archived fictional account snapshot summary" },
+  { method: "GET", path: "/v1/paper/accounts/:accountId/export", auth: "key", paperScope: "read",
+    rateLimit: { windowSeconds: 60, max: 20 }, description: "export own paper records as exact JSON or CSV content" },
+  { method: "GET", path: "/v1/paper/accounts/:accountId/performance", auth: "key", paperScope: "read",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read supplied reporting-only reference paper performance" },
+  { method: "GET", path: "/v1/paper/accounts/:accountId/rules", auth: "key", paperScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read unavailable competitions and leaderboards disclosure" },
 ];
 
 /** Discovery, display analytics and quote previews; no order, custody or transaction endpoints. */
@@ -531,6 +557,7 @@ export const ROUTES: RouteDef[] = [
   ...CREATOR_ROUTES,
   ...SUPPORT_ROUTES,
   ...LISTING_ROUTES,
+  ...PAPER_ROUTES,
 ];
 
 export interface RouteMatch {

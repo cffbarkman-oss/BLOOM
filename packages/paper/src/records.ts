@@ -1,0 +1,304 @@
+/** Local, synthetic order records. This service adds lifecycle metadata to the
+ * original append-only ledger; it is not a quote issuer or an execution engine. */
+import { randomUUID } from "node:crypto";
+import { PaperLedger, PaperLedgerError, type PaperLedgerSnapshot } from "./ledger.js";
+import { ReferenceSimulator, type PaperQuoteInput } from "./simulator.js";
+import {
+  PAPER_QUOTE_ASSET, referenceDisclosure,
+  type PaperAccount, type PaperAccountId, type PaperFill, type PaperOrder,
+  type PaperOrderId, type PaperResult, type SimulatedResultsDisclosure,
+} from "./types.js";
+import { validId, validTime } from "./validation.js";
+
+export const PAPER_RECORD_SIMULATOR = "reference-naive" as const;
+interface RecordContext extends PaperResult {
+  readonly simulator: typeof PAPER_RECORD_SIMULATOR;
+}
+
+export interface PaperOrderIntent {
+  readonly mode: "paper";
+  readonly simulator: typeof PAPER_RECORD_SIMULATOR;
+  readonly accountId: PaperAccountId;
+  readonly kind: "market" | "limit";
+  readonly side: PaperOrder["side"];
+  readonly baseAssetId: string;
+  readonly baseUnits: bigint;
+  readonly quoteRequestId: string;
+  readonly createdAtMs: number;
+  /** Exact fictional cents for the entire base quantity, recorded only.
+   * This value is not a trigger, market price, reservation or authority. */
+  readonly limitQuoteUnits: bigint | null;
+}
+
+export type PaperOrderStatus = "open" | "filled" | "rejected" | "cancelled";
+
+export interface PaperOrderTransition extends RecordContext {
+  readonly status: PaperOrderStatus;
+  readonly atMs: number;
+  readonly reason: string | null;
+}
+
+export interface PaperOrderRecord extends PaperOrder, RecordContext {
+  readonly kind: PaperOrderIntent["kind"];
+  readonly limitQuoteUnits: bigint | null;
+  readonly status: PaperOrderStatus;
+  readonly updatedAtMs: number;
+  readonly fill: (PaperFill & RecordContext) | null;
+  readonly reason: string | null;
+  readonly transitions: readonly PaperOrderTransition[];
+}
+
+export interface PaperOrderHistoryPage extends RecordContext {
+  readonly records: readonly PaperOrderRecord[];
+  readonly nextCursor: string | null;
+}
+
+export interface PaperAccountArchive extends RecordContext {
+  /** Existing retired ledger snapshot including the append-only reset receipt. */
+  readonly snapshot: PaperLedgerSnapshot;
+  readonly records: readonly PaperOrderRecord[];
+}
+
+export interface PaperAccountReset extends RecordContext {
+  readonly account: PaperAccount;
+  readonly archive: PaperAccountArchive;
+}
+
+export type PaperRecordsErrorCode =
+  | "invalid-input" | "invalid-cursor" | "unknown-order" | "terminal-order" | "limit-unavailable";
+
+export class PaperRecordsError extends Error implements RecordContext {
+  override readonly name = "PaperRecordsError";
+  readonly mode = "paper" as const;
+  readonly simulator = PAPER_RECORD_SIMULATOR;
+
+  constructor(
+    readonly code: PaperRecordsErrorCode,
+    readonly disclosure: SimulatedResultsDisclosure,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function identifier(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 128 &&
+    !/[\s/\\\u0000-\u001f\u007f]/.test(value);
+}
+
+function positiveUnits(value: unknown): value is bigint {
+  return typeof value === "bigint" && value > 0n;
+}
+
+function encodeHistoryCursor(accountId: PaperAccountId, orderId: PaperOrderId): string {
+  return Buffer.from(JSON.stringify([1, "paper-orders", accountId, orderId]), "utf8").toString("base64url");
+}
+
+function decodeHistoryCursor(value: unknown, accountId: PaperAccountId): PaperOrderId | null {
+  if (typeof value !== "string" || value.length > 1024 || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
+  try {
+    const decoded: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.from(value, "base64url")));
+    if (!Array.isArray(decoded) || decoded.length !== 4 || decoded[0] !== 1 || decoded[1] !== "paper-orders" ||
+        decoded[2] !== accountId || !validId(decoded[3], "paper:order:")) return null;
+    const orderId = decoded[3] as PaperOrderId;
+    return encodeHistoryCursor(accountId, orderId) === value ? orderId : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One local journal, not a durable or distributed lifecycle. A reset retains
+ * the retired journal and closes every still-open record in that account.
+ * No fill can be supplied directly to this service; only ReferenceSimulator
+ * results enter its private ledger after the ledger's existing checks. */
+export class PaperRecords {
+  readonly #ledger: PaperLedger;
+  readonly #simulator: ReferenceSimulator;
+  readonly #disclosure: SimulatedResultsDisclosure;
+  readonly #records = new Map<PaperOrderId, PaperOrderRecord>();
+  readonly #archives = new Map<PaperAccountId, PaperAccountArchive>();
+
+  constructor(seed: number, configPath?: string | URL) {
+    this.#ledger = new PaperLedger(seed, configPath);
+    this.#simulator = new ReferenceSimulator(seed);
+    this.#disclosure = referenceDisclosure(seed);
+  }
+
+  #context(): RecordContext {
+    return { mode: "paper", simulator: PAPER_RECORD_SIMULATOR, disclosure: this.#disclosure };
+  }
+
+  #fail(code: PaperRecordsErrorCode, message: string): never {
+    throw new PaperRecordsError(code, this.#disclosure, message);
+  }
+
+  createAccount(creatorId: string, atMs: number): PaperAccount {
+    return this.#ledger.createAccount(creatorId, atMs);
+  }
+
+  snapshot(accountId: PaperAccountId): PaperLedgerSnapshot {
+    return this.#ledger.snapshot(accountId);
+  }
+
+  #accountRecords(accountId: PaperAccountId): PaperOrderRecord[] {
+    return [...this.#records.values()].filter(row => row.accountId === accountId).reverse();
+  }
+
+  #latestAt(snapshot: PaperLedgerSnapshot): number {
+    let latest = snapshot.receipts.at(-1)!.atMs;
+    for (const row of this.#accountRecords(snapshot.account.id)) {
+      latest = Math.max(latest, row.updatedAtMs);
+    }
+    return latest;
+  }
+
+  #activeAt(accountId: PaperAccountId, atMs?: number): PaperLedgerSnapshot {
+    const snapshot = this.snapshot(accountId);
+    if (snapshot.status !== "active") {
+      throw new PaperLedgerError("retired-account", this.#disclosure, "Paper account was retired by reset");
+    }
+    if (atMs !== undefined && (!validTime(atMs) || atMs < this.#latestAt(snapshot))) {
+      this.#fail("invalid-input", "Paper event time must not precede local history");
+    }
+    return snapshot;
+  }
+
+  #lookup(accountId: PaperAccountId, orderId: PaperOrderId): PaperOrderRecord {
+    if (!validId(orderId, "paper:order:")) this.#fail("invalid-input", "Expected a paper order id");
+    const row = this.#records.get(orderId);
+    if (!row || row.accountId !== accountId) this.#fail("unknown-order", "No paper order with that id in this account");
+    return row;
+  }
+
+  #requireOpen(accountId: PaperAccountId, orderId: PaperOrderId): PaperOrderRecord {
+    const row = this.#lookup(accountId, orderId);
+    if (row.status !== "open") this.#fail("terminal-order", "Paper order is not open");
+    return row;
+  }
+
+  createOrder(input: PaperOrderIntent): PaperOrderRecord {
+    if (input == null || input.mode !== "paper" || input.simulator !== PAPER_RECORD_SIMULATOR ||
+        (input.kind !== "market" && input.kind !== "limit") ||
+        (input.side !== "buy" && input.side !== "sell") || !identifier(input.baseAssetId) ||
+        input.baseAssetId === PAPER_QUOTE_ASSET || !positiveUnits(input.baseUnits) ||
+        !identifier(input.quoteRequestId) || !validTime(input.createdAtMs) ||
+        (input.kind === "market" ? input.limitQuoteUnits !== null : !positiveUnits(input.limitQuoteUnits))) {
+      this.#fail("invalid-input", "Invalid paper order intent");
+    }
+    this.#activeAt(input.accountId, input.createdAtMs);
+    const order: PaperOrder = {
+      mode: "paper", disclosure: this.#disclosure, id: `paper:order:${randomUUID()}`,
+      accountId: input.accountId, side: input.side, baseAssetId: input.baseAssetId,
+      baseUnits: input.baseUnits, quoteRequestId: input.quoteRequestId, createdAtMs: input.createdAtMs,
+    };
+    const receipt = this.#ledger.registerOrder(order);
+    if (receipt.kind !== "order-recorded") throw new Error("Unexpected paper order receipt");
+    const record: PaperOrderRecord = {
+      ...receipt.order, ...this.#context(), kind: input.kind, limitQuoteUnits: input.limitQuoteUnits,
+      status: "open", updatedAtMs: order.createdAtMs, fill: null, reason: null,
+      transitions: [{ ...this.#context(), status: "open", atMs: order.createdAtMs, reason: null }],
+    };
+    this.#records.set(record.id, record);
+    return structuredClone(record);
+  }
+
+  getOrder(accountId: PaperAccountId, orderId: PaperOrderId): PaperOrderRecord {
+    this.snapshot(accountId);
+    return structuredClone(this.#lookup(accountId, orderId));
+  }
+
+  #finish(
+    row: PaperOrderRecord, status: Exclude<PaperOrderStatus, "open">, atMs: number,
+    reason: string | null, fill: PaperFill | null = null,
+  ): PaperOrderRecord {
+    const next: PaperOrderRecord = {
+      ...row, status, updatedAtMs: atMs, reason,
+      fill: fill === null ? null : { ...fill, ...this.#context() },
+      transitions: [...row.transitions, { ...this.#context(), status, atMs, reason }],
+    };
+    this.#records.set(row.id, next);
+    return structuredClone(next);
+  }
+
+  /** Trusted host only: the quote is independently supplied, not caller fill
+   * amounts. Rejection time is the supplied local synthetic event timestamp
+   * or (if absent) the latest journal timestamp. A successful fill always
+   * uses exactly the simulator's timestamp and amounts, never that event time. */
+  simulate(accountId: PaperAccountId, orderId: PaperOrderId, quote: PaperQuoteInput, atMs?: number): PaperOrderRecord {
+    const snapshot = this.#activeAt(accountId, atMs);
+    const row = this.#requireOpen(accountId, orderId);
+    if (row.kind === "limit") {
+      // TODO(frontier: F15) Limit intent is only a record. No trigger, expiry or fill model.
+      this.#fail("limit-unavailable", "Limit orders are records only");
+    }
+    const result = this.#simulator.simulate(row, quote);
+    if (result.status === "rejected") {
+      return this.#finish(row, "rejected", atMs ?? this.#latestAt(snapshot), result.reason);
+    }
+    this.#activeAt(accountId, result.fill.filledAtMs);
+    try {
+      const receipt = this.#ledger.recordFill(result.fill);
+      if (receipt.kind !== "fill-recorded") throw new Error("Unexpected paper fill receipt");
+      return this.#finish(row, "filled", receipt.fill.filledAtMs, null, receipt.fill);
+    } catch (error) {
+      if (error instanceof PaperLedgerError && error.code === "insufficient-paper-balance") {
+        // The reference simulator provided a candidate; the ledger refused it.
+        // No fill or balance delta is recorded.
+        return this.#finish(row, "rejected", result.fill.filledAtMs, error.code);
+      }
+      throw error;
+    }
+  }
+
+  cancel(accountId: PaperAccountId, orderId: PaperOrderId, atMs: number): PaperOrderRecord {
+    if (!validTime(atMs)) this.#fail("invalid-input", "Invalid cancellation time");
+    this.#activeAt(accountId, atMs);
+    return this.#finish(this.#requireOpen(accountId, orderId), "cancelled", atMs, "user-cancelled");
+  }
+
+  /** Latest creation first, stable append-order ties, independent of status
+   * changes. Inserting a new order cannot make an existing cursor repeat. */
+  allRecords(accountId: PaperAccountId): readonly PaperOrderRecord[] {
+    this.snapshot(accountId);
+    return structuredClone(this.#accountRecords(accountId));
+  }
+
+  history(accountId: PaperAccountId, options: { readonly cursor?: string; readonly limit?: number } = {}): PaperOrderHistoryPage {
+    const records = this.allRecords(accountId);
+    const limit = options.limit ?? 50;
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 200) {
+      this.#fail("invalid-input", "Invalid paper history limit");
+    }
+    let start = 0;
+    if (options.cursor !== undefined) {
+      const position = decodeHistoryCursor(options.cursor, accountId);
+      const index = records.findIndex(row => row.id === position);
+      if (index < 0) this.#fail("invalid-cursor", "Invalid paper history cursor");
+      start = index + 1;
+    }
+    const page = records.slice(start, start + limit);
+    const nextCursor = start + page.length < records.length && page.length > 0
+      ? encodeHistoryCursor(accountId, page.at(-1)!.id) : null;
+    return structuredClone({ ...this.#context(), records: page, nextCursor });
+  }
+
+  reset(accountId: PaperAccountId, atMs: number): PaperAccountReset {
+    if (!validTime(atMs)) this.#fail("invalid-input", "Invalid reset time");
+    this.#activeAt(accountId, atMs);
+    const account = this.#ledger.resetAccount(accountId, atMs);
+    for (const row of this.#accountRecords(accountId)) {
+      if (row.status === "open") this.#finish(row, "cancelled", atMs, "account-reset");
+    }
+    const archive: PaperAccountArchive = {
+      ...this.#context(), snapshot: this.snapshot(accountId), records: this.#accountRecords(accountId),
+    };
+    this.#archives.set(accountId, archive);
+    return structuredClone({ ...this.#context(), account, archive });
+  }
+
+  archive(accountId: PaperAccountId): PaperAccountArchive | undefined {
+    this.snapshot(accountId);
+    const archive = this.#archives.get(accountId);
+    return archive === undefined ? undefined : structuredClone(archive);
+  }
+}

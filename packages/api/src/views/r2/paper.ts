@@ -226,7 +226,7 @@ export function selectPaperSnapshot(value: PaperViewSnapshotSource, binding: Pap
     fills: history(value.fills, row => fill(row, binding, expected)),
     receipts: history(value.receipts, row => receipt(row, binding, expected)) };
 }
-function selectPerformance(value: PaperViewPerformanceSource, snapshot: ReturnType<typeof selectPaperSnapshot>) {
+export function selectPerformance(value: PaperViewPerformanceSource, snapshot: ReturnType<typeof selectPaperSnapshot>) {
   sameResult(value, snapshot.disclosure);
   if (value.accountId !== snapshot.account.id || value.quoteAsset !== PAPER_VIEW_ASSET || value.purpose !== purpose ||
       value.primaryReturn !== "time-weighted" || value.fifo.scope !== scope ||
@@ -331,7 +331,7 @@ const historySchema = (item: WireSchema) => obj({ totalInSnapshot: safeInteger, 
 const ratioSchema = obj({ numerator: decimal, denominator: positiveDecimal });
 const reportingMeta = { purpose: literal(purpose) };
 const lifetimeMeta = { ...reportingMeta, scope: literal(scope) };
-const performanceSchema = obj({ ...reportingMeta, accountId: str, quoteAsset: quoteAssetSchema,
+export const paperPerformanceSchema = obj({ ...reportingMeta, accountId: str, quoteAsset: quoteAssetSchema,
   period: obj({ startsAtMs: safeInteger, endsAtMs: safeInteger }), primaryReturn: literal("time-weighted"),
   timeWeightedReturn: observationSchema(ratioSchema), moneyWeightedReturn: observationSchema(num, reportingMeta),
   flowNeutralPnl: observationSchema(decimal), fifo: obj({ scope: literal(scope),
@@ -354,7 +354,7 @@ const dashboard = obj({ ...labelSchema, accountStatus: choices("active", "retire
   account: observationSchema(accountSchema), balance: observationSchema(balanceSchema), recordedThroughMs: observationSchema(safeInteger),
   orders: observationSchema(historySchema(orderSchema)), fills: observationSchema(historySchema(fillSchema)),
   receipts: observationSchema(historySchema(receiptSchema)), equity: unknownSchema,
-  performance: observationSchema(performanceSchema), rank: obj({ qualificationMethod: unknownSchema, thresholds: unknownSchema, rank: unknownSchema }),
+  performance: observationSchema(paperPerformanceSchema), rank: obj({ qualificationMethod: unknownSchema, thresholds: unknownSchema, rank: unknownSchema }),
   leaderboard: literal("unassigned"), liveRewards: literal("ineligible"), resetAllocation: unknownSchema, reset: unavailableSchema });
 const trade = obj({ ...labelSchema, accountStatus: choices("active", "retired", "not-created", "unknown"),
   account: observationSchema(accountSchema), balance: observationSchema(balanceSchema), recordedThroughMs: observationSchema(safeInteger),

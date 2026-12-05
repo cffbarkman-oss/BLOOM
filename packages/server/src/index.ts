@@ -37,3 +37,5 @@ export type { CreatorOptions, CreatorPrincipalBinding } from "./routes/creator/h
 export type { SupportOptions, SupportPrincipalBinding, SupportService } from "./routes/support/http.js";
 
 export type { ListingWorkflowOptions, ListingPrincipalBinding } from "./routes/listing/http.js";
+
+export type { PaperRecordsOptions, PaperPrincipalBinding } from "./routes/paper/http.js";

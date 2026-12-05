@@ -48,3 +48,5 @@ export type { SupportRoutingCategory, SupportAssignment, SupportAssignmentInput,
 export type { ListingRequestState, ListingRemovalReason, ListingAppealOutcome, ListingAssetDto, ListingSubmitInput,
   ListingRemoveInput, ListingAppealInput, ListingAppealDecisionInput, ListingMutationReceipt, ListingRequestDto,
   ListingRequestPage, ListingRemovalNoticeDto } from "./wire-listing.js";
+
+export * from "./wire-paper-records.js";
