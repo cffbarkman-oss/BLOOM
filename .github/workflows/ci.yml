@@ -14,15 +14,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22, 24]
+        node: [22, 24]
     steps:
+      # Explicitly fetch main for the base-ref gates using checkout's own
+      # private-repository authentication, without persisting credentials.
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # OpenAPI compatibility and history secret scanning require the base ref.
+          ref: refs/heads/main
+          fetch-depth: 0
           persist-credentials: false
-      # Full checkout fetches all branches, including refs/remotes/origin/main.
-      # Verify that base and full history before running the gates; no second
-      # authenticated fetch is needed in this private repository.
+      # Verify the triggering commit, not the main branch that was just fetched.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
       - uses: actions/setup-node@v4
         with:
@@ -33,6 +39,9 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:system
+      - run: node scripts/e2e.mjs
       # Includes supply-chain checks and local SBOM generation; upload nothing.
       - run: npm run check
         env:

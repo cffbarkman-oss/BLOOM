@@ -139,6 +139,8 @@ exactly, and every fee field equals ceil(amount x bps) to the lamport.
 
 ## Quick start
 
+Use Node `>=22.12 <25` (the local runner version is in `.nvmrc`). CI verifies Node 22 and 24.
+
 ~~~bash
 npm install
 npm run build

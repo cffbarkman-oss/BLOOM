@@ -33,20 +33,33 @@ function ciCommands(workflow) {
 const workflowSource = readFileSync(WORKFLOW, "utf8");
 const workflowCommands = ciCommands(workflowSource);
 const historyPreflight = `test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'`;
-const prerequisites = [historyPreflight, "node scripts/lockfile-check.mjs", "npm ci", "npm run build", "npm run typecheck"];
+const prerequisites = [historyPreflight, "node scripts/lockfile-check.mjs", "npm ci", "npm run build", "npm run typecheck", "npm test", "npm run test:system", "node scripts/e2e.mjs"];
 const expectedWorkflow = [...prerequisites, "npm run check"];
-const commands = [...prerequisites, ...GATES.map(([, args]) => args.join(" "))];
+const gateCommands = GATES.map(([, args]) => args.join(" "));
+const commands = [...prerequisites, ...gateCommands];
 const meta = JSON.parse(readFileSync(META, "utf8"));
 const described = new Map(meta.entries.map((entry) => [entry.command, entry]));
 
 const problems = [];
 if (JSON.stringify(workflowCommands) !== JSON.stringify(expectedWorkflow)) {
-  problems.push("CI must verify history, run lockfile preflight, install, build, typecheck and run the local aggregate exactly once in order; got: " + workflowCommands.join(" | "));
+  problems.push("CI must verify history, run lockfile preflight, install, build, typecheck, test, system, e2e and run the local aggregate exactly once in order; got: " + workflowCommands.join(" | "));
 }
-// Keep these settings bound to the actual checkout step, not just a comment
-// or another action's inputs. Full checkout fetches the remote branch refs.
-if (!/^ {6}- uses: actions\/checkout@v4\n {8}with:\n {10}fetch-depth: 0(?: #[^\n]*)?\n {10}persist-credentials: false\n/m.test(workflowSource)) {
-  problems.push("CI checkout must fetch full history and not persist credentials");
+// Bind settings to actual actions, not comments or a different action's inputs.
+// Fetch main using checkout's own authentication (the repo is private), then
+// restore the exact event commit. Neither checkout persists credentials.
+const structure = workflowSource.replace(/^ *#[^\n]*\n/gm, "");
+const checkoutSteps = [
+  "    steps:", "      - uses: actions/checkout@v4", "        with:",
+  "          ref: refs/heads/main", "          fetch-depth: 0", "          persist-credentials: false",
+  "      - uses: actions/checkout@v4", "        with:", "          ref: ${{ github.sha }}",
+  "          fetch-depth: 0", "          persist-credentials: false", "      - run: " + historyPreflight,
+].join(NL) + NL;
+if (!structure.includes(checkoutSteps) || (structure.match(/^ {6}- uses: actions\/checkout@/gm) ?? []).length !== 2) {
+  problems.push("CI must explicitly fetch main, then checkout the event commit with full history and nonpersisted credentials before the base-ref preflight");
+}
+if (!/^ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}node: \[22, 24\]\n {4}steps:$/m.test(structure) ||
+    !/^ {6}- uses: actions\/setup-node@v4\n {8}with:\n {10}node-version: \$\{\{ matrix\.node \}\}\n {10}cache: npm$/m.test(structure)) {
+  problems.push("CI must run the full job on Node 22 and 24 with setup-node using the matrix version");
 }
 // The commit-scope range must include the commits introduced by CI, even
 // when origin/main has already advanced to the pushed HEAD.
@@ -76,8 +89,16 @@ for (const gate of timed) {
   if (!described.has(gate.command)) problems.push("gate-timings times an undescribed command: " + gate.command);
   if (!existsSync(join(ROOT, gate.command.split(" ")[1]))) problems.push("gate-timings times a script that does not exist: " + gate.command);
 }
-// a step pasted twice runs twice and hides nothing; it just makes the gate count a lie
+// Only the explicit workspace and system suites intentionally overlap the
+// aggregate. Keep each exactly once per phase and reject all other duplication.
+const intentionalOverlap = ["npm test", "npm run test:system"];
+for (const command of intentionalOverlap) {
+  if (gateCommands.filter(value => value === command).length !== 1) {
+    problems.push("The aggregate must retain exactly one " + command + " gate");
+  }
+}
 for (const command of [...new Set(commands.filter((value, index, all) => all.indexOf(value) !== index))]) {
+  if (intentionalOverlap.includes(command) && prerequisites.filter(value => value === command).length === 1 && gateCommands.filter(value => value === command).length === 1) continue;
   problems.push("The expanded CI list runs a command twice: " + command);
 }
 for (const command of commands) {
@@ -93,13 +114,13 @@ const rows = commands.map((command) => {
 });
 
 const out = ["# What a green build proves", "",
-  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. CI requires full checkout history and the origin/main ref, checks the lockfile before installation, runs install, build, typecheck, then npm run check; the aggregate command is expanded below rather than counted twice. Regenerate with node scripts/verify-index.mjs.", "",
-  "A passing build does not mean everything works. It means these " + rows.length + " things hold, and docs/unverified.json names the five that do not.", "",
+  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. Each Node 22 and Node 24 matrix leg explicitly fetches main, checks out the event commit with full history, checks the lockfile before installation, then runs install, build, typecheck, workspace tests, system tests, offline e2e and npm run check. The aggregate command is expanded below, including its deliberate repetitions of workspace and system tests. Regenerate with node scripts/verify-index.mjs.", "",
+  "A passing build does not mean everything works. It means these " + rows.length + " command checks completed per matrix leg; docs/unverified.json names the five things that remain unverified.", "",
   "| # | Command | Proves | Fails when |", "| --- | --- | --- | --- |"];
 rows.forEach((row, index) => {
   out.push("| " + (index + 1) + " | " + row.command + " | " + row.proves + " | " + row.fails + " |");
 });
-out.push("", "## Order matters", "", "Early steps fail fast and generally; later ones are specific. A build that fails at npm test has already been told that the type system, the ledgers and the map agree, and that some behaviour changed.", "", "The " + timed.length + " fast gates are timed by node scripts/gate-timings.mjs, and the other " + (commands.length - timed.length) + " CI commands are not - the slowest timed gate is usually the CLI harness. Durations are not committed, because they describe one machine.", "");
+out.push("", "## Order matters", "", "Install and compile failures stop a leg before running the suites. The direct suites then exercise behaviour and offline composition before the aggregate runs its full set of gates. Neither matrix leg can substitute for the other.", "", "The " + timed.length + " fast gates are timed by node scripts/gate-timings.mjs, and the other " + (commands.length - timed.length) + " CI commands are not - the slowest timed gate is usually the CLI harness. Durations are not committed, because they describe one machine.", "");
 
 const rendered = out.join(NL) + NL;
 

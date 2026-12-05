@@ -635,6 +635,36 @@ mutation("CI checkout credentials persisted", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("persist-credentials: false", "persist-credentials: true"),
 }, null, "verify-index.mjs --check", "checkout credentials must not persist");
+mutation("CI Node matrix loses a supported leg", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("node: [22, 24]", "node: [22]"),
+}, null, "verify-index.mjs --check", "both Node 22 and Node 24 must run the job");
+mutation("CI setup-node ignores the matrix", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("node-version: ${{ matrix.node }}", "node-version: 22"),
+}, null, "verify-index.mjs --check", "both legs must actually use their matrix Node version");
+mutation("CI main fetch missing", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace(/^ {6}- uses: actions\/checkout@v4\n {8}with:\n {10}ref: refs\/heads\/main\n {10}fetch-depth: 0\n {10}persist-credentials: false\n/m, ""),
+}, null, "verify-index.mjs --check", "explicit authenticated main fetch must precede verification of the event commit");
+mutation("CI event checkout credentials persisted", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace(/(ref: \$\{\{ github\.sha \}\}\n {10}fetch-depth: 0\n {10}persist-credentials: )false/, "$1true"),
+}, null, "verify-index.mjs --check", "neither checkout may persist credentials");
+for (const command of ["npm test", "npm run test:system", "node scripts/e2e.mjs"]) {
+  mutation("CI direct suite missing: " + command, {
+    file: ".github/workflows/ci.yml",
+    to: (original) => original.replace("      - run: " + command + "\n", ""),
+  }, null, "verify-index.mjs --check", "every matrix leg runs the whole local sequence");
+}
+mutation("CI direct workspace suite cannot replace its aggregate gate", {
+  file: "scripts/check-all.mjs",
+  to: (original) => original.replace('  ["unit tests", ["npm", "test"]],\n', ""),
+}, null, "verify-index.mjs --check", "intentional overlap must retain one run in each phase");
+mutation("CI duplicate aggregate workspace suite", {
+  file: "scripts/check-all.mjs",
+  to: (original) => original.replace('  ["unit tests", ["npm", "test"]],\n', '  ["unit tests", ["npm", "test"]],\n  ["unit tests again", ["npm", "test"]],\n'),
+}, null, "verify-index.mjs --check", "intentional overlap does not permit a second run in one phase");
 mutation("network source probe in local gates", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('"scripts/sources-check.mjs", "--offline"', '"scripts/sources-check.mjs"'),

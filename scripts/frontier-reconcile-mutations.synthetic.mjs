@@ -35,7 +35,7 @@ try {
     const source = join(temp,pkg,"dist/src",module+".js");
     const original = readFileSync(source,"utf8");
     assert.equal(original.split(from).length,2,"unique mutation site for "+name);
-    const run = () => spawnSync(process.execPath,["--test","--test-name-pattern",trace,join(temp,pkg,"dist/test",suite+".test.js")],{ encoding:"utf8",env:{ BARK_FRONTIER_PROFILE:"test" } });
+    const run = () => spawnSync(process.execPath,["--test","--test-reporter=tap","--test-name-pattern",trace,join(temp,pkg,"dist/test",suite+".test.js")],{ encoding:"utf8",env:{ BARK_FRONTIER_PROFILE:"test" } });
     writeFileSync(source,original.replace(from,to));
     const killed = run();
     assert.equal(killed.status,1,name+" survived");

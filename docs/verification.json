@@ -46,7 +46,7 @@
       "fails": "a detected excluded source marker"
     },
     {
-      "command": "node --test scripts/supply-chain.test.mjs scripts/sbom.test.mjs scripts/security-scan.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/supply-chain.test.mjs scripts/sbom.test.mjs scripts/security-scan.synthetic.test.mjs",
       "proves": "supply-chain gate regression cases detect synthetic invalid metadata, provenance, sources and secret-shaped inputs",
       "fails": "a regression in an offline security gate or its failure handling"
     },
@@ -56,7 +56,7 @@
       "fails": "an invalid or misplaced fixture, suspicious data, inconsistent classification, digest or manifest, or inaccessible corpus"
     },
     {
-      "command": "node --test scripts/capture-tx.synthetic.test.mjs scripts/discover-tx.synthetic.test.mjs scripts/devnet-programs.synthetic.test.mjs scripts/recorded-corpus.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/capture-tx.synthetic.test.mjs scripts/discover-tx.synthetic.test.mjs scripts/devnet-programs.synthetic.test.mjs scripts/recorded-corpus.synthetic.test.mjs",
       "proves": "opt-in capture and paginated devnet discovery, discriminator catalog, resume behavior and offline corpus gates are exercised with synthetic RPC replies and invalid fixtures",
       "fails": "a capture or discovery boundary, transport, classification, resume, evidence, integrity or validation regression"
     },
@@ -76,7 +76,7 @@
       "fails": "a type error or inconsistent project references"
     },
     {
-      "command": "node --test scripts/program-drift.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/program-drift.synthetic.test.mjs",
       "proves": "synthetic account observations exercise opt-in read-only program monitoring, loader and IDL validation, pinned comparisons and unavailable-state reporting",
       "fails": "a network gate, account validation, comparison or fail-closed reporting regression"
     },
@@ -116,7 +116,7 @@
       "fails": "a stale or missing register, ambiguous or unreadable frontier commit metadata, missing handoff disposition, or unknown question ID"
     },
     {
-      "command": "node --test scripts/frontier-status.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/frontier-status.synthetic.test.mjs",
       "proves": "synthetic commit history and handoffs exercise result precedence, blocker and assumption extraction, and failure on invalid or drifting evidence",
       "fails": "a frontier status parsing, generation or check-mode regression"
     },
@@ -141,7 +141,7 @@
       "fails": "a fixed or partial audit ID lacks mapped tests, a mapped test is missing, ambiguous, skipped, TODO or failing, or the map is malformed"
     },
     {
-      "command": "node --test scripts/audit-regressions.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/audit-regressions.synthetic.test.mjs",
       "proves": "the regression map checker rejects incomplete and invalid test evidence using synthetic test fixtures",
       "fails": "the regression map check accepts missing or inactive test evidence or refuses valid evidence"
     },
@@ -151,7 +151,7 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs",
       "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate",
       "fails": "a regression in a documentation generator or check mode or protected-region gate regression"
     },
@@ -166,7 +166,7 @@
       "fails": "missing or stale registration, changed storage surface, or inconsistent retention key or model disposition"
     },
     {
-      "command": "node --test scripts/privacy-data-map.synthetic.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/privacy-data-map.synthetic.test.mjs",
       "proves": "the inventory tripwire detects new storage signals and missing, changed, stale or inconsistent registrations",
       "fails": "regression in the offline inventory check"
     },
@@ -199,6 +199,11 @@
       "command": "npm run test:system",
       "proves": "the failure scenario and cross-package flows behave",
       "fails": "a component contract breaking in composition"
+    },
+    {
+      "command": "node scripts/e2e.mjs",
+      "proves": "the default offline end-to-end fixture steps compose successfully",
+      "fails": "an offline composition step fails"
     },
     {
       "command": "node scripts/e2e.mjs --dry-run --check",
@@ -306,7 +311,7 @@
       "fails": "a changed whole protected path or changed, missing or ambiguous protected region in such a commit, or unreadable history"
     },
     {
-      "command": "node --test scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs scripts/frontier-source-policy.test.mjs",
+      "command": "node --test --test-reporter=tap scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs scripts/frontier-source-policy.test.mjs",
       "proves": "synthetic package trees and commit-parent records pin permitted and prohibited scope changes without external calls",
       "fails": "a regression in the source-boundary or commit-scope gate"
     },
@@ -314,6 +319,16 @@
       "command": "node scripts/review-surface.mjs --check",
       "proves": "the F13 review inventory matches the compiled route registry, statically discovered environment names and source surface index",
       "fails": "a stale or missing inventory, a new route or environment name not reflected in it, or an unresolved computed runtime environment key"
+    },
+    {
+      "command": "node scripts/test-reporter-pinned.mjs --check",
+      "proves": "literal Node test argument lists, shell commands and root npm entry points explicitly choose a reporter",
+      "fails": "a test invocation relies on the Node or terminal-dependent default reporter"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/test-reporter-pinned.test.mjs",
+      "proves": "synthetic reporter lint regression cases and root Node engine and runner-version metadata satisfy the portability contract",
+      "fails": "an unpinned invocation escapes the lint, a pinned invocation is rejected, or the runtime metadata drifts"
     }
   ]
 }

@@ -3,12 +3,15 @@
 Two consecutive rounds went red on `commands-doc --check`. Both times the local checklist was green:
 it named fewer gates than CI. The check was right and the shortlist was wrong.
 
-CI now uses the same aggregate runner as a developer, rather than duplicating its steps:
+Each CI matrix leg (Node 22 and Node 24) now runs the full local verification sequence:
 
 ```sh
 npm ci
 npm run build
 npm run typecheck
+npm test
+npm run test:system
+node scripts/e2e.mjs
 npm run check
 ```
 
@@ -23,17 +26,20 @@ exercises those drift guards. When adding a gate, change the runner and its veri
 then regenerate with `node scripts/verify-index.mjs`.
 
 The explicit install, build and typecheck commands are prerequisites, not repeated inside the
-aggregate. The source inventory gate uses `--offline`; the network-dependent `npm run check:sources`
-is a [manual job](sources-check.md), not part of CI or the aggregate.
+aggregate. The workspace and system suites deliberately run again inside the aggregate (once in
+each phase), and the aggregate retains its offline end-to-end golden-step check. The verification
+index rejects other duplicate commands. The supported Node range is `>=22.12 <25`; `.nvmrc` pins
+the local runner version. The source inventory gate uses `--offline`; the network-dependent
+`npm run check:sources` is a [manual job](sources-check.md), not part of CI or the aggregate.
 
 ## History and base ref
 
-The CI checkout uses `fetch-depth: 0`, fetching all branches including `origin/main`.
-Before the gates, a preflight checks that the repository is not shallow and that
-`refs/remotes/origin/main` resolves to a commit. Checkout credentials are deliberately
-not persisted. Local runs require a fresh base ref (the wave-3 runner fetches it
-before the unattended session). These statements describe the configured workflow,
-not the result of a hosted CI run.
+CI explicitly fetches `refs/heads/main` with a full-depth checkout, then checks out the exact
+triggering commit with a second full-depth checkout. Both actions use checkout-managed private
+repository authentication and deliberately do not persist credentials. Before the gates, a
+preflight checks that the repository is not shallow and that `refs/remotes/origin/main` resolves
+to a commit. Local runs require a fresh base ref (the runner fetches it before the unattended
+session). These statements describe the configured workflow, not the result of a hosted CI run.
 
 ## Supply-chain gate limits
 

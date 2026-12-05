@@ -384,6 +384,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/sources-check.mjs](../../scripts/sources-check.mjs)
 - [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs)
 - [scripts/supply-chain.test.mjs](../../scripts/supply-chain.test.mjs)
+- [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs)
+- [scripts/test-reporter-pinned.test.mjs](../../scripts/test-reporter-pinned.test.mjs)
 - [scripts/unverified.mjs](../../scripts/unverified.mjs)
 - [scripts/urls-check.mjs](../../scripts/urls-check.mjs)
 - [scripts/validator-send.mjs](../../scripts/validator-send.mjs)
@@ -664,6 +666,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `events.jsonl` |
 | [scripts/sources-check.mjs](../../scripts/sources-check.mjs) | `docs/research/bark-map.md` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `.package-lock.json`, `package-lock.json`, `package.json` |
+| [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs) | `package.json` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `docs/claims.json`, `docs/unverified.json` |
 | [scripts/urls-check.mjs](../../scripts/urls-check.mjs) | `docs`, `docs/research/bark-map.md`, `docs/url-allowlist.json` |
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `docs/evidence/write-path-latest.json` |
@@ -1200,6 +1203,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/source-probe.mjs](../../scripts/source-probe.mjs) | `URL` |
 | [scripts/source-rows.mjs](../../scripts/source-rows.mjs) | `URL`, `parseSourceRows` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `JSON.parse`, `JSON.stringify`, `scan` |
+| [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs) | `JSON.parse` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `JSON.parse` |
 | [scripts/urls-check.mjs](../../scripts/urls-check.mjs) | `JSON.parse`, `URL` |
 | [scripts/validator-send.mjs](../../scripts/validator-send.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |

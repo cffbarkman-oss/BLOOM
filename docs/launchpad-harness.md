@@ -11,7 +11,7 @@ claimed here.
 
 ## Running the scenarios
 
-From the repository root, with Node >=20.11:
+From the repository root, with Node >=22.12 <25 (the runner version is pinned in `.nvmrc`):
 
 ```sh
 npm install
