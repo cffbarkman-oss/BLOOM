@@ -1,0 +1,68 @@
+{
+  "synthetic": true,
+  "programId": "3EKkiwNLWqoUbzFkPrmKbtUB4EweE6f4STzevYUmezeL",
+  "pdaBump": 255,
+  "programDataAddress": "6puK9ocbJEEQrGN92J9bjxUg8h8rmpVgSunSUpPiAStL",
+  "idlAddress": "4uYnMjw82VR9bujJZCLUAmZutnGCesxck9hMc5N19zr8",
+  "slot": 400,
+  "upgradeAuthority": "4iYFsZcZXQLTfykuzRwY19SxRja53Vm6jSf6CuTx6Kjt",
+  "executableSha256": "79c77fd1756c4572717076ebe5fe69bb1db9d3ebec60309d7cde10706808c4cb",
+  "idlSha256": "de2dee86e79915d7e9dbc8b6d206c12f5be4b6dbd1786337714d6fa6e4ec0656",
+  "idlVersion": "0.1.7",
+  "idlObject": {
+    "version": "0.1.7",
+    "name": "synthetic_program",
+    "instructions": []
+  },
+  "accounts": {
+    "3EKkiwNLWqoUbzFkPrmKbtUB4EweE6f4STzevYUmezeL": {
+      "context": {
+        "slot": 450
+      },
+      "value": {
+        "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+        "executable": true,
+        "data": [
+          "AgAAAFaP4hOuxR1ALdbINjnpCajp8EjABFdV5LTQylAjSIcd",
+          "base64"
+        ],
+        "lamports": 1,
+        "rentEpoch": 0,
+        "space": 36
+      }
+    },
+    "6puK9ocbJEEQrGN92J9bjxUg8h8rmpVgSunSUpPiAStL": {
+      "context": {
+        "slot": 450
+      },
+      "value": {
+        "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+        "executable": false,
+        "data": [
+          "AwAAAJABAAAAAAAAATc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3aW52ZW50ZWQtcHJvZ3JhbS1iaW5hcnkAAA==",
+          "base64"
+        ],
+        "lamports": 1,
+        "rentEpoch": 0,
+        "space": 70
+      }
+    },
+    "4uYnMjw82VR9bujJZCLUAmZutnGCesxck9hMc5N19zr8": {
+      "context": {
+        "slot": 450
+      },
+      "value": {
+        "owner": "3EKkiwNLWqoUbzFkPrmKbtUB4EweE6f4STzevYUmezeL",
+        "executable": false,
+        "data": [
+          "GEZivzqQe543Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N00AAAB4nKvmUlBQKkstKs7Mz1OyUlAy0DPUM1fSAYnmJeamgoSKK/NKMlJLMpPjC4ry04sScyHSmXnFJUWlySWZ+XnFSlYK0bFctVwAb8EXXwAA",
+          "base64"
+        ],
+        "lamports": 1,
+        "rentEpoch": 0,
+        "space": 123
+      }
+    }
+  },
+  "sourceIdlSha256": "292e098548d954eba9a667020cd4a1f5b6f6f9834b26614ce0c0cefc067f843d"
+}

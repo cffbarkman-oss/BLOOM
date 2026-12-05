@@ -570,6 +570,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
 | `nonstore` | `scripts/package-sections.mjs` | `5a93cf9ee0fadab7-c8a8c63c3593d977-1b92aab16470dbe0-3236a633014ff757` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
+| `nonstore` | `scripts/program-drift.mjs` | `f51df520c7d860a4-aa1e52745722d1e1-11ca7e2d9470317a-739a072fe1069bdb` |
 | `nonstore` | `scripts/project-docs.mjs` | `55fe99227dc1b342-1a3125d17fd49cc8-53a708dbb981e05d-f832d566caff8439` |
 | `nonstore` | `scripts/ranks-check.mjs` | `b0d8c145d1bfbea2-3b84bd060e522059-97295928bd5dcaea-3d2d7ea5d2f2e84c` |
 | `stream, cli-cache` | `scripts/record-rpc.mjs` | `7c0835baa74833a2-57ece9230f4fa670-9af11f4cc54f256d-8ee1cb0dd1bff3c8` |

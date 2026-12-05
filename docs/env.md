@@ -11,8 +11,12 @@ may itself contain a credential; never track actual values or put them in logs o
 | Variable | Reader | Unset behaviour |
 | --- | --- | --- |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts` (`parseArgs`, RPC client construction) | `--rpc` overrides it. Commands that need RPC otherwise use the existing public RPC default; provide a localnet/devnet endpoint for development. |
-| `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs`, `RpcEventSource` in `@bark/projection`, `scripts/record-rpc.mjs`, `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs` | The legacy fetcher import throws if it or `BARK_ADDRESS` is missing or empty. The projection adapter refuses a missing/blank/invalid URL at construction; there is no fallback. Constructing or reading its snapshot does not start I/O. Both capture tools require an explicit public HTTPS URL; discovery requires a host root. |
+| `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs`, `RpcEventSource` in `@bark/projection`, `scripts/record-rpc.mjs`, `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs`, `scripts/program-drift.mjs` | The legacy fetcher import throws if it or `BARK_ADDRESS` is missing or empty. The projection adapter refuses a missing/blank/invalid URL at construction; there is no fallback. Constructing or reading its snapshot does not start I/O. Both capture tools require an explicit public HTTPS URL; discovery requires a host root. The drift monitor accepts this explicit devnet URL only when its own devnet URL is unset. |
 | `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs` | Unset/empty/anything other than exact `1`: no capture RPC requests. Even when enabled, a cluster, public HTTPS endpoint and either a public signature (capture) or pinned devnet candidate program and limit (discovery) are required. |
+| `BARK_DRIFT_ENABLED` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no drift RPC requests. Even when enabled, an explicit permitted cluster URL is required. |
+| `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs` | Falls back only to explicit BARK_RPC_URL when unset; only the official public HTTPS devnet root is accepted. |
+| `BARK_DRIFT_MAINNET_READ` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no mainnet-beta drift reads. |
+| `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs` | No implicit mainnet endpoint; mainnet entries also require the separate mainnet read opt-in and the official public HTTPS mainnet-beta root. |
 | `BARK_ADDRESS` | `scripts/fetcher-rpc.mjs`, `scripts/record-rpc.mjs` | Required public observation address, not a private key. The projection adapter itself takes this address as an explicit constructor option. |
 | `BARK_RPC_ALLOW_MAINNET` | `RpcEventSource` | Unset/empty/`0`: only local loopback and the official HTTPS devnet host are accepted. `1` additionally permits explicitly configured non-default HTTPS read hosts, including mainnet; relay domains remain denied. The manual recorder stays localnet/devnet only. |
 | `BARK_RPC_ALLOW_CONFIRMED` | `RpcEventSource` | Unset/empty/`0`: finalized only. `1` permits an explicitly requested `commitment: "confirmed"`; finalized is still the default. |
@@ -36,6 +40,8 @@ the projection opt-in flags, does not require authentication, and never signs
 or sends transactions. The [devnet discovery corpus](recorded-corpus.md) uses
 the same opt-in, adds bounded paginated program-address reads, and never
 uses an authenticated endpoint or a fallback URL.
+
+The [program drift monitor](runbooks/program-drift.md) has its own explicit opt-in, public cluster roots and report-only output. Offline checks use synthetic accounts and never run its live CLI.
 
 The blank `E2E_RPC_URL` placeholder is not a usable URL. Do not run live mode for offline verification.
 

@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    {
+      "cluster": "devnet",
+      "name": "Meteora DBC",
+      "programId": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",
+      "decoderModules": [
+        "packages/bags/src/index.ts",
+        "packages/projection/src/accounts.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": "0.2.2",
+        "idlSha256": "2f1c7a067c14e4d9b3e7e5265be14fe461828e93b3bc5b7d4b962fbf11bb92ae",
+        "sourceIdlSha256": "63035b9a4a04b6a7f8fb9f81778275049c129a70d6f8bf6e08866516cf3da4cc"
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/recorded-corpus.md: documented devnet ID",
+        "packages/bags/idl/README.md: MIT @meteora-ag/dynamic-bonding-curve-sdk@2.0.1 full source pin and licence; canonical digest derived from exact verified tarball"
+      ],
+      "addressBasis": "documented-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Meteora DAMM v2",
+      "programId": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+      "decoderModules": [
+        "packages/bags/src/index.ts",
+        "packages/projection/src/accounts.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": "0.2.5",
+        "idlSha256": "a15fcdb9508064287beac5f8248e80b405fa585ba2cbf7ec44cba3c805b744db",
+        "sourceIdlSha256": "7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5"
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/recorded-corpus.md: documented devnet ID",
+        "packages/bags/idl/README.md: MIT @meteora-ag/cp-amm-sdk@1.5.1 full source pin and licence; canonical digest derived from exact verified tarball"
+      ],
+      "addressBasis": "documented-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Raydium LaunchLab",
+      "programId": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "decoderModules": [
+        "packages/venues/src/raydium-launchlab.ts",
+        "packages/venues/src/raydium-migration-events.ts",
+        "packages/projection/src/accounts.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": "0.2.0",
+        "idlSha256": "30d091c81e2593b572d918af4a7d4692c16b9d5ba385741455cbd46cd8ed51d9",
+        "sourceIdlSha256": "94f2405a89d172ef6cf632682076455dba927f9c103ed32178d0b237c643b3bb"
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/recorded-corpus.md: documented devnet ID",
+        "packages/venues/idl/README.md: MIT official Raydium IDL release 2026-09-09",
+        "Full hash includes the source mainnet address: a cluster-specific address difference is not suppressed; devnet binding and parity are unqualified.",
+        "packages/projection/src/accounts.ts: these modules decode the corresponding mainnet identity; devnet decoder binding is not qualified."
+      ],
+      "addressBasis": "documented-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Raydium CPMM",
+      "programId": "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb",
+      "decoderModules": [
+        "packages/venues/src/raydium-cpmm.ts",
+        "packages/venues/src/raydium-migration-events.ts",
+        "packages/projection/src/accounts.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": "0.2.0",
+        "idlSha256": "dd6042c442b0de9d68cd330fc9ad78cfd2657a167d29a50d2b1b1c8c2464c713",
+        "sourceIdlSha256": "e970d765469559c62089c0cf0bdceb6524c36eb9fd1ae7244d1ef85dd3afcaac"
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/recorded-corpus.md: documented devnet ID",
+        "packages/venues/idl/README.md: MIT official Raydium IDL release 2026-10-30",
+        "Full hash includes the source mainnet address: a cluster-specific address difference is not suppressed; devnet binding and parity are unqualified.",
+        "packages/projection/src/accounts.ts: these modules decode the corresponding mainnet identity; devnet decoder binding is not qualified.",
+        "docs/frontier/migration.md: a historical mainnet IDL was published through Program Metadata; devnet publication format not established.",
+        "Monitor attempts only canonical legacy Anchor IDL lookup. The devnet publication mechanism is unverified; no alternative Program Metadata lookup is assumed."
+      ],
+      "addressBasis": "documented-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "SPL Token",
+      "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "decoderModules": [
+        "packages/solana/src/token-account.ts",
+        "packages/market-intel/src/full-holders.ts",
+        "packages/cli/src/holders-data.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "non-anchor",
+      "provenance": [
+        "packages/solana/src/public-key.ts: cluster-agnostic standard SPL Token identity; no IDL or deployment baseline"
+      ],
+      "addressBasis": "cluster-agnostic-standard"
+    },
+    {
+      "cluster": "devnet",
+      "name": "SPL Token-2022",
+      "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "decoderModules": [
+        "packages/solana/src/token-account.ts",
+        "packages/market-intel/src/full-holders.ts",
+        "packages/cli/src/holders-data.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "non-anchor",
+      "provenance": [
+        "packages/solana/src/public-key.ts: cluster-agnostic standard Token-2022 identity; no IDL or deployment baseline"
+      ],
+      "addressBasis": "cluster-agnostic-standard"
+    },
+    {
+      "cluster": "devnet",
+      "name": "pump.fun",
+      "programId": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "decoderModules": [
+        "packages/pumpfun/src/accounts.ts",
+        "packages/pumpfun/src/events.ts",
+        "packages/pumpfun/src/decode-transaction.ts",
+        "packages/pumpfun/src/parse.ts",
+        "packages/pumpfun/src/v3.ts",
+        "packages/projection/src/accounts.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": "0.1.0",
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "packages/pumpfun/src/programs.ts: decoder IDL source @pump-fun/pump-sdk@4.3.1; full SDK source bytes/hash unavailable offline",
+        "docs/frontier/anti-snipe-mev.md: reported Block 0 upgrade IDL pump 0.1.0; published metadata version is not proof of ABI parity",
+        "docs/pumpfun.md: original mainnet evidence",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Pump fee program",
+      "programId": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "decoderModules": [
+        "packages/pumpfun/src/v3.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "unknown",
+      "provenance": [
+        "docs/evidence/pumpfun-feecfg-2026-11-21.json: observed mainnet owner of decoded FeeConfig",
+        "docs/recon/pumpfun-v3.md: SDK 4.3.1 FeeConfig layout; no independently pinned fee-program IDL",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Pump router",
+      "programId": "m9obQHAPyZeZ88w7XUY8Te6a8rBmhXsfKco7u8G8tnB",
+      "decoderModules": [
+        "packages/pumpfun/src/decode-transaction.ts",
+        "packages/pumpfun/src/parse.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "unknown",
+      "provenance": [
+        "packages/pumpfun/src/programs.ts: observed CPI router identity; no pinned router IDL",
+        "docs/pumpfun.md: original mainnet evidence",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "PumpSwap",
+      "programId": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "decoderModules": [
+        "packages/pumpswap/src/decode-transaction.ts",
+        "packages/pumpswap/src/events.ts",
+        "packages/pumpswap/src/parse.ts",
+        "packages/pumpswap/src/pool.ts",
+        "packages/pumpswap/src/markers.ts",
+        "packages/projection/src/accounts.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/pumpswap.md: pump_amm.json from MIT @pump-fun/pump-sdk@4.3.1; metadata version and full source hash unavailable offline",
+        "packages/pumpswap/src/programs.ts: decoder identity; original capture mainnet",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Meteora DLMM",
+      "programId": "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo",
+      "decoderModules": [
+        "packages/venues/src/meteora-dlmm.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": "0.12.0",
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/recon/meteora-dlmm-decoder.md: lb_clmm 0.12.0; full source hash unavailable offline",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Raydium AMM v4",
+      "programId": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+      "decoderModules": [
+        "packages/venues/src/raydium-amm.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "non-anchor",
+      "provenance": [
+        "docs/recon/raydium-amm-v4-source.md: source layout, no pinned IDL",
+        "packages/venues/src/raydium-amm.ts: decoder identity",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Raydium CLMM",
+      "programId": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+      "decoderModules": [
+        "packages/venues/src/raydium-clmm.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/recon/raydium-clmm-decoder.md: source layout, no pinned IDL digest",
+        "packages/venues/src/raydium-clmm.ts: decoder identity",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Orca Whirlpool",
+      "programId": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",
+      "decoderModules": [
+        "packages/venues/src/orca-whirlpool.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/recon/orca-whirlpool-decoder.md: source layout, no pinned IDL digest",
+        "packages/venues/src/orca-whirlpool.ts: decoder identity",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Boop",
+      "programId": "boop8hVGQGqehUK2iVEMEnMrL5RbjywRzHKBmBE7ry4",
+      "decoderModules": [
+        "packages/venues/src/boop.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "docs/recon/boop-decoder.md: published layout facts, no pinned full IDL version/hash",
+        "packages/venues/src/boop.ts: decoder identity",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "BonkSwap",
+      "programId": "BSwp6bEBihVLdqJRKGgzjcGLHkcTuzmSo1TQkHepzH8p",
+      "decoderModules": [
+        "packages/venues/src/bonkswap.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "unknown",
+      "provenance": [
+        "docs/recon/bonkswap-decoder.md: published layout differed from observed account by discriminator prefix; no pinned full IDL version/hash",
+        "packages/venues/src/bonkswap.ts: decoder identity",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    },
+    {
+      "cluster": "devnet",
+      "name": "Moonshot",
+      "programId": "MoonCVVNZFSYkqNXP6bxHLPL6QQJiMagDL3qcqUQTrG",
+      "decoderModules": [
+        "packages/venues/src/moonshot.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": null,
+        "idlSha256": null,
+        "sourceIdlSha256": null
+      },
+      "idlAccountKind": "unknown",
+      "provenance": [
+        "docs/recon/moonshot-idl-mismatch.md: corrected layout from carbon-moonshot-decoder 0.6.2; outdated published IDL incompatible, no pinned full IDL version/hash",
+        "packages/venues/src/moonshot.ts: decoder identity",
+        "No documented devnet binding for this decoder identity; exact repository address is a read-only devnet probe target, not a deployment assertion."
+      ],
+      "addressBasis": "repo-pin-unverified-devnet"
+    }
+  ],
+  "unavailableDevnet": [
+    {
+      "name": "Raydium LaunchLab (decoder pin)",
+      "programId": "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj",
+      "decoderModules": [
+        "packages/venues/src/raydium-launchlab.ts",
+        "packages/venues/src/raydium-migration-events.ts",
+        "packages/projection/src/accounts.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": "0.2.0",
+        "idlSha256": "30d091c81e2593b572d918af4a7d4692c16b9d5ba385741455cbd46cd8ed51d9",
+        "sourceIdlSha256": "94f2405a89d172ef6cf632682076455dba927f9c103ed32178d0b237c643b3bb"
+      },
+      "idlAccountKind": "anchor",
+      "provenance": [
+        "packages/venues/idl/README.md: MIT official Raydium IDL release 2026-09-09",
+        "packages/projection/src/accounts.ts: actual reference registry matches the source mainnet program ID, not the separate published devnet candidate"
+      ],
+      "reason": "The decoder pin is distinct from the documented devnet deployment; the separate candidate row does not qualify this pin."
+    },
+    {
+      "name": "Raydium CPMM (decoder pin)",
+      "programId": "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C",
+      "decoderModules": [
+        "packages/venues/src/raydium-cpmm.ts",
+        "packages/venues/src/raydium-migration-events.ts",
+        "packages/projection/src/accounts.ts"
+      ],
+      "expected": {
+        "executableSha256": null,
+        "deployedSlot": null,
+        "upgradeAuthority": null,
+        "idlVersion": "0.2.0",
+        "idlSha256": "dd6042c442b0de9d68cd330fc9ad78cfd2657a167d29a50d2b1b1c8c2464c713",
+        "sourceIdlSha256": "e970d765469559c62089c0cf0bdceb6524c36eb9fd1ae7244d1ef85dd3afcaac"
+      },
+      "idlAccountKind": "program-metadata",
+      "provenance": [
+        "packages/venues/idl/README.md: MIT official Raydium IDL release 2026-10-30",
+        "packages/projection/src/accounts.ts: actual reference registry matches the source mainnet program ID, not the separate published devnet candidate",
+        "docs/frontier/migration.md: historical mainnet Program Metadata IDL observation, not a devnet pin."
+      ],
+      "reason": "The decoder pin is distinct from the documented devnet deployment; the separate candidate row does not qualify this pin."
+    }
+  ]
+}

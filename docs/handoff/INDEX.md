@@ -105,4 +105,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-78](wave3-78-docs-adrs-runbooks.md) | 2026-12-05 | `1957b62` | 3,686 / 3,551 / 135 / 0 | None recorded |
 | [wave3-79](wave3-79-wave3-consolidation.md) | 2026-12-05 | `612c1bd` | 3,686 / 3,551 / 135 / 0 | None recorded |
 | [wave3-80](wave3-80-public-devnet-corpus.md) | 2026-12-05 | `12b23c3` | 3,686 / 3,551 / 135 / 0 | None recorded |
-| [wave3-81](wave3-81-frontier-status-register.md) | 2026-12-05 | `Prompt: wave3-81` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave3-81](wave3-81-frontier-status-register.md) | 2026-12-05 | `841d82c` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave3-82](wave3-82-program-drift-monitor.md) | 2026-12-05 | `Prompt: wave3-82` | 3,686 / 3,551 / 135 / 0 | None recorded |

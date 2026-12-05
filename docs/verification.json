@@ -71,6 +71,11 @@
       "fails": "a type error or inconsistent project references"
     },
     {
+      "command": "node --test scripts/program-drift.synthetic.test.mjs",
+      "proves": "synthetic account observations exercise opt-in read-only program monitoring, loader and IDL validation, pinned comparisons and unavailable-state reporting",
+      "fails": "a network gate, account validation, comparison or fail-closed reporting regression"
+    },
+    {
       "command": "node scripts/claims.mjs --check",
       "proves": "every ledger status cites a test that exists, with the quoted name",
       "fails": "a status outrunning its test, or a renamed test"
