@@ -1,3 +1,4 @@
+import { mapAstraSolEvidence } from "./astrasol.js";
 import { modelCardFor } from "./modelcard.js";
 import { copyNeutral, isComplete, type Coverage, type Evidence } from "./evidence.js";
 
@@ -56,7 +57,20 @@ export function createEvidenceBundle(
   subject: EvidenceSubject, entries: readonly Evidence<unknown>[], asOf: number,
 ): EvidenceBundle {
   const observations = entries.filter(e => e.kind !== "prediction")
-    .map(e => ({ ...e, modelCard: modelCardFor(e.method) }));
+    .map(e => {
+      if (e.astrasol === undefined) return { ...e, modelCard: modelCardFor(e.method) };
+      // Bind the synthetic disclosure to this bundle's subject and canonical registry,
+      // rather than accepting a caller-supplied card or promoting unavailable values.
+      const a = e.astrasol;
+      const mapped = mapAstraSolEvidence({
+        version: a.version, capability: a.capability, subject: a.subject, synthetic: a.synthetic,
+        status: a.status, modelVersion: a.modelVersion, limitations: a.limitations,
+        provenance: { source: e.source, method: a.reportedMethod, observedAt: e.observedAt },
+        confidence: e.confidence, coverage: e.coverage, output: { kind: e.kind, value: e.value },
+      }, { version: "v1", capability: a.capability, subject });
+      if (mapped.method !== e.method || mapped.state !== e.state) throw new TypeError("Inconsistent AstraSol evidence");
+      return { ...e, ...mapped };
+    });
   const histories = observations.filter(e => e.method === "market-intel.launchRecords" && e.state === "observed");
   // Do not concatenate histories or choose between conflicting source windows.
   if (histories.length > 1 || histories.some(e => !Array.isArray(e.value) || e.value.length > 3)) {

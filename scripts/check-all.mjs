@@ -41,6 +41,7 @@ export const GATES = [
   ["map", ["node", "scripts/map-check.mjs"]],
   ["calibration", ["node", "scripts/calibration.mjs", "--check"]],
   ["held-out evaluation", ["node", "scripts/eval-holdout.mjs", "--check"]],
+  ["AstraSol model cards", ["node", "scripts/astrasol-modelcards.mjs"]],
   ["system tests", ["npm", "run", "test:system"]],
   ["e2e dry run", ["node", "scripts/e2e.mjs", "--dry-run", "--check"]],
   ["unit tests", ["npm", "test"]],

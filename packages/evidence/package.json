@@ -18,7 +18,8 @@
   },
   "files": [
     "dist",
-    "sql"
+    "sql",
+    "schemas"
   ],
   "dependencies": {},
   "devDependencies": {

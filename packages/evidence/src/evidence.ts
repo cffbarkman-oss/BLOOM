@@ -1,4 +1,5 @@
 import { modelCardFor, type ModelCard } from "./modelcard.js";
+import type { AstraSolDisclosure } from "./astrasol.js";
 
 /** Unix seconds throughout this package. Null metadata means not established. */
 export type EvidenceKind = "fact" | "interpretation" | "risk" | "prediction";
@@ -29,7 +30,7 @@ type Present<T> = { readonly state: "observed"; readonly value: T };
 export type NonPredictionKind = Exclude<EvidenceKind, "prediction">;
 
 /** A missing value cannot masquerade as an observation; prediction metadata is mandatory. */
-export type Evidence<T> = Readonly<Provenance> & { readonly modelCard: ModelCard | null } & (
+export type Evidence<T> = Readonly<Provenance> & { readonly modelCard: ModelCard | null; readonly astrasol?: AstraSolDisclosure } & (
   | ({ readonly kind: NonPredictionKind } & (Missing | Present<T>))
   | ({ readonly kind: "prediction" } & (Missing | (Present<T> & {
       readonly horizonSeconds: number;

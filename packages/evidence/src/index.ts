@@ -4,6 +4,8 @@ export * from "./bundle.js";
 export * from "./modelcard.js";
 export * from "./render.js";
 export * from "./astrasol.js";
+export * from "./astrasol-contract.js";
+export * from "./astrasol-modelcard.js";
 export * from "./developer-history.js";
 export * from "./holders.js";
 export * from "./intelligence.js";

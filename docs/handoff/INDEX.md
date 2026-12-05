@@ -94,4 +94,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-68](wave3-68-support-extensions.md) | 2026-12-05 | `565803b` | 3,452 / 3,330 / 122 / 0 | None recorded |
 | [wave3-69](wave3-69-listing-workflow.md) | 2026-12-05 | `46723c4` | 3,485 / 3,361 / 124 / 0 | None recorded |
 | [wave3-70](wave3-70-candles-market-data.md) | 2026-12-05 | `15b2747` | 3,509 / 3,385 / 124 / 0 | None recorded |
-| [wave3-71](wave3-71-paper-orders-records.md) | 2026-12-05 | `Prompt: wave3-71` | 3,537 / 3,409 / 128 / 0 | None recorded |
+| [wave3-71](wave3-71-paper-orders-records.md) | 2026-12-05 | `3c4a604` | 3,537 / 3,409 / 128 / 0 | None recorded |
+| [wave3-72](wave3-72-astrasol-contract.md) | 2026-12-05 | `Prompt: wave3-72` | 3,566 / 3,437 / 129 / 0 | None recorded |

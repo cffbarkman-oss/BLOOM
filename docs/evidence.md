@@ -276,11 +276,58 @@ rendering until validation and calibration are established.
   and confidence thresholds, missing wash/lens/upstream-grade output
   bindings, evaluation and calibration references. `EvidenceFieldPolicy`
   is a type only, with no chosen values.
-- **Q09:** `AstraSolClient` is a local interface only. It accepts a research
-  subject and returns explicit observation availability. A test-only
-  in-memory synthetic fake exercises the states. There are no endpoints,
-  client implementation, private SDK imports, keys or network effects.
+- **Q09:** `AstraSolClient` remains a local read port. Its synthetic v1
+  contract consumer and model-card registry are described below. No real
+  provider agreement, private SDK, credential or service integration exists.
 - **Q05:** developer history and attribution legal review, as described above.
 
 No production readiness or independent review is established by the package
 tests. All new test data is synthetic and offline.
+
+## AstraSol v1 synthetic contract
+
+The Bark-side contract is a local proposal, not an AstraSol service specification.
+[Versioned JSON schemas](../packages/evidence/schemas/v1/) pair a request and
+response for discovery, smart-wallets, social, risk, historical, reasoning,
+temporal and regime. The request carries an exact token or developer subject;
+the response repeats the identity and capability. Unknown metadata uses null,
+not omitted fields. Each response requires the synthetic marker, version, status,
+provenance (source, reported method, observed time in Unix seconds), model
+version, claim confidence, coverage counts, limitations and a tagged output.
+The generic output text is intentional: provider-specific fields await Q09.
+
+`AstraSolContractClient` takes an injected read transport, not a URL. It validates
+request and response, checks exact subject/capability and registered model version,
+and rejects malformed packets (including missing provenance or coverage). The
+runtime parser also checks count relations and normalized wording beyond JSON
+Schema. The socketless test fake uses a Node HTTP server's request listener and
+serialized JSON; it never opens a socket. Its route is test-only.
+
+| Status | Evidence availability | Coverage disclosure |
+| --- | --- | --- |
+| ok | Observed, except predictions | Complete within the declared population |
+| partial | Observed, except predictions | Incomplete or unknown extent |
+| degraded | Unavailable | Supplied counts, or unknown |
+| stale | Unavailable | Supplied historical counts and time, or unknown |
+| error | Unavailable | Supplied counts, or unknown |
+
+A received, validated batch can contain an unavailable claim. Transport failures
+or invalid envelopes reject instead of fabricating observations. Raw contract
+responses are inspectable for coverage reporting; the mapped evidence includes
+synthetic status, reported method, registered version, limitations and its
+capability-specific card. The bundle rebinds the card and subject, and both JSON
+and plain text preserve the disclosures. A complete count does not assert
+freshness or qualified provider coverage. Counts are never pooled across scopes.
+No freshness limit or confidence threshold is implied by the fake's modes.
+The fact, interpretation and risk tags describe the synthetic output type, not
+independent corroboration. Prediction tags become unavailable and predictions
+remain excluded from bundles and their rendered output.
+
+The separate `ASTRA_SOL_MODEL_CARDS` registry holds the fake model records;
+none borrows local detector label counts or evaluation metrics. Training and
+evaluation windows are explicitly unknown. The offline gate checks one card per
+capability with a local [synthetic evaluation summary](eval/astrasol-v1.synthetic.md),
+purpose, failure modes and prohibited uses. The contract tests cover all 40
+capability/status combinations. No live model behavior, performance or
+calibration is established. Q05/Q09 source rights, admission, disclosure,
+privacy, provenance, cost, retention and field policy remain decisions.

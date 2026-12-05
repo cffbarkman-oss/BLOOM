@@ -38,6 +38,17 @@ export function renderPlain(bundle: EvidenceBundle): string {
         ? "source-reported score " + entry.confidence.score : "heuristic " + entry.confidence.level),
     );
     if (entry.state === "observed") lines.push("Observation: " + json(entry.value));
+    if (entry.astrasol !== undefined) {
+      const a = entry.astrasol;
+      lines.push("Synthetic AstraSol contract: " + a.version + " | " + a.capability + " | " + a.status,
+        "Reported method: " + a.reportedMethod,
+        "Model version: " + a.modelVersion,
+        "Evaluation summary: " + a.modelCard.evaluationSummary,
+        "Model data window: unknown; held-out validation not established",
+        ...a.limitations.map(text => "Limitation: " + text),
+        ...a.modelCard.knownFailureModes.map(text => "Model limitation: " + text),
+        ...a.modelCard.prohibitedUses.map(text => "Prohibited use: " + text));
+    }
     if (entry.modelCard !== null) {
       const card = entry.modelCard;
       lines.push("Model card: " + card.detector,

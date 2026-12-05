@@ -41,7 +41,7 @@ a package has no description.
 | @bark/embed | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
 | @bark/embedded | Requirements and selection for embedded wallet providers. | 19 | - | #22 |
 | @bark/eval | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 141 | @bark/stream | #25 |
-| @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 93 | - | - |
+| @bark/evidence | Typed provenance, coverage and model limitations for market research observations. | 112 | - | - |
 | @bark/execution | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
 | @bark/frontier | Shared pending-frontier error identity and fail-closed denial contract. | 6 | - | - |
 | @bark/harness | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
@@ -81,7 +81,7 @@ a package has no description.
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 | @bark/wallet-tracking | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 
-**Totals:** 54 packages, 3508 tests.
+**Totals:** 54 packages, 3527 tests.
 
 ## Package READMEs
 
@@ -395,7 +395,9 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/bundle.ts](../packages/evidence/src/bundle.ts): `EvidenceBundle`, `EvidenceFieldPolicy`, `EvidenceSubject`, `ResearchGrade`, `createEvidenceBundle`, `researchGrade`.
   - From [src/modelcard.ts](../packages/evidence/src/modelcard.ts): `Detector`, `MODEL_CARDS`, `ModelCard`, `ModelCardHoldoutReport`, `ModelCardHoldoutResult`, `ModelCardLabelCounts`, `ModelCardMetric`, `modelCardFor`, `parseModelCardHoldoutReport`, `readModelCardHoldoutReport`.
   - From [src/render.ts](../packages/evidence/src/render.ts): `renderPlain`, `serializeBundle`.
-  - From [src/astrasol.ts](../packages/evidence/src/astrasol.ts): `AstraSolClient`.
+  - From [src/astrasol.ts](../packages/evidence/src/astrasol.ts): `AstraSolClient`, `AstraSolContractClient`, `AstraSolDisclosure`, `AstraSolEvidence`, `AstraSolTransport`, `mapAstraSolEvidence`.
+  - From [src/astrasol-contract.ts](../packages/evidence/src/astrasol-contract.ts): `ASTRA_SOL_CAPABILITIES`, `ASTRA_SOL_STATUSES`, `AstraSolCapability`, `AstraSolRequest`, `AstraSolResponse`, `AstraSolStatus`, `astraSolV1Schemas`, `parseAstraSolRequest`, `parseAstraSolResponse`.
+  - From [src/astrasol-modelcard.ts](../packages/evidence/src/astrasol-modelcard.ts): `ASTRA_SOL_EVALUATION_SUMMARY`, `ASTRA_SOL_MODEL_CARDS`, `ASTRA_SOL_SYNTHETIC_MODEL_VERSION`, `AstraSolModelCard`, `modelCardForAstraSol`, `validateAstraSolModelCards`.
   - From [src/developer-history.ts](../packages/evidence/src/developer-history.ts): `DEFAULT_HISTORY_MAXIMUM`, `DeveloperLaunch`, `HistoryProjection`, `HistoryScope`, `HistoryTrack`, `IntelCommitment`, `MAX_HISTORY_MAXIMUM`, `ProjectedLaunch`, `ProjectionObservation`, `RecordedLifecycle`, `developerHistory`, `historyMaximum`, `observationContext`, `observationTime`, `projectionEvidence`.
   - From [src/holders.ts](../packages/evidence/src/holders.ts): `DistributionRow`, `EXCLUSION_CLASSES`, `ExactShare`, `ExclusionClass`, `HolderDistribution`, `HolderDistributionOptions`, `HolderDistributionSnapshot`, `holderDistribution`.
   - From [src/intelligence.ts](../packages/evidence/src/intelligence.ts): `CapturedHolderOptions`, `CapturedRisk`, `IntelOptions`, `IntelProjection`, `IntelReader`.
@@ -403,7 +405,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/evidence/test-kit` ([test-kit/index.ts](../packages/evidence/test-kit/index.ts))
   - Declared: `evidenceSnapshotContract`.
 
-**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (1 marker); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
+**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (1 marker); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (3 markers).
 
 ### @bark/execution
 

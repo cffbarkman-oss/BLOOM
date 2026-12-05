@@ -156,6 +156,11 @@
       "fails": "input, split or generated report drift"
     },
     {
+      "command": "node scripts/astrasol-modelcards.mjs",
+      "proves": "every synthetic v1 capability has a complete model card and a local evaluation summary link",
+      "fails": "a card missing or invalid, a duplicate capability, a model qualification claim or a missing summary"
+    },
+    {
       "command": "npm run test:system",
       "proves": "the failure scenario and cross-package flows behave",
       "fails": "a component contract breaking in composition"
