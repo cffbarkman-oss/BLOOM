@@ -38,3 +38,4 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A13](../handoff/astra-A13-f8-migration.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION | STOP before runtime use. The A14 fee destination and rights contract is missing. |
 | [A14](../handoff/astra-A14-f10-onchain-settlement.md) | ASSUME-SETTLEMENT-OPTION-3, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q06-UNASSIGNED | STOP at funding proof. Neither candidate supplies qualified segregated backing for a creator payout. |
 | [A15](../handoff/astra-A15-f11-conduct-mev.md) | ASSUME-Q04-NONE | Offline conduct measurement. All F6 control selections require written Q04 and G8 review. |
+| [A16](../handoff/astra-A16-f14-compliance.md) | ASSUME-Q05-DENY-EFFECTFUL | Synthetic terms, retention review and F9 rehearsal gating. Sol 60 and complete effect coverage are outstanding. |

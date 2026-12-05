@@ -56,7 +56,10 @@ export function scenario(version: Version = "legacy", override: Partial<Consumed
   const directory = mkdtempSync(join(tmpdir(), "bark-f9-"));
   provisionReservation(directory, c);
   const store = new FixtureReservation(directory, c);
-  const host: FixtureHost = { selected: () => ({ account, wallet }), session,
+  // Test-only row bound to this particular reviewed reservation.
+  const approvedBinding = binding(c);
+  const host: FixtureHost = { eligibility: { evaluate: consent => binding(consent) === approvedBinding ? "permit" : "deny" },
+    selected: () => ({ account, wallet }), session,
     genesis: { async getGenesisHash() { return devnetGenesis; } }, now: () => state.now, height: () => state.height,
     async simulate() { state.simulations++; return true; }, async dispatch() { state.dispatches++; } };
   return { synthetic: true, c, scope, session, token, proof, signProof, host, unsigned, state, account, wallet,

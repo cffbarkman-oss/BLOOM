@@ -28,6 +28,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/evidence` | @bark/evidence | 0.1.0 | MIT | `node_modules/@bark/evidence` |
 | `packages/execution` | @bark/execution | 0.1.0 | MIT | `node_modules/@bark/execution` |
 | `packages/frontier` | @bark/frontier | 0.1.0 | MIT | `node_modules/@bark/frontier` |
+| `packages/frontier-compliance` | @bark/frontier-compliance | 0.1.0 | MIT | `node_modules/@bark/frontier-compliance` |
 | `packages/frontier-gates` | @bark/frontier-gates | 0.1.0 | MIT | `node_modules/@bark/frontier-gates` |
 | `packages/frontier-ledger` | @bark/frontier-ledger | 0.1.0 | MIT | `node_modules/@bark/frontier-ledger` |
 | `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | MIT | `node_modules/@bark/frontier-solana` |

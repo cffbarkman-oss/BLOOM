@@ -61,6 +61,8 @@ export interface Wallet {
 // Only transient client-side code sees the wire. The isolated simulator and
 // delivery recorder are test ports. Native simulation is confined to the pinned local validator.
 export interface FixtureHost {
+  // Trusted composition only. An absent policy or an unavailable decision blocks the stage.
+  eligibility?: { evaluate(consent: ConsumedConsent, stage: Stage): "permit" | "deny" };
   selected(): { wallet: Wallet; account: Account };
   session: WalletSession;
   genesis: GenesisProvider;
@@ -94,7 +96,12 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
       || c.maxDebit > (1n << 64n) - 1n || c.fee < 0n || c.minReceipt <= 0n || plan.amount < c.minReceipt || plan.amount + c.fee > c.maxDebit)
     throw Error("Consent does not cover candidate");
 
-  function current(): void {
+  function current(stage: Stage): void {
+    if (profile !== "test" || !host.eligibility) throw Error("matrix-unapproved");
+    let decision;
+    try { decision = host.eligibility.evaluate(c, stage); }
+    catch { throw Error("eligibility-unavailable"); }
+    if (decision !== "permit") throw Error("eligibility-denied");
     const now = host.now(), height = host.height();
     const selected = host.selected();
     if (!host.session.selected(wallet, account) || !host.session.current(c) || !Number.isSafeInteger(c.issuedAt) || !Number.isSafeInteger(c.expiresAt)
@@ -110,11 +117,11 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
   async function advance(stage: Stage): Promise<void> {
     await requireCluster(host.genesis, local ? "localnet" : "devnet", local?.genesisPin);
     if (local && await local.validBlockhash(c.recentHashHex) !== true) throw Error("Blockhash no longer valid");
-    current();
+    current(stage);
     store.advance(c.attempt, fingerprint, stage);
   }
   await advance("handoff");
-  current();
+  current("handoff");
   let signed: Buffer;
   try {
     const replies = await feature!.signTransaction({ account, chain, transaction: Uint8Array.from(unsigned) });
@@ -126,11 +133,11 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
   }
   await advance("verified");
   await advance("simulation");
-  current();
+  current("simulation");
   try {
     if (await host.simulate(Uint8Array.from(signed)) !== true) throw Error("Simulation refused");
   } catch { throw Error("Simulation unqualified"); }
   await advance("dispatch");
-  current();
+  current("dispatch");
   try { await host.dispatch(Uint8Array.from(signed)); } catch { throw Error("Delivery outcome unknown"); }
 }

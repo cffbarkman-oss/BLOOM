@@ -164,6 +164,9 @@
       "path": "./packages/frontier-wallet"
     },
     {
+      "path": "./packages/frontier-compliance"
+    },
+    {
       "path": "./packages/compliance"
     },
     {

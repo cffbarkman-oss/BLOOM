@@ -1,5 +1,6 @@
 // Devnet qualification rehearsal. The RPC only sees genesis and validity reads.
 // Both wallet and delivery lane are synthetic. F3/F4/F6 and G8 are pending.
+import assert from "node:assert/strict";
 import { encodeBase58 } from "@bark/solana";
 import { requireCluster } from "@bark/frontier-gates/cluster";
 import { profile } from "@bark/frontier-gates/profile";
@@ -24,6 +25,7 @@ if (validity?.value !== false) throw Error("Synthetic blockhash isolation unknow
 const fixture = scenario();
 try {
   fixture.host.genesis = genesis;
-  await rehearse(fixture.host, fixture.store, fixture.unsigned);
-  console.log("Devnet genesis verified. Synthetic adapter rehearsal passed. Chain dispatch unavailable.");
+  await assert.rejects(rehearse(fixture.host, fixture.store, fixture.unsigned), /matrix-unapproved/);
+  assert.deepEqual([fixture.state.signs, fixture.state.simulations, fixture.state.dispatches], [0, 0, 0]);
+  console.log("Devnet genesis verified. Q05 blocked the wallet rehearsal before signing.");
 } finally { fixture.clean(); }
