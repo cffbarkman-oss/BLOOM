@@ -6,6 +6,7 @@ export interface JsonClientOptions {
   timeoutMs?: number;
   maxRetries?: number;
   retryBaseMs?: number;
+  sleep?: (ms: number) => Promise<void>;
   headers?: Record<string, string>;
 }
 
@@ -51,6 +52,7 @@ export class JsonHttpClient {
   private readonly fetchImpl: FetchLike;
   private readonly timeoutMs: number;
   private readonly maxRetries: number;
+  private readonly delay: (ms: number) => Promise<void>;
   private readonly retryBaseMs: number;
   private readonly headers: Record<string, string>;
 
@@ -59,7 +61,9 @@ export class JsonHttpClient {
     this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
     this.timeoutMs = options.timeoutMs ?? 15_000;
     this.maxRetries = options.maxRetries ?? 3;
+    if (!Number.isSafeInteger(this.maxRetries) || this.maxRetries < 0) throw new RangeError("invalid read retry budget");
     this.retryBaseMs = options.retryBaseMs ?? 200;
+    this.delay = options.sleep ?? sleep;
     this.headers = options.headers ?? {};
   }
 
@@ -88,12 +92,14 @@ export class JsonHttpClient {
     const url = this.baseUrl + path;
     let lastError: unknown;
 
-    for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
+    const retries = method === "GET" ? this.maxRetries : 0;
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), this.timeoutMs);
       try {
         const response = await this.fetchImpl(url, {
           method,
+          ...(method === "POST" ? { redirect: "error" as const } : {}),
           headers: {
             accept: "application/json",
             ...(body === undefined ? {} : { "content-type": "application/json" }),
@@ -124,13 +130,11 @@ export class JsonHttpClient {
           throw error;
         }
         lastError = error;
-        if (attempt === this.maxRetries) {
-          break;
-        }
       } finally {
         clearTimeout(timer);
       }
-      await sleep(this.retryBaseMs * 2 ** attempt);
+      if (attempt === retries) break;
+      await this.delay(this.retryBaseMs * 2 ** attempt);
     }
 
     throw lastError instanceof Error

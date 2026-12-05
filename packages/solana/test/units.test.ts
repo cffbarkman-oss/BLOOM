@@ -25,7 +25,7 @@ test("rejects precision the mint cannot represent", () => {
 });
 
 test("converts SOL without floating point drift", () => {
-  assert.equal(solToLamports(1.25), 1_250_000_000n);
+  assert.equal(solToLamports("1.25"), 1_250_000_000n);
   assert.equal(solToLamports("0.000000001"), 1n);
   assert.equal(lamportsToSol(2_500_000_000n), 2.5);
 });
@@ -44,7 +44,9 @@ test("AUD-073: decimal strings preserve exact lamport units and reject excess pr
   assert.throws(() => solToLamports("0.0000000001"), /more than 9 decimal places/);
 });
 
-test.todo("TODO(frontier: F16) AUD-073: define exact supported numeric SOL input semantics");
+test("AUD-073 rejects floating inputs at the exact decimal boundary", () => {
+  assert.throws(() => solToLamports(1e-9 as unknown as string), /decimal string/);
+});
 
 test("AUD-074: integer-denominated formatAmount round-trips under both trim modes", () => {
   for (const trim of [true, false]) {

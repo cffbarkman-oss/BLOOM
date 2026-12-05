@@ -88,8 +88,9 @@ export function formatAmount(
   return negative ? "-" + body : body;
 }
 
-export function solToLamports(sol: number | string): bigint {
-  return parseAmount(typeof sol === "number" ? sol.toString() : sol, 9);
+export function solToLamports(sol: string): bigint {
+  if (typeof sol !== "string") throw new AmountError("SOL amount must be a decimal string");
+  return parseAmount(sol, 9);
 }
 
 export function lamportsToSol(lamports: bigint): number {

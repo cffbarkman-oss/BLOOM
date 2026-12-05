@@ -72,3 +72,13 @@ test("surfaces client errors immediately with the body", async () => {
   });
   assert.equal(attempts, 1);
 });
+
+test("AUD-168 sleeps only between eligible read attempts", async () => {
+  const delays: number[] = [];
+  const client = new JsonHttpClient({
+    baseUrl: "https://fixture.invalid", maxRetries: 1, retryBaseMs: 8,
+    sleep: async ms => { delays.push(ms); }, fetch: async () => jsonResponse({}, 503),
+  });
+  await assert.rejects(client.get("/synthetic"), { status: 503 });
+  assert.deepEqual(delays, [8]);
+});

@@ -7,13 +7,9 @@ it could accept a buy or sell.
 
 1. The bot creates a challenge naming the wallet and a random nonce, with an expiry (default 300 seconds, max one
    hour): `createBindingChallenge(wallet, { nonce, now, ttlSeconds })`.
-2. The wallet signs a **canonical message**, not a transaction:
-
-   ```
-   bark-recon telegram bind
-   wallet:<address>
-   nonce:<nonce>
-   ```
+2. The test wallet signs the UTF-8 JSON array returned by `bindingMessage`. It includes
+   the versioned Solana Telegram binding domain, chat ID, wallet, nonce, issuance and
+   expiry seconds, and a per-issuance identifier. Legacy pending messages require reissuance.
 
 3. The bot verifies the ed25519 signature against the wallet's public key with `verifyBindingProof(challenge,
    signature, now)`, which returns `ok` or a reason: bad wallet, bad nonce, expired, bad signature, bad public key.
@@ -36,8 +32,9 @@ corrupt stored entries, and a restored challenge that verifies now but expires l
 ## Why the nonce and the expiry are in the message
 
 Without them the same signature could be replayed to bind another chat, or to keep a binding alive after the
-wallet stopped using the bot. The nonce is single-use in a real store and the expiry is enforced at verification,
+wallet stopped using the bot. The test store consumes a challenge on success. Verification enforces the half-open lifetime and serialization prunes expired challenges. The signature itself is checked at confirmation,
 not at storage - the check is in the function that returns `ok`.
+Concurrent file writers still require independent review.
 
 ## Tests
 

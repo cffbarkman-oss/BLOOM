@@ -1,3 +1,5 @@
+import { PublicKey } from "@bark/solana";
+
 /**
  * Instruction encoding.
  *
@@ -45,22 +47,12 @@ export function u64(value: bigint): Uint8Array {
 
 /** Decodes a base58 public key into 32 bytes. */
 export function pubkeyBytes(value: string): Uint8Array {
-  const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-  let num = 0n;
-  for (const char of value) {
-    const index = ALPHABET.indexOf(char);
-    if (index < 0) throw new Error("invalid base58 character: " + char);
-    num = num * 58n + BigInt(index);
+  try {
+    if (value.length > 44) throw new Error();
+    return new PublicKey(value).toBytes();
+  } catch {
+    throw new Error("invalid base58 public key: expected 32 bytes");
   }
-  const bytes: number[] = [];
-  while (num > 0n) {
-    bytes.push(Number(num & 0xffn));
-    num >>= 8n;
-  }
-  while (bytes.length < 32) bytes.push(0);
-  bytes.reverse();
-  if (bytes.length !== 32) throw new Error("public key must decode to 32 bytes");
-  return Uint8Array.from(bytes);
 }
 
 /** System program: create a new account owned by a program. */

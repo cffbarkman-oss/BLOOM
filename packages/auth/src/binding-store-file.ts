@@ -6,6 +6,7 @@
  * corrupt file is treated as empty and is overwritten on the next write, rather than crashing the bot on boot.
  */
 
+import { requireOwnerDecision } from "@bark/frontier";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { TelegramBindingStore, type IssueResult, type TelegramBindingOptions } from "./telegram-binding.js";
 import type { BindingReason } from "./telegram-binding.js";
@@ -16,6 +17,7 @@ export class FileTelegramBindingStore {
   private readonly path: string;
 
   constructor(path: string, options: TelegramBindingOptions = {}) {
+    if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("Q02", "auth.fileTelegramBinding");
     this.path = path;
     this.options = { ...options };
     let loaded: TelegramBindingStore;

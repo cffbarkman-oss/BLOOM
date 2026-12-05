@@ -10,6 +10,7 @@
  * and it makes the rounding direction explicit instead of accidental.
  */
 
+import { requireOwnerDecision } from "@bark/frontier";
 import type { LaunchConfig } from "./config.js";
 
 const BPS = 10_000;
@@ -26,6 +27,7 @@ export interface FeeSplit {
 
 /** Splits a gross fee according to the launch configuration. */
 export function splitFee(grossLamports: bigint, config: LaunchConfig): FeeSplit {
+  if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("Q03", "launch.splitFee");
   if (grossLamports < 0n) {
     throw new Error("fee cannot be negative");
   }

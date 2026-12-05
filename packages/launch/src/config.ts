@@ -14,6 +14,9 @@ export const LAMPORTS_PER_SOL = 1_000_000_000n;
 export type FeeScheduleMode = "fixed" | "linear" | "exponential";
 export type MigrationVenue = "cpmm" | "damm-v2" | "pumpswap";
 
+/** Computational limit on materialized schedule rows. */
+export const MAX_SCHEDULE_PERIODS = 100_000;
+
 export interface FeeSchedule {
   /** How the fee decays after launch. */
   mode: FeeScheduleMode;
@@ -118,16 +121,16 @@ export function validateLaunchConfig(config: LaunchConfig): ConfigError[] {
   }
 
   const { cliffBps, floorBps, periods } = config.feeSchedule;
-  if (cliffBps < 0 || cliffBps > BPS) {
+  if (!Number.isInteger(cliffBps) || cliffBps < 0 || cliffBps > BPS) {
     errors.push({ code: "schedule-cliff-out-of-range", message: "cliff fee must be within 0..10000 bps" });
   }
-  if (floorBps < 0 || floorBps > cliffBps) {
+  if (!Number.isInteger(floorBps) || floorBps < 0 || floorBps > cliffBps) {
     errors.push({
       code: "schedule-floor-above-cliff",
       message: "floor fee must be between 0 and the cliff fee",
     });
   }
-  if (config.feeSchedule.mode !== "fixed" && periods < 1) {
+  if (config.feeSchedule.mode !== "fixed" && (!Number.isSafeInteger(periods) || periods < 1 || periods > MAX_SCHEDULE_PERIODS)) {
     errors.push({ code: "schedule-periods-invalid", message: "a decaying schedule needs at least one period" });
   }
   if (config.feeSchedule.mode === "fixed" && periods !== 0) {

@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { splitFee } from "../src/fees.js";
 import type { LaunchConfig } from "../src/config.js";
 
+process.env.BARK_FRONTIER_PROFILE = "test";
+
 test("AUD-050 characterizes the residual pending the Q03 rate basis", () => {
   const fixture = { synthetic: true, profile: "test", gross: 10_000n };
   const config: LaunchConfig = {
@@ -14,4 +16,17 @@ test("AUD-050 characterizes the residual pending the Q03 rate basis", () => {
   assert.deepEqual(splitFee(fixture.gross, config), {
     gross: 10_000n, protocol: 9960n, creator: 30n, referral: 10n, dust: 9865n,
   });
+});
+
+test("AUD-050 refuses non-test fee splitting before reading any amounts", () => {
+  for (const profile of ["devnet", "localnet", "production"]) {
+    const previous = process.env.BARK_FRONTIER_PROFILE;
+    try {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      assert.throws(() => splitFee(-1n, {} as LaunchConfig), { question: "Q03", site: "launch.splitFee" });
+    } finally {
+      if (previous === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+      else process.env.BARK_FRONTIER_PROFILE = previous;
+    }
+  }
 });

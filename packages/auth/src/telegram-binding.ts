@@ -5,8 +5,9 @@
  * removes the binding without touching the pending challenge. The store verifies with wallet-proof and never signs.
  */
 
-import { randomBytes } from "node:crypto";
-import { createBindingChallenge, isWalletAddress, verifyBindingProof, type BindingChallenge, type BindingFailure } from "./wallet-proof.js";
+import { requireOwnerDecision } from "@bark/frontier";
+import { randomUUID, randomBytes } from "node:crypto";
+import { createBindingChallenge, validBindingWindow, isWalletAddress, verifyBindingProof, type BindingChallenge, type BindingFailure } from "./wallet-proof.js";
 
 export interface TelegramBindingOptions {
   ttlSeconds?: number;
@@ -21,35 +22,48 @@ export interface IssueResult {
   error?: string;
 }
 
+function requireBindingProfile(): void {
+  if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("Q02", "auth.telegramBinding");
+}
+
 export class TelegramBindingStore {
   private readonly pending = new Map<string, BindingChallenge>();
+  private readonly expired = new Map<string, number>();
   private readonly bound = new Map<string, string>();
   private readonly now: () => number;
   private readonly nonce: () => string;
   private readonly ttlSeconds: number;
 
   constructor(options: TelegramBindingOptions = {}) {
+    requireBindingProfile();
     this.now = options.now ?? (() => Math.floor(Date.now() / 1000));
     this.nonce = options.nonce ?? (() => randomBytes(18).toString("base64url"));
     this.ttlSeconds = options.ttlSeconds ?? 300;
   }
 
   issue(chatId: string, wallet: string): IssueResult {
+    requireBindingProfile();
     if (chatId.length === 0) return { challenge: null, error: "chatId must not be empty" };
     if (!isWalletAddress(wallet)) return { challenge: null, error: "not a Solana wallet address" };
     try {
       const challenge = createBindingChallenge(wallet, { nonce: this.nonce(), now: this.now(), ttlSeconds: this.ttlSeconds });
-      this.pending.set(chatId, challenge);
-      return { challenge };
+      this.prune(this.now());
+      const scoped = { ...challenge, chatId, issuanceId: randomUUID() };
+      this.pending.set(chatId, scoped);
+      this.expired.delete(chatId);
+      return { challenge: { ...scoped } };
     } catch (error) {
       return { challenge: null, error: error instanceof Error ? error.message : String(error) };
     }
   }
 
   confirm(chatId: string, signatureBase64: string): { ok: true; wallet: string } | { ok: false; reason: BindingReason } {
+    requireBindingProfile();
+    const now = this.now();
+    this.prune(now);
     const challenge = this.pending.get(chatId);
-    if (challenge === undefined) return { ok: false, reason: "no-challenge" };
-    const verdict = verifyBindingProof(challenge, signatureBase64, this.now());
+    if (challenge === undefined) return { ok: false, reason: this.expired.has(chatId) ? "expired" : "no-challenge" };
+    const verdict = verifyBindingProof(challenge, signatureBase64, now);
     if (!verdict.ok) return verdict;
     this.pending.delete(chatId);
     this.bound.set(chatId, challenge.wallet);
@@ -57,17 +71,32 @@ export class TelegramBindingStore {
   }
 
   walletFor(chatId: string): string | null {
+    requireBindingProfile();
     return this.bound.get(chatId) ?? null;
   }
 
   unbind(chatId: string): boolean {
+    requireBindingProfile();
     return this.bound.delete(chatId);
+  }
+
+  private prune(now: number): void {
+    if (!Number.isSafeInteger(now)) return;
+    for (const [chat, challenge] of this.pending) {
+      if (now >= challenge.expiresAt) {
+        this.pending.delete(chat);
+        if (now - challenge.expiresAt < 60) this.expired.set(chat, challenge.expiresAt);
+      }
+    }
+    for (const [chat, expiry] of this.expired) if (now - expiry >= 60) this.expired.delete(chat);
   }
 
   /** The whole store as plain data, so an operator can persist it without a schema. */
   toJSON(): { pending: Array<{ chatId: string; challenge: BindingChallenge }>; bound: Array<{ chatId: string; wallet: string }> } {
+    requireBindingProfile();
+    this.prune(this.now());
     return {
-      pending: [...this.pending.entries()].map(([chatId, challenge]) => ({ chatId, challenge })),
+      pending: [...this.pending.entries()].map(([chatId, challenge]) => ({ chatId, challenge: { ...challenge } })),
       bound: [...this.bound.entries()].map(([chatId, wallet]) => ({ chatId, wallet })),
     };
   }
@@ -93,14 +122,17 @@ export class TelegramBindingStore {
         if (typeof pending.chatId !== "string" || pending.chatId.length === 0) continue;
         const challenge = pending.challenge;
         if (typeof challenge !== "object" || challenge === null) continue;
-        const fields = challenge as { wallet?: unknown; nonce?: unknown; issuedAt?: unknown; expiresAt?: unknown };
+        const fields = challenge as { wallet?: unknown; nonce?: unknown; issuedAt?: unknown; expiresAt?: unknown; chatId?: unknown; issuanceId?: unknown };
         if (typeof fields.wallet !== "string" || !isWalletAddress(fields.wallet)) continue;
         if (typeof fields.nonce !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(fields.nonce)) continue;
-        if (!Number.isInteger(fields.issuedAt) || !Number.isInteger(fields.expiresAt)) continue;
-        if ((fields.expiresAt as number) <= (fields.issuedAt as number)) continue;
-        store.pending.set(pending.chatId, { wallet: fields.wallet, nonce: fields.nonce, issuedAt: fields.issuedAt as number, expiresAt: fields.expiresAt as number });
+        if (typeof fields.issuedAt !== "number" || typeof fields.expiresAt !== "number"
+          || !validBindingWindow(fields.issuedAt, fields.expiresAt) || fields.chatId !== pending.chatId
+          || typeof fields.issuanceId !== "string" || !/^[a-f0-9-]{36}$/.test(fields.issuanceId)) continue;
+        store.pending.set(pending.chatId, { wallet: fields.wallet, nonce: fields.nonce, chatId: pending.chatId,
+          issuanceId: fields.issuanceId, issuedAt: fields.issuedAt, expiresAt: fields.expiresAt });
       }
     }
+    store.prune(store.now());
     return store;
   }
 }

@@ -54,6 +54,45 @@ approval of its behavior or qualification of a deployment.
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
+| docs/recon/telegram-wallet-binding.md### The flow | 0ac5d796d2beddab6f187a5263869277d819e46b689ff358b8f4855bdffd645b | self | A07c AUD-183 offline remediation | frontier review: pending |
+| docs/recon/telegram-wallet-binding.md### Why the nonce and the expiry are in the message | d9048dba7f5c5b3d7c9b02ac27e2bee9788f0158b5e179e3edc32dc3bc46785a | self | A07c AUD-183 offline remediation | frontier review: pending |
+| packages/auth/src/binding-store-file.ts#FileTelegramBindingStore | d1020799953a4f55012ca4c76c196b8846b38e65c140fced895c14f1179cce4c | self | A07c AUD-029, AUD-184 offline remediation | frontier review: pending |
+| packages/auth/src/keys.ts#KeyStore | 31778f456d2672bbcb57f6b607b56ac3301d2f8d616988d81d0474510b58f8bc | self | A07c AUD-086 offline remediation | frontier review: pending |
+| packages/auth/src/telegram-binding.ts#TelegramBindingStore | 587709acd28bfb470c0c6d6429e7799322d048e8a972bd790c5d0af18f88b146 | self | A07c AUD-087, AUD-183 offline remediation | frontier review: pending |
+| packages/auth/src/wallet-proof.ts#bindingMessage | fe3116b216bfe0ec19fefaaead85b854d45acfe006864a88fd361607e319528e | self | A07c AUD-183 offline remediation | frontier review: pending |
+| packages/auth/src/wallet-proof.ts#createBindingChallenge | e61197e78c5d36bce97eb6054672ddde83c3bb1aaa20c09961de44eef5fdc7e8 | self | A07c AUD-183 offline remediation | frontier review: pending |
+| packages/auth/src/wallet-proof.ts#verifyBindingProof | dacc20976a855a347e90c680e1c4588e06951d7f29fd2197352ba02567ef31e2 | self | A07c AUD-183 offline remediation | frontier review: pending |
+| packages/authenticity/src/claims.ts#verifyClaim | 1908a9fcadbf614685f86de6fc16e49f6f00a15712e77e5b105bbff4dee4cfc9 | self | A07c AUD-110 offline remediation | frontier review: pending |
+| packages/cli/src/main.ts#runQuote | e84b9c4784017473f681b67bada7f4cc05c80f5bb9cbf63e3648c1c33ee7c185 | self | A07c AUD-048 offline remediation | frontier review: pending |
+| packages/cli/src/providers.ts#renderOrder | 042eaba5bc0bd06c11141207094339699945d4651bd596dc3953856385b2e6d2 | self | A07c AUD-048, AUD-102, AUD-103 offline remediation | frontier review: pending |
+| packages/embedded/src/cost.ts#estimateMonthlyCost | 76180dd95777bdfdeb64e76af590eb6ff15bd5e9c7e8973e40acb79d34dc17d3 | self | A07c AUD-111 offline remediation | frontier review: pending |
+| packages/launch/src/config.ts#validateLaunchConfig | c74b79860e647e2e217483c80ad758d6bdb3d52f4dde7871cfc4976537de611a | self | A07c AUD-050, AUD-105 offline remediation | frontier review: pending |
+| packages/launch/src/fee-schedule.ts#feeAtPeriod | abeb981605dcaaf6e8a8b93a80cf251c59650d09dc6ebd27fbead3c65d58459f | self | A07c AUD-105 offline remediation | frontier review: pending |
+| packages/launch/src/fee-schedule.ts#isMonotonic | af97438d481a7914645a61bac7027d81b6bf06587f1458ae260512294d352d90 | self | A07c AUD-105 offline remediation | frontier review: pending |
+| packages/launch/src/fee-schedule.ts#scheduleTable | d32856b0120f0c7b76a3b29166d0c1a8b5df781912c115fd8da616aac950dcb5 | self | A07c AUD-105 offline remediation | frontier review: pending |
+| packages/launch/src/fees.ts#splitFee | 36d25bd41e2d55b3341efd742e410009a98ba34f3a806721b0ad5d084878ae05 | self | A07c AUD-050 offline remediation | frontier review: pending |
+| packages/launch/src/migration.ts#MigrationInput | 52527882a194b981c1f448b63541c160009ca5310498b01caeb46bcbbce5aa78 | self | A07c AUD-099 offline remediation | frontier review: pending |
+| packages/launch/src/migration.ts#planBalances | 097cd1a6c9ae5ba2ccb4f4a8ab11482b9da4ebba060254a966f7191c77f25af7 | self | A07c AUD-099 offline remediation | frontier review: pending |
+| packages/launch/src/migration.ts#planMigration | ef305467c9b1c4f14577a7020bb4c9da13b52ed40832443a325fda1d84eff811 | self | A07c AUD-099 offline remediation | frontier review: pending |
+| packages/pumpfun/src/watch.ts#PumpLaunchWatcher.constructor | 65cd71611026a5a99112e9cbfa867fd1217c7787c82c1784a93a48808fb6c706 | self | A07c AUD-149 offline remediation | frontier review: pending |
+| packages/pumpfun/src/watch.ts#PumpLaunchWatcher.handle | a1d756aad303b410df52e078f7ad367a457695585fc9c83b3d2e65d30c501b34 | self | A07c AUD-149 offline remediation | frontier review: pending |
+| packages/simulate/src/honeypot.ts#classifySimulation | b2daeea61dd5e341b427bbb7aab622ddd618a1d3200f32288593c7263c6badd7 | self | A07c AUD-043, AUD-044 offline remediation | frontier review: pending |
+| packages/simulate/src/honeypot.ts#honeypotFactor | c7ea1abb2c7e741577a593b142ececee908a25149c8ea25084b6086e1b810e7c | self | A07c AUD-043 offline remediation | frontier review: pending |
+| packages/txbuilder/src/instructions.ts#pubkeyBytes | 06a1dccbc32dbed1a8d8c02e37a5f4c387a76dd1fa5ca8d16921e2af96008673 | self | A07c AUD-104 offline remediation | frontier review: pending |
+| packages/venues/src/http.ts#JsonHttpClient | 6eb34f09b7ed2a546cd286fa6ddce58ad41b4eb35294c1cfe747b3778749a788 | self | A07c AUD-049, AUD-168 offline remediation | frontier review: pending |
+| packages/venues/src/jupiter-swap-v2.ts#isExpired | 59066e4205e615dc0cd1c93e3b2b711dc04152386ebbfdae1d8d7fcfc3fb0466 | self | A07c AUD-102 offline remediation | frontier review: pending |
+| packages/venues/src/jupiter-swap-v2.ts#JupiterSwapV2Venue.execute | f92488058ab5cc92edd9318d18f6205ba1962712db7c7bba55073c440b2a84b5 | self | A07c AUD-049 offline remediation | frontier review: pending |
+| packages/venues/src/jupiter-swap-v2.ts#JupiterV2Order | 2e5f22a1ddb1a56d18646b851e8e176e8f32771661cfcc2175a8759e5207245e | self | A07c AUD-048, AUD-102, AUD-103 offline remediation | frontier review: pending |
+| packages/venues/src/jupiter-swap-v2.ts#parseOrder | 29f13afadcae7070619dccf3749ce8fd4544a33c3edf785ce1f6ec61ae5d6561 | self | A07c AUD-048, AUD-103 offline remediation | frontier review: pending |
+| packages/wallet/src/standard.ts#validateWallet | 3ed4edc7a2b82a746a9d4027072bdac8793301e96ff70613c378b6edf9b0f8d7 | self | A07c AUD-104 offline remediation | frontier review: pending |
+| whole:packages/txbuilder/ | 528a1d50049a98195ad274eee4f0ea9de8bc5689c49fd361152a5f62984b6a7d | self | A07c AUD-104 offline remediation | frontier review: pending |
+| whole:packages/wallet/ | 7d02de6403df973fbf1e0d46cfb9ca0ae2e0589f1a69d8e2084020a9a5c8001f | self | A07c AUD-104 offline remediation | frontier review: pending |
+| whole:packages/launch/ | c84ee8078a4dcff7efe1a71da5d031d47581f7721957b154120604028dcf4e19 | self | A07c AUD-050, AUD-099, AUD-105 offline remediation | frontier review: pending |
+| whole:packages/rewards/ | 0749ed3b8f8be5578135d88c997f52c8d7b051c522f611f6317bb449451da966 | self | A07c AUD-112 offline remediation | frontier review: pending |
+| whole:packages/simulate/ | 6a11214e93fcfc60a347a9aa4d40292bf6d3733c03734a7a37c6844acdc50050 | self | A07c AUD-044 offline remediation | frontier review: pending |
+| whole:packages/embedded/ | e54f5db19366fb6132fafc58860aa2728e9daf672585788551cab0175b933311 | self | A07c AUD-111 offline remediation | frontier review: pending |
+| whole:packages/auth/ | 61ce757ea6a60da088e32a66536ff03022c83b0b7dbfb4cac938bab4081ff05f | self | A07c AUD-086, AUD-087, AUD-183 offline remediation | frontier review: pending |
+| whole:packages/frontier-reconcile/ | 100646b7ac02c6da12d8b046fca867401bd92a12c759ac2ccaf302cfdafe8339 | self | A07c AUD-049 offline remediation | frontier review: pending |
 | docs/execution-gates.md### Seven gates | 319e9b9a1316538fc0f9a7edc2c955ce3fce73ea962c84c2534a9cdca492d8f7 | self | A06c AUD-160 offline remediation and regression coverage | frontier review: pending |
 | docs/execution-gates.md### What it does not do | e7025b605cb9854b928468d1e5212050f482b4946649f71289a15863a87df155 | self | A06c AUD-006 offline remediation and regression coverage | frontier review: pending |
 | docs/order-store.md### Tests | e566ffb022dfcd516329272c4872d0a7b2303ba91ac0eaab9985617a3cd2c2f7 | self | A06c AUD-158 offline remediation and regression coverage | frontier review: pending |

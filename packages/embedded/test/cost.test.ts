@@ -58,3 +58,10 @@ test("every declared vendor states a meter, and none is two at once", () => {
     );
   }
 });
+
+test("AUD-111 rejects invalid observation windows and nonfinite usage", () => {
+  for (const days of [-1, 0, NaN, Infinity]) {
+    assert.throws(() => estimateMonthlyCost("turnkeyPayg", { days, maus: 2, signaturesPerUserPerDay: 3 }));
+  }
+  assert.throws(() => estimateMonthlyCost("privy", { maus: Infinity, signaturesPerUserPerDay: 0 }));
+});

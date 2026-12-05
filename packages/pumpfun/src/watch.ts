@@ -32,9 +32,11 @@ export interface LaunchWatcherOptions {
 export class PumpLaunchWatcher {
   private readonly subscribers: LogsSubscriber[] = [];
   private readonly onLaunch: (launch: PumpCreate) => void;
+  private readonly onError?: (error: Error) => void;
   private readonly seen = new Set<string>();
 
   constructor(options: LaunchWatcherOptions) {
+    this.onError = options.onError;
     this.onLaunch = options.onLaunch;
 
     const programs = [PUMP_PROGRAM_ID.toBase58()];
@@ -91,13 +93,13 @@ export class PumpLaunchWatcher {
       if (!line.startsWith("Program data: ")) {
         continue;
       }
-      let payload: Uint8Array;
+      let decoded: ReturnType<typeof decodePumpEvent>;
       try {
-        payload = new Uint8Array(Buffer.from(line.slice(14), "base64"));
+        decoded = decodePumpEvent(Buffer.from(line.slice(14), "base64"));
       } catch {
+        this.onError?.(new Error("incomplete pump event"));
         continue;
       }
-      const decoded = decodePumpEvent(payload);
       if (decoded.kind !== "create") {
         continue;
       }

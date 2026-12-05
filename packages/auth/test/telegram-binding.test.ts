@@ -19,6 +19,8 @@ const rawPublic = Buffer.from(pair.publicKey.export({ format: "der", type: "spki
 const wallet = walletFromPublicKey(rawPublic);
 const signChallenge = (challenge: { wallet: string; nonce: string; issuedAt: number; expiresAt: number }) => sign(null, Buffer.from(bindingMessage(challenge), "utf8"), pair.privateKey).toString("base64");
 
+process.env.BARK_FRONTIER_PROFILE = "test";
+
 test("a challenge is issued, confirmed once, and the binding is readable", () => {
   let clock = 1_700_000_000;
   const store = new TelegramBindingStore({ now: () => clock, nonce: () => "abcdefghijklmnop" });
@@ -88,4 +90,25 @@ test("a restored pending challenge still verifies and still expires", () => {
   assert.deepEqual(restored.confirm("chat-1", signature), { ok: true, wallet });
   const late = TelegramBindingStore.fromJSON(JSON.parse(JSON.stringify(store.toJSON())), { now: () => clock + 61 });
   assert.deepEqual(late.confirm("chat-1", signature), { ok: false, reason: "expired" });
+});
+
+test("AUD-087 prunes expired pending records during serialization and restore", () => {
+  let now = 1;
+  const store = new TelegramBindingStore({ now: () => now, ttlSeconds: 1 });
+  store.issue("chat", wallet);
+  const snapshot = store.toJSON();
+  now = 10;
+  assert.equal(store.toJSON().pending.length, 0);
+  assert.equal(TelegramBindingStore.fromJSON(snapshot, { now: () => now }).toJSON().pending.length, 0);
+});
+
+test("AUD-183 binds a proof to its chat and time domain", () => {
+  let now = 1;
+  const store = new TelegramBindingStore({ now: () => now, nonce: () => "abcdefghijklmnop" });
+  const a = store.issue("a", wallet).challenge!;
+  store.issue("b", wallet);
+  assert.equal(store.confirm("b", signChallenge(a)).ok, false);
+  now = NaN;
+  assert.equal(store.confirm("a", signChallenge(a)).ok, false);
+  assert.equal(store.issue("a", wallet).challenge, null);
 });

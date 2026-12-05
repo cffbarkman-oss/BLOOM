@@ -19,6 +19,8 @@ const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 
 // ---------------------------------------------------------------- Jupiter V2
 
+process.env.BARK_FRONTIER_PROFILE = "test";
+
 test("parses a live V2 order with fees and expiry", () => {
   const order = parseOrder(JUPITER_V2_ORDER);
   assert.equal(order.inAmount, 1_000_000n);
@@ -34,6 +36,8 @@ test("parses a live V2 order with fees and expiry", () => {
 
 test("expiry is decided by block height, not wall clock", () => {
   const order = parseOrder(JUPITER_V2_ORDER);
+  assert.equal(isExpired(parseOrder({}), 1n), null);
+  assert.equal(isExpired(order, order.lastValidBlockHeight), false);
   assert.equal(isExpired(order, order.lastValidBlockHeight - 1n), false);
   assert.equal(isExpired(order, order.lastValidBlockHeight + 1n), true);
 });
@@ -278,4 +282,27 @@ test("Helius requires a key and exposes an RPC client when given one", () => {
   const venue = new HeliusVenue({ apiKey: "test-key", fetch: async () => jsonResponse({ result: [] }) });
   assert.equal(venue.id, "helius");
   assert.equal(venue.rpc.endpoint.includes("api-key=test-key"), true);
+});
+
+test("AUD-048 separates fees from the native-funded balance including the input limit", () => {
+  const inputMint = "So11111111111111111111111111111111111111112";
+  const raw = { taker: "synthetic", signatureFeePayer: "synthetic", inputMint, inAmount: "50", otherAmountThreshold: "63", signatureFeeLamports: 2,
+    prioritizationFeeLamports: 0, rentFeeLamports: 0 };
+  assert.equal(parseOrder(raw).nativeFundedLamports, 52n);
+  assert.equal(parseOrder({ ...raw, signatureFeePayer: "sponsor" }).nativeFundedLamports, 50n);
+  assert.equal(parseOrder({ ...raw, taker: undefined }).nativeFundedLamports, null);
+  assert.equal(parseOrder({ ...raw, swapMode: "ExactOut" }).nativeFundedLamports, 65n);
+  assert.equal(parseOrder({ ...raw, inputMint: BONK }).nativeFundedLamports, 2n);
+  assert.equal(parseOrder({ ...raw, swapMode: "ExactOut", otherAmountThreshold: undefined }).nativeFundedLamports, null);
+});
+
+test("AUD-049 ambiguous execution remains unknown and cannot retry", async () => {
+  let attempts = 0;
+  const venue = new JupiterSwapV2Venue({ fetch: async () => { attempts++; throw new Error("timeout"); } });
+  const result = await venue.execute("synthetic", "synthetic");
+  assert.equal(result.status, "unknown");
+  assert.equal(result.replaceable, false);
+  assert.equal((await venue.execute("synthetic", "other-request")).status, "unknown");
+  assert.equal((await venue.execute("other-message", "synthetic")).status, "unknown");
+  assert.equal(attempts, 1);
 });

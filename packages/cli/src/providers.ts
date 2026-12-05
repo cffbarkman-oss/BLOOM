@@ -1,4 +1,4 @@
-import type { JupiterV2Order } from "@bark/venues";
+import { isExpired, type JupiterV2Order } from "@bark/venues";
 import { formatPercent, formatSol, formatTokens } from "./format.js";
 import type { SecurityFactor, TokenSecurity } from "@bark/venues";
 
@@ -8,20 +8,27 @@ export function renderOrder(order: JupiterV2Order, currentBlockHeight: bigint | 
   lines.push("route      " + order.router + " / " + order.mode + " (" + order.swapType + ")");
   lines.push("in         " + order.inAmount.toString() + " base units");
   lines.push("out        " + order.outAmount.toString() + " base units");
-  lines.push("min out    " + order.otherAmountThreshold.toString() + " (slippage " + order.slippageBps + " bps)");
+  if (order.swapMode === "ExactIn" || order.swapMode === "ExactOut") {
+    const exactIn = order.swapMode === "ExactIn";
+    lines.push((exactIn ? "min out    " : "max in     ") + order.otherAmountThreshold + " base units of "
+      + (exactIn ? order.outputMint : order.inputMint) + " (slippage " + order.slippageBps + " bps)");
+  } else {
+    lines.push("slippage bound unknown");
+  }
   lines.push("impact     " + formatPercent(order.priceImpact));
   lines.push("");
   lines.push("costs");
   lines.push("  network       " + formatSol(order.signatureFeeLamports) + " SOL");
   lines.push("  priority      " + formatSol(order.prioritizationFeeLamports) + " SOL");
   lines.push("  rent          " + formatSol(order.rentFeeLamports) + " SOL");
-  lines.push("  total lamport " + formatSol(order.totalLamportCost) + " SOL");
+  lines.push("  fee subtotal  " + formatSol(order.totalLamportCost) + " SOL");
+  lines.push("  native-funded taker balance  " + (order.nativeFundedLamports === null ? "unknown" : order.nativeFundedLamports + " lamports"));
   lines.push("  platform fee  " + order.feeBps + " bps" + (order.feeMint === null ? "" : " in " + order.feeMint.slice(0, 8) + "..."));
   lines.push("");
-  lines.push("expiry     block " + order.lastValidBlockHeight.toString());
-  if (currentBlockHeight !== null) {
+  lines.push("expiry     " + (order.lastValidBlockHeight > 0n ? "block " + order.lastValidBlockHeight : "unknown"));
+  if (currentBlockHeight !== null && currentBlockHeight >= 0n && order.lastValidBlockHeight > 0n) {
     const remaining = order.lastValidBlockHeight - currentBlockHeight;
-    lines.push("           " + (remaining > 0n ? remaining.toString() + " blocks left" : "EXPIRED"));
+    lines.push("           " + (isExpired(order, currentBlockHeight) ? "EXPIRED" : remaining.toString() + " blocks left"));
   }
   lines.push("");
   lines.push("hops");

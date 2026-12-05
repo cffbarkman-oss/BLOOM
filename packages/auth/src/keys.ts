@@ -91,11 +91,19 @@ export class KeyStore {
   private readonly byHash = new Map<string, ApiKey>();
 
   constructor(records: ApiKey[] = []) {
-    for (const record of records) this.byHash.set(record.hash, record);
+    for (const record of records) this.add(record);
   }
 
   add(record: ApiKey): void {
-    this.byHash.set(record.hash, record);
+    if (!record || typeof record.id !== "string" || !record.id || typeof record.prefix !== "string"
+      || !record.prefix || typeof record.hash !== "string" || !/^[0-9a-f]{64}$/.test(record.hash)
+      || typeof record.label !== "string" || !Array.isArray(record.scopes)
+      || !Array.from(record.scopes).every(scope => ["read", "trade", "admin"].includes(scope))
+      || !Number.isSafeInteger(record.createdAt) || record.createdAt < 0
+      || (record.expiresAt !== null && (!Number.isSafeInteger(record.expiresAt) || record.expiresAt <= record.createdAt))) {
+      throw new Error("invalid key metadata");
+    }
+    this.byHash.set(record.hash, { ...record, scopes: [...record.scopes] });
   }
 
   size(): number {
@@ -107,21 +115,21 @@ export class KeyStore {
     key: string,
     options: { now: number; requiredScope?: Scope },
   ): Verification {
-    const hash = hashKey(key);
+    if (!Number.isSafeInteger(options.now) || options.now < 0) return { ok: false, reason: "expired" };
+    const hash = Buffer.from(hashKey(key), "hex");
     let matched: ApiKey | undefined;
     for (const [stored, record] of this.byHash) {
       // compare every entry: returning early on the first match leaks which hash matched
       const a = Buffer.from(stored, "hex");
-      const b = Buffer.from(hash, "hex");
-      if (a.length === b.length && timingSafeEqual(a, b)) matched = record;
+      if (timingSafeEqual(a, hash)) matched = record;
     }
     if (matched === undefined) return { ok: false, reason: "unknown" };
-    if (matched.expiresAt !== null && matched.expiresAt <= options.now) {
+    if (matched.createdAt > options.now || (matched.expiresAt !== null && matched.expiresAt <= options.now)) {
       return { ok: false, reason: "expired" };
     }
     if (options.requiredScope !== undefined && !matched.scopes.includes(options.requiredScope)) {
       return { ok: false, reason: "insufficient-scope" };
     }
-    return { ok: true, key: matched };
+    return { ok: true, key: { ...matched, scopes: [...matched.scopes] } };
   }
 }

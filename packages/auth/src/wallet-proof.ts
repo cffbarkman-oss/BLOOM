@@ -16,6 +16,8 @@ const ED25519_SPKI_PREFIX = "302a300506032b6570032100";
 export interface BindingChallenge {
   wallet: string;
   nonce: string;
+  chatId?: string;
+  issuanceId?: string;
   /** Unix seconds. */
   issuedAt: number;
   /** Unix seconds. */
@@ -43,7 +45,13 @@ export function isWalletAddress(value: string): boolean {
 }
 
 export function bindingMessage(challenge: BindingChallenge): string {
-  return "bark-recon telegram bind" + String.fromCharCode(10) + "wallet:" + challenge.wallet + String.fromCharCode(10) + "nonce:" + challenge.nonce;
+  return JSON.stringify(["bark-recon:solana:telegram-bind:v2", challenge.chatId ?? null,
+    challenge.wallet, challenge.nonce, challenge.issuedAt, challenge.expiresAt, challenge.issuanceId ?? null]);
+}
+
+export function validBindingWindow(issuedAt: number, expiresAt: number): boolean {
+  return Number.isSafeInteger(issuedAt) && issuedAt >= 0 && Number.isSafeInteger(expiresAt)
+    && expiresAt > issuedAt && expiresAt - issuedAt <= 3600;
 }
 
 export function createBindingChallenge(wallet: string, options: { nonce: string; now: number; ttlSeconds?: number }): BindingChallenge {
@@ -51,6 +59,7 @@ export function createBindingChallenge(wallet: string, options: { nonce: string;
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(options.nonce)) throw new Error("nonce must be 16-64 URL-safe characters");
   const ttl = options.ttlSeconds ?? 300;
   if (!Number.isInteger(ttl) || ttl <= 0 || ttl > 3600) throw new Error("ttl must be an integer between 1 and 3600 seconds");
+  if (!validBindingWindow(options.now, options.now + ttl)) throw new Error("invalid issuance clock");
   return { wallet, nonce: options.nonce, issuedAt: options.now, expiresAt: options.now + ttl };
 }
 
@@ -60,8 +69,9 @@ export function verifyBindingProof(
   now: number,
 ): { ok: true } | { ok: false; reason: BindingFailure } {
   if (!isWalletAddress(challenge.wallet)) return { ok: false, reason: "bad-wallet" };
-  if (challenge.nonce.length === 0) return { ok: false, reason: "bad-nonce" };
-  if (now > challenge.expiresAt) return { ok: false, reason: "expired" };
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(challenge.nonce)) return { ok: false, reason: "bad-nonce" };
+  if (!validBindingWindow(challenge.issuedAt, challenge.expiresAt) || !Number.isSafeInteger(now)
+    || now < challenge.issuedAt || now >= challenge.expiresAt) return { ok: false, reason: "expired" };
   const publicKeyBytes = decodeBase58(challenge.wallet);
   if (publicKeyBytes === null || publicKeyBytes.length !== 32) return { ok: false, reason: "bad-public-key" };
   let signature: Buffer;

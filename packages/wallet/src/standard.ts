@@ -1,3 +1,5 @@
+import { PublicKey } from "@bark/solana";
+
 /**
  * Wallet Standard capability checks.
  *
@@ -34,7 +36,10 @@ export interface WalletError {
   message: string;
 }
 
-const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+function validAddress(value: string): boolean {
+  if (value.length < 32 || value.length > 44) return false;
+  try { new PublicKey(value); return true; } catch { return false; }
+}
 
 /** What Bark requires to complete a trade: connect, listen, and sign a transaction. */
 export const REQUIRED_FEATURES = [
@@ -53,7 +58,7 @@ export function validateWallet(wallet: WalletCapabilities): WalletError[] {
     errors.push({ code: "no-features", message: "a wallet that advertises nothing cannot be used" });
   }
   for (const account of wallet.accounts) {
-    if (!BASE58.test(account.address)) {
+    if (!validAddress(account.address)) {
       errors.push({ code: "invalid-address", message: "account " + account.address + " is not a valid address" });
     }
     if (account.chains.length === 0) {
@@ -84,7 +89,7 @@ export function checkCompatibility(
   required: readonly string[] = REQUIRED_FEATURES,
 ): Compatibility {
   const missing = required.filter((feature) => !wallet.features.includes(feature));
-  const usableAccounts = wallet.accounts.filter((account) => account.chains.includes(chain));
+  const usableAccounts = wallet.accounts.filter((account) => account.chains.includes(chain) && validAddress(account.address));
   const warnings: string[] = [];
 
   if (usableAccounts.length === 0) {

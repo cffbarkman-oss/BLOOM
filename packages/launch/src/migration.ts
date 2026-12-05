@@ -83,6 +83,8 @@ export interface MigrationInput {
   thresholdLamports: bigint;
   /** Base tokens never sold, in base units. */
   leftoverBase: bigint;
+  /** Separate inventory reserved for seeding the pool. */
+  poolBase?: bigint;
 }
 
 export interface SurplusSplit {
@@ -132,14 +134,14 @@ export function planMigration(input: MigrationInput, config: MigrationConfig): M
       "invalid migration config - " + errors.map((e) => e.code + ": " + e.message).join("; "),
     );
   }
-  if (input.leftoverBase < 0n) {
+  if (input.leftoverBase < 0n || (input.poolBase ?? 0n) < 0n) {
     throw new Error("leftover cannot be negative");
   }
 
   return {
     venue: config.venue,
     poolQuoteLamports: input.thresholdLamports,
-    poolBaseAmount: input.leftoverBase,
+    poolBaseAmount: input.poolBase ?? 0n,
     surplus: splitSurplus(input, config),
     leftover: { amount: input.leftoverBase, receiver: config.leftoverReceiver },
     lock: { bps: config.lockBps, feeKeyOwner: config.feeKeyOwner },
@@ -149,10 +151,9 @@ export function planMigration(input: MigrationInput, config: MigrationConfig): M
 /** True when the plan accounts for every lamport and every base unit it was given. */
 export function planBalances(plan: MigrationPlan, input: MigrationInput): boolean {
   const quoteAccounted = plan.poolQuoteLamports + plan.surplus.surplus;
-  const baseAccounted = plan.poolBaseAmount;
   return (
     quoteAccounted === input.quoteReserveLamports &&
-    baseAccounted === input.leftoverBase &&
+    plan.poolBaseAmount === (input.poolBase ?? 0n) && plan.leftover.amount === input.leftoverBase &&
     plan.surplus.creator + plan.surplus.protocol === plan.surplus.surplus
   );
 }

@@ -81,3 +81,9 @@ test("selection returns null when nothing is compatible", () => {
   assert.equal(selectWallet([incompatible]), null);
   assert.equal(selectWallet([]), null);
 });
+
+test("AUD-104 rejects addresses with insufficient decoded width", () => {
+  const declaration = wallet({ accounts: [{ address: "2".repeat(32), chains: ["solana:devnet"] }] });
+  assert.ok(validateWallet(declaration).some(error => error.code === "invalid-address"));
+  assert.equal(checkCompatibility(declaration, "solana:devnet").ok, false);
+});

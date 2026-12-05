@@ -2,6 +2,12 @@
 
 | Workspace | Dependency | Locked version | Licence and purpose |
 | --- | --- | --- | --- |
+| auth | @bark/frontier | 0.1.0 | MIT, Q02 binding refusal |
+| launch | @bark/frontier | 0.1.0 | MIT, Q03 fee-split refusal |
+| venues | @bark/frontier | 0.1.0 | MIT, N1 execution refusal |
+| simulate | @bark/solana | 0.1.0 | MIT, token program identity |
+| txbuilder | @bark/solana | 0.1.0 | MIT, canonical address decoding |
+| wallet | @bark/solana | 0.1.0 | MIT, canonical wallet address width |
 | execution | @bark/frontier | 0.1.0 | MIT, Q14 owner-decision refusal |
 | frontier-gates | @bark/frontier | 0.1.0 | MIT, recon question types |
 | frontier-gates | @bark/solana | 0.1.0 | MIT, base58 identity encoding and validation |

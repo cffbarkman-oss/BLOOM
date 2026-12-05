@@ -33,14 +33,14 @@ jurisdiction.
 | Simulation result | Verdict | Honeypot | Why |
 | --- | --- | --- | --- |
 | err null | sellable | no | the sell path executed |
-| InstructionError with Custom code | reverts | **yes** | the token program rejected the transfer |
+| Custom error with verified direct token-program failure | reverts | true | Runtime program, error code and top-level instruction index match the simulated transaction and mint owner. |
+| Custom error without that attribution | reverts | unattributed | The sell simulation reverted for an unattributed reason. |
 | BlockhashNotFound | unknown | no | the test expired, not the token |
 | InsufficientFundsForFee / ForRent | unknown | no | the test wallet cannot pay |
 | AccountNotFound | unknown | no | a required account does not exist |
 | anything else | unknown | no | reported with its shape, not guessed |
 
-The distinction is between **evidence about the token** (a program-level rejection) and **evidence
-about the test** (it never executed). Only the first is a honeypot.
+Both revert results have `sellable: false` and high severity. Only the explicit sellable verdict has `sellable: true`.
 
 ---
 
@@ -49,7 +49,8 @@ about the test** (it never executed). Only the first is a honeypot.
 honeypotFactor() returns a severity and a sentence:
 
 - sellable -> low, "a sell of this size simulated successfully"
-- reverts -> high, "a sell of this size reverted in simulation"
+- attributed revert -> high, "a sell of this size reverted in simulation"
+- unattributed revert -> high, "the sell simulation reverted for an unattributed reason"
 - unknown -> null severity, with the reason included
 
 A null severity means the check could not be performed. Reporting that as "safe" would be the same
@@ -79,7 +80,7 @@ without starving the rest of the product. Below that, it runs on demand.
 
 ## Tests
 
-Ten tests cover the request shape and its three deliberate config choices, refusal of an empty
+The tests cover the request shape and its three deliberate config choices, refusal of an empty
 transaction, the sellable case, the token-program rejection as the only honeypot verdict, three
 distinct "unknown" causes (expired blockhash, unpayable fees, missing account), an unclassified
 failure reported with its shape, a missing response value, and the capacity estimate.

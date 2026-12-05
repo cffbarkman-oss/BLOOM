@@ -217,7 +217,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/api/src/wire-social.ts` | `7a264c53b1f9bacf-38b6dcec1973a968-e1feea23c669561a-5516351369eb9be2` |
 | `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `93fa4499e4fb92cd-ab819be76bbe3cca-5a33683534695c30-80e93f62afd0670a` |
 | `auth-keys` | `packages/auth/src/keys.ts` | `8659f230426f58f8-699061cf9be5061c-d7c0f00d600d4f54-ce2af73c921b6a16` |
-| `auth-bindings` | `packages/auth/src/telegram-binding.ts` | `02f76db5ae887571-56bc6b1bfb6fa646-7cbf9acebf58ec0c-d896363c97b51a2e` |
+| `auth-bindings` | `packages/auth/src/telegram-binding.ts` | `6de598c66325924d-50ce61e1698abc95-5d95bc434acb01e8-ff15a8e5fd4138d9` |
 | `nonstore` | `packages/bags/src/index.ts` | `10fddfafc63f1b3b-46925517941a6ec4-ebb159b90def439c-d17f404a462a17f7` |
 | `nonstore` | `packages/chart/src/candles.ts` | `cdf2e2bfca0595a2-1a97d660e0428241-376cc927316d3db4-3d7688e4568226da` |
 | `nonstore` | `packages/chart/src/svg.ts` | `93d18b07d3995c4e-a2aeebe6fecb805a-78abd145e6f48be8-920b0775c7857858` |
@@ -431,7 +431,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `indexer` | `packages/pumpfun/src/index-trades.ts` | `976751e60454b4aa-93718d18f48e2c12-fa5a889996df6a99-5b12fd035ec8cb21` |
 | `indexer` | `packages/pumpfun/src/launch.ts` | `050ff5e211f8b288-fd8d861b35257bce-d1ac6ed35656e72d-9d95e16660ba2e9f` |
 | `indexer` | `packages/pumpfun/src/parse.ts` | `99e6f40524e40bbf-ae6ca0701f941292-f05cf43b98a517d6-a966ba49636f4b82` |
-| `indexer, stream` | `packages/pumpfun/src/watch.ts` | `a6a7e380c10309b1-719bc184bc88061f-b1d9bf631bb32e76-ee82a2c718748bdf` |
+| `indexer, stream` | `packages/pumpfun/src/watch.ts` | `f75343532e7f771e-fb4bd544acb5b526-2bb56c3cf8479830-0df97d3f8736cc26` |
 | `indexer` | `packages/pumpswap/src/events.ts` | `4a8d0bbc81d70ce3-2dc55df9677a5c3e-fe9dcd5e9b48707d-747db19626614f80` |
 | `indexer` | `packages/pumpswap/src/markers.ts` | `079a2bc96ef98afd-db1c51d38a11fef8-9457123017dbd1a5-7ff17c125f4a07bd` |
 | `indexer` | `packages/pumpswap/src/parse.ts` | `b367117d8390932c-efea0a9e27ac3b89-4f29a70674917373-abbf8363b0bb40ef` |
@@ -524,8 +524,8 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/venues/src/fomo.ts` | `c175a6f11b60ac1d-926df0fb25abaf5b-530ebea764188e8a-0e3977fe2c1dbd30` |
 | `nonstore` | `packages/venues/src/goplus.ts` | `9aff5ddffac31f7a-b52f34f30169a268-a83eaebdac97805d-f82bece3c00408a0` |
 | `nonstore` | `packages/venues/src/helius.ts` | `830be1caa2e7179e-0c152fc97c1ad1b7-5f4072b30a86b71d-f711f81ef558bb41` |
-| `market-data` | `packages/venues/src/http.ts` | `8838f1567e0f3069-5f6cfd256222f4dd-dee6c7dc81409998-c4a2c5fa69b2a64d` |
-| `nonstore` | `packages/venues/src/jupiter-swap-v2.ts` | `5a3c08db9d4835e6-244193016df27288-6fdd448de29d890b-7c2851ba3a92c94f` |
+| `market-data` | `packages/venues/src/http.ts` | `068b32063cff4bb4-798072ce2decc081-475c11104694da31-cba3f8a1902d9dc5` |
+| `execution` | `packages/venues/src/jupiter-swap-v2.ts` | `e625cfb6993910cf-cc8fb5b8e837ee47-1aadbc777b09fb27-ddfd1947bb1593d2` |
 | `nonstore` | `packages/venues/src/jupiter-swap.ts` | `6522cea8fc30fda0-15fc27d94f7cbf90-9c4ac8c9f48bf906-fc3821620e075dad` |
 | `nonstore` | `packages/venues/src/jupiter.ts` | `3943ba132ef0ab08-aeb766c07ec04456-24737475d0f2ef48-fdc18bf0dda3bc46` |
 | `nonstore` | `packages/venues/src/launch-graduation.ts` | `a07d8951fb3018c1-cf978f3aad7452a1-ccb27e3937eacbdc-63627c8615f00fe0` |

@@ -442,7 +442,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_FRONTIER_F15` | `packages/frontier-gates/src/flags.ts:21` |
 | `BARK_FRONTIER_F16` | `packages/frontier-gates/src/flags.ts:22` |
 | `BARK_FRONTIER_F17` | `packages/frontier-gates/src/flags.ts:23` |
-| `BARK_FRONTIER_PROFILE` | `packages/frontier-gates/src/profile.ts:11` |
+| `BARK_FRONTIER_PROFILE` | `packages/auth/src/binding-store-file.ts:20`, `packages/auth/src/telegram-binding.ts:26`, `packages/auth/test/binding-store-file.test.ts:24`, `packages/auth/test/persistence.synthetic.test.ts:31`, `packages/auth/test/persistence.synthetic.test.ts:35`, `packages/auth/test/persistence.synthetic.test.ts:8`, `packages/auth/test/telegram-binding.test.ts:22`, `packages/frontier-gates/src/profile.ts:11`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:10`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:32`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:39`, `packages/launch/src/fees.ts:30`, `packages/launch/test/fee-basis.synthetic.test.ts:23`, `packages/launch/test/fee-basis.synthetic.test.ts:25`, `packages/launch/test/fee-basis.synthetic.test.ts:28`, `packages/launch/test/fee-basis.synthetic.test.ts:29`, `packages/launch/test/fee-basis.synthetic.test.ts:6`, `packages/launch/test/launch.test.ts:27`, `packages/venues/src/jupiter-swap-v2.ts:201`, `packages/venues/test/providers.test.ts:22` |
 | `BARK_LOCALNET` | `packages/frontier-localnet/src/harness.localnet.ts:17` |
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:139`, `packages/telemetry/test/observability.synthetic.test.ts:183`, `packages/telemetry/test/observability.synthetic.test.ts:185`, `packages/telemetry/test/observability.synthetic.test.ts:191`, `packages/telemetry/test/observability.synthetic.test.ts:192` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:14`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
@@ -872,7 +872,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/api/src/views/r2/social.ts](../../packages/api/src/views/r2/social.ts) | `BigInt` |
 | [packages/auth/src/binding-store-file.ts](../../packages/auth/src/binding-store-file.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
-| [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.alloc`, `Buffer.from`, `decodeBase58` |
+| [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.stringify`, `decodeBase58` |
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
 | [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcVirtualPool` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
@@ -1112,7 +1112,6 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/telemetry/src/product-sinks.ts](../../packages/telemetry/src/product-sinks.ts) | `JSON.stringify` |
 | [packages/tokenpage/src/believe-record.ts](../../packages/tokenpage/src/believe-record.ts) | `parseBelieveCoinRecord`, `parseMarketSummary` |
 | [packages/tokenpage/src/demo.ts](../../packages/tokenpage/src/demo.ts) | `JSON.stringify`, `URL`, `encodeIdentifier`, `parseBase` |
-| [packages/txbuilder/src/instructions.ts](../../packages/txbuilder/src/instructions.ts) | `BigInt` |
 | [packages/txbuilder/src/launch-plan.ts](../../packages/txbuilder/src/launch-plan.ts) | `BigInt` |
 | [packages/txbuilder/src/signer.ts](../../packages/txbuilder/src/signer.ts) | `Buffer.from` |
 | [packages/venues/src/backpack.ts](../../packages/venues/src/backpack.ts) | `parseBackpackAssets`, `parseBackpackMarkets`, `parseBackpackTicker` |
@@ -1123,7 +1122,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `.text`, `JSON.parse`, `JSON.stringify` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `.text`, `JSON.parse`, `JSON.stringify`, `URLSearchParams` |
-| [packages/venues/src/jupiter-swap-v2.ts](../../packages/venues/src/jupiter-swap-v2.ts) | `BigInt`, `parseOrder` |
+| [packages/venues/src/jupiter-swap-v2.ts](../../packages/venues/src/jupiter-swap-v2.ts) | `BigInt`, `Buffer.from`, `parseOrder` |
 | [packages/venues/src/jupiter-swap.ts](../../packages/venues/src/jupiter-swap.ts) | `BigInt`, `parseQuote` |
 | [packages/venues/src/meteora-dlmm.ts](../../packages/venues/src/meteora-dlmm.ts) | `BigInt`, `decodeMeteoraLbPair` |
 | [packages/venues/src/moonshot.ts](../../packages/venues/src/moonshot.ts) | `BigInt`, `decodeMoonshotCurve` |

@@ -12,6 +12,10 @@
       "default": "./dist/src/index.js"
     }
   },
-  "files": ["dist"],
-  "dependencies": {}
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/solana": "0.1.0"
+  }
 }

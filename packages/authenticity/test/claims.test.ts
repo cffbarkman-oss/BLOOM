@@ -98,3 +98,8 @@ test("the canonical message is unambiguous and domain-prefixed", () => {
   const b = new TextDecoder().decode(claimMessage(claim({ symbol: "A", name: "B" })));
   assert.notEqual(a, b);
 });
+
+test("AUD-110 uses Unix seconds when no claim clock is supplied", (t) => {
+  t.mock.method(Date, "now", () => NOW * 1000);
+  assert.deepEqual(verifyClaim(signClaim(claim(), SEED)), { valid: true });
+});

@@ -20,5 +20,10 @@
     "@bark/frontier-fees": "0.1.0",
     "@bark/lifecycle": "0.1.0"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@bark/venues": "0.1.0",
+    "@bark/auth": "0.1.0",
+    "@bark/launch": "0.1.0"
+  }
 }

@@ -24,6 +24,8 @@ function config(overrides: Partial<LaunchConfig> = {}): LaunchConfig {
   };
 }
 
+process.env.BARK_FRONTIER_PROFILE = "test";
+
 test("a sane configuration validates", () => {
   assert.deepEqual(validateLaunchConfig(config()), []);
 });
@@ -108,4 +110,10 @@ test("total platform fee is the sum of the three takes", () => {
 test("documented bounds are the ones enforced", () => {
   assert.equal(BOUNDS.maxTotalFeeBps, 1_000);
   assert.equal(BOUNDS.minTargetLamports, 24n * LAMPORTS_PER_SOL);
+});
+
+test("AUD-105 refuses non-integral period counts before table expansion", () => {
+  for (const periods of [2.5, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => scheduleTable({ mode: "linear", periods, cliffBps: 10, floorBps: 2 }), /period/);
+  }
 });

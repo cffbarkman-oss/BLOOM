@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**288 markers** (one row per occurrence, in file and line order).
+**287 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -264,7 +264,6 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/test/search-http.synthetic.test.ts:213](../packages/server/test/search-http.synthetic.test.ts#L213) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/wallet-tracking-http.synthetic.test.ts:349](../packages/server/test/wallet-tracking-http.synthetic.test.ts#L349) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/solana/src/ws.ts:82](../packages/solana/src/ws.ts#L82) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
-| [packages/solana/test/units.test.ts:47](../packages/solana/test/units.test.ts#L47) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/solana/test/ws.test.ts:169](../packages/solana/test/ws.test.ts#L169) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/support/src/case.ts:35](../packages/support/src/case.ts#L35) | [F10: Settlement Option 3, on-chain parts](frontier/onchain-settlement.md) | Q01, Q03 |
 | [packages/support/src/case.ts:36](../packages/support/src/case.ts#L36) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
@@ -284,7 +283,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/support/test/sla-report.synthetic.test.ts:76](../packages/support/test/sla-report.synthetic.test.ts#L76) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/telemetry/src/product-analytics.ts:67](../packages/telemetry/src/product-analytics.ts#L67) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/telemetry/test/product-analytics.synthetic.test.ts:267](../packages/telemetry/test/product-analytics.synthetic.test.ts#L267) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/venues/src/http.ts:162](../packages/venues/src/http.ts#L162) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/venues/src/http.ts:166](../packages/venues/src/http.ts#L166) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/venues/test/read-contract.synthetic.test.ts:202](../packages/venues/test/read-contract.synthetic.test.ts#L202) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/wallet-tracking/src/alerts.ts:27](../packages/wallet-tracking/src/alerts.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/src/store.ts:129](../packages/wallet-tracking/src/store.ts#L129) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |

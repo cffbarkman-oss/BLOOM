@@ -63,7 +63,12 @@ export function estimateMonthlyCost(vendor: string, usage: Usage): CostEstimate 
   if (usage.maus < 0 || usage.signaturesPerUserPerDay < 0) throw new Error("usage cannot be negative");
 
   const days = usage.days ?? 30;
+  if (!Number.isFinite(days) || days <= 0 || !Number.isFinite(usage.maus) || !Number.isFinite(usage.signaturesPerUserPerDay)) {
+    throw new RangeError("expected finite usage and positive observation duration");
+  }
   const signatures = Math.ceil(usage.maus * usage.signaturesPerUserPerDay * days);
+
+  if (!Number.isSafeInteger(signatures)) throw new RangeError("signature count exceeds supported range");
 
   let usd = terms.baseUsd;
   if (terms.perSignatureUsd !== null) {

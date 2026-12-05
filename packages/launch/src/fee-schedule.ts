@@ -11,9 +11,18 @@
  * reproduced on chain.
  */
 
-import type { FeeSchedule } from "./config.js";
+import { MAX_SCHEDULE_PERIODS, type FeeSchedule } from "./config.js";
 
 const BPS = 10_000;
+
+function assertSchedule(schedule: FeeSchedule): void {
+  const { mode, periods, cliffBps, floorBps } = schedule;
+  if (!Number.isSafeInteger(periods) || periods > MAX_SCHEDULE_PERIODS || (mode === "fixed" ? periods !== 0 : periods < 1)) {
+    throw new RangeError("invalid schedule period count");
+  }
+  if (!Number.isInteger(cliffBps) || cliffBps > BPS || !Number.isInteger(floorBps) || floorBps < 0
+    || floorBps > cliffBps || (mode === "exponential" && floorBps === 0)) throw new RangeError("invalid schedule rates");
+}
 
 /** Clamps a period into the schedule's valid range. */
 function clampPeriod(period: number, periods: number): number {
@@ -31,6 +40,7 @@ function clampPeriod(period: number, periods: number): number {
 export function feeAtPeriod(schedule: FeeSchedule, period: number): number {
   const { mode, cliffBps, floorBps, periods } = schedule;
 
+  assertSchedule(schedule);
   if (mode === "fixed" || periods === 0) {
     return cliffBps;
   }
@@ -51,6 +61,7 @@ export function feeAtPeriod(schedule: FeeSchedule, period: number): number {
 
 /** True when the schedule never increases and ends at the floor. */
 export function isMonotonic(schedule: FeeSchedule): boolean {
+  assertSchedule(schedule);
   if (schedule.mode === "fixed") return true;
   let previous = feeAtPeriod(schedule, 0);
   for (let p = 1; p <= schedule.periods; p += 1) {
@@ -63,6 +74,7 @@ export function isMonotonic(schedule: FeeSchedule): boolean {
 
 /** The full schedule as a table, for rendering before a creator signs. */
 export function scheduleTable(schedule: FeeSchedule): Array<{ period: number; feeBps: number }> {
+  assertSchedule(schedule);
   const rows: Array<{ period: number; feeBps: number }> = [];
   for (let p = 0; p <= schedule.periods; p += 1) {
     rows.push({ period: p, feeBps: feeAtPeriod(schedule, p) });

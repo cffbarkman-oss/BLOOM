@@ -18,6 +18,15 @@
     },
     {
       "path": "../lifecycle"
+    },
+    {
+      "path": "../venues"
+    },
+    {
+      "path": "../auth"
+    },
+    {
+      "path": "../launch"
     }
   ]
 }

@@ -49,3 +49,11 @@ test("ignores failed transactions and unrelated logs", () => {
 });
 
 test.todo("TODO(frontier: F16) AUD-068: verified event provenance in the protected launch watcher");
+
+test("AUD-149 reports an incomplete event and continues within the same notification", () => {
+  const errors: Error[] = [];
+  const watcher = new PumpLaunchWatcher({ onLaunch: () => {}, onError: error => errors.push(error) });
+  const incomplete = Buffer.from(LAUNCH_CAPTURE.createEventHex.slice(0, 16), "hex").toString("base64");
+  assert.ok(watcher.handle("synthetic", ["Program data: " + incomplete, ...LOGS]));
+  assert.equal(errors.length, 1);
+});

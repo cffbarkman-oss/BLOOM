@@ -112,3 +112,8 @@ test("a plan that revokes before minting is rejected", () => {
   const swapped: PlanStep[] = [plan[0]!, plan[1]!, plan[4]!, plan[3]!, plan[2]!];
   assert.throws(() => assertPlanOrder(swapped), /before the supply|final step/);
 });
+
+test("AUD-104 refuses noncanonical public key widths", () => {
+  for (const address of ["", "2".repeat(32), "1".repeat(33)]) assert.throws(() => pubkeyBytes(address));
+  assert.deepEqual(pubkeyBytes("1".repeat(32)), new Uint8Array(32));
+});

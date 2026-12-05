@@ -84,3 +84,11 @@ test("an invalid config refuses to produce a plan at all", () => {
     /invalid migration config/,
   );
 });
+
+test("AUD-099 counts pool inventory and receiver inventory independently", () => {
+  const input = { quoteReserveLamports: 5n, thresholdLamports: 5n, poolBase: 8n, leftoverBase: 2n };
+  const plan = planMigration(input, config());
+  assert.equal(plan.poolBaseAmount, 8n);
+  assert.equal(plan.leftover.amount, 2n);
+  assert.equal(planBalances({ ...plan, leftover: { ...plan.leftover, amount: 3n } }, input), false);
+});

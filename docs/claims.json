@@ -233,7 +233,8 @@
       ],
       "evidence": "request builder and classifier built; live run needs a funded account",
       "tests": [
-        "a token-program rejection is a honeypot"
+        "an unattributed custom error reverts and is not attributed to the token program",
+        "AUD-044 attributes a direct token failure only at the verified instruction index"
       ]
     },
     {

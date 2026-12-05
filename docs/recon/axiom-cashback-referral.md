@@ -37,8 +37,8 @@ Feeding Axiom's data into them surfaced two things:
    400 bps ceiling, and the splitter floors correctly with dust retained.
 2. **Their cashback table did not fit Bark's integer basis points.** Silver is 0.125% (12.5 bps) and
    Platinum 0.175% (17.5 bps). BigInt(12.5) throws, so five of seven tiers were exact and two were
-   inexpressible. Closed in round 9: packages/rewards/src/cashback-precise.ts works in milli-basis
-   points (1 bp = 100 mbps, a whole fee = 1,000,000 mbps), where every Axiom rate is an integer
+   inexpressible. Closed in round 9: packages/rewards/src/cashback-precise.ts works in centi-basis
+   points (1 bp = 100 centiBps, a whole fee = 1,000,000 centiBps), where every Axiom rate is an integer
    and the exact rebate is computable. The integer API stays for callers with whole bps.
 
 ## What is still unknown
@@ -51,14 +51,14 @@ Feeding Axiom's data into them surfaced two things:
 ## Bark's implementation and tests
 
 The referral half needed no new API: packages/rewards already models it. The cashback half now has
-a precise model, cashback-precise.ts (milli-bps), plus two test files: axiom-programs.test.ts
+a precise model, cashback-precise.ts (centi-bps), plus two test files: axiom-programs.test.ts
 (6 tests: referral validation, the 1 SOL split, the 100-bps invariant, integer rebates, fractional
 bps refused by the old API, invented thresholds rejected) and cashback-precise.test.ts (5 tests:
-every Axiom tier an exact integer in mbps, Silver and Platinum exact at 1,250 and 1,750 mbps,
+every Axiom tier an exact integer in centiBps, Silver and Platinum exact at 1,250 and 1,750 centiBps,
 agreement with the integer API where rates are whole, ascending-threshold validation, ceiling).
 
 ## Next steps
 
-1. Move cashback rates to milli-bps and re-run these tests at 125 and 175 milli-bps.
+1. Move cashback rates to centi-bps and re-run these tests at 1,250 and 1,750 centi-bps.
 2. Recover volume thresholds from the reward/point pages or the app, then encode a full program.
 3. Compare the effective fee against Bark's own launchpad schedule in docs/claims.json item 9.

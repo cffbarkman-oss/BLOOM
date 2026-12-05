@@ -70,3 +70,14 @@ test("duplicate scopes collapse", () => {
   const { record } = issueKey({ scopes: ["read", "read", "trade"], label: "x", now: NOW });
   assert.deepEqual(record.scopes, ["read", "trade"]);
 });
+
+test("AUD-086 validates key metadata and isolates stored scopes", () => {
+  const { key, record } = issueKey({ scopes: ["read"], label: "synthetic", now: NOW });
+  assert.throws(() => new KeyStore([{ ...record, expiresAt: NaN }]), /metadata/);
+  const unprivileged = new KeyStore([{ ...record, scopes: [] }]);
+  assert.deepEqual(unprivileged.verify(key, { now: NOW, requiredScope: "read" }), { ok: false, reason: "insufficient-scope" });
+  const store = new KeyStore([record]);
+  record.scopes.push("admin");
+  assert.equal(store.verify(key, { now: NOW, requiredScope: "admin" }).ok, false);
+  assert.equal(store.verify(key, { now: NaN }).ok, false);
+});

@@ -21,6 +21,8 @@ const pair = generateKeyPairSync("ed25519");
 const rawPublic = Buffer.from(pair.publicKey.export({ format: "der", type: "spki" })).subarray(12);
 const wallet = walletFromPublicKey(rawPublic);
 
+process.env.BARK_FRONTIER_PROFILE = "test";
+
 test("a binding is written to disk and read back by a new instance", () => {
   const dir = mkdtempSync(join(tmpdir(), "bark-bind-"));
   const path = join(dir, "bindings.json");

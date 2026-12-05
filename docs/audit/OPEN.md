@@ -14,7 +14,7 @@ non-money backlog. F16 covers money-moving and retained frontier boundaries (inc
 AUD-016's F17 review). An assignment does not authorize edits across protected regions.
 See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.md).
 
-## medium (16)
+## medium (15)
 
 ### Prompt 47
 
@@ -36,13 +36,12 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-041 | partial | self | [WAVE2-STATUS.md:390](WAVE2-STATUS.md#L390) | partial — Q14 refuses copy-trade configuration and planning in all profiles. |
 | AUD-042 | partial | self | [WAVE2-STATUS.md:391](WAVE2-STATUS.md#L391) | partial — Q14 refuses sniper configuration, multi-buy and migration planning. |
 | AUD-043 | frontier | — | [WAVE2-STATUS.md:376](WAVE2-STATUS.md#L376) | frontier — Sellability requires an explicit null execution result. Synthetic missing-result regression passes. G8 review pending. |
-| AUD-044 | open | — | [WAVE2-STATUS.md:377](WAVE2-STATUS.md#L377) | open — Hard STOP. The existing unattributed custom-code test requires a high-severity token rejection. See the A07b handoff for the conflicting expectation. |
+| AUD-044 | partial | self | [WAVE2-STATUS.md:410](WAVE2-STATUS.md#L410) | partial — Unattributed custom errors remain high severity and unsellable. Sol owns the E2E truthiness assertion. |
 | AUD-047 | partial | self | [WAVE2-STATUS.md:394](WAVE2-STATUS.md#L394) | partial — Snapshot carries observation time and slot. Mandatory freshness for existing replay callers awaits Sol caller migration. |
-| AUD-048 | document-only | — | [FIX-STATUS.md:54](FIX-STATUS.md#L54) | documented only (money-moving) — money-moving area: documented only |
-| AUD-049 | document-only | — | [FIX-STATUS.md:55](FIX-STATUS.md#L55) | documented only (money-moving) — money-moving area: documented only |
-| AUD-050 | open | — | [WAVE2-STATUS.md:378](WAVE2-STATUS.md#L378) | open — Q03 decision needed on rate basis and residual owner. Synthetic characterization covers the exactly divisible example. The non-test decision fence remains outstanding. |
+| AUD-049 | partial | self | [WAVE2-STATUS.md:412](WAVE2-STATUS.md#L412) | partial — A single write attempt returns unknown on transport ambiguity. F4 retains exposure. Replacement policy awaits N1. |
+| AUD-050 | partial | self | [WAVE2-STATUS.md:413](WAVE2-STATUS.md#L413) | partial — Explicit test profile characterizes the existing split. All other profiles refuse pending Q03. |
 
-## low (20)
+## low (8)
 
 ### Prompt 45
 
@@ -62,21 +61,9 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-073 | document-only | — | [WAVE2-STATUS.md:19](WAVE2-STATUS.md#L19) | Open — document only, F16 — solana `units.test.ts`: exact decimal string compatibility and numeric input semantics TODO |
-| AUD-086 | open | — | [WAVE2-STATUS.md:74](WAVE2-STATUS.md#L74) | Open — STOP F16 — Out of scope (money-moving; F16). |
-| AUD-087 | open | — | [WAVE2-STATUS.md:75](WAVE2-STATUS.md#L75) | Open — STOP F16 — Out of scope (money-moving; F16). |
-| AUD-099 | open | — | — | No disposition in either table. |
-| AUD-102 | open | — | — | No disposition in either table. |
-| AUD-103 | open | — | — | No disposition in either table. |
-| AUD-104 | open | — | — | No disposition in either table. |
-| AUD-105 | open | — | — | No disposition in either table. |
-| AUD-110 | open | — | — | No disposition in either table. |
-| AUD-111 | open | — | — | No disposition in either table. |
-| AUD-112 | open | — | [WAVE2-STATUS.md:347](WAVE2-STATUS.md#L347) | Open — STOP F16 — Protected rewards unit terminology and representation require frontier review; no fee/rate arithmetic or unit reinterpretation. |
-| AUD-114 | open | — | — | No disposition in either table. |
-| AUD-149 | open | — | — | No disposition in either table. |
-| AUD-168 | open | — | — | No disposition in either table. |
-| AUD-183 | open | — | — | No disposition in either table. |
+| AUD-105 | partial | self | [WAVE2-STATUS.md:421](WAVE2-STATUS.md#L421) | partial — Bound discrete schedule previews and validate integral rates and period counts. Production economics await Q03. |
+| AUD-114 | open | — | [WAVE2-STATUS.md:425](WAVE2-STATUS.md#L425) | open — A Sol prompt must change scripts/verify-chain.mjs to persist only allowlisted evidence. |
+| AUD-183 | partial | self | [WAVE2-STATUS.md:429](WAVE2-STATUS.md#L429) | partial — Authenticate domain, chat, unique issuance and bounded time window. Activation awaits Q02 and external review. |
 | AUD-184 | frontier | — | [WAVE2-STATUS.md:379](WAVE2-STATUS.md#L379) | frontier — Read errors other than missing files now propagate. The directory-read regression passes. Legacy corrupt-JSON recovery and G8 review remain open. |
 
 ## info (1)
@@ -85,4 +72,4 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-126 | open | — | [WAVE2-STATUS.md:76](WAVE2-STATUS.md#L76) | Open — STOP F16 — Out of scope (money-moving; F16). |
+| AUD-126 | open | — | [WAVE2-STATUS.md:426](WAVE2-STATUS.md#L426) | open — A Sol prompt must change scripts/serve.mjs to remove credential output. |

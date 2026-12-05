@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { requireOwnerDecision } from "@bark/frontier";
 import type { FetchLike } from "@bark/solana";
 import { JsonHttpClient } from "./http.js";
 
@@ -36,7 +38,7 @@ export interface JupiterV2Order {
   outputMint: string;
   inAmount: bigint;
   outAmount: bigint;
-  /** Worst acceptable output after slippage. */
+  /** Minimum output for ExactIn or maximum input for ExactOut. */
   otherAmountThreshold: bigint;
   swapMode: string;
   slippageBps: number;
@@ -51,8 +53,10 @@ export interface JupiterV2Order {
   signatureFeeLamports: bigint;
   prioritizationFeeLamports: bigint;
   rentFeeLamports: bigint;
-  /** Total the taker must be able to cover: swap + all lamport costs. */
+  /** Network, priority and rent fees charged across all payers. */
   totalLamportCost: bigint;
+  /** Required taker lamports when SOL input is funded natively. Null for incomplete payer or quote evidence. */
+  nativeFundedLamports: bigint | null;
   /** Unsigned, base64-encoded transaction ready for the taker to sign. */
   transaction: string;
   transactionVersion: number;
@@ -74,6 +78,7 @@ export interface JupiterV2OrderRequest {
 }
 
 export interface JupiterV2ExecuteResult {
+  replaceable: false;
   status: string;
   signature: string | null;
   code: number | null;
@@ -95,6 +100,10 @@ interface RawStep {
 }
 
 interface RawOrder {
+  taker?: string;
+  signatureFeePayer?: string;
+  prioritizationFeePayer?: string;
+  rentFeePayer?: string;
   swapType?: string;
   mode?: string;
   router?: string;
@@ -122,12 +131,39 @@ interface RawOrder {
   requestId?: string;
 }
 
+function requiredNativeBalance(raw: RawOrder): bigint | null {
+  if (!raw.inputMint || !raw.taker) return null;
+  let amount = 0n;
+  for (const [fee, payer] of [
+    [raw.signatureFeeLamports, raw.signatureFeePayer],
+    [raw.prioritizationFeeLamports, raw.prioritizationFeePayer],
+    [raw.rentFeeLamports, raw.rentFeePayer],
+  ] as const) {
+    if (fee === undefined || !Number.isSafeInteger(fee) || fee < 0 || (fee > 0 && !payer)) return null;
+    if (payer === raw.taker) amount += BigInt(fee);
+  }
+  if (raw.inputMint !== "So11111111111111111111111111111111111111112") return amount;
+  const mode = raw.swapMode ?? "ExactIn";
+  const principal = mode === "ExactIn" ? raw.inAmount : mode === "ExactOut" ? raw.otherAmountThreshold : undefined;
+  return principal && /^\d+$/.test(principal) ? amount + BigInt(principal) : null;
+}
+
+// Test transports share this process-local fence. The effectful export is disabled.
+const attemptedMessages = new Set<string>();
+const attemptedRequests = new Set<string>();
+
+function unknownExecution(): JupiterV2ExecuteResult {
+  return { status: "unknown", replaceable: false, signature: null, error: null, code: null };
+}
+
 export class JupiterSwapV2Venue {
   public readonly id = "jupiter-swap-v2";
 
+  private readonly injectedTransport: boolean;
   private readonly client: JsonHttpClient;
 
   constructor(options: { baseUrl?: string; fetch?: FetchLike } = {}) {
+    this.injectedTransport = options.fetch !== undefined;
     this.client = new JsonHttpClient({
       baseUrl: options.baseUrl ?? "https://api.jup.ag",
       fetch: options.fetch,
@@ -162,6 +198,13 @@ export class JupiterSwapV2Venue {
    * telling a user their trade settled.
    */
   async execute(signedTransaction: string, requestId?: string): Promise<JupiterV2ExecuteResult> {
+    if (process.env.BARK_FRONTIER_PROFILE !== "test" || !this.injectedTransport) {
+      requireOwnerDecision("N1", "venues.jupiterExecute");
+    }
+    const digest = createHash("sha256").update(Buffer.from(signedTransaction, "base64")).digest("hex");
+    if (attemptedMessages.has(digest) || (requestId !== undefined && attemptedRequests.has(requestId))) return unknownExecution();
+    attemptedMessages.add(digest);
+    if (requestId !== undefined) attemptedRequests.add(requestId);
     const raw = await this.client.post<{
       status?: string;
       signature?: string;
@@ -170,12 +213,13 @@ export class JupiterSwapV2Venue {
     }>("/swap/v2/execute", {
       signedTransaction,
       ...(requestId === undefined ? {} : { requestId }),
-    });
+    }).catch(() => null);
     return {
-      status: raw.status ?? "unknown",
-      signature: raw.signature ?? null,
-      code: raw.code ?? null,
-      error: raw.error ?? null,
+      replaceable: false,
+      status: raw?.status ?? "unknown",
+      signature: raw?.signature ?? null,
+      code: raw?.code ?? null,
+      error: raw?.error ?? null,
     };
   }
 }
@@ -217,6 +261,7 @@ export function parseOrder(raw: RawOrder): JupiterV2Order {
     signatureFeeLamports: signatureFee,
     prioritizationFeeLamports: prioritizationFee,
     rentFeeLamports: rentFee,
+    nativeFundedLamports: requiredNativeBalance(raw),
     totalLamportCost: signatureFee + prioritizationFee + rentFee,
     transaction: raw.transaction ?? "",
     transactionVersion: raw.transactionVersion ?? 0,
@@ -226,6 +271,7 @@ export function parseOrder(raw: RawOrder): JupiterV2Order {
 }
 
 /** True when the order can no longer land at the given block height. */
-export function isExpired(order: JupiterV2Order, currentBlockHeight: bigint): boolean {
-  return order.lastValidBlockHeight > 0n && currentBlockHeight > order.lastValidBlockHeight;
+export function isExpired(order: JupiterV2Order, currentBlockHeight: bigint): boolean | null {
+  if (order.lastValidBlockHeight <= 0n || currentBlockHeight < 0n) return null;
+  return currentBlockHeight > order.lastValidBlockHeight;
 }

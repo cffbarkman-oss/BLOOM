@@ -1,3 +1,5 @@
+import { isTokenProgram } from "@bark/solana";
+
 /**
  * Honeypot detection by simulating the sell path.
  *
@@ -59,7 +61,8 @@ export type Verdict = "sellable" | "reverts" | "unknown";
 export interface VerdictDetail {
   verdict: Verdict;
   /** True only when the revert is the token program rejecting the transfer. */
-  honeypot: boolean;
+  honeypot: boolean | "unattributed";
+  sellable: boolean;
   reasons: string[];
 }
 
@@ -77,24 +80,34 @@ function customCode(error: unknown): number | null {
   return null;
 }
 
-/**
- * Classifies a simulation result.
- *
- * The distinction that matters: a program-level rejection (InstructionError with a custom code) is
- * evidence about the token. A failure to even execute - expired blockhash, insufficient funds for
- * fees, an RPC timeout - is evidence about the test, and must not be reported as theft.
- */
-export function classifySimulation(response: SimulationResponse): VerdictDetail {
+/** Mint owner and top-level program IDs resolved from the actual simulated transaction. */
+export interface SellSimulationContext {
+  tokenProgram: string;
+  instructionPrograms: readonly string[];
+}
+
+function directTokenFailure(logs: readonly string[], index: number, code: number, context?: SellSimulationContext): boolean {
+  if (!context || !isTokenProgram(context.tokenProgram) || context.instructionPrograms[index] !== context.tokenProgram) return false;
+  const roots = logs.filter(line => /^Program [1-9A-HJ-NP-Za-km-z]+ invoke \[1\]$/.test(line));
+  if (roots.length !== index + 1 || !roots.every((line, i) => line === "Program " + context.instructionPrograms[i] + " invoke [1]")) return false;
+  const start = logs.lastIndexOf(roots[index]!);
+  const trace = logs.slice(start + 1);
+  // A nested failure can propagate through the outer instruction with the same code.
+  return !trace.some(line => /^Program \S+ invoke /.test(line))
+    && trace.at(-1) === "Program " + context.tokenProgram + " failed: custom program error: 0x" + code.toString(16);
+}
+
+export function classifySimulation(response: SimulationResponse, context?: SellSimulationContext): VerdictDetail {
   const value = response?.value;
   if (value == null || typeof value !== "object" || Array.isArray(value)) {
-    return { verdict: "unknown", honeypot: false, reasons: ["no simulation value in response"] };
+    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["no simulation value in response"] };
   }
 
   if (!Object.hasOwn(value, "err") || value.err === undefined) {
-    return { verdict: "unknown", honeypot: false, reasons: ["simulation execution result is missing"] };
+    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["simulation execution result is missing"] };
   }
   if (value.err === null) {
-    return { verdict: "sellable", honeypot: false, reasons: ["sell path executed without error"] };
+    return { verdict: "sellable", sellable: true, honeypot: false, reasons: ["sell path executed without error"] };
   }
 
   const reasons: string[] = [];
@@ -102,23 +115,27 @@ export function classifySimulation(response: SimulationResponse): VerdictDetail 
   const keys = typeof err === "object" && err !== null ? Object.keys(err) : [];
 
   if (keys.includes("BlockhashNotFound")) {
-    return { verdict: "unknown", honeypot: false, reasons: ["blockhash expired before simulation"] };
+    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["blockhash expired before simulation"] };
   }
   if (keys.includes("InsufficientFundsForFee") || keys.includes("InsufficientFundsForRent")) {
-    return { verdict: "unknown", honeypot: false, reasons: ["the test wallet cannot pay fees or rent"] };
+    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["the test wallet cannot pay fees or rent"] };
   }
   if (keys.includes("AccountNotFound")) {
-    return { verdict: "unknown", honeypot: false, reasons: ["an account in the transaction does not exist"] };
+    return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["an account in the transaction does not exist"] };
   }
 
   const code = customCode(value.err);
   if (code !== null) {
-    reasons.push("token program rejected the transfer with custom code " + code);
-    return { verdict: "reverts", honeypot: true, reasons };
+    const index = (err.InstructionError as unknown[])[0];
+    const attributed = typeof index === "number" && Number.isSafeInteger(index) && index >= 0
+      && Number.isSafeInteger(code) && code >= 0 && Array.isArray(value.logs)
+      && directTokenFailure(value.logs, index, code, context);
+    reasons.push((attributed ? "token program rejected the transfer" : "sell simulation reverted for an unattributed reason") + " with custom code " + code);
+    return { verdict: "reverts", sellable: false, honeypot: attributed || "unattributed", reasons };
   }
 
   reasons.push("simulation failed for an unclassified reason: " + JSON.stringify(value.err).slice(0, 120));
-  return { verdict: "unknown", honeypot: false, reasons };
+  return { verdict: "unknown", sellable: false, honeypot: false, reasons };
 }
 
 /** A risk-factor shaped result, so it can join the page without a translation layer. */
@@ -127,6 +144,9 @@ export function honeypotFactor(detail: VerdictDetail): {
   severity: "low" | "medium" | "high" | null;
   sentence: string;
 } {
+  if (detail.honeypot === "unattributed") {
+    return { id: "honeypot", severity: "high", sentence: "the sell simulation reverted for an unattributed reason" };
+  }
   if (detail.verdict === "sellable") {
     return { id: "honeypot", severity: "low", sentence: "a sell of this size simulated successfully" };
   }

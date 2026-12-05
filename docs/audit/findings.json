@@ -720,10 +720,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "partial",
     "partId": "PLN-009",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:377",
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:410",
+    "commit": "self"
   },
   {
     "id": "AUD-045",
@@ -787,10 +787,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "document-only",
+    "status": "fixed",
     "partId": "PLN-013",
-    "statusSource": "docs/audit/FIX-STATUS.md:54",
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:411",
+    "commit": "self"
   },
   {
     "id": "AUD-049",
@@ -805,10 +805,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "document-only",
+    "status": "partial",
     "partId": "PLN-014",
-    "statusSource": "docs/audit/FIX-STATUS.md:55",
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:412",
+    "commit": "self"
   },
   {
     "id": "AUD-050",
@@ -823,10 +823,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "partial",
     "partId": "PLN-016",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:378",
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:413",
+    "commit": "self"
   },
   {
     "id": "AUD-051",
@@ -1204,10 +1204,10 @@
     ],
     "area": "decoders",
     "moneyMoving": false,
-    "status": "document-only",
+    "status": "fixed",
     "partId": "DEC-023",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:19",
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:414",
+    "commit": "self"
   },
   {
     "id": "AUD-074",
@@ -1413,10 +1413,10 @@
     ],
     "area": "surface",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "INP-020",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:74",
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:415",
+    "commit": "self"
   },
   {
     "id": "AUD-087",
@@ -1432,10 +1432,10 @@
     ],
     "area": "surface",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "INP-021",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:75",
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:416",
+    "commit": "self"
   },
   {
     "id": "AUD-088",
@@ -1631,10 +1631,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "PLN-015",
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:417",
+    "commit": "self"
   },
   {
     "id": "AUD-100",
@@ -1675,10 +1675,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "PLN-022",
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:418",
+    "commit": "self"
   },
   {
     "id": "AUD-103",
@@ -1692,10 +1692,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "PLN-023",
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:419",
+    "commit": "self"
   },
   {
     "id": "AUD-104",
@@ -1709,10 +1709,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "PLN-024",
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:420",
+    "commit": "self"
   },
   {
     "id": "AUD-105",
@@ -1726,10 +1726,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "partial",
     "partId": "PLN-025",
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:421",
+    "commit": "self"
   },
   {
     "id": "AUD-106",
@@ -1808,10 +1808,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "PLN-031",
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:422",
+    "commit": "self"
   },
   {
     "id": "AUD-111",
@@ -1822,10 +1822,10 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "PLN-032",
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:423",
+    "commit": "self"
   },
   {
     "id": "AUD-112",
@@ -1840,10 +1840,10 @@
     ],
     "area": "crosscutting",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "XCT-011",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:347",
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:424",
+    "commit": "self"
   },
   {
     "id": "AUD-113",
@@ -1880,7 +1880,7 @@
     "moneyMoving": true,
     "status": "open",
     "partId": "XCT-020",
-    "statusSource": null,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:425",
     "commit": null
   },
   {
@@ -2072,7 +2072,7 @@
     "moneyMoving": true,
     "status": "open",
     "partId": "INP-032",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:76",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:426",
     "commit": null
   },
   {
@@ -2462,11 +2462,11 @@
     ],
     "area": "decoders",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "R2-022",
     "round": 2,
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:427",
+    "commit": "self"
   },
   {
     "id": "AUD-150",
@@ -2793,11 +2793,11 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "R3-019",
     "round": 3,
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:428",
+    "commit": "self"
   },
   {
     "id": "AUD-169",
@@ -3074,11 +3074,11 @@
     ],
     "area": "surface",
     "moneyMoving": true,
-    "status": "open",
+    "status": "partial",
     "partId": "R4-015",
     "round": 4,
-    "statusSource": null,
-    "commit": null
+    "statusSource": "docs/audit/WAVE2-STATUS.md:429",
+    "commit": "self"
   },
   {
     "id": "AUD-184",

@@ -402,3 +402,28 @@ result was observed, and no remediation status or fix commit is superseded here.
 | AUD-158 | fixed | self | Invalid storage explicitly blocks restore and writes while retaining original bytes. |
 | AUD-159 | fixed | self | Require affirmative mint attribution. |
 | AUD-160 | fixed | self | Reject invalid clock, age and ledger height evidence. |
+
+## A07c simulation, venue, auth and launch remediation
+
+| ID | Status | Commit | Note |
+| --- | --- | --- | --- |
+| AUD-044 | partial | self | Unattributed custom errors remain high severity and unsellable. Sol owns the E2E truthiness assertion. |
+| AUD-048 | fixed | self | Separate fee subtotal and payer-aware native-funded requirement, including ExactOut maximum input. |
+| AUD-049 | partial | self | A single write attempt returns unknown on transport ambiguity. F4 retains exposure. Replacement policy awaits N1. |
+| AUD-050 | partial | self | Explicit test profile characterizes the existing split. All other profiles refuse pending Q03. |
+| AUD-073 | fixed | self | Decimal strings are required at both the TypeScript and runtime SOL conversion boundaries. |
+| AUD-086 | fixed | self | Validated key metadata, detached scopes and fixed-width digest comparison. |
+| AUD-087 | fixed | self | Prune expired challenges on issue, confirm, snapshot and recovery. |
+| AUD-099 | fixed | self | Assign separate pool and receiver inventories and verify both against input. |
+| AUD-102 | fixed | self | Share the inclusive last-valid height and display missing bounds as unknown. |
+| AUD-103 | fixed | self | Label slippage in maximum input or minimum output base units with the corresponding mint. |
+| AUD-104 | fixed | self | Wallet compatibility and instruction encoders require exact decoded public-key width. |
+| AUD-105 | partial | self | Bound discrete schedule previews and validate integral rates and period counts. Production economics await Q03. |
+| AUD-110 | fixed | self | An omitted verification clock reads current Unix seconds. |
+| AUD-111 | fixed | self | Reject invalid observation duration, nonfinite usage and unsupported signature counts. |
+| AUD-112 | fixed | self | Use centi-bps names and preserve the one-million denominator and integer rebates. |
+| AUD-114 | open | — | A Sol prompt must change scripts/verify-chain.mjs to persist only allowlisted evidence. |
+| AUD-126 | open | — | A Sol prompt must change scripts/serve.mjs to remove credential output. |
+| AUD-149 | fixed | self | Report malformed event layout and continue decoding subsequent events. |
+| AUD-168 | fixed | self | Only schedule backoff between remaining read attempts. |
+| AUD-183 | partial | self | Authenticate domain, chat, unique issuance and bounded time window. Activation awaits Q02 and external review. |

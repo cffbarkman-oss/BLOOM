@@ -1097,6 +1097,19 @@
       ]
     },
     {
+      "id": "AUD-044",
+      "tests": [
+        {
+          "name": "an unattributed custom error reverts and is not attributed to the token program",
+          "file": "packages/simulate/dist/test/honeypot.test.js"
+        },
+        {
+          "name": "AUD-044 attributes a direct token failure only at the verified instruction index",
+          "file": "packages/simulate/dist/test/honeypot.test.js"
+        }
+      ]
+    },
+    {
       "id": "AUD-045",
       "tests": [
         {
@@ -1128,6 +1141,41 @@
         {
           "file": "packages/runner/dist/test/market.test.js",
           "name": "AUD-047: snapshot retains price time and slot through outage and recovery"
+        }
+      ]
+    },
+    {
+      "id": "AUD-048",
+      "tests": [
+        {
+          "name": "AUD-048 separates fees from the native-funded balance including the input limit",
+          "file": "packages/venues/dist/test/providers.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-049",
+      "tests": [
+        {
+          "name": "AUD-049 ambiguous provider outcome leaves the F4 exposure fenced across restart",
+          "file": "packages/frontier-reconcile/dist/test/jupiter.synthetic.test.js"
+        },
+        {
+          "name": "AUD-049 ambiguous execution remains unknown and cannot retry",
+          "file": "packages/venues/dist/test/providers.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-050",
+      "tests": [
+        {
+          "name": "AUD-050 characterizes the residual pending the Q03 rate basis",
+          "file": "packages/launch/dist/test/fee-basis.synthetic.test.js"
+        },
+        {
+          "name": "AUD-050 refuses non-test fee splitting before reading any amounts",
+          "file": "packages/launch/dist/test/fee-basis.synthetic.test.js"
         }
       ]
     },
@@ -1654,6 +1702,19 @@
       ]
     },
     {
+      "id": "AUD-073",
+      "tests": [
+        {
+          "name": "AUD-073: decimal strings preserve exact lamport units and reject excess precision",
+          "file": "packages/solana/dist/test/units.test.js"
+        },
+        {
+          "name": "AUD-073 rejects floating inputs at the exact decimal boundary",
+          "file": "packages/solana/dist/test/units.test.js"
+        }
+      ]
+    },
+    {
       "id": "AUD-074",
       "tests": [
         {
@@ -1794,6 +1855,24 @@
         {
           "file": "packages/eval/dist/test/signal-cache.test.js",
           "name": "AUD-085 latest unavailable cache observations are excluded from the matrix"
+        }
+      ]
+    },
+    {
+      "id": "AUD-086",
+      "tests": [
+        {
+          "name": "AUD-086 validates key metadata and isolates stored scopes",
+          "file": "packages/auth/dist/test/keys.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-087",
+      "tests": [
+        {
+          "name": "AUD-087 prunes expired pending records during serialization and restore",
+          "file": "packages/auth/dist/test/telegram-binding.test.js"
         }
       ]
     },
@@ -1965,6 +2044,15 @@
       ]
     },
     {
+      "id": "AUD-099",
+      "tests": [
+        {
+          "name": "AUD-099 counts pool inventory and receiver inventory independently",
+          "file": "packages/launch/dist/test/migration.test.js"
+        }
+      ]
+    },
+    {
       "id": "AUD-100",
       "tests": [
         {
@@ -1979,6 +2067,46 @@
         {
           "file": "packages/orderentry/dist/test/entry.test.js",
           "name": "AUD-101: preview rounds maximum slippage upward"
+        }
+      ]
+    },
+    {
+      "id": "AUD-102",
+      "tests": [
+        {
+          "name": "AUD-102 displays the inclusive validity boundary and unknown expiry",
+          "file": "packages/cli/dist/test/order-display.synthetic.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-103",
+      "tests": [
+        {
+          "name": "AUD-103 displays the threshold in its own mint for both modes",
+          "file": "packages/cli/dist/test/order-display.synthetic.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-104",
+      "tests": [
+        {
+          "name": "AUD-104 refuses noncanonical public key widths",
+          "file": "packages/txbuilder/dist/test/txbuilder.test.js"
+        },
+        {
+          "name": "AUD-104 rejects addresses with insufficient decoded width",
+          "file": "packages/wallet/dist/test/wallet.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-105",
+      "tests": [
+        {
+          "name": "AUD-105 refuses non-integral period counts before table expansion",
+          "file": "packages/launch/dist/test/launch.test.js"
         }
       ]
     },
@@ -2023,6 +2151,33 @@
         {
           "file": "packages/alerts/dist/test/engine.test.js",
           "name": "AUD-109: partial delivery explicitly accounts for every requested channel"
+        }
+      ]
+    },
+    {
+      "id": "AUD-110",
+      "tests": [
+        {
+          "name": "AUD-110 uses Unix seconds when no claim clock is supplied",
+          "file": "packages/authenticity/dist/test/claims.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-111",
+      "tests": [
+        {
+          "name": "AUD-111 rejects invalid observation windows and nonfinite usage",
+          "file": "packages/embedded/dist/test/cost.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-112",
+      "tests": [
+        {
+          "name": "AUD-112 a whole fee comprises one million centi-basis points",
+          "file": "packages/rewards/dist/test/cashback-precise.test.js"
         }
       ]
     },
@@ -2621,6 +2776,15 @@
       ]
     },
     {
+      "id": "AUD-149",
+      "tests": [
+        {
+          "name": "AUD-149 reports an incomplete event and continues within the same notification",
+          "file": "packages/pumpfun/dist/test/watch.test.js"
+        }
+      ]
+    },
+    {
       "id": "AUD-150",
       "tests": [
         {
@@ -2883,6 +3047,15 @@
         {
           "file": "packages/market-intel/dist/test/clusters.test.js",
           "name": "AUD-167: replayed funding observations are idempotent"
+        }
+      ]
+    },
+    {
+      "id": "AUD-168",
+      "tests": [
+        {
+          "name": "AUD-168 sleeps only between eligible read attempts",
+          "file": "packages/venues/dist/test/http.test.js"
         }
       ]
     },
@@ -3237,6 +3410,19 @@
         {
           "file": "packages/embed/dist/test/schema.synthetic.test.js",
           "name": "valid schema and clock boundaries reach the missing-signature state"
+        }
+      ]
+    },
+    {
+      "id": "AUD-183",
+      "tests": [
+        {
+          "name": "AUD-183 binds a proof to its chat and time domain",
+          "file": "packages/auth/dist/test/telegram-binding.test.js"
+        },
+        {
+          "file": "packages/auth/dist/test/persistence.synthetic.test.js",
+          "name": "AUD-183 non-test file binding refuses before reading the provided path"
         }
       ]
     },

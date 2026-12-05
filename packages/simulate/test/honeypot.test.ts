@@ -29,10 +29,12 @@ test("a clean simulation means the sell works at this size", () => {
   assert.match(honeypotFactor(detail).sentence, /simulated successfully/);
 });
 
-test("a token-program rejection is a honeypot", () => {
+test("an unattributed custom error reverts and is not attributed to the token program", () => {
   const detail = classifySimulation({ value: { err: { InstructionError: [3, { Custom: 6001 }] } } });
   assert.equal(detail.verdict, "reverts");
-  assert.equal(detail.honeypot, true);
+  assert.equal(detail.honeypot, "unattributed");
+  assert.equal(detail.sellable, false);
+  assert.match(honeypotFactor(detail).sentence, /unattributed/);
   assert.match(detail.reasons[0] ?? "", /custom code 6001/);
   assert.equal(honeypotFactor(detail).severity, "high");
 });
@@ -72,4 +74,17 @@ test("a response without a value is unknown", () => {
 test("capacity reflects a 20 percent budget of the rate limit", () => {
   assert.equal(simulationCapacity(10), 120);
   assert.equal(simulationCapacity(0), 0);
+});
+
+test("AUD-044 attributes a direct token failure only at the verified instruction index", () => {
+  const program = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+  const logs = ["Program " + program + " invoke [1]", "Program " + program + " failed: custom program error: 0x1771"];
+  const context = { tokenProgram: program, instructionPrograms: [program] };
+  const result = (index: number, trace = logs) => classifySimulation({
+    value: { err: { InstructionError: [index, { Custom: 6001 }] }, logs: trace },
+  }, context);
+  assert.equal(result(0).honeypot, true);
+  assert.equal(honeypotFactor(result(0)).severity, "high");
+  assert.equal(result(1).honeypot, "unattributed");
+  assert.equal(result(0, [logs[0]!, "Program Another invoke [2]", ...logs.slice(1)]).honeypot, "unattributed");
 });

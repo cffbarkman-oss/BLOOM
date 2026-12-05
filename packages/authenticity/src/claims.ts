@@ -73,7 +73,7 @@ export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Arr
  */
 export function verifyClaim(
   claim: CreatorClaim,
-  options: { expectedCreator?: string; now: number; maxAgeSeconds?: number } = { now: 0 },
+  options: { expectedCreator?: string; now: number; maxAgeSeconds?: number } = { now: Math.floor(Date.now() / 1000) },
 ): Verification {
   if (claim.mint.length === 0 || claim.creator.length === 0 || claim.name.length === 0) {
     return { valid: false, reason: "missing-field" };
