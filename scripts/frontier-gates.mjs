@@ -40,6 +40,7 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A19](../handoff/astra-A19-f12-r1-screens.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | Fixture screens and read-only devnet smoke. F3 review binding and atomic consumption pending. |\n" +
   "| [A19b](../handoff/astra-A19b-f12-r1-pending-pass.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE, ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE | Synthetic release-one fixtures and isolated transfer rehearsal. Devnet buy and independent G9 review pending. |\n" +
   "| [A20](../handoff/astra-A20-f12-r2-screens.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic reads only. Listing appeal dispositions require Q07. |\n" +
+  "| [A20b](../handoff/astra-A20b-f12-r2-appeal-pending.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | Read-only synthetic listing history. Q07 appeal policy pending. |\n" +
   "| [A21](../handoff/astra-A21-f13-independent-review.md) | None | STOP at reviewer selection. The assigned model authored code in scope. |\n");
 const gates = json("gates.json");
 if (gates.length !== 11 || !gates.every((g,i) => g.id === "G" + (i+1) && g.status === "open" &&

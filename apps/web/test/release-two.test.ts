@@ -41,3 +41,17 @@ test("scoped social responses withhold originals and private settings before bro
   assert.equal(actions[0]?.state,"active");
   assert.equal(appeals[0]?.state,"pending");
 });
+
+test("listing history projects only the fixed synthetic request and accepts no scope selector", async () => {
+  const read = releaseTwoFixture();
+  const url = new URL("http://fixture.invalid/fixtures/listing-history.synthetic.json");
+  assert.deepEqual(await read(url), {
+    synthetic: true, profile: "test", project: "fixture-oriole",
+    asset: {chain:"solana-localnet",address:"fixture-ORI"},
+    decision: "refused", decidedAt: "2026-12-03T14:02:00.000Z",
+    appealedAt: "2026-12-03T14:03:00.000Z", outcome: "reconsideration-requested",
+    reviewedAt: "2026-12-03T14:04:00.000Z", state: "rejected",
+  });
+  url.searchParams.set("requester", "other");
+  assert.equal(await read(url), null);
+});

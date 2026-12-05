@@ -43,3 +43,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:packages/frontier-*/ | 8b1a7e12ccd038a610426a9af3e7be302fd48c8f9c20b863d7c35b913d582836 | 0ecb9ab | A17b sealed synthetic pause, payment review and calibration models and tests | frontier review: pending |
 | whole:apps/ | 257edc575bfe09b000417b5cf9d3a3d5118db5924ed87bc3178ec40759a79752 | ed6b54c | A19b R1 fixture states, immutable transfer review and browser matrix | frontier review: pending |
 | whole:packages/frontier-*/ | 81db4e2a665dbc60b188fa41b8294e1e9dfbc4432a99d87627ebb90c8c6e482c | ed6b54c | A19b parameterized aggregate cap in F3 test fixture for exact UI bounds | frontier review: pending |
+| whole:apps/ | d1734b645685050be0a8e61e668efd3d9d40c8c2ef678e2f331f2a757aebbdac | ebbc260 | A20b test-profile listing history, disabled appeal and disclosure checks | frontier review: pending |

@@ -362,6 +362,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `market-data` | `packages/market/src/candles.ts` | `1248b5542ab2e479-d7c88e5d868bf999-1f28f2dd929f99ae-42c1802bde7b2b0e` |
 | `market-data` | `packages/market/src/data.ts` | `8488fa33d53e960c-69377b7d81a27b31-8180e035652cafef-6a00c6585c812fc4` |
 | `market-data` | `packages/market/src/discovery.ts` | `f9b03f16a1762710-1d865ff4cd9fc0b3-6c7a34d25fb48f28-ed09d7516ddaf10c` |
+| `market-listings` | `apps/web/src/listing-history.synthetic.ts` | `6bfef051e8c8a53b-59273dfdb1f409a5-be38302db70e3607-096bb61bce7d3e23` |
 | `market-listings` | `packages/market/src/listing-workflow.ts` | `83b56f37b607b99f-62f91e95e3904f46-e25fc11fab9295a1-4d787bce21d5a14b` |
 | `market-listings` | `packages/market/src/listing.ts` | `35007cd08faaca6a-089a7b81ce8b12a0-109bcd631b07b723-9090c8731dd15608` |
 | `market-watchlists` | `packages/market/src/routes.ts` | `d9425dcb23d217cb-f1335d2e69680be3-6bc986d1931d2bae-83d9cdb005466144` |
@@ -681,3 +682,5 @@ A19b's web state examples and transfer disclosure use public synthetic UI fixtur
 Only the isolated browser test host composes the existing F3 in-memory execution
 store. Its synthetic grants, balances and journal last for one test. Execution
 storage and retention review stays open.
+
+A20b constructs one test-profile synthetic listing case in memory at preview startup. Only the decision, appeal and review times, outcomes and asset identity reach the archive reader. Market-listing visibility and retention review remain open.

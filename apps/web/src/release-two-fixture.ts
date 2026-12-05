@@ -1,4 +1,5 @@
 // The loopback host owns the repositories, viewer binding and visibility projection.
+import { listingHistory } from "./listing-history.synthetic.js";
 import { SocialBackend, type CommunityIdentity } from "@bark/community";
 import { createEvidenceBundle, evidence } from "@bark/evidence";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
@@ -77,7 +78,8 @@ function paperArchive() {
 export type PaperArchive = ReturnType<typeof paperArchive>;
 export function releaseTwoFixture() {
   if (process.env.NODE_ENV==="production") requireDecision("Q07");
-  requireAssumption("ASSUME-Q07-BARK-LAUNCHED-ONLY");
+  const { profile } = requireAssumption("ASSUME-Q07-BARK-LAUNCHED-ONLY");
+  const listing = profile === "test" ? listingHistory() : null;
   requireAssumption("ASSUME-Q14-OFF");
   requireAssumption("ASSUME-Q09-NO-CALIBRATION-SOURCE");
   const market = marketFixture(), social = socialFixture(), paper = paperArchive();
@@ -117,6 +119,7 @@ export function releaseTwoFixture() {
       case "/social/moderation":return social.actions();
       case "/social/appeals":return social.appeals();
       case "/fixtures/paper":return paper;
+      case "/fixtures/listing-history.synthetic.json":return listing ?? requireDecision("Q07");
       default:return null;
     }
   };

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { BarkApiClient, type MarketProject, type MarketSearch, type ResearchCoverage } from "@bark/api-client";
+import { BarkApiClient, type MarketProject, type MarketSearch, type ResearchCoverage, type ResearchFreshness, type ResearchModelCard } from "@bark/api-client";
 import { StateBanner } from "./components.js";
+import type { listingHistory } from "./listing-history.synthetic.js";
 import type { PaperArchive } from "./release-two-fixture.js";
 
 export const releaseTwoTitles = {
@@ -36,12 +37,16 @@ function Read<T>({load,children}:{load:(client:BarkApiClient,signal:AbortSignal)
   if ("failed" in result) return <StateBanner state="error">Fixture record unavailable for this view.</StateBanner>;
   return <>{children(result.data)}</>;
 }
-type Observation = {state:string;source:string|null;observedAt:number|null;method:string;coverage:ResearchCoverage;value:unknown};
+type Observation = {state:string;source:string|null;observedAt:number|null;method:string;coverage:ResearchCoverage;freshness?:ResearchFreshness;modelCard?:ResearchModelCard|null;value:unknown};
 function Fact({label,item,display}:{label:string;item:Observation;display?:ReactNode}) {
   const value = display ?? (typeof item.value==="number" || typeof item.value==="string" ? String(item.value) : "Observed");
-  return <div><dt>{label}</dt><dd>{item.state==="observed" ? value : item.state}
+  return <div><dt>{label}</dt><dd>{item.modelCard && <p>Model limitations · {item.modelCard.detector}. Held-out validation unestablished.
+      Historical labels: {item.modelCard.labels.total} ({item.modelCard.labels.rug} rug, {item.modelCard.labels.unclear} unclear,
+      {" "}{item.modelCard.labels.survivor} survivor). {item.modelCard.caveats.join(" ")}</p>}
+    {item.state==="observed" ? value : item.state}
     <small>{item.source ?? "Source unknown"} · {item.method} · {item.observedAt===null ? "Time unknown" : new Date(item.observedAt*1000).toISOString()}</small>
-    <small>Examined {item.coverage.examined ?? "unknown"} / {item.coverage.total ?? "unknown"} · Freshness not established</small></dd></div>;
+    <small>Examined {item.coverage.examined ?? "unknown"} / {item.coverage.total ?? "unknown"} · {item.freshness ?
+      `Freshness: ${item.freshness.state} · Age: ${item.freshness.ageSeconds ?? "unknown"} seconds` : "Freshness not established"}</small></dd></div>;
 }
 function Market({select}:{select:(id:string)=>void}) {
   const [query,edit] = useState(""), [sort,order] = useState<MarketSearch["sort"]>("recency");
@@ -101,7 +106,7 @@ function Intelligence({id}:{id:string}) {
   const params={projectId:id};
   return <section className="card"><h2>{id} evidence</h2><Read load={async c=>{
     const v=await c.request("GET /market/projects/:projectId/evidence",{params});if(v.projectId!==id) throw Error("Scope mismatch");return v;
-  }}>{v=><><h3>Research observations</h3><dl className="facts">{v.bundle?.entries.map((entry,i)=>
+  }}>{v=><><h3>Research observations</h3><dl className="facts">{!v.bundle && <div><dt>Evidence bundle</dt><dd>{v.state} · Coverage unknown</dd></div>}{v.bundle?.entries.map((entry,i)=>
     <Fact key={i} item={entry} label={entry.kind+" · "+entry.method}/>)}</dl><p>Detector calibration unavailable. Developer attribution withheld.</p></>}</Read>
     <h3>Holder population</h3><Read load={async c=>{const v=await c.request("GET /market/projects/:projectId/holders",{params});
       if(v.projectId!==id) throw Error("Scope mismatch");return v;}}>{v=><dl className="facts">
@@ -156,6 +161,35 @@ function Paper({practice}:{practice:boolean}) {
           Recorded reset opened a separate {p.nextStatus} account. The prior receipts remain readable.</p>}</>}
       <Links pages={practice ? ["paper"] : ["practice","market"]}/></>}</Read></section>;
 }
+function Listing() {
+  return <section className="card"><h2>Listing operations and appeals</h2>
+    <p>Assumed admission policy requires observed Bark launch origin.</p>
+    <h3>Appeal policy</h3>
+    <p id="appeal-policy">policy-pending (Q07). Appeal grounds, assignment and relisting await an owner decision.
+      This archive grants read access only.</p>
+    <button type="button" disabled aria-describedby="appeal-policy">Submit listing appeal</button>
+    <Read load={async (_, signal) => {
+      const response = await fixtureFetch("/fixtures/listing-history.synthetic.json", {signal});
+      if (!response.ok) throw Error("Listing history unavailable");
+      const record: ReturnType<typeof listingHistory> = await response.json();
+      if (record?.synthetic !== true || record.profile !== "test" || record.project !== "fixture-oriole" ||
+          record.asset?.address !== "fixture-ORI" || record.asset.chain !== "solana-localnet" ||
+          record.state !== "rejected" || record.decision !== "refused" ||
+          !["upheld","reconsideration-requested"].includes(record.outcome) ||
+          ![record.decidedAt,record.appealedAt,record.reviewedAt].every(at => new Date(at).toISOString() === at) ||
+          record.decidedAt > record.appealedAt || record.appealedAt > record.reviewedAt) throw Error("Invalid listing archive");
+      return record;
+    }}>{record => <><h3>Read-only listing history</h3>
+      <p>{record.project} · {record.asset.chain} / {record.asset.address} · Retained listing request: {record.state}</p>
+      <p>Synthetic listing workflow · Test profile · One requester’s archived case · Freshness unknown</p>
+      <table><caption>Recorded decisions and appeal</caption>
+        <thead><tr><th scope="col">Record</th><th scope="col">UTC</th></tr></thead>
+        <tbody>{[[`Admission ${record.decision}`,record.decidedAt],["Appeal filed",record.appealedAt],
+          [`Independent review · ${record.outcome}`,record.reviewedAt]].map(([event,at]) =>
+            <tr key={event}><th scope="row">{event}</th><td><time dateTime={at}>{at}</time></td></tr>)}</tbody>
+      </table></>}</Read>
+    <Links pages={["market"]}/><a href="#support">Open support inbox</a></section>;
+}
 export function ReleaseTwoScreen({page,project,select}:{page:Screen;project:string|null;select:(id:string)=>void}) {
   switch(page) {
     case "market":return <Market select={select}/>;
@@ -165,8 +199,7 @@ export function ReleaseTwoScreen({page,project,select}:{page:Screen;project:stri
     case "paper":case "practice":return <Paper practice={page==="practice"}/>;
     case "watchlist":return <section className="card"><h2>Watched projects</h2><p>No bound watchlist account. Membership unknown.</p>
       <h3>Alert preferences</h3><StateBanner state="blocked">Alert evaluation and delivery disabled under assumed Q14 off.</StateBanner><Links pages={["market"]}/></section>;
-    case "listing":return <section className="card"><h2>Listing operations and appeals</h2><p>Assumed policy · Only projects with observed Bark launch origin may enter this catalog.</p>
-      <StateBanner state="blocked">No listing administrator grant. Delisting grounds, appeal assignment and relisting policy await Q07.</StateBanner><Links pages={["market"]}/><a href="#support">Open support inbox</a></section>;
+    case "listing":return <Listing/>;
     case "embed":return <section className="card"><h2>Partner frame access</h2><StateBanner state="blocked">Embed disabled under assumed Q14 off. Partner and framing origin unqualified.</StateBanner></section>;
   }
 }

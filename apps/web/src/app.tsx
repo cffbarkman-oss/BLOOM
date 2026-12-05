@@ -118,7 +118,7 @@ export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
   }
   return <div data-density={density}><a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById("content")?.focus(); }}>Skip to content</a>
     <header><span className="brand"><b aria-hidden="true">✦</b> Bark</span><span>Night Orchard</span>
-      <span className="scope">Simulation · {snapshot?.mode ?? (page==="paper" || page==="practice" ? "Paper" : "Demo")} · Synthetic</span></header>
+      <span className="scope">Simulation · {page==="paper" || page==="practice" ? "Paper" : snapshot?.mode ?? "Demo"} · Synthetic</span></header>
     <div className="layout"><aside><nav aria-label="Workspace"><a href="#register" aria-current={page==="register" ? "page" : undefined}>Project register</a>
       {(["studio","activity","account","support","market"] as const).map(key=><a href={"#"+key} key={key} aria-current={page===key ? "page" : undefined}>{titles[key]}</a>)}
       <a href="#reference" aria-current={page==="reference" ? "page" : undefined}>Read model reference</a></nav>

@@ -47,6 +47,14 @@ test("release two fixture journeys keep evidence, scope, disclosures and paper r
     const unnamed=await page.locator("main button,main a,main input,main select").evaluateAll(els=>
       els.filter(e=>e.checkVisibility() && !(e.labels?.length || e.textContent.trim() || e.getAttribute("aria-label"))).map(e=>e.tagName));
     assert.deepEqual(unnamed,[]);
+    if(route==="listing"){
+      const appeal=page.getByRole("button",{name:"Submit listing appeal",description:/policy-pending \(Q07\)/});
+      assert.ok(await appeal.isDisabled());
+      const history=page.getByRole("table",{name:"Recorded decisions and appeal"});
+      await history.getByRole("rowheader",{name:"Independent review · reconsideration-requested"}).waitFor();
+      assert.match(await page.locator("main").innerText(),/Retained listing request: rejected/);
+      assert.equal(await history.getByRole("button").count(),0);
+    }
     if(route==="social") {
       await page.getByText(/December field notes/).waitFor();
       assert.doesNotMatch(await page.locator("body").innerText(),/Private fixture journal|Suppressed fixture original/);
@@ -55,6 +63,7 @@ test("release two fixture journeys keep evidence, scope, disclosures and paper r
     if(route==="moderation") await page.getByText(/Appeal pending/).waitFor();
     if(route==="paper" || route==="practice"){
       await page.getByRole("note").getByText(/simulated results only/i).waitFor();
+      await page.getByText(/reference-naive · Model seed 42/).waitFor();
       await page.getByRole("button",{name:route==="paper" ? "Inspect reset history" : "Inspect ledger receipt"}).click();
       await page.getByText(route==="paper" ? /Prior account · retired/ : /Simulated fill recorded/).waitFor();
     }
@@ -90,6 +99,10 @@ test("every release-two screen retains disclosures throughout the read-state mat
       const feedback=main.locator('[role="alert"],[role="status"]').filter({hasText:title+" · "});
       await feedback.first().waitFor();
       if(route==="paper" || route==="practice") await main.getByRole("note").getByText(/simulated results only/i).waitFor();
+      if(route==="listing" && ["expired","mismatch","denied"].includes(state)){
+        assert.equal(await main.getByRole("table",{name:"Recorded decisions and appeal"}).count(),0);
+        assert.doesNotMatch(await main.innerText(),/fixture-oriole|reconsideration-requested/);
+      }
       if(route==="terminal") await main.getByRole("note").getByText(/Non-binding/).waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route+" "+state);
     }
