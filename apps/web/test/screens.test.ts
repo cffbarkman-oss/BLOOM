@@ -33,3 +33,14 @@ test("each injected read condition gives a named, accessible response across rel
     }
   }
 });
+
+test("claim, recovery and case inspection never expose payout or credential inputs", () => {
+  for (const [page,expected] of [["claims","Inspect claim disclosures"],["account","Inspect recovery and exit"],
+    ["support","View receipt inquiry"],["community","Inspect appeal support options"]] as const) {
+    const html=render(page,"Copper Finch");
+    assert.ok(html.includes(expected));
+    assert.doesNotMatch(html,/<input|type="password"|<textarea/);
+  }
+  const offline=renderToStaticMarkup(createElement(ReleaseScreen,{page:"claims",project:"Copper Finch",stage:"migrating",available:false}));
+  assert.match(offline,/<button disabled="">Inspect claim disclosures/);
+});

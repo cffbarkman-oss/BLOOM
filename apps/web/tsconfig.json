@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "rootDir": ".", "outDir": "dist", "jsx": "react-jsx" },
-  "include": ["src", "test/*.ts"],
+  "compilerOptions": { "rootDir": ".", "outDir": "dist", "jsx": "react-jsx", "resolveJsonModule": true },
+  "include": ["src", "test/*.ts", "fixtures/f3-transfer.synthetic.json"],
   "references": [{"path":"../../packages/api-client"},{"path":"../../packages/frontier-gates"}, {"path":"../../packages/community"}, {"path":"../../packages/evidence"}, {"path":"../../packages/market"}, {"path":"../../packages/paper"}, {"path":"../../packages/project"}, {"path":"../../packages/projection"}]
 }

@@ -75,3 +75,9 @@ input::placeholder {color:var(--muted);opacity:1}
 .card a {display:inline-flex;min-height:24px;align-items:center}
 summary {cursor:pointer;color:var(--accent);min-height:32px;padding:.25rem 0}
 details[open] label {max-width:28rem;margin:.5rem 0}
+.card label {min-width:0;grid-template-columns:minmax(0,1fr)}
+.card select {min-width:0}
+@media(max-width:22rem) {
+  .title > div,.disclosures > div,.disclosures p {min-width:0;overflow-wrap:anywhere}
+  .disclosures div {grid-template-columns:min(5rem,32%) minmax(0,1fr)}
+}

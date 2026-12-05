@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LaunchpadDiscovery } from "@bark/api-client";
+import { TransferExample, type FixtureConsent } from "./transfer-review.synthetic.js";
+import { ScreenWitness, readerSnapshot } from "./screen-witness.synthetic.js";
 import { readDiscovery } from "./data.js";
 import { Amount, EvidenceChip, InfoDialog, ReadBoundary, ReadTable, Search, StateBanner, Tabs, Toast, type ReadState } from "./components.js";
 
@@ -75,12 +77,13 @@ const route = (): Page | "missing" => {
   const name = window.location.hash.slice(1) || "register";
   return Object.hasOwn(titles,name) ? name as Page : "missing";
 };
-export function App() {
+export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
   const [page, navigate] = useState(route);
   const [filters, changeFilters] = useState(initialFilters);
   const [project, selectProject] = useState<string|null>(null);
   const [density, setDensity] = useState(savedDensity);
   const [example, chooseExample] = useState<Example>("archive");
+  const snapshot = readerSnapshot(example);
   const showRecords = ["archive","stale","partial","offline"].includes(example);
   const [generation, rebind] = useState(0);
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -100,11 +103,13 @@ export function App() {
     const clearVisit = () => { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); };
     const restored = (event:PageTransitionEvent) => { if (event.persisted) clearVisit(); };
     const network = () => {setOffline(!navigator.onLine); clearVisit();};
+    const visibility = () => { if (document.visibilityState==="hidden") clearVisit(); };
+    document.addEventListener("visibilitychange",visibility);
     window.addEventListener("pageshow", restored);
     window.addEventListener("online", network);
     window.addEventListener("offline", network);
     window.addEventListener("hashchange", onHash);
-    return () => { current = false; window.removeEventListener("pageshow",restored); window.removeEventListener("online",network); window.removeEventListener("offline",network); window.removeEventListener("hashchange", onHash); };
+    return () => { current = false; document.removeEventListener("visibilitychange",visibility); window.removeEventListener("pageshow",restored); window.removeEventListener("online",network); window.removeEventListener("offline",network); window.removeEventListener("hashchange", onHash); };
   }, []);
   function apply(next: Density) {
     setDensity(next);
@@ -113,16 +118,16 @@ export function App() {
   }
   return <div data-density={density}><a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById("content")?.focus(); }}>Skip to content</a>
     <header><span className="brand"><b aria-hidden="true">✦</b> Bark</span><span>Night Orchard</span>
-      <span className="scope">Simulation · {page==="paper" || page==="practice" ? "Paper" : "Demo"} · Synthetic</span></header>
+      <span className="scope">Simulation · {snapshot?.mode ?? (page==="paper" || page==="practice" ? "Paper" : "Demo")} · Synthetic</span></header>
     <div className="layout"><aside><nav aria-label="Workspace"><a href="#register" aria-current={page==="register" ? "page" : undefined}>Project register</a>
       {(["studio","activity","account","support","market"] as const).map(key=><a href={"#"+key} key={key} aria-current={page===key ? "page" : undefined}>{titles[key]}</a>)}
       <a href="#reference" aria-current={page==="reference" ? "page" : undefined}>Read model reference</a></nav>
       <InfoDialog title="Preview details"><p>Private simulation with synthetic observations. Account disconnected.
-        Sol 61/62 screen endpoints are unavailable. Financial actions are blocked.</p><label>Fixture read condition<select value={example} onChange={event=>{
+        This preview uses local fixtures. Financial actions are blocked.</p><label>Fixture read condition<select value={example} onChange={event=>{
           const next = event.target.value as Example;
           chooseExample(next);
-          if (["denied","expired","mismatch"].includes(next)) { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); }
-        }}>{Object.entries(readExamples).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label></InfoDialog></aside>
+          if (readerSnapshot(next) || ["denied","expired","mismatch"].includes(next)) { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); }
+        }}>{Object.entries(readExamples).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label>{page==="register" && showRecords && <ScreenWitness page={page} project={project}/>}</InfoDialog></aside>
       <main id="content" tabIndex={-1}><div className="title"><div><p className="kicker">Night Orchard / Workspace</p>
         <h1>{page==="missing" ? "Record not available" : titles[page]}</h1></div>
         <label>Display density<select disabled={page==="project" || page==="studio" || page==="terminal"} value={density} onChange={e => apply(e.target.value as Density)}>
@@ -137,8 +142,10 @@ export function App() {
         {page!=="missing" && <ReadStatus example={example} page={page}/>}
         <ReadBoundary key={page}>{!showRecords ? null : page==="missing" ? <p>Screen unavailable.</p> : page==="reference" ? <Reference/> : page!=="register" ? null : read.status==="ready" ? <Register data={read.data} select={selectProject} filters={filters} change={changeFilters}/> :
           <StateBanner state={read.status==="error" ? "error" : "loading"}>Discovery observation {read.status==="error" ? "unavailable." : "requested."}</StateBanner>}</ReadBoundary>
-        <ReadBoundary key={JSON.stringify([generation,project])}><ReleaseScreen page={page==="missing" || (!showRecords && page!=="review") ? "reference" : page} project={project}
+        <ReadBoundary key={JSON.stringify([generation,project])}><ReleaseScreen available={!offline && example==="archive"} page={page==="missing" || (!showRecords && page!=="review") ? "reference" : page} project={project}
           stage={(read.status==="ready" && read.data.evidence.state==="observed" && read.data.evidence.value.items.find(row=>row.id===project)?.facts.stage.value) || "Unknown"}/></ReadBoundary>
+        {page==="review" && example==="archive" && !offline && <TransferExample key={generation} port={fixtureConsent}/>}
+        {showRecords && page!=="register" && <ScreenWitness key={JSON.stringify([page,generation,project])} page={page} project={project}/>}
         {isReleaseTwo(page) && showRecords && !offline && example!=="offline" && <ReadBoundary key={JSON.stringify([page,generation,project,example])}>
           <ReleaseTwoScreen page={page} project={project} select={selectProject}/></ReadBoundary>}
         <Toast message={notice}/></main></div></div>;

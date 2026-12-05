@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LifecycleHistory } from "./lifecycle.js";
 import { CaseTrail } from "./case-trail.js";
 import { StateBanner } from "./components.js";
@@ -36,8 +36,8 @@ function Links({pages}: {pages: Page[]}) {
 type Draft = {name:string; symbol:string; supply:string; template:string; path:string};
 const blank: Draft = {name:"", symbol:"", supply:"", template:"Quick", path:"Curve"};
 type Ticket = {side:string; units:string};
-type Intent = {action:string; units:string; origin:"studio"|"project"; identity:string};
-export function ReleaseScreen({page, project, stage}: {page:Page; project:string|null; stage:string}) {
+type Intent = {action:string; units:string|null; origin:"studio"|"project"|"claims"; identity:string};
+export function ReleaseScreen({page, project, stage, available=true}: {page:Page; project:string|null; stage:string; available?:boolean}) {
   const [draft, edit] = useState<Draft>(blank);
   const [preview, show] = useState(false);
   const [saved, saveDraft] = useState<Draft|null>(null);
@@ -46,6 +46,9 @@ export function ReleaseScreen({page, project, stage}: {page:Page; project:string
   const [receipt, inspect] = useState(false);
   const [recovery, help] = useState(false);
   const [error, fail] = useState("");
+  const [caseCategory, setCaseCategory] = useState<"Moderation"|"Receipt">("Receipt");
+  const invalid = useRef<HTMLInputElement>(null);
+  const supply = useRef<HTMLInputElement>(null);
   function change(field:keyof Draft, value:string) {
     edit({...draft,[field]:value,...(field==="template" && value==="Quick" ? {path:"Curve"} : {})}); show(false); setReview(null); fail("");
   }
@@ -60,34 +63,34 @@ export function ReleaseScreen({page, project, stage}: {page:Page; project:string
   switch (page) {
     case "studio": return <section className="card"><h2>Requested configuration</h2>
       <form onSubmit={e => {e.preventDefault(); if (!draft.name.trim() || !draft.symbol.trim() || !/^[1-9][0-9]*$/.test(draft.supply)) {
-        fail("Enter a name, symbol and positive whole number of base units."); return;
+        fail("Enter a name, symbol and positive whole number of base units."); if (!/^[1-9][0-9]*$/.test(draft.supply)) supply.current?.focus(); return;
       } fail(""); show(true);}}>
         <label>Template<select value={draft.template} onChange={e=>change("template",e.target.value)}><option>Quick</option><option>Advanced</option></select></label>
         <label>Project name<input required value={draft.name} onChange={e=>change("name",e.target.value)}/></label>
         <label>Symbol<input required value={draft.symbol} onChange={e=>change("symbol",e.target.value)}/></label>
-        <label>Fixed supply in base units<input required inputMode="numeric" value={draft.supply} onChange={e=>change("supply",e.target.value)}/></label>
+        <label>Fixed supply in base units<input ref={supply} aria-invalid={Boolean(error && !/^[1-9][0-9]*$/.test(draft.supply))} aria-describedby={error ? "draft-error" : undefined} required inputMode="numeric" value={draft.supply} onChange={e=>change("supply",e.target.value)}/></label>
         <label>Launch path<select value={draft.path} onChange={e=>change("path",e.target.value)}><option>Curve</option>{draft.template==="Advanced" && <option>Direct pool</option>}</select></label>
         <p>Solana · Synthetic token · 0 decimals. Team and ecosystem allocations disabled. Creator buy off.</p>
         <p>Mint and freeze authority overrides unavailable. Fee terms and protection unknown.</p>
-        {error && <p role="alert">{error}</p>}<button>Preview draft</button></form>
+        {error && <p id="draft-error" role="alert">{error}</p>}<button>Preview draft</button></form>
       {preview && <section aria-label="Draft preview"><h2>Draft preview</h2><p>{draft.name} ({draft.symbol}) · {draft.template} · {draft.path}</p>
         <p>{draft.supply} synthetic token base units · 0 decimals</p><p>In-memory configuration. No token or pool created.</p>
         <p>{draft.path==="Curve" ? "Graduation backing accrues from buyers. Virtual reserves are for pricing only." : "Upfront liquidity requirement unknown."}</p>
-        <button onClick={()=>saveDraft({...draft})}>Save local fixture draft</button>
+        <button disabled={!available} onClick={()=>saveDraft({...draft})}>Save local fixture draft</button>
         {saved && <p role="status">{saved.name} · Saved locally with {saved.supply} base units. No token or pool created.</p>}
         <button onClick={()=>inspectIntent({action:"Create",units:draft.supply,identity:draft.name,origin:"studio"})}>Inspect creation disclosures</button></section>}</section>;
     case "project": return <>{projectInfo}<section className="card"><h2>Price and trade history</h2><table><caption>Archived market observations · Synthetic</caption><thead><tr>
         <th scope="col">Trading pair</th><th scope="col">Price series</th><th scope="col">Coverage</th></tr></thead>
         <tbody><tr><td>Pair unqualified</td><td>Series unavailable</td><td>Unknown</td></tr></tbody></table>
       <Facts labels={["Fixed supply","Sold and remaining inventory","Team inventory","Net pool reserves","Actual quote backing","Virtual pricing reserves","Final-fill evidence","Venue pause","LP protection"]}/>
-      <h2>Curve intent</h2><form onSubmit={e=>{e.preventDefault(); if (!/^[1-9][0-9]*$/.test(ticket.units)) {fail("Enter a positive whole number of base units."); return;}
+      <h2>Curve intent</h2><form onSubmit={e=>{e.preventDefault(); if (!/^[1-9][0-9]*$/.test(ticket.units)) {fail("Enter a positive whole number of base units."); invalid.current?.focus(); return;}
         inspectIntent({action:ticket.side,units:ticket.units,identity:project!,origin:"project"});}}>
         <label>Side<select value={ticket.side} onChange={e=>{setTicket({...ticket,side:e.target.value});setReview(null);}}><option>Buy</option><option>Sell</option></select></label>
-        <label>Requested base units<input inputMode="numeric" required value={ticket.units} onChange={e=>{setTicket({...ticket,units:e.target.value});setReview(null);fail("");}}/></label>
-        <p>Asset and decimals unqualified. Fixture intent only.</p>{error && <p role="alert">{error}</p>}<button>Inspect trade disclosures</button></form>
+        <label>Requested base units<input ref={invalid} aria-invalid={Boolean(error)} aria-describedby={error ? "ticket-error" : undefined} inputMode="numeric" required value={ticket.units} onChange={e=>{setTicket({...ticket,units:e.target.value});setReview(null);fail("");}}/></label>
+        <p>{ticket.side==="Buy" ? "Requested quote asset debit; minimum token receipt unknown." : "Requested token debit; minimum quote asset receipt unknown."} Asset and decimals unqualified. Fixture intent only.</p>{error && <p id="ticket-error" role="alert">{error}</p>}<button disabled={!available}>Inspect trade disclosures</button></form>
       <Links pages={["lifecycle","claims","community","activity","support"]}/></section></>;
     case "review": return <section className="card"><h2>{review ? review.action+" intent" : "No selected intent"}</h2>
-      {review && <p>{review.identity} · {review.units} requested base units · Simulation / Demo</p>}
+      {review && <p>{review.identity} · {review.units===null ? "Requested amount unknown" : review.units+" requested base units"} · Simulation / Demo</p>}
       <p>Token prices and liquidity can change. You can lose funds. Observations may be incomplete or stale. A quote is not a guarantee of execution or outcome.</p>
       <StateBanner state="frontier-pending">Quote incomplete — cannot authorize. F3 binding, eligibility and signer authority are unavailable. This simulation grants no authority.</StateBanner>
       <h2>Fee waterfall</h2><Facts labels={waterfall}/><h2>Terms and bounds</h2><Facts labels={bounds}/>
@@ -104,6 +107,7 @@ export function ReleaseScreen({page, project, stage}: {page:Page; project:string
     case "claims": return <>{projectInfo}<section className="card"><h2>Fund classes and rights</h2>
       <Facts labels={["User funds","Restricted programme funds","Beneficiary liabilities","Bark operating money","Earned creator fees","Restricted support","Protected LP principal","Recoverable reserves","Beneficiary and split instruction","Accrual period","Fractional carry","Allocated backing","Reserved requests","Disputed residual","Charge and threshold","Native asset owed","Funded entitlement","Delivered and reconciled"]}/>
       <StateBanner state="frontier-pending">Claimability unknown. F5 and F10 payout evidence unavailable. Receipt records alone cannot establish entitlement.</StateBanner>
+      <button disabled={!available} onClick={()=>inspectIntent({action:"Claim",units:null,identity:project!,origin:"claims"})}>Inspect claim disclosures</button>
       <Links pages={["activity","support"]}/></section></>;
     case "account": return <section className="card"><h2>Session and wallet</h2><p>Signed out · Demo simulation · No approved wallet host.</p>
       <Facts labels={["Identity proof","Selected chain binding","Spending grant","Proof freshness","Qualified balances"]}/>
@@ -112,8 +116,9 @@ export function ReleaseScreen({page, project, stage}: {page:Page; project:string
       <Links pages={["activity","support","register"]}/></section>;
     case "community": return <>{projectInfo}<section className="card"><h2>Creator announcements</h2><p>No visible announcements in this fixture view.</p>
       <h2>Moderated chat</h2><p>No visible messages in this fixture view. Author verification unknown.</p>
-      <p>Posting and moderation require a scoped grant. Appeal assignment unavailable.</p><Links pages={["support","project"]}/></section></>;
-    case "support": return <CaseTrail/>;
+      <p>Posting and moderation require a scoped grant. Appeal assignment unavailable.</p>
+      <a href="#support" onClick={()=>setCaseCategory("Moderation")}>Inspect appeal support options</a><Links pages={["support","project"]}/></section></>;
+    case "support": return <CaseTrail initialSubject={caseCategory} available={available}/>;
     default: return null;
   }
 }

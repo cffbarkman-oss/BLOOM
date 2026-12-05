@@ -29,7 +29,7 @@ export function sheet(sequential = false): FeeSheet {
 export const clock = () => ({ now: 189, height: 500n, validHash: true, trusted: true, generation: 1n });
 const X = { chain: "synthetic-chain", assetId: "X", decimals: 0 };
 const G = { ...X, assetId: "G" };
-export function grant(id: string, operation = "op", x = 1_000n, gas = 40n): Grant {
+export function grant(id: string, operation = "op", x = 1_000n, gas = 40n, inputCap = 1_000n): Grant {
   const fee = (n: bigint, asset = X) => ({ amount: { units: n, asset }, exactUnits: { numerator: n, denominator: 1n } });
   const terms = { ...fixture, sheet: sheet(), sheetExpiry: 220, grossInput: fee(x).amount, messageFee: fee(10n, G).amount,
     accountReserve: fee(gas - 10n, G).amount, recoveryRecipient: "payer",
@@ -39,7 +39,7 @@ export function grant(id: string, operation = "op", x = 1_000n, gas = 40n): Gran
     recipient: "recipient", idempotencyKey: "review-" + id, minimumReceipt,
     expiry: { expiresAt: 200, freshness: { quotedAt: 100, lastValidBlockHeight: 500n } }, waterfall, costs,
     recoveryConditions: "synthetic original payer only", cancellationConditions: "synthetic pre-dispatch proof",
-    totalPotentialDebit, aggregateRetryBound: { maxAttempts: 2, totalPotentialDebit: [fee(1_000n).amount, fee(50n, G).amount] } };
+    totalPotentialDebit, aggregateRetryBound: { maxAttempts: 2, totalPotentialDebit: [fee(inputCap).amount, fee(50n, G).amount] } };
   const review = reviewQuote(quote, { account: "payer", role: "owner", operation, sheetVersion: "synthetic-v1",
     generation: 1n, operationExpiry: 210, evidenceExpiry: 195, sheetExpiry: 220 }, terms);
   acceptances.accept(review.scope.account, currentTerms(review), currentTerms(review));

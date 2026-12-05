@@ -38,6 +38,7 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A17b](../handoff/astra-A17b-f15-slices-synthetic.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q06-UNASSIGNED, ASSUME-Q09-NO-CALIBRATION-SOURCE | Test-profile pause, role review and calibration mechanics. G7, G8 and G11 remain open. |\n" +
   "| [A18](../handoff/astra-A18-f12-ui-foundation.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic dark web preview only. Q13 and independent G9 review remain open. |\n" +
   "| [A19](../handoff/astra-A19-f12-r1-screens.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | Fixture screens and read-only devnet smoke. F3 review binding and atomic consumption pending. |\n" +
+  "| [A19b](../handoff/astra-A19b-f12-r1-pending-pass.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE, ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE | Synthetic release-one fixtures and isolated transfer rehearsal. Devnet buy and independent G9 review pending. |\n" +
   "| [A20](../handoff/astra-A20-f12-r2-screens.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic reads only. Listing appeal dispositions require Q07. |\n" +
   "| [A21](../handoff/astra-A21-f13-independent-review.md) | None | STOP at reviewer selection. The assigned model authored code in scope. |\n");
 const gates = json("gates.json");
