@@ -305,6 +305,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs)
 - [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs)
 - [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs)
+- [scripts/frontier/f15-calibration.synthetic.mjs](../../scripts/frontier/f15-calibration.synthetic.mjs)
 - [scripts/frontier/f2-parity.synthetic.mjs](../../scripts/frontier/f2-parity.synthetic.mjs)
 - [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs)
 - [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs)
@@ -314,6 +315,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs)
 - [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs)
 - [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs)
+- [scripts/frontier/recorded-candidates.mjs](../../scripts/frontier/recorded-candidates.mjs)
 - [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
@@ -1140,12 +1142,14 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `parseAssumptions`, `parseHandoff`, `parseHistory` |
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
-| [scripts/frontier/f2-parity.synthetic.mjs](../../scripts/frontier/f2-parity.synthetic.mjs) | `JSON.stringify`, `URL` |
+| [scripts/frontier/f15-calibration.synthetic.mjs](../../scripts/frontier/f15-calibration.synthetic.mjs) | `JSON.stringify` |
+| [scripts/frontier/f2-parity.synthetic.mjs](../../scripts/frontier/f2-parity.synthetic.mjs) | `JSON.stringify` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `.json`, `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `.json`, `JSON.stringify` |
 | [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
+| [scripts/frontier/recorded-candidates.mjs](../../scripts/frontier/recorded-candidates.mjs) | `URL` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |

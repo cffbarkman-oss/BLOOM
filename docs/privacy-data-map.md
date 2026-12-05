@@ -660,6 +660,9 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/frontier/localnet-wallet.mjs` | `23135f9d9566dd72-592174d0aa778cf9-d680e5c2ca3309e3-e4fda978cf74dde5` |
 | `nonstore` | `packages/frontier-liquidity/src/controller.synthetic.ts` | `088e770fb4650931-c2684a51e75629d7-7db32b4f4d6bbf32-ff9784b74c82198a` |
 | `execution` | `packages/frontier-migration/src/coordinator.synthetic.ts` | `7f68fad4e0d11e68-30b57b6d13b17ac0-7f890c80241ef2e1-4280e3866e3cc8df` |
+| `nonstore` | `packages/frontier-curve/src/calibration.synthetic.ts` | `8f3fb9183e7a11ba-522d3fccab81cc49-9d4907127137928d-5d35629f245d1cd6` |
+| `support` | `packages/frontier-ledger/src/payment-review.synthetic.ts` | `7a34c598e8a2e0d8-a6a950abc5da1ad7-dacc00b9e02ce712-77f9b6e448e0a5ca` |
+| `evidence` | `packages/frontier-solana/src/pause.synthetic.ts` | `36dd37bf95e7b3f4-2387aec998c96699-0e4dbf509b681f62-2d301b3c2f76ca5f` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.
 
@@ -668,3 +671,6 @@ A12b localnet program state falls under project history. It stores synthetic pos
 A13b stores synthetic launch bindings, plans, reservation phases, attributed receipts and graduation markers in an in-memory execution journal. Execution retention and deletion review remain open.
 
 F14 synthetic terms acceptance joins the execution group. It records the subject, scope, document version and digest, and acceptance time. The Q05 retention review stays open.
+
+A17b holds synthetic payment terms, revision, effective principals and fixture attestation references in memory per proposal. The pause registry holds synthetic layout identifiers, account bindings and freshness limits for the lifetime of a test decoder. Support and evidence retention reviews remain open. Calibration uses a call-local set to reject duplicate sample IDs.
+The shared recorded-candidate reader checks the existing S80 directories and reads validated evidence through the corpus reader. The F15 report emits aggregate intake counts.

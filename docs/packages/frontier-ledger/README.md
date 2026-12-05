@@ -22,4 +22,4 @@ Markers for this package are recorded in the [Frontier TODO registry](../../fron
 
 ## Tests
 
-Three test files under `packages/frontier-ledger/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.
+`npm test` runs the suites under `packages/frontier-ledger/test`. The F15 rehearsal checks effective principal independence, review invalidation, races and replay. Approval and execution require Q06. Fixtures are synthetic and carry `"synthetic": true`.
