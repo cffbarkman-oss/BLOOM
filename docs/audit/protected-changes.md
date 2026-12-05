@@ -29,3 +29,8 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:packages/frontier-*/ | 02e568a84dea933b4137f8b868e0a0edc1da505be8295383c12f957826104d8a | b21318d | A03b synthetic fee waterfall and atomic consent store on runner base | frontier review: pending |
 | whole:packages/frontier-*/ | 004c63081771dcca8423203f0f27284393fcddb3626a4bb36ae16e0865938de5 | e085a1f | A04b synthetic F4 reconciliation and shared F3 resource fencing on runner base | frontier review: pending |
 | whole:packages/frontier-*/ | 957b178269855f5c3402e49da827fbccd89b9603bcf6d38fda26aad1f6ef16a7 | a0b606f | A05b test-profile F5 ledger, versioned claims, segregated expenses and independent synthetic oracle | frontier review: pending |
+| packages/auth/src/binding-store-file.ts#FileTelegramBindingStore | 8efb673a1ca0d7c34c489b5a23658188cd7ca97bb937cf0d531d9bfe9e902a1c | 213eff7 | AUD-029 stages mutations and AUD-184 propagates read errors | frontier review: pending |
+| packages/simulate/src/honeypot.ts#classifySimulation | a4e92e060936b6cb7ada0c8b4ad1347b0dffe2d5fa534136f1bc04d688d762b0 | 213eff7 | AUD-043 requires an explicit success result | frontier review: pending |
+| whole:packages/auth/ | 4bec5f047efb33b7bf90267edb03646842c1500f791178bd64d6d8abc43f78ac | 213eff7 | AUD-029 and AUD-184 synthetic binding storage checks | frontier review: pending |
+| whole:packages/simulate/ | 358425cffad5b60ce3ed9da36a248ae28149e7a280b8cc896094a71609244148 | 213eff7 | AUD-043 missing execution result regression | frontier review: pending |
+| whole:packages/launch/ | 45eb682d4c08ebab8a1d5248f7390c73065468fb9ff3e56215d5504f58c847d5 | 213eff7 | AUD-050 Q03 characterization of residual on the collected fee | frontier review: pending |

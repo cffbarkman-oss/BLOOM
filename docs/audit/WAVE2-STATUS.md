@@ -367,3 +367,13 @@ names for the locally fixed or partial findings. The audit-regressions gate
 checks their active results. See [mutation-check disposition](MUTATION-CHECK.md)
 for the separate verification limits; no historical fix was reverted, no mutation
 result was observed, and no remediation status or fix commit is superseded here.
+
+## Astra A07b per-ID remediation on 213eff7
+
+| ID | Status | Commit | Regression / remaining work |
+| --- | --- | --- | --- |
+| AUD-029 | frontier | — | File binding mutations publish after rename. The failed-write synthetic regression passes. Independent G8 review and durable multi-writer controls remain open. |
+| AUD-043 | frontier | — | Sellability requires an explicit null execution result. Synthetic missing-result regression passes. G8 review pending. |
+| AUD-044 | open | — | Hard STOP. The existing unattributed custom-code test requires a high-severity token rejection. See the A07b handoff for the conflicting expectation. |
+| AUD-050 | open | — | Q03 decision needed on rate basis and residual owner. Synthetic characterization covers the exactly divisible example. The non-test decision fence remains outstanding. |
+| AUD-184 | frontier | — | Read errors other than missing files now propagate. The directory-read regression passes. Legacy corrupt-JSON recovery and G8 review remain open. |

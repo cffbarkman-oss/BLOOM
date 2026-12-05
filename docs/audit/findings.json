@@ -491,9 +491,9 @@
     ],
     "area": "surface",
     "moneyMoving": true,
-    "status": "document-only",
+    "status": "frontier",
     "partId": "INP-006",
-    "statusSource": "docs/audit/FIX-STATUS.md:35",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:375",
     "commit": null
   },
   {
@@ -705,9 +705,9 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "document-only",
+    "status": "frontier",
     "partId": "PLN-008",
-    "statusSource": "docs/audit/FIX-STATUS.md:49",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:376",
     "commit": null
   },
   {
@@ -720,9 +720,9 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "document-only",
+    "status": "open",
     "partId": "PLN-009",
-    "statusSource": "docs/audit/FIX-STATUS.md:50",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:377",
     "commit": null
   },
   {
@@ -823,9 +823,9 @@
     ],
     "area": "planners",
     "moneyMoving": true,
-    "status": "document-only",
+    "status": "open",
     "partId": "PLN-016",
-    "statusSource": "docs/audit/FIX-STATUS.md:56",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:378",
     "commit": null
   },
   {
@@ -3091,10 +3091,10 @@
     ],
     "area": "surface",
     "moneyMoving": true,
-    "status": "open",
+    "status": "frontier",
     "partId": "R4-016",
     "round": 4,
-    "statusSource": null,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:379",
     "commit": null
   },
   {

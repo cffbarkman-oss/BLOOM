@@ -17,13 +17,13 @@ needs a credential or a running system, partial-human needs a person to label or
 | --- | --- | --- | --- | --- | --- |
 | 1 | Own the decoder layer | built | 181 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 164 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
-| 3 | Configurable launch parameters | built | 52 | bounds reject the configurations that make a launch unfair | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
+| 3 | Configurable launch parameters | built | 53 | bounds reject the configurations that make a launch unfair | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 58 | an expired blockhash is refused before submission | eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |
 | 5 | Concentration, clustering, bundle detection | built | 101 | measures bundled share of total tokens | HHI, top-N, union-find clusters, bundle heuristics |
-| 6 | Decaying fee schedule | built | 52 | a linear schedule starts at the cliff and lands exactly on the floor | fixed, linear and exponential with floor convergence |
-| 7 | Reserved supply with staged release | built | 52 | the final round releases exactly the reserved amount | rounds summing to 10000 bps, floored once |
+| 6 | Decaying fee schedule | built | 53 | a linear schedule starts at the cliff and lands exactly on the floor | fixed, linear and exponential with floor convergence |
+| 7 | Reserved supply with staged release | built | 53 | the final round releases exactly the reserved amount | rounds summing to 10000 bps, floored once |
 | 8 | Milestone-based creator fees | built | 31 | creator fee rises as volume crosses milestones | monotonic rates capped at 10% |
-| 9 | Creator + holder fee routes | partial-code | 52 | payouts sum exactly to the fee, with dust in the protocol share | instruction encoding, plan order, signing, and a full launch executed on a local validator with on-chain assertions |
+| 9 | Creator + holder fee routes | partial-code | 53 | payouts sum exactly to the fee, with dust in the protocol share | instruction encoding, plan order, signing, and a full launch executed on a local validator with on-chain assertions |
 | 10 | Order entry: pre-computed orders, total cost | partial-code | 29 | an expired quote cannot be signed, and cancels instead | order state machine, expiry guard, cost preview, four triggers, keeper, and a file-backed order store served over HTTP |
 | 11 | Charting on lightweight-charts | partial-code | 31 | candles carry open, high, low, close and volume | data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed |
 | 12 | Referral graph + tiered cashback | built | 31 | referral splits a fee across three levels, exactly | tiers, three-level split with ceiling, dust to platform |
@@ -33,7 +33,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 16 | Authenticity: lookalike + signed claims | partial-code | 108 | tampering with any signed field breaks verification | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 123 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 405 | the envelope has items and a cursor only when more remain | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
-| 19 | Honeypot detection via sell simulation | partial-deploy | 10 | a token-program rejection is a honeypot | request builder and classifier built; live run needs a funded account |
+| 19 | Honeypot detection via sell simulation | partial-deploy | 11 | a token-program rejection is a honeypot | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial-deploy | 55 | each interval is measured between the right pair of moments | span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies |
 | 21 | Wallet Standard integration | partial-code | 8 | a wallet missing a required feature is incompatible and says which | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | the per-user vendor is free where the per-signature vendor is not | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |

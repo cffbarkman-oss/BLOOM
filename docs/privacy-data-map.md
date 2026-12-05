@@ -208,7 +208,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/api/src/wire-listing.ts` | `573a31e1f5726286-05f0330b76b5ee63-52f4f8a0e41ffe46-45256209ec254b8c` |
 | `nonstore` | `packages/api/src/wire-privacy.ts` | `b5a53332462036b2-dfa373ffdc1d6996-13356be406a91f14-ef020100e2203254` |
 | `nonstore` | `packages/api/src/wire-social.ts` | `7a264c53b1f9bacf-38b6dcec1973a968-e1feea23c669561a-5516351369eb9be2` |
-| `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `9a30b4e24c50526c-c5cccbab1aefc1f6-7a01fd5e32ce4c44-68062211f9733818` |
+| `auth-bindings` | `packages/auth/src/binding-store-file.ts` | `93fa4499e4fb92cd-ab819be76bbe3cca-5a33683534695c30-80e93f62afd0670a` |
 | `auth-keys` | `packages/auth/src/keys.ts` | `8659f230426f58f8-699061cf9be5061c-d7c0f00d600d4f54-ce2af73c921b6a16` |
 | `auth-bindings` | `packages/auth/src/telegram-binding.ts` | `02f76db5ae887571-56bc6b1bfb6fa646-7cbf9acebf58ec0c-d896363c97b51a2e` |
 | `nonstore` | `packages/bags/src/index.ts` | `10fddfafc63f1b3b-46925517941a6ec4-ebb159b90def439c-d17f404a462a17f7` |
@@ -653,3 +653,5 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/frontier-ledger-properties.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `scripts/frontier/devnet-meteora.mjs` | `f8c14bb9ce24b24d-fecda5acdad7d7b4-4d5a2bdef2705fe7-858441f099b06366` |
 | `nonstore` | `scripts/frontier/localnet-wallet.mjs` | `23135f9d9566dd72-592174d0aa778cf9-d680e5c2ca3309e3-e4fda978cf74dde5` |
+
+A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.

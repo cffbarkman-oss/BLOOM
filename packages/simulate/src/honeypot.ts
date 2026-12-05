@@ -85,12 +85,15 @@ function customCode(error: unknown): number | null {
  * fees, an RPC timeout - is evidence about the test, and must not be reported as theft.
  */
 export function classifySimulation(response: SimulationResponse): VerdictDetail {
-  const value = response.value;
-  if (value === undefined) {
+  const value = response?.value;
+  if (value == null || typeof value !== "object" || Array.isArray(value)) {
     return { verdict: "unknown", honeypot: false, reasons: ["no simulation value in response"] };
   }
 
-  if (value.err === null || value.err === undefined) {
+  if (!Object.hasOwn(value, "err") || value.err === undefined) {
+    return { verdict: "unknown", honeypot: false, reasons: ["simulation execution result is missing"] };
+  }
+  if (value.err === null) {
     return { verdict: "sellable", honeypot: false, reasons: ["sell path executed without error"] };
   }
 

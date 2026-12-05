@@ -11,3 +11,5 @@ A07 stopped at the launch fee contract review. This document records the threats
 | Activation | A fixture or test adapter makes binding reachable before approval. | Exercise the public composition entry points with Q02 unanswered. Require rejection before binding state or external effects change. |
 
 External review and implementation evidence remain pending for each boundary.
+
+A07b staged file-store mutations before rename and tested failed issuance and a failed startup read with synthetic local files. The existing corrupt-JSON recovery test still requires automatic replacement. Independent reviewers must assess that recovery contract, multiple processes opening the same snapshot, and durable one-use consumption before any binding activation. Auth metadata, message domain, challenge lifetime and the Q02 activation fence remain outstanding.

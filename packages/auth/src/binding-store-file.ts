@@ -2,7 +2,7 @@
  * A file-backed binding store, so a restart does not forget who owns which chat.
  *
  * Composition over inheritance: the in-memory store owns the rules, this class owns the file. Every mutation that
- * changes state writes atomically (temp file then rename) and only after the in-memory operation succeeded. A
+ * changes state stages a snapshot, persists it by rename, then publishes it in memory. A
  * corrupt file is treated as empty and is overwritten on the next write, rather than crashing the bot on boot.
  */
 
@@ -11,29 +11,34 @@ import { TelegramBindingStore, type IssueResult, type TelegramBindingOptions } f
 import type { BindingReason } from "./telegram-binding.js";
 
 export class FileTelegramBindingStore {
-  private readonly store: TelegramBindingStore;
+  private store: TelegramBindingStore;
+  private readonly options: TelegramBindingOptions;
   private readonly path: string;
 
   constructor(path: string, options: TelegramBindingOptions = {}) {
     this.path = path;
+    this.options = { ...options };
     let loaded: TelegramBindingStore;
     try {
       loaded = TelegramBindingStore.fromJSON(JSON.parse(readFileSync(path, "utf8")), options);
-    } catch {
+    } catch (error) {
+      if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       loaded = new TelegramBindingStore(options);
     }
     this.store = loaded;
   }
 
   issue(chatId: string, wallet: string): IssueResult {
-    const result = this.store.issue(chatId, wallet);
-    if (result.challenge !== null) this.persist();
+    const candidate = this.stage();
+    const result = candidate.issue(chatId, wallet);
+    if (result.challenge !== null) this.publish(candidate);
     return result;
   }
 
   confirm(chatId: string, signatureBase64: string): { ok: true; wallet: string } | { ok: false; reason: BindingReason } {
-    const result = this.store.confirm(chatId, signatureBase64);
-    if (result.ok) this.persist();
+    const candidate = this.stage();
+    const result = candidate.confirm(chatId, signatureBase64);
+    if (result.ok) this.publish(candidate);
     return result;
   }
 
@@ -42,8 +47,9 @@ export class FileTelegramBindingStore {
   }
 
   unbind(chatId: string): boolean {
-    const removed = this.store.unbind(chatId);
-    if (removed) this.persist();
+    const candidate = this.stage();
+    const removed = candidate.unbind(chatId);
+    if (removed) this.publish(candidate);
     return removed;
   }
 
@@ -51,9 +57,14 @@ export class FileTelegramBindingStore {
     return this.store.toJSON();
   }
 
-  private persist(): void {
+  private stage(): TelegramBindingStore {
+    return TelegramBindingStore.fromJSON(this.store.toJSON(), this.options);
+  }
+
+  private publish(candidate: TelegramBindingStore): void {
     const tmp = this.path + ".tmp";
-    writeFileSync(tmp, JSON.stringify(this.store.toJSON(), null, 2) + String.fromCharCode(10));
+    writeFileSync(tmp, JSON.stringify(candidate.toJSON(), null, 2) + String.fromCharCode(10));
     renameSync(tmp, this.path);
+    this.store = candidate;
   }
 }
