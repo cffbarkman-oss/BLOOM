@@ -29,14 +29,14 @@ export function sheet(sequential = false): FeeSheet {
 export const clock = () => ({ now: 189, height: 500n, validHash: true, trusted: true, generation: 1n });
 const X = { chain: "synthetic-chain", assetId: "X", decimals: 0 };
 const G = { ...X, assetId: "G" };
-export function grant(id: string, operation = "op", x = 1_000n, gas = 40n, inputCap = 1_000n): Grant {
-  const fee = (n: bigint, asset = X) => ({ amount: { units: n, asset }, exactUnits: { numerator: n, denominator: 1n } });
+export function grant(id: string, operation = "op", x = 1_000n, gas = 40n, inputCap = 1_000n, inputAsset = X, recipient = "recipient"): Grant {
+  const fee = (n: bigint, asset = inputAsset) => ({ amount: { units: n, asset }, exactUnits: { numerator: n, denominator: 1n } });
   const terms = { ...fixture, sheet: sheet(), sheetExpiry: 220, grossInput: fee(x).amount, messageFee: fee(10n, G).amount,
     accountReserve: fee(gas - 10n, G).amount, recoveryRecipient: "payer",
     recipients: { service: "service", creator: "creator", restrictedSupport: "restricted", venueOrLp: "lp" } };
   const { minimumReceipt, waterfall, costs, totalPotentialDebit } = priceTerms(terms);
-  const quote: Quote = { id, action: "transfer", route: { id: "route", kind: "other" }, asset: X, payer: "payer",
-    recipient: "recipient", idempotencyKey: "review-" + id, minimumReceipt,
+  const quote: Quote = { id, action: "transfer", route: { id: "route", kind: "other" }, asset: inputAsset, payer: "payer",
+    recipient, idempotencyKey: "review-" + id, minimumReceipt,
     expiry: { expiresAt: 200, freshness: { quotedAt: 100, lastValidBlockHeight: 500n } }, waterfall, costs,
     recoveryConditions: "synthetic original payer only", cancellationConditions: "synthetic pre-dispatch proof",
     totalPotentialDebit, aggregateRetryBound: { maxAttempts: 2, totalPotentialDebit: [fee(inputCap).amount, fee(50n, G).amount] } };

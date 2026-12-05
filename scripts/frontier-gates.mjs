@@ -41,7 +41,8 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A19b](../handoff/astra-A19b-f12-r1-pending-pass.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE, ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE | Synthetic release-one fixtures and isolated transfer rehearsal. Devnet buy and independent G9 review pending. |\n" +
   "| [A20](../handoff/astra-A20-f12-r2-screens.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic reads only. Listing appeal dispositions require Q07. |\n" +
   "| [A20b](../handoff/astra-A20b-f12-r2-appeal-pending.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | Read-only synthetic listing history. Q07 appeal policy pending. |\n" +
-  "| [A21](../handoff/astra-A21-f13-independent-review.md) | None | STOP at reviewer selection. The assigned model authored code in scope. |\n");
+  "| [A21](../handoff/astra-A21-f13-independent-review.md) | None | STOP at reviewer selection. The assigned model authored code in scope. |\n" +
+  "| [A22](../handoff/astra-A22-synthetic-e2e-composition.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE, ASSUME-SETTLEMENT-OPTION-3 | In-process composition in the test profile. G4 review open. |\n");
 const gates = json("gates.json");
 if (gates.length !== 11 || !gates.every((g,i) => g.id === "G" + (i+1) && g.status === "open" &&
   [g.definition,g.signers,g.evidence].every(v => typeof v === "string" && v.trim()))) throw Error("Invalid review gates");

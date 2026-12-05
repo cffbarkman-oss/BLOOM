@@ -187,7 +187,9 @@ export function renderIndex(documents, history) {
   // prospective trailer within the latest round (including a split r2 item).
   const lastRound = astra.at(-1)?.id.slice(0, 7);
   const round = astra.filter(({ id }) => id.slice(0, 7) === lastRound);
-  const latestAstra = (round.filter(({ id }) => /[a-z](?:-\d+)?$/.test(id)).at(-1) ?? round.at(-1))?.id;
+  // A01–A21 were round one. New round-two items after A21 have no suffix.
+  const secondRound = round.filter(({ id }) => /[a-z](?:-\d+)?$/.test(id) || idOrder(id) >= 22000);
+  const latestAstra = (secondRound.at(-1) ?? round.at(-1))?.id;
   const rows = parts.map((part) => {
     const latest = part.id === latestRunnerWave || part.id === latestAstra;
     const commits = history.get(part.id) ?? [];

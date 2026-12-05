@@ -192,6 +192,9 @@
     },
     {
       "path": "./packages/frontier-liquidity"
+    },
+    {
+      "path": "./packages/frontier-e2e"
     }
   ]
 }

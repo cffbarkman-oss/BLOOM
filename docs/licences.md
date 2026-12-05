@@ -30,6 +30,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/frontier` | @bark/frontier | 0.1.0 | MIT | `node_modules/@bark/frontier` |
 | `packages/frontier-compliance` | @bark/frontier-compliance | 0.1.0 | MIT | `node_modules/@bark/frontier-compliance` |
 | `packages/frontier-curve` | @bark/frontier-curve | 0.1.0 | MIT | `node_modules/@bark/frontier-curve` |
+| `packages/frontier-e2e` | @bark/frontier-e2e | 0.1.0 | MIT | `node_modules/@bark/frontier-e2e` |
 | `packages/frontier-fees` | @bark/frontier-fees | 0.1.0 | MIT | `node_modules/@bark/frontier-fees` |
 | `packages/frontier-gates` | @bark/frontier-gates | 0.1.0 | MIT | `node_modules/@bark/frontier-gates` |
 | `packages/frontier-ledger` | @bark/frontier-ledger | 0.1.0 | MIT | `node_modules/@bark/frontier-ledger` |
