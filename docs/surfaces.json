@@ -1397,6 +1397,58 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Visible-only matches and suggestions; versioned ranking components; null means unknown."
+    },
+    "/v1/wallet-tracking": {
+      "cli": null,
+      "why": "Private wallet tracking needs a bound user and synthetic opt-in",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Private tracked address records with scoped pagination"
+    },
+    "/v1/wallet-tracking/track": {
+      "cli": null,
+      "why": "Synthetic tracking metadata writes require explicit host authority",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Private tracking record, no wallet action"
+    },
+    "/v1/wallet-tracking/:trackingId/delete": {
+      "cli": null,
+      "why": "Synthetic tracking metadata writes require explicit host authority",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Private tracking record deletion acknowledgement"
+    },
+    "/v1/wallet-tracking/:trackingId/activity": {
+      "cli": null,
+      "why": "Private activity needs an active owned tracking record",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Finalized synthetic observations with partial or unknown coverage and unknown gaps"
     }
   }
 }

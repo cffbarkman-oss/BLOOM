@@ -27,3 +27,5 @@ export type { R2WatchlistPorts, R2EmbedPorts } from "./routes/r2/conditional.js"
 export type { NotificationOptions, NotificationPrincipalBinding } from "./routes/notify/http.js";
 
 export type { SearchOptions } from "./routes/search/http.js";
+
+export type { WalletTrackingOptions, WalletTrackingPrincipalBinding } from "./routes/wallet-tracking/http.js";

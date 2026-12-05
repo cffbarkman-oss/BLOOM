@@ -19,6 +19,7 @@ may itself contain a credential; never track actual values or put them in logs o
 | `E2E_RPC_URL` | `scripts/e2e.mjs` (explicit `--live` branch) | The existing live mode defaults to a public RPC when unset. The default offline e2e run does not read this variable or call the network. |
 | `BARK_ENV` | `scripts/seed.mjs` | The offline synthetic seed refuses writes in production; an unset value is not a production safety designation. |
 | `BARK_METRICS_ENABLED` | `@bark/server` | Unset/empty/anything other than exact `1`: scrape disabled. Even when enabled, explicit admin key scope is required. |
+| `BARK_WALLET_TRACKING` | `@bark/wallet-tracking` | Unset or exact `0`: off. Exact `1` opts in to the synthetic prototype only (Q14). Other values fail validation. No live source or real-purpose tracking is enabled. |
 | `BARK_LOG_WALLET_SALT` | `@bark/telemetry` | Without a private deployment salt of at least 32 trimmed characters, designated wallet association is redacted rather than hashed. |
 | `BARK_DATA_DIR` | `scripts/seed.mjs` | Seed refuses a missing or empty target. Supply an explicit dedicated synthetic directory under an existing parent; only recognized synthetic data may be replaced. |
 

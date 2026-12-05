@@ -17,7 +17,7 @@ webhook preview boundary, not legacy network senders.
   collection, transport scheduling or production persistence is enabled.
 - A host supplies trusted synthetic event observations and authorized recipients;
   the backend does not discover wallet owners, infer audience membership, or
-  follow tokens or wallets on-chain. Wallet tracking is excluded pending Q14.
+  follow tokens or wallets on-chain. The separate [private wallet tracking](wallet-tracking.md) synthetic adapter is off by default pending Q14.
 - Prefer neutral, fixed status templates and internal view references. Claims
   say only that status changed, not that a claim is payable, that a balance
   exists or that any calculation, eligibility or settlement is authoritative.
@@ -40,8 +40,8 @@ separate future work.
 Construct `NotificationEngine(parseNotificationConfig(config))` explicitly.
 The host may set a `Preference` for each `(userId, category, channel)` cell,
 then feed the normalized event adapters into `ingest(event, nowSeconds)`.
-There are six categories (`launch`, `lifecycle`, `claims`, `social`, `support`,
-`moderation`) and four channels (`in-app`, `email`, `push`, `webhook`). Missing
+There are seven categories (`launch`, `lifecycle`, `claims`, `social`, `support`,
+`moderation`, `wallet-activity`) and four channels (`in-app`, `email`, `push`, `webhook`). Missing
 preferences are not opt-in. A preference's optional quiet window uses an IANA
 zone and local `HH:mm` endpoints; a daily digest uses one local delivery slot
 rather than aggregating or dropping individual message rows. Quiet hours can
@@ -58,6 +58,7 @@ repeated day. The model schedules **visibility/intents only**.
 | Synthetic support case entry | Authorized case/subject binding and staff response or status record | Support view |
 | Synthetic social journal | Host-filtered audience; visible activity or relevant relationship record | Actor/author profile view |
 | Synthetic moderation journal | Exact action/appeal association, affected principal only | Own moderation view |
+| Synthetic wallet activity | Default-off feature, current owned tracking generation and explicit user opt-in | Generic in-app notice, private tracking list |
 
 Source adapters accept a trusted synthetic `SourceAudience` bound to the
 source record. They do not enumerate followers, accounts, holders or wallet
@@ -92,5 +93,6 @@ Unconfigured service returns 501, invalid credentials 401, missing grants
 403, and unavailable/foreign ack items 404 with no ownership distinction.
 Responses are no-store and use existing route windows. A cursor is only a
 page position, not authorization; an expired position restarts the own inbox
-page. The standalone read/draft client supports inbox reads only. The outbox
+page. The standalone read/draft client supports inbox reads only. The wallet category cannot create external intents and rechecks current
+tracking membership for inbox reads and acknowledgements. The outbox
 has no HTTP route, destination configuration or delivery/dequeue operation.

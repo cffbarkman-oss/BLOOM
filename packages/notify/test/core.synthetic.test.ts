@@ -42,6 +42,13 @@ test("preference matrix isolates all categories, channels and recipients", () =>
     for (const [j, channel] of NOTIFICATION_CHANNELS.entries()) {
       const optedIn = (i + j) % 2 === 0 ? "user-a" : "user-b";
       const optedOut = optedIn === "user-a" ? "user-b" : "user-a";
+      if (category === "wallet-activity") {
+        // Saved consent alone cannot enable the conditional category.
+        assert.equal(store.listInbox(optedIn, now).filter(row => row.category === category).length, 0);
+        assert.equal(store.listInbox(optedOut, now).filter(row => row.category === category).length, 0);
+        assert.equal(store.listOutbox(now).filter(row => row.category === category && row.channel === channel).length, 0);
+        continue;
+      }
       if (channel === "in-app") {
         assert.equal(store.listInbox(optedIn, now).filter(row => row.category === category).length, 1);
         assert.equal(store.listInbox(optedOut, now).filter(row => row.category === category).length, 0);
@@ -168,7 +175,7 @@ test("replay identity is per event and recipient, even for split audiences; conf
 });
 
 test("fixed status-only content never consumes amount, post body or arbitrary href", () => {
-  const store = new NotificationEngine(config);
+  const store = new NotificationEngine(config, { synthetic: true, enabled: true, allows: () => true });
   for (const category of NOTIFICATION_CATEGORIES) store.setPreference("user-a", preference({ category }));
   for (const kind of NOTIFICATION_CATEGORIES) {
     const untrusted = { ...event(`event-${kind}`, { kind, subjectId: "project:1" }), amount: 123456n, body: "raw body", href: "arbitrary" };
@@ -187,6 +194,7 @@ test("fixed status-only content never consumes amount, post body or arbitrary hr
   const claims = rows.find(row => row.category === "claims")!;
   assert.equal(claims.body, "Claims status changed.");
   assert.equal(claims.href, "/v1/views/r1/claims/project%3A1");
+  assert.equal(rows.find(row => row.category === "wallet-activity")!.href, "/v1/wallet-tracking");
 });
 
 test("inbox ack is idempotent, immutable and not a cross-user existence oracle", () => {

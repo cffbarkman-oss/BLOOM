@@ -41,6 +41,8 @@ export interface DecodedTradeFact {
   readonly quoteSize: bigint;
   readonly side?: "buy" | "sell";
   readonly block0Fee?: bigint;
+  /** Explicit participant from the decoded log, not account ownership. */
+  readonly trader?: string;
 }
 
 /** Raw identities from observed instruction bytes and resolved account lists.
@@ -107,7 +109,7 @@ const referenceVenues: readonly VenueDefinition[] = [
       const trade = decodeTradeEvent(data);
       assertMint(event, trade.mint.toString());
       return { baseSize: trade.tokenAmount, quoteSize: trade.layout === "v2" ? trade.quoteAmount : trade.solAmount,
-        side: trade.isBuy ? "buy" : "sell",
+        side: trade.isBuy ? "buy" : "sell", trader: trade.user.toString(),
         ...(trade.layout === "v2" && trade.block0Fee !== null ? {block0Fee: trade.block0Fee} : {}) };
     },
   },

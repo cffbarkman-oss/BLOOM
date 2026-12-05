@@ -11,7 +11,7 @@ export type IndexedFixtureTrade = FixtureEvent & {
 
 /** Adapt the existing indexer's trade envelope without changing quantities, computing
  * prices or inferring identity. The decoder's optional quote mint/trader are retained
- * in the durable input even though the current projection does not interpret them. */
+ * in the durable input; the projection carries explicit trader evidence. */
 export function fixtureTradeFromIndexer(event: EventEnvelope, binding: FixtureTradeBinding): IndexedFixtureTrade {
   if (binding.synthetic !== true || ("synthetic" in event && event.synthetic !== true) ||
       event.kind !== "trade" || event.mint !== binding.mint) {

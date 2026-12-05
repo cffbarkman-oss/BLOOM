@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { isNotificationTime, nextNotificationTime, parseNotificationConfig, parsePreference } from "./preferences.js";
 import {
   NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type InboxItem, type NotificationCategory, type NotificationChannel,
-  type NotificationConfig, type NotificationEvent, type NotificationRule, type OutboxMessage, type Preference,
+  type NotificationConfig, type NotificationEvent, type NotificationRule, type OutboxMessage, type Preference, type WalletActivityAccess,
 } from "./types.js";
 
 /** Closed, neutral status wording. Source content (including financial fields,
@@ -14,6 +14,7 @@ export const NOTIFICATION_RULES: readonly NotificationRule[] = Object.freeze([
   Object.freeze({ category: "social", title: "Social update", body: "Social activity observed.", view: "profile" } as const),
   Object.freeze({ category: "support", title: "Support update", body: "Support case status changed.", view: "support" } as const),
   Object.freeze({ category: "moderation", title: "Moderation update", body: "Moderation status changed.", view: "moderation" } as const),
+  Object.freeze({ category: "wallet-activity", title: "Wallet activity", body: "Wallet activity observed.", view: "wallet-tracking" } as const),
 ]);
 
 function href(rule: NotificationRule, subjectId: string): string {
@@ -21,6 +22,7 @@ function href(rule: NotificationRule, subjectId: string): string {
     case "support": return "/v1/views/r1/support";
     case "moderation": return "/v1/views/r2/moderation";
     case "profile": return `/v1/views/r2/profile/${encodeURIComponent(subjectId)}`;
+    case "wallet-tracking": return "/v1/wallet-tracking";
     default: return `/v1/views/r1/${rule.view}/${encodeURIComponent(subjectId)}`;
   }
 }
@@ -35,7 +37,10 @@ function requireId(id: unknown): asserts id is string {
   if (!validId(id)) throw new Error("Invalid notification identifier");
 }
 interface EventIdentity { readonly category: NotificationCategory; readonly subjectId: string; readonly observedAt: number; readonly expiresAt: number }
-interface PrivateInboxRow { readonly userId: string; readonly item: InboxItem; readonly notBefore: number; readonly expiresAt: number }
+interface PrivateInboxRow {
+  readonly userId: string; readonly item: InboxItem; readonly notBefore: number; readonly expiresAt: number;
+  readonly wallet?: { readonly subjectId: string; readonly observedAt: number; readonly eventId: string };
+}
 interface PrivateOutboxRow { readonly message: OutboxMessage; readonly expiresAt: number }
 
 /** A bounded, single-process synthetic store. No network, worker, durable or
@@ -44,6 +49,7 @@ interface PrivateOutboxRow { readonly message: OutboxMessage; readonly expiresAt
  * covered by these replay guarantees (TODO(Q08): qualified durable store). */
 export class NotificationEngine {
   readonly #config: NotificationConfig;
+  readonly #walletAccess: WalletActivityAccess["allows"] | undefined;
   readonly #preferences = new Map<string, Preference>();
   readonly #eventIdentities = new Map<string, EventIdentity>();
   readonly #seen = new Map<string, number>();
@@ -52,8 +58,17 @@ export class NotificationEngine {
   readonly #outbox = new Map<string, PrivateOutboxRow>();
   #lastTime = 0;
 
-  constructor(config: NotificationConfig) {
+  constructor(config: NotificationConfig, walletAccess?: WalletActivityAccess) {
     this.#config = parseNotificationConfig(config);
+    // TODO(Q14): default off independently of saved user preferences. Only a
+    // trusted synthetic host binding can enable any local wallet notice.
+    this.#walletAccess = walletAccess?.synthetic === true && walletAccess.enabled === true &&
+      typeof walletAccess.allows === "function" ? walletAccess.allows : undefined;
+  }
+
+  #allowsWallet(userId: string, subjectId: string, observedAt: number, eventId: string): boolean {
+    try { return this.#walletAccess?.(userId, subjectId, observedAt, eventId) === true; }
+    catch { return false; }
   }
 
   /** Missing preference is not permission. Revocation cancels pending in-app
@@ -89,7 +104,13 @@ export class NotificationEngine {
     for (const [id, row] of this.#eventIdentities) if (row.expiresAt <= nowSeconds) this.#eventIdentities.delete(id);
     for (const [id, expiry] of this.#seen) if (expiry <= nowSeconds) this.#seen.delete(id);
     for (const [id, expiry] of this.#dedupe) if (expiry <= nowSeconds) this.#dedupe.delete(id);
-    for (const [id, row] of this.#inbox) if (row.expiresAt <= nowSeconds) this.#inbox.delete(id);
+    // Recheck current tracking membership, even for already visible history.
+    // A deleted record cannot retain an inbox item through a saved cursor,
+    // an acknowledgement or a different incarnation of the same address.
+    for (const [id, row] of this.#inbox) {
+      if (row.expiresAt <= nowSeconds || (row.wallet !== undefined &&
+        !this.#allowsWallet(row.userId, row.wallet.subjectId, row.wallet.observedAt, row.wallet.eventId))) this.#inbox.delete(id);
+    }
     for (const [id, row] of this.#outbox) if (row.expiresAt <= nowSeconds) this.#outbox.delete(id);
   }
 
@@ -104,9 +125,12 @@ export class NotificationEngine {
       throw new Error("Invalid synthetic notification event");
     }
     // Validate every recipient even for sparse input arrays (Array#every skips holes).
-    const recipientIds = [...new Set(event.recipientIds)];
+    let recipientIds = [...new Set(event.recipientIds)];
     if (!recipientIds.every(validId)) throw new Error("Invalid synthetic notification audience");
     this.prune(nowSeconds);
+    if (event.kind === "wallet-activity") {
+      recipientIds = recipientIds.filter(userId => this.#allowsWallet(userId, event.subjectId, event.observedAt, event.eventId));
+    }
     const expiresAt = event.observedAt + this.#config.retentionSeconds;
     if (expiresAt <= nowSeconds || recipientIds.length === 0) return;
     const existing = this.#eventIdentities.get(event.eventId);
@@ -125,6 +149,9 @@ export class NotificationEngine {
       if (this.#seen.has(eventKey)) continue;
       pairs.push(eventKey);
       for (const channel of NOTIFICATION_CHANNELS) {
+        // Wallet tracking creates only local in-app notices. Even disabled
+        // external intents would unnecessarily retain a tracking association.
+        if (event.kind === "wallet-activity" && channel !== "in-app") continue;
         const preference = this.#preferences.get(key(userId, rule.category, channel));
         if (!preference?.enabled) continue;
         const suppressionKey = key(userId, rule.category, event.subjectId, channel);
@@ -140,7 +167,8 @@ export class NotificationEngine {
         const common = { synthetic: true as const, id: idFor(userId, event.eventId, channel), category: rule.category,
           title: rule.title, body: rule.body, href: link, createdAt: nowSeconds };
         if (channel === "in-app") {
-          inbox.push({ userId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt });
+          inbox.push({ userId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt,
+            ...(event.kind === "wallet-activity" ? { wallet: { subjectId: event.subjectId, observedAt: event.observedAt, eventId: event.eventId } } : {}) });
         } else {
           outbox.push({ message: Object.freeze({ ...common, userId, channel, notBefore, state: "disabled" }), expiresAt });
         }
@@ -190,7 +218,7 @@ export class NotificationEngine {
 
 /** TODO(frontier: F14): Q05 privacy, copy/audience, retention and deletion
  * approval before real-data notification processing or any external delivery.
- * TODO(Q14): no wallet-tracking rules pending scope and privacy decisions. */
+ * TODO(Q14): real-data wallet tracking remains unavailable. */
 export function notificationReleaseStatus(): { readonly state: "unavailable"; readonly reason: "frontier-pending" } {
   return { state: "unavailable", reason: "frontier-pending" };
 }

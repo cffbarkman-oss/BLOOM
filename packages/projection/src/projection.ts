@@ -15,6 +15,8 @@ export interface TradeFact {
   readonly side: Observation<"buy" | "sell">;
   readonly pool: Observation<string>;
   readonly block0Fee: Observation<bigint>;
+  /** Supplied or decoded participant. Absence is unknown. */
+  readonly trader?: string;
 }
 
 /** Pool existence and successor identity are separate evidence. Native pool
@@ -40,6 +42,8 @@ interface SuppliedMigrationIdentity {
   readonly poolId: string;
   readonly baseMint: string;
   readonly quoteMint: null;
+  /** Explicit fixture participant only; no authority or effect inferred. */
+  readonly actorAddress?: string;
 }
 export type MigrationIdentityEvidence = VenueInstructionIdentity | SuppliedMigrationIdentity;
 export type PoolLink = {
@@ -281,7 +285,8 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
       attachPool(track, event, event.pool!);
       track.migrationObservations.push(observed(event, {kind: "migration", layoutVersion: "synthetic-supplied",
         programId: event.programId, slot: event.slot, signature: event.signature,
-        curveId: payload.fromCurve, poolId: event.pool!, baseMint: event.mint, quoteMint: null}));
+        curveId: payload.fromCurve, poolId: event.pool!, baseMint: event.mint, quoteMint: null,
+        ...(payload.actorAddress === undefined ? {} : {actorAddress: payload.actorAddress})}));
       track.migrationTime = observed(event, new Date(event.blockTime * 1000).toISOString());
       track.stage = observed(event, "graduated");
       break;
@@ -300,6 +305,7 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
     case "trade":
       appendTrade(track, event, { id: event.id, blockTime: event.blockTime,
         baseSize: payload.baseSize, quoteSize: payload.quoteSize, block0Fee: unknown(event.commitment),
+        ...(payload.trader === undefined ? {} : {trader: payload.trader}),
         price: payload.price === undefined ? unknown(event.commitment) : observed(event, payload.price),
         side: payload.side === undefined ? unknown(event.commitment) : observed(event, payload.side),
         pool: event.pool === undefined ? unknown(event.commitment) : observed(event, event.pool) });
@@ -312,6 +318,7 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
       const trade = venue.decodeTrade(event, Buffer.from(payload.dataHex, "hex"));
       appendTrade(track, event, { id: event.id, blockTime: event.blockTime, baseSize: trade.baseSize,
         quoteSize: trade.quoteSize, price: unknown(event.commitment),
+        ...(trade.trader === undefined ? {} : {trader: trade.trader}),
         side: trade.side === undefined ? unknown(event.commitment) : observed(event, trade.side),
         block0Fee: optionalField(event, trade.block0Fee, "Field absent from decoded trade layout"),
         pool: event.pool === undefined ? unknown(event.commitment) : observed(event, event.pool) });

@@ -159,6 +159,9 @@
     },
     {
       "path": "./packages/search"
+    },
+    {
+      "path": "./packages/wallet-tracking"
     }
   ]
 }

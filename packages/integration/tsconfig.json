@@ -108,6 +108,9 @@
     },
     {
       "path": "../search"
+    },
+    {
+      "path": "../wallet-tracking"
     }
   ]
 }

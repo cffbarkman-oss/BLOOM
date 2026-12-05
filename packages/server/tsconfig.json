@@ -30,6 +30,7 @@
     { "path": "../evidence" },
     { "path": "../messaging" },
     { "path": "../notify" },
-    { "path": "../search" }
+    { "path": "../search" },
+    { "path": "../wallet-tracking" }
   ]
 }

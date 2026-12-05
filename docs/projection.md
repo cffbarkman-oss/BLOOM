@@ -85,10 +85,10 @@ payloads are:
 | `account` | `accountKind` (`curve`, `pool`, `global`), address, hex account bytes. Registry invokes a pure existing decoder. |
 | `launch` | Explicit synthetic creator-address and launch block-time observation. Not inferred from fee recipients, wallet clusters, account ownership or first trade. |
 | `stage` | An explicitly observed `LaunchStage` from the lifecycle contract, except graduation. No eligibility or authorization is calculated. |
-| `migration` | Graduation envelope, successor `pool`, `fromCurve`, mint binding, program id and block time. Supplies explicit linkage and observed migration time, not evidence of settlement, protected liquidity or completed operational lifecycle guards. |
+| `migration` | Graduation envelope, successor `pool`, `fromCurve`, mint binding, program id and block time. Optional synthetic `actorAddress` is an explicit participant, not authority. Supplies explicit linkage and observed migration time, not evidence of settlement, protected liquidity or completed operational lifecycle guards. |
 | `venue-instruction` | Hex of an already observed migration or pool initialization instruction and its resolved account-key list; graduation envelope for migration, launch envelope for initialization. Program-specific pinned layout, not execution success. |
-| `trade` | Already-decoded base/quote quantities in bigint base units; price and side can be supplied, never calculated. Absent price, side or pool fields remain unknown observations. |
-| `pump-trade` | Hex of a pump.fun TradeEvent; existing decoder selects the observed layout. |
+| `trade` | Already-decoded base/quote quantities in bigint base units; price and side can be supplied, never calculated. Optional `trader` carries explicitly recorded participant evidence. Absent price, side, pool or trader remain unknown. |
+| `pump-trade` | Hex of a pump.fun TradeEvent; existing decoder selects the observed layout and retains its recorded user as participant evidence. |
 | `holders` | Top-20 token-account snapshot reference, rows and optionally same-scope total mint supply. Amounts in decimal base-unit strings. |
 
 `FixtureReplaySource` returns detached repeated snapshots, accepting

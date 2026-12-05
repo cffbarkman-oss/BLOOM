@@ -10,9 +10,9 @@ export type FixturePayload =
   | { readonly type: "launch"; readonly creatorAddress: string }
   | { readonly type: "account"; readonly accountKind: AccountKind; readonly address: string; readonly dataHex: string }
   | { readonly type: "stage"; readonly stage: Exclude<LaunchStage, "graduated"> }
-  | { readonly type: "migration"; readonly fromCurve: string }
+  | { readonly type: "migration"; readonly fromCurve: string; readonly actorAddress?: string }
   | { readonly type: "venue-instruction"; readonly dataHex: string; readonly accounts: readonly string[] }
-  | { readonly type: "trade"; readonly baseSize: bigint; readonly quoteSize: bigint; readonly price?: number; readonly side?: "buy" | "sell" }
+  | { readonly type: "trade"; readonly baseSize: bigint; readonly quoteSize: bigint; readonly price?: number; readonly side?: "buy" | "sell"; readonly trader?: string }
   | { readonly type: "pump-trade"; readonly dataHex: string }
   | { readonly type: "holders"; readonly snapshotReference: string;
       readonly accounts: readonly { readonly address: string; readonly amount: string; readonly owner?: string }[];
@@ -83,7 +83,8 @@ export function assertFixtureEvent(event: EventEnvelope): asserts event is Fixtu
       if (!["draft", "validated", "funding", "published", "curve-trading", "graduation-pending", "migrating", "direct-pool-created"].includes(payload.stage)) break;
       return;
     case "migration":
-      if (event.kind !== "graduation" || !text(event.pool) || !text(payload.fromCurve) || payload.fromCurve === event.pool) break;
+      if (event.kind !== "graduation" || !text(event.pool) || !text(payload.fromCurve) || payload.fromCurve === event.pool ||
+          (payload.actorAddress !== undefined && (!text(payload.actorAddress) || /\s/.test(payload.actorAddress)))) break;
       return;
     case "venue-instruction":
       if ((event.kind !== "graduation" && event.kind !== "launch") || !hex(payload.dataHex) ||
@@ -93,7 +94,8 @@ export function assertFixtureEvent(event: EventEnvelope): asserts event is Fixtu
       if (event.kind !== "trade" || typeof payload.baseSize !== "bigint" || payload.baseSize < 0n ||
           typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n ||
           (payload.price !== undefined && (!Number.isFinite(payload.price) || payload.price < 0)) ||
-          (payload.side !== undefined && payload.side !== "buy" && payload.side !== "sell")) break;
+          (payload.side !== undefined && payload.side !== "buy" && payload.side !== "sell") ||
+          (payload.trader !== undefined && (!text(payload.trader) || /\s/.test(payload.trader)))) break;
       return;
     case "pump-trade":
       if (event.kind !== "trade" || !hex(payload.dataHex)) break;

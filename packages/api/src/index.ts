@@ -28,3 +28,6 @@ export * from "./views/r2/conditional.js";
 export type { NotificationInboxItem, NotificationInboxPage, NotificationAcknowledgement } from "./wire-notify.js";
 
 export type { SearchPage, SearchRankingComponents, SearchResultItem } from "./wire-search.js";
+
+export type { WalletTrackingRecord, WalletTrackingPage, WalletTrackingInput, WalletTrackingDeletion,
+  WalletActivityItem, WalletActivityPage, WalletActivityProvenance, WalletActivityInterval, WalletActivityGap } from "./wire-wallet-tracking.js";

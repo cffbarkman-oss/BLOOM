@@ -13,6 +13,7 @@ import { ApiClientError, BarkApiClient, schemaProblems, type FetchTransport, typ
 import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
+import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
 import { searchFixture } from "./fixtures/search-contract.synthetic.js";
 import { notificationFixture } from "./fixtures/notifications-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
@@ -63,6 +64,12 @@ const r1Cases: ReadCase[] = [
 ];
 
 const searchCases: ReadCase[] = [{ path: "/v1/search", query: { q: "Aurora", limit: 1 }, token }];
+function trackingCases(local: ReturnType<typeof walletTrackingFixture>): ReadCase[] {
+  return [
+    { path: "/v1/wallet-tracking", query: { limit: 1 }, token },
+    { path: "/v1/wallet-tracking/:trackingId/activity", params: { trackingId: local.record.id }, query: { limit: 1 }, token },
+  ];
+}
 const notificationCases: ReadCase[] = [{ path: "/notifications/inbox", query: { limit: 1 }, token }];
 const marketProject = "synthetic-contract-market-project";
 const r2AdminToken = "bk_synthetic-contract-listing-fixture";
@@ -187,7 +194,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -284,9 +291,10 @@ test("every registered GET succeeds on seed data via the standalone client and v
     if (wasMetrics === undefined) delete process.env.BARK_METRICS_ENABLED;
     else process.env.BARK_METRICS_ENABLED = wasMetrics;
   }
+  const tracking = walletTrackingFixture(now);
   const serviceServer = serverFor({ store, now: fixture.clock, keys: social.keys, social: social.social,
     market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
-    notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key") });
+    notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key") });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
   await draftClient.request("POST /launchpad/projects", { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-seed-draft" });
@@ -296,7 +304,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases];
+  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking)];
   const covered = [...legacy.cases, ...serviceCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -355,6 +363,10 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["GET", "/v1/views/r2/marketplace", "/v1/views/r2/marketplace?mode=paper"],
     ["GET", "/notifications/inbox", "/notifications/inbox"],
     ["GET", "/v1/search", "/v1/search?q=Aurora"],
+    ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
+    ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
+    ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
+    ["POST", "/v1/wallet-tracking/:trackingId/delete", "/v1/wallet-tracking/" + "f".repeat(64) + "/delete"],
     ["POST", "/notifications/inbox/:notificationId/ack", "/notifications/inbox/" + "a".repeat(64) + "/ack"],
   ] as const) {
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
@@ -385,6 +397,35 @@ test("notification acknowledgement returns a documented owned result and is natu
   assert.ok(!JSON.stringify(read).includes("900719925474099312345"), "recorded amount is not on the notification wire");
   assert.ok(!JSON.stringify(read).includes("synthetic-claim-proof"), "raw evidence is not on the notification wire");
   assert.equal(operationFor("POST", path)?.["x-client"], "excluded", "read/draft client cannot author an acknowledgement");
+});
+
+test("wallet metadata contract preserves deletion", async t => {
+  const local = walletTrackingFixture(now);
+  const keys = new KeyStore([{
+    id: "synthetic-tracking-key", hash: hashKey(token), prefix: "synthetic",
+    scopes: ["read"], label: "synthetic fixture only", createdAt: now, expiresAt: null,
+  }]);
+  const server = serverFor({ store: storeFor(t), keys, now: fixture.clock, walletTracking: local.options("synthetic-tracking-key") });
+  const call = transport(server, token);
+  const track = "/v1/wallet-tracking/track";
+  const init = { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": "synthetic-new-tracking" },
+    body: JSON.stringify({ address: trackingAddress, label: "Local fixture", visibility: "private" }) };
+  const first = await checkResponse("POST", track, await call(origin + track, init), 200) as { id: string };
+  assert.equal(first.id, local.record.id);
+  const replay = await checkResponse("POST", track, await call(origin + track, init), 200);
+  assert.deepEqual(replay, first);
+  const conflict = await checkResponse("POST", track, await call(origin + track, {
+    ...init, body: JSON.stringify({ address: trackingAddress, label: "Different label" }),
+  }), 409) as { error: { code: string } };
+  assert.equal(conflict.error.code, "idempotency-conflict");
+  const deletion = "/v1/wallet-tracking/:trackingId/delete";
+  const url = origin + deletion.replace(":trackingId", first.id);
+  await checkResponse("POST", deletion, await call(url, { method: "POST" }), 200);
+  await checkResponse("POST", track, await call(origin + track, init), 404);
+  const result = await checkResponse("GET", "/v1/wallet-tracking", await call(origin + "/v1/wallet-tracking"), 200);
+  assert.deepEqual(result, { synthetic: true, items: [] });
+  assert.equal(operationFor("POST", track)?.["x-client"], "excluded");
+  assert.equal(operationFor("POST", deletion)?.["x-client"], "excluded");
 });
 
 test("client draft replay preserves exact decimal amounts and maps actual server errors", async t => {
@@ -441,7 +482,8 @@ test("seeded ordinary request variations preserve every registered route contrac
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases].map(value => [value.path, value]));
+  const tracking = walletTrackingFixture(now);
+  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking)].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
@@ -451,6 +493,7 @@ test("seeded ordinary request variations preserve every registered route contrac
       r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
       notifications: notificationFixture(now).options("synthetic-system-key"),
       search: searchFixture(now).options("synthetic-system-key"),
+      walletTracking: tracking.options("synthetic-system-key"),
       social: { ...social.social, bind(id) {
         const binding = social.social.bind(id);
         return binding && { ...binding, canWrite: true };
@@ -488,7 +531,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   for (const [index, route] of ROUTES.entries()) {
     requestNow += route.rateLimit.windowSeconds;
     const read = reads.get(route.path);
-    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope) ? token : route.socialScope
+    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope || route.walletTrackingScope) ? token : route.socialScope
       ? social.cases[0]!.token : legacy.token);
     await fc.assert(fc.asyncProperty(variations, async sample => {
       const actualMethod = sample.registeredMethod ? route.method : "PUT";

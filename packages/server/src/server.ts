@@ -27,6 +27,7 @@ import { readIntel, type IntelOptions } from "./routes/intel/read.js";
 import { createSocialHandler, type SocialOptions } from "./routes/social/http.js";
 import { createSearchHandler, type SearchOptions } from "./routes/search/http.js";
 import { createNotificationHandler, type NotificationOptions } from "./routes/notify/http.js";
+import { createWalletTrackingHandler, type WalletTrackingOptions } from "./routes/wallet-tracking/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter } from "./rate-limit.js";
 import { createLogger, newRequestId, currentRequestId, withRequestId, observabilityMetrics,
@@ -69,6 +70,8 @@ export interface ServerOptions {
   notifications?: NotificationOptions;
   /** Explicit synthetic-only search service and current host audience binding. */
   search?: SearchOptions;
+  /** Default-off synthetic private address tracking; no wallet capability. */
+  walletTracking?: WalletTrackingOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -225,6 +228,7 @@ export function createServer(options: ServerOptions): Server {
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
   const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute);
   const search = createSearchHandler(options.keys, options.search, limiter.consumeRoute, now);
+  const walletTracking = createWalletTrackingHandler(options.keys, options.walletTracking, limiter.consumeRoute, now);
   const notifications = createNotificationHandler(options.keys, options.notifications, limiter.consumeRoute, now);
 
   let inFlight = 0;
@@ -322,6 +326,13 @@ export function createServer(options: ServerOptions): Server {
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.walletTrackingScope !== undefined) {
+        void walletTracking(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
       if (match?.route.searchScope !== undefined) {
         void search(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);

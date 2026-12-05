@@ -63,6 +63,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/txbuilder` | @bark/txbuilder | 0.1.0 | MIT | `node_modules/@bark/txbuilder` |
 | `packages/venues` | @bark/venues | 0.1.0 | MIT | `node_modules/@bark/venues` |
 | `packages/wallet` | @bark/wallet | 0.1.0 | MIT | `node_modules/@bark/wallet` |
+| `packages/wallet-tracking` | @bark/wallet-tracking | 0.1.0 | MIT | `node_modules/@bark/wallet-tracking` |
 | `node_modules/@types/node` | @types/node | 22.20.5 | MIT | `node_modules/@types/node` |
 | `node_modules/fast-check` | fast-check | 4.11.0 | MIT | `node_modules/fast-check` |
 | `node_modules/pure-rand` | pure-rand | 8.4.2 | MIT | `node_modules/pure-rand` |

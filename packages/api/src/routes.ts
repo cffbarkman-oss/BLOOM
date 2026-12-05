@@ -44,6 +44,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   notifyScope?: SocialScope;
   /** Synthetic search requires a current host-bound read principal. */
   searchScope?: "read";
+  /** Conditional synthetic tracking with a private principal and explicit metadata-write grant. */
+  walletTrackingScope?: SocialScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -303,6 +305,18 @@ export const SEARCH_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 60 }, description: "search current visible tokens, projects and social content" },
 ];
 
+/** Q14: private synthetic metadata and observed activity only; disabled by default. */
+export const WALLET_TRACKING_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/v1/wallet-tracking", auth: "key", walletTrackingScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "list own private tracked addresses" },
+  { method: "POST", path: "/v1/wallet-tracking/track", auth: "key", walletTrackingScope: "read+social-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "add or edit own private tracking record" },
+  { method: "POST", path: "/v1/wallet-tracking/:trackingId/delete", auth: "key", walletTrackingScope: "read+social-write",
+    rateLimit: { windowSeconds: 60, max: 20 }, description: "delete one own tracking record by generation" },
+  { method: "GET", path: "/v1/wallet-tracking/:trackingId/activity", auth: "key", walletTrackingScope: "read",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read observed activity for one own tracked address" },
+];
+
 export const ROUTES: RouteDef[] = [
   {
     method: "GET",
@@ -415,6 +429,7 @@ export const ROUTES: RouteDef[] = [
   ...R2_ROUTES,
   ...NOTIFY_ROUTES,
   ...SEARCH_ROUTES,
+  ...WALLET_TRACKING_ROUTES,
 ];
 
 export interface RouteMatch {

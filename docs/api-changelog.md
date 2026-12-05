@@ -163,3 +163,19 @@ against the base of the PR or push, not only the generated file in the checkout.
   endorsement score is implied. Query and viewer scope bind the opaque cursor.
 - This is additive; existing token and marketplace search contracts remain
   unchanged. See [the search backend guide](search.md).
+
+## 0.1.0 — 2026-12-05 (private wallet activity, wave3-65)
+
+- Adds private synthetic tracking metadata and finalized activity reads under
+  `/v1/wallet-tracking`. The service defaults off pending Q14. Exact read
+  scope and a bound principal are required; list changes additionally require
+  the host's social-write grant. Read responses report partial or unknown
+  coverage, not comprehensive wallet history.
+- The notification inbox category enum and logical link constraint now include
+  `wallet-activity` and `/v1/wallet-tracking`. This category remains off unless
+  explicitly configured for synthetic activity and opted in by the recipient.
+  Older exhaustive clients must accept this additional category. No external
+  wallet notifications, automation or ranking are enabled.
+- See [private tracking backend](wallet-tracking.md).
+- Contract: c70644617de4e3c48ae20f431c179cc24ad2f218dd852e85ffed3545397b78cf -> b0c99c42d6fee402cdb08c71909a45dca8693eccc3d2dff0eade61dfd7e67bdf
+- Contract: 4cd7a45def9b33aec57bd5602ba7cbf98c6d6b07519b1e6bd0c0f1d988fce00a -> b0c99c42d6fee402cdb08c71909a45dca8693eccc3d2dff0eade61dfd7e67bdf

@@ -1,6 +1,6 @@
 /** Only synthetic, closed event categories enter the local notification backend. */
 export const NOTIFICATION_CATEGORIES = Object.freeze([
-  "launch", "lifecycle", "claims", "social", "support", "moderation",
+  "launch", "lifecycle", "claims", "social", "support", "moderation", "wallet-activity",
 ] as const);
 export type NotificationCategory = typeof NOTIFICATION_CATEGORIES[number];
 export const NOTIFICATION_CHANNELS = Object.freeze(["in-app", "email", "push", "webhook"] as const);
@@ -23,7 +23,7 @@ export interface NotificationRule {
   readonly category: NotificationCategory;
   readonly title: string;
   readonly body: string;
-  readonly view: "project" | "lifecycle" | "claims" | "profile" | "support" | "moderation";
+  readonly view: "project" | "lifecycle" | "claims" | "profile" | "support" | "moderation" | "wallet-tracking";
 }
 
 /** Start inclusive, end exclusive; HH:mm civil times in an IANA time zone.
@@ -54,6 +54,18 @@ export interface NotificationConfig {
   readonly dedupeWindowSeconds: number;
   /** Hard per-map memory limit for the local prototype. */
   readonly maxEntries: number;
+}
+
+/** Synthetic host binding for the opt-in private tracking category. The
+ * subjectId is an opaque, non-reusable tracking record ID, NOT an address.
+ * Check the current membership incarnation and original event time. No
+ * wallet-to-person attribution or public audience is established here.
+ * TODO(Q14): only an explicitly enabled synthetic data-layer host may bind.
+ */
+export interface WalletActivityAccess {
+  readonly synthetic: true;
+  readonly enabled: true;
+  readonly allows: (userId: string, subjectId: string, observedAt: number, eventId: string) => boolean;
 }
 
 export interface InboxItem {

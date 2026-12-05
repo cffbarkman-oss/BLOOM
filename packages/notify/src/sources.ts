@@ -77,7 +77,8 @@ function event(
 /** Synthetic, finalized fixture launch/stage observations only. Never infer a
  * launch from a trade, a wallet, pool existence or migration instruction.
  * The canonical occurrence (not arrival/commitment) and block timestamp anchor replay.
- * TODO(Q14): wallet-tracking scope undecided; no matching by wallet or holder identity.
+ * Wallet notices use the separate conditional tracking adapter; this source
+ * never matches by wallet or holder identity (TODO(Q14): release scope).
  */
 export function projectionNotificationEvent(record: FixtureEvent, audience: ProjectionAudience): NotificationEvent | null {
   try { assertFixtureEvent(record); } catch { return null; }
