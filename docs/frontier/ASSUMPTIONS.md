@@ -43,3 +43,4 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A18](../handoff/astra-A18-f12-ui-foundation.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic dark web preview only. Q13 and independent G9 review remain open. |
 | [A19](../handoff/astra-A19-f12-r1-screens.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | Fixture screens and read-only devnet smoke. F3 review binding and atomic consumption pending. |
 | [A20](../handoff/astra-A20-f12-r2-screens.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic reads only. Listing appeal dispositions require Q07. |
+| [A21](../handoff/astra-A21-f13-independent-review.md) | None | STOP at reviewer selection. The assigned model authored code in scope. |

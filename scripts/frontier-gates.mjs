@@ -35,7 +35,8 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A17](../handoff/astra-A17-f15-boundary-items.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q09-NO-CALIBRATION-SOURCE | STOP at pause-layout qualification. Devnet paper calibration also lacks an admitted fill corpus. |\n" +
   "| [A18](../handoff/astra-A18-f12-ui-foundation.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic dark web preview only. Q13 and independent G9 review remain open. |\n" +
   "| [A19](../handoff/astra-A19-f12-r1-screens.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | Fixture screens and read-only devnet smoke. F3 review binding and atomic consumption pending. |\n" +
-  "| [A20](../handoff/astra-A20-f12-r2-screens.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic reads only. Listing appeal dispositions require Q07. |\n");
+  "| [A20](../handoff/astra-A20-f12-r2-screens.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic reads only. Listing appeal dispositions require Q07. |\n" +
+  "| [A21](../handoff/astra-A21-f13-independent-review.md) | None | STOP at reviewer selection. The assigned model authored code in scope. |\n");
 const gates = json("gates.json");
 if (gates.length !== 11 || !gates.every((g,i) => g.id === "G" + (i+1) && g.status === "open" &&
   [g.definition,g.signers,g.evidence].every(v => typeof v === "string" && v.trim()))) throw Error("Invalid review gates");
