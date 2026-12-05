@@ -1,0 +1,37 @@
+[
+  {
+    "id": "F13-RECON-001",
+    "severity": "medium",
+    "title": "Synthetic provenance is lost between project replay and discovery serialization",
+    "files": [
+      "packages/projection/src/projection.ts:372",
+      "packages/projection/src/discovery.ts:103",
+      "packages/server/src/routes/launchpad/ports.ts:23",
+      "packages/server/src/routes/launchpad/view.ts:247",
+      "packages/api/src/wire-launchpad.ts:22"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-RECON-001",
+    "statusSource": "docs/audit/F13-REVIEW-RECON.md#f13-recon-001",
+    "commit": null
+  },
+  {
+    "id": "F13-RECON-002",
+    "severity": "low",
+    "title": "Synthetic replay accepts project IDs that discovery cannot paginate",
+    "files": [
+      "packages/projection/src/source.ts:56",
+      "packages/projection/src/discovery.ts:119",
+      "packages/api/src/pagination.ts:25",
+      "packages/projection/src/pipeline.ts:377"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-RECON-002",
+    "statusSource": "docs/audit/F13-REVIEW-RECON.md#f13-recon-002",
+    "commit": null
+  }
+]
