@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { compareTrade } from "./parity.synthetic.js";
 import { adapters, modes, paths, Q, U } from "./model.synthetic.js";
 import type { Effect, Instruction, Path, State } from "./model.synthetic.js";
 
@@ -95,6 +96,8 @@ function mismatch(entry: SyntheticEntry, prediction: Effect): Difference | undef
 }
 
 export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
+  const byId = new Map<string, SyntheticEntry>();
+  const comparisons = [];
   const distinct: SyntheticEntry[] = [];
   const count = { finalFills: 0, migrations: 0, negatives: 0 };
   const perMode = { "exact-out": 0, "partial-fill": 0, "bounded-exact-in": 0 };
@@ -106,7 +109,10 @@ export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
   for (const entry of entries) {
     validate(entry);
     if (entry.path !== path) throw new TypeError("Mixed path corpus");
-    if (distinct.some(row => row.id === entry.id && !sameInput(entry, row))) throw new TypeError("Conflicting case identity");
+    const bound = byId.get(entry.id);
+    if (bound && (!sameInput(bound, entry) || bound.source !== entry.source || !isDeepStrictEqual(bound.ideal, entry.ideal)))
+      throw new TypeError("Conflicting case identity");
+    byId.set(entry.id, entry);
     const previous = distinct.find(row => sameInput(entry, row));
     if (previous) {
       if (!isDeepStrictEqual(previous.ideal, entry.ideal) || !isDeepStrictEqual(previous.observed, entry.observed)) throw new TypeError("Conflicting replay");
@@ -114,7 +120,9 @@ export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
     }
     distinct.push(entry);
     const { pre, instruction: ix, observed } = entry;
-    const failure = mismatch(entry, adapters[path].predict(pre, ix));
+    const prediction = adapters[path].predict(pre, ix);
+    if (ix.kind === "trade") comparisons.push(compareTrade(entry, ix, prediction));
+    const failure = mismatch(entry, prediction);
     if (failure) { failures.push(failure); continue; }
     if (observed.status === "migration") count.migrations++;
     else if (observed.status !== "fill") {
@@ -154,9 +162,10 @@ export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
   }
   const deficit = shortfall(count);
   const complete = Object.values(deficit).every(n => n === 0) && modes.every(mode => perMode[mode] >= 10) && sells > 0
-    && Object.values(boundaries).every(Boolean);
+    && Object.values(boundaries).every(Boolean) && comparisons.every(c =>
+      c.engineR.status !== "unrepresentable-state" && c.engineI.status !== "unrepresentable-state");
   const verdict: "synthetic-pass" | "synthetic-fail" | "synthetic-incomplete" =
     failures.length ? "synthetic-fail" : complete ? "synthetic-pass" : "synthetic-incomplete";
   return { lane: "synthetic" as const, synthetic: true as const, profile: "test" as const,
-    path, verdict, count, deficit, perMode, sells, boundaries, failures, trades };
+    path, verdict, count, deficit, perMode, sells, boundaries, failures, trades, comparisons };
 }

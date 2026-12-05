@@ -80,10 +80,10 @@
     ],
     "area": "decoders",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-003",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-003",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A10c-f2-engine-reintegration.md",
+    "commit": "self"
   },
   {
     "id": "F13-ASTRA-004",

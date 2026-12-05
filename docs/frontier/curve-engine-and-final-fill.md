@@ -348,6 +348,8 @@ Harness correction (review required): current `runCurveProperties` generates `po
 
 ## 5a. Test specification
 
+The A10c offline report compares both F1 reserve policies with each synthetic venue adapter at the fixture pre-state. The report documents debit and receipt signs, rounding limits and a worked DBC row. [F2 per-trade parity](F1-POLICY-COMPARISON.md#f2-per-trade-parity)
+
 These are required test cases and proposed numerical qualification minima for the section 4 synthetic policy and section 5 invariants, not results from a run. **[PREFERRED]** planning values are inputs; the synthetic fee, rounding, mint, decimal and final-fill choices below do not resolve **[UNDECIDED]** Q01/Q03. **[DECIDED]** fail-closed, fixed supply, actual backing, evidence and test-environment rules apply to every layer. A fixture can establish mathematical correctness, never chain observation. The independent reference must predict results before seeing implementation A's output. Compare exact values, not formatted prices or approximate floating-point differences.
 
 ### Case matrix

@@ -62,3 +62,58 @@ test("public entry stays behind the owner decision", async () => {
     assert.match(child.stderr, /OwnerDecisionPending/);
   }
 });
+
+test("F13-ASTRA-003 binds even collapsed aliases before counting semantic coverage", async () => {
+  const [first, other] = await generate("dbc-damm");
+  const alias = { ...first, id: "synthetic-alias" };
+  const repeats = [first, alias, structuredClone(alias)];
+  assert.equal(runSynthetic(first.path, repeats).count.finalFills, 1);
+  for (const conflicting of [
+    { ...other, id: alias.id },
+    { ...alias, pre: { ...alias.pre, threshold: alias.pre.threshold + 1n } },
+    { ...alias, ideal: { ...alias.ideal, netBase: alias.ideal.netBase + 1n } },
+    { ...alias, source: "synthetic-sdk-model" as const },
+  ]) assert.throws(() => runSynthetic(first.path, [...repeats, conflicting]), /Conflicting case identity/);
+  const corrupted = structuredClone(alias);
+  corrupted.observed.debit++;
+  assert.throws(() => runSynthetic(first.path, [...repeats, corrupted]), /Conflicting replay/);
+});
+
+test("each synthetic trade carries signed, asset-specific comparisons for both policies", async () => {
+  for (const path of paths) {
+    const rows = await generate(path);
+    const { comparisons } = runSynthetic(path, rows);
+    assert.deepEqual(comparisons.map(c => c.id), rows.filter(r => r.instruction.kind === "trade").map(r => r.id));
+    for (const row of comparisons) {
+      for (const engine of [row.engineR, row.engineI]) {
+        if (!("rounding" in engine)) continue;
+        const { numerator: n, denominator: d } = engine.rounding.residual;
+        assert(engine.rounding.direction === "floor-receipt" ? -d < n && n <= 0n : 0n <= n && n < d);
+      }
+    }
+    const reverse = comparisons[3];
+    assert.equal(reverse.engineI.status, "outside-intent");
+    assert.equal(reverse.receiptAsset, "quote");
+    assert.deepEqual(reverse.engineIMinusEngineR?.receipt, { units: 1n, sign: "positive" });
+    assert(comparisons[0].engineR.status === "fill");
+    assert.equal(comparisons[0].engineR.rounding.direction, "ceil-debit");
+    assert.equal(comparisons.find(c => c.adapter.status === "width")?.adapterMinusEngineR, null);
+    if (path === "dbc-damm") {
+      const sdk = comparisons.find(c => c.source === "synthetic-sdk-model" && c.adapter.debit === 45n)!;
+      assert.deepEqual(sdk.adapterMinusEngineI?.receipt, { units: -71n, sign: "negative" });
+      assert(sdk.engineI.status === "fill" && sdk.engineR.status === "fill");
+      assert.deepEqual(sdk.engineI.rounding.residual, { numerator: -1n, denominator: 6n });
+      assert.deepEqual(sdk.engineR.rounding.residual, { numerator: -3n, denominator: 8n });
+    }
+  }
+});
+
+test("an F1 snapshot without the required backing has no comparable delta", async () => {
+  const rows = await generate("launchlab-cpmm");
+  const sell = structuredClone(rows[3]);
+  sell.pre.raised = 0n;
+  const { comparisons } = runSynthetic(sell.path, [sell]);
+  assert.equal(comparisons[0].engineR.status, "unrepresentable-state");
+  assert.equal(comparisons[0].engineI.status, "unrepresentable-state");
+  assert.equal(comparisons[0].engineIMinusEngineR, null);
+});

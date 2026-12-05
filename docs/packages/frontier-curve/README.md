@@ -14,7 +14,7 @@ Research fixtures only. Each path reports its own synthetic verdict. The recorde
 
 ## Frontier markers
 
-G7 is open. The per-trade report compares actual model debit against a continuous ideal calibrated from synthetic sale, successor base and quote targets. Q01/O3 and G2 remain open.
+G7 is open. The per-trade report compares both F1 reserve policies with the fixture’s venue adapter. It preserves the continuous reference at the consumed debit and reports policy-specific rounding residuals. [Worked F2 comparison](../../frontier/F1-POLICY-COMPARISON.md#f2-per-trade-parity) Q01/O3 and G2 remain open.
 
 ## Tests
 

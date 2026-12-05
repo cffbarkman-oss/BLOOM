@@ -30,4 +30,18 @@ These are consecutive requests against each policy's own preceding state. Differ
 | Sell exact-out | 1 | 0 | 0 | 0 |
 | Buy exact-in, partial fill | 30000000000 | 2 | 13 | 2 |
 
-The package test prints these rows from the engine. A10c and A22c can use the type-only EngineAdapter for test composition. It exposes the opening state, quote, spot price, remaining gross budget and sale progress. Exact-out returns the required debit. Each crossing strategy is explicit. Bounded exact-in refuses excess, partial fill consumes the finishing budget, and exact-out requires an explicit finishing request when the budget would be exceeded. A quote is provisional and synthetic. No provider, production representation, fee policy or crossing strategy has been selected.
+The package test prints these rows from the engine. The public EngineAdapter type describes the F1 interface for test composition. It exposes the opening state, quote, spot price, remaining gross budget and sale progress. Exact-out returns the required debit. Each crossing strategy is explicit. Bounded exact-in refuses excess, partial fill consumes the finishing budget, and exact-out requires an explicit finishing request when the budget would be exceeded. A quote is provisional and synthetic. No provider, production representation, fee policy or crossing strategy has been selected.
+
+## F2 per-trade parity
+
+The offline F2 report runs each fixture instruction separately from its supplied pre-state. Both F1 engines receive the fixture's sold inventory and actual quote backing. The path adapter receives the venue reserves and instruction. The continuous §4 calculation remains a separate reference at the consumed venue debit. All figures below are synthetic, in the test profile.
+
+| Synthetic buy at DBC SDK scale 42 | Quote debit | Base receipt | Receipt rounding residual |
+| --- | ---: | ---: | ---: |
+| DBC single-interval adapter | 45 | 38 | SDK receipt matches exactly |
+| Engine-R, exact rational reserves | 45 | 109 | −3/8 base |
+| Engine-I, conservative integer reserves | 45 | 109 | −1/6 base |
+
+At this scale the adapter delivers 71 fewer base units than either engine. The different opening reserves explain the price difference. The integer engine projects a three-quote-unit finishing overshoot at its opening. That endpoint projection provides no per-trade rounding allowance.
+
+Run `node scripts/frontier/f2-parity.synthetic.mjs` after building. Each synthetic comparison identifies the instruction, adapter and both policies. Positive debit deltas cost the user more input. Negative receipt deltas give the user less output. The engine check requires the ceiling debit for exact-out and the floor receipt for exact-in after any inventory cap. Engine quotes outside the instruction's cap or minimum carry the raw amounts and an outside-intent status. Refusals carry a reason or domain status and yield a null comparison where amounts are unavailable. The recorded report has its own empty cohort and deficits. G7 qualification stays open.
