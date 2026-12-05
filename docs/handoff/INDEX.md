@@ -123,9 +123,10 @@ Code written and tests passing do not establish independent review or production
 | [astra-A09](astra-A09-f6-raydium-plans.md) | 2026-12-04 | `462723d` | 2,642 / 2,556 / 86 / 0 | STOP at step 1. No allow-listed source established the complete LaunchLab buy or sell account layout. Both planners are unqualified. |
 | [astra-A09b](astra-A09b-f6-raydium-partial.md) | 2026-12-05 | `9a7e905` | 3,811 / 3,676 / 135 / 0 | pass-with-limitations — three finalized devnet trades decoded. Both planners remain disabled pending independent G7 binding and Q01. |
 | [astra-A10](astra-A10-f2-final-fill-parity.md) | 2026-12-04 | `9f964ff` | 2,642 / 2,556 / 86 / 0 | STOP at corpus admission. Neither candidate has recorded executions meeting §5a. |
-| [astra-A10b](astra-A10b-f2-synthetic-parity-plumbing.md) | 2026-12-05 | `Prompt: astra-A10b` | 3,815 / 3,680 / 135 / 0 | pass-with-limitations — both synthetic paths exercise the runner. A02b integration and recorded G7 qualification remain open. |
+| [astra-A10b](astra-A10b-f2-synthetic-parity-plumbing.md) | 2026-12-05 | `1c935aa` | 3,815 / 3,680 / 135 / 0 | pass-with-limitations — both synthetic paths exercise the runner. A02b integration and recorded G7 qualification remain open. |
 | [astra-A11](astra-A11-f9-wallet-signing.md) | 2026-12-04 | `e19abe0` | 2,657 / 2,571 / 86 / 0 | None recorded |
 | [astra-A12](astra-A12-f7-liquidity-controller.md) | 2026-12-04 | `c48b475` | 2,657 / 2,571 / 86 / 0 | STOP — Candidate A would entrust lifetime principal restriction to the devnet controller upgrade key. |
+| [astra-A12b](astra-A12b-f7-immutable-controller-localnet.md) | 2026-12-05 | `Prompt: astra-A12b` | 3,817 / 3,682 / 135 / 0 | pass-with-limitations — the immutable localnet controller and synthetic prefix checks passed. Production authority, native execution and independent review remain open. |
 | [astra-A13](astra-A13-f8-migration.md) | 2026-12-04 | `52f31e9` | 2,657 / 2,571 / 86 / 0 | STOP — the A14 fee destination and rights contract is missing. |
 | [astra-A14](astra-A14-f10-onchain-settlement.md) | 2026-12-04 | `4204b40` | 2,657 / 2,571 / 86 / 0 | STOP — neither candidate route supplies a proved segregated funding lot for the creator payout. |
 | [astra-A15](astra-A15-f11-conduct-mev.md) | 2026-12-04 | `a1c5e60` | 2,662 / 2,576 / 86 / 0 | None recorded |

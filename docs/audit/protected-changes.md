@@ -37,3 +37,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:packages/frontier-*/ | 6b5e934a8d9fd52c42054dccd3910c57a6ad293107ac5845dacf6f270f960905 | f1824cc | A08b recorded read-only devnet IDL and ProgramData comparisons for independent G7 review | frontier review: pending |
 | whole:packages/frontier-*/ | f910fbe200492b673d1dddc3b697d60b2c9f1ce26ce8673325ec662288916ec8 | 016c161 | A09b disabled Raydium fixed-account plans and finalized devnet instruction parity | frontier review: pending |
 | whole:packages/frontier-*/ | 4dc09c2e7fb569955b0a52205b9ce4806868b5284964168800a1b2f7dde0a9a7 | 80a9ab5 | A10b test-profile synthetic curve models and parity corpus on runner base | frontier review: pending |
+| whole:packages/frontier-*/ | 45f2404e704301447bf995baba9e286650f65f70d93825cf03b5cf6714c8a0b2 | 8ab11ae | A12b test-profile controller verifier and isolated SPL custody corpus | frontier review: pending |

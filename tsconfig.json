@@ -186,6 +186,9 @@
     },
     {
       "path": "./packages/frontier-curve"
+    },
+    {
+      "path": "./packages/frontier-liquidity"
     }
   ]
 }

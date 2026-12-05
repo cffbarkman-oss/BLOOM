@@ -4,6 +4,8 @@
 | --- | --- | --- | --- |
 | frontier-gates | @bark/frontier | 0.1.0 | MIT, recon question types |
 | frontier-gates | @bark/solana | 0.1.0 | MIT, base58 identity encoding and validation |
+| frontier-liquidity | @bark/frontier-gates | 0.1.0 | MIT, Q01 and test-profile gating |
+| frontier-liquidity | @bark/solana | 0.1.0 | MIT, public-address encoding and PDA derivation |
 | frontier-reconcile | @bark/frontier-gates | 0.1.0 | MIT, test-only decision guards |
 | frontier-reconcile | @bark/frontier-fees | 0.1.0 | MIT, consent reservation contract |
 | frontier-reconcile | @bark/lifecycle | 0.1.0 | MIT, declarative transition graph and scalar types |
@@ -49,3 +51,5 @@ The private app uses esbuild-wasm 0.28.2 (MIT) at build time and playwright-core
 1.56.1 (Apache-2.0) for Chromium fixture tests. Type declarations and their
 transitives appear in the generated licence inventory. All assets are served locally.
 Q08 leaves production framework and hosting open.
+
+A12b links no third-party program SDK. The localnet C program calls two validator syscalls and the validator-provided legacy SPL Token program. Test assembly uses the internal MIT txbuilder. External tools are the installed platform-tools v1.57 compiler/linker and isolated Agave 2.3.13 test validator already used by A11.
