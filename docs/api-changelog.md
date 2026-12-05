@@ -240,3 +240,23 @@ against the base of the PR or push, not only the generated file in the checkout.
   are private/no-store and no-referrer.
 - The standalone client exposes the four reads; both mutations remain
   excluded. Existing route schemas and grants are unchanged.
+
+## 0.1.0 — 2026-12-05 (listing requests, wave3-69)
+
+- Adds nine default-off synthetic listing operations under `/v1/listing`.
+  The eight restricted routes require exact `admin` key scope and an explicit
+  host-bound principal in a mutually exclusive requester, listing
+  reviewer or assigned independent reviewer role. Writes additionally
+  require a write grant and a single retry key. Replays return only the
+  recorded request receipt; read current state via an authorized detail or
+  staff queue. An unrelated requester or unassigned independent reviewer
+  cannot read the private request or evidence references.
+- The admission decision remains the existing Bark-only default. No caller
+  override, relist action, external admission, fee, escrow or payment is
+  added. Public removal notices are synthetic, explicitly publication
+  granted, redacted and checked on each read. Existing market history is
+  retained while market discovery and cross-entity search exclude removed
+  assets immediately through the shared workflow.
+- The three GET routes are available in the standalone client. Six mutations
+  are excluded. Existing route contracts and grants are unchanged; all
+  dispatched listing responses are no-store and no-referrer.

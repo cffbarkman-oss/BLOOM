@@ -35,3 +35,5 @@ export type { ModerationOptions, ModerationPrincipalBinding } from "./routes/mod
 export type { CreatorOptions, CreatorPrincipalBinding } from "./routes/creator/http.js";
 
 export type { SupportOptions, SupportPrincipalBinding, SupportService } from "./routes/support/http.js";
+
+export type { ListingWorkflowOptions, ListingPrincipalBinding } from "./routes/listing/http.js";

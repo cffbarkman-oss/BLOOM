@@ -5,7 +5,7 @@ import type { IntelReader } from "@bark/evidence";
 import { R2ReadError } from "./errors.js";
 
 export interface R2MarketPorts {
-  readonly service:Pick<MarketService,"search"|"discovery"|"project"|"holders"|"evidence"|"quote">;
+  readonly service:Pick<MarketService,"search"|"discovery"|"project"|"holders"|"evidence"|"quote"> & Partial<Pick<MarketService,"listingWorkflow">>;
   /** An independent, explicitly synthetic, same-mint/chain/commitment holder snapshot only. */
   readonly intel?:Pick<IntelReader,"chain"|"commitment"|"holders">;
 }

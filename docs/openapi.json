@@ -34463,6 +34463,2793 @@
           }
         }
       }
+    },
+    "/v1/listing/queue": {
+      "get": {
+        "operationId": "getV1ListingQueue",
+        "summary": "read the restricted synthetic listing request queue",
+        "security": [
+          {
+            "bark-admin": [],
+            "bark-listing-principal": [],
+            "bark-listing-reviewer": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin",
+          "listing:principal",
+          "listing:reviewer"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 60
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "GET",
+          "scope": "admin+listing-reviewer",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "evidenceShape": "{synthetic,items,nextCursor?}; private request queue",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingRequestPage"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/listing/requests/{requestId}": {
+      "get": {
+        "operationId": "getV1ListingRequestsByRequestId",
+        "summary": "read an authorized synthetic listing request and its review status",
+        "security": [
+          {
+            "bark-admin": [],
+            "bark-listing-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin",
+          "listing:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "GET",
+          "scope": "admin+listing-principal",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "evidenceShape": "private synthetic request snapshot with policy, removal and appeal records",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingRequestDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/listing/requests": {
+      "post": {
+        "operationId": "postV1ListingRequests",
+        "summary": "submit an asset-specific synthetic listing request",
+        "security": [
+          {
+            "bark-admin": [],
+            "bark-listing-principal": [],
+            "bark-listing-requester": [],
+            "bark-listing-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin",
+          "listing:principal",
+          "listing:requester",
+          "listing:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "POST",
+          "scope": "admin+listing-requester",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "evidenceShape": "{synthetic,id}; recorded request receipt",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingSubmitInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingMutationReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/listing/requests/{requestId}/review": {
+      "post": {
+        "operationId": "postV1ListingRequestsByRequestIdReview",
+        "summary": "record the start of a listing review",
+        "security": [
+          {
+            "bark-admin": [],
+            "bark-listing-principal": [],
+            "bark-listing-reviewer": [],
+            "bark-listing-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin",
+          "listing:principal",
+          "listing:reviewer",
+          "listing:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "POST",
+          "scope": "admin+listing-reviewer",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "evidenceShape": "{synthetic,id}; recorded start of review",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingMutationReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/listing/requests/{requestId}/decide": {
+      "post": {
+        "operationId": "postV1ListingRequestsByRequestIdDecide",
+        "summary": "record only the configured admission policy decision",
+        "security": [
+          {
+            "bark-admin": [],
+            "bark-listing-principal": [],
+            "bark-listing-reviewer": [],
+            "bark-listing-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin",
+          "listing:principal",
+          "listing:reviewer",
+          "listing:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "POST",
+          "scope": "admin+listing-reviewer",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "evidenceShape": "{synthetic,id}; recorded configured admission policy decision",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingMutationReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/listing/requests/{requestId}/remove": {
+      "post": {
+        "operationId": "postV1ListingRequestsByRequestIdRemove",
+        "summary": "remove an admitted asset from discovery and record a notice",
+        "security": [
+          {
+            "bark-admin": [],
+            "bark-listing-principal": [],
+            "bark-listing-reviewer": [],
+            "bark-listing-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin",
+          "listing:principal",
+          "listing:reviewer",
+          "listing:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "POST",
+          "scope": "admin+listing-reviewer",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "evidenceShape": "{synthetic,id}; recorded removal",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingRemoveInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingMutationReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/listing/requests/{requestId}/appeal": {
+      "post": {
+        "operationId": "postV1ListingRequestsByRequestIdAppeal",
+        "summary": "record the opening requester's listing appeal",
+        "security": [
+          {
+            "bark-admin": [],
+            "bark-listing-principal": [],
+            "bark-listing-requester": [],
+            "bark-listing-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin",
+          "listing:principal",
+          "listing:requester",
+          "listing:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "POST",
+          "scope": "admin+listing-requester",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "evidenceShape": "{synthetic,id}; recorded appeal",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingAppealInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingMutationReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/listing/requests/{requestId}/appeal-decision": {
+      "post": {
+        "operationId": "postV1ListingRequestsByRequestIdAppealDecision",
+        "summary": "record an assigned independent review without relisting",
+        "security": [
+          {
+            "bark-admin": [],
+            "bark-listing-principal": [],
+            "bark-listing-independent-reviewer": [],
+            "bark-listing-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin",
+          "listing:principal",
+          "listing:independent-reviewer",
+          "listing:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "POST",
+          "scope": "admin+listing-independent-reviewer",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "evidenceShape": "{synthetic,id}; recorded independent appeal outcome without relist",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingAppealDecisionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingMutationReceipt"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/listing/projects/{projectId}/removal-notice": {
+      "get": {
+        "operationId": "getV1ListingProjectsByProjectIdRemovalNotice",
+        "summary": "read an explicitly public redacted synthetic removal notice",
+        "security": [],
+        "x-required-scopes": [],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+          "method": "GET",
+          "scope": "public-notice",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "evidenceShape": "{synthetic,projectId,asset,reason,at}; redacted public notice record",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingRemovalNoticeDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Listing responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -97277,6 +100064,475 @@
           "retention"
         ],
         "additionalProperties": false
+      },
+      "ListingAssetDto": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          }
+        },
+        "required": [
+          "chain",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "ListingSubmitInput": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/ListingAssetDto"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            },
+            "description": "At most 32 unique opaque references; no evidence content."
+          }
+        },
+        "required": [
+          "projectId",
+          "asset",
+          "evidenceRefs"
+        ],
+        "additionalProperties": false
+      },
+      "ListingRemoveInput": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "owner-request",
+              "listing-policy",
+              "source-unavailable",
+              "administrative"
+            ]
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ListingAppealInput": {
+        "type": "object",
+        "properties": {
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            },
+            "description": "At most 32 unique opaque references; no evidence content."
+          }
+        },
+        "required": [
+          "evidenceRefs"
+        ],
+        "additionalProperties": false
+      },
+      "ListingAppealDecisionInput": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "upheld",
+              "reconsideration-requested"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "ListingMutationReceipt": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          }
+        },
+        "required": [
+          "synthetic",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "ListingRequestDto": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/ListingAssetDto"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            },
+            "description": "At most 32 unique opaque references; no evidence content."
+          },
+          "requesterId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          },
+          "submittedAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "in-review",
+              "admitted",
+              "rejected",
+              "removed",
+              "appealed"
+            ]
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "actorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "at": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                  }
+                },
+                "required": [
+                  "actorId",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "actorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "at": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                  },
+                  "admission": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "admitted",
+                          "pending",
+                          "refused"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "bark-origin-observed",
+                          "external-origin-observed",
+                          "origin-not-established",
+                          "configured-policy"
+                        ]
+                      },
+                      "evidenceCount": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "reason",
+                      "evidenceCount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "originState": {
+                    "type": "string",
+                    "enum": [
+                      "observed",
+                      "unknown",
+                      "unavailable"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "policy-pending (Q07)",
+                      "origin-not-established",
+                      "bark-origin-observed"
+                    ]
+                  }
+                },
+                "required": [
+                  "actorId",
+                  "at",
+                  "admission",
+                  "originState",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "removal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "actorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "at": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "owner-request",
+                      "listing-policy",
+                      "source-unavailable",
+                      "administrative"
+                    ]
+                  }
+                },
+                "required": [
+                  "actorId",
+                  "at",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "appeal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "actorId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "at": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                  },
+                  "evidenceRefs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                    },
+                    "description": "At most 32 unique opaque references; no evidence content."
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "actorId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                          },
+                          "at": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "upheld",
+                              "reconsideration-requested"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "actorId",
+                          "at",
+                          "outcome"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "actorId",
+                  "at",
+                  "evidenceRefs",
+                  "review"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "synthetic",
+          "id",
+          "projectId",
+          "asset",
+          "evidenceRefs",
+          "requesterId",
+          "submittedAt",
+          "state",
+          "review",
+          "decision",
+          "removal",
+          "appeal"
+        ],
+        "additionalProperties": false
+      },
+      "ListingRequestPage": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListingRequestDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "synthetic",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ListingRemovalNoticeDto": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/ListingAssetDto"
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "owner-request",
+              "listing-policy",
+              "source-unavailable",
+              "administrative"
+            ]
+          }
+        },
+        "required": [
+          "synthetic",
+          "projectId",
+          "asset",
+          "at",
+          "reason"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -97399,6 +100655,31 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Host verifies support:write authority."
+      },
+      "bark-listing-principal": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies listing:principal authority."
+      },
+      "bark-listing-reviewer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies listing:reviewer authority."
+      },
+      "bark-listing-requester": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies listing:requester authority."
+      },
+      "bark-listing-write": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies listing:write authority."
+      },
+      "bark-listing-independent-reviewer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies listing:independent-reviewer authority."
       }
     }
   }

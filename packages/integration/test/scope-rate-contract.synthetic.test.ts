@@ -16,6 +16,7 @@ import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { type SearchAudience } from "@bark/search";
 import { walletTrackingFixture } from "./fixtures/wallet-tracking-contract.synthetic.js";
+import { listingFixture, listingBinding, listingRequesterBinding, listingAppealBinding, syntheticListingRequest, syntheticListingProject, type ListingBinding } from "./fixtures/listing-contract.synthetic.js";
 import { supportFixture, supportBinding, syntheticSupportCase } from "./fixtures/support-contract.synthetic.js";
 import { creatorFixture, creatorBinding, syntheticCreatorProject, syntheticCreatorAnnouncement } from "./fixtures/creator-contract.synthetic.js";
 import { moderationOptions, staffBinding, reviewBinding, ordinaryBinding } from "./fixtures/moderation-contract.synthetic.js";
@@ -78,6 +79,7 @@ interface RequestCase {
   moderationBinding?: ModerationPrincipalBinding;
   creatorBinding?: CreatorPrincipalBinding;
   supportBinding?: SupportPrincipalBinding;
+  listingBinding?: ListingBinding;
 }
 /** Exercise the real request event with the same fixed local request each time.
  * No listeners, sockets, provider calls, signing, or effect-capable adapters. */
@@ -138,11 +140,18 @@ function setup(t: TestContext) {
   const tracking = walletTrackingFixture(now);
   const creator = creatorFixture(clock, social.social.backend.workspace);
   const support = supportFixture(clock);
+  const listing = listingFixture(clock);
   const launchpad = createFixture();
   const launchpadIdentity = launchpad.launchpad.identity.authenticate("Bearer " + token, now);
   assert.ok(launchpadIdentity);
   const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases].map(read => [read.path, read]));
   function requestFor(route: RouteDef): RequestCase {
+    if (route.listingScope !== undefined) {
+      const info: ReadCase = { path: route.path, params: { requestId: syntheticListingRequest, projectId: syntheticListingProject } };
+      return { target: target(route, info), allowedStatus: route.method === "POST" ? 400 : 200,
+        listingBinding: route.listingScope === "admin+listing-requester" ? listingRequesterBinding :
+          route.listingScope === "admin+listing-independent-reviewer" ? listingAppealBinding : listingBinding };
+    }
     if (route.supportScope !== undefined) {
       const info: ReadCase = { path: route.path, params: { caseId: syntheticSupportCase } };
       return { target: target(route, info), allowedStatus: route.method === "POST" ? 400 : 200, supportBinding };
@@ -208,11 +217,12 @@ function setup(t: TestContext) {
     };
   }
   function create(scopes: Scope[], binding?: KeyBinding | null, socialBinding?: SocialPrincipalBinding | null,
-    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null) {
+    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null) {
     const keys = new KeyStore([{
       id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
       scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
     }]);
+    if (listingGrant !== undefined) return serverFor({ store, now: clock, keys, listing: listing.options(fixture.credentialId, listingGrant) });
     const bindings = new Map<string, KeyBinding>();
     if (binding) bindings.set(fixture.credentialId, binding);
     const identity = new KeyIdentityProvider(keys, bindings);
@@ -235,7 +245,7 @@ function setup(t: TestContext) {
 }
 
 function requiresNoStore(route: RouteDef, status: number): boolean {
-  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.requiredScope ||
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.requiredScope ||
       (route.path === "/health" && status === 200));
 }
 
@@ -276,6 +286,11 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
     const scopes: string[] = route.launchpadScope !== undefined ? [route.launchpadScope]
       : route.r1Scope !== undefined ? ["read", "launchpad:read"]
       : route.r2Scope !== undefined ? [route.r2Scope]
+      : route.listingScope !== undefined ? route.listingScope === "public-notice" ? [] : ["admin", "listing:principal",
+        ...(route.listingScope === "admin+listing-reviewer" ? ["listing:reviewer"] : []),
+        ...(route.listingScope === "admin+listing-requester" ? ["listing:requester"] : []),
+        ...(route.listingScope === "admin+listing-independent-reviewer" ? ["listing:independent-reviewer"] : []),
+        ...(route.method === "POST" ? ["listing:write"] : [])]
       : route.supportScope !== undefined ? ["read", "support:principal",
         route.supportScope.includes("-admin") ? "support:admin" : "support:owner",
         ...(route.method === "POST" ? ["support:write"] : [])]
@@ -305,7 +320,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
 
 test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
   const h = setup(t);
-  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined);
   for (const route of routes) {
     const request = h.requestFor(route);
     const required = legacyRequired(route);
@@ -500,6 +515,26 @@ test("support routes require exact read and distinct host owner, admin and write
   }
 });
 
+test("listing routes intersect admin scope with the current principal and distinct role grants", async t => {
+  const h = setup(t);
+  for (const route of ROUTES.filter(route => route.listingScope !== undefined)) {
+    const request = h.requestFor(route);
+    const isPublic = route.listingScope === "public-notice";
+    assertResponse(await call(h.create([], null, null, null, null, null, null, null, null, null), route, request, false), route, isPublic ? 200 : 401, label(route));
+    for (const scopes of subsets(legacyScopes)) for (const grant of [null, listingBinding, listingRequesterBinding,
+      listingAppealBinding, { ...request.listingBinding!, canWrite: false }]) {
+      const allowedRole = route.listingScope === "admin+listing-reviewer" ? grant?.role === "listing-reviewer" :
+        route.listingScope === "admin+listing-requester" ? grant?.role === "requester" :
+        route.listingScope === "admin+listing-independent-reviewer" ? grant?.role === "independent-reviewer" :
+        grant?.role === "listing-reviewer" || grant?.role === "requester" || grant?.role === "independent-reviewer";
+      const permitted = isPublic || (scopes.includes("admin") && grant !== null && allowedRole &&
+        (route.method === "GET" || grant.canWrite));
+      assertResponse(await call(h.create(scopes, null, null, null, null, null, null, null, null, grant), route, request, true), route,
+        permitted ? request.allowedStatus : 403, label(route) + " " + JSON.stringify({ scopes, grant }));
+    }
+  }
+});
+
 test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
   for (const route of ROUTES) {
     // Each independent server has the same frozen local clock. Exercise a single
@@ -513,7 +548,7 @@ test("every route's declared window admits its budget, returns typed 429 at exha
       const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
       const server = h.create(scopes, h.binding([...launchpadScopes]),
         request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null);
+        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding);
       const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
       const context = label(route) + (authenticated ? " authorized" : " anonymous");
       for (let i = 0; i < max; i++) {

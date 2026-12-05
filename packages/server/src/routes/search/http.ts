@@ -6,7 +6,7 @@ import {
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
 import {
-  MAX_QUERY_LENGTH, RANKING_VERSION, SearchIndex, type SearchAudience, type SearchHit,
+  MAX_QUERY_LENGTH, RANKING_VERSION, SearchIndex, type SearchAudience, type SearchHit, type SearchSources,
 } from "@bark/search";
 import type { ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
@@ -18,6 +18,9 @@ import { checkKeys } from "../launchpad/read.js";
 export interface SearchOptions {
   readonly synthetic: true;
   readonly backend: SearchIndex;
+  /** When listing operations are enabled, the host must derive bind audiences
+   * from these current sources sharing the authoritative listing workflow. */
+  readonly sources?: Pick<SearchSources, "listingWorkflow" | "listingAllows">;
   readonly bind: (credentialId: string) => SearchAudience | null;
 }
 
@@ -103,7 +106,14 @@ export function createSearchHandler(keys: KeyStore | undefined, options: SearchO
       const audience = options.bind(current.key.id);
       if (!boundAudience(audience) || audience.viewerId !== viewerId) return forbidden();
 
-      const results = options.backend.search(q, audience);
+      // Current listing authority is intersected before ranking, suggestions
+      // and counts, even when a host-bound audience has retained stale rows.
+      const sources = options.sources;
+      const effectiveAudience: SearchAudience = sources?.listingWorkflow === undefined ? audience : {
+        viewerId: audience.viewerId,
+        canView: doc => sources.listingAllows(doc) === true && audience.canView(doc) === true,
+      };
+      const results = options.backend.search(q, effectiveAudience);
       const page: SearchPage = {
         synthetic: true, rankingVersion: results.rankingVersion, total: results.total, suggestions: results.suggestions,
         ...paginate(results.items.map(wireItem), limitText === null ? 50 : Number(limitText), cursor, scope),

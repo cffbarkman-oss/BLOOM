@@ -95,6 +95,11 @@ quote preview, where available, is independent of listing status and remains
 data only. No API to implicitly reopen a delisted listing exists. Public
 listing history contains statuses/reasons/times, not administrative actor IDs.
 
+The optional R2-10 [listing request workflow](listing-workflow.md) uses the same
+conservative default and adds private review/appeal state and redacted removal
+notice records for newly managed assets. It does not replace legacy listing
+history or admit external assets.
+
 ## Discovery and deterministic search
 
 `MarketSearchIndex` indexes the listed snapshot by project ID, name, symbol

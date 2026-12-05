@@ -29,6 +29,7 @@ import { createSearchHandler, type SearchOptions } from "./routes/search/http.js
 import { createNotificationHandler, type NotificationOptions } from "./routes/notify/http.js";
 import { createModerationHandler, type ModerationOptions } from "./routes/moderation/http.js";
 import { createCreatorHandler, type CreatorOptions } from "./routes/creator/http.js";
+import { createListingHandler, type ListingWorkflowOptions } from "./routes/listing/http.js";
 import { createSupportHandler, type SupportOptions } from "./routes/support/http.js";
 import { createWalletTrackingHandler, type WalletTrackingOptions } from "./routes/wallet-tracking/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
@@ -81,6 +82,8 @@ export interface ServerOptions {
   creator?: CreatorOptions;
   /** Default-off synthetic support metadata and reporting only. */
   support?: SupportOptions;
+  /** Default-off synthetic listing workflow with explicit roles and publication grants. */
+  listing?: ListingWorkflowOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -234,6 +237,16 @@ export function createServer(options: ServerOptions): Server {
   const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute);
   const r1 = createR1Handler(options.keys, options.r1, limiter.consumeRoute);
   const r2 = createR2Handler(options.keys, options.r2, limiter.consumeRoute);
+  // Listing removals must be read from the same authoritative workspace by
+  // every configured marketplace/search projection.
+  if (options.listing?.synthetic === true &&
+      ((options.market !== undefined && options.market.service.listingWorkflow !== options.listing.workflow) ||
+       (options.r2?.synthetic === true && options.r2.market !== undefined &&
+        options.r2.market.service.listingWorkflow !== options.listing.workflow) ||
+       (options.search?.synthetic === true && (options.search.sources?.listingWorkflow !== options.listing.workflow ||
+        typeof options.search.sources?.listingAllows !== "function"))))
+    throw new Error("Listing operations and market/search routes must share a workflow");
+  const listing = createListingHandler(options.keys, options.listing, limiter.consumeRoute, now);
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
   const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute);
   const search = createSearchHandler(options.keys, options.search, limiter.consumeRoute, now);
@@ -349,6 +362,13 @@ export function createServer(options: ServerOptions): Server {
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.listingScope !== undefined) {
+        void listing(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
       if (match?.route.supportScope !== undefined) {
         void support(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);

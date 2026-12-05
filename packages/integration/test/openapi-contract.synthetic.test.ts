@@ -14,6 +14,7 @@ import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
+import { listingFixture, syntheticListingRequest, syntheticListingProject, listingBinding, listingRequesterBinding, listingAppealBinding, type ListingBinding } from "./fixtures/listing-contract.synthetic.js";
 import { supportFixture, supportBinding, syntheticSupportCase } from "./fixtures/support-contract.synthetic.js";
 import { creatorFixture, creatorBinding, syntheticCreatorProject, syntheticCreatorAnnouncement } from "./fixtures/creator-contract.synthetic.js";
 import { moderationOptions } from "./fixtures/moderation-contract.synthetic.js";
@@ -66,6 +67,12 @@ const r1Cases: ReadCase[] = [
   })),
 ];
 
+const listingToken = "bk_synthetic-contract-request-admin";
+const listingCases: ReadCase[] = [
+  { path: "/v1/listing/queue", token: listingToken },
+  { path: "/v1/listing/requests/:requestId", params: { requestId: syntheticListingRequest }, token: listingToken },
+  { path: "/v1/listing/projects/:projectId/removal-notice", params: { projectId: syntheticListingProject } },
+];
 const supportCases: ReadCase[] = [
   { path: "/v1/support/cases/:caseId/export", params: { caseId: syntheticSupportCase }, token },
   { path: "/v1/support/admin/cases/:caseId/export", params: { caseId: syntheticSupportCase }, token },
@@ -216,7 +223,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -282,7 +289,7 @@ test("OpenAPI paths and registered server routes are identical, with matching po
     for (const requirement of op.security) for (const key of Object.keys(requirement)) {
       assert.ok(document.components.securitySchemes[key]);
     }
-    const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope ?? route.r2Scope ?? route.searchScope;
+    const requiredScope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.requiredScope ?? route.r1Scope ?? route.r2Scope ?? route.searchScope ?? (route.listingScope && route.listingScope !== "public-notice" ? "admin" : undefined);
     if (requiredScope && route.auth === "key") assert.ok(op["x-required-scopes"].includes(requiredScope));
     if (route.r1Scope) {
       assert.equal(route.method, "GET");
@@ -314,12 +321,16 @@ test("every registered GET succeeds on seed data via the standalone client and v
     else process.env.BARK_METRICS_ENABLED = wasMetrics;
   }
   const tracking = walletTrackingFixture(now);
+  const listing = listingFixture(fixture.clock);
+  social.keys.add({ id: "synthetic-listing-contract-key", hash: hashKey(listingToken), prefix: "synthetic",
+    scopes: ["admin"], label: "synthetic listing contract", createdAt: now, expiresAt: null });
   const serviceServer = serverFor({ store, now: fixture.clock, keys: social.keys, social: social.social,
     market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
     notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key"),
     moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
     creator: creatorFixture(fixture.clock, social.social.backend.workspace).options("synthetic-system-key"),
     support: supportFixture(fixture.clock).options("synthetic-system-key") });
+  const listingServer = serverFor({ store, now: fixture.clock, keys: social.keys, listing: listing.options("synthetic-listing-contract-key", listingBinding) });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
   await draftClient.request("POST /launchpad/projects", { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-seed-draft" });
@@ -330,10 +341,11 @@ test("every registered GET succeeds on seed data via the standalone client and v
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
   const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases];
-  const covered = [...legacy.cases, ...serviceCases].map(c => c.path).sort();
+  const covered = [...legacy.cases, ...serviceCases, ...listingCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
   for (const value of serviceCases) await readCase(serviceServer, value);
+  for (const value of listingCases) await readCase(listingServer, value);
 });
 
 test("all registered POSTs are gated by the actual server; existing financial stubs deny with documented 501", async t => {
@@ -395,7 +407,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["POST", "/v1/moderation/reports/:reportId/appeal", "/v1/moderation/reports/synthetic-id/appeal"],
     ["POST", "/v1/moderation/reports/:reportId/appeal-decision", "/v1/moderation/reports/synthetic-id/appeal-decision"],
     ["POST", "/v1/moderation/escalate-overdue", "/v1/moderation/escalate-overdue"],
-    ...ROUTES.filter(route => route.creatorScope || route.supportScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
+    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
     ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
     ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
@@ -405,6 +417,43 @@ test("all registered POSTs are gated by the actual server; existing financial st
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
     assert.equal(body.error.code, "not_implemented");
   }
+});
+
+test("listing lifecycle mutations, appeal and redacted notice match their HTTP contracts", async t => {
+  const secondProject = "synthetic-new-listing-project";
+  const secondAsset = { chain: "solana-localnet", address: "synthetic-new-listing-mint" };
+  const local = listingFixture(fixture.clock, { projectId: secondProject, asset: secondAsset });
+  const roles = [listingRequesterBinding, listingBinding, listingAppealBinding];
+  const credential = (identity: ListingBinding) => "bk_synthetic-listing-" + identity.role;
+  const keys = new KeyStore(roles.map(identity => ({ id: identity.role, hash: hashKey(credential(identity)), prefix: "synthetic",
+    scopes: ["admin"], label: "synthetic listing fixture", createdAt: now, expiresAt: null })));
+  const server = serverFor({ store: storeFor(t), now: fixture.clock, keys, listing: {
+    ...local.options("unused"), bind: id => roles.find(role => role.role === id) ?? null,
+    canPublishNotice: id => id === secondProject,
+  } });
+  const prefix = "/v1/listing";
+  const perform = async (actor: ListingBinding, suffix: string, concrete: string, body: unknown, key: string, expected = 200) => checkResponse(
+    "POST", prefix + suffix, await transport(server, credential(actor))(origin + prefix + concrete, {
+      method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify(body),
+    }), expected);
+  const submitBody = { projectId: secondProject, asset: secondAsset, evidenceRefs: ["synthetic-private-reference"] };
+  const receipt = await perform(listingRequesterBinding, "/requests", "/requests", submitBody, "synthetic-submit") as { id: string };
+  const suffix = "/requests/:requestId";
+  const concrete = "/requests/" + encodeURIComponent(receipt.id);
+  const replay = await perform(listingRequesterBinding, "/requests", "/requests", submitBody, "synthetic-submit");
+  assert.deepEqual(replay, receipt);
+  await perform(listingRequesterBinding, "/requests", "/requests", { ...submitBody, evidenceRefs: ["synthetic-other-reference"] }, "synthetic-submit", 409);
+  await perform(listingBinding, suffix + "/review", concrete + "/review", {}, "synthetic-review");
+  await perform(listingBinding, suffix + "/decide", concrete + "/decide", {}, "synthetic-decision");
+  assert.equal(local.workflow.get(receipt.id)?.state, "admitted");
+  await perform(listingBinding, suffix + "/remove", concrete + "/remove", { reason: "listing-policy" }, "synthetic-removal");
+  await perform(listingRequesterBinding, suffix + "/appeal", concrete + "/appeal", { evidenceRefs: ["synthetic-appeal-reference"] }, "synthetic-appeal");
+  await perform(listingAppealBinding, suffix + "/appeal-decision", concrete + "/appeal-decision", { outcome: "reconsideration-requested" }, "synthetic-appeal-decision");
+  assert.equal(local.workflow.get(receipt.id)?.state, "removed", "no implicit relisting");
+  const noticePath = prefix + "/projects/:projectId/removal-notice";
+  const notice = await checkResponse("GET", noticePath,
+    await transport(server)(origin + prefix + "/projects/" + secondProject + "/removal-notice"), 200);
+  assert.deepEqual(notice, { synthetic: true, projectId: secondProject, asset: secondAsset, reason: "listing-policy", at: new Date(now * 1000).toISOString() });
 });
 
 test("moderation workflow responses match OpenAPI and preserve privacy", async t => {

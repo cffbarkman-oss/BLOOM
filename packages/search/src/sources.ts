@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { CommunityIdentity, Post, Profile, SocialModerationRecord, SocialRecord, SocialService, SocialTarget, MarkupNode } from "@bark/community";
 import type { MessagingRecord, MessagingService, Room } from "@bark/messaging";
 import type { CanonicalTokenId, Evidence, Project } from "@bark/project";
-import type { LaunchOrigin } from "@bark/market";
+import type { LaunchOrigin, ListingWorkflow } from "@bark/market";
 import { assertFixtureEvent, isObservationTime, type FixtureEvent, type Projection } from "@bark/projection";
 import type { SearchAudience, SearchDocument } from "./types.js";
 import type { SearchIndex } from "./search.js";
@@ -56,6 +56,9 @@ export interface SearchSourcePorts {
   readonly synthetic: true;
   readonly projection: () => Projection;
   readonly project: (projectId: string) => ProjectSearchMetadata | null;
+  /** Share the same current workflow authority as MarketService. This is an
+   * additional mandatory check for managed assets, not a discovery grant. */
+  readonly workflow?: Pick<ListingWorkflow, "lookup">;
   readonly social: Pick<SocialService, "listedProfile" | "listedPost" | "ownerOf" | "relationshipForMessaging">;
   readonly messaging: Pick<MessagingService, "room" | "memberships" | "eligibility">;
   /** Existing host-bound owner identity for canonical, normal owner reads. */
@@ -113,6 +116,23 @@ export class SearchSources {
     if (ports?.synthetic !== true) throw new TypeError("Synthetic search sources required");
   }
 
+  get listingWorkflow(): Pick<ListingWorkflow, "lookup"> | undefined { return this.ports.workflow; }
+
+  /** Independent listing check for callers that compose a bound audience.
+   * Verify the exact current synthetic source document, not the caller's
+   * claimed project/address association. This is an additional filter, never
+   * an authorization grant; a host audience still owns viewer/privacy checks. */
+  listingAllows(doc: Readonly<SearchDocument>): boolean {
+    if (!this.ports.workflow) return true;
+    if (doc.kind !== "project" && doc.kind !== "token")
+      return doc.address === null && doc.associatedProjectId === undefined;
+    try {
+      const projectId = doc.kind === "project" ? doc.id : this.projectByToken.get(doc.id);
+      if (!projectId) return false;
+      return this.projectRows(projectId).some(row => isDeepStrictEqual(row.doc, doc));
+    } catch { return false; }
+  }
+
   private grant(subject: SearchSubject, sourceVisibility?: SearchDocument["visibility"]): DiscoveryPermission | null {
     const policy = this.ports.discovery(subject);
     if (!policy || policy.state !== "visible" || !visible(policy.visibility) ||
@@ -133,6 +153,12 @@ export class SearchSources {
     const track = current.finalized;
     const token = current.finalized.tokenId.value;
     if (p.chain !== token.chain || (p.tokenId.status === "observed" && !isDeepStrictEqual(p.tokenId.value, token))) return [];
+    // Resolve both the project and canonical asset against current listing
+    // decisions. Check during refresh AND the read-time projectRows call,
+    // before rank/count/suggestions, so an undelivered listing event cannot
+    // disclose a removed listing (including another project for that asset).
+    const listing = this.ports.workflow?.lookup(projectId, token);
+    if (listing?.managed && (listing.visible !== true || listing.listing?.record.status !== "listed")) return [];
     const recency = track.lastObservedActivity.status === "observed" && track.lastObservedActivity.commitment === "finalized"
       ? seconds(track.lastObservedActivity.value)
       : track.launch.status === "observed" && track.launch.commitment === "finalized" &&

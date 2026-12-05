@@ -26,6 +26,9 @@ export type CreatorScope = "read+creator" | "read+creator-write";
 /** Host-bound support grants are independent of payment and ordinary key authority. */
 export type SupportScope = "read+support-owner" | "read+support-owner-write" | "read+support-admin" | "read+support-admin-write";
 
+/** Exact admin-key scope plus one explicit, mutually exclusive host workflow role. */
+export type ListingScope = "admin+listing-principal" | "admin+listing-requester" | "admin+listing-reviewer" | "admin+listing-independent-reviewer" | "public-notice";
+
 export type Method = "GET" | "POST";
 
 export type AuthMode = "none" | "key";
@@ -61,6 +64,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   creatorScope?: CreatorScope;
   /** Synthetic-only support metadata and reporting. */
   supportScope?: SupportScope;
+  /** Local synthetic listing workflow and separately granted public notice. */
+  listingScope?: ListingScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -384,6 +389,28 @@ export const SUPPORT_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 60 }, description: "report elapsed synthetic case SLA observations by category" },
 ];
 
+/** Listing requests and independent appeal review; no listing fee or wider admission authority. */
+export const LISTING_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/v1/listing/queue", auth: "key", listingScope: "admin+listing-reviewer",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read the restricted synthetic listing request queue" },
+  { method: "GET", path: "/v1/listing/requests/:requestId", auth: "key", listingScope: "admin+listing-principal",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read an authorized synthetic listing request and its review status" },
+  { method: "POST", path: "/v1/listing/requests", auth: "key", listingScope: "admin+listing-requester",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "submit an asset-specific synthetic listing request" },
+  { method: "POST", path: "/v1/listing/requests/:requestId/review", auth: "key", listingScope: "admin+listing-reviewer",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record the start of a listing review" },
+  { method: "POST", path: "/v1/listing/requests/:requestId/decide", auth: "key", listingScope: "admin+listing-reviewer",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record only the configured admission policy decision" },
+  { method: "POST", path: "/v1/listing/requests/:requestId/remove", auth: "key", listingScope: "admin+listing-reviewer",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "remove an admitted asset from discovery and record a notice" },
+  { method: "POST", path: "/v1/listing/requests/:requestId/appeal", auth: "key", listingScope: "admin+listing-requester",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record the opening requester's listing appeal" },
+  { method: "POST", path: "/v1/listing/requests/:requestId/appeal-decision", auth: "key", listingScope: "admin+listing-independent-reviewer",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record an assigned independent review without relisting" },
+  { method: "GET", path: "/v1/listing/projects/:projectId/removal-notice", auth: "none", listingScope: "public-notice",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read an explicitly public redacted synthetic removal notice" },
+];
+
 export const ROUTES: RouteDef[] = [
   {
     method: "GET",
@@ -500,6 +527,7 @@ export const ROUTES: RouteDef[] = [
   ...MODERATION_ROUTES,
   ...CREATOR_ROUTES,
   ...SUPPORT_ROUTES,
+  ...LISTING_ROUTES,
 ];
 
 export interface RouteMatch {

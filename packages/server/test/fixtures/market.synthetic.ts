@@ -85,7 +85,7 @@ interface RequestOptions {
 }
 
 export type Wire<T> = T extends bigint ? string : T extends object ? { [K in keyof T]: Wire<T[K]> } : T;
-export type ReadResult<K extends keyof MarketOptions["service"]> = Wire<NonNullable<Awaited<ReturnType<MarketService[K]>>>>;
+export type ReadResult<K extends Exclude<keyof MarketOptions["service"], "listingWorkflow">> = Wire<NonNullable<Awaited<ReturnType<MarketService[K]>>>>;
 
 export async function startMarket(options: HarnessOptions = {}) {
   const listings = new ListingService(new InMemoryRepository<ListingRecord>(() => at));

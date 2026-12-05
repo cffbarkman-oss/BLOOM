@@ -32,7 +32,8 @@ Cross-cutting open constraints:
   ongoing observations; a source outage is not proof of token quality.
 - Delisting removes discovery/search visibility, retains the administrative
   history and does not initiate an effect; history access remains subject to
-  the applicable policy. No implicit re-admission workflow is introduced.
+  the applicable policy. The synthetic [listing workflow](listing-workflow.md) records appeals without
+  implicitly reopening a listing or selecting a wider policy.
 
 No escrow, order book, OTC desk, seller scoring, listing charge or paid ranking
 mechanism is implemented. Venue preview fields remain observations supplied by

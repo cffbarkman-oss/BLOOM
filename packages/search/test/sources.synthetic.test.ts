@@ -5,6 +5,8 @@ import {
   type CommunityIdentity, type SocialRecord, type SocialModerationRecord,
 } from "@bark/community";
 import { MessagingService, type MessagingRecord, type Eligibility } from "@bark/messaging";
+import { ListingService, ListingWorkflow, type ListingRecord, type ListingRequest } from "@bark/market";
+import { InMemoryRepository } from "@bark/project";
 import { FixtureReplaySource, projectEvents, createVenueRegistry, type FixtureEvent, type Projection } from "@bark/projection";
 import { SearchIndex } from "../src/search.js";
 import { SearchSources, type DiscoveryPermission, type ProjectSearchMetadata, type SearchSubject } from "../src/sources.js";
@@ -30,7 +32,7 @@ const projectionEvent = (commitment: FixtureEvent["commitment"]): FixtureEvent =
 const registry = createVenueRegistry([{ programId: "synthetic-program", name: "Synthetic venue", role: "curve", accounts: {} }]);
 const replay = (...events: FixtureEvent[]) => projectEvents(new FixtureReplaySource(events), registry);
 
-function setup() {
+function setup(workflow?: Pick<ListingWorkflow, "lookup">) {
   let now: number = f.at;
   const clock = () => now, iso = () => new Date(now * 1000).toISOString();
   const socialRepo = new InMemoryCommunityRepository<SocialRecord>(iso);
@@ -57,6 +59,7 @@ function setup() {
   const key = ({kind, id}: SearchSubject) => kind + ":" + id;
   const sources = new SearchSources(index, {
     synthetic: true, social, messaging, projection: () => currentProjection, project: () => currentMetadata,
+    workflow,
     ownerIdentity: id => identities.find(identity => identity.principalId === id) ?? null,
     discovery: subject => access.has(key(subject)) ? access.get(key(subject))! : { state: "visible", visibility: "public" },
     canView: subject => !denied.has(key(subject)),
@@ -248,4 +251,83 @@ test("current listing suppression excludes stale search rows", () => {
   none(t.query("elm report"));
   t.listingRemovals.clear();
   assert.equal(t.query("elm report").total, 1);
+});
+
+test("listing workflow removal hides both project and token hits before refresh", () => {
+  const time = (offset: number) => new Date((f.at + offset) * 1000).toISOString();
+  const asset = { chain: metadata.project.chain, address: f.mint };
+  const workflow = new ListingWorkflow(new InMemoryRepository<ListingRequest>(() => evidence.observedAt), {
+    synthetic: true, assetOf: id => id === f.projectId ? { asset, origin: { status: "observed", value: "bark-launched", evidence } } : null,
+    legacyListing: () => null, independentReviewer: () => false,
+  });
+  const requestId = "synthetic-listing-request";
+  workflow.submit({ id: requestId, projectId: f.projectId, asset, evidenceRefs: [evidence.id] }, "requester", time(1));
+  const t = setup(workflow), finalized = projectionEvent("finalized");
+  t.setProjection(replay(finalized));
+  t.sources.projectionEvent(finalized);
+  none(t.query("CED"));
+  workflow.startReview(requestId, "reviewer", time(2));
+  workflow.decide(requestId, "reviewer", time(3));
+  t.sources.refreshProject(f.projectId);
+  assert.equal(t.query("CE").total, 2);
+  assert.equal(t.query(f.mint).total, 2);
+  assert.equal(t.query("CE").suggestions.length > 0, true);
+  // The route intersects a separately bound audience with this source
+  // guard. Even an overly broad host audience must not bypass listing state.
+  const listingAudience = { viewerId: viewer.principalId, canView: t.sources.listingAllows.bind(t.sources) };
+  assert.equal(t.index.search(f.mint, listingAudience).total, 2);
+
+  workflow.remove(requestId, "listing-policy", "remover", time(4));
+  // No accepted listing/refresh event has been delivered. Both indexed rows
+  // are filtered from hits, counts and suggestions with current listing state.
+  for (const who of [author, viewer, null]) {
+    none(t.query("CE", who));
+    none(t.query("Synthetic Cedar", who));
+    none(t.query(f.mint, who));
+  }
+  none(t.index.search(f.mint, listingAudience));
+  none(t.index.search("CE", listingAudience));
+  workflow.appeal(requestId, { evidenceRefs: [evidence.id] }, "requester", time(5));
+  none(t.query("CE"));
+  t.sources.projectionEvent(finalized); // Old event cannot relist.
+  none(t.query(f.mint));
+
+  const alias = "synthetic-other-project";
+  const aliasedEvent = { ...finalized, projectId: alias };
+  t.setProjection(replay(aliasedEvent));
+  t.setMetadata({ ...metadata, project: { ...metadata.project, id: alias } });
+  t.sources.projectionEvent(aliasedEvent);
+  none(t.query(f.mint));
+  none(t.query("CE"));
+  none(t.index.search(f.mint, listingAudience));
+});
+
+test("unavailable listing authority excludes cached project and token rows", () => {
+  let unavailable = false;
+  const t = setup({ lookup() {
+    if (unavailable) throw new Error("Synthetic listing store unavailable");
+    return { managed: false, listing: null, visible: true };
+  } });
+  const finalized = projectionEvent("finalized");
+  t.setProjection(replay(finalized)); t.sources.projectionEvent(finalized);
+  assert.equal(t.query("CE").total, 2);
+  unavailable = true;
+  none(t.query("CE"));
+  none(t.query(f.mint));
+});
+
+test("terminal legacy delisting also excludes cross-entity search", () => {
+  const asset = { chain: metadata.project.chain, address: f.mint };
+  const origin = { status: "observed", value: "bark-launched", evidence } as const;
+  const legacy = new ListingService(new InMemoryRepository<ListingRecord>(() => evidence.observedAt));
+  legacy.review({ projectId: f.projectId, origin }, "legacy-admin", evidence.observedAt);
+  const workflow = new ListingWorkflow(new InMemoryRepository<ListingRequest>(() => evidence.observedAt), {
+    synthetic: true, assetOf: id => id === f.projectId ? { asset, origin } : null,
+    legacyListing: id => legacy.get(id), independentReviewer: () => false,
+  });
+  const t = setup(workflow), finalized = projectionEvent("finalized");
+  t.setProjection(replay(finalized)); t.sources.projectionEvent(finalized);
+  assert.equal(t.query(f.mint).total, 2);
+  legacy.delist(f.projectId, "owner-request", "legacy-admin", evidence.observedAt);
+  none(t.query(f.mint)); none(t.query("CE"));
 });

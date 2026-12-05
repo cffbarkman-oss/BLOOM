@@ -7,7 +7,8 @@ import type { MarketSnapshot } from "@bark/venues";
 import type { AdmissionSubject } from "./admission.js";
 import { discoveryRows, evidenceAge, marketAge, pipelineRows, projectionAge, type MarketAge } from "./discovery.js";
 import { assertEvidence, marketCopy } from "./data.js";
-import type { DelistReason, ListingHistory, ListingService, ListingStatus } from "./listing.js";
+import { ListingConflictError, type DelistReason, type ListingHistory, type ListingService, type ListingStatus } from "./listing.js";
+import type { ListingWorkflow } from "./listing-workflow.js";
 import { MarketSearchIndex, type MarketSearchStore, type MarketSort, type RankingInputs, type SearchDocument } from "./search.js";
 import { evidenceView, fromProjection, holderView, type EvidenceTools } from "./views.js";
 import { RouteQuoteService, type RouteQuoteRequest, type RouteQuotePreview } from "./routes.js";
@@ -43,6 +44,9 @@ interface MarketCommonOptions {
   readonly commitment: Commitment;
   readonly tools: EvidenceTools;
   readonly listings: ListingService;
+  /** Trusted host workflow authority, shared with discovery and cross-entity
+   * search. Managed assets never fall back to older listing decisions. */
+  readonly workflow?: Pick<ListingWorkflow, "lookup">;
   readonly inputs?: ReadonlyMap<ProjectId, MarketProjectInputs>;
   readonly quotes?: RouteQuoteService;
   /** Local derived snapshot store. Inject a distinct store per market/commitment. */
@@ -151,14 +155,44 @@ export class MarketService {
   /** Stop receiving replacements; the last acknowledged rows remain readable. */
   close(): void { this.unsubscribe?.(); }
 
+  /** Host composition can verify that read paths share the mutation authority. */
+  get listingWorkflow(): Pick<ListingWorkflow, "lookup"> | undefined { return this.options.workflow; }
+
   private asOf(): number | null {
     const value = this.options.clock ? this.options.clock() : null;
     marketAge(null, value, this.freshnessLimit);
     return value;
   }
 
+  private observedAsset(row: DiscoveryRow): CanonicalTokenId | undefined {
+    const token = row.facts.tokenId;
+    return token.status === "observed" && token.commitment === row.commitment ? token.value : undefined;
+  }
+
+  private workflowLookup(row: DiscoveryRow) {
+    return this.options.workflow?.lookup(row.id, this.observedAsset(row));
+  }
+
+  private listingHistory(row: DiscoveryRow): ListingHistory | null {
+    const workflow = this.workflowLookup(row);
+    return workflow?.managed ? workflow.listing : this.options.listings.get(row.id);
+  }
+
   private listed(rows: ReadonlyMap<ProjectId, DiscoveryRow>): DiscoveryRow[] {
-    return [...rows.values()].filter(row => this.options.listings.get(row.id)?.record.status === "listed");
+    return [...rows.values()].filter(row => {
+      const workflow = this.workflowLookup(row);
+      // A known canonical identity is necessary to rule out a removed asset
+      // appearing under a second project. Missing identity is not a grant.
+      if (workflow && this.observedAsset(row) === undefined) return false;
+      if (workflow?.managed) return workflow.visible === true && workflow.listing?.record.status === "listed";
+      return this.options.listings.get(row.id)?.record.status === "listed";
+    });
+  }
+
+  private assertLegacyMutationAllowed(row: DiscoveryRow): void {
+    if (!this.options.workflow) return;
+    if (this.observedAsset(row) === undefined || this.workflowLookup(row)?.managed)
+      throw new ListingConflictError("Use listing workflow for managed assets; canonical identity is required");
   }
 
   private updateIndex(rows: ReadonlyMap<ProjectId, DiscoveryRow>): void {
@@ -215,7 +249,8 @@ export class MarketService {
   }
 
   private listing(projectId: ProjectId): Evidence<PublicListing> {
-    const detail = this.options.listings.get(projectId);
+    const row = this.rows.get(projectId);
+    const detail = row ? this.listingHistory(row) : null;
     if (!detail) return this.missing("market.listing");
     const { record, history } = detail;
     const value: PublicListing = {
@@ -352,7 +387,9 @@ export class MarketService {
 
   review(projectId: ProjectId, actorId: string, at: Timestamp) {
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
-    if (!this.rows.has(projectId)) return null;
+    const row = this.rows.get(projectId);
+    if (!row) return null;
+    this.assertLegacyMutationAllowed(row);
     const detail = this.options.listings.review({ projectId, origin: this.inputs.get(projectId)?.origin ?? { status: "unknown" } }, actorId, at);
     this.updateIndex(this.rows);
     return marketCopy({ ...detail, state: "observed" as const, coverage: { examined: detail.history.length, total: null } });
@@ -360,7 +397,9 @@ export class MarketService {
 
   delist(projectId: ProjectId, reason: DelistReason, actorId: string, at: Timestamp) {
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
-    if (!this.rows.has(projectId)) return null;
+    const row = this.rows.get(projectId);
+    if (!row) return null;
+    this.assertLegacyMutationAllowed(row);
     const detail = this.options.listings.delist(projectId, reason, actorId, at);
     if (detail !== null) this.updateIndex(this.rows);
     return detail === null ? null : marketCopy({ ...detail, state: "observed" as const, coverage: { examined: detail.history.length, total: null } });

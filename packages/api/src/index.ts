@@ -43,3 +43,7 @@ export type { CreatorMetadata, CreatorDraftInput, CreatorDraftVersion, CreatorVa
 export type { SupportRoutingCategory, SupportAssignment, SupportAssignmentInput, SupportRoutingEvent, SupportRoutingSnapshot,
   SupportQueueSnapshot, SupportAttachmentType, SupportAttachmentInput, SupportAttachmentMetadata, SupportAttachmentRecord,
   SupportSlaMetric, SupportSlaCategory, SupportSlaReport, SupportExportEntryType, SupportCaseExport } from "./wire-support.js";
+
+export type { ListingRequestState, ListingRemovalReason, ListingAppealOutcome, ListingAssetDto, ListingSubmitInput,
+  ListingRemoveInput, ListingAppealInput, ListingAppealDecisionInput, ListingMutationReceipt, ListingRequestDto,
+  ListingRequestPage, ListingRemovalNoticeDto } from "./wire-listing.js";

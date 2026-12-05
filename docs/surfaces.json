@@ -1709,6 +1709,123 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Configured observation window and elapsed-time category statistics; reporting only"
+    },
+    "/v1/listing/queue": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "GET",
+      "scope": "admin+listing-reviewer",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,items,nextCursor?}; private request queue",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "GET",
+      "scope": "admin+listing-principal",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "private synthetic request snapshot with policy, removal and appeal records",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-requester",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded request receipt",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/review": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-reviewer",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded start of review",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/decide": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-reviewer",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded configured admission policy decision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/remove": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-reviewer",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded removal",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/appeal": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-requester",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded appeal",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/appeal-decision": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-independent-reviewer",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded independent appeal outcome without relist",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/projects/:projectId/removal-notice": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "GET",
+      "scope": "public-notice",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,projectId,asset,reason,at}; redacted public notice record",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
     }
   }
 }

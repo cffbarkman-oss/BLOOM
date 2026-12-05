@@ -1,0 +1,418 @@
+import { isDeepStrictEqual } from "node:util";
+import type { CanonicalTokenId, Repository, Timestamp, VersionedRecord } from "@bark/project";
+import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionSubject } from "./admission.js";
+import { DELIST_REASONS, type DelistReason, type ListingHistory, type ListingRecord } from "./listing.js";
+
+export const LISTING_REQUEST_STATES = ["submitted", "in-review", "admitted", "rejected", "removed", "appealed"] as const;
+export type ListingRequestState = typeof LISTING_REQUEST_STATES[number];
+/** An appeal cannot restore a listing. Resolution returns to the retained prior
+ * rejected/removed state; the recorded outcome is only an operational review. */
+export const LISTING_REQUEST_TRANSITIONS: Readonly<Record<ListingRequestState, readonly ListingRequestState[]>> = Object.freeze({
+  submitted: Object.freeze(["in-review"] as const),
+  "in-review": Object.freeze(["admitted", "rejected"] as const),
+  admitted: Object.freeze(["removed"] as const),
+  rejected: Object.freeze(["appealed"] as const),
+  removed: Object.freeze(["appealed"] as const),
+  appealed: Object.freeze(["rejected", "removed"] as const),
+});
+export const LISTING_POLICY_PENDING = "policy-pending (Q07)" as const;
+export type ListingAppealOutcome = "upheld" | "reconsideration-requested";
+export interface ListingRequestInput {
+  readonly id: string;
+  readonly projectId: string;
+  readonly asset: CanonicalTokenId;
+  readonly evidenceRefs: readonly string[];
+}
+interface ActorAt {
+  readonly actorId: string;
+  readonly at: Timestamp;
+}
+export interface ListingRequestDecision extends ActorAt {
+  readonly admission: AdmissionDecision;
+  readonly originState: AdmissionSubject["origin"]["status"];
+  readonly reason: typeof LISTING_POLICY_PENDING | "origin-not-established" | "bark-origin-observed";
+}
+export interface ListingRequestRemoval extends ActorAt { readonly reason: DelistReason }
+export interface ListingRequestAppealReview extends ActorAt { readonly outcome: ListingAppealOutcome }
+export interface ListingRequestAppeal extends ActorAt {
+  readonly evidenceRefs: readonly string[];
+  readonly review: ListingRequestAppealReview | null;
+}
+export interface ListingRequest extends ListingRequestInput {
+  readonly synthetic: true;
+  readonly requesterId: string;
+  readonly submittedAt: Timestamp;
+  readonly state: ListingRequestState;
+  readonly review: ActorAt | null;
+  readonly decision: ListingRequestDecision | null;
+  readonly removal: ListingRequestRemoval | null;
+  readonly appeal: ListingRequestAppeal | null;
+}
+/** Public facts only. No actor, requester, evidence references or appeal details. */
+export interface ListingRemovalNotice {
+  readonly projectId: string;
+  readonly asset: CanonicalTokenId;
+  readonly reason: DelistReason;
+  readonly at: Timestamp;
+}
+/** TODO(Q07): Whether listing fees are wanted remains undecided. No methods,
+ * amount fields, charge, escrow, settlement or payment capability. */
+export interface ListingFeePolicy {}
+
+export interface ListingWorkflowOptions {
+  readonly synthetic: true;
+  /** Current host-supplied asset and origin bound to the exact project. A request
+   * never supplies origin evidence or establishes a token's launch identity. */
+  readonly assetOf: (projectId: string) => { readonly asset: CanonicalTokenId; readonly origin: AdmissionSubject["origin"] } | null;
+  /** Explicit host assignment to an independent reviewer (no implicit admin grant).
+   * Host must verify current non-conflicting roles, stable principal mapping
+   * and separation from any different affected asset owner. */
+  readonly independentReviewer: (requestId: string, principalId: string) => boolean;
+  /** Current legacy listing history for the project/asset. The trusted host must
+   * also check canonical asset aliases, not simply ignore old delisting records. */
+  readonly legacyListing: (projectId: string, asset: CanonicalTokenId) => ListingHistory | null;
+}
+export interface ListingWorkflowLookup {
+  readonly managed: boolean;
+  readonly listing: ListingHistory | null;
+  readonly visible: boolean;
+}
+export class ListingWorkflowError extends Error {
+  override readonly name = "ListingWorkflowError";
+  constructor(readonly code: "invalid" | "denied" | "conflict" | "unavailable" | "not-found") { super("Listing workflow " + code); }
+}
+function invalid(): never { throw new ListingWorkflowError("invalid"); }
+function conflict(): never { throw new ListingWorkflowError("conflict"); }
+function denied(): never { throw new ListingWorkflowError("denied"); }
+function unavailable(): never { throw new ListingWorkflowError("unavailable"); }
+
+function shape(value: unknown, fields: readonly string[]): asserts value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || ![Object.prototype, null].includes(Object.getPrototypeOf(value)) ||
+      Reflect.ownKeys(value).length !== fields.length || !fields.every(field => {
+        const descriptor = Object.getOwnPropertyDescriptor(value, field);
+        return descriptor?.enumerable && "value" in descriptor;
+      })) invalid();
+}
+function identifier(value: unknown): asserts value is string {
+  if (typeof value !== "string" || !/^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$/.test(value)) invalid();
+}
+function timestamp(value: unknown): asserts value is Timestamp {
+  if (typeof value !== "string" || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value) invalid();
+}
+function actorAt(actorId: unknown, at: unknown): void { identifier(actorId); timestamp(at); }
+function assertAsset(value: unknown): asserts value is CanonicalTokenId {
+  shape(value, ["chain", "address"]); identifier(value.chain); identifier(value.address);
+}
+function sameAsset(a: CanonicalTokenId, b: CanonicalTokenId): boolean {
+  return a.chain === b.chain && a.address === b.address;
+}
+function evidenceRefs(value: unknown): asserts value is readonly string[] {
+  if (!Array.isArray(value) || value.length > 32 || Reflect.ownKeys(value).length !== value.length + 1) invalid();
+  for (let i = 0; i < value.length; i++) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
+    if (!descriptor?.enumerable || !("value" in descriptor)) invalid();
+    identifier(descriptor!.value);
+  }
+  if (new Set(value).size !== value.length) invalid();
+}
+function oneOf<T extends string>(value: unknown, options: readonly T[]): asserts value is T {
+  if (typeof value !== "string" || !options.includes(value as T)) invalid();
+}
+function validateRequestInput(input: unknown): asserts input is ListingRequestInput {
+  shape(input, ["id", "projectId", "asset", "evidenceRefs"]);
+  identifier(input.id); identifier(input.projectId); assertAsset(input.asset); evidenceRefs(input.evidenceRefs);
+}
+function validateAt(value: unknown, fields: readonly string[] = []): asserts value is Record<string, unknown> & ActorAt {
+  shape(value, ["actorId", "at", ...fields]); actorAt(value.actorId, value.at);
+}
+function chronological(earlier: Timestamp, later: Timestamp): void {
+  if (Date.parse(later) < Date.parse(earlier)) invalid();
+}
+function originDecision(origin: AdmissionSubject["origin"], projectId: string): Omit<ListingRequestDecision, keyof ActorAt> {
+  if (origin?.status === "observed") {
+    shape(origin, ["status", "value", "evidence"]);
+    shape(origin.evidence, ["id", "source", "observedAt"]);
+    referenceCopy(origin.evidence as unknown as Parameters<typeof referenceCopy>[0]);
+    oneOf(origin.value, ["bark-launched", "external"] as const);
+  } else if (origin?.status === "unknown") shape(origin, ["status"]);
+  else if (origin?.status === "unavailable") {
+    shape(origin, ["status", "reason"]);
+    if (typeof origin.reason !== "string" || !origin.reason.trim()) invalid();
+  } else invalid();
+  const admission = barkOnlyAdmission.evaluate({ projectId, origin });
+  const reason = admission.state === "admitted" ? "bark-origin-observed" :
+    admission.state === "refused" ? LISTING_POLICY_PENDING : "origin-not-established";
+  return { admission, reason, originState: origin.status };
+}
+function validateDecision(value: unknown, projectId: string): asserts value is ListingRequestDecision {
+  validateAt(value, ["admission", "reason", "originState"]);
+  oneOf(value.originState, ["observed", "unknown", "unavailable"] as const);
+  shape(value.admission, ["state", "reason", "evidenceReferences"]);
+  let expected: ReturnType<typeof originDecision>;
+  const refs = value.admission.evidenceReferences;
+  if (!Array.isArray(refs)) invalid();
+  if (value.originState === "observed") {
+    if (refs.length !== 1 || Reflect.ownKeys(refs).length !== 2) invalid();
+    const ref = refs[0] as Parameters<typeof referenceCopy>[0];
+    shape(ref, ["id", "source", "observedAt"]);
+    const originValue = value.admission.state === "admitted" ? "bark-launched" : "external";
+    expected = originDecision({ status: "observed", value: originValue, evidence: ref }, projectId);
+  } else {
+    expected = originDecision(value.originState === "unknown" ? { status: "unknown" } :
+      { status: "unavailable", reason: "not-retained" }, projectId);
+  }
+  if (!isDeepStrictEqual(expected, { admission: value.admission, originState: value.originState, reason: value.reason })) invalid();
+}
+function independent(request: ListingRequest, principalId: string): boolean {
+  return ![request.requesterId, request.review?.actorId, request.decision?.actorId, request.removal?.actorId].includes(principalId);
+}
+
+/** Validate all retained revisions, including immutable fields and historical
+ * actor separation. Generic repository envelopes alone are not workflow facts. */
+function validateRevision(record: ListingRequest, prior?: ListingRequest): void {
+  shape(record, ["synthetic", "id", "projectId", "asset", "requesterId", "evidenceRefs", "submittedAt", "state", "review", "decision", "removal", "appeal"]);
+  if (record.synthetic !== true) invalid();
+  validateRequestInput({ id: record.id, projectId: record.projectId, asset: record.asset, evidenceRefs: record.evidenceRefs });
+  actorAt(record.requesterId, record.submittedAt);
+  oneOf(record.state, LISTING_REQUEST_STATES);
+  if (!prior) {
+    if (record.state !== "submitted" || record.review !== null || record.decision !== null || record.removal !== null || record.appeal !== null) invalid();
+    return;
+  }
+  if (!LISTING_REQUEST_TRANSITIONS[prior.state].includes(record.state)) conflict();
+  let expected: ListingRequest;
+  switch (prior.state) {
+    case "submitted": {
+      const review = record.review;
+      validateAt(review);
+      if (review.actorId === record.requesterId) denied();
+      chronological(record.submittedAt, review.at);
+      expected = { ...prior, state: "in-review", review };
+      break;
+    }
+    case "in-review": {
+      const decision = record.decision;
+      validateDecision(decision, record.projectId);
+      if (decision.actorId === record.requesterId) denied();
+      chronological(prior.review!.at, decision.at);
+      expected = { ...prior, state: decision.admission.state === "admitted" ? "admitted" : "rejected", decision };
+      break;
+    }
+    case "admitted": {
+      const removal = record.removal;
+      validateAt(removal, ["reason"]);
+      oneOf(removal.reason, DELIST_REASONS);
+      if (removal.actorId === record.requesterId) denied();
+      chronological(prior.decision!.at, removal.at);
+      expected = { ...prior, state: "removed", removal };
+      break;
+    }
+    case "rejected": case "removed": {
+      const appeal = record.appeal;
+      if (prior.appeal !== null) conflict();
+      validateAt(appeal, ["evidenceRefs", "review"]);
+      evidenceRefs(appeal.evidenceRefs);
+      if (appeal.actorId !== record.requesterId) denied();
+      if (appeal.review !== null) invalid();
+      chronological(prior.removal?.at ?? prior.decision!.at, appeal.at);
+      expected = { ...prior, state: "appealed", appeal };
+      break;
+    }
+    case "appealed": {
+      const review = record.appeal?.review;
+      validateAt(review, ["outcome"]);
+      oneOf(review.outcome, ["upheld", "reconsideration-requested"] as const);
+      if (!independent(prior, review.actorId)) denied();
+      chronological(prior.appeal!.at, review.at);
+      expected = { ...prior, state: prior.removal === null ? "rejected" : "removed", appeal: { ...prior.appeal!, review } };
+      break;
+    }
+  }
+  if (!isDeepStrictEqual(record, expected)) invalid();
+}
+
+function listingHistory(request: ListingRequest): ListingHistory | null {
+  const decision = request.decision;
+  if (!decision) return null;
+  const status = decision.admission.state === "admitted" ? "listed" : decision.admission.state;
+  const record: ListingRecord = {
+    id: request.projectId, status, admission: decision.admission, originState: decision.originState, delistReason: null,
+    audit: { action: "admission", actorId: decision.actorId, at: decision.at, reason: decision.admission.reason, status },
+  };
+  if (!request.removal) return { record, history: [record] };
+  const removal = request.removal;
+  const removed: ListingRecord = {
+    ...record, status: "delisted", delistReason: removal.reason,
+    audit: { action: "delist", actorId: removal.actorId, at: removal.at, reason: removal.reason, status: "delisted" },
+  };
+  return { record: removed, history: [record, removed] };
+}
+
+/** TODO(frontier: F14) Synthetic local workflow only. Host roles, approved
+ * real-data sources, lawful visibility/retention and release decisions remain
+ * open (Q05/Q07). TODO(Q08): production transaction/concurrency guarantees.
+ * This single-writer repository is the sole authority for managed assets; no
+ * cross-store relisting/effect, listing charge or external notification. */
+export class ListingWorkflow {
+  private writing = false;
+  private poisoned = false;
+  constructor(private readonly repository: Repository<ListingRequest>, private readonly options: ListingWorkflowOptions) {
+    if (options?.synthetic !== true || typeof options.assetOf !== "function" ||
+        typeof options.legacyListing !== "function" || typeof options.independentReviewer !== "function") invalid();
+  }
+
+  private rows(): VersionedRecord<ListingRequest>[] {
+    if (this.poisoned) unavailable();
+    try { return this.validatedRows(); } catch { return unavailable(); }
+  }
+
+  private validatedRows(): VersionedRecord<ListingRequest>[] {
+    const all = [...this.repository.all()];
+    const ids = new Set<string>(), projects = new Set<string>(), assets = new Set<string>();
+    for (const row of all) {
+      const history = this.repository.history(row.id);
+      if (history.length !== row.version || !isDeepStrictEqual(history.at(-1), row) ||
+          !isDeepStrictEqual(this.repository.get(row.id), row)) unavailable();
+      for (let i = 0; i < history.length; i++) {
+        const version = history[i];
+        if (version.id !== row.id || version.value.id !== row.id || version.version !== i + 1) unavailable();
+        validateRevision(version.value, history[i - 1]?.value);
+      }
+      const assetKey = JSON.stringify([row.value.asset.chain, row.value.asset.address]);
+      if (ids.has(row.id) || projects.has(row.value.projectId) || assets.has(assetKey)) unavailable();
+      ids.add(row.id); projects.add(row.value.projectId); assets.add(assetKey);
+    }
+    return all;
+  }
+
+  private write(operation: (rows: VersionedRecord<ListingRequest>[]) => ListingRequest): ListingRequest {
+    if (this.writing || this.poisoned) unavailable();
+    this.writing = true;
+    try {
+      const rows = this.rows();
+      const next = operation(rows);
+      const prior = rows.find(row => row.id === next.id);
+      validateRevision(next, prior?.value);
+      try {
+        this.repository.append(next, prior?.version ?? 0);
+        const persisted = this.rows().find(row => row.id === next.id);
+        if (!persisted || persisted.version !== (prior?.version ?? 0) + 1 || !isDeepStrictEqual(persisted.value, next)) unavailable();
+        return structuredClone(persisted!.value);
+      } catch {
+        // Append acknowledgement could have failed after durable persistence.
+        // Require validated reopen instead of serving uncertain projections.
+        this.poisoned = true; return unavailable();
+      }
+    } finally { this.writing = false; }
+  }
+
+  private request(rows: VersionedRecord<ListingRequest>[], id: string): ListingRequest {
+    identifier(id);
+    const row = rows.find(row => row.id === id);
+    if (!row) throw new ListingWorkflowError("not-found");
+    return row.value;
+  }
+  private change(id: string, state: ListingRequestState, actorId: string, at: Timestamp,
+    operation: (current: ListingRequest) => ListingRequest): ListingRequest {
+    actorAt(actorId, at);
+    return this.write(rows => {
+      const current = this.request(rows, id);
+      if (current.state !== state) conflict();
+      return operation(current);
+    });
+  }
+
+  private currentAsset(projectId: string, asset: CanonicalTokenId): ReturnType<ListingWorkflowOptions["assetOf"]> & {} {
+    const current = this.options.assetOf(projectId);
+    if (!current) return unavailable();
+    assertAsset(current.asset);
+    if (!sameAsset(current.asset, asset)) return conflict();
+    return structuredClone(current);
+  }
+
+  submit(input: ListingRequestInput, actorId: string, at: Timestamp): ListingRequest {
+    validateRequestInput(input); actorAt(actorId, at);
+    const submitted = structuredClone(input);
+    return this.write(rows => {
+      if (rows.some(row => row.id === submitted.id || row.value.projectId === submitted.projectId || sameAsset(row.value.asset, submitted.asset))) conflict();
+      this.currentAsset(submitted.projectId, submitted.asset);
+      const legacy = this.options.legacyListing(submitted.projectId, submitted.asset);
+      if (legacy?.record.status === "listed" || legacy?.record.status === "delisted") conflict();
+      return { ...submitted, synthetic: true, requesterId: actorId, submittedAt: at, state: "submitted", review: null, decision: null, removal: null, appeal: null };
+    });
+  }
+  startReview(id: string, actorId: string, at: Timestamp): ListingRequest {
+    return this.change(id, "submitted", actorId, at, current => ({ ...current, state: "in-review", review: { actorId, at } }));
+  }
+  decide(id: string, actorId: string, at: Timestamp): ListingRequest {
+    return this.change(id, "in-review", actorId, at, current => {
+      if (current.requesterId === actorId) denied();
+      const subject = this.currentAsset(current.projectId, current.asset);
+      const legacy = this.options.legacyListing(current.projectId, current.asset);
+      if (legacy?.record.status === "listed" || legacy?.record.status === "delisted") conflict();
+      const decision = originDecision(subject.origin, current.projectId);
+      return { ...current, state: decision.admission.state === "admitted" ? "admitted" : "rejected", decision: { actorId, at, ...decision } };
+    });
+  }
+  remove(id: string, reason: DelistReason, actorId: string, at: Timestamp): ListingRequest {
+    oneOf(reason, DELIST_REASONS);
+    return this.change(id, "admitted", actorId, at, current => ({ ...current, state: "removed", removal: { actorId, at, reason } }));
+  }
+  appeal(id: string, input: { readonly evidenceRefs: readonly string[] }, actorId: string, at: Timestamp): ListingRequest {
+    shape(input, ["evidenceRefs"]); evidenceRefs(input.evidenceRefs); actorAt(actorId, at);
+    const refs = structuredClone(input.evidenceRefs);
+    return this.write(rows => {
+      const current = this.request(rows, id);
+      if ((current.state !== "rejected" && current.state !== "removed") || current.appeal !== null) conflict();
+      if (current.requesterId !== actorId) denied();
+      return { ...current, state: "appealed", appeal: { actorId, at, evidenceRefs: refs, review: null } };
+    });
+  }
+  decideAppeal(id: string, outcome: ListingAppealOutcome, actorId: string, at: Timestamp): ListingRequest {
+    oneOf(outcome, ["upheld", "reconsideration-requested"] as const);
+    return this.change(id, "appealed", actorId, at, current => {
+      if (!independent(current, actorId) || this.options.independentReviewer(id, actorId) !== true) denied();
+      return { ...current, state: current.removal === null ? "rejected" : "removed", appeal: { ...current.appeal!, review: { actorId, at, outcome } } };
+    });
+  }
+  get(id: string): ListingRequest | null {
+    identifier(id);
+    const value = this.rows().find(row => row.id === id)?.value;
+    return value ? structuredClone(value) : null;
+  }
+  list(): readonly ListingRequest[] { return this.rows().map(row => structuredClone(row.value)); }
+  isIndependentReviewer(id: string, principalId: string): boolean {
+    identifier(principalId);
+    const current = this.get(id);
+    return current !== null && independent(current, principalId) && this.options.independentReviewer(id, principalId) === true;
+  }
+  notice(id: string): ListingRemovalNotice | null {
+    return this.removalNotice(this.get(id));
+  }
+  publicNotice(projectId: string): ListingRemovalNotice | null {
+    identifier(projectId);
+    return this.removalNotice(this.rows().find(row => row.value.projectId === projectId)?.value ?? null);
+  }
+  private removalNotice(request: ListingRequest | null): ListingRemovalNotice | null {
+    return request?.removal ? structuredClone({ projectId: request.projectId, asset: request.asset, reason: request.removal.reason, at: request.removal.at }) : null;
+  }
+  lookup(projectId: string, asset?: CanonicalTokenId): ListingWorkflowLookup {
+    identifier(projectId);
+    if (asset !== undefined) assertAsset(asset);
+    const requests = this.rows().map(row => row.value);
+    const request = requests.find(candidate => candidate.projectId === projectId);
+    const assetRequest = asset === undefined ? undefined : requests.find(candidate => sameAsset(candidate.asset, asset));
+    if (!request && !assetRequest) {
+      const legacy = asset === undefined ? null : this.options.legacyListing(projectId, asset);
+      if (legacy?.record.status === "delisted") return structuredClone({ managed: true, listing: legacy.record.id === projectId ? legacy : null, visible: false });
+      return { managed: false, listing: null, visible: false };
+    }
+    // Alias project, missing identity or changed binding is never another way
+    // to publish this asset. Retained workflow/notice remain available by id.
+    if (!request || request !== assetRequest) return { managed: true, listing: null, visible: false };
+    const listing = listingHistory(request);
+    const legacy = this.options.legacyListing(projectId, request.asset);
+    if (legacy?.record.status === "delisted") return structuredClone({ managed: true, listing: legacy.record.id === projectId ? legacy : null, visible: false });
+    return structuredClone({ managed: true, listing, visible: request.state === "admitted" });
+  }
+}

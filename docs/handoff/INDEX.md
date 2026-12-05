@@ -91,4 +91,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-65](wave3-65-wallet-tracking-read.md) | 2026-12-05 | `d7cd6c0` | 3,330 / 3,219 / 111 / 0 | None recorded |
 | [wave3-66](wave3-66-moderation-workflow.md) | 2026-12-05 | `e5c2676` | 3,363 / 3,250 / 113 / 0 | None recorded |
 | [wave3-67](wave3-67-creator-project-content.md) | 2026-12-05 | `60a7419` | 3,408 / 3,291 / 117 / 0 | None recorded |
-| [wave3-68](wave3-68-support-extensions.md) | 2026-12-05 | `Prompt: wave3-68` | 3,452 / 3,330 / 122 / 0 | None recorded |
+| [wave3-68](wave3-68-support-extensions.md) | 2026-12-05 | `565803b` | 3,452 / 3,330 / 122 / 0 | None recorded |
+| [wave3-69](wave3-69-listing-workflow.md) | 2026-12-05 | `Prompt: wave3-69` | 3,485 / 3,361 / 124 / 0 | None recorded |

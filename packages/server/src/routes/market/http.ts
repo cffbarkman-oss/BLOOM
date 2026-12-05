@@ -12,7 +12,7 @@ import type { ConsumeRouteWindow } from "../../rate-limit.js";
 
 /** Only explicit read/data administration ports; no venue, signer or transaction capability. */
 export interface MarketOptions {
-  readonly service: Pick<MarketService, "search" | "discovery" | "project" | "holders" | "evidence" | "quote" | "review" | "delist">;
+  readonly service: Pick<MarketService, "search" | "discovery" | "project" | "holders" | "evidence" | "quote" | "review" | "delist"> & Partial<Pick<MarketService, "listingWorkflow">>;
   readonly idempotency: IdempotencyStore;
 }
 

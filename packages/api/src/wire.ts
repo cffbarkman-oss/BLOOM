@@ -13,6 +13,7 @@ import { walletTrackingSchemas, walletTrackingWire } from "./wire-wallet-trackin
 import { moderationSchemas, moderationWire } from "./wire-moderation.js";
 import { creatorSchemas, creatorWire } from "./wire-creator.js";
 import { supportSchemas, supportWire } from "./wire-support.js";
+import { listingSchemas, listingWire } from "./wire-listing.js";
 import type { ErrorCode } from "./http.js";
 
 const codes = [
@@ -40,7 +41,8 @@ export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
   ...moderationSchemas,
   ...creatorSchemas,
   ...supportSchemas,
+  ...listingSchemas,
 };
 export const WIRE_ROUTES: Readonly<Record<string, WireRoute>> = {
-  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...searchWire, ...walletTrackingWire, ...moderationWire, ...creatorWire, ...supportWire,
+  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...searchWire, ...walletTrackingWire, ...moderationWire, ...creatorWire, ...supportWire, ...listingWire,
 };
