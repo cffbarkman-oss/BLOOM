@@ -86,12 +86,14 @@ node --test scripts/capture-tx.synthetic.test.mjs
 ```
 
 The default gate checks the recorded corpus under `fixtures/recorded/`
-and supports checking individual paths as shown above. Recorded files belong
+and supports checking individual paths as shown above. Single-signature v2 recorded files belong
 directly under `fixtures/recorded/devnet/` or
 `fixtures/recorded/mainnet-beta/`, named
 `<programId>-<first 12 signature characters>.json`. No synthetic-marker
 filename is accepted for a recorded fixture. An absent/empty corpus is allowed:
-it proves no capture coverage. The validator checks the versioned schema,
+it proves no capture coverage. The [public devnet discovery corpus](recorded-corpus.md) extends
+this gate with per-candidate subdirectories, classification wrappers and
+manifests. The validator checks the versioned schema,
 cluster/filename, row identity, provenance and digest consistency, and
 conservative secret-like shapes. It cannot prove the absence of arbitrary
 secrets; minimize and review all observations before committing, including
@@ -102,8 +104,8 @@ or private account association belong in the corpus.
 Tests use invented RPC replies, never make a network request, and do not
 commit recorded outputs from the stubs. No real public signatures were
 provided for this prompt, so the corpus remains empty and no chain data
-was captured. Any future committed capture requires the runner's explicit
-public signature input and scoped review, including the repository secret
+was captured. Future committed captures require an explicitly permitted public
+signature or [opt-in devnet discovery](recorded-corpus.md) and scoped review, including the repository secret
 scan (which deliberately treats some public references and digests as
 credential-shaped).
 

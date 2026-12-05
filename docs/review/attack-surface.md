@@ -280,6 +280,10 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs)
 - [scripts/counts.mjs](../../scripts/counts.mjs)
 - [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs)
+- [scripts/devnet-programs.mjs](../../scripts/devnet-programs.mjs)
+- [scripts/devnet-programs.synthetic.test.mjs](../../scripts/devnet-programs.synthetic.test.mjs)
+- [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs)
+- [scripts/discover-tx.synthetic.test.mjs](../../scripts/discover-tx.synthetic.test.mjs)
 - [scripts/e2e.mjs](../../scripts/e2e.mjs)
 - [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs)
 - [scripts/fetcher-demo.mjs](../../scripts/fetcher-demo.mjs)
@@ -318,6 +322,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/project-docs.test.mjs](../../scripts/project-docs.test.mjs)
 - [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs)
 - [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs)
+- [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs)
+- [scripts/recorded-corpus.synthetic.test.mjs](../../scripts/recorded-corpus.synthetic.test.mjs)
 - [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs)
 - [scripts/review-surface.mjs](../../scripts/review-surface.mjs)
 - [scripts/review-surface.synthetic.test.mjs](../../scripts/review-surface.synthetic.test.mjs)
@@ -444,6 +450,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `mkdirSync(DIR)`, `mkdirSync(markerless)`, `mkdirSync(replayScratch)`, `mkdtempSync(join(tmpdir(), "bark-cli-check-"))`, `writeFileSync(join(markerless, "dataset.synthetic.json"))`, `writeFileSync(path)`, `writeFileSync(snapshotPath + ".raw")`, `writeFileSync(snapshotPath)` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `writeFileSync(targetPath)` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `writeFileSync(join(root, path))` |
+| [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs) | `link(staged, path)`, `mkdir(path)`, `mkdtemp(join(dirname(path), ".bark-discover-"))`, `rename(staged, path)`, `rm(staging)`, `writeFile(staged)` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `copyFileSync(fixture, join(dir, "events.synthetic.json"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-page-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-project-index-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-runner-"))`, `rmSync(dir)`, `writeFileSync(goldenPath)` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `mkdirSync(join(root, "data/eval"))`, `mkdirSync(join(root, "docs/eval"))`, `writeFileSync(join(root, LATEST_PATH))`, `writeFileSync(join(root, SPLIT_PATH))`, `writeFileSync(join(root, reportPath))` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `writeFileSync(target)` |
@@ -529,12 +536,13 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `docs/audit/protected-regions.json` |
 | [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs) | `package.json` |
 | [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `docs/audit/findings.json`, `docs/audit/protected-changes.md`, `docs/audit/protected-regions.json` |
-| [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `../docs/fixtures/recorded-tx.v2.schema.json` |
+| [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `../docs/fixtures/recorded-tx.v2.schema.json`, `manifest.json`, `recorded-tx.v2.schema.json` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `docs/claims.json`, `docs/claims.md` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `absent.jsonl`, `assets.json`, `bad-risks.json`, `basis.jsonl`, `cache.json`, `card.svg`, `config`, `curve-fixture.json`, `dataset.jsonl`, `dataset.synthetic.json`, `demo.html`, `dex-pairs.json`, `docs/commands.json`, `events.synthetic.jsonl`, `fills.synthetic.jsonl`, `holders-fixture.json`, `holders.json`, `labels.jsonl`, `lag.jsonl`, `launch.json`, `liq-empty-state.json`, `liq-empty.synthetic.json`, `liq-high.synthetic.json`, `liq-low.synthetic.json`, `liq-state.json`, `moderation.synthetic.jsonl`, `no-believe.json`, `no-fills.jsonl`, `no-posts.jsonl`, `no-record.json`, `packages/cli/test/fixtures/believe-record.json`, `packages/venues/test/fixtures/moonshot-curve.json`, `packages/venues/test/fixtures/raydium-launchlab-pool.json`, `page.html`, `posts.jsonl`, `project-events.synthetic.json`, `quotes.json`, `replay.synthetic.jsonl`, `risks.json`, `rules.json` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `.schema.json`, `common.schema.json`, `docs/commands.json`, `docs/commands.md` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `README.md`, `docs/architecture.md`, `docs/claims.json`, `docs/e2e-golden.json`, `docs/research/bark-map.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `package.json` |
 | [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs) | `docs/dev-dependencies.md` |
+| [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs) | `manifest.json`, `observation.json` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `docs/e2e-golden.json`, `events.jsonl`, `events.synthetic.json`, `packages/projection/test/fixtures/pipeline-replay.synthetic.json` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `config/eval-protocol.json`, `data/eval/split-ids.json`, `docs/eval/holdout-latest.json` |
 | [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs) | `docs`, `docs/research/bark-map.md` |
@@ -559,6 +567,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `docs/audit/FIX-STATUS.md`, `docs/audit/WAVE2-STATUS.md`, `docs/audit/findings.json`, `docs/recon/final-report.md`, `docs/recon/resume-checkpoint.md`, `docs/state-of-the-project.md` |
 | [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs) | `docs/research/bark-map.md` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.synthetic.json` |
+| [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs) | `../docs/fixtures/recorded-corpus-manifest.v1.schema.json`, `../docs/fixtures/recorded-corpus-record.v1.schema.json`, `manifest.json` |
 | [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs) | `../docs/fixtures/recorded-tx.schema.json`, `../docs/fixtures/recorded-tx.synthetic.json` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `docs/commands.json`, `docs/env.md`, `docs/review/attack-surface.md`, `package.json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `docs/commands.json`, `docs/routes.md`, `docs/serve.md`, `docs/surfaces.json` |
@@ -706,6 +715,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `fetch(input)`, `fetchImpl(this.endpoint)` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `fetch(input)`, `fetchImpl(url)` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `fetchImpl(url.href)` |
+| [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs) | `fetchImpl((constructed or configured))`, `fetchImpl(endpoint.href)` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `fetch((constructed or configured))`, `fetch(rpc)` |
 | [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `fetch(target)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `fetch(source)` |
@@ -1003,12 +1013,13 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `.json`, `Buffer.from`, `JSON.stringify`, `URL`, `parseArgs` |
 | [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `parseCommitRecords` |
 | [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `normalize`, `parseApprovals` |
-| [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseJson`, `validateFile`, `validateRecordedFixture`, `validateRecordedFixturePath` |
+| [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseJson`, `validateClosedSchema`, `validateFile`, `validateRecordedFixture`, `validateRecordedFixturePath` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `JSON.parse` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `Buffer.from`, `JSON.parse`, `JSON.stringify`, `normalize` |
 | [scripts/cli-snapshot.synthetic.mjs](../../scripts/cli-snapshot.synthetic.mjs) | `.json`, `JSON.parse`, `URL` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `JSON.parse`, `json` |
+| [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs) | `.json`, `JSON.stringify`, `URL`, `parseArgs`, `validatePage` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `.json`, `JSON.parse`, `JSON.stringify`, `decode` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/fetcher-demo.mjs](../../scripts/fetcher-demo.mjs) | `decode` |
@@ -1033,6 +1044,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `JSON.parse` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
+| [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs) | `BigInt`, `JSON.parse`, `URL`, `validateCorpusRecord`, `validateManifestShape` |
 | [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs) | `JSON.parse`, `URL`, `validate` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `JSON.parse`, `json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `JSON.parse` |

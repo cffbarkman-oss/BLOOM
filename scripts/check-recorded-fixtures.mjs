@@ -10,7 +10,7 @@ import { detectSecret } from "../packages/support/dist/src/secrets.js";
 const schema = JSON.parse(readFileSync(new URL("../docs/fixtures/recorded-tx.v2.schema.json", import.meta.url), "utf8"));
 const corpus = fileURLToPath(new URL("../fixtures/recorded", import.meta.url));
 const clusters = new Set(schema.properties.cluster.enum);
-const maxFileBytes = 8 * 1024 * 1024;
+export const maxFileBytes = 8 * 1024 * 1024;
 const vocabulary = new Set([
   "$schema", "$id", "$defs", "$ref", "description", "type", "const", "enum",
   "required", "properties", "additionalProperties", "items", "minItems",
@@ -22,7 +22,7 @@ function reject(path, reason) {
   throw new Error(path + ": " + reason);
 }
 
-function canonicalJson(value) {
+export function canonicalJson(value) {
   if (value === null || typeof value === "string" || typeof value === "boolean" ||
       (typeof value === "number" && Number.isFinite(value) && !Object.is(value, -0))) return JSON.stringify(value);
   if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
@@ -59,16 +59,22 @@ export function isSignature(value) {
 
 // Only the vocabulary used by this schema, not a general JSON Schema engine.
 // Enforce required closed objects; unrecognized schema constructs fail closed.
-function check(value, rule, path) {
+function check(value, rule, path, root = schema) {
   for (const keyword of Object.keys(rule)) {
     if (!vocabulary.has(keyword)) reject("$", "unsupported v2 schema keyword");
   }
   if (rule.$ref !== undefined) {
+    // The only allowed cross-document schema reference is the existing
+    // recorded-transaction envelope. Never resolve arbitrary URI content.
+    if (Object.keys(rule).length === 1 && root !== schema &&
+        rule.$ref === "recorded-tx.v2.schema.json") {
+      return check(value, schema, path, schema);
+    }
     const ref = /^#\/\$defs\/([A-Za-z][A-Za-z0-9]*)$/u.exec(rule.$ref);
-    if (Object.keys(rule).length !== 1 || !ref || !Object.hasOwn(schema.$defs, ref[1])) {
+    if (Object.keys(rule).length !== 1 || !ref || !root.$defs || !Object.hasOwn(root.$defs, ref[1])) {
       reject("$", "unsupported v2 schema reference");
     }
-    return check(value, schema.$defs[ref[1]], path);
+    return check(value, root.$defs[ref[1]], path, root);
   }
   if (Object.hasOwn(rule, "const") && canonicalJson(value) !== canonicalJson(rule.const)) reject(path, "wrong constant");
   if (rule.enum && !rule.enum.includes(value)) reject(path, "undeclared value");
@@ -87,7 +93,7 @@ function check(value, rule, path) {
       }
       for (const [key, entry] of Object.entries(value)) {
         if (!Object.hasOwn(rule.properties, key)) reject(path, "unexpected field");
-        check(entry, rule.properties[key], path + "." + key);
+        check(entry, rule.properties[key], path + "." + key, root);
       }
       return;
     case "array":
@@ -95,7 +101,7 @@ function check(value, rule, path) {
           (rule.maxItems !== undefined && value.length > rule.maxItems)) reject(path, "invalid array length");
       for (let index = 0; index < value.length; index++) {
         if (!Object.hasOwn(value, index)) reject(path, "sparse array");
-        check(value[index], rule.items, path + "[" + index + "]");
+        check(value[index], rule.items, path + "[" + index + "]", root);
       }
       return;
     case "string":
@@ -114,6 +120,10 @@ function check(value, rule, path) {
     default:
       reject("$", "unsupported v2 schema type");
   }
+}
+
+export function validateClosedSchema(value, declaredSchema) {
+  check(value, declaredSchema, "$", declaredSchema);
 }
 
 function unique(rows, key, path) {
@@ -256,13 +266,13 @@ function parseJson(text) {
   return parsed;
 }
 
-function ordinaryEntry(path, directory) {
+export function ordinaryEntry(path, directory) {
   const info = lstatSync(path);
   if (directory ? !info.isDirectory() : !info.isFile()) reject("$", "nonregular fixture entry");
   return info;
 }
 
-function requireOrdinaryAncestors(path) {
+export function requireOrdinaryAncestors(path) {
   const full = resolve(path);
   const parts = dirname(full).slice(parse(full).root.length).split(sep).filter(Boolean);
   let parent = parse(full).root;
@@ -284,17 +294,20 @@ function readFixture(path) {
   }
 }
 
+export function readFixtureJson(path) {
+  const raw = readFixture(resolve(path));
+  try { return parseJson(raw); }
+  catch { reject("$", "invalid JSON or duplicate object key"); }
+}
+
 function validateFile(path) {
   path = resolve(path);
-  const raw = readFixture(path);
-  let value;
-  try { value = parseJson(raw); }
-  catch { reject("$", "invalid JSON or duplicate object key"); }
+  const value = readFixtureJson(path);
   validateRecordedFixture(value);
   validateRecordedFixturePath(path, value);
 }
 
-function corpusFiles() {
+function corpusEntries() {
   try {
     requireOrdinaryAncestors(corpus);
     ordinaryEntry(corpus, true);
@@ -310,26 +323,59 @@ function corpusFiles() {
     ordinaryEntry(directory, true);
     for (const name of readdirSync(directory).sort()) {
       const path = join(directory, name);
+      const info = lstatSync(path);
+      if (info.isDirectory() && entry === "devnet" && isAddress(name)) {
+        files.push({ path, programId: name });
+        continue;
+      }
       ordinaryEntry(path, false);
       if (!name.endsWith(".json") || name.includes(".synthetic.")) reject("$", "unexpected recorded corpus file");
-      files.push(path);
+      files.push({ path });
     }
   }
   return files;
 }
 
-function main(args) {
+// Explicit nested file checks validate the whole manifest-bound program
+// corpus, not just one detached record. Legacy v2 direct files keep their
+// original path and validation behavior.
+function explicitEntry(path) {
+  path = resolve(path);
+  const parent = dirname(path);
+  if (basename(dirname(parent)) === "devnet" && isAddress(basename(parent))) {
+    ordinaryEntry(path, false);
+    return { path: parent, programId: basename(parent), member: basename(path) };
+  }
+  return { path };
+}
+
+async function main(args) {
   try {
-    const files = args.length === 0 ? corpusFiles() : args;
-    for (const [index, path] of files.entries()) {
-      try { validateFile(path); }
-      catch (error) {
+    const entries = args.length === 0 ? corpusEntries() : args.map(explicitEntry);
+    let count = 0;
+    for (const [index, { path, programId, member }] of entries.entries()) {
+      try {
+        if (programId === undefined) {
+          validateFile(path);
+          count++;
+        } else {
+          // Lazy import preserves the standalone v2 checker (including its
+          // existing isolated test root, which only has the v2 schema).
+          const { readProgramCorpus, corpusRecordFilename } = await import("./recorded-corpus.mjs");
+          const { records } = readProgramCorpus(path, programId);
+          if (member !== undefined && member !== "manifest.json" &&
+              !records.some(record => corpusRecordFilename(record.fixture.signature) === member)) {
+            reject("$", "unexpected corpus member");
+          }
+          count += records.length;
+        }
+      } catch (error) {
         // No filenames, full paths, captured values or underlying OS errors in logs.
         console.error("recorded fixture " + (index + 1) + " rejected: " + (error.message.startsWith("$") ? error.message : "validation failed"));
         process.exitCode = 1;
       }
     }
-    if (!process.exitCode) console.log("checked " + files.length + " recorded fixture(s) offline (shape and integrity, not parity)");
+    if (!process.exitCode) console.log("checked " + count + " recorded fixture(s) offline (shape and integrity, not parity)");
   } catch {
     console.error("recorded fixture corpus rejected");
     process.exitCode = 1;

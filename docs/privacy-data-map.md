@@ -533,7 +533,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `eval-cache` | `scripts/benchmark-dryrun.mjs` | `137fe9cd4cf1f7a4-fd63b316662e6bd7-09de09b199e8fd63-a7072c049fff78bf` |
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |
-| `stream, cli-cache` | `scripts/capture-tx.mjs` | `73b6b6e8c8a4036a-e5251c4e4c031e17-02a9682ef5a23525-f5188b8ebe050689` |
+| `stream, cli-cache` | `scripts/capture-tx.mjs` | `2ad2f5978b8742ee-7c3e56037f54c7e8-cc905b819ac3dc72-7eb0fb81002ef4db` |
 | `nonstore` | `scripts/check-all.mjs` | `1db26382c17c6b45-a6fc4b738e5d716a-efc6c8089139cd04-f65cef989c2aaadb` |
 | `nonstore` | `scripts/check-commit-scope.mjs` | `5703bf1f2341b7f0-defd76cb8bc2d353-e41aaaa2b8a1c6c7-aba53d66c5153bc6` |
 | `nonstore` | `scripts/check-frontier-boundary.mjs` | `d3ffe52812f738ca-444973f72e0cbad3-30182f66e73fa07f-651ff6af02b27fc4` |
@@ -544,6 +544,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/commands-doc.mjs` | `bec41e40e3f675b6-9a8928ebe9757d45-4c4d0a09c8a9bf97-0097b84fe96d4424` |
 | `nonstore` | `scripts/counts.mjs` | `1ca089c62693ccd8-667a626210e3b372-65390f68812c3c7c-6c3f0424b8f322e6` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2186bf2a774ddfb1-83af7454804601a6-f84c7147c0f243a9-5bd82b0a567a8169` |
+| `stream, cli-cache` | `scripts/discover-tx.mjs` | `7ee0aca6e66743ec-f20c02ec30a6605d-5b1afc956377d5be-88ca218dc0eaadf5` |
 | `nonstore` | `scripts/e2e.mjs` | `ff3c690a1e30c120-0309856e380c851f-4333bf29aa7b7fb3-1449d16a57472343` |
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
 | `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
@@ -571,6 +572,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/project-docs.mjs` | `55fe99227dc1b342-1a3125d17fd49cc8-53a708dbb981e05d-f832d566caff8439` |
 | `nonstore` | `scripts/ranks-check.mjs` | `b0d8c145d1bfbea2-3b84bd060e522059-97295928bd5dcaea-3d2d7ea5d2f2e84c` |
 | `stream, cli-cache` | `scripts/record-rpc.mjs` | `7c0835baa74833a2-57ece9230f4fa670-9af11f4cc54f256d-8ee1cb0dd1bff3c8` |
+| `nonstore` | `scripts/recorded-corpus.mjs` | `9988c644c8a3bd88-dac978acd6551143-ffe3f104d6efc20d-9311c565e2549436` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/review-surface.mjs` | `d22057e6f017f927-4b91604038905e33-c000fa73e5d90abb-4532889176a79af9` |
 | `nonstore` | `scripts/routes-doc.mjs` | `ff221a06e6c12619-5ba12c52c86e5c6c-c6a9b0c1fe28b421-22474bb29259b62f` |

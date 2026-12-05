@@ -16,7 +16,7 @@ const isIndex = value => Number.isSafeInteger(value) && value >= 0 && !Object.is
 const amountPattern = /^(?:0|[1-9][0-9]*)(?![\s\S])/u;
 const opaqueDataPattern = /^[1-9A-HJ-NP-Za-km-z]*(?![\s\S])/u;
 
-function endpointFor(cluster, env) {
+export function endpointFor(cluster, env) {
   requireCapture(env.BARK_CAPTURE_ENABLED === "1", "Set BARK_CAPTURE_ENABLED=1 to enable public transaction capture");
   requireCapture(cluster === "devnet" || cluster === "mainnet-beta", "Declare devnet or mainnet-beta as the cluster");
   const value = env.BARK_RPC_URL;
@@ -228,7 +228,7 @@ function projectInner(groups, outerCount) {
   });
 }
 
-export async function captureTransaction({ cluster, signature }, {
+async function captureObservation({ cluster, signature, programId }, {
   env = process.env, fetchImpl = globalThis.fetch, now = () => new Date(),
 } = {}) {
   try {
@@ -295,11 +295,52 @@ export async function captureTransaction({ cluster, signature }, {
     };
     fixture.provenance.fixtureSha256 = fixtureDigest(fixture);
     validateRecordedFixture(fixture);
-    return fixture;
+    if (programId === undefined) return { fixture };
+    // Retain only eight-byte discriminators for the nominated program.
+    // Neither instruction arguments nor error bodies enter the corpus.
+    requireCapture(isAddress(programId), "Invalid discovery program");
+    const observations = [];
+    const observe = (row, outerIndex, innerIndex) => {
+      if (row.programId !== programId) return;
+      let discriminator = null;
+      if (typeof row.data === "string") {
+        requireCapture(row.data.length <= 2048, "Oversized instruction observation");
+        const bytes = decodeBase58(row.data);
+        if (bytes.length >= 8) discriminator = Buffer.from(bytes.subarray(0, 8)).toString("hex");
+      }
+      observations.push({ outerIndex, innerIndex, discriminator });
+    };
+    tx.message.instructions.forEach((row, index) => observe(row, index, null));
+    for (const group of meta?.innerInstructions ?? []) {
+      group.instructions.forEach((row, index) => observe(row, group.index, index));
+    }
+    const status = observationStatus(meta);
+    requireCapture(status === observationStatus(metadata(raw)), "RPC encodings disagree on transaction status");
+    return { fixture, observations, status };
   } catch (error) {
     if (error instanceof CaptureError) throw error;
     throw new CaptureError("Capture rejected: invalid or sensitive observation, or unavailable timestamp");
   }
+}
+
+// Unknown metadata is distinct from an explicit successful or failed outcome.
+export function observationStatus(record) {
+  if (record == null || !Object.hasOwn(record, "err")) return "unknown";
+  if (record.err === null) return "succeeded";
+  requireCapture((typeof record.err === "string" && record.err.length > 0) || isRecord(record.err),
+    "Invalid transaction error observation");
+  return "failed";
+}
+
+// Preserve the version-2 single-signature API and fixture schema.
+export async function captureTransaction(input, options) {
+  const { fixture } = await captureObservation({ cluster: input.cluster, signature: input.signature }, options);
+  return fixture;
+}
+
+export async function captureTransactionEvidence(input, options) {
+  requireCapture(isAddress(input.programId), "Expected a public discovery program address");
+  return captureObservation(input, options);
 }
 
 function parseArgs(args) {
