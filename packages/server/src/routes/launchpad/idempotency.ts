@@ -4,6 +4,8 @@ import type { AccountReference } from "@bark/project";
 export interface StoredResponse {
   readonly status: number;
   readonly body: unknown;
+  /** Optional local retry time for a recorded social budget denial. */
+  readonly retryAt?: number;
 }
 
 export type Reservation =

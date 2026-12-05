@@ -10,7 +10,7 @@ import {
   MODERATION_GROUNDS, POLICY_AREAS, ModerationWorkspaceError, SocialBackend,
   type CommunityIdentity, type ModerationCase, type RoleGrant,
 } from "@bark/community";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
@@ -116,9 +116,9 @@ export function createModerationHandler(keys: KeyStore | undefined, options: Mod
         else if (found) binding = structuredClone(found);
       } catch { bindingFailed = true; }
     }
-    const principal = binding !== null ? JSON.stringify(["principal", binding.principalId]) :
-      verified?.ok ? JSON.stringify(["credential", verified.key.id]) : null;
-    const quota = consumeWindow(match, principal, now);
+    const principal = binding !== null ? principalSubject(binding.principalId) :
+      verified?.ok ? keySubject(verified.key.id) : null;
+    const quota = consumeWindow(match, principal, now, req);
     const headers = { ...rateLimitHeaders(quota), ...noStore };
     const reply = (status: number, body: unknown): LaunchpadResponse => ({
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,

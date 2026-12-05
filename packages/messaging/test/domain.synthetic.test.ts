@@ -271,6 +271,62 @@ test("room rate budget is shared and requests have an independent harder budget"
   s.send(bob, first, "Window released");
 });
 
+test("retry delay covers all blocking room and account budgets", () => {
+  const f = setup({ accountMax: 2, roomMax: 2, requestMax: 1 });
+  const s = f.service, first = createGroup(s), second = createGroup(s);
+  s.send(alice, second, "First charge");
+  f.move(3);
+  s.send(bob, first, "Room charge");
+  f.move(1);
+  s.request(alice, carol.principalId);
+  f.move(1);
+  s.send(bob, first, "Second room charge");
+  f.move(1);
+  const rotated = fixture.actor("alice", false, "synthetic-rotation");
+  const before = f.repo.all();
+  const delay = (seconds: number) => (err: unknown) =>
+    err instanceof MessagingRateLimited && err.retryAfterSeconds === seconds;
+  const reopened = f.make();
+  assert.throws(() => reopened.send(rotated, first, "Room budget"), delay(7));
+  assert.throws(() => reopened.request(rotated, dave.principalId), delay(8));
+  assert.deepEqual(f.repo.all(), before);
+  f.move(6);
+  assert.throws(() => reopened.send(rotated, first, "Room budget"), delay(1));
+  assert.throws(() => reopened.request(rotated, dave.principalId), delay(2));
+  assert.deepEqual(f.repo.all(), before);
+  f.move(1);
+  reopened.send(rotated, first, "Room budget released");
+  f.move(1);
+  reopened.request(rotated, dave.principalId);
+});
+
+test("reopened rolling budget counts accepted events under changed host limits", () => {
+  const f = setup();
+  let at = fixture.now as number;
+  const dir = mkdtempSync(join(tmpdir(), "messaging-limits.synthetic."));
+  const path = join(dir, "domain.synthetic.jsonl");
+  try {
+    const s = MessagingService.file(path, () => at, f.options);
+    const scope = createGroup(s);
+    s.send(alice, scope, "First charge");
+    at += 1;
+    s.send(alice, scope, "Second charge");
+    at += 2;
+    s.send(alice, scope, "Third charge");
+    at += 1;
+    const reopened = MessagingService.file(path, () => at, { ...f.options, accountMax: 2, requestMax: 1 });
+    const delay = (seconds: number) => (err: unknown) =>
+      err instanceof MessagingRateLimited && err.retryAfterSeconds === seconds;
+    assert.throws(() => reopened.send(alice, scope, "Pending charge"), delay(7));
+    at += 6;
+    assert.throws(() => reopened.send(alice, scope, "Pending charge"), delay(1));
+    at += 1;
+    reopened.send(alice, scope, "Pending charge");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("paged pulls and event feeds bind viewer, scope and list; hide suppression has no content export", () => {
   const f = setup(), s = f.service, first = createGroup(s), second = createGroup(s);
   const a = s.send(alice, first, "First");

@@ -61,10 +61,17 @@ function fixture(t: TestContext, config: {
     now: clock, keys: new KeyStore(records), social,
   });
   let nextKey = 0;
+  let bodyAdvance = 0;
   function request(method: "GET" | "POST", path: string, name: Credential | null, body?: unknown,
     keys: readonly string[] = ["synthetic-message-write-" + ++nextKey]): Promise<Reply> {
     // In-process dispatcher; no network listener, socket, or real credential.
-    const stream = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]);
+    const stream = body === undefined || bodyAdvance === 0
+      ? Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))])
+      : Readable.from((async function* () {
+        now += bodyAdvance;
+        bodyAdvance = 0;
+        yield Buffer.from(JSON.stringify(body));
+      })());
     const authorization = name === null ? [] : ["Bearer " + token(name)];
     const req = Object.assign(stream, {
       method, url: path, headers: { authorization: authorization[0] },
@@ -107,7 +114,8 @@ function fixture(t: TestContext, config: {
     await makeFriends();
     return recorded(await post("/social/dm/conversations/open", "owner", { peerId: principal("member") }));
   };
-  return { synthetic: true, get, post, profile, group, makeFriends, beginDM, messaging, bindings, advance: (seconds: number) => { now += seconds; } };
+  return { synthetic: true, get, post, profile, group, makeFriends, beginDM, messaging, bindings,
+    advance: (seconds: number) => { now += seconds; }, advanceBody: (seconds: number) => { bodyAdvance = seconds; } };
 }
 
 function check(response: Reply, status: number, code?: string) {
@@ -115,6 +123,7 @@ function check(response: Reply, status: number, code?: string) {
   assert.equal(response.headers["cache-control"], "no-store");
   assert.equal(typeof response.headers["RateLimit-Remaining"], "string");
   if (code) assert.equal((response.body as ApiError).error.code, code);
+  if (status === 429) assert.match(response.headers["Retry-After"]!, /^[1-9][0-9]*$/);
   return response.body;
 }
 
@@ -335,13 +344,37 @@ test("HTTP maps domain account, room and stricter request limits to 429 independ
   check(await h.post(path + "/memberships/" + principal("member"), "owner", { active: true }), 200);
   check(await h.post(path + "/memberships/" + principal("member"), "member", { active: true }), 200);
   check(await h.post(path + "/messages/send", "owner", { text: "Synthetic first" }), 200);
-  check(await h.post(path + "/messages/send", "member", { text: "Synthetic second" }), 429, "rate_limited");
+  const limited = await h.post(path + "/messages/send", "member", { text: "Synthetic second" });
+  check(limited, 429, "rate_limited");
+  assert.equal(limited.headers["Retry-After"], "60");
   check(await h.post("/social/dm/requests/send", "owner", { peerId: principal("member") }), 200);
   check(await h.post("/social/dm/requests/send", "owner", { peerId: principal("stranger") }), 429, "rate_limited");
   const secondRoom = roomPath(await h.group());
   check(await h.post(secondRoom + "/messages/send", "owner", { text: "Synthetic third charged write" }), 200);
   const thirdRoom = roomPath(await h.group());
   check(await h.post(thirdRoom + "/messages/send", "rotated", { text: "Synthetic over account budget" }), 429, "rate_limited");
+});
+
+test("recorded domain denial retains retry timing without re-executing the key", async t => {
+  const h = fixture(t, { domain: { accountMax: 3, roomMax: 1, requestMax: 1 } });
+  await h.profile("owner");
+  const room = await h.group();
+  const path = roomPath(room) + "/messages/send";
+  check(await h.post(path, "owner", { text: "Synthetic first" }), 200);
+  const key = ["synthetic-domain-budget-replay"];
+  h.advanceBody(5);
+  const limited = await h.post(path, "owner", { text: "Synthetic queued" }, key);
+  check(limited, 429, "rate_limited");
+  assert.equal(limited.headers["Retry-After"], "55");
+  h.advance(10);
+  const replay = await h.post(path, "rotated", { text: "Synthetic queued" }, key);
+  check(replay, 429, "rate_limited");
+  assert.equal(replay.headers["Retry-After"], "45");
+  h.advance(45);
+  const expired = await h.post(path, "rotated", { text: "Synthetic queued" }, key);
+  check(expired, 429, "rate_limited");
+  assert.equal(expired.headers["Retry-After"], "1");
+  check(await h.post(path, "rotated", { text: "Synthetic queued" }), 200);
 });
 
 test("all social writes use principal route windows", async t => {

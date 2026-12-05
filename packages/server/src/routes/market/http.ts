@@ -11,7 +11,7 @@ import { isInterval, INTERVAL_SECONDS } from "@bark/chart";
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore } from "../launchpad/idempotency.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 
 /** Only explicit read/data administration ports; no venue, signer or transaction capability. */
 export interface MarketOptions {
@@ -233,7 +233,7 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
     const parsed = admin ? parseAuthorization(req.headers.authorization) : null;
     const identity = parsed?.ok ? keys?.verify(parsed.key, { now, requiredScope: "admin" }) : undefined;
     const principalId = identity?.ok ? identity.key.id : null;
-    const state = consumeWindow(match, principalId, now);
+    const state = consumeWindow(match, principalId === null ? null : keySubject(principalId), now, req);
     const headers = { ...rateLimitHeaders(state), "cache-control": "no-store" };
     const error = (status: number, code: ErrorCode, message: string): MarketResponse => ({
       status, body: apiError(code, message, requestId), headers,

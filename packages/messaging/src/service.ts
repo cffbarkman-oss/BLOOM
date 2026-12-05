@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { decodeCursor, paginate, MAX_LIMIT, type Page } from "@bark/api";
+import { decodeCursor, paginate, MAX_LIMIT, rollingBudget, type Page } from "@bark/api";
 import {
   FileCommunityRepository, InMemoryCommunityRepository, hasRole, requireRead,
   conservativeContentDecision, sanitize, validateAllowedHosts, type CommunityIdentity, type CommunityRepository, type MarkupNode,
@@ -26,7 +26,7 @@ export class MessagingConflict extends Error {
 }
 export class MessagingRateLimited extends Error {
   override readonly name = "MessagingRateLimited";
-  constructor() { super("Messaging rate limit exceeded"); }
+  constructor(readonly retryAfterSeconds: number, readonly observedAt: number) { super("Messaging rate limit exceeded"); }
 }
 
 function invalid(): never { throw new MessagingInputError(); }
@@ -352,6 +352,8 @@ export class MessagingService {
   static file(path: string, clock: () => number, options: MessagingOptions): MessagingService {
     return new MessagingService(new FileCommunityRepository(path, () => new Date(clock() * 1000).toISOString()), clock, options);
   }
+  /** Conservative wait for a replayed quota refusal lacking its original delay. */
+  get rateWindowSeconds(): number { return this.options.windowSeconds; }
   private now(s: State): number {
     const at = this.clock(); time(at);
     if (at < s.lastAt || at < this.lastClock) throw new Error("Messaging clock moved backwards");
@@ -432,11 +434,24 @@ export class MessagingService {
       (this.options.moderation === undefined || this.options.moderation(m.id) === false);
   }
   private budget(s: State, principalId: string, at: number, scope?: MessageScope, isRequest = false): void {
-    const recent = s.charges.filter(c => at - c.at < this.options.windowSeconds);
-    if (recent.filter(c => c.actorId === principalId).length >= this.options.accountMax ||
-        (scope?.kind === "room" && recent.filter(c => c.roomId === scope.id).length >= this.options.roomMax) ||
-        (isRequest && recent.filter(c => c.actorId === principalId && c.request).length >= this.options.requestMax)) {
-      throw new MessagingRateLimited();
+    const { windowSeconds, accountMax, roomMax, requestMax } = this.options;
+    const accountTimes: number[] = [], roomTimes: number[] = [], requestTimes: number[] = [];
+    // Replay the accepted-event budgets, not HTTP attempts. Account charges
+    // span scopes and request charges are a subset of account charges.
+    for (const charge of s.charges) {
+      if (at - charge.at >= windowSeconds) continue;
+      if (charge.actorId === principalId) {
+        accountTimes.push(charge.at);
+        if (isRequest && charge.request) requestTimes.push(charge.at);
+      }
+      if (scope?.kind === "room" && charge.roomId === scope.id) roomTimes.push(charge.at);
+    }
+    const budgets = [rollingBudget({ max: accountMax, windowSeconds }, accountTimes, at)];
+    if (scope?.kind === "room") budgets.push(rollingBudget({ max: roomMax, windowSeconds }, roomTimes, at));
+    if (isRequest) budgets.push(rollingBudget({ max: requestMax, windowSeconds }, requestTimes, at));
+    const denied = budgets.filter(budget => !budget.allowed);
+    if (denied.length > 0) {
+      throw new MessagingRateLimited(Math.max(...denied.map(budget => budget.retryAfterSeconds)), at);
     }
   }
   /** Host adapter preflight before reserving an idempotency fingerprint;

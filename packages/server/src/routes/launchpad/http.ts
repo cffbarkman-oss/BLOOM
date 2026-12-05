@@ -2,7 +2,7 @@ import type { IncomingMessage } from "node:http";
 import { apiError, isExhausted, mapRequestError, rateLimitHeaders, LAUNCHPAD_MODES, IDEMPOTENCY_KEY_HEADER,
   type ErrorCode, type RouteMatch, type LaunchpadMode } from "@bark/api";
 import type { IdentityProvider } from "./identity.js";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { principalSubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { createDraft, parseDraftInput } from "./draft.js";
 import { readLaunchpad } from "./read.js";
 import type { AccountContext, LaunchpadPorts, LaunchpadResult } from "./ports.js";
@@ -33,7 +33,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
     requestId: string): Promise<LaunchpadResponse> => {
     let mode: LaunchpadMode | undefined;
     const max = match.route.rateLimit.max;
-    let headers = { ...rateLimitHeaders({ limit: max, remaining: max, resetAt: now + 60 }), "cache-control": "no-store" };
+    let headers = { ...rateLimitHeaders({ limit: max, remaining: max, resetAt: now + match.route.rateLimit.windowSeconds }), "cache-control": "no-store" };
     const reply = (status: number, body: unknown): LaunchpadResponse => ({ status, body, headers });
     const error = (status: number, code: ErrorCode, message: string): LaunchpadResponse =>
       reply(status, { ...(mode === undefined ? {} : { mode }), ...apiError(code, message, requestId) });
@@ -46,7 +46,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
       const account = identity?.account;
       if (account && LAUNCHPAD_MODES.includes(account.mode)) mode = account.mode;
 
-      const state = consumeWindow(match, identity?.principalId ?? null, now);
+      const state = consumeWindow(match, identity ? principalSubject(identity.principalId) : null, now, req);
       headers = { ...headers, ...rateLimitHeaders(state) };
       if (isExhausted(state)) return error(429, "rate_limited", "launchpad rate limit exceeded");
 

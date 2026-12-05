@@ -11,7 +11,7 @@ import {
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
 import type { PaperAccountId, PaperOrderId, PaperLedgerSnapshot, PaperOrderRecord, PaperRecords } from "@bark/paper";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
 import { fingerprint, type IdempotencyStore } from "../launchpad/idempotency.js";
@@ -179,9 +179,9 @@ export function createPaperHandler(keys: KeyStore | undefined, options: PaperRec
       try { bound = binding(configured.bind(verified.key.id)); }
       catch { bindingFailed = true; }
     }
-    const principal = bound !== null ? JSON.stringify(["paper", bound.creatorId]) :
-      verified?.ok ? JSON.stringify(["credential", verified.key.id]) : null;
-    const window = consumeWindow(match, principal, now);
+    const principal = bound !== null ? principalSubject(bound.creatorId) :
+      verified?.ok ? keySubject(verified.key.id) : null;
+    const window = consumeWindow(match, principal, now, req);
     const headers = { ...rateLimitHeaders(window), ...noStore };
     const reply = (status: number, body: unknown): LaunchpadResponse => ({ status, body,
       headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers });

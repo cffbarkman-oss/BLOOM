@@ -8,7 +8,7 @@ import { parseAuthorization, type KeyStore } from "@bark/auth";
 import {
   MAX_QUERY_LENGTH, RANKING_VERSION, SearchIndex, type SearchAudience, type SearchHit, type SearchSources,
 } from "@bark/search";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
@@ -67,9 +67,9 @@ export function createSearchHandler(keys: KeyStore | undefined, options: SearchO
         if (boundAudience(binding)) viewerId = binding.viewerId;
       } catch { bindingFailed = true; }
     }
-    const principal = viewerId !== null ? JSON.stringify(["principal", viewerId]) :
-      verified?.ok ? JSON.stringify(["credential", verified.key.id]) : null;
-    const quota = consumeWindow(match, principal, now);
+    const principal = viewerId !== null ? principalSubject(viewerId) :
+      verified?.ok ? keySubject(verified.key.id) : null;
+    const quota = consumeWindow(match, principal, now, req);
     const headers = { ...rateLimitHeaders(quota), ...noStore };
     const reply = (status: number, body: unknown): LaunchpadResponse => ({
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,

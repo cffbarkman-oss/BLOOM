@@ -278,3 +278,11 @@ against the base of the PR or push, not only the generated file in the checkout.
   carries 24h statistics ending at the requested exclusive bound; USD is
   unavailable. The standalone read client validates the closed DTOs.
   Legacy candle routes and their numeric contracts are unchanged.
+
+## 0.1.0 — 2026-12-05 (rate limiting, wave3-73)
+
+- All HTTP 429 responses include required `Retry-After` delay-seconds.
+  Existing rate-limit capacities, window durations, error envelopes and
+  route policies are unchanged. The delay reflects the refusing budget;
+  a client should wait before retrying. This additive response header does
+  not confer any grant or success guarantee.

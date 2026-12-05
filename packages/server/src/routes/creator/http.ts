@@ -5,7 +5,7 @@ import { apiError, isExhausted, mapRequestError, rateLimitHeaders, type ErrorCod
 import { parseAuthorization, type KeyStore } from "@bark/auth";
 import { AnnouncementScheduler, CreatorContent, CreatorContentError, type DraftVersion, type LaunchRequest,
   type MediaRecord } from "@bark/community";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
@@ -82,9 +82,9 @@ export function createCreatorHandler(keys: KeyStore | undefined, options: Creato
       try { bound = binding(configured.bind(verified.key.id), false); }
       catch { bindingFailed = true; }
     }
-    const principal = bound ? JSON.stringify(["principal", bound.principalId]) :
-      verified?.ok ? JSON.stringify(["credential", verified.key.id]) : null;
-    const quota = consumeWindow(match, principal, now);
+    const principal = bound ? principalSubject(bound.principalId) :
+      verified?.ok ? keySubject(verified.key.id) : null;
+    const quota = consumeWindow(match, principal, now, req);
     const headers = { ...rateLimitHeaders(quota), ...noStore };
     const reply = (status: number, body: unknown): LaunchpadResponse => ({
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,

@@ -120,7 +120,13 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     if (route.idempotencyRequired || (route.supportScope && route.method === "POST")) responses["409"] = error("Conflicting request or uncertain recorded outcome");
     if (route.path === "/tokens/:mint" || route.path === "/tokens/:mint/page")
       responses["409"] = error("Token page identity mismatch");
-    responses["429"] = error("Rate limited");
+    responses["429"] = {
+      ...error("Rate limited"),
+      headers: {
+        "Retry-After": { required: true, schema: { type: "string", pattern: "^[1-9][0-9]*$" },
+          description: "Delay in whole seconds before trying again; the refusing budget determines the delay." },
+      },
+    };
     responses["500"] = error("Internal failure");
     if (frontier) responses["501"] = response("Financial effect denied; frontier pending", ref("FrontierPendingResponse"));
     else if (legacyOrder || surface.whenUnconfigured || route.path === "/orders/:requestId")

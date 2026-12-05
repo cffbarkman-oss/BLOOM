@@ -2,7 +2,7 @@ import type { IncomingMessage } from "node:http";
 import { apiError, isExhausted, LAUNCHPAD_MODES, mapRequestError, rateLimitHeaders, R2_DEFAULT_FLAGS,
   WIRE_ROUTES, type ErrorCode, type LaunchpadMode, type R2Flags, type RouteMatch } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
@@ -33,7 +33,7 @@ export function createR2Handler(keys: KeyStore | undefined, options: R2Options |
     const scope = match.route.r2Scope!;
     const parsed = parseAuthorization(req.headers.authorization);
     const verified = parsed.ok ? keys?.verify(parsed.key, { now, requiredScope: scope }) : undefined;
-    const window = consumeWindow(match, verified?.ok ? verified.key.id : null, now);
+    const window = consumeWindow(match, verified?.ok ? keySubject(verified.key.id) : null, now, req);
     const headers = { ...rateLimitHeaders(window), "cache-control": "no-store" };
     const reply = (status: number, body: unknown): LaunchpadResponse => ({ status, body,
       headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers });

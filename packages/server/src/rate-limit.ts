@@ -1,37 +1,155 @@
-import { consume, type RateLimitState, type RouteMatch } from "@bark/api";
+import type { IncomingMessage } from "node:http";
+import {
+  LIMIT_POLICY_V1, routePolicyKey, TokenBucketService, type BucketDecision, type BucketKey,
+  type BucketStore, type RateLimit, type RouteMatch, type AbusePolicy, type AbuseSignalKind,
+  type AbuseSignalPolicy, type IpRateLimitPolicy,
+} from "@bark/api";
 
-/** One process-wide ceiling and shared caller/route windows for every HTTP adapter. */
-export function createRateLimiter(now: number) {
-  const globalLimit = 6_000;
-  const fallbackLimit = { max: 120, windowSeconds: 60 };
-  let globalState: RateLimitState = { limit: globalLimit, remaining: globalLimit, resetAt: now + 60 };
-  const windows = new Map<string, RateLimitState>();
+type Subject = BucketKey["subject"];
+type IdentifiedSubject = Extract<Subject, { id: string }>;
+export const principalSubject = (id: string): Subject => ({ kind: "principal", id });
+export const keySubject = (id: string): Subject => ({ kind: "key", id });
+const GLOBAL: BucketKey = { route: "<global>", subject: { kind: "global" } };
+const UNMATCHED = "<unmatched>";
+
+/** A private observation, not a moderation decision or an authority grant. */
+export interface AbuseSignalRecord {
+  readonly policyVersion: 1;
+  readonly kind: AbuseSignalKind;
+  readonly action: AbuseSignalPolicy["action"];
+  readonly subject: IdentifiedSubject;
+  readonly route: string;
+  readonly observedAt: number;
+  readonly threshold: number;
+  readonly windowSeconds: number;
+}
+
+export interface RateLimiterOptions {
+  /** Default: memory. A host may explicitly supply a durable local bucket store. */
+  readonly store?: BucketStore;
+  /** TODO(policy): no default per-IP quota or approved IP correlation policy. */
+  readonly ipRoutes?: IpRateLimitPolicy;
+  /** Host-only digest of transport peer IP; never use forwarding headers. */
+  readonly ipHash?: (remoteAddress: string) => string | null;
+  /** TODO(policy): explicit local thresholds only; no default abuse classifier. */
+  readonly abuse?: AbusePolicy;
+  /** Private host observer. Actions are records only, not automatically executed. */
+  readonly recordAbuse?: (record: AbuseSignalRecord) => unknown;
+}
+
+function validLimit(policy: RateLimit): RateLimit {
+  if (!Number.isSafeInteger(policy.max) || policy.max <= 0 ||
+      !Number.isSafeInteger(policy.windowSeconds) || policy.windowSeconds <= 0 ||
+      !Number.isSafeInteger(policy.max * policy.windowSeconds))
+    throw new Error("Invalid rate policy");
+  return Object.freeze({ max: policy.max, windowSeconds: policy.windowSeconds });
+}
+const asWindow = (policy: RateLimit) => ({ ...policy, refill: "window" as const });
+
+function configuredIpRoutes(options: RateLimiterOptions): ReadonlyMap<string, RateLimit> {
+  const result = new Map<string, RateLimit>();
+  for (const [route, policy] of Object.entries(options.ipRoutes ?? LIMIT_POLICY_V1.ipRoutes)) {
+    if (!Object.hasOwn(LIMIT_POLICY_V1.routes, route) || !policy) throw new Error("Invalid IP route policy");
+    result.set(route, validLimit(policy));
+  }
+  if (result.size > 0 && typeof options.ipHash !== "function") throw new Error("IP hash provider required");
+  return result;
+}
+
+function configuredSignals(options: RateLimiterOptions): ReadonlyMap<AbuseSignalKind, AbuseSignalPolicy> {
+  const result = new Map<AbuseSignalKind, AbuseSignalPolicy>();
+  for (const [kind, policy] of Object.entries(options.abuse ?? LIMIT_POLICY_V1.abuse)) {
+    if (!["auth-failure", "message-request-spam", "report-flooding"].includes(kind) || !policy ||
+        (policy.action !== "throttle" && policy.action !== "flag-for-review")) throw new Error("Invalid abuse policy");
+    validLimit({ max: policy.threshold, windowSeconds: policy.windowSeconds });
+    result.set(kind as AbuseSignalKind, Object.freeze({ threshold: policy.threshold, windowSeconds: policy.windowSeconds, action: policy.action }));
+  }
+  if (result.size > 0 && typeof options.recordAbuse !== "function") throw new Error("Abuse record sink required");
+  return result;
+}
+
+function signalKind(route: string, status: number): AbuseSignalKind | null {
+  if (status === 401 || status === 403) return "auth-failure";
+  if (status < 200 || (status >= 300 && status !== 429)) return null;
+  if (route === "POST /social/dm/requests/send") return "message-request-spam";
+  if (route === "POST /v1/moderation/reports" ||
+      route === "POST /social/rooms/reports/send" ||
+      route === "POST /social/dm/reports/send") return "report-flooding";
+  return null;
+}
+
+interface Observation {
+  readonly route: string;
+  readonly subject: Subject;
+  readonly ip: IdentifiedSubject | null;
+}
+
+/** Existing process ceiling and caller/route windows use discrete bucket refills.
+ * Continuous refill would change the currently advertised fixed-window contract. */
+export function createRateLimiter(now: number, options: RateLimiterOptions = {}) {
+  const ipRoutes = configuredIpRoutes(options);
+  const signals = configuredSignals(options);
+  const hashIp = options.ipHash;
+  const recordAbuse = options.recordAbuse;
+  const service = new TokenBucketService(options.store);
+  const globalPolicy = asWindow(LIMIT_POLICY_V1.global);
+  const observations = new WeakMap<IncomingMessage, Observation>();
+  service.prime(GLOBAL, globalPolicy, now);
+  let nextPruneAt = now + globalPolicy.windowSeconds;
+
+  function peer(req?: IncomingMessage): IdentifiedSubject | null {
+    const address = req?.socket?.remoteAddress;
+    if (!hashIp || !address) return null;
+    try {
+      const id = hashIp(address);
+      return typeof id === "string" && /^[0-9a-f]{64}$/.test(id) ? { kind: "ip-hash", id } : null;
+    } catch { return null; }
+  }
 
   return {
-    consumeGlobal(at: number): RateLimitState {
-      if (at >= globalState.resetAt) {
-        // Retain only live windows; the global ceiling bounds new entries per minute.
-        for (const [id, window] of windows) {
-          if (window.resetAt <= at) windows.delete(id);
-        }
+    consumeGlobal(at: number): BucketDecision {
+      if (at >= nextPruneAt) {
+        service.prune(at);
+        nextPruneAt = at + globalPolicy.windowSeconds;
       }
-      globalState = consume(globalLimit, globalState.remaining, globalState.resetAt, at);
-      return globalState;
+      return service.consume(GLOBAL, globalPolicy, at);
     },
-    consumeRoute(match: RouteMatch | null, principalId: string | null, at: number): RateLimitState {
-      const policy = match?.route.rateLimit ?? fallbackLimit;
-      // Never index by raw URL, route parameters or presented credentials.
-      const windowId = JSON.stringify([match?.route.method ?? null, match?.route.path ?? null, principalId]);
-      const window = windows.get(windowId);
-      const state = consume(
-        policy.max,
-        window?.remaining ?? policy.max,
-        window?.resetAt ?? at,
-        at,
-        policy.windowSeconds,
-      );
-      windows.set(windowId, state);
-      return state;
+    consumeRoute(match: RouteMatch | null, actor: Subject | null, at: number, req?: IncomingMessage): BucketDecision {
+      const route = match === null ? UNMATCHED : routePolicyKey(match.route.method, match.route.path);
+      const policy = match?.route.rateLimit ?? LIMIT_POLICY_V1.unmatched;
+      const subject: Subject = actor ?? { kind: "anonymous" };
+      const ipPolicy = ipRoutes.get(route);
+      const ip = ipPolicy || signals.size > 0 ? peer(req) : null;
+      if (req && signals.size > 0) observations.set(req, { route, subject, ip });
+      // Preserve the shared anonymous budget even if an explicit IP cap is enabled.
+      const primary = service.consume({ route, subject }, asWindow(policy), at);
+      if (!primary.allowed || !ipPolicy) return primary;
+      if (ip === null) throw new Error("IP quota identity unavailable");
+      const secondary = service.consume({ route, subject: ip }, asWindow(ipPolicy), at);
+      // Keep advertised caller quotas unless the additional IP quota denies.
+      return secondary.allowed ? primary : secondary;
+    },
+    /** Invoke once for completed HTTP responses; no effect on auth, access or moderation. */
+    completed(req: IncomingMessage, status: number, clock: number | (() => number)): unknown {
+      const observation = observations.get(req);
+      if (!observation) return;
+      observations.delete(req);
+      const kind = signalKind(observation.route, status);
+      if (kind === null) return;
+      const policy = signals.get(kind);
+      if (!policy) return;
+      const subject = "id" in observation.subject ? observation.subject : observation.ip;
+      // Unbound/unknown traffic cannot be attributed to an invented principal.
+      if (!subject || (kind !== "auth-failure" && subject.kind === "ip-hash")) return;
+      const at = typeof clock === "function" ? clock() : clock;
+      const decision = service.consume({ route: "<signal:" + kind + ">", subject },
+        { max: policy.threshold, windowSeconds: policy.windowSeconds, refill: "window" }, at);
+      // Emit at the configured threshold, once per signal window per subject.
+      if (decision.allowed && decision.remaining === 0) {
+        return recordAbuse?.(Object.freeze({ policyVersion: 1, kind, action: policy.action,
+          subject: Object.freeze({ ...subject }), route: observation.route, observedAt: at,
+          threshold: policy.threshold, windowSeconds: policy.windowSeconds }));
+      }
     },
   };
 }

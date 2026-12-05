@@ -6,7 +6,7 @@ import {
   type ErrorCode, type LaunchpadMode, type RouteMatch, type R1Source, type DraftSource, type LifecycleSource, type ReceiptSource, type ClaimStatusSource,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
 import type { IdentityProvider } from "../launchpad/identity.js";
@@ -52,7 +52,7 @@ export function createR1Handler(keys: KeyStore | undefined, options: R1Options |
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number, requestId: string): Promise<LaunchpadResponse> => {
     let mode: LaunchpadMode | undefined;
     const max = match.route.rateLimit.max;
-    let headers = { ...rateLimitHeaders({ limit: max, remaining: max, resetAt: now + 60 }), "cache-control": "no-store" };
+    let headers = { ...rateLimitHeaders({ limit: max, remaining: max, resetAt: now + match.route.rateLimit.windowSeconds }), "cache-control": "no-store" };
     const reply = (status: number, body: unknown): LaunchpadResponse => ({ status, body, headers });
     const view = (body: object): LaunchpadResponse => reply(200, { ...body, synthetic: true });
     const error = (status: number, code: ErrorCode, message: string): LaunchpadResponse => ({
@@ -62,7 +62,7 @@ export function createR1Handler(keys: KeyStore | undefined, options: R1Options |
     try {
       const parsed = parseAuthorization(req.headers.authorization);
       const verified = parsed.ok ? keys?.verify(parsed.key, { now, requiredScope: "read" }) : undefined;
-      const state = consumeWindow(match, verified?.ok ? verified.key.id : null, now);
+      const state = consumeWindow(match, verified?.ok ? keySubject(verified.key.id) : null, now, req);
       headers = { ...headers, ...rateLimitHeaders(state) };
       if (isExhausted(state)) return error(429, "rate_limited", "view rate limit exceeded");
       if (!verified?.ok) {

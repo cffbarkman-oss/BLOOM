@@ -39,3 +39,5 @@ export type { SupportOptions, SupportPrincipalBinding, SupportService } from "./
 export type { ListingWorkflowOptions, ListingPrincipalBinding } from "./routes/listing/http.js";
 
 export type { PaperRecordsOptions, PaperPrincipalBinding } from "./routes/paper/http.js";
+
+export type { RateLimiterOptions, AbuseSignalRecord } from "./rate-limit.js";

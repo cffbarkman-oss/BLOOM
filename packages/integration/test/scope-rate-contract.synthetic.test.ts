@@ -319,6 +319,9 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
       : legacyRequired(route) === null ? [] : [legacyRequired(route)!];
     assert.deepEqual(operation(route)["x-required-scopes"], scopes, label(route));
     assert.deepEqual(operation(route)["x-rate-limit"], route.rateLimit, label(route));
+    const retry = operation(route).responses["429"]?.headers?.["Retry-After"];
+    assert.equal(retry?.required, true, label(route));
+    assert.deepEqual(retry?.schema, { type: "string", pattern: "^[1-9][0-9]*$" }, label(route));
     for (const [status, response] of Object.entries(operation(route).responses)) {
       const cache = response.headers?.["Cache-Control"];
       if (requiresNoStore(route, Number(status))) {
@@ -590,6 +593,7 @@ test("every route's declared window admits its budget, returns typed 429 at exha
       assert.equal(denied.headers.get("ratelimit-remaining"), "0", context);
       assert.equal(denied.headers.get("ratelimit-limit"), String(max), context);
       assert.equal(denied.headers.get("ratelimit-reset"), String(now + windowSeconds), context);
+      assert.equal(denied.headers.get("retry-after"), String(windowSeconds), context);
       h.setTime(now + windowSeconds);
       const reset = await call(server, route, request, authenticated);
       assertResponse(reset, route, expected, context);

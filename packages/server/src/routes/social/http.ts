@@ -8,8 +8,8 @@ import {
   socialFeedScope, MODERATION_GROUNDS, SocialBackend, type CommunityIdentity, type RoleGrant,
   type ProfileInput, type SocialPostInput, type SocialEditInput, type Visibility,
 } from "@bark/community";
-import { assertNoSecrets, MessagingBackend, messagingPageScope, type MessageScope, type RoomInput } from "@bark/messaging";
-import type { ConsumeRouteWindow } from "../../rate-limit.js";
+import { assertNoSecrets, MessagingBackend, MessagingRateLimited, messagingPageScope, type MessageScope, type RoomInput } from "@bark/messaging";
+import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore, type StoredResponse } from "../launchpad/idempotency.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
@@ -457,7 +457,7 @@ function checkAck(value: unknown, matchingIdRequired: boolean): Acknowledgement 
  * TODO(Q08): atomic domain/idempotency transaction and production durable result storage.
  */
 export function createSocialHandler(keys: KeyStore | undefined, options: SocialOptions | undefined,
-  consumeWindow: ConsumeRouteWindow) {
+  consumeWindow: ConsumeRouteWindow, clock: () => number) {
   const uncertainKeys = new Set<string>();
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number, requestId: string): Promise<SocialResponse> => {
     const authorization = req.headersDistinct.authorization;
@@ -476,9 +476,9 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
     // Charge the matched route's configured window before awaiting input or
     // reserving a mutation. Stable principal budgets survive key rotation;
     // the verified-but-unbound fallback is a different identity namespace.
-    const quotaSubject = principalId !== null ? JSON.stringify(["principal", principalId]) :
-      verified?.ok ? JSON.stringify(["credential", verified.key.id]) : null;
-    const quota = consumeWindow(match, quotaSubject, now);
+    const quotaSubject = principalId !== null ? principalSubject(principalId) :
+      verified?.ok ? keySubject(verified.key.id) : null;
+    const quota = consumeWindow(match, quotaSubject, now, req);
     const headers = { ...rateLimitHeaders(quota), "cache-control": "no-store" };
     const reply: Reply = (status, body) => ({ status, body, headers });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
@@ -492,9 +492,30 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
     const forbidden = () => error(403, "unauthorized", "social grant or access required");
     const missing = () => error(404, "not_found", "record not found");
     const uncertain = () => error(409, "reconciliation-required", "an earlier social mutation outcome may be unknown; do not retry");
-    const denial = (status: number) => status === 400 ? failure("bad_request") :
-      status === 403 ? forbidden() : status === 429 ? error(429, "rate_limited", "message budget exceeded") :
-        error(409, "bad_request", "social state conflicts with request");
+    const denial = (status: number, retryAt?: number): SocialResponse => {
+      if (status === 400) return failure("bad_request");
+      if (status === 403) return forbidden();
+      if (status !== 429) return error(409, "bad_request", "social state conflicts with request");
+      // A stored rejection stays a rejection on exact replay. The delay is
+      // advice for a new attempt, not an instruction to re-execute that key.
+      const fallback = options?.messaging?.service.rateWindowSeconds;
+      if (retryAt === undefined && fallback === undefined) return failure();
+      if (retryAt !== undefined && (!Number.isSafeInteger(retryAt) || retryAt < 0)) return failure();
+      const currentAt = clock();
+      if (!Number.isSafeInteger(currentAt) || currentAt < 0) return failure();
+      const responseAt = Math.max(now, currentAt);
+      const domainWait = retryAt === undefined ? fallback! : Math.max(1, retryAt - responseAt);
+      const routeWait = quota.remaining === 0 ? quota.resetAt - responseAt : 0;
+      const response = error(429, "rate_limited", "message budget exceeded");
+      return { ...response, headers: { ...headers, "Retry-After": String(Math.max(1, domainWait, routeWait)) } };
+    };
+    const retryTime = (cause: unknown): number | undefined => {
+      if (!(cause instanceof MessagingRateLimited)) return undefined;
+      // Domain admission happens after body ingestion, on its own current
+      // clock. The request start time is not the denial's observation time.
+      const retryAt = cause.observedAt + cause.retryAfterSeconds;
+      return Number.isSafeInteger(retryAt) ? retryAt : undefined;
+    };
 
     if (isExhausted(quota)) return error(429, "rate_limited", "social rate limit exceeded");
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
@@ -567,7 +588,7 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
         if (reservation.state === "completed") {
           const { status, body: stored } = reservation.response;
           if (status === 200) return reply(200, validatedAck(stored));
-          if ([400, 403, 409, 429].includes(status) && stored === null) return denial(status);
+          if ([400, 403, 409, 429].includes(status) && stored === null) return denial(status, reservation.response.retryAt);
           throw new Error("invalid stored social acknowledgement");
         }
         let response: StoredResponse;
@@ -576,10 +597,11 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
         } catch (cause) {
           const status = denied(cause);
           if (status === null) throw cause;
-          response = { status, body: null };
+          const retryAt = retryTime(cause);
+          response = { status, body: null, ...(retryAt === undefined ? {} : { retryAt }) };
         }
         options.idempotency.complete(namespace, hash, response);
-        return response.status === 200 ? reply(200, response.body) : denial(response.status);
+        return response.status === 200 ? reply(200, response.body) : denial(response.status, response.retryAt);
       } catch {
         uncertainKeys.add(namespace);
         return uncertain();
@@ -587,7 +609,7 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
     } catch (cause) {
       if (cause instanceof LaunchpadInputError) return failure(cause.code);
       const status = denied(cause);
-      return status === null ? failure() : denial(status);
+      return status === null ? failure() : denial(status, retryTime(cause));
     }
   };
 }

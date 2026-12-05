@@ -54,6 +54,9 @@ export interface RateLimitState {
   remaining: number;
   /** Unix seconds when the window resets. */
   resetAt: number;
+  /** Explicit decision for token buckets; legacy window snapshots omit it. */
+  allowed?: boolean;
+  retryAfterSeconds?: number;
 }
 
 /** Standard headers, named so a client can read them without guesswork. */
@@ -62,6 +65,8 @@ export function rateLimitHeaders(state: RateLimitState): Record<string, string> 
     "RateLimit-Limit": String(state.limit),
     "RateLimit-Remaining": String(Math.max(0, state.remaining)),
     "RateLimit-Reset": String(Math.max(0, state.resetAt)),
+    ...(state.allowed === false && state.retryAfterSeconds !== undefined
+      ? { "Retry-After": String(state.retryAfterSeconds) } : {}),
   };
 }
 
@@ -75,5 +80,5 @@ export function consume(limit: number, remaining: number, resetAt: number, now: 
 
 /** True when the caller should receive a 429 instead of a response. */
 export function isExhausted(state: RateLimitState): boolean {
-  return state.remaining < 0;
+  return state.allowed === false || (state.allowed === undefined && state.remaining < 0);
 }

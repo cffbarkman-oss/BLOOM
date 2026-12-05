@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { rollingBudget } from "@bark/api";
 import { attribute } from "./attribution.js";
 import type { AttributionInput } from "./attribution.js";
 import { assertTime, canPublish, isRestricted, replayCommunity } from "./moderation.js";
@@ -83,7 +84,10 @@ export class PostingService {
     const prior = [...state.posts.values()].filter(item => item.projectId === input.projectId &&
       item.authorId === identity.principalId && item.kind === input.kind);
     if (prior.some(item => item.createdAt > now)) deny("Local clock moved backwards");
-    if (prior.filter(item => now - item.createdAt < this.policy.rateWindowSeconds).length >= this.policy.maxPostsPerWindow) {
+    // Accepted journal entries return their tokens after the complete rolling
+    // window; denied submissions and idempotent replays do not consume one.
+    if (!rollingBudget({ max: this.policy.maxPostsPerWindow, windowSeconds: this.policy.rateWindowSeconds },
+      prior.map(item => item.createdAt), now).allowed) {
       deny("Post rate limit");
     }
     if (prior.some(item => now - item.createdAt < this.policy.duplicateWindowSeconds && duplicateKey(item) === duplicateKey(post))) {

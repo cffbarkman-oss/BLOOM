@@ -27,14 +27,14 @@ a package has no description.
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
 | @bark/alerts | Alert rules over the event stream: first-touch, value thresholds and throttling. | 107 | - | - |
-| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 105 | - | #18 |
+| @bark/api | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 118 | - | #18 |
 | @bark/api-client | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 36 | - | - |
 | @bark/auth | API keys: issue, hash at rest, verify in constant time, scope. | 21 | - | - |
 | @bark/authenticity | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 7 | @bark/txbuilder | #16 |
 | @bark/bags | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | @bark/chart | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
 | @bark/cli | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 231 | @bark/alerts, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
-| @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 153 | @bark/project, @bark/api | - |
+| @bark/community | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 154 | @bark/project, @bark/api | - |
 | @bark/compliance | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 24 | - | - |
 | @bark/costs | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | @bark/curve | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 58 | @bark/frontier | - |
@@ -53,7 +53,7 @@ a package has no description.
 | @bark/lifecycle | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 77 | @bark/frontier | - |
 | @bark/market | Read-only marketplace discovery, listing, evidence and route preview contracts. | 128 | - | - |
 | @bark/market-intel | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 101 | @bark/solana, @bark/stream | #5, #16 |
-| @bark/messaging | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 44 | @bark/api, @bark/community, @bark/evidence, @bark/support | - |
+| @bark/messaging | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 46 | @bark/api, @bark/community, @bark/evidence, @bark/support | - |
 | @bark/notify | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 43 | @bark/alerts, @bark/community, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
 | @bark/orderentry | Order entry state machine: quote freshness, cost preview and signing guards. | 10 | - | #10 |
 | @bark/orders | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 19 | - | #10 |
@@ -69,7 +69,7 @@ a package has no description.
 | @bark/runner | Single-process runner: index to a file store, compose a token page from it. | 76 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | @bark/search | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 30 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection | - |
 | @bark/series | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 298 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking | #18, #24 |
+| @bark/server | HTTP server implementing the @bark/api read routes over the file store. | 305 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking | #18, #24 |
 | @bark/simulate | Sell-path simulation: build the request, classify the result, decide honeypot. | 10 | - | #19 |
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -81,7 +81,7 @@ a package has no description.
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 | @bark/wallet-tracking | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 
-**Totals:** 54 packages, 3527 tests.
+**Totals:** 54 packages, 3550 tests.
 
 ## Package READMEs
 
@@ -157,6 +157,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - Types only from [src/wire-support.ts](../packages/api/src/wire-support.ts): `SupportAssignment`, `SupportAssignmentInput`, `SupportAttachmentInput`, `SupportAttachmentMetadata`, `SupportAttachmentRecord`, `SupportAttachmentType`, `SupportCaseExport`, `SupportExportEntryType`, `SupportQueueSnapshot`, `SupportRoutingCategory`, `SupportRoutingEvent`, `SupportRoutingSnapshot`, `SupportSlaCategory`, `SupportSlaMetric`, `SupportSlaReport`.
   - Types only from [src/wire-listing.ts](../packages/api/src/wire-listing.ts): `ListingAppealDecisionInput`, `ListingAppealInput`, `ListingAppealOutcome`, `ListingAssetDto`, `ListingMutationReceipt`, `ListingRemovalNoticeDto`, `ListingRemovalReason`, `ListingRemoveInput`, `ListingRequestDto`, `ListingRequestPage`, `ListingRequestState`, `ListingSubmitInput`.
   - From [src/wire-paper-records.ts](../packages/api/src/wire-paper-records.ts): `PaperOrderRecordDto`, `PaperRecordAccountDto`, `PaperRecordContextDto`, `PaperRecordExportDto`, `PaperRecordFillDto`, `PaperRecordHistoryDto`, `PaperRecordIntentDto`, `PaperRecordMutationDto`, `PaperRecordPerformanceDto`, `PaperRecordReasonDto`, `PaperRecordRulesDto`, `PaperRecordStatusDto`, `PaperRecordTransitionDto`, `paperRecordSchemas`, `paperRecordWire`.
+  - From [src/limit-policy.ts](../packages/api/src/limit-policy.ts): `AbusePolicy`, `AbuseSignalKind`, `AbuseSignalPolicy`, `IpRateLimitPolicy`, `LIMIT_POLICY_V1`, `routeLimit`, `routePolicyKey`.
+  - From [src/limits.ts](../packages/api/src/limits.ts): `BucketDecision`, `BucketKey`, `BucketPolicy`, `BucketState`, `BucketStore`, `BucketSubject`, `FileBucketStore`, `InMemoryBucketStore`, `LimitClock`, `TokenBucketService`, `rollingBudget`.
 
 **Frontier stubs / TODOs:** [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) (4 markers); [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) (2 markers); [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (4 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (2 markers); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (4 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (1 marker); [F7: Liquidity controller and LP locks](frontier/liquidity-controller-and-lp-locks.md) (3 markers); [F8: Migration and graduation execution](frontier/migration.md) (2 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (10 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (5 markers).
 
@@ -949,6 +951,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - Types only from [src/routes/support/http.ts](../packages/server/src/routes/support/http.ts): `SupportOptions`, `SupportPrincipalBinding`, `SupportService`.
   - Types only from [src/routes/listing/http.ts](../packages/server/src/routes/listing/http.ts): `ListingPrincipalBinding`, `ListingWorkflowOptions`.
   - Types only from [src/routes/paper/http.ts](../packages/server/src/routes/paper/http.ts): `PaperPrincipalBinding`, `PaperRecordsOptions`.
+  - Types only from [src/rate-limit.ts](../packages/server/src/rate-limit.ts): `AbuseSignalRecord`, `RateLimiterOptions`.
 - `@bark/server/test-kit` ([test-kit/index.ts](../packages/server/test-kit/index.ts))
   - Declared: `idempotencyRepositoryContract`.
 

@@ -175,6 +175,35 @@ test("property: posting matches a rate/duplicate/replay/window model and rejects
   }), seed(7));
 });
 
+test("posting budgets refill individually after durable replay", () => {
+  let now = f.now;
+  const dir = mkdtempSync(join(tmpdir(), "posting-limits.synthetic."));
+  const path = join(dir, "community.synthetic.jsonl");
+  const policy = { ...loadChatPolicy(), maxPostsPerWindow: 2, rateWindowSeconds: 10 };
+  const clock = () => new Date(now * 1000).toISOString();
+  try {
+    const repo = new FileCommunityRepository<CommunityRecord>(path, clock);
+    const service = new PostingService(repo, () => now, policy);
+    const req = input("synthetic-first", "First post");
+    const first = service.post(author, req);
+    now += 4;
+    service.post(author, input("synthetic-second", "Second post"));
+    now += 5;
+    const reopenedRepo = new FileCommunityRepository<CommunityRecord>(path, clock);
+    const reopened = new PostingService(reopenedRepo, () => now, policy);
+    const rotated = { ...author, credential: { ...author.credential, id: "synthetic-rotation" } };
+    assert.deepEqual(reopened.post(rotated, req), first);
+    assert.throws(() => reopened.post(rotated, input("synthetic-third", "Third post")), /rate limit/);
+    assert.equal(reopenedRepo.all().length, 2);
+    now += 1;
+    reopened.post(rotated, input("synthetic-third", "Third post"));
+    assert.throws(() => reopened.post(rotated, input("synthetic-fourth", "Fourth post")), /rate limit/);
+    now += 4;
+    reopened.post(rotated, input("synthetic-fourth", "Fourth post"));
+    assert.equal(reopenedRepo.all().length, 4);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("property: default content-policy holds URL data, permits only structural admission", () => {
   fc.assert(fc.property(word, fc.boolean(), (label, link) => {
     const content = link ? [{ kind: "link" as const, text: label, href: "https://example.test/" }]

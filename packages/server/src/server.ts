@@ -34,7 +34,7 @@ import { createListingHandler, type ListingWorkflowOptions } from "./routes/list
 import { createSupportHandler, type SupportOptions } from "./routes/support/http.js";
 import { createWalletTrackingHandler, type WalletTrackingOptions } from "./routes/wallet-tracking/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
-import { createRateLimiter } from "./rate-limit.js";
+import { createRateLimiter, keySubject, type RateLimiterOptions } from "./rate-limit.js";
 import { createLogger, newRequestId, currentRequestId, withRequestId, observabilityMetrics,
   type Logger, type ObservabilityMetrics, type PipelineHealth } from "@bark/telemetry";
 import { healthSnapshot } from "./health.js";
@@ -87,6 +87,8 @@ export interface ServerOptions {
   listing?: ListingWorkflowOptions;
   /** Default-off synthetic paper records; no HTTP quote or fill capability. */
   paperRecords?: PaperRecordsOptions;
+  /** Optional local quota storage and explicit observational abuse policy. */
+  rateLimits?: RateLimiterOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -230,7 +232,7 @@ export function createServer(options: ServerOptions): Server {
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
   // A process-wide safety ceiling is separate from the advertised caller/route quotas.
   // Anonymous callers share a route window; each verified key gets its own route window.
-  const limiter = createRateLimiter(now());
+  const limiter = createRateLimiter(now(), options.rateLimits);
 
   const metrics = options.metrics ?? createMetrics();
   const logger = options.logger ?? createLogger("server");
@@ -252,7 +254,7 @@ export function createServer(options: ServerOptions): Server {
   const paper = createPaperHandler(options.keys, options.paperRecords, limiter.consumeRoute, now);
   const listing = createListingHandler(options.keys, options.listing, limiter.consumeRoute, now);
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
-  const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute);
+  const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute, now);
   const search = createSearchHandler(options.keys, options.search, limiter.consumeRoute, now);
   // Never route workspace effects into a separate social projection.
   if (options.social && options.moderation && options.social.backend !== options.moderation.backend)
@@ -335,6 +337,7 @@ export function createServer(options: ServerOptions): Server {
         durationMs,
         at: at * 1000,
       });
+      observe(() => limiter.completed(req, status, now));
       observe(() => metrics.record(record));
       observe(() => options.sink?.(record));
     });
@@ -483,7 +486,7 @@ export function createServer(options: ServerOptions): Server {
         }
       }
 
-      const state = limiter.consumeRoute(match, keyId, at);
+      const state = limiter.consumeRoute(match, keyId === null ? null : keySubject(keyId), at, req);
       headers = { ...rateLimitHeaders(state), ...(match?.route.intelScope !== undefined ||
         match?.route.requiredScope === "admin" ? { "cache-control": "no-store" } : {}) };
       if (isExhausted(state)) {

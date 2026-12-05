@@ -71,6 +71,16 @@
                   "$ref": "#/components/schemas/ApiError"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              }
             }
           },
           "500": {
@@ -208,6 +218,16 @@
                   "$ref": "#/components/schemas/ApiError"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              }
             }
           },
           "500": {
@@ -344,6 +364,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
               }
             }
           },
@@ -487,6 +517,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
               }
             }
           },
@@ -645,6 +685,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -742,6 +790,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
               }
             }
           },
@@ -886,6 +944,16 @@
                   "$ref": "#/components/schemas/ApiError"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              }
             }
           },
           "500": {
@@ -1013,6 +1081,16 @@
                   "$ref": "#/components/schemas/ApiError"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              }
             }
           },
           "500": {
@@ -1101,6 +1179,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
               }
             }
           },
@@ -1228,6 +1316,16 @@
                   "$ref": "#/components/schemas/ApiError"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              }
             }
           },
           "500": {
@@ -1316,6 +1414,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
               }
             }
           },
@@ -1424,6 +1532,16 @@
                   "$ref": "#/components/schemas/ApiError"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              }
             }
           },
           "500": {
@@ -1510,6 +1628,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
               }
             }
           },
@@ -1627,6 +1755,16 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
                 }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
               }
             }
           },
@@ -1856,6 +1994,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -2060,6 +2206,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -2264,6 +2418,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -2468,6 +2630,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -2746,6 +2916,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -2950,6 +3128,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -3171,6 +3357,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -3403,6 +3597,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -3655,6 +3857,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -3900,6 +4110,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -4074,6 +4292,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -4257,6 +4483,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -4416,6 +4650,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -4575,6 +4817,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -4734,6 +4984,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -4936,6 +5194,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -5194,6 +5460,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -5464,6 +5738,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -5676,6 +5958,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -5888,6 +6178,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -6100,6 +6398,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -6316,6 +6622,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -6611,6 +6925,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -6874,6 +7196,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -7080,6 +7410,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -7348,6 +7686,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -7621,6 +7967,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -7897,6 +8251,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -8200,6 +8562,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -8416,6 +8786,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -8699,6 +9077,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -8918,6 +9304,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -9143,6 +9537,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -9377,6 +9779,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -9611,6 +10021,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -9879,6 +10297,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -10095,6 +10521,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -10395,6 +10829,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -10604,6 +11046,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -10872,6 +11322,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -11140,6 +11598,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -11349,6 +11815,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -11565,6 +12039,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -11841,6 +12323,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -12156,6 +12646,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -12365,6 +12863,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -12581,6 +13087,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -12800,6 +13314,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -13077,6 +13599,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -13311,6 +13841,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -13579,6 +14117,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -13873,6 +14419,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -14150,6 +14704,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -14384,6 +14946,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -14593,6 +15163,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -14852,6 +15430,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -15086,6 +15672,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -15354,6 +15948,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -15648,6 +16250,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -15925,6 +16535,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -16159,6 +16777,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -16368,6 +16994,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -16627,6 +17261,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -16900,6 +17542,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -17175,6 +17825,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -17391,6 +18049,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -17677,6 +18343,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -17886,6 +18560,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -18154,6 +18836,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -18422,6 +19112,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -18631,6 +19329,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -18847,6 +19553,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -19123,6 +19837,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -19398,6 +20120,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -19614,6 +20344,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -19900,6 +20638,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -20109,6 +20855,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -20377,6 +21131,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -20645,6 +21407,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -20854,6 +21624,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -21070,6 +21848,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -21346,6 +22132,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -21562,6 +22356,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -21866,6 +22668,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -22096,6 +22906,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -22326,6 +23144,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -22556,6 +23382,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -22803,6 +23637,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -23033,6 +23875,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -23280,6 +24130,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -23501,6 +24359,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -23731,6 +24597,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -23952,6 +24826,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -24204,6 +25086,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -24476,6 +25366,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -24704,6 +25602,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -24923,6 +25829,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -25151,6 +26065,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -25379,6 +26301,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -25608,6 +26538,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -25821,6 +26759,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -26044,6 +26990,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -26272,6 +27226,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -26494,6 +27456,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -26719,6 +27689,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -26937,6 +27915,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -27213,6 +28199,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -27502,6 +28496,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -27824,6 +28826,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -28106,6 +29116,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -28404,6 +29422,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -28726,6 +29752,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -29044,6 +30078,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -29333,6 +30375,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -29668,6 +30718,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -30001,6 +31059,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -30336,6 +31402,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -30610,6 +31684,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -30892,6 +31974,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -31225,6 +32315,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -31558,6 +32656,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -31891,6 +32997,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -32184,6 +33298,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -32528,6 +33650,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -32872,6 +34002,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -33156,6 +34294,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -33440,6 +34586,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -33764,6 +34918,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -34088,6 +35250,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -34360,6 +35530,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -34632,6 +35810,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -34923,6 +36109,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -35205,6 +36399,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -35529,6 +36731,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -35867,6 +37077,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -36205,6 +37423,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -36540,6 +37766,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -36875,6 +38109,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -37210,6 +38452,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -37419,6 +38669,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -37750,6 +39008,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -38040,6 +39306,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -38348,6 +39622,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -38681,6 +39963,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -39034,6 +40324,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -39380,6 +40678,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -39670,6 +40976,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -39972,6 +41286,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -40262,6 +41584,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
@@ -40552,6 +41882,14 @@
               }
             },
             "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
               "Cache-Control": {
                 "required": true,
                 "schema": {
