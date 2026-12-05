@@ -74,14 +74,14 @@ a package has no description.
 | @bark/solana | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | @bark/stream | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
 | @bark/support | Offline support cases, append-only history, evidence references and response targets. | 98 | @bark/project, @bark/frontier | - |
-| @bark/telemetry | Order timing, redacted structured logs, and bounded in-process operational metrics. | 27 | @bark/api, @bark/support | #20 |
+| @bark/telemetry | Order timing, redacted structured logs, and bounded in-process operational metrics. | 56 | @bark/api, @bark/support | #20 |
 | @bark/tokenpage | The token page view-model: one typed object every surface renders. | 52 | @bark/chart | - |
 | @bark/txbuilder | Instruction encoding for a Bark launch: create, configure, fund. | 24 | - | - |
 | @bark/venues | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 165 | @bark/solana | #2, #23 |
 | @bark/wallet | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 | @bark/wallet-tracking | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 
-**Totals:** 54 packages, 3582 tests.
+**Totals:** 54 packages, 3611 tests.
 
 ## Package READMEs
 
@@ -1063,8 +1063,12 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/percentiles.ts](../packages/telemetry/src/percentiles.ts): `Breach`, `Budget`, `Summary`, `breaches`, `percentile`, `summarize`.
   - From [src/logger.ts](../packages/telemetry/src/logger.ts): `LogLevel`, `Logger`, `LoggerOptions`, `createLogger`, `currentRequestId`, `newRequestId`, `withRequestId`.
   - From [src/observability.ts](../packages/telemetry/src/observability.ts): `ObservabilityMetrics`, `PIPELINE_STAGES`, `PipelineHealth`, `STORES`, `STORE_EVENTS`, `UNMATCHED`, `VENUES`, `createObservabilityMetrics`, `observabilityMetrics`, `routeLabel`.
+  - From [src/product-events.ts](../packages/telemetry/src/product-events.ts): `ProductAnalyticsInput`, `ProductAnalyticsRecord`, `ProductEvent`, `ProductViewId`, `isProductAnalyticsHour`, `validateProductAnalyticsInput`, `validateProductAnalyticsRecord`.
+  - From [src/product-analytics.ts](../packages/telemetry/src/product-analytics.ts): `InMemoryProductAnalyticsConsent`, `ProductAnalyticsConsentSource`, `ProductAnalyticsIngestionResult`, `ProductAnalyticsOptions`, `ProductAnalyticsPipeline`.
+  - From [src/product-metrics.ts](../packages/telemetry/src/product-metrics.ts): `PRODUCT_ANALYTICS_METRICS`, `ProductAnalyticsCounts`, `ProductAnalyticsMetricDefinition`, `ProductAnalyticsMetricSource`, `ProductAnalyticsWindow`, `countProductAnalyticsMetrics`.
+  - From [src/product-sinks.ts](../packages/telemetry/src/product-sinks.ts): `FileProductAnalyticsSink`, `InMemoryProductAnalyticsSink`, `ProductAnalyticsSink`.
 
-**Frontier stubs / TODOs:** No direct registered markers.
+**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).
 
 ### @bark/tokenpage
 

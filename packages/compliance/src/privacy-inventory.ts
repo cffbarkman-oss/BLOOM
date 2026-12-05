@@ -39,6 +39,7 @@ export const PRIVACY_STORES = [
   { id: "search", retentionKey: "retention.search.seconds", disposition: "purge" },
   { id: "server-idempotency", retentionKey: "retention.server-idempotency.seconds", disposition: "retain-history" },
   { id: "support", retentionKey: "retention.support.seconds", disposition: "retain-history" },
+  { id: "product-analytics", retentionKey: "retention.product-analytics.seconds", disposition: "review-required" },
   { id: "telemetry", retentionKey: "retention.telemetry.seconds", disposition: "retain-history" },
   { id: "wallet-tracking", retentionKey: "retention.wallet-tracking.seconds", disposition: "purge" },
   { id: "stream", retentionKey: "retention.stream.seconds", disposition: "purge" },

@@ -34,7 +34,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 17 | PnL from balance deltas | partial-deploy | 123 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 405 | the envelope has items and a cursor only when more remain | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
 | 19 | Honeypot detection via sell simulation | partial-deploy | 10 | a token-program rejection is a honeypot | request builder and classifier built; live run needs a funded account |
-| 20 | Instrument the four latency gaps | partial-deploy | 27 | each interval is measured between the right pair of moments | span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies |
+| 20 | Instrument the four latency gaps | partial-deploy | 55 | each interval is measured between the right pair of moments | span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies |
 | 21 | Wallet Standard integration | partial-code | 8 | a wallet missing a required feature is incompatible and says which | capability checks and deterministic selection built; host integration not wired |
 | 22 | Embedded wallets for onboarding | partial-deploy | 19 | the per-user vendor is free where the per-signature vendor is not | requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity |
 | 23 | Risk factors inline | built | 164 | security factors name each authority separately | GoPlus factors, one per authority |

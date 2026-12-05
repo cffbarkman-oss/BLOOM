@@ -1,6 +1,6 @@
 # Privacy data map — draft inventory (Q05 open)
 
-This is the storage/per-field review for wave 3, prompt 74. **No legal
+This is the storage/per-field review for wave 3, prompt 74, extended for product analytics in prompt 75. **No legal
 basis, approved production retention period, or legal-erasure conclusion
 is implied.** The repository contains local reference stores, in-memory
 projections, file journals, SQL DDL prototypes and host-owned ports; an
@@ -74,6 +74,7 @@ lawfully indefinite archive.
 | `search` | `retention.search.seconds` | purge | SearchIndex postings/sorted vocabulary, SearchSources owner-to-post/room/project hooks and source ports | Profile/post/room owner, title/ticker/text/address, visibility/state, timestamps, ownership maps, derived lookup terms; withdrawal must remove all postings and survive source replay, including old snapshots | TODO(Q05) |
 | `server-idempotency` | `retention.server-idempotency.seconds` | retain-history | InMemoryIdempotencyStore and configured IdempotencyStore ports; SQL launchpad_idempotency_reservations and launchpad_idempotency_completions | Scoped namespace/fingerprint, response DTO, retry metadata and references; preserve uncertain-effect and duplicate-request fences; qualify expirable response sidecar without deleting effect history | TODO(Q05) |
 | `support` | `retention.support.seconds` | retain-history | CaseRepository, CaseJournal (memory/file generic repository), SupportWorkspace routing/SLA/attachment metadata/report/export; SQL support_case_revisions | Case/subject/requester/staff/reviewer/actor IDs, private text/summary/reasons, evidence/correction/compensation/reconciliation/payment references and notifications/attachments, status/versions/time. Never export other cases or raw credentials; preserve audit/payment records and separately review private attachments and staff data | TODO(Q05) |
+| `product-analytics` | `retention.product-analytics.seconds` | review-required | In-memory synthetic consent grants and event sink, local file JSONL sink; trusted host flags, transient event projection and count reports | Opaque synthetic subject refs in consent store only, optional rotating wallet HMAC pseudonyms and coarse UTC hour/event vocabulary; no raw address, amount or user ID in events. No qualified identity-to-pseudonym linkage, retention, export/erasure or rotation policy; unavailable to privacy jobs without a qualified adapter | TODO(Q05) |
 | `telemetry` | `retention.telemetry.seconds` | retain-history | Redacted logger and sink/stdout/stderr, request context/spans, aggregate metrics, host log retention | Request IDs, wallet pseudonyms where configured, component/route/status/timing, error/count/operation; pseudonyms remain potentially personal; no raw authorization/body/transaction/path export | TODO(Q05) |
 | `wallet-tracking` | `retention.wallet-tracking.seconds` | purge | WalletTrackingStore private lists/retries and activity/occurrence/feed indexes plus notification audience | Owner ID, tracked address, label/visibility/id/time, request keys/fingerprints, wallet activity/project/event/pseudonymous address/observed times; tracked wallet may belong to someone else; do not treat a watch as ownership proof | TODO(Q05) |
 | `stream` | `retention.stream.seconds` | purge | BackfillProgress checkpoint/host store, replay merge/order state and captures, stream event inputs/outputs, open RPC/websocket pending state | Transaction signature, wallet/creator/trader IDs, address/amount/slot/time/occurrence, unresolved gaps; downstream persistence in projection/runner; source public-chain history beyond controller deletion | TODO(Q05) |
@@ -483,6 +484,9 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `packages/support/test-kit/repository.ts` | `5ac9d5640799656c-f6d3bcdafd0079ed-901a34f0e1fac96a-b9aedc6855448411` |
 | `telemetry` | `packages/telemetry/src/logger.ts` | `ae6da44836782301-7673c360ac3a87fa-1b3e3923263314e8-568d8ecb85d1fc19` |
 | `telemetry` | `packages/telemetry/src/observability.ts` | `73ee8d838b2c952a-8b3210bf7d5bff8a-26407e43cdd26db0-52bec21c0fc4dcd1` |
+| `product-analytics` | `packages/telemetry/src/product-analytics.ts` | `05322cc77a1d60be-0612646511f37ff7-4c02481a7c3ab7fd-cf3c2dc2a6e1f800` |
+| `product-analytics` | `packages/telemetry/src/product-metrics.ts` | `91612e573e27d586-e92a6f06b951a9c9-3bdb7191bf398d56-55ce91ac14dee913` |
+| `product-analytics` | `packages/telemetry/src/product-sinks.ts` | `fd29e40995c1a1cc-db5731044fc5918f-789203445bd75be6-93465b45aac5cb1a` |
 | `telemetry` | `packages/telemetry/src/spans.ts` | `90bd63b825d6aec6-ce02905718948e6d-a608194c1511d01a-39abd9f27f07ac4d` |
 | `nonstore` | `packages/tokenpage/src/page.ts` | `cb4f11eb78cd5f19-4bf357f6732cf13a-e79e506cb1ead23d-130b1bcf3c9e17ee` |
 | `nonstore` | `packages/txbuilder/src/message.ts` | `2bf109ea4c4f4b8a-ad5b30f2d6e4fac2-9e64e368ca4d4eca-6d1a4ff3804cf4b5` |

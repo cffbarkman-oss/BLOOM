@@ -10,3 +10,7 @@ export * from "./spans.js";
 export * from "./percentiles.js";
 export * from "./logger.js";
 export * from "./observability.js";
+export * from "./product-events.js";
+export * from "./product-analytics.js";
+export * from "./product-metrics.js";
+export * from "./product-sinks.js";

@@ -17,9 +17,10 @@ may itself contain a credential; never track actual values or put them in logs o
 | `BARK_RPC_ALLOW_MAINNET` | `RpcEventSource` | Unset/empty/`0`: only local loopback and the official HTTPS devnet host are accepted. `1` additionally permits explicitly configured non-default HTTPS read hosts, including mainnet; relay domains remain denied. The manual recorder stays localnet/devnet only. |
 | `BARK_RPC_ALLOW_CONFIRMED` | `RpcEventSource` | Unset/empty/`0`: finalized only. `1` permits an explicitly requested `commitment: "confirmed"`; finalized is still the default. |
 | `E2E_RPC_URL` | `scripts/e2e.mjs` (explicit `--live` branch) | The existing live mode defaults to a public RPC when unset. The default offline e2e run does not read this variable or call the network. |
-| `BARK_ENV` | `scripts/seed.mjs` | The offline synthetic seed refuses writes in production; an unset value is not a production safety designation. |
+| `BARK_ENV` | `scripts/seed.mjs`, `@bark/telemetry` product analytics | The offline synthetic seed refuses writes and product analytics refuses ingestion in production; an unset value is not a production safety designation. |
 | `BARK_METRICS_ENABLED` | `@bark/server` | Unset/empty/anything other than exact `1`: scrape disabled. Even when enabled, explicit admin key scope is required. |
 | `BARK_WALLET_TRACKING` | `@bark/wallet-tracking` | Unset or exact `0`: off. Exact `1` opts in to the synthetic prototype only (Q14). Other values fail validation. No live source or real-purpose tracking is enabled. |
+| `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `@bark/telemetry` product analytics | Wallet-bearing synthetic events are rejected unless a private 32–1024 character salt without surrounding whitespace is configured; read on every ingestion. No real-data collection. |
 | `BARK_LOG_WALLET_SALT` | `@bark/telemetry` | Without a private deployment salt of at least 32 trimmed characters, designated wallet association is redacted rather than hashed. |
 | `BARK_DATA_DIR` | `scripts/seed.mjs` | Seed refuses a missing or empty target. Supply an explicit dedicated synthetic directory under an existing parent; only recognized synthetic data may be replaced. |
 

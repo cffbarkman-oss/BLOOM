@@ -219,3 +219,6 @@ since last successful batch, not slot lag.
    an operation failed or succeeded; inspect the authoritative durable outcomes.
    Rotate credentials/salt out of band if exposed; restrict local log access
    and decide any retention policy only under F14/Q05.
+
+Product analytics (consented categorical observations, not operational or
+financial metrics) has a separate [synthetic event and count contract](product-analytics.md).
