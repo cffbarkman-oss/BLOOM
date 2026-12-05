@@ -305,6 +305,10 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs)
 - [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs)
 - [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs)
+- [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs)
+- [scripts/frontier/meteora-diff.synthetic.test.mjs](../../scripts/frontier/meteora-diff.synthetic.test.mjs)
+- [scripts/frontier/meteora-diff.test.mjs](../../scripts/frontier/meteora-diff.test.mjs)
+- [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs)
 - [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs)
 - [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
@@ -505,6 +509,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `writeFileSync(target)` |
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `mkdtempSync(join(tmpdir(), "bark-devnet-idls-"))`, `rmSync(directory)` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `mkdtempSync(join(tmpdir(), "bark-f9-validator-"))`, `rmSync(dir)`, `writeFileSync(funding)` |
+| [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `mkdirSync(output)`, `mkdtempSync(join(output, ".meteora-"))`, `renameSync(join(staging, "report"), destination)`, `rmSync(staging)`, `writeFileSync(join(staging, "report"))` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `appendFileSync(file)` |
@@ -604,6 +609,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/STATUS.md` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `audit/FIX-STATUS.md`, `docs/frontier-todos.md`, `frontier/anti-snipe-mev.md`, `frontier/claims-ledger.md`, `frontier/compliance.md`, `frontier/curve-engine-and-final-fill.md`, `frontier/fees-and-consent.md`, `frontier/liquidity-controller-and-lp-locks.md`, `frontier/meteora-raydium-transactions.md`, `frontier/migration.md`, `frontier/onchain-settlement.md`, `frontier/reconciliation.md`, `frontier/ui.md`, `frontier/wallet-signing.md` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `funding.synthetic.json`, `genesis.bin` |
+| [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `docs` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `labels.jsonl` |
@@ -737,6 +743,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `https · api.devnet.solana.com` |
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `https · api.devnet.solana.com` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `http · 127.0.0.1:20781` |
+| [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `https · api.devnet.solana.com` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `http · fixture.invalid`, `https · api.devnet.solana.com` |
 | [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `http · 127.0.0.1` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `https · api.dexscreener.com` |
@@ -786,6 +793,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `fetch(endpoint)` |
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `fetch((constructed or configured))` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `fetch((constructed or configured))` |
+| [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `fetch(endpoint)` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `fetch((constructed or configured))` |
 | [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `listen(0, bind: 127.0.0.1)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `fetch(source)` |
@@ -1124,6 +1132,8 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.stringify` |
+| [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `Buffer.from`, `JSON.stringify` |
+| [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `.json`, `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `.json`, `JSON.stringify` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |

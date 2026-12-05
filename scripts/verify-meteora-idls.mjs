@@ -8,9 +8,10 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
-const releases = [
+export const releases = [
   {
     name: "@meteora-ag/cp-amm-sdk",
     version: "1.5.1",
@@ -78,7 +79,7 @@ function checkExcerpt(full, filename, selected, roots) {
   console.log(filename + ": complete selected layout matches the full MIT SDK IDL");
 }
 
-function verifyRelease(directory, release) {
+export function readPinnedIdl(directory, release) {
   const archive = resolve(directory, release.filename);
   assert.equal(hash("sha512", readFileSync(archive), "base64"), release.integrity, release.filename);
   const entry = file => execFileSync("tar", ["-xOf", archive, file], { maxBuffer: 32 * 1024 * 1024 });
@@ -92,7 +93,11 @@ function verifyRelease(directory, release) {
   assert.equal(sources.length, 1, release.source);
   const json = map.sourcesContent[sources[0]];
   assert.equal(hash("sha256", json, "hex"), release.sourceHash, release.source);
-  const full = JSON.parse(json);
+  return JSON.parse(json);
+}
+
+function verifyRelease(directory, release) {
+  const full = readPinnedIdl(directory, release);
   console.log(release.name + "@" + release.version + ": pinned archive, licence and full IDL hash verified");
 
   const [accountFile, accountName] = release.accounts;
@@ -112,9 +117,11 @@ function verifyRelease(directory, release) {
   checkExcerpt(full, instructionFile, { instructions }, instructions.map(ix => ix.args));
 }
 
-if (process.argv.length !== 3) {
-  console.error("Usage: node scripts/verify-meteora-idls.mjs <local tarball directory>");
-  process.exitCode = 2;
-} else {
-  for (const release of releases) verifyRelease(process.argv[2], release);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.length !== 3) {
+    console.error("Usage: node scripts/verify-meteora-idls.mjs <local tarball directory>");
+    process.exitCode = 2;
+  } else {
+    for (const release of releases) verifyRelease(process.argv[2], release);
+  }
 }

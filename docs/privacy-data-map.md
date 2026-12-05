@@ -616,7 +616,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `cli-cache` | `scripts/validator.mjs` | `dc3e2ad7bd8cd70a-30051092f2072686-fe8909a3444120ff-e19883783cbd9646` |
 | `stream, cli-cache` | `scripts/verify-chain.mjs` | `aeb0c2fd21d3230c-787f050fefbdd157-62a016decc82062b-6cdacc62d514aee4` |
 | `nonstore` | `scripts/verify-index.mjs` | `a84b50557fbeddba-74e057c5a36dee42-30dd8c7f753db5e8-543941fd1093c4c5` |
-| `nonstore` | `scripts/verify-meteora-idls.mjs` | `abdbc219df31e6a9-058b46e9bea3e772-404d70f60b061159-29a50d13563a39da` |
+| `nonstore` | `scripts/verify-meteora-idls.mjs` | `fb12fdcdc0ecf300-9f712d2aca9f336d-d384639c4fdd03a5-e19bfd6c7a4fe06e` |
 | `cli-cache` | `scripts/watchlist.mjs` | `6e2eaa087fdf4cf6-78913b028de49907-5e1c8f31dca3b039-e31c97a1395849f2` |
 | `nonstore` | `apps/web/src/app.tsx` | `27dfdeff574381f7-3aaeb61e32e88a6e-f5ff82d9ae4b7f52-4cb66542d4ccdb6f` |
 | `nonstore` | `apps/web/src/case-trail.tsx` | `7081c9ded466344b-ccf2d7fead9940dd-57148dd7654f54bd-36cdfb70a9f85da2` |
@@ -651,6 +651,8 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/frontier-gates.mjs` | `ab802f6e233b5995-4546fad4f2a1b13e-7950e16502b36d0a-bfff07b2788a32fe` |
 | `nonstore` | `scripts/frontier-ledger-kit.synthetic.mjs` | `1d38c77e237aadb8-a15817b50adc3ede-49e2f8c2d46b3636-81a2fe7e7677b65e` |
 | `nonstore` | `scripts/frontier-ledger-properties.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
+| `nonstore` | `scripts/frontier/meteora-diff.mjs` | `aec2361c408fb2f0-6c6042294fa682f4-9a2ceeb9f3a40681-c149f957e82cda95` |
+| `nonstore` | `scripts/frontier/meteora-probe.mjs` | `4d1500257dff7dea-e3499a8c466cd7e5-3cd7519530dfec61-037048cd4fbecf74` |
 | `nonstore` | `scripts/frontier/devnet-meteora.mjs` | `f8c14bb9ce24b24d-fecda5acdad7d7b4-4d5a2bdef2705fe7-858441f099b06366` |
 | `nonstore` | `scripts/frontier/localnet-wallet.mjs` | `23135f9d9566dd72-592174d0aa778cf9-d680e5c2ca3309e3-e4fda978cf74dde5` |
 

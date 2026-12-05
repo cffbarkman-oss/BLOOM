@@ -117,8 +117,9 @@ Code written and tests passing do not establish independent review or production
 | [astra-A05b](astra-A05b-f5-ledger-rerun.md) | 2026-12-05 | `c510da0` | 3,802 / 3,667 / 135 / 0 | pass-with-limitations — the test-profile ledger passes its executable contract checks. Real delivery, owner-approved rates and full G5 qualification remain open. |
 | [astra-A06](astra-A06-f16a-execution-orders.md) | 2026-12-04 | `3a739a3` | 2,625 / 2,539 / 86 / 0 | STOP — AUD-006 requires an owner decision on the evidence that makes a submitted order safe to rebuild. |
 | [astra-A07](astra-A07-f16b-venues-auth-launch.md) | 2026-12-04 | `f56c153` | 2,625 / 2,539 / 86 / 0 | STOP — AUD-050 requires a Q03 decision on the basis for recipient entitlements. |
-| [astra-A07b](astra-A07b-f16b-per-id.md) | 2026-12-05 | `Prompt: astra-A07b` | 3,806 / 3,671 / 135 / 0 | stop — AUD-044 requires changing an existing test's required verdict for an identical input. |
+| [astra-A07b](astra-A07b-f16b-per-id.md) | 2026-12-05 | `f237f2b` | 3,806 / 3,671 / 135 / 0 | stop — AUD-044 requires changing an existing test's required verdict for an identical input. |
 | [astra-A08](astra-A08-f6-meteora-plans.md) | 2026-12-04 | `33a75c6` | 2,625 / 2,539 / 86 / 0 | STOP — the canonical devnet IDLs disagree with both pinned SDKs and omit instruction labels present in deployed ProgramData. |
+| [astra-A08b](astra-A08b-f6-meteora-idl-diff-report.md) | 2026-12-05 | `Prompt: astra-A08b` | 3,808 / 3,673 / 135 / 0 | pass-with-limitations — both finalized devnet comparisons completed. The full research brief was unavailable and the ABI binding awaits independent G7 review. |
 | [astra-A09](astra-A09-f6-raydium-plans.md) | 2026-12-04 | `462723d` | 2,642 / 2,556 / 86 / 0 | STOP at step 1. No allow-listed source established the complete LaunchLab buy or sell account layout. Both planners are unqualified. |
 | [astra-A10](astra-A10-f2-final-fill-parity.md) | 2026-12-04 | `9f964ff` | 2,642 / 2,556 / 86 / 0 | STOP at corpus admission. Neither candidate has recorded executions meeting §5a. |
 | [astra-A11](astra-A11-f9-wallet-signing.md) | 2026-12-04 | `e19abe0` | 2,657 / 2,571 / 86 / 0 | None recorded |

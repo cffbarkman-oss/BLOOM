@@ -34,3 +34,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:packages/auth/ | 4bec5f047efb33b7bf90267edb03646842c1500f791178bd64d6d8abc43f78ac | 213eff7 | AUD-029 and AUD-184 synthetic binding storage checks | frontier review: pending |
 | whole:packages/simulate/ | 358425cffad5b60ce3ed9da36a248ae28149e7a280b8cc896094a71609244148 | 213eff7 | AUD-043 missing execution result regression | frontier review: pending |
 | whole:packages/launch/ | 45eb682d4c08ebab8a1d5248f7390c73065468fb9ff3e56215d5504f58c847d5 | 213eff7 | AUD-050 Q03 characterization of residual on the collected fee | frontier review: pending |
+| whole:packages/frontier-*/ | 6b5e934a8d9fd52c42054dccd3910c57a6ad293107ac5845dacf6f270f960905 | f1824cc | A08b recorded read-only devnet IDL and ProgramData comparisons for independent G7 review | frontier review: pending |
