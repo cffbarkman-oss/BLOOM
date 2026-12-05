@@ -290,9 +290,19 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs)
 - [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs)
 - [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs)
+- [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs)
+- [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs)
+- [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs)
+- [scripts/frontier-source-policy.mjs](../../scripts/frontier-source-policy.mjs)
+- [scripts/frontier-source-policy.test.mjs](../../scripts/frontier-source-policy.test.mjs)
 - [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs)
 - [scripts/frontier-status.synthetic.test.mjs](../../scripts/frontier-status.synthetic.test.mjs)
 - [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs)
+- [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs)
+- [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs)
+- [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs)
+- [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs)
+- [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
 - [scripts/handoff-index.test.mjs](../../scripts/handoff-index.test.mjs)
@@ -369,7 +379,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (28)
+## Environment variable names (50)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -384,11 +394,31 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs:20` |
 | `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:120` |
 | `BARK_DATA_DIR` | `packages/cli/src/read-cmd.ts:177`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
+| `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:30` |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs:142` |
 | `BARK_DRIFT_ENABLED` | `scripts/program-drift.mjs:340` |
 | `BARK_DRIFT_MAINNET_READ` | `scripts/program-drift.mjs:337` |
 | `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs:142` |
 | `BARK_ENV` | `packages/cli/test/moderation-verify.synthetic.test.ts:41`, `packages/cli/test/read-cmd.synthetic.test.ts:25`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:28`, `packages/telemetry/src/product-analytics.ts:85`, `scripts/seed.mjs:98` |
+| `BARK_FRONTIER_F01` | `packages/frontier-gates/src/flags.ts:7` |
+| `BARK_FRONTIER_F02` | `packages/frontier-gates/src/flags.ts:8` |
+| `BARK_FRONTIER_F03` | `packages/frontier-gates/src/flags.ts:9` |
+| `BARK_FRONTIER_F04` | `packages/frontier-gates/src/flags.ts:10` |
+| `BARK_FRONTIER_F05` | `packages/frontier-gates/src/flags.ts:11` |
+| `BARK_FRONTIER_F06` | `packages/frontier-gates/src/flags.ts:12` |
+| `BARK_FRONTIER_F06_RAYDIUM` | `packages/frontier-solana/src/index.ts:5` |
+| `BARK_FRONTIER_F07` | `packages/frontier-gates/src/flags.ts:13` |
+| `BARK_FRONTIER_F08` | `packages/frontier-gates/src/flags.ts:14` |
+| `BARK_FRONTIER_F09` | `packages/frontier-gates/src/flags.ts:15` |
+| `BARK_FRONTIER_F10` | `packages/frontier-gates/src/flags.ts:16` |
+| `BARK_FRONTIER_F11` | `packages/frontier-gates/src/flags.ts:17` |
+| `BARK_FRONTIER_F12` | `packages/frontier-gates/src/flags.ts:18` |
+| `BARK_FRONTIER_F13` | `packages/frontier-gates/src/flags.ts:19` |
+| `BARK_FRONTIER_F14` | `packages/frontier-gates/src/flags.ts:20` |
+| `BARK_FRONTIER_F15` | `packages/frontier-gates/src/flags.ts:21` |
+| `BARK_FRONTIER_F16` | `packages/frontier-gates/src/flags.ts:22` |
+| `BARK_FRONTIER_F17` | `packages/frontier-gates/src/flags.ts:23` |
+| `BARK_FRONTIER_PROFILE` | `packages/frontier-gates/src/profile.ts:11` |
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:139`, `packages/telemetry/test/observability.synthetic.test.ts:183`, `packages/telemetry/test/observability.synthetic.test.ts:185`, `packages/telemetry/test/observability.synthetic.test.ts:191`, `packages/telemetry/test/observability.synthetic.test.ts:192` |
 | `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:333`, `packages/integration/test/openapi-contract.synthetic.test.ts:334`, `packages/integration/test/openapi-contract.synthetic.test.ts:338`, `packages/integration/test/openapi-contract.synthetic.test.ts:339`, `packages/integration/test/openapi-contract.synthetic.test.ts:935`, `packages/integration/test/openapi-contract.synthetic.test.ts:936`, `packages/integration/test/openapi-contract.synthetic.test.ts:957`, `packages/integration/test/openapi-contract.synthetic.test.ts:958`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:64`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:65`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:68`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/server/src/server.ts:244`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
@@ -401,8 +431,10 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:282`, `scripts/openapi.mjs:283` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
 | `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:21`, `scripts/handoff-index.mjs:17` |
+| `HOME` | `packages/frontier-gates/src/keys.ts:18` |
+| `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs:43` |
-| `PATH` | `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72`, `scripts/cli-check.mjs:36` |
 | `TZ` | `scripts/cli-check.mjs:36` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
@@ -436,6 +468,8 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/cli/src/replay-journal.ts](../../packages/cli/src/replay-journal.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK &#124; constants.O_NOFOLLOW)` |
 | [packages/cli/src/replay.ts](../../packages/cli/src/replay.ts) | `fsyncSync(dirfd)`, `fsyncSync(fd)`, `mkdtempSync(join(parent, "bark-replay-"))`, `openSync(directory, flags: "r")`, `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, join(directory, name))`, `writeFileSync(fd)` |
 | [packages/execution/src/order-store.ts](../../packages/execution/src/order-store.ts) | `mkdirSync(dirname(this.path))`, `renameSync(temporary, this.path)`, `writeFileSync(temporary)` |
+| [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
+| [packages/frontier-wallet/src/reservation.ts](../../packages/frontier-wallet/src/reservation.ts) | `fsyncSync(descriptor)`, `fsyncSync(fd)`, `mkdirSync(join(this.#slot, stage))`, `mkdirSync(slot)`, `openSync(directory, flags: "r")`, `openSync(join(slot, "binding"), flags: "wx")`, `writeFileSync(fd)` |
 | [packages/harness/src/seed-read.ts](../../packages/harness/src/seed-read.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
 | [packages/integration/src/scenario.ts](../../packages/integration/src/scenario.ts) | `mkdtempSync(join(tmpdir(), "bark-fail-"))`, `mkdtempSync(join(tmpdir(), "bark-fail-labels-"))`, `mkdtempSync(join(tmpdir(), "bark-labels-"))`, `mkdtempSync(join(tmpdir(), "bark-migration-"))`, `mkdtempSync(join(tmpdir(), "bark-scenario-"))` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
@@ -461,8 +495,11 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs) | `link(staged, path)`, `mkdir(path)`, `mkdtemp(join(dirname(path), ".bark-discover-"))`, `rename(staged, path)`, `rm(staging)`, `writeFile(staged)` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `copyFileSync(fixture, join(dir, "events.synthetic.json"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-page-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-project-index-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-runner-"))`, `rmSync(dir)`, `writeFileSync(goldenPath)` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `mkdirSync(join(root, "data/eval"))`, `mkdirSync(join(root, "docs/eval"))`, `writeFileSync(join(root, LATEST_PATH))`, `writeFileSync(join(root, SPLIT_PATH))`, `writeFileSync(join(root, reportPath))` |
+| [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `writeFileSync(dir + file)` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `writeFileSync(target)` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `writeFileSync(target)` |
+| [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `mkdtempSync(join(tmpdir(), "bark-devnet-idls-"))`, `rmSync(directory)` |
+| [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `mkdtempSync(join(tmpdir(), "bark-f9-validator-"))`, `rmSync(dir)`, `writeFileSync(funding)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `appendFileSync(file)` |
@@ -519,6 +556,8 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/evidence/src/astrasol-modelcard.ts](../../packages/evidence/src/astrasol-modelcard.ts) | `docs/eval/astrasol-v1.synthetic.md` |
 | [packages/evidence/src/freshness.ts](../../packages/evidence/src/freshness.ts) | `../../../../config/evidence.json` |
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `../../../../docs/eval/holdout-latest.json` |
+| [packages/frontier-gates/src/decisions.ts](../../packages/frontier-gates/src/decisions.ts) | `assumptions.json`, `decisions.json` |
+| [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `../../../../docs/frontier/denied-public-keys.json` |
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `../../../../docs/frontier-todos.md` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `../../config/harness.synthetic.json` |
 | [packages/harness/src/runner.ts](../../packages/harness/src/runner.ts) | `.synthetic.json` |
@@ -556,8 +595,10 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `config/eval-protocol.json`, `data/eval/split-ids.json`, `docs/eval/holdout-latest.json` |
 | [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs) | `docs`, `docs/research/bark-map.md` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `../config/forbidden-source-allowlist.json` |
+| [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `ASSUMPTIONS.md`, `GATES.md`, `assumptions.json`, `decisions.json`, `gates.json` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/STATUS.md` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `audit/FIX-STATUS.md`, `docs/frontier-todos.md`, `frontier/anti-snipe-mev.md`, `frontier/claims-ledger.md`, `frontier/compliance.md`, `frontier/curve-engine-and-final-fill.md`, `frontier/fees-and-consent.md`, `frontier/liquidity-controller-and-lp-locks.md`, `frontier/meteora-raydium-transactions.md`, `frontier/migration.md`, `frontier/onchain-settlement.md`, `frontier/reconciliation.md`, `frontier/ui.md`, `frontier/wallet-signing.md` |
+| [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `funding.synthetic.json`, `genesis.bin` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `labels.jsonl` |
@@ -667,6 +708,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `http · 127.0.0.1:8080`, `https · api.mainnet-beta.solana.com` |
 | [packages/eval/src/capture.ts](../../packages/eval/src/capture.ts) | `https · dexscreener.com` |
 | [packages/evidence/src/astrasol-contract.ts](../../packages/evidence/src/astrasol-contract.ts) | `https · json-schema.org` |
+| [packages/frontier-wallet/src/session.ts](../../packages/frontier-wallet/src/session.ts) | `https · bark.invalid` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `http · 127.0.0.1` |
 | [packages/pnl/src/card.ts](../../packages/pnl/src/card.ts) | `http · www.w3.org` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `host policy · 127.0.0.1`, `host policy · [::1]`, `host policy · api.devnet.solana.com`, `host policy · api.mainnet-beta.solana.com`, `host policy · bloxroute.com`, `host policy · jito.network`, `host policy · jito.wtf`, `host policy · localhost`, `host policy · nextblock.io`, `host policy · nozomi.pro` |
@@ -686,6 +728,11 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `http · 127.0.0.1:8080`, `https · discord.com`, `https · example.com`, `https · rpc.synthetic.invalid` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `https · json-schema.org` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `https · api.gopluslabs.io`, `https · solana-rpc.publicnode.com` |
+| [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `https · api.devnet.solana.com` |
+| [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `https · api.devnet.solana.com` |
+| [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `http · 127.0.0.1:20781` |
+| [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `http · fixture.invalid`, `https · api.devnet.solana.com` |
+| [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `http · 127.0.0.1` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `https · api.dexscreener.com` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `https · api.dexscreener.com` |
 | [scripts/liquidity-watch.mjs](../../scripts/liquidity-watch.mjs) | `https · api.dexscreener.com` |
@@ -730,6 +777,11 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs) | `fetchImpl((constructed or configured))`, `fetchImpl(endpoint.href)` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `fetch((constructed or configured))`, `fetch(rpc)` |
 | [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `fetch(target)` |
+| [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `fetch(endpoint)` |
+| [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `fetch((constructed or configured))` |
+| [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `fetch((constructed or configured))` |
+| [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `fetch((constructed or configured))` |
+| [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `listen(0, bind: 127.0.0.1)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `fetch(source)` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `fetch((constructed or configured))` |
 | [scripts/liquidity-watch.mjs](../../scripts/liquidity-watch.mjs) | `fetch((constructed or configured))` |
@@ -845,6 +897,20 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/execution/src/order-store.ts](../../packages/execution/src/order-store.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `deserialize` |
 | [packages/execution/src/policy.ts](../../packages/execution/src/policy.ts) | `parsePolicy` |
 | [packages/execution/src/sniper.ts](../../packages/execution/src/sniper.ts) | `validateSniperConfig` |
+| [packages/frontier-compliance/src/review.ts](../../packages/frontier-compliance/src/review.ts) | `JSON.stringify` |
+| [packages/frontier-gates/src/decisions.ts](../../packages/frontier-gates/src/decisions.ts) | `JSON.parse`, `URL` |
+| [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `Buffer.from`, `JSON.parse`, `URL` |
+| [packages/frontier-gates/src/profile.ts](../../packages/frontier-gates/src/profile.ts) | `parseProfile` |
+| [packages/frontier-ledger/src/exact.ts](../../packages/frontier-ledger/src/exact.ts) | `BigInt`, `decodeFraction` |
+| [packages/frontier-ledger/src/holders.ts](../../packages/frontier-ledger/src/holders.ts) | `JSON.stringify` |
+| [packages/frontier-ledger/src/replay.ts](../../packages/frontier-ledger/src/replay.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |
+| [packages/frontier-ledger/src/session.ts](../../packages/frontier-ledger/src/session.ts) | `JSON.stringify` |
+| [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments` |
+| [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.stringify` |
+| [packages/frontier-wallet/src/gate.ts](../../packages/frontier-wallet/src/gate.ts) | `Buffer.from`, `JSON.stringify` |
+| [packages/frontier-wallet/src/proof.ts](../../packages/frontier-wallet/src/proof.ts) | `BigInt`, `Buffer.from` |
+| [packages/frontier-wallet/src/session.ts](../../packages/frontier-wallet/src/session.ts) | `Buffer.from`, `JSON.stringify` |
+| [packages/frontier-wallet/src/transaction.ts](../../packages/frontier-wallet/src/transaction.ts) | `Buffer.from` |
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `URL` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `URL`, `parseHarnessConfig` |
 | [packages/harness/src/fixtures/lifecycle.synthetic.ts](../../packages/harness/src/fixtures/lifecycle.synthetic.ts) | `BigInt` |
@@ -1038,7 +1104,14 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/fetcher-demo.mjs](../../scripts/fetcher-demo.mjs) | `decode` |
 | [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `decode` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `JSON.parse`, `JSON.stringify`, `URL`, `scanSource`, `validateSourceApprovals` |
+| [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs) | `JSON.stringify` |
+| [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `JSON.parse`, `json` |
+| [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs) | `JSON.stringify` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `parseAssumptions`, `parseHandoff`, `parseHistory` |
+| [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
+| [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
+| [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.stringify` |
+| [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `.json`, `JSON.stringify` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |

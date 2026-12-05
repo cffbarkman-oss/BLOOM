@@ -168,6 +168,9 @@ registration and qualified subject mapping. Manual review of that
 perimeter remains open F14-21/Q05/Q08. The following rows are source
 evidence, not claims of qualified adapters or successful erasure.
 
+Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
+
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `alerts` | `packages/alerts/sql/0001_liquidity_state.sql` | `572e5be4c851e8c4-194d2256f64c98b0-1259525b99e3e38e-213102bf8c778ed5` |
@@ -568,7 +571,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/openapi-compat.mjs` | `e2460d7b59a9f726-59f105640190642e-c5c4a4f2263ad5ec-9a5d4f018a4d34bb` |
 | `nonstore` | `scripts/openapi.mjs` | `165fcc6bd3fa1797-8aec583a2ee6f496-542ff130e2f62f57-37a446ad7b02f0fb` |
 | `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
-| `nonstore` | `scripts/package-sections.mjs` | `5a93cf9ee0fadab7-c8a8c63c3593d977-1b92aab16470dbe0-3236a633014ff757` |
+| `nonstore` | `scripts/package-sections.mjs` | `5c77cdad7421ebc0-265623ee15ac9b25-e99a602c9ab5ef9f-cfd0b432e0928c5c` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
 | `nonstore` | `scripts/program-drift.mjs` | `f51df520c7d860a4-aa1e52745722d1e1-11ca7e2d9470317a-739a072fe1069bdb` |
 | `nonstore` | `scripts/project-docs.mjs` | `55fe99227dc1b342-1a3125d17fd49cc8-53a708dbb981e05d-f832d566caff8439` |
@@ -609,3 +612,26 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/verify-index.mjs` | `a84b50557fbeddba-74e057c5a36dee42-30dd8c7f753db5e8-543941fd1093c4c5` |
 | `nonstore` | `scripts/verify-meteora-idls.mjs` | `abdbc219df31e6a9-058b46e9bea3e772-404d70f60b061159-29a50d13563a39da` |
 | `cli-cache` | `scripts/watchlist.mjs` | `6e2eaa087fdf4cf6-78913b028de49907-5e1c8f31dca3b039-e31c97a1395849f2` |
+| `nonstore` | `apps/web/src/app.tsx` | `27dfdeff574381f7-3aaeb61e32e88a6e-f5ff82d9ae4b7f52-4cb66542d4ccdb6f` |
+| `nonstore` | `apps/web/src/case-trail.tsx` | `7081c9ded466344b-ccf2d7fead9940dd-57148dd7654f54bd-36cdfb70a9f85da2` |
+| `nonstore` | `apps/web/src/components.tsx` | `4eb0abf3bc8a4e2f-000c35d2e6d111df-6eff3dbe549c7201-8f49013337f12264` |
+| `nonstore` | `apps/web/src/lifecycle.tsx` | `221ec408c380c909-1ef919899835dcaf-e7ebeb675e69a076-356c61289e021088` |
+| `nonstore` | `apps/web/src/preview.ts` | `a7b838d89a2e3b4f-1cf47de5c733700b-2786c004adb94795-815971843fd66883` |
+| `nonstore` | `apps/web/src/release-two-fixture.ts` | `53195cb494010e29-c9ea636a8f5da149-592f4c0fa3ea14e0-5ef9e8e2cdb85c77` |
+| `nonstore` | `apps/web/src/release-two.tsx` | `be2d854aa3c54fa0-2f65500c9dd10de3-0ccf752747f92dee-97e8ac236572917e` |
+| `nonstore` | `apps/web/src/screens.tsx` | `82f712d3a3066f28-f08f881889545741-5c8f1beeb0023aa0-68c5cf12e6fabef1` |
+| `nonstore` | `packages/frontier-compliance/src/review.ts` | `f7a2df508394a5ab-e9a5b12cff868e19-d38090562998cd68-1cba12b8acfa324d` |
+| `nonstore` | `packages/frontier-gates/src/cluster.ts` | `943d984901d6d895-e7656b3db330ff6c-c68de7e233d5496b-bbfab656d1f22481` |
+| `nonstore` | `packages/frontier-gates/src/decisions.ts` | `868ddd953d39e131-979b198d6d835198-3e1d90b331f4e1d1-118eff64d75cbe57` |
+| `nonstore` | `packages/frontier-gates/src/errors.ts` | `fa85d20e92b34be3-00e25cc2d8afe794-c58d162b981eca46-02d2bc32e5f1cab4` |
+| `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
+| `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
+| `ledger` | `packages/frontier-ledger/src/holders.ts` | `fbea1bb51508e837-b53e180a54a6c260-4180a8375f493e85-c620e7e74182d161` |
+| `ledger` | `packages/frontier-ledger/src/session.ts` | `cdae2205ad2c9b0b-88025f7b1a6a3afb-de7f2ff6bad8621b-fa051cf8bf2d6432` |
+| `nonstore` | `packages/frontier-solana/src/measurement.ts` | `fae500e6845bec7e-0b014acea07fa8b0-65ceec9631665e32-40f14e3405612ded` |
+| `execution` | `packages/frontier-wallet/src/reservation.ts` | `f482ad9b649fa0ec-6cd5867e26d590b3-9ff0e68e84893e46-ba47a2b32914d6f2` |
+| `execution` | `packages/frontier-wallet/src/session.ts` | `2c45e8efe1e8b03c-ef291859c8294f00-4b956a5516d933f3-29b1fe6d47f28b84` |
+| `nonstore` | `scripts/frontier-gates.mjs` | `ab802f6e233b5995-4546fad4f2a1b13e-7950e16502b36d0a-bfff07b2788a32fe` |
+| `nonstore` | `scripts/frontier-ledger-properties.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
+| `nonstore` | `scripts/frontier/devnet-meteora.mjs` | `f8c14bb9ce24b24d-fecda5acdad7d7b4-4d5a2bdef2705fe7-858441f099b06366` |
+| `nonstore` | `scripts/frontier/localnet-wallet.mjs` | `23135f9d9566dd72-592174d0aa778cf9-d680e5c2ca3309e3-e4fda978cf74dde5` |

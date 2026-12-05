@@ -36,7 +36,7 @@ export function LifecycleHistory({project}: {project:string}) {
       const url = new URL(String(input));
       if (init?.method !== "GET" || url.pathname !== "/launchpad/projects/"+encodeURIComponent(project)+"/lifecycle" ||
         url.search !== "?mode=demo") throw Error("Scope mismatch");
-      return Response.json(fixture(project,index));
+      return Response.json(fixture(project,index), { headers: { "Cache-Control": "no-store" } });
     });
     client.request("GET /launchpad/projects/:projectId/lifecycle",{params:{projectId:project},query:{mode:"demo"}})
       .then(record=>{if (current) receive(record.mode==="demo" && record.synthetic===true ? record : "error");},

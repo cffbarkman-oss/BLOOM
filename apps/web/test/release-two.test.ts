@@ -9,7 +9,7 @@ function fixtureClient() {
     assert.equal(init?.method,"GET");
     const result=await read(new URL(String(input)));
     return new Response(JSON.stringify(result,(_,v:unknown)=>typeof v==="bigint" ? v.toString() : v),
-      {status:result===null ? 404 : 200,headers:{"content-type":"application/json"}});
+      {status:result===null ? 404 : 200,headers:{"content-type":"application/json","cache-control":"no-store"}});
   });
 }
 test("market reads bind listed identity, preserve exact partial quote and reject changed mint or cluster",async()=>{

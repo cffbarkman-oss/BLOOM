@@ -2,6 +2,8 @@
 
 Date: 2026-12-04
 
+Disposition: pass — Build the UI foundation in apps/web: Night Orchard design tokens, accessible com
+
 Private fixture preview on runner base c639c14. Start with `npm run build` and
 `npm run preview -w @bark/web`, then open the printed loopback address.
 

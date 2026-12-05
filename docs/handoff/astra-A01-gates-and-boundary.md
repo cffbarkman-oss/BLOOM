@@ -2,6 +2,8 @@
 
 Date: 2026-12-04
 
+Disposition: pass — Build @bark/frontier-gates: owner-decision and assumption gates, profile and clu
+
 Base `c8878f5`. G6 is open. An independent F13 reviewer must assess the package and Charlie must confirm the assumption register before shared-branch integration.
 
 ## Implementation and review scope

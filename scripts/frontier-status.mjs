@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TARGET = "docs/frontier/STATUS.md";
-const PROMPT = /^astra-[A-Z]\d+$/;
-const HANDOFF = /^(astra-[A-Z]\d+)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+const PROMPT = /^astra-[A-Z]\d+[a-z]?(?:-\d+)?$/;
+const HANDOFF = /^(astra-[A-Z]\d+[a-z]?(?:-\d+)?)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const RESULTS = new Set(["pass", "pass-with-limitations", "stop", "blocked", "decision-needed"]);
 const QUESTIONS = Array.from({ length: 17 }, (_, i) => "Q" + String(i + 1).padStart(2, "0"));
 const QUESTION_SET = new Set(QUESTIONS);
@@ -50,7 +50,7 @@ export function parseHistory(raw) {
       continue;
     }
     const trailers = promptField.split("\x1f").map(value => value.trim());
-    const subjectId = /^(?:STOP-RECORDED\s+)?(astra-[A-Z]\d+)(?=[(:\s]|$)/.exec(subject)?.[1];
+    const subjectId = /^(?:STOP-RECORDED\s+)?(astra-[A-Z]\d+[a-z]?(?:-\d+)?)(?=[(:\s]|$)/.exec(subject)?.[1];
     const astraSubject = /^(?:STOP-RECORDED\s+)?astra-/.test(subject);
     if (!astraSubject && !trailers.some(value => value.startsWith("astra-"))) continue;
 
@@ -67,7 +67,7 @@ export function parseHistory(raw) {
     const gate = gateField.trim();
     const validGate = gate && !/[\x00-\x1f\x7f]/.test(gate);
     if (!validGate) issue("missing or ambiguous Gate trailer for " + prompt);
-    const stopMarker = /^(?:STOP-RECORDED\b|astra-[A-Z]\d+(?:\([^)]*\))?:\s*STOP-RECORDED\b)(.*)$/.exec(subject);
+    const stopMarker = /^(?:STOP-RECORDED\b|astra-[A-Z]\d+[a-z]?(?:-\d+)?(?:\([^)]*\))?:\s*STOP-RECORDED\b)(.*)$/.exec(subject);
     const stopPrefix = Boolean(stopMarker);
     const explicitResult = resultField.trim().toLowerCase();
     const result = explicitResult || (stopPrefix ? "stop" : UNKNOWN);
@@ -197,7 +197,7 @@ function parseAssumptions(text, problems) {
     }
   }
   for (const { type, cells } of rows) {
-    const label = /^(?:\[([^\]]+)\]\(\.\.\/handoff\/(astra-[A-Z]\d+)-[\w-]+\.md\)|(?:astra-)?([A-Z]\d+))$/.exec(cells[0]);
+    const label = /^(?:\[([^\]]+)\]\(\.\.\/handoff\/(astra-[A-Z]\d+[a-z]?(?:-\d+)?)-[\w-]+\.md\)|(?:astra-)?([A-Z]\d+[a-z]?(?:-\d+)?))$/.exec(cells[0]);
     const prompt = label?.[2] ?? (label?.[3] ? "astra-" + label[3] : undefined);
     if (!prompt || (label[1] && ![prompt, prompt.slice(6)].includes(label[1])) || cells.length < 2) {
       problems.push(context + ": malformed prompt mapping " + cells[0]);

@@ -2,6 +2,8 @@
 
 Date: 2026-12-04
 
+Disposition: pass — Implement the parts of F11 that do not need Q04: hypothesis and policy types, a
+
 G8 remains open. This offline measurement harness uses ASSUME-Q04-NONE. Charlie must approve the versioned conduct policy, exceptions, windows, thresholds and appeals in writing before enabling a control. Q14 remains off. There is no operational rule content or trader-facing feature.
 
 ## Implementation and evidence

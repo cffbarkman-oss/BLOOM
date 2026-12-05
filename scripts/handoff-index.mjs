@@ -30,7 +30,7 @@ export function parseHistory(text) {
     const wave1 = /^recon prompt (\d+):/.exec(subject);
     const harden = /^harden (harden-\d+):/.exec(subject);
     const runnerWave = /^(wave[23]-\d+)\(/.exec(subject);
-    const astra = /^(?:STOP-RECORDED )?(astra-[A-Z]\d+)\(/.exec(subject);
+    const astra = /^(?:STOP-RECORDED )?(astra-[A-Z]\d+[a-z]?(?:-\d+)?)\(/.exec(subject);
     const id = wave1 ? "wave1-" + wave1[1] : harden?.[1] ?? runnerWave?.[1] ?? astra?.[1];
     if (!id) continue;
     const records = commits.get(id) ?? [];
@@ -140,7 +140,7 @@ function collectParts(documents) {
     }
     const numbered = /^(\d+)-[\w-]+\.md$/.exec(file);
     const prefixed = /^((?:wave[23]|harden)-\d+)-[\w-]+\.md$/.exec(file);
-    const astra = /^(astra-[A-Z]\d+)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.exec(file);
+    const astra = /^(astra-[A-Z]\d+[a-z]?(?:-\d+)?)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.exec(file);
     const id = numbered ? "wave1-" + numbered[1] : prefixed?.[1] ?? astra?.[1];
     if (!id) throw new Error("unrecognized handoff filename: " + file);
     const hardenNotes = /^## (Harden notes[^\n]*)$/m.exec(text);
@@ -162,8 +162,15 @@ function collectParts(documents) {
   return parts.sort((a, b) => groupOrder.indexOf(a.id.split("-")[0]) - groupOrder.indexOf(b.id.split("-")[0])
     // Astra prefixes group by round (A, B, ...), then prompt number.
     || (a.id.startsWith("astra-") && b.id.startsWith("astra-") ? a.id.charCodeAt(6) - b.id.charCodeAt(6) : 0)
-    || Number(a.id.match(/\d+$/)[0]) - Number(b.id.match(/\d+$/)[0])
+    || idOrder(a.id) - idOrder(b.id)
     || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+// Round-1 ids end in digits (astra-A05); r2 ids carry a letter and an optional sub-index (astra-A05b, astra-A21b-1).
+function idOrder(id) {
+  const r2 = /^astra-[A-Z](\d+)([a-z]?)(?:-(\d+))?$/.exec(id);
+  if (r2) return Number(r2[1]) * 1000 + (r2[2] ? r2[2].charCodeAt(0) - 96 : 0) * 10 + Number(r2[3] ?? 0);
+  return Number(id.match(/\d+$/)[0]);
 }
 
 function escapeCell(text) {

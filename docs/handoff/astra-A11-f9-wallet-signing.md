@@ -2,6 +2,8 @@
 
 Date: 2026-12-04
 
+Disposition: pass — Implement F9 in packages/frontier-wallet: scoped interactive signing with extern
+
 The F9 workspace qualifies a synthetic external-wallet flow on branch base `10bd36a`. Its root has no runtime exports. Enabling F09 requires the unanswered Q02 decision. ASSUME-Q02-EXTERNAL-WALLET and ASSUME-Q05-DENY-EFFECTFUL scope the rehearsal to the test or devnet profile. The embedded port throws. G8 requires a different security reviewer and external wallet/custody review. Neither review has taken place.
 
 ## Scope and evidence

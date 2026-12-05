@@ -32,7 +32,7 @@ export async function readDiscovery(body: unknown = discoveryFixture): Promise<L
       || url.searchParams.get("mode") !== "demo" || url.searchParams.get("commitment") !== "confirmed") {
       throw new Error("Unsupported fixture read");
     }
-    return Response.json(body);
+    return Response.json(body, { headers: { "Cache-Control": "no-store" } });
   });
   const result = await client.request("GET /launchpad/discovery", { query: { mode: "demo", commitment: "confirmed" } });
   if (result.mode !== "demo" || result.synthetic !== true || (result.evidence.state === "observed"
