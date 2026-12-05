@@ -408,9 +408,9 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:120`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:274`, `scripts/security-scan.synthetic.test.mjs:268` |
 | `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs:20` |
-| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:120` |
+| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:274` |
 | `BARK_DATA_DIR` | `packages/cli/src/read-cmd.ts:177`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:30` |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs:142` |
@@ -602,7 +602,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs) | `docs/blockers.json`, `docs/unverified.json` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `docs/calibration-golden.json`, `docs/calibration-synthetic.md` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `data`, `recorded.json` |
-| [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `docs/audit/protected-regions.json` |
+| [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `README.md`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/commit-scope.json`, `docs/audit/findings.json`, `docs/audit/protected-changes.md`, `docs/audit/protected-regions.json`, `docs/claims.md`, `docs/commands.md`, `docs/dev-dependencies.md`, `docs/frontier-todos.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/GATES.md`, `docs/frontier/STATUS.md`, `docs/handoff/INDEX.md`, `docs/licences.md`, `docs/lifecycle.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/sbom.md`, `docs/serve-flags.md`, `docs/state-of-the-project.md`, `docs/verification.md` |
 | [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs) | `package.json` |
 | [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `docs/audit/findings.json`, `docs/audit/protected-changes.md`, `docs/audit/protected-regions.json` |
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `../docs/fixtures/recorded-tx.v2.schema.json`, `manifest.json`, `recorded-tx.v2.schema.json` |

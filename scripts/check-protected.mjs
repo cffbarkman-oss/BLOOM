@@ -19,11 +19,35 @@ import { historyBlobs, nulFields } from "./security-scan-io.mjs";
 
 const HASH = /^[a-f0-9]{64}$/;
 const ID = /^AUD-\d{3}$/;
-export const WHOLE_PATHS = [
+const BARK_BASELINE = "245cc8818c17c0881a7cc3d241846ad9c2319b7b";
+const BARK_ROUND2_TIP = "d7704ce676d9fd72c921025260ffd8d06cc6ff7c";
+const REGISTRY = "docs/audit/protected-regions.json";
+const CHANGES = "docs/audit/protected-changes.md";
+const RECON_WHOLE_PATHS = [
   "packages/execution/", "packages/txbuilder/", "packages/wallet/", "packages/launch/",
   "packages/rewards/", "packages/simulate/", "packages/embedded/", "packages/auth/",
-  "packages/orders/src/keeper.ts", "packages/runner/src/market.ts", "packages/frontier-*/", "apps/",
+  "packages/orders/src/keeper.ts", "packages/runner/src/market.ts",
 ];
+// The historical wave3 gate still applies the original coarse boundaries.
+export const WHOLE_PATHS = [...RECON_WHOLE_PATHS, "packages/frontier-*/", "apps/"];
+const ROUND3_WHOLE_PATHS = [
+  ...RECON_WHOLE_PATHS,
+  ...["compliance", "curve", "e2e", "fees", "gates", "ledger", "liquidity", "migration",
+    "reconcile", "solana", "wallet"].map(name => "packages/frontier-" + name + "/"),
+  "apps/web/", "programs/bark-liquidity-controller/",
+];
+// Require known round3 scopes even if their last path disappears. New roots
+// must receive their own region; files directly under apps/programs are also
+// covered rather than silently falling between the per-package boundaries.
+export function requiredWholePaths(paths) {
+  const scopes = new Set(ROUND3_WHOLE_PATHS);
+  for (const path of paths) {
+    if (path === "apps" || path === "programs") scopes.add(path);
+    const match = /^(packages\/frontier-[^/]+|apps\/[^/]+|programs\/[^/]+)(\/|$)/.exec(path);
+    if (match) scopes.add(match[1] + match[2]);
+  }
+  return [...scopes].sort();
+}
 const digest = source => createHash("sha256").update(source).digest("hex");
 const normalize = source => source.replace(/\r\n/g, "\n");
 const unique = (matches, label) => {
@@ -120,22 +144,23 @@ export function regionHashSource(textSource, region) {
   else throw new Error("unknown region selector: " + region.id);
   return digest(text);
 }
-function includesPath(scope, path) {
+export function includesPath(scope, path) {
   if (scope === "packages/frontier-*/") return /^packages\/frontier-[^/]+\//.test(path);
   return scope.endsWith("/") ? path.startsWith(scope) : path === scope;
 }
 export function wholeHash(root, scope, paths) {
   const members = [...new Set(paths.filter(path => includesPath(scope, path)))].sort();
   // File names, lengths (through per-file digests), and bytes are all bound.
-  // Empty wildcard/apps roots also get a digest, so later additions change it.
+  // Empty protected roots also get a digest, so later additions change it.
   return digest(JSON.stringify(members.map(path => [path, digest(read(root, path))])));
 }
 
 // Historical whole-path hashes use the same ordering and per-file digest as
 // the worktree hash. Read the committed blobs directly, without a checkout;
 // additions/deletions change the member set and nonregular blobs fail closed.
-function historicalWholeHash(root, scope, revision) {
-  const members = nulFields(registerGit(root, ["ls-tree", "-rz", revision])).flatMap(record => {
+export function historicalWholeHash(root, scope, revision) {
+  const members = nulFields(registerGit(root, ["--literal-pathspecs", "ls-tree", "-rz", revision,
+    ...(scope === "packages/frontier-*/" ? [] : ["--", scope])])).flatMap(record => {
     const tab = record.indexOf("\t");
     if (tab < 0) throw new Error("invalid historical tree entry");
     const path = record.slice(tab + 1);
@@ -147,6 +172,12 @@ function historicalWholeHash(root, scope, revision) {
   const blobs = historyBlobs(members, (args, input) => registerGit(root, args, input));
   const paths = new Map(members.map(({ path, oid }) => [path, digest(blobs.get(oid))]));
   return digest(JSON.stringify([...paths.keys()].sort().map(path => [path, paths.get(path)])));
+}
+
+function historicalRegionHash(root, entry, revision) {
+  const blob = readGitFile(root, revision, entry.file);
+  if (blob === null) throw new Error("missing historical protected source");
+  return regionHashSource(blob.toString("utf8"), entry);
 }
 
 const HEADER = "| Region | New SHA-256 | Commit | Reason | Frontier review |";
@@ -182,24 +213,35 @@ function approvalIn(markdown, approval) {
   });
 }
 
-function selfApprovedDigest({ root, approval, entry, paths }) {
-  const { commit, parents } = resolveSelfRow(root, "docs/audit/protected-changes.md", markdown => approvalIn(markdown, approval));
+// Validate both forms of approval against the introducing parent edges, not
+// merely against the presence of a commit object.
+export function approvalIntroducesDigest({ root, approval, entry, paths, commit, parents }) {
+  if (commit === undefined) {
+    if (approval.commit === "self") {
+      ({ commit, parents } = resolveSelfRow(root, CHANGES, markdown => approvalIn(markdown, approval)));
+    } else {
+      const record = registerGit(root, ["show", "-s", "--format=%H%x00%P", approval.commit]).toString("ascii").trim().split("\0");
+      if (record.length !== 2) throw new Error("invalid approval commit record");
+      [commit] = record;
+      parents = record[1].split(" ").filter(Boolean);
+    }
+  }
+  if (!Array.isArray(parents) || !parents.length) throw new Error("approval commit has no parent");
   const at = revision => {
     if (revision === null) return entry.selector ? regionHash(root, entry) : wholeHash(root, entry.path, paths);
     if (!entry.selector) return historicalWholeHash(root, entry.path, revision);
-    const blob = readGitFile(root, revision, entry.file);
-    if (blob === null) throw new Error("missing historical protected source");
-    return regionHashSource(blob.toString("utf8"), entry);
+    return historicalRegionHash(root, entry, revision);
   };
   return at(commit) === approval.hash && parents.every(parent => at(parent) !== approval.hash);
 }
 
-export function checkProtected({ root, registry, findings, paths, approvals, commitExists }) {
+export function checkProtected({ root, registry, findings, paths, approvals, commitExists,
+  requiredPaths = requiredWholePaths(paths), baselineRevision, legacyApprovalAllowed = () => true }) {
   const errors = [];
   const ids = new Set();
   const entries = new Map();
   const coverage = new Map();
-  function check(entry, compute) {
+  function check(entry, compute, computeBaseline) {
     if (!entry.id || ids.has(entry.id) || !HASH.test(entry.sha256)) {
       errors.push("invalid or duplicate protection entry: " + entry.id);
       return;
@@ -207,11 +249,16 @@ export function checkProtected({ root, registry, findings, paths, approvals, com
     ids.add(entry.id);
     entries.set(entry.id, entry);
     try {
+      // A new scope must be based on the historical tree (empty if the path
+      // did not exist then), not a hash of newly changed content.
+      if (baselineRevision && computeBaseline() !== entry.sha256) {
+        errors.push(entry.id + ": registered baseline digest disagrees with baseline commit");
+      }
       const actual = compute();
       if (actual !== entry.sha256) {
         const approval = approvals.get(entry.id + ":" + actual);
-        // Self approvals are validated against their row introduction below,
-        // even if their digest is not the current digest (historical rows).
+        // Both approval forms are validated against the actual introducing
+        // commit below, even if their digest is not the current digest.
         if (!approval || (approval.commit !== "self" && !commitExists(approval.commit))) {
           errors.push(entry.id + ": protected digest changed (expected " + entry.sha256 + ", got " + actual + ")");
         }
@@ -234,31 +281,41 @@ export function checkProtected({ root, registry, findings, paths, approvals, com
       if (!coverage.has(id)) coverage.set(id, new Set());
       coverage.get(id).add(region.file);
     }
-    check(region, () => regionHash(root, region));
+    check(region, () => regionHash(root, region),
+      () => historicalRegionHash(root, region, baselineRevision));
   }
   for (const [id, files] of money) for (const file of files) {
     if (!coverage.get(id)?.has(file)) errors.push("unprotected money-moving citation: " + id + " " + file);
   }
   const actualScopes = registry.wholePaths.map(entry => entry.path);
-  if (JSON.stringify([...actualScopes].sort()) !== JSON.stringify([...WHOLE_PATHS].sort())) {
+  if (JSON.stringify([...actualScopes].sort()) !== JSON.stringify([...requiredPaths].sort())) {
     errors.push("package-level protection scope does not match the required paths");
   }
   for (const entry of registry.wholePaths) {
-    check(entry, () => wholeHash(root, entry.path, paths));
+    if (entry.id !== "whole:" + entry.path) errors.push("invalid whole-path identifier: " + entry.id);
+    check(entry, () => wholeHash(root, entry.path, paths),
+      () => historicalWholeHash(root, entry.path, baselineRevision));
   }
   for (const approval of approvals.values()) {
     const entry = entries.get(approval.id);
     if (!entry) errors.push("approval names unknown region: " + approval.id);
-    if (approval.commit === "self") {
-      if (!entry) continue;
-      try {
-        if (!selfApprovedDigest({ root, approval, entry, paths })) {
-          errors.push(approval.id + ": self approval did not introduce the recorded protected digest");
-        }
-      } catch (error) {
-        errors.push(approval.id + ": cannot validate self approval protected digest: " + error.message);
+    if (approval.commit !== "self" && !commitExists(approval.commit)) {
+      errors.push("approval commit does not exist or is not reachable: " + approval.commit);
+      continue;
+    }
+    if (approval.commit !== "self" && !legacyApprovalAllowed(approval)) {
+      errors.push(approval.id + ": new protected approval row must use self");
+      continue;
+    }
+    if (!entry) continue;
+    const label = approval.commit === "self" ? "self approval" : "explicit approval";
+    try {
+      if (!approvalIntroducesDigest({ root, approval, entry, paths })) {
+        errors.push(approval.id + ": " + label + " did not introduce the recorded protected digest");
       }
-    } else if (!commitExists(approval.commit)) errors.push("approval commit does not exist: " + approval.commit);
+    } catch (error) {
+      errors.push(approval.id + ": cannot validate " + label + " protected digest: " + error.message);
+    }
   }
   return errors;
 }
@@ -270,15 +327,51 @@ export function repoPaths(root) {
   if (git.status !== 0 || git.error) throw new Error("cannot read repository paths");
   return git.stdout.split("\0").filter(Boolean);
 }
+
+function isAncestor(root, commit, head) {
+  return spawnSync("git", ["merge-base", "--is-ancestor", commit, head],
+    { cwd: root, stdio: "ignore" }).status === 0;
+}
+
+// S85 maps the existing coarse approvals to exact historical digests. After
+// that migration lands, the explicit rows are a frozen historical snapshot;
+// every additional approval must use the self-reference convention.
+export function legacyApprovalPolicy(root, round2Tip = BARK_ROUND2_TIP) {
+  if (!isAncestor(root, round2Tip, "HEAD")) return () => true; // isolated synthetic Git history
+  const migrations = registerGit(root, ["log", "--first-parent", "--reverse", "--format=%H",
+    round2Tip + "..HEAD", "--", REGISTRY]).toString("ascii").trim().split("\n").filter(Boolean);
+  if (!migrations.length) return approval => isAncestor(root, approval.commit, round2Tip);
+  const migration = migrations[0];
+  const prompt = registerGit(root, ["show", "-s", "--format=%(trailers:key=Prompt,valueonly,unfold=true)",
+    migration]).toString("ascii").trim();
+  if (prompt !== "wave4-85") throw new Error("cannot identify S85 protected-region migration");
+  const legacy = readGitFile(root, migration, CHANGES);
+  if (legacy === null) throw new Error("missing S85 approval snapshot");
+  const markdown = legacy.toString("utf8");
+  return approval => isAncestor(root, approval.commit, round2Tip) && approvalIn(markdown, approval);
+}
+
 function main() {
   try {
     const root = process.cwd();
     const json = path => JSON.parse(read(root, path).toString("utf8"));
-    const registry = json("docs/audit/protected-regions.json");
+    const registry = json(REGISTRY);
+    const commitExists = commit => isAncestor(root, commit, "HEAD");
+    if (typeof registry.baselineCommit !== "string" || !/^[a-f0-9]{7,64}$/.test(registry.baselineCommit) ||
+        !commitExists(registry.baselineCommit)) {
+      throw new Error("protected baseline commit is missing or unreachable");
+    }
+    const baselineRevision = registerGit(root, ["rev-parse", "--verify", registry.baselineCommit + "^{commit}"])
+      .toString("ascii").trim();
+    // Keep Bark's established baseline fixed when checking Bark history.
+    // Isolated synthetic Git test repositories have their own baseline commit.
+    if (commitExists(BARK_BASELINE) && baselineRevision !== BARK_BASELINE) {
+      throw new Error("Bark protected baseline commit cannot change");
+    }
     const errors = checkProtected({
       root, registry, findings: json("docs/audit/findings.json"), paths: repoPaths(root),
-      approvals: parseApprovals(read(root, "docs/audit/protected-changes.md").toString("utf8")),
-      commitExists: commit => spawnSync("git", ["cat-file", "-e", commit + "^{commit}"], { cwd: root, stdio: "ignore" }).status === 0,
+      approvals: parseApprovals(read(root, CHANGES).toString("utf8")),
+      commitExists, baselineRevision, legacyApprovalAllowed: legacyApprovalPolicy(root),
     });
     if (errors.length) throw new Error(errors.join("\n"));
     console.log("protected regions ok: " + registry.regions.length + " regions, " + registry.wholePaths.length + " whole-path protections");

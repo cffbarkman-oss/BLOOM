@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { checkProtected, parseApprovals, regionHash, wholeHash, WHOLE_PATHS } from "./check-protected.mjs";
+import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy } from "./check-protected.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const file = "packages/example/src/source.synthetic.ts";
@@ -24,23 +24,38 @@ function fixture(t, repo) {
   const paths = [file, protectedFile];
   const region = { id: "pinned", file, selector: { kind: "symbol", name: "pinned" }, auditIds: ["AUD-001"] };
   region.sha256 = regionHash(root, region);
+  // Historical non-Git unit fixture keeps its original coarse-boundary
+  // assertions; the CLI fixtures always exercise the actual granular gate.
+  const scopes = repo ? requiredWholePaths(paths) : WHOLE_PATHS;
   const registry = {
     synthetic: true, version: 1, normalization: "CRLF-to-LF only", regions: [region],
-    wholePaths: WHOLE_PATHS.map(path => ({ id: "whole:" + path, path, sha256: wholeHash(root, path, paths) })),
+    wholePaths: scopes.map(path => ({ id: "whole:" + path, path, sha256: wholeHash(root, path, paths) })),
   };
   const findings = [{ synthetic: true, id: "AUD-001", moneyMoving: true, files: [file + ":2"] }];
   const check = (changes = table) => checkProtected({
     root, registry, findings, paths, approvals: parseApprovals(changes),
-    commitExists: commit => commit === "abc1234",
+    requiredPaths: scopes,
+    commitExists: commit => {
+      try { repo?.git("merge-base", "--is-ancestor", commit, "HEAD"); return Boolean(repo); }
+      catch { return false; }
+    },
   });
   return { root, write, check, registry, region, paths };
 }
 
 const changesPath = "docs/audit/protected-changes.md";
 const approvalRow = (id, hash) => `| ${id} | ${hash} | self | Synthetic reason | frontier review: pending |\n`;
-function gitFixture(t) {
+function gitFixture(t, extraPaths = []) {
   const repo = createSyntheticRepo(t);
   const f = fixture(t, repo);
+  for (const path of extraPaths) {
+    f.write(path, "// synthetic: true\n");
+    f.paths.push(path);
+  }
+  f.registry.wholePaths = requiredWholePaths(f.paths).map(path => ({
+    id: "whole:" + path, path, sha256: wholeHash(f.root, path, f.paths),
+  }));
+  f.registry.baselineCommit = repo.commit("synthetic source baseline");
   repo.write("docs/audit/protected-regions.json", JSON.stringify(f.registry));
   repo.write("docs/audit/findings.json", JSON.stringify([{ synthetic: true, id: "AUD-001", moneyMoving: true, files: [file + ":2"] }]));
   repo.write(changesPath, table);
@@ -141,13 +156,14 @@ test("protected region missing, ambiguous or no longer mapped fails closed", t =
 });
 
 test("pending frontier review is bound to region, exact digest and an existing commit", t => {
-  const f = fixture(t);
+  const f = gitFixture(t);
   f.write(file, initial.replace("return 1", "return 4"));
   const hash = regionHash(f.root, f.region);
-  const row = "| pinned | " + hash + " | abc1234 | Synthetic review reason | frontier review: pending |\n";
+  const changed = f.commit("synthetic protected digest change");
+  const row = "| pinned | " + hash + " | " + changed + " | Synthetic review reason | frontier review: pending |\n";
   assert.match(f.check().join("\n"), /protected digest changed/);
   assert.deepEqual(f.check(table + row), []);
-  assert.match(f.check(table + row.replace("abc1234", "def5678")).join("\n"), /commit does not exist/);
+  assert.match(f.check(table + row.replace(changed, "def5678")).join("\n"), /commit does not exist/);
   assert.throws(() => f.check(table + row.replace("Synthetic review reason", "")), /malformed/);
   assert.throws(() => f.check(table + row.replace("frontier review: pending", "reviewed")), /malformed/);
   assert.throws(() => f.check(table + row + row), /duplicate/);
@@ -186,4 +202,108 @@ test("named method, test, branch and anchored range selectors are unique and rel
   assert.deepEqual(selectors.map(selector => regionHash(f.root, { file, selector })), hashes);
   f.write(file, source + "// anchor start\n");
   assert.throws(() => regionHash(f.root, { file, selector: selectors[3] }), /found 2/);
+});
+
+test("explicit historical approval must actually introduce the exact protected digest", t => {
+  const f = gitFixture(t);
+  f.write(file, initial.replace("return 1", "return 4"));
+  const hash = regionHash(f.root, f.region);
+  const changed = f.commit("synthetic protected source change");
+  f.write(file, initial.replace("return 1", "return 4").replace("return 2", "return 3"));
+  const adjacent = f.commit("synthetic adjacent-only change");
+  const row = commit => `| pinned | ${hash} | ${commit} | Synthetic reason | frontier review: pending |\n`;
+  f.write(changesPath, table + row(changed));
+  assert.equal(cliCheck(f.root).status, 0);
+  f.write(changesPath, table + row(adjacent));
+  const check = cliCheck(f.root);
+  assert.notEqual(check.status, 0);
+  assert.match(check.stderr, /approval.*protected digest/);
+});
+
+test("granular app, frontier and program protections require separate exact-digest approvals", t => {
+  const paths = [
+    "packages/frontier-curve/fixture.synthetic.ts",
+    "packages/frontier-ledger/fixture.synthetic.ts",
+    "apps/web/fixture.synthetic.ts",
+    "programs/bark-liquidity-controller/fixture.synthetic.c",
+  ];
+  const f = gitFixture(t, paths);
+  assert.equal(cliCheck(f.root).status, 0);
+  f.write(paths[0], "// synthetic: true; changed\n");
+  const scope = "packages/frontier-curve/";
+  const row = approvalRow("whole:" + scope, wholeHash(f.root, scope, f.paths));
+  f.write(changesPath, table + row);
+  assert.equal(cliCheck(f.root).status, 0);
+  for (const path of paths.slice(1)) {
+    f.write(path, "// synthetic: true; separately changed\n");
+    const check = cliCheck(f.root);
+    assert.notEqual(check.status, 0);
+    assert.match(check.stderr, /protected digest changed/);
+    f.write(path, "// synthetic: true\n");
+  }
+  const unregistered = "programs/another-synthetic-program/new.synthetic.c";
+  f.write(unregistered, "// synthetic: true\n");
+  let check = cliCheck(f.root);
+  assert.notEqual(check.status, 0);
+  assert.match(check.stderr, /scope does not match/);
+  // The package's own registry entry starts at an empty digest; it also
+  // needs its own approval of the newly created content.
+  const newScope = "programs/another-synthetic-program/";
+  f.registry.wholePaths.push({ id: "whole:" + newScope, path: newScope, sha256: wholeHash(f.root, newScope, []) });
+  f.paths.push(unregistered);
+  f.write("docs/audit/protected-regions.json", JSON.stringify(f.registry));
+  check = cliCheck(f.root);
+  assert.notEqual(check.status, 0);
+  assert.match(check.stderr, /protected digest changed/);
+  f.write(changesPath, table + row + approvalRow("whole:" + newScope, wholeHash(f.root, newScope, f.paths)));
+  assert.equal(cliCheck(f.root).status, 0);
+  f.commit("synthetic independent region changes");
+  assert.equal(cliCheck(f.root).status, 0);
+});
+
+test("new scope cannot reset baseline digest", t => {
+  const f = gitFixture(t);
+  const path = "programs/new-synthetic-program/fixture.synthetic.c";
+  const scope = "programs/new-synthetic-program/";
+  f.write(path, "// synthetic: true\n");
+  f.paths.push(path);
+  f.registry.wholePaths.push({ id: "whole:" + scope, path: scope, sha256: wholeHash(f.root, scope, f.paths) });
+  f.write("docs/audit/protected-regions.json", JSON.stringify(f.registry));
+  const check = cliCheck(f.root);
+  assert.notEqual(check.status, 0);
+  assert.match(check.stderr, /baseline digest/);
+});
+
+test("known package scopes survive missing paths and root-file replacements are protected", () => {
+  const scopes = requiredWholePaths([
+    "apps", "programs", "packages/frontier-new-synthetic/fixture.synthetic.ts",
+    "apps/another-synthetic-app/fixture.synthetic.ts", "programs/another-synthetic-program/fixture.synthetic.c",
+    "apps/fixture.synthetic.ts",
+  ]);
+  for (const scope of ["apps", "programs", "apps/web/", "programs/bark-liquidity-controller/",
+    "packages/frontier-gates/", "packages/frontier-new-synthetic/", "apps/another-synthetic-app/",
+    "programs/another-synthetic-program/", "apps/fixture.synthetic.ts"]) {
+    assert.ok(scopes.includes(scope), "missing protection: " + scope);
+  }
+  assert.ok(!scopes.includes("apps/") && !scopes.includes("packages/frontier-*/"));
+});
+
+test("explicit legacy approvals freeze at the synthetic S85 migration snapshot", t => {
+  const f = gitFixture(t);
+  f.write(file, initial.replace("return 1", "return 4"));
+  const hash = regionHash(f.root, f.region);
+  const historical = f.commit("synthetic round2 protected change");
+  const row = `| pinned | ${hash} | ${historical} | Synthetic migration reason | frontier review: pending |\n`;
+  const [approval] = parseApprovals(table + row).values();
+  assert.ok(legacyApprovalPolicy(f.root, historical)(approval));
+  f.registry.syntheticMigration = true;
+  f.write("docs/audit/protected-regions.json", JSON.stringify(f.registry));
+  f.write(changesPath, table + row);
+  f.commit("wave4-85(synthetic-migration): synthetic approval snapshot", "Prompt: wave4-85");
+  const policy = legacyApprovalPolicy(f.root, historical);
+  assert.ok(policy(approval));
+  assert.ok(!policy({ ...approval, reason: "Synthetic new explicit approval" }));
+  f.write(file, initial.replace("return 1", "return 5"));
+  const later = f.commit("synthetic later change");
+  assert.ok(!policy({ ...approval, commit: later }));
 });

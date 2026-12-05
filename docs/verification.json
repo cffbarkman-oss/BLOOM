@@ -127,7 +127,7 @@
     },
     {
       "command": "node scripts/check-protected.mjs",
-      "proves": "every money-moving citation has a uniquely resolved protected source region and immutable package scopes retain their baseline digests unless an exact pending-review exception is recorded",
+      "proves": "every money-moving citation has a uniquely resolved protected source region and individual package/app/crate scopes retain their original baseline digests unless a commit-bound pending-review exception is recorded",
       "fails": "a missing, ambiguous, changed or unmapped region, missing package scope or malformed/unrecorded frontier-review exception"
     },
     {
@@ -307,12 +307,12 @@
     },
     {
       "command": "node scripts/check-commit-scope.mjs",
-      "proves": "each wave3 Prompt trailer commit in the configured range preserves all whole-path and named region protections against each parent",
-      "fails": "a changed whole protected path or changed, missing or ambiguous protected region in such a commit, or unreadable history"
+      "proves": "wave3 commits preserve the historical protections; round-3 commits respect role-specific scope, exact exceptions and commit-bound protected approvals against every parent",
+      "fails": "a forbidden path or region edit, mismatched or duplicate prompt trailer, missing approval or audit exception, or unreadable history"
     },
     {
       "command": "node --test --test-reporter=tap scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs scripts/frontier-source-policy.test.mjs",
-      "proves": "synthetic package trees and commit-parent records pin permitted and prohibited scope changes without external calls",
+      "proves": "synthetic package trees, commit histories and trailer/approval cases pin permitted and prohibited scope changes without external calls",
       "fails": "a regression in the source-boundary or commit-scope gate"
     },
     {

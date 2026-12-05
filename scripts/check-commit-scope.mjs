@@ -8,35 +8,165 @@
  */
 import { pathToFileURL } from "node:url";
 import { resolveBaseRef } from "./base-ref.mjs";
-import { regionHashSource, WHOLE_PATHS } from "./check-protected.mjs";
+import { regionHashSource, WHOLE_PATHS, requiredWholePaths, parseApprovals, approvalIntroducesDigest } from "./check-protected.mjs";
+import { readGitFile } from "./register-self-row.mjs";
+import { readFileSync } from "node:fs";
 import { git, nulFields } from "./security-scan-io.mjs";
 
 const OID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const REGISTRY = "docs/audit/protected-regions.json";
+const POLICY = "docs/audit/commit-scope.json";
+const APPROVALS = "docs/audit/protected-changes.md";
+const ROUND2 = "d7704ce676d9fd72c921025260ffd8d06cc6ff7c";
+const SOL = /^wave4-\d{2,3}$/;
+const ASTRA = /^astra-[A-Z]\d{2}[a-z]?(?:-\d+)?$/;
+
+// Exact generated outputs, not a blanket docs directory exemption.
+const RUNNER_REGISTERS = new Set([
+  "README.md", "docs/package-index.md", "docs/architecture.md", "docs/state-of-the-project.md",
+  "docs/research/bark-map.md", "docs/audit/OPEN.md", "docs/handoff/INDEX.md",
+  "docs/audit/findings.json", "docs/frontier/STATUS.md", "docs/frontier-todos.md",
+  "docs/frontier/GATES.md", "docs/frontier/ASSUMPTIONS.md",
+  "docs/verification.md", "docs/dev-dependencies.md", "docs/licences.md",
+  "docs/review/attack-surface.md", "docs/claims.md", "docs/commands.md", "docs/routes.md",
+  "docs/serve-flags.md", "docs/lifecycle.md", "docs/sbom.md",
+]);
+
+// The only scope exception in the two committed pre-policy prompts.
+const INITIAL_POLICY = { version: 1, allow: [{
+  prompt: "wave4-84", path: "scripts/frontier-reconcile-mutations.synthetic.mjs",
+  reason: "S84 step 1 explicitly permits pinning the mutation child test reporter.",
+}] };
 
 // Git parses actual trailers, including folded values and multiple Prompt keys.
 // Do not classify commits from subject text or arbitrary body lines.
-export function parseCommitRecords(records) {
+export function parseCommitRecords(records, { subjects = false } = {}) {
   const fields = nulFields(records);
-  if (fields.length % 3 !== 0) throw new Error("invalid commit records");
+  const stride = subjects ? 4 : 3;
+  if (fields.length % stride !== 0) throw new Error("invalid commit records");
   const commits = [];
-  for (let i = 0; i < fields.length; i += 3) {
-    const [id, parentField, prompts] = fields.slice(i, i + 3);
+  for (let i = 0; i < fields.length; i += stride) {
+    const [id, parentField, prompts, subject] = fields.slice(i, i + stride);
     const parents = parentField ? parentField.split(" ") : [];
     if (!OID.test(id) || parents.some(parent => !OID.test(parent))) {
       throw new Error("invalid commit identity");
     }
-    commits.push({ id, parents, prompts: prompts.split("\x1f").map(value => value.trim()) });
+    commits.push({ id, parents, prompts: prompts.split("\x1f").map(value => value.trim()), ...(subjects ? { subject } : {}) });
   }
   return commits;
 }
+
+export const COMMIT_FORMAT = "--format=%H%x00%P%x00%(trailers:key=Prompt,valueonly,separator=%x1f,unfold=true)%x00%s";
 
 function inScope(path, scope) {
   if (scope === "packages/frontier-*/") return /^packages\/frontier-[^/]+(?:\/|$)/.test(path);
   return scope.endsWith("/") ? path === scope.slice(0, -1) || path.startsWith(scope) : path === scope;
 }
 
-export function checkCommitScope({ commits, registry, changedPaths, readSource }) {
+function classify({ subject, prompts }) {
+  const prompt = prompts[0];
+  if (prompts.length !== 1) return null;
+  const named = /^([^() ]+)\([^()]+\): /.exec(subject ?? "")?.[1];
+  if (named === prompt && SOL.test(prompt)) return "sol";
+  if (named === prompt && ASTRA.test(prompt)) return "astra";
+  if (named === "r2-rebase" && ["", "r2-rebase", "r2-status"].includes(prompt)) return "runner";
+  if (named === "r3-runner" && ["", "r3-runner", "r3-status"].includes(prompt)) return "runner";
+  return null;
+}
+
+function validFile(path) {
+  return typeof path === "string" && path.split("/").every(
+    part => part && part !== "." && part !== ".." && !/[\\*?\[\]\x00-\x1f]/.test(part));
+}
+
+function implementation(path) {
+  return /^(?:packages\/frontier-[^/]+|programs|apps)(?:\/|$)/.test(path);
+}
+
+function recon(path) {
+  return path.startsWith("packages/") && !implementation(path);
+}
+
+function policyEntries(policy, ids) {
+  if (policy?.version !== 1 || !Array.isArray(policy.allow)) throw new Error("invalid commit scope policy");
+  const result = new Set();
+  for (const row of policy.allow) {
+    const { prompt, path, auditId, reason } = row;
+    if (!validFile(path)) throw new Error("invalid scope exception path");
+    if (SOL.test(prompt)) {
+      if (typeof reason !== "string" || !reason.trim()) throw new Error("wave4 exception needs reason");
+    } else if (ASTRA.test(prompt)) {
+      if (!recon(path) || !/^AUD-\d{3}$/.test(auditId) || !ids.has(auditId)) {
+        throw new Error("Astra exception needs a registered audit ID and exact recon file");
+      }
+    } else throw new Error("invalid scope exception prompt");
+    const key = prompt + "\0" + path;
+    if (result.has(key)) throw new Error("duplicate scope exception");
+    result.add(key);
+  }
+  return result;
+}
+
+function astraOutside(path) {
+  return !(implementation(path) || path.startsWith("docs/") ||
+    path.startsWith("scripts/frontier-") || path.startsWith("scripts/frontier/") ||
+    path.startsWith(".github/workflows/") || !path.includes("/"));
+}
+
+function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval }) {
+  const { id, parents, prompts } = commit;
+  const kind = classify(commit);
+  if (!kind) return [id + ": invalid round3 subject/Prompt classification"];
+  if (!parents.length) return [id + ": round3 commit has no parent"];
+  const allowed = policyEntries(readPolicy(id), auditIds(id));
+  const errors = [];
+  for (const parent of parents) {
+    const paths = [...new Set(changedPaths(parent, id))];
+    const scopes = requiredWholePaths(paths);
+    const demanded = new Set();
+    for (const path of paths) {
+      const prefix = id + " (parent " + parent + "): " + path;
+      const exception = allowed.has(prompts[0] + "\0" + path);
+      if (kind === "runner") {
+        if (!RUNNER_REGISTERS.has(path)) errors.push(prefix + ": runner path is not a generated register");
+        continue;
+      }
+      const scope = scopes.find(scope => inScope(path, scope));
+      const whole = scope && { id: "whole:" + scope, path: scope };
+      // Named regions may share a file with a broader package seal.
+      const demand = entry => {
+        if (kind === "sol" && !exception) {
+          errors.push(prefix + ": " + (entry.selector ? "protected region changed: " + entry.id : "protected path changed"));
+        } else if (!demanded.has(entry.id)) {
+          demanded.add(entry.id);
+          if (!protectedApproval(commit, entry)) errors.push(prefix + ": missing commit-bound approval for " + entry.id);
+        }
+      };
+      if (kind === "astra" && astraOutside(path) && !exception) {
+        errors.push(prefix + ": Astra path needs a prompt/audit exception");
+        continue;
+      }
+      if (kind === "sol" && (implementation(path) || whole) && !exception) {
+        errors.push(prefix + ": protected path changed");
+        continue;
+      }
+      if (whole) demand(whole);
+      for (const region of byFile.get(path) ?? []) {
+        try {
+          if (regionHashSource(readSource(parent, path), region) !== regionHashSource(readSource(id, path), region)) {
+            demand(region);
+          }
+        } catch {
+          errors.push(prefix + ": missing or ambiguous protected region: " + region.id);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+export function checkCommitScope({ commits, registry, changedPaths, readSource, readPolicy,
+  auditIds, protectedApproval, headPaths }) {
   const errors = [];
   const byFile = new Map();
   if (registry.version !== 1 || registry.normalization !== "CRLF-to-LF only" ||
@@ -44,7 +174,9 @@ export function checkCommitScope({ commits, registry, changedPaths, readSource }
     throw new Error("invalid protected registry");
   }
   const scopes = registry.wholePaths.map(entry => entry.path).sort();
-  if (JSON.stringify(scopes) !== JSON.stringify([...WHOLE_PATHS].sort())) {
+  const legacyScopes = JSON.stringify([...WHOLE_PATHS].sort());
+  const currentScopes = JSON.stringify(requiredWholePaths(headPaths ?? []).sort());
+  if (JSON.stringify(scopes) !== legacyScopes && JSON.stringify(scopes) !== currentScopes) {
     throw new Error("invalid protected whole-path scope");
   }
   const ids = new Set();
@@ -57,7 +189,13 @@ export function checkCommitScope({ commits, registry, changedPaths, readSource }
     byFile.get(region.file).push(region);
   }
   let checked = 0;
-  for (const { id, parents, prompts } of commits) {
+  for (const commit of commits) {
+    const { id, parents, prompts } = commit;
+    if (commit.round3) {
+      checked++;
+      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval }));
+      continue;
+    }
     if (!prompts.some(prompt => prompt.startsWith("wave3-"))) continue;
     checked++;
     if (!parents.length) {
@@ -106,6 +244,22 @@ function readSource(commit, path) {
   return new TextDecoder("utf-8", { fatal: true }).decode(git(["cat-file", "blob", entry[1]]));
 }
 
+// A row in a later commit (even a valid historical row) is not an approval
+// of an earlier round-3 edit; the changed region and self row must coincide.
+export function commitBoundApproval({ commit, entry, registryAt, approvalsAt, introducesDigest }) {
+  try {
+    const registered = registryAt(commit.id);
+    const catalog = entry.selector ? registered.regions : registered.wholePaths;
+    if (!catalog.some(candidate => candidate.id === entry.id &&
+      (entry.selector ? candidate.file === entry.file && JSON.stringify(candidate.selector) === JSON.stringify(entry.selector) : candidate.path === entry.path))) return false;
+    const parentRows = commit.parents.map(approvalsAt);
+    return [...approvalsAt(commit.id).values()].some(approval =>
+      approval.id === entry.id && approval.commit === "self" &&
+      parentRows.every(rows => !rows.has(approval.id + ":" + approval.hash)) &&
+      introducesDigest({ approval, entry, commit: commit.id, parents: commit.parents }));
+  } catch { return false; }
+}
+
 function main() {
   try {
     const args = process.argv.slice(2);
@@ -121,18 +275,55 @@ function main() {
     const base = resolveBaseRef({ BARK_BASE_REF: baseRef }).commit;
     const head = resolveBaseRef({ BARK_BASE_REF: opts.get("--head") ?? "HEAD" }).commit;
     const registry = JSON.parse(readSource(head, REGISTRY));
-    const commits = parseCommitRecords(git([
-      "log", "-z", "--format=%H%x00%P%x00%(trailers:key=Prompt,valueonly,separator=%x1f,unfold=true)",
+    const records = parseCommitRecords(git([
+      "log", "-z", COMMIT_FORMAT,
       base + ".." + head, "--",
-    ]));
+    ]), { subjects: true });
+    // Do not retrospectively classify round-2 integration commits. The
+    // event base may be newer, but cannot redefine the round-3 boundary.
+    const round3 = new Set(nulFields(git(["log", "-z", "--format=%H", head, "--not", ROUND2, "--"])));
+    const commits = records.map(commit => ({ ...commit, round3: round3.has(commit.id) }));
+    const root = process.cwd();
+    const jsonAt = (revision, path) => JSON.parse(readSource(revision, path));
+    const readPolicy = revision => {
+      const blob = readGitFile(root, revision, POLICY);
+      // The two earlier S83/S84 commits predate the policy. No future
+      // commit can omit its own policy file or inherit a later exception.
+      if (blob === null && ["51198775bde4dbce21e84b99766f6787d0dbab3c", "a7b56bd7d8917bedad4d462bfa6d8a2c3d3aab73"].includes(revision)) {
+        return INITIAL_POLICY;
+      }
+      if (blob === null) throw new Error("missing commit scope policy");
+      return JSON.parse(blob.toString("utf8"));
+    };
+    const approvalsAt = revision => parseApprovals(readSource(revision, APPROVALS));
+    // Validate prospective policy syntax as well; permission is still
+    // determined by each checked commit's own copy, not this worktree file.
+    if (!opts.has("--head")) {
+      policyEntries(JSON.parse(readFileSync(POLICY, "utf8")),
+        new Set(JSON.parse(readFileSync("docs/audit/findings.json", "utf8")).map(finding => finding.id)));
+    }
+    // The split does not retire any named selector. Check the exact
+    // round-2 entries so silently deleting one cannot expand either role.
+    const original = jsonAt(ROUND2, REGISTRY);
+    for (const entry of original.regions) {
+      if (!registry.regions.some(current => JSON.stringify(current) === JSON.stringify(entry))) {
+        throw new Error("missing or altered baseline protected region: " + entry.id);
+      }
+    }
+    const protectedApproval = (commit, entry) => commitBoundApproval({
+      commit, entry, approvalsAt, registryAt: revision => jsonAt(revision, REGISTRY),
+      introducesDigest: args => approvalIntroducesDigest({ root, ...args }),
+    });
     const { checked, errors } = checkCommitScope({
-      commits, registry, readSource,
+      commits, registry, readSource, readPolicy, protectedApproval,
+      auditIds: revision => new Set(jsonAt(revision, "docs/audit/findings.json").map(finding => finding.id)),
+      headPaths: nulFields(git(["ls-tree", "-rz", "--name-only", head])),
       changedPaths: (parent, commit) => nulFields(git([
         "diff-tree", "--no-commit-id", "--name-only", "-z", "--no-renames", "-r", parent, commit, "--",
       ])),
     });
     if (errors.length) throw new Error(errors.join("\n"));
-    console.log("commit scope ok: " + checked + " wave3 commits");
+    console.log("commit scope ok: " + checked + " wave3/round3 commits");
   } catch (error) {
     console.error("commit scope check failed: " + error.message);
     process.exitCode = 1;

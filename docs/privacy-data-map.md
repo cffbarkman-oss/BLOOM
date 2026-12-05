@@ -545,9 +545,9 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |
 | `stream, cli-cache` | `scripts/capture-tx.mjs` | `2ad2f5978b8742ee-7c3e56037f54c7e8-cc905b819ac3dc72-7eb0fb81002ef4db` |
 | `nonstore` | `scripts/check-all.mjs` | `1db26382c17c6b45-a6fc4b738e5d716a-efc6c8089139cd04-f65cef989c2aaadb` |
-| `nonstore` | `scripts/check-commit-scope.mjs` | `5703bf1f2341b7f0-defd76cb8bc2d353-e41aaaa2b8a1c6c7-aba53d66c5153bc6` |
+| `nonstore` | `scripts/check-commit-scope.mjs` | `8a2685e0768247e0-9845add168cb7f54-01c2a94bbe59dd1f-1cb23a981c32085b` |
 | `nonstore` | `scripts/check-frontier-boundary.mjs` | `d3ffe52812f738ca-444973f72e0cbad3-30182f66e73fa07f-651ff6af02b27fc4` |
-| `nonstore` | `scripts/check-protected.mjs` | `e11961d5dae8565e-937fa361b3b7f9b8-b8af591622479b29-410c2108b52c8593` |
+| `nonstore` | `scripts/check-protected.mjs` | `d1c8bf6d243974fa-6ac8fc518e2c9c75-8963d76db296c708-89aab8458e0e930c` |
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `8b2d23dfe041b4ed-685c09af1f10b418-a4ca32ef1da794db-f583bed6223c39a1` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
 | `nonstore` | `scripts/cli-check.mjs` | `856c87a852bbd87f-156e3540f3d47c33-c8cbf53e04608dcb-3844b2cb9fccadc9` |

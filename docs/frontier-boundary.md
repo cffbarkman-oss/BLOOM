@@ -1,8 +1,9 @@
 # Recon / frontier package boundary
 
 The recon tree owns interfaces, evidence contracts and fail-closed stubs.
-The separate `frontier/astra-2026-12` workstream owns implementations in
-`packages/frontier-*` and application composition in `apps/*`. This makes
+The Astra workstream on `frontier/round3-2026-12` owns implementations in
+`packages/frontier-*`, program crates in `programs/*` and application
+composition in `apps/*`. Sol and Astra alternate commits on this shared branch. This makes
 dependency inversion explicit: an implementation consumes the recon
 contract, not the other way around. See the
 [design index and shared seams](frontier/README.md) and the
@@ -80,24 +81,61 @@ Base selection is explicit `--base`, then `BARK_COMMIT_SCOPE_BASE`, then
 SHA or the previous pushed SHA for its aggregate run (so a push whose
 remote-tracking ref already equals HEAD is not an empty range).
 
-The check uses read-only Git history and real `Prompt` trailers, not
-subjects, staged changes or the net branch diff. Every commit whose
-Prompt value begins with `wave3-` must preserve all whole-path protections
-and named regions in the committed head
-[protected inventory](audit/protected-regions.json). It compares against
-each parent, including merge parents, retaining the existing region
-selection and CRLF normalization rules. Missing or ambiguous selectors,
-unreadable inputs, protected path additions/deletions and region text
-changes fail. A later revert does not excuse a prohibited earlier change.
+The check uses read-only Git history, real `Prompt` trailers parsed by
+Git, and each commit's parent edges, not the staged changes or net branch
+diff. The historical wave-3 rule is unchanged: commits with a `wave3-`
+trailer must preserve the original coarse whole-path protections and all
+named protected regions. Round-2 integration is not retrospectively
+classified using the new policy.
+
+## Commit scope (round 3)
+
+Commits after the round-2 tip `d7704ce` in the checked range must have a
+recognized subject and consistent single Prompt trailer (runner status
+commits may omit the trailer). A missing, conflicting or duplicate
+author-prompt trailer fails. For example, a Sol subject with an Astra
+trailer is not an Astra commit. A body line is not a trailer. These are
+metadata consistency checks, not cryptographic authentication of who
+authored a commit; the runner's independent path authorization remains
+necessary.
+
+| Commit family | Permitted paths |
+| --- | --- |
+| `wave4-NN(slug)` | Recon / documentation / tooling, outside every protected whole path or changed named region; never frontier implementations, programs or apps unless exactly excepted. |
+| `astra-ID(slug)` | Frontier implementation packages, programs, apps, `docs/**`, frontier scripts, root files and CI workflows. A recon file must be explicitly excepted and cite a registered AUD ID. |
+| `r2-rebase(*)`, `r3-runner(*)` | Exact generated register paths (including generated count/table-bearing docs), not arbitrary docs, approval sources, tooling or package code. |
+
+The [commit-scope exception list](audit/commit-scope.json) records only
+explicit prompt permissions. Add a row to `allow` for each named file,
+not a glob, directory, or package-wide exemption. For Sol, use
+`{ "prompt": "wave4-NN", "path": "<exact file>", "reason": "<named step>" }`.
+For an Astra recon fix use
+`{ "prompt": "astra-ID", "path": "<exact file>", "auditId": "AUD-NNN" }`.
+A06c and A07c must add rows for their actual touched recon files; a general
+audit assignment is not a blanket package exception. The S84 mutation
+harness reporter exception is already recorded. Each round-3 commit's
+own policy snapshot determines its exceptions; a later record does not
+authorize an earlier edit.
+
+The [protected inventory](audit/protected-regions.json) now has one
+whole-path seal per frontier package, program crate and app, in addition
+to the existing recon seals and named regions. Future new implementation
+roots must be registered from the original baseline, not from their new
+contents. A changed protected region must have its own exact
+[approval row](audit/protected-changes.md) with `self`, introduced in
+the same commit by the authorized prompt. A file that touches both a
+named region and a protected package needs both approvals if both change.
+An unapproved earlier edit is a violation even if another commit reverts
+it. All parent edges matter, including merge parents; missing or ambiguous
+selectors and unreadable inputs fail closed.
 
 The [prompt 40 integrity gate](handoff/wave3-40-protected-regions.md)
-continues to check the current worktree, including prospective changes.
-Its whole-path seals (including implementation packages and apps) and
-[review record](audit/protected-changes.md) are unchanged. This prompt
-does not grant approval to change those seals: authorized frontier-branch
-integration must address the applicable protected-region review process
-separately. Passing the import/licence gates on a synthetic frontier tree
-is not permission for wave 3 to write implementation files.
+continues to check the worktree, including prospective nonignored files.
+The original baseline and named selectors remain unchanged. Historical
+coarse approval rows are preserved in the migration record and mapped
+to actual package-specific introducing changes; they do not grant new
+permission. Passing either gate supplies change-provenance evidence only,
+not independent review or permission for a money-moving path.
 
 ## Owner decisions
 
@@ -116,11 +154,12 @@ node --test scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-com
 node --test scripts/supply-chain.test.mjs scripts/sbom.test.mjs
 ```
 
-The tests use offline synthetic package trees and synthetic commit-parent
-records; they create no actual frontier implementation and write no Git
-state. They cover permitted public imports, prohibited dependency
-directions and internal imports, commit trailer filtering, per-parent
-scope checks, isolated external closure and licence checks. The
+The tests use offline synthetic package trees, commit-parent records and temporary synthetic
+Git repositories; they create no actual frontier implementation and write
+no Git state in this worktree. They cover permitted public imports, prohibited dependency
+directions and internal imports, commit trailer consistency, per-parent scope checks, exact path/audit
+exceptions, commit-bound approvals, runner register restrictions, isolated
+external closure and licence checks. The
 [verification index](verification.md) lists the aggregate gates.
 Code written and tests passing are distinct from independent review and
 production readiness. All existing frontier implementation, owner

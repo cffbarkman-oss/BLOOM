@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "allow": [
+    {
+      "prompt": "wave4-84",
+      "path": "scripts/frontier-reconcile-mutations.synthetic.mjs",
+      "reason": "S84 step 1 explicitly permits pinning the mutation child test reporter."
+    }
+  ]
+}

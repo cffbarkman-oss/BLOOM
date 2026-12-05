@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkCommitScope, parseCommitRecords } from "./check-commit-scope.mjs";
-import { WHOLE_PATHS } from "./check-protected.mjs";
+import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval } from "./check-commit-scope.mjs";
+import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals } from "./check-protected.mjs";
+import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const base = "a".repeat(40);
 const one = "b".repeat(40);
@@ -94,4 +95,140 @@ test("malformed registry scopes fail closed", () => {
   assert.throws(() => checkCommitScope({
     commits: [], registry: { ...registry, wholePaths: [] },
   }), /invalid protected whole-path scope/);
+});
+
+// Synthetic round-3 parent records use the same checker as the committed range.
+const solPath = "scripts/frontier-reconcile-mutations.synthetic.mjs";
+const implPath = "packages/frontier-example/src/module.synthetic.ts";
+const reconPath = "packages/execution/test/module.synthetic.ts";
+const policy = { synthetic: true, version: 1, allow: [
+  { prompt: "wave4-84", path: solPath, reason: "synthetic reporter change" },
+  { prompt: "astra-A06c", path: reconPath, auditId: "AUD-006" },
+] };
+const next = (prompt, subject = prompt + "(synthetic): test") => ({
+  id: one, parents: [base], prompts: [prompt], subject, round3: true,
+});
+function round3({ commits = [next("wave4-85")], paths = [file], allow = policy, changedPaths = () => paths,
+  sources = { [base]: initial, [one]: initial }, approved = false } = {}) {
+  return checkCommitScope({
+    commits, registry,
+    changedPaths,
+    readSource: id => sources[id],
+    readPolicy: () => allow,
+    auditIds: () => new Set(["AUD-006"]),
+    protectedApproval: () => approved,
+  });
+}
+
+test("wave4 scope protects all frontier, program and app paths", () => {
+  const paths = [implPath, "programs/new-crate/src/lib.synthetic.rs", "apps/new-app/index.synthetic.ts",
+    "packages/wallet/test/module.synthetic.ts"];
+  assert.equal(round3({ paths }).errors.length, paths.length);
+  assert.deepEqual(round3({ paths: [file, "packages/frontier/src/interface.ts", "docs/review.md"] }).errors, []);
+});
+
+test("wave4 exceptions require the exact prompt and path", () => {
+  const allow = { ...policy, allow: [...policy.allow, { prompt: "wave4-85", path: implPath, reason: "synthetic named exception" }] };
+  assert.deepEqual(round3({ paths: [implPath], allow, approved: true }).errors, []);
+  assert.equal(round3({ commits: [next("wave4-86")], paths: [implPath], allow, approved: true }).errors.length, 1);
+  assert.equal(round3({ paths: [implPath + ".other"], allow, approved: true }).errors.length, 1);
+  assert.equal(round3({ paths: [implPath], allow, approved: false }).errors.length, 1);
+});
+
+test("wave4 preserves named region text", () => {
+  assert.equal(round3({ sources: { [base]: initial, [one]: changed } }).errors.length, 1);
+  assert.deepEqual(round3({ sources: { [base]: initial, [one]: initial.replace("return 2", "return 3") } }).errors, []);
+});
+
+test("Astra changes require scoped audit exceptions and approvals", () => {
+  const commits = [next("astra-A06c")];
+  assert.deepEqual(round3({ commits, paths: [implPath, reconPath, "docs/report.md", "scripts/frontier-synthetic.mjs", "package.json", ".github/workflows/ci.yml"], approved: true }).errors, []);
+  assert.equal(round3({ commits, paths: [implPath], approved: false }).errors.length, 1);
+  assert.equal(round3({ commits, paths: [reconPath], approved: false }).errors.length, 1);
+  assert.equal(round3({ commits, paths: [reconPath + ".other"], approved: true }).errors.length, 1);
+  assert.equal(round3({ commits: [next("astra-A07c")], paths: [reconPath], approved: true }).errors.length, 1);
+  assert.equal(round3({ commits, paths: ["scripts/recon.synthetic.mjs"], approved: true }).errors.length, 1);
+  assert.throws(() => round3({ commits, paths: [reconPath], allow: { ...policy, allow: [{ prompt: "astra-A06c", path: reconPath, auditId: "AUD-999" }] } }), /audit ID/);
+});
+
+test("Astra approval cannot be omitted for a changed named region", () => {
+  const commits = [next("astra-A06c")];
+  const allow = { ...policy, allow: [...policy.allow, { prompt: "astra-A06c", path: file, auditId: "AUD-006" }] };
+  const sources = { [base]: initial, [one]: changed };
+  assert.equal(round3({ commits, allow, sources }).errors.length, 1);
+  assert.deepEqual(round3({ commits, allow, sources, approved: true }).errors, []);
+});
+
+test("runner commits only touch generated register paths", () => {
+  for (const [family, prompt] of [["r3-runner", "r3-runner"], ["r2-rebase", "r2-status"]]) {
+    const commits = [next(prompt, family + "(status): synthetic")];
+    assert.deepEqual(round3({ commits, paths: ["docs/handoff/INDEX.md", "docs/frontier/STATUS.md"] }).errors, []);
+    assert.equal(round3({ commits, paths: ["docs/handoff/other.md", "docs/audit/protected-changes.md", implPath] }).errors.length, 3);
+  }
+});
+
+test("round3 rejects missing, duplicate or forged classification", () => {
+  const valid = next("wave4-85");
+  for (const forged of [
+    { ...valid, prompts: ["astra-A06c"] },
+    { ...valid, prompts: ["wave4-85", "astra-A06c"] },
+    { ...valid, prompts: [""] },
+    { ...valid, prompts: ["wave3-85"], subject: "wave3-85(synthetic): old" },
+    { ...valid, subject: "ordinary commit" },
+    { ...valid, subject: "r3-runner(status): synthetic" },
+  ]) assert.ok(round3({ commits: [forged], paths: [implPath], approved: true }).errors.length);
+});
+
+test("round3 checks all parents and rejects an intermediate violation", () => {
+  const commits = [next("wave4-85"), { ...next("wave4-86"), id: two, parents: [one, base] }];
+  assert.equal(round3({ commits, paths: [implPath] }).errors.length, 3);
+});
+
+test("Git trailer parser rejects a forged body or conflicting trailer", t => {
+  const repo = createSyntheticRepo(t);
+  const start = repo.commit("synthetic baseline");
+  repo.write(implPath, "// synthetic: true\n");
+  const mismatch = repo.commit("wave4-85(synthetic): test", "Prompt: astra-A06c");
+  const bodyOnly = repo.commit("wave4-85(synthetic): body", "Prompt: wave4-85\n\nOrdinary synthetic body prose.");
+  const duplicate = repo.commit("wave4-85(synthetic): duplicate", "Prompt: wave4-85\nPrompt: astra-A06c");
+  const records = parseCommitRecords(Buffer.from(repo.git("log", "-z", COMMIT_FORMAT, start + "..HEAD")), { subjects: true });
+  assert.deepEqual(records.find(c => c.id === mismatch).prompts, ["astra-A06c"]);
+  assert.deepEqual(records.find(c => c.id === bodyOnly).prompts, [""]);
+  assert.deepEqual(records.find(c => c.id === duplicate).prompts, ["wave4-85", "astra-A06c"]);
+  const result = round3({
+    commits: records.map(c => ({ ...c, round3: true })),
+    changedPaths: (parent, id) => repo.git("diff-tree", "--no-commit-id", "--name-only", "-z", "--no-renames", "-r", parent, id).split("\0").filter(Boolean),
+  });
+  assert.equal(result.errors.length, 3);
+  assert.ok(result.errors.every(error => /classification/.test(error)));
+});
+
+test("commit-bound approval checks the exact introduction", t => {
+  const repo = createSyntheticRepo(t);
+  const scope = "packages/frontier-example/";
+  const entry = { id: "whole:" + scope, path: scope };
+  const table = "| Region | New SHA-256 | Commit | Reason | Frontier review |\n| --- | --- | --- | --- | --- |\n";
+  const approvalPath = "docs/audit/protected-changes.md";
+  repo.write(approvalPath, table);
+  const start = repo.commit("synthetic baseline");
+  repo.write(implPath, "// synthetic: true; one\n");
+  const change = repo.commit("astra-A06c(synthetic): change", "Prompt: astra-A06c");
+  const digest = historicalWholeHash(repo.root, scope, change);
+  const row = "| " + entry.id + " | " + digest + " | self | Synthetic change | frontier review: pending |\n";
+  repo.write(approvalPath, table + row);
+  const late = repo.commit("astra-A06c(synthetic): late record", "Prompt: astra-A06c");
+  const registryAt = () => ({ wholePaths: [entry] });
+  const approvalsAt = id => parseApprovals(repo.git("show", id + ":" + approvalPath));
+  const introducesDigest = args => approvalIntroducesDigest({ root: repo.root, ...args });
+  const check = (id, parent) => commitBoundApproval({ commit: { id, parents: [parent] }, entry, registryAt, approvalsAt, introducesDigest });
+  assert.equal(check(change, start), false);
+  assert.equal(check(late, change), false);
+  repo.write(implPath, "// synthetic: true; two\n");
+  repo.write(approvalPath, table + row);
+  const newDigest = wholeHash(repo.root, scope, [implPath]);
+  repo.write(approvalPath, table + row + row.replace(digest, newDigest));
+  const actual = repo.commit("astra-A06c(synthetic): exact record", "Prompt: astra-A06c");
+  assert.equal(check(actual, late), true);
+  const unchanged = repo.commit("astra-A06c(synthetic): unrelated doc", "Prompt: astra-A06c");
+  assert.equal(check(unchanged, actual), false);
 });

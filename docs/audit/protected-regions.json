@@ -54,13 +54,68 @@
       "sha256": "02d60455b3d4c305799eaab32d22ffe07ec6b5a3ab8e8d785ce477a8c7c53c20"
     },
     {
-      "id": "whole:packages/frontier-*/",
-      "path": "packages/frontier-*/",
+      "id": "whole:apps/web/",
+      "path": "apps/web/",
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     {
-      "id": "whole:apps/",
-      "path": "apps/",
+      "id": "whole:packages/frontier-compliance/",
+      "path": "packages/frontier-compliance/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-curve/",
+      "path": "packages/frontier-curve/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-e2e/",
+      "path": "packages/frontier-e2e/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-fees/",
+      "path": "packages/frontier-fees/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-gates/",
+      "path": "packages/frontier-gates/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-ledger/",
+      "path": "packages/frontier-ledger/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-liquidity/",
+      "path": "packages/frontier-liquidity/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-migration/",
+      "path": "packages/frontier-migration/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-reconcile/",
+      "path": "packages/frontier-reconcile/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-solana/",
+      "path": "packages/frontier-solana/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-wallet/",
+      "path": "packages/frontier-wallet/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:programs/bark-liquidity-controller/",
+      "path": "programs/bark-liquidity-controller/",
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     }
   ],
