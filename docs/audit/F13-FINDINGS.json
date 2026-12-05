@@ -65,10 +65,10 @@
     ],
     "area": "crosscutting",
     "moneyMoving": true,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-002",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-002",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A22c-e2e-engine-reintegration.md",
+    "commit": "self"
   },
   {
     "id": "F13-ASTRA-003",

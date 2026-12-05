@@ -7,3 +7,5 @@ export * as reconciliation from "../../frontier-reconcile/dist/test/fixture.synt
 export * as ledger from "../../frontier-ledger/dist/test/fixtures.synthetic.js";
 export { fixture as migration } from "../../frontier-migration/dist/test/fixture.synthetic.js";
 export { minimumGross } from "../../frontier-fees/dist/src/waterfall.js";
+export { createTestEngine } from "../../frontier-curve/dist/src/engine.js";
+export { ExactRationalPolicy, ConservativeIntegerPolicy } from "../../frontier-curve/dist/src/policy.js";

@@ -5,7 +5,8 @@ import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
-import { adapters, digest, fees, Journal, ledger, migration, minimumGross, paths, Q, reconciliation as f4 } from "#ports";
+import { balanceHistory, checkHistory } from "./history.synthetic.js";
+import { createTestEngine, ExactRationalPolicy, ConservativeIntegerPolicy, adapters, digest, fees, Journal, ledger, migration, minimumGross, paths, Q, reconciliation as f4 } from "#ports";
 
 if (profile !== "test") requireDecision("Q01");
 const label = { synthetic: true, profile: "test" } as const;
@@ -22,20 +23,54 @@ interface Options {
   planningCut?: "curve" | "quote";
   split?: { time: bigint; effective?: bigint };
 }
-function simulation(path: Path, options: Options = {}) {
+const columns = [ExactRationalPolicy, ConservativeIntegerPolicy, "adapter"] as const;
+type Column = typeof columns[number];
+function simulation(path: Path, column: Column, options: Options = {}) {
   const successor = migration(path === "dbc-damm" ? "dbc-damm-v2" : path);
   const project = successor.binding.rights.project;
   const state = {
     ...label, base: 9920n, quote: 9920n, sqrt: Q, liquidity: 9920n * Q,
     inventory: 4960n, raised: 0n, threshold: 9920n, migrationBase: 4960n, migrated: false
   };
-  const fill = { ...label, ...adapters[path].predict(state, { kind: "trade", side: "buy", mode: "exact-out", cap: 9920n, target: state.inventory }) };
-  assert.equal(fill.status, "fill");
+  const x = denomination("X", "synthetic-chain");
+  const networkCost = denomination("network");
+  const genesis: { account: string; asset: string; opening: bigint; closing: bigint }[] = [];
+  function fund(asset: string, accounts: Record<string, bigint>) {
+    for (const [account, units] of Object.entries(accounts)) genesis.push({ asset, account, opening: units, closing: units });
+  }
+  fund(x, { payer: 30000n, recipient: 0n, service: 0n, creator: 0n, restricted: 0n, lp: 0n });
+  fund(gas, { payer: 120n, network: 0n });
+  fund(base, { payer: 0n, curve: 9920n, pool: 0n, "base-fee": 0n });
+  fund(quote, { payer: 10000n, curve: 0n, service: 0n, creator: 0n, restricted: 0n, lp: 0n, "fee-vault": 0n,
+    pool: 0n, "quote-fee": 0n, "dest-Alice": 0n, "dest-Bob": 0n });
+  fund(networkCost, { operator: 8n, network: 0n });
+  const history = balanceHistory(genesis);
+  function predict() {
+    if (column === "adapter") {
+      const result = adapters[path].predict(state, { kind: "trade", side: "buy", mode: "exact-out", cap: state.threshold, target: state.inventory });
+      assert.equal(result.status, "fill");
+      return { ...result, deviation: 0n };
+    }
+    const engine = createTestEngine({
+      saleInventory: state.inventory, netQuoteTarget: state.threshold, maxSupply: 9920n,
+      grossPoolTokens: state.migrationBase, netPoolTokens: 2480n, teamTokens: 0n,
+      tokenDecimals: 0, quoteAsset, openingPrice: { numerator: 1n, denominator: 1n },
+      terminalPrice: { numerator: 4n, denominator: 1n },
+      feeRates: { serviceBps: 0, creatorBps: 0, restrictedSupportBps: 0, poolBps: 0 }
+    }, column, "exact-out");
+    const result = engine.quote(engine.opening, "buy", "exact-out", state.inventory);
+    assert.deepEqual([result.synthetic, result.profile, result.stateAfter.policy], [true, "test", column.name]);
+    return { debit: result.amountIn, receipt: result.amountOut, deviation: engine.opening.deviation.principalOvershoot,
+      post: { ...state, raised: result.stateAfter.actualQuoteReserve, inventory: state.inventory - result.stateAfter.tokensSold } };
+  }
+  const fill = predict();
+  history.record("curve");
   if (options.planningCut === "curve") throw Error("synthetic power cut");
   const gross = minimumGross(fill.debit, fees.sheet());
   const consent = fees.grant("synthetic-buy-" + (options.split?.time ?? 0n), project, gross, 40n, gross, quoteAsset, successor.binding.rights.predecessor);
   const review = consent.review;
   assert.equal(review.quote.minimumReceipt.units, fill.debit);
+  history.record("quote");
   if (options.planningCut === "quote") throw Error("synthetic power cut");
   const command = fees.request(consent);
   // Two completed setup transfers already touched the common gas resource.
@@ -59,21 +94,32 @@ function simulation(path: Path, options: Options = {}) {
   leg(4, "payer", "lp", quote, 12n), leg(5, "payer", "network", gas, 10n), leg(6, "curve", "payer", base, 4960n),
   leg(7, "creator", "fee-vault", quote, options.mismatch ? 2n : 3n)];
   const balances = [{ account: "payer", asset: quote, opening: 10000n, closing: 0n },
-  { account: "payer", asset: gas, opening: 40n, closing: 30n }, { account: "curve", asset: base, opening: 4960n, closing: 0n },
-  ...movements.map(m => ({ account: m.to, asset: m.asset, opening: 0n, closing: m.to === "creator" ? 0n : m.amount }))];
+  { account: "payer", asset: gas, opening: 100n, closing: 90n }, { account: "curve", asset: base, opening: 9920n, closing: 4960n },
+  ...movements.map(m => ({ account: m.to, asset: m.asset, opening: m.asset === gas ? 20n : 0n, closing: m.to === "creator" ? 0n : m.asset === gas ? 30n : m.amount }))];
   const witness = { ...f4.evidence, tx: "synthetic-fill-" + (options.split?.time ?? 0n), movements, balances };
   const other = fees.grant("synthetic-other", "other", gross, 40n, gross, quoteAsset);
+  const setupClosing = new Map(genesis.map(b => [JSON.stringify([b.account, b.asset]), b.closing]));
   const setup = ["initial-funding", "publish-curve"].map((step, i) => {
     const g = fees.grant(step, step, 10000n, 40n, 10000n);
     const command = fees.request(g);
     const request = { ...command, resources: command.resources.map(row => ({ ...row, version: BigInt(2 * i) })) };
     const legs = full.slice(0, 6).map(m => ({ ...m, to: m.index === "0" ? g.review.quote.recipient : m.to, asset: m.asset === quote ? denomination("X", "synthetic-chain") : m.asset }));
     const plan = { ...intent, id: step, step, message: step, full: legs, request };
+    const transfers = [leg(0, "payer", "recipient", x, 9920n), leg(1, "payer", "service", x, 60n),
+      leg(2, "payer", "creator", x, 3n), leg(3, "payer", "restricted", x, 5n),
+      leg(4, "payer", "lp", x, 12n), leg(5, "payer", "network", gas, 10n)];
+    function change(account: string, asset: string, units: bigint) {
+      const key = JSON.stringify([account, asset]);
+      const opening = setupClosing.get(key);
+      assert.ok(opening !== undefined, "unknown setup account");
+      const closing = opening + units;
+      setupClosing.set(key, closing);
+      return { account, asset, opening, closing };
+    }
     const observation = {
-      ...witness, ref: step, tx: "synthetic-" + step, message: step, movements: legs,
-      balances: [{ account: "payer", asset: legs[0].asset, opening: 10000n, closing: 0n },
-      { account: "payer", asset: gas, opening: 40n, closing: 30n },
-      ...legs.map(m => ({ account: m.to, asset: m.asset, opening: 0n, closing: m.amount }))]
+      ...witness, ref: step, tx: "synthetic-" + step, message: step, movements: transfers,
+      balances: [change("payer", x, -10000n), change("payer", gas, -10n),
+        ...transfers.map(m => change(m.to, m.asset, m.amount))]
     };
     return { plan, observation, grant: { ...g, effectDigest: digest(plan) } };
   });
@@ -117,6 +163,7 @@ function simulation(path: Path, options: Options = {}) {
     // Distinct reconciled leg indices identify earning and fee-only collection.
     book.accrue({ ...ledger.earning(credit.amount), ...fact, occurrence: options.split?.time ?? 5000n });
     book.collect({ ...ledger.collection(credit.amount), ...fact, ...ledger.occurrence(r.tx, credit.index), vault: policy.vault });
+    history.record("ledger");
     return credit.amount;
   }
   function graduate() {
@@ -152,6 +199,17 @@ function simulation(path: Path, options: Options = {}) {
       successor.clear();
     }
     assert.ok(["graduate", "graduated"].includes(successor.step()));
+    const transfers = successor.plan.reserves.flatMap((row, i) => {
+      const asset = i === 0 ? base : quote;
+      return [{ from: "curve", to: "pool", asset, amount: successor.proof.initial[i] },
+        ...row.deductions.map(d => ({ from: "curve", to: d.recipient, asset, amount: d.units }))];
+    });
+    for (const entry of successor.journal.checkpoint()) {
+      if (entry.phase !== "close") continue;
+      assert.ok(entry.receipt?.outcome === "matched" && entry.receipt.costAsset === "network");
+      transfers.push({ from: entry.receipt.payer, to: "network", asset: networkCost, amount: entry.receipt.cost });
+    }
+    history.record("migration", transfers);
   }
   function claim() {
     const r = receipt();
@@ -179,6 +237,9 @@ function simulation(path: Path, options: Options = {}) {
     }));
     const settled = book.snapshot().receipts.find(item => item.claimKey === claimKey);
     assert.ok(settled?.synthetic && settled.project === project && settled.spendableCredit === earning.amount);
+    assert.equal(settled.sourceDebit, settled.spendableCredit);
+    history.record("claim", [{ from: settled.source, to: settled.destination, asset: quote, amount: settled.sourceDebit }]);
+    checkHistory(genesis, history.snapshot());
     return Object.freeze({ ...label, project: settled.project, amount: settled.spendableCredit, status: "synthetic" as const });
   }
   async function consentStage() {
@@ -189,13 +250,26 @@ function simulation(path: Path, options: Options = {}) {
       if (plan.step === "initial-funding") transition("beginFunding");
       journal.expose(plan.id, "sign");
       assert.equal(journal.observe(plan.id, observation.ref).outcome, "matched");
+      history.record(plan.step === "initial-funding" ? "initial-funding" : "publish-curve", observation.movements, observation.balances);
     }
     transition("observePublication");
     transition("observeCurveTrading");
     assert.ok(await journal.reserve(intent.id));
     journal.expose(intent.id, "sign");
+    history.record("consent");
   }
-  function observe(ref = witness.ref) { return journal.observe(intent.id, ref); }
+  function observe(ref = witness.ref) {
+    const result = journal.observe(intent.id, ref);
+    if (result.outcome === "matched") {
+      const matched = receipt();
+      const principal = matched.movements.find(m => m.asset === quote && m.to === "curve")!;
+      const output = matched.movements.find(m => m.asset === base && m.to === "payer")!;
+      assert.equal(fill.debit - principal.amount, fill.deviation);
+      assert.equal(fill.receipt, output.amount);
+      history.record("matched", matched.movements, witness.balances);
+    }
+    return result;
+  }
   async function run(cut?: Stage) {
     for (const stage of ["consent", "matched", "ledger", "migration", "claim"] as const) {
       switch (stage) {
@@ -214,15 +288,15 @@ function simulation(path: Path, options: Options = {}) {
     throw Error("incomplete synthetic flow");
   }
   return {
-    run, consentStage, observe, account, graduate, claim, req, other, store, book, review,
+    history, genesis, run, consentStage, observe, account, graduate, claim, req, other, store, book, review,
     restart() { journal = journal.restart(journal.checkpoint().entries); successor.restart(); },
     migrationEntries: () => successor.journal.checkpoint()
   };
 }
 
 test("both candidate paths conserve each asset through a synthetic claim and retain project identity", async () => {
-  for (const path of paths) {
-    const s = simulation(path);
+  for (const column of columns) for (const path of paths) {
+    const s = simulation(path, column);
     await s.consentStage();
     assert.equal(s.observe().outcome, "matched");
     const spent = s.store.projection(s.req.operation).spent;
@@ -231,71 +305,105 @@ test("both candidate paths conserve each asset through a synthetic claim and ret
     const liability = s.book.balance("beneficiary-liabilities", "available");
     assert.equal(liability, 3n);
     assert.equal(spent[0].units, 9920n + 60n + 12n + 5n + liability);
-    assert.deepEqual(await s.run(), { ...label, project: "project", amount: liability, status: "synthetic" });
+    const final = await s.run();
+    assert.ok(!["paid", "qualified"].includes(final.status));
+    assert.deepEqual(final, { ...label, project: "project", amount: liability, status: "synthetic" });
     assert.equal(s.book.balance("beneficiary-liabilities", "reserved"), 0n);
   }
 });
 
 test("consent replay returns the first reservation and a second command cannot spend the grant", async () => {
-  const s = simulation("dbc-damm");
-  await s.consentStage();
-  assert.equal((await s.store.commitReservation(s.req)).kind, "replayed");
-  await assert.rejects(s.store.commitReservation({ ...s.req, idempotencyKey: "second" }), /grant unavailable/);
+  for (const column of columns) {
+    const s = simulation("dbc-damm", column);
+    await s.consentStage();
+    assert.equal((await s.store.commitReservation(s.req)).kind, "replayed");
+    await assert.rejects(s.store.commitReservation({ ...s.req, idempotencyKey: "second" }), /grant unavailable/);
+  }
 });
 
 test("a candidate identifier cannot post, advance migration, or unlock a second effect", async () => {
-  const s = simulation("dbc-damm");
-  await s.consentStage();
-  assert.equal(s.observe("synthetic-candidate").outcome, "unresolved");
-  assert.deepEqual(s.store.projection(s.req.operation).spent, []);
-  assert.throws(s.account, /matched receipt/);
-  assert.throws(s.graduate, /matched receipt/);
-  assert.throws(s.claim, /matched receipt/);
-  assert.equal(s.migrationEntries().length, 0);
-  await assert.rejects(s.store.commitReservation(fees.request(s.other)), /unresolved shared funds/);
+  for (const column of columns) {
+    const s = simulation("dbc-damm", column);
+    await s.consentStage();
+    assert.equal(s.observe("synthetic-candidate").outcome, "unresolved");
+    assert.equal(s.history.coverage(), "unknown");
+    assert.deepEqual(s.store.projection(s.req.operation).spent, []);
+    assert.throws(s.account, /matched receipt/);
+    assert.throws(s.graduate, /matched receipt/);
+    assert.throws(s.claim, /matched receipt/);
+    assert.equal(s.migrationEntries().length, 0);
+    await assert.rejects(s.store.commitReservation(fees.request(s.other)), /unresolved shared funds/);
+  }
 });
 
 test("a one-unit mismatch fences the shared scope across restart", async () => {
-  const s = simulation("launchlab-cpmm", { mismatch: true });
-  await s.consentStage();
-  const result = s.observe();
-  assert.ok(["mismatch", "incident"].includes(result.outcome));
-  assert.equal(result.incidentOwner, "unassigned");
-  s.restart();
-  assert.throws(s.graduate, /matched receipt/);
-  await assert.rejects(s.store.commitReservation(fees.request(s.other)), /shared funds/);
-  assert.equal(s.book.snapshot().lots.length, 0);
+  for (const column of columns) {
+    const s = simulation("launchlab-cpmm", column, { mismatch: true });
+    await s.consentStage();
+    const result = s.observe();
+    assert.ok(["mismatch", "incident"].includes(result.outcome));
+    assert.equal(result.incidentOwner, "unassigned");
+    s.restart();
+    assert.throws(s.graduate, /matched receipt/);
+    await assert.rejects(s.store.commitReservation(fees.request(s.other)), /shared funds/);
+    assert.equal(s.book.snapshot().lots.length, 0);
+  }
 });
 
 test("in-process stage interruption resumes from the journals and produces one claim", async () => {
-  for (const stage of stages) {
-    const planning = stage === "curve" || stage === "quote";
-    if (planning) assert.throws(() => simulation("dbc-damm", { planningCut: stage }), /synthetic power cut/);
-    const s = simulation("dbc-damm");
-    if (!planning) await assert.rejects(s.run(stage), /synthetic power cut/);
-    s.restart();
-    assert.equal((await s.run()).status, "synthetic");
-    assert.equal(s.book.snapshot().receipts.length, 1);
-    assert.equal(s.migrationEntries().filter(e => e.phase === "reserve").length, 2);
-    assert.equal(s.migrationEntries().filter(e => e.phase === "graduate").length, 1);
-    assert.equal(s.book.snapshot().lots.length, 1);
+  for (const column of columns) {
+    const uninterrupted = simulation("dbc-damm", column);
+    await uninterrupted.run();
+    for (const stage of stages) {
+      const planning = stage === "curve" || stage === "quote";
+      if (planning) assert.throws(() => simulation("dbc-damm", column, { planningCut: stage }), /synthetic power cut/);
+      const s = simulation("dbc-damm", column);
+      if (!planning) await assert.rejects(s.run(stage), /synthetic power cut/);
+      s.restart();
+      assert.equal((await s.run()).status, "synthetic");
+      assert.deepEqual(s.history.snapshot(), uninterrupted.history.snapshot());
+      assert.equal(s.book.snapshot().receipts.length, 1);
+      assert.equal(s.migrationEntries().filter(e => e.phase === "reserve").length, 2);
+      assert.equal(s.migrationEntries().filter(e => e.phase === "graduate").length, 1);
+      assert.equal(s.book.snapshot().lots.length, 1);
+    }
   }
 });
 
 test("mid-period split notice preserves the old lot and applies the revision at the boundary", async () => {
-  assert.throws(() => simulation("dbc-damm", { split: { time: 5000n, effective: 691201n } }), /invalid notice boundary/);
-  for (const [time, owner] of [[5000n, "Alice"], [691200n, "Bob"]] as const) {
-    const s = simulation("dbc-damm", { split: { time } });
-    assert.equal((await s.run()).amount, 3n);
-    assert.deepEqual(s.book.snapshot().lots.map(l => [l.instruction, l.remaining.numerator]), [[owner, 0n]]);
-    assert.equal(s.book.snapshot().receipts[0].destination, "dest-" + owner);
+  for (const column of columns) {
+    assert.throws(() => simulation("dbc-damm", column, { split: { time: 5000n, effective: 691201n } }), /invalid notice boundary/);
+    for (const [time, owner] of [[5000n, "Alice"], [691200n, "Bob"]] as const) {
+      const s = simulation("dbc-damm", column, { split: { time } });
+      assert.equal((await s.run()).amount, 3n);
+      assert.deepEqual(s.book.snapshot().lots.map(l => [l.instruction, l.remaining.numerator]), [[owner, 0n]]);
+      assert.equal(s.book.snapshot().receipts[0].destination, "dest-" + owner);
+    }
   }
+});
+
+test("F13-ASTRA-002 rejects a locally balanced gas reset, missing account, or missing boundary", async () => {
+  const s = simulation("dbc-damm", ExactRationalPolicy);
+  await s.run();
+  const frames = s.history.snapshot();
+  const funding = frames.find(f => f.stage === "initial-funding")!;
+  const publication = frames.find(f => f.stage === "publish-curve")!;
+  const sharedGas = (f: typeof funding) => f.balances.find(b => b.account === "payer" && b.asset === gas)!;
+  assert.equal(sharedGas(publication).opening, sharedGas(funding).closing);
+  Object.assign(sharedGas(publication), sharedGas(funding));
+  assert.throws(() => checkHistory(s.genesis, frames), /discontinuous opening/);
+  const gap = s.history.snapshot();
+  gap[0].balances.pop();
+  assert.throws(() => checkHistory(s.genesis, gap), /unknown balance/);
+  assert.throws(() => checkHistory(s.genesis, s.history.snapshot().slice(1)), /unknown stage/);
 });
 
 test("composition pins every participating workspace contract version", () => {
   // Pin the emitted seam declarations as well as the workspace versions.
   const contracts = [
     ["gates", "decisions", "8311fba8e5640d66eaf11f12e1493dfc6c910840b7db619c9f2d4a15fa289002"],
+    ["curve", "engine", "fb1642066909e5964ffe11c10f6959c32d3c8005ce8eaf36cdf8eae2542955ef"],
+    ["curve", "policy", "10978e980fa8b79638a1ad14f344f13ef372b90a126408c87c4b603fa58a3243"],
     ["curve", "model.synthetic", "2365b391e6589ed003a02ce4ed6ce9fc0d3b48713add8d233b1bd627cadbb8be"],
     ["fees", "store", "e496b8b94903d545fa0251710e3a41ab1f6675d9bdad1337a8b5d58d9de672f7"],
     ["reconcile", "journal.synthetic", "c0062d2027b179dc14fa3715c2fd138f5debbd7ac61f25602311892a60bb14ab"],

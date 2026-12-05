@@ -162,6 +162,7 @@ approval of its behavior or qualification of a deployment.
 | whole:programs/bark-liquidity-controller/ | 534236f454cab345fe43f0156c87cdc2b9f75a0e76a478c2f9f306f9a94b5601 | fa5ddf5 | A12b immutable localnet controller and synthetic property tests; program crate newly included in S85 protected coverage | frontier review: pending |
 | whole:packages/frontier-fees/ | b09d39052e4f54e35a71e703012c2960a7fbf1d86172097c10bf1ceb72c3c94a | self | A03c conflict provenance and legacy checkpoint regression | frontier review: pending |
 | whole:packages/frontier-e2e/ | 6861bea1c6145ea81100518abfb11b5f5f0868f8f9b92633b7f2fe790639e679 | self | A03c refresh the exact fees declaration pin for conflict provenance | frontier review: pending |
+| whole:packages/frontier-e2e/ | fd415b56396d300ae7f256fbe53cc8de43a1cf0253d3ad4e9f7b1d6d336cae38 | self | A22c synthetic F1 comparison and F13 balance continuity | frontier review: pending |
 
 ## Historical records (not active approvals)
 

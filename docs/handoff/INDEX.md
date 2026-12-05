@@ -134,7 +134,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A09b](astra-A09b-f6-raydium-partial.md) | 2026-12-05 | `9a7e905` | 3,811 / 3,676 / 135 / 0 | pass-with-limitations — three finalized devnet trades decoded. Both planners remain disabled pending independent G7 binding and Q01. |
 | [astra-A10](astra-A10-f2-final-fill-parity.md) | 2026-12-04 | `9f964ff` | 2,642 / 2,556 / 86 / 0 | STOP at corpus admission. Neither candidate has recorded executions meeting §5a. |
 | [astra-A10b](astra-A10b-f2-synthetic-parity-plumbing.md) | 2026-12-05 | `1c935aa` | 3,815 / 3,680 / 135 / 0 | pass-with-limitations — both synthetic paths exercise the runner. A02b integration and recorded G7 qualification remain open. |
-| [astra-A10c](astra-A10c-f2-engine-reintegration.md) | 2026-12-05 | pending runner commit | unknown / unknown / unknown / unknown | pass — both engine policies and both candidate paths are compared per synthetic trade, and the F13-ASTRA-003 identity regression passes. |
+| [astra-A10c](astra-A10c-f2-engine-reintegration.md) | 2026-12-05 | `c62521e` | unknown / unknown / unknown / unknown | pass — both engine policies and both candidate paths are compared per synthetic trade, and the F13-ASTRA-003 identity regression passes. |
 | [astra-A11](astra-A11-f9-wallet-signing.md) | 2026-12-04 | `e19abe0` | 2,657 / 2,571 / 86 / 0 | pass — Implement F9 in packages/frontier-wallet: scoped interactive signing with extern |
 | [astra-A12](astra-A12-f7-liquidity-controller.md) | 2026-12-04 | `c48b475` | 2,657 / 2,571 / 86 / 0 | STOP — Candidate A would entrust lifetime principal restriction to the devnet controller upgrade key. |
 | [astra-A12b](astra-A12b-f7-immutable-controller-localnet.md) | 2026-12-05 | `fa5ddf5` | 3,817 / 3,682 / 135 / 0 | pass-with-limitations — the immutable localnet controller and synthetic prefix checks passed. Production authority, native execution and independent review remain open. |
@@ -155,6 +155,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A21b-1](astra-A21b-1-f13-review-astra-code.md) | 2026-12-05 | `e22b103` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — independent frontier review delivered with eleven open findings; G6 and the frontier part of G11 fail for closure, and source-contract regressions for effect/evidence-integrity findings need owning-team behavioral validation. |
 | [astra-A21b-2](astra-A21b-2-f13-review-recon-code.md) | 2026-12-05 | `c184299` | 3,860 / 3,725 / 135 / 0 | pass — independent recon review delivered with two open findings and explicit gate verdicts. |
 | [astra-A22](astra-A22-synthetic-e2e-composition.md) | 2026-12-05 | `4498789` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding. |
+| [astra-A22c](astra-A22c-e2e-engine-reintegration.md) | 2026-12-05 | pending runner commit | unknown / unknown / unknown / unknown | pass — all A22 scenarios run under both F1 policies and the A10b adapter. F13-ASTRA-002 has a passing runtime regression. |
 | [astra-A23c](astra-A23c-localnet-harness-rework.md) | 2026-12-05 | `b2a8890` | 3,871 / 3,736 / 135 / 0 | pass — cached Agave ran the synthetic localnet lifecycle and the A12b controller corpus. |
 
 ## Skip records
