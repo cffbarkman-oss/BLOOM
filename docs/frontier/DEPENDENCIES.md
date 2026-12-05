@@ -6,5 +6,27 @@
 | frontier-gates | @bark/solana | 0.1.0 | MIT, base58 identity encoding and validation |
 | frontier-ledger | @bark/frontier-gates | 0.1.0 | MIT, owner decision and synthetic assumption guards |
 | frontier-ledger | @bark/ledger | 0.1.0 | MIT, accounting interfaces and offline property harness |
+| frontier-solana | @bark/frontier-gates | 0.1.0 | MIT, Q01 assumption and decision guards |
 
 The devnet path adapter invokes the operator-installed Solana CLI and solana-keygen. A01 used CLI 4.1.2. The package adds no third-party npm runtime dependencies.
+
+## A09 Raydium instruction layout sources
+
+A09 checked both raw JSON files at Raydium's immutable archive revision
+`2d040c47b2a5c8117c030102798c9ed9660b7f22`. The archive carries an MIT
+licence. The release records attribute the IDLs to Anchor builds from
+LaunchLab `d80268d` and CPMM `3d69122`. The existing wave-2 notice also
+applies to the discriminator and argument declarations used by the internal
+A09 decoder. [Archive licence](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/LICENSE) · [Retained notice](../../packages/venues/idl/LICENSE.raydium-docs-v1)
+
+| IDL and scope | SHA-256 of downloaded JSON | Decoder use |
+| --- | --- | --- |
+| [LaunchLab 2026-09-09](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json) | `94f2405a89d172ef6cf632682076455dba927f9c103ed32178d0b237c643b3bb` | Exact-in buy and sell instruction data only. Each IDL account list ends at its fifteenth entry. |
+| [CPMM 2026-10-30](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/cpmm/2026-10-30/raydium_cp_swap.json) | `e970d765469559c62089c0cf0bdceb6524c36eb9fd1ae7244d1ef85dd3afcaac` | Base-input swap instruction data only. |
+
+The LaunchLab report of mandatory trade remaining accounts comes from
+Raydium documentation under CC-BY-4.0. That source falls outside A09's
+allow-list for implementing layouts. The separate Raydium IDL mirror has
+no verified licence grant. A09 therefore has no eligible complete LaunchLab
+trade layout. The GPL SDK is excluded. No Raydium runtime dependency was
+installed. [Instruction reference](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/products/launchlab/instructions.mdx#trade-remaining-accounts) · [Documentation licence](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/resources/license.mdx#documentation) · [Wave-2 provenance](../../packages/venues/idl/README.md)

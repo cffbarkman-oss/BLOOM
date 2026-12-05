@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "program": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "action": "buy_exact_in",
+      "data": [250,234,13,123,213,156,19,236,1,0,0,0,0,0,32,0,18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "amountIn": "9007199254740993", "minimumAmountOut": "18", "shareFeeRate": "0"
+    },
+    {
+      "program": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "action": "sell_exact_in",
+      "data": [149,39,222,155,211,124,152,26,255,255,255,255,255,255,255,255,1,0,0,0,1,0,0,0,2,1,0,0,0,0,0,0],
+      "amountIn": "18446744073709551615", "minimumAmountOut": "4294967297", "shareFeeRate": "258"
+    },
+    {
+      "program": "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb",
+      "action": "swap_base_input",
+      "data": [143,190,90,218,196,30,51,222,3,2,1,0,0,0,0,0,1,0,0,0,0,0,0,128],
+      "amountIn": "66051", "minimumAmountOut": "9223372036854775809"
+    }
+  ]
+}

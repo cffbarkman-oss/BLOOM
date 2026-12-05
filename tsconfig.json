@@ -158,6 +158,9 @@
       "path": "./packages/frontier-ledger"
     },
     {
+      "path": "./packages/frontier-solana"
+    },
+    {
       "path": "./packages/compliance"
     },
     {
