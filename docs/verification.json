@@ -1,6 +1,11 @@
 {
   "entries": [
     {
+      "command": "node scripts/frontier-gates.mjs",
+      "proves": "Frontier assumption calls name registered records and environment reads respect the key boundary.",
+      "fails": "An unknown assumption, unsafe environment read or stale gate register is present."
+    },
+    {
       "command": "test \"$(git rev-parse --is-shallow-repository)\" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'",
       "proves": "CI checkout has a non-shallow history and the remote main branch resolves to a commit",
       "fails": "the checkout is shallow, the base ref is absent or Git cannot read it"
@@ -301,7 +306,7 @@
       "fails": "a changed whole protected path or changed, missing or ambiguous protected region in such a commit, or unreadable history"
     },
     {
-      "command": "node --test scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs",
+      "command": "node --test scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs scripts/frontier-source-policy.test.mjs",
       "proves": "synthetic package trees and commit-parent records pin permitted and prohibited scope changes without external calls",
       "fails": "a regression in the source-boundary or commit-scope gate"
     },

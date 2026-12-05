@@ -152,6 +152,9 @@
       "path": "./packages/api-client"
     },
     {
+      "path": "./packages/frontier-gates"
+    },
+    {
       "path": "./packages/compliance"
     },
     {

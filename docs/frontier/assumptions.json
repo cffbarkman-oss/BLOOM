@@ -1,0 +1,206 @@
+[
+  {
+    "id": "ASSUME-Q01-CONFIG-A",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "assumed": "1B max supply, 800M sold, 200M net pool, $25k net quote-equivalent, virtual-reserve constant product",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
+  },
+  {
+    "id": "ASSUME-Q01-CANDIDATE-PATHS",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "assumed": "DBC → DAMM v2 first, LaunchLab → CPMM second",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
+  },
+  {
+    "id": "ASSUME-Q01-CANDIDATE-A-PROTECTION",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "assumed": "DBC 11% LP 25-hour native timer plus 89% controller",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
+  },
+  {
+    "id": "ASSUME-Q01-QUOTE-ASSET",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "assumed": "parameter (devnet wSOL, test USDC)",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
+  },
+  {
+    "id": "ASSUME-Q01-GRAD-CROSSING",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "assumed": "doc's proposed graduation-crossing policy",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
+  },
+  {
+    "id": "ASSUME-Q02-EXTERNAL-WALLET",
+    "question": "Q02",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "wallet-signing.md O2",
+    "assumed": "option A, external wallets only; embedded behind a disabled port; no delegation; no custody",
+    "restriction": "Embedded and delegation ports throw; binding (AUD-183/184) disabled"
+  },
+  {
+    "id": "ASSUME-Q03-SYNTHETIC-FEE-SHEET",
+    "question": "Q03",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "fees-and-consent.md §8 and claims-ledger.md §8",
+    "assumed": "versioned synthetic sheet, `provisional: true`",
+    "restriction": "Quotes marked provisional; consent refused outside test and devnet"
+  },
+  {
+    "id": "ASSUME-Q03-ZERO-FEE-PLANNING",
+    "question": "Q03",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "fees-and-consent.md §8 and claims-ledger.md §8",
+    "assumed": "Zero fees for F1 planning only",
+    "restriction": "Quotes marked provisional; consent refused outside test and devnet"
+  },
+  {
+    "id": "ASSUME-Q04-NONE",
+    "question": "Q04",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "anti-snipe-mev.md §8 and Vision §16 Q04",
+    "assumed": "no conduct rule active; controls built off",
+    "restriction": "`requireDecision(\"Q04\")` to enable any control"
+  },
+  {
+    "id": "ASSUME-Q05-DENY-EFFECTFUL",
+    "question": "Q05",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "compliance.md, wallet-signing.md O7",
+    "assumed": "option 1, deny effectful use until counsel approves",
+    "restriction": "`@bark/compliance` evaluates to deny"
+  },
+  {
+    "id": "ASSUME-Q06-UNASSIGNED",
+    "question": "Q06",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision §16 Q06 and §13",
+    "assumed": "owner `unassigned`, which blocks",
+    "restriction": "Incidents block the scope; top-ups and payments disabled"
+  },
+  {
+    "id": "ASSUME-Q07-BARK-LAUNCHED-ONLY",
+    "question": "Q07",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Frontier README, Q07 Admission and P11 marketplace",
+    "assumed": "Admit only Bark-launched assets",
+    "restriction": "Non-Bark assets rejected as `policy-pending`"
+  },
+  {
+    "id": "ASSUME-Q08-ACID-STORE",
+    "question": "Q08",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Frontier README, Q08 integration and the F3/F4 store seam",
+    "assumed": "(in-memory transactional fake plus SQL text); frontier code on branch `frontier/astra-2026-12` in `packages/frontier-*`, `programs/*`, `apps/*`",
+    "restriction": "No host or driver; nothing merges to main or Core"
+  },
+  {
+    "id": "ASSUME-Q09-NO-CALIBRATION-SOURCE",
+    "question": "Q09",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Frontier README, F15 small boundary items",
+    "assumed": "Calibration unavailable, standard devnet RPC, AstraSol fake",
+    "restriction": "Calibrated views unavailable; thresholds are placeholders"
+  },
+  {
+    "id": "ASSUME-Q13-NIGHT-ORCHARD-DARK",
+    "question": "Q13",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "ui.md §8 and UI-SPEC.md",
+    "assumed": "dark only, responsive web, placeholder art",
+    "restriction": "Light mode and native apps not built"
+  },
+  {
+    "id": "ASSUME-Q14-OFF",
+    "question": "Q14",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision §16 Q14",
+    "assumed": "tracking alerts and embed behind flags; no sniper; copy trading and the sniper disabled",
+    "restriction": "`requireDecision(\"Q14\")`"
+  },
+  {
+    "id": "ASSUME-SETTLEMENT-OPTION-3",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision §5A and onchain-settlement.md §8",
+    "assumed": "Qualify segregated earned-fee settlement. Option 2 is the exactly funded fallback.",
+    "restriction": "Synthetic qualification only. Devnet is the only public cluster before G8. Actual fee sheets require Q03."
+  }
+]

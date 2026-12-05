@@ -15,3 +15,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
+| whole:packages/frontier-*/ | ae0e32718dbb679c5841fbead19bfdb7ffb7c2adde4389c239ed86e3479d4e88 | c8878f5 | A01 private profile, cluster, decision and signer guards on the runner base | frontier review: pending |
