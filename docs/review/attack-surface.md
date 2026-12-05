@@ -307,6 +307,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/migrations-check.mjs](../../scripts/migrations-check.mjs)
 - [scripts/openapi-compat.mjs](../../scripts/openapi-compat.mjs)
 - [scripts/openapi.mjs](../../scripts/openapi.mjs)
+- [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs)
+- [scripts/package-readmes.synthetic.test.mjs](../../scripts/package-readmes.synthetic.test.mjs)
 - [scripts/package-sections.mjs](../../scripts/package-sections.mjs)
 - [scripts/package-sections.test.mjs](../../scripts/package-sections.test.mjs)
 - [scripts/plan-check.mjs](../../scripts/plan-check.mjs)
@@ -539,7 +541,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `../config/forbidden-source-allowlist.json` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `audit/FIX-STATUS.md`, `docs/frontier-todos.md`, `frontier/anti-snipe-mev.md`, `frontier/claims-ledger.md`, `frontier/compliance.md`, `frontier/curve-engine-and-final-fill.md`, `frontier/fees-and-consent.md`, `frontier/liquidity-controller-and-lp-locks.md`, `frontier/meteora-raydium-transactions.md`, `frontier/migration.md`, `frontier/onchain-settlement.md`, `frontier/reconciliation.md`, `frontier/ui.md`, `frontier/wallet-signing.md` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `wave3-53-verify-ingest-read-paths.md` |
-| [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
+| [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `labels.jsonl` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `labels.jsonl` |
 | [scripts/ledger-refs-check.mjs](../../scripts/ledger-refs-check.mjs) | `docs/claims.json`, `docs/research/bark-map.md` |
@@ -551,6 +553,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/meteora-offsets.mjs](../../scripts/meteora-offsets.mjs) | `cp-amm-initialization.json`, `cp-amm-pool.json`, `dbc-migration-damm-v2.json`, `dbc-virtual-pool.json` |
 | [scripts/migrations-check.mjs](../../scripts/migrations-check.mjs) | `_lowercase_slug.sql`, `packages/alerts/sql/0001_liquidity_state.sql`, `packages/alerts/sql/0002_engine_state.sql`, `packages/alerts/sql/0003_delivery_log.sql`, `packages/community/sql/0001_community_journal.sql`, `packages/community/sql/0002_preferences.sql`, `packages/community/sql/0003_social_domain.sql`, `packages/community/sql/0004_social_moderation.sql`, `packages/community/sql/0005_social_consent.sql`, `packages/evidence/sql/0001_evidence_snapshot.sql`, `packages/ledger/sql/0001_ledger_records.sql`, `packages/lifecycle/sql/0001_lifecycle_log.sql`, `packages/market/sql/0001_listing.sql`, `packages/market/sql/0002_search.sql`, `packages/market/sql/0003_private_watchlists.sql`, `packages/market/sql/0004_legacy_watchlists.sql`, `packages/messaging/sql/0001_messaging_domain.sql`, `packages/messaging/sql/0002_messaging_moderation.sql`, `packages/paper/sql/0001_paper_receipts.sql`, `packages/project/sql/0001_project.sql`, `packages/projection/sql/0001_projection_checkpoints.sql`, `packages/server/sql/0001_launchpad_idempotency.sql`, `packages/support/sql/0001_case_journal.sql` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `docs/api-changelog.md`, `docs/openapi.json`, `docs/surfaces.json`, `packages/api/package.json` |
+| [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `docs/audit/protected-regions.json`, `package.json` |
 | [scripts/plan-check.mjs](../../scripts/plan-check.mjs) | `docs/research/bark-map.md` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `docs/privacy-data-map.md` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `docs/audit/FIX-STATUS.md`, `docs/audit/WAVE2-STATUS.md`, `docs/audit/findings.json`, `docs/recon/final-report.md`, `docs/recon/resume-checkpoint.md`, `docs/state-of-the-project.md` |
@@ -1026,6 +1029,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/meteora-offsets.mjs](../../scripts/meteora-offsets.mjs) | `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/openapi-compat.mjs](../../scripts/openapi-compat.mjs) | `JSON.stringify` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `JSON.parse` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `JSON.parse` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |

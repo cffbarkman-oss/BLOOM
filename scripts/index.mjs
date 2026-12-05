@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { countTests, updateCounts } from "./counts.mjs";
 import { renderPackageSections } from "./package-sections.mjs";
+import { readmePath as packageReadmePath } from "./package-readmes.mjs";
 
 const ROOT = process.cwd();
 const packagesDir = join(ROOT, "packages");
@@ -27,6 +28,7 @@ for (const item of ledger.items) {
   }
 }
 
+const { wholePaths } = JSON.parse(readFileSync(join(ROOT, "docs/audit/protected-regions.json"), "utf8"));
 const rows = [];
 for (const dir of readdirSync(packagesDir).sort()) {
   const manifestPath = join(packagesDir, dir, "package.json");
@@ -37,6 +39,7 @@ for (const dir of readdirSync(packagesDir).sort()) {
     manifest,
     name: manifest.name,
     dir,
+    readme: packageReadmePath(ROOT, dir, wholePaths),
     description: manifest.description ?? "",
     license: manifest.license ?? "UNKNOWN",
     tests: countTests(join(packagesDir, dir)),
@@ -60,7 +63,7 @@ const renderedTable = [
   tableStart,
   "| Package | What it gives Bark | Runtime deps |",
   "| --- | --- | --- |",
-  ...rows.map((row) => "| [" + row.name + "](packages/" + row.dir + ") | " + row.description + " | " + (row.deps.length > 0 ? row.deps.join(", ") : "none") + " |"),
+  ...rows.map((row) => "| [" + row.name + "](" + (row.readme.startsWith("docs/") ? row.readme : "packages/" + row.dir) + ") | " + row.description + " | " + (row.deps.length > 0 ? row.deps.join(", ") : "none") + " |"),
   tableEnd,
 ].join(String.fromCharCode(10));
 
@@ -72,6 +75,10 @@ const lines = [
   "Generated from the package manifests, source exports, docs/claims.json and docs/frontier-todos.md",
   "by scripts/index.mjs. Do not edit by hand; run the script. CI fails if this file is stale or",
   "a package has no description.",
+  "",
+  "Package names link to individual READMEs. Whole-path protected packages use companion",
+  "READMEs under docs/packages/ to preserve the protection seals; the package READMEs gate",
+  "checks coverage and required sections for both locations.",
   "",
   "## Where to start",
   "",
@@ -100,7 +107,7 @@ const lines = [
 for (const row of rows) {
   lines.push(
     "| " +
-      row.name +
+      "[" + row.name + "](../" + row.readme + ")" +
       " | " +
       row.description +
       " | " +

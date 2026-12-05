@@ -76,6 +76,11 @@
       "fails": "a status outrunning its test, or a renamed test"
     },
     {
+      "command": "node scripts/package-readmes.mjs",
+      "proves": "every package has a substantive README at its root or a companion outside a sealed whole-package path",
+      "fails": "a package is undocumented, its README is not a regular file, or required sections are missing or empty"
+    },
+    {
       "command": "node scripts/index.mjs --check",
       "proves": "the package index includes current purposes, public API, registered frontier markers, manifest dependencies and source test counts; README and prose counts agree",
       "fails": "a stale package section, README table or generated count"
@@ -126,7 +131,7 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs",
+      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs",
       "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate",
       "fails": "a regression in a documentation generator or check mode or protected-region gate regression"
     },

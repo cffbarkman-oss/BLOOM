@@ -551,7 +551,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
 | `nonstore` | `scripts/handoff-index.mjs` | `2e7ed4f8e34be3f4-e178dc444f31f4b5-9994be3a90192cc1-826f86552a82e71b` |
-| `nonstore` | `scripts/index.mjs` | `39a3b878c3a41b91-23213eb2e7e1523c-d9124c132946e4d3-737d54284cfcd95a` |
+| `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
 | `nonstore` | `scripts/ledger-refs-check.mjs` | `ce3e9ca833a0f544-0e72f2ab1c3c184f-ad8f11bf4fd07316-3944415c3b9aef62` |
@@ -565,6 +565,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/migrations-check.mjs` | `5574256495b7cf8d-5a9b3e6696b64442-1846659db407c54a-8d49da85dba281f7` |
 | `nonstore` | `scripts/openapi-compat.mjs` | `e2460d7b59a9f726-59f105640190642e-c5c4a4f2263ad5ec-9a5d4f018a4d34bb` |
 | `nonstore` | `scripts/openapi.mjs` | `165fcc6bd3fa1797-8aec583a2ee6f496-542ff130e2f62f57-37a446ad7b02f0fb` |
+| `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
 | `nonstore` | `scripts/package-sections.mjs` | `5a93cf9ee0fadab7-c8a8c63c3593d977-1b92aab16470dbe0-3236a633014ff757` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
 | `nonstore` | `scripts/project-docs.mjs` | `55fe99227dc1b342-1a3125d17fd49cc8-53a708dbb981e05d-f832d566caff8439` |

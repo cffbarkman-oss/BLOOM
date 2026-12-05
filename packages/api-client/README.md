@@ -1,9 +1,16 @@
 # @bark/api-client
 
+## Purpose
+
 Standalone, zero-dependency TypeScript client for the Bark HTTP contract.
 Generated operation and wire types come from `docs/openapi.json`; regenerate
 that document **and** `src/generated.ts` with `node scripts/openapi.mjs --write`
 after building the API package.
+
+## Public API
+
+The [public source entry](src/index.ts) exports `BarkApiClient`,
+`ApiClientError`, `FetchTransport`, `schemaProblems` and generated wire types.
 
 ```ts
 import { BarkApiClient, ApiClientError } from "@bark/api-client";
@@ -41,5 +48,34 @@ persisted trade payloads and heterogeneous model evidence values are unknown
 until interpreted with their applicable evidence contract. Unknown or
 unavailable evidence is not a zero balance or an authorization.
 
+## Stability
+
 The OpenAPI contract describes existing scaffold/read behavior, not production
 readiness or permission to trade.
+
+Code written and tests passing are distinct from independent review and
+production readiness.
+
+## Frontier markers
+
+Package-specific registered frontier item IDs: F3, F5, F9.
+See the [frontier TODO registry](../../docs/frontier-todos.md) for exact source
+and test sites and the [frontier design index](../../docs/frontier/README.md)
+for acceptance limits. Financial effects remain locally denied.
+
+## Tests
+
+Offline synthetic HTTP fixtures verify operation inputs, blocked operations,
+response schemas, error classification and release 1/2 read contracts.
+From the repository root, with the locked development dependencies installed:
+
+```sh
+npm run build
+node --test packages/api-client/dist/test/*.test.js
+```
+
+## Further reading
+
+- [HTTP API](../../docs/http-api.md)
+- [OpenAPI contract](../../docs/openapi.json)
+- [API changelog](../../docs/api-changelog.md)
