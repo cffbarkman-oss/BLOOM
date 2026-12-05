@@ -19,5 +19,8 @@
     "@bark/frontier-gates": "0.1.0",
     "@bark/projection": "0.1.0"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@bark/txbuilder": "0.1.0"
+  }
 }

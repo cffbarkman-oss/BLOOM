@@ -42,7 +42,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/frontier-gates](../packages/frontier-gates/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/frontier-ledger](../packages/frontier-ledger/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/ledger](../packages/ledger/package.json) | — | — | — |
 | [@bark/frontier-reconcile](../packages/frontier-reconcile/package.json) | [@bark/frontier-fees](../packages/frontier-fees/package.json), [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/lifecycle](../packages/lifecycle/package.json) | — | — | — |
-| [@bark/frontier-solana](../packages/frontier-solana/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/projection](../packages/projection/package.json) | — | — | — |
+| [@bark/frontier-solana](../packages/frontier-solana/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/projection](../packages/projection/package.json) | — | — | [@bark/txbuilder](../packages/txbuilder/package.json) |
 | [@bark/frontier-wallet](../packages/frontier-wallet/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/server](../packages/server/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/harness](../packages/harness/package.json) | — | — | — | [@bark/api](../packages/api/package.json), [@bark/community](../packages/community/package.json), [@bark/curve](../packages/curve/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/paper](../packages/paper/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json), [@bark/runner](../packages/runner/package.json), [@bark/server](../packages/server/package.json), [@bark/support](../packages/support/package.json) |
 | [@bark/indexer](../packages/indexer/package.json) | [@bark/stream](../packages/stream/package.json) | — | — | — |
@@ -191,7 +191,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ## Testing strategy
 
-The suite is offline and deterministic: **3757 tests, no network**.
+The suite is offline and deterministic: **3760 tests, no network**.
 
 Three tiers:
 

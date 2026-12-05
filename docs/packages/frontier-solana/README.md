@@ -6,7 +6,7 @@ outside its wholly protected package directory to preserve the wave-3
 
 ## Purpose
 
-Read-only Raydium instruction-data fixtures for F6 qualification.
+Read-only Raydium instruction decoding and disabled fixed-account planners for F6 review.
 
 ## Public API
 
@@ -22,4 +22,4 @@ Markers for this package are recorded in the [Frontier TODO registry](../../fron
 
 ## Tests
 
-2 test file(s) under `packages/frontier-solana/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.
+Four offline test files cover argument decoding, fixed-account plans, recorded devnet parity and conduct measurements. Synthetic cases carry `synthetic: true`. Recorded devnet fixtures carry `recorded: true` and `synthetic: false`.

@@ -31,8 +31,8 @@ A09 decoder. [Archive licence](https://github.com/raydium-io/raydium-docs-v1/blo
 
 | IDL and scope | SHA-256 of downloaded JSON | Decoder use |
 | --- | --- | --- |
-| [LaunchLab 2026-09-09](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json) | `94f2405a89d172ef6cf632682076455dba927f9c103ed32178d0b237c643b3bb` | Exact-in buy and sell instruction data only. Each IDL account list ends at its fifteenth entry. |
-| [CPMM 2026-10-30](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/cpmm/2026-10-30/raydium_cp_swap.json) | `e970d765469559c62089c0cf0bdceb6524c36eb9fd1ae7244d1ef85dd3afcaac` | Base-input swap instruction data only. |
+| [LaunchLab 2026-09-09](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json) | `94f2405a89d172ef6cf632682076455dba927f9c103ed32178d0b237c643b3bb` | Exact-in buy and sell arguments and the fixed A09b account mapping. Each IDL account list ends at its fifteenth entry. |
+| [CPMM 2026-10-30](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/cpmm/2026-10-30/raydium_cp_swap.json) | `e970d765469559c62089c0cf0bdceb6524c36eb9fd1ae7244d1ef85dd3afcaac` | Base-input swap arguments and the 13 fixed A09b account roles. |
 
 The LaunchLab report of mandatory trade remaining accounts comes from
 Raydium documentation under CC-BY-4.0. That source falls outside A09's

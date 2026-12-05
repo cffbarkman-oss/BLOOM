@@ -311,6 +311,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs)
 - [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs)
 - [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs)
+- [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
 - [scripts/handoff-index.test.mjs](../../scripts/handoff-index.test.mjs)
@@ -746,6 +747,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `https · api.devnet.solana.com` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `http · fixture.invalid`, `https · api.devnet.solana.com` |
 | [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `http · 127.0.0.1` |
+| [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `https · api.devnet.solana.com` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `https · api.dexscreener.com` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `https · api.dexscreener.com` |
 | [scripts/liquidity-watch.mjs](../../scripts/liquidity-watch.mjs) | `https · api.dexscreener.com` |
@@ -796,6 +798,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `fetch(endpoint)` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `fetch((constructed or configured))` |
 | [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `listen(0, bind: 127.0.0.1)` |
+| [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `fetch(endpoint)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `fetch(source)` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `fetch((constructed or configured))` |
 | [scripts/liquidity-watch.mjs](../../scripts/liquidity-watch.mjs) | `fetch((constructed or configured))` |
@@ -925,7 +928,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-reconcile/src/journal.synthetic.ts](../../packages/frontier-reconcile/src/journal.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
 | [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |
-| [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments` |
+| [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments`, `decodeRaydiumInstruction` |
 | [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.stringify` |
 | [packages/frontier-wallet/src/gate.ts](../../packages/frontier-wallet/src/gate.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-wallet/src/proof.ts](../../packages/frontier-wallet/src/proof.ts) | `BigInt`, `Buffer.from` |
@@ -1135,6 +1138,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `.json`, `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `.json`, `JSON.stringify` |
+| [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
