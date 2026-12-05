@@ -7,6 +7,7 @@
 | frontier-ledger | @bark/frontier-gates | 0.1.0 | MIT, owner decision and synthetic assumption guards |
 | frontier-ledger | @bark/ledger | 0.1.0 | MIT, accounting interfaces and offline property harness |
 | frontier-solana | @bark/frontier-gates | 0.1.0 | MIT, Q01 assumption and decision guards |
+| frontier-solana | @bark/projection | 0.1.0 | MIT, projection event types for offline F11 measurement |
 | frontier-wallet | @bark/frontier-gates | 0.1.0 | MIT, Q02/Q05 profile and cluster guards |
 | frontier-wallet | @bark/server | 0.1.0 | MIT, type-only recon identity interface |
 | frontier-wallet | @bark/solana | 0.1.0 | MIT, public-address encoding and point validation |

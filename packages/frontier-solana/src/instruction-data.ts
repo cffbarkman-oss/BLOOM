@@ -1,5 +1,7 @@
 import { requireAssumption } from "@bark/frontier-gates/decisions";
 
+import { checkPlannerOptions, type PlannerOptions } from "./conduct.js";
+
 // IDL file hashes and MIT notice are recorded in docs/frontier/DEPENDENCIES.md.
 // Internal data-only decoder. Mint identities, decimals, account privileges,
 // fees paid, and actual receipts cannot be determined from these arguments.
@@ -12,7 +14,8 @@ const layouts = [
   { program: cpmm, discriminator: "8fbe5adac41e33de", action: "swap_base_input" },
 ] as const;
 
-export function decodeRaydiumArguments(program: string, data: Uint8Array) {
+export function decodeRaydiumArguments(program: string, data: Uint8Array, options?: PlannerOptions) {
+  checkPlannerOptions(options);
   requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
   const tag = Buffer.from(data.subarray(0, 8)).toString("hex");
   const layout = layouts.find(candidate => candidate.program === program && candidate.discriminator === tag);

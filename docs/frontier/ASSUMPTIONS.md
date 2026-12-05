@@ -37,3 +37,4 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A12](../handoff/astra-A12-f7-liquidity-controller.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | STOP at lifetime custody assessment. The retained controller upgrade key can change principal policy. |
 | [A13](../handoff/astra-A13-f8-migration.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION | STOP before runtime use. The A14 fee destination and rights contract is missing. |
 | [A14](../handoff/astra-A14-f10-onchain-settlement.md) | ASSUME-SETTLEMENT-OPTION-3, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q06-UNASSIGNED | STOP at funding proof. Neither candidate supplies qualified segregated backing for a creator payout. |
+| [A15](../handoff/astra-A15-f11-conduct-mev.md) | ASSUME-Q04-NONE | Offline conduct measurement. All F6 control selections require written Q04 and G8 review. |
