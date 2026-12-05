@@ -124,13 +124,16 @@ function declaredDate(text) {
 function collectParts(documents) {
   const parts = [];
   for (const { file, text } of documents) {
-    // Prompt 53 explicitly requires a separate claim-evidence report in this
-    // directory. It is a companion, not a handoff with its own prompt/counts.
+    // Explicitly requested companion reports share their numbered handoff's
+    // index row; do not create fictitious prompts or test counts for them.
     // Keep strict filename validation for every other Markdown document.
-    if (file === "VERIFY-24-29.md") {
-      const owner = documents.find(doc => doc.file === "wave3-53-verify-ingest-read-paths.md");
-      if (!owner || !owner.text.includes("](VERIFY-24-29.md)")) {
-        throw new Error("verification companion must be linked from wave3-53 handoff");
+    const ownerFile = file === "VERIFY-24-29.md" ? "wave3-53-verify-ingest-read-paths.md"
+      : file === "WAVE3-STATUS.md" || file === "WAVE3-REVIEW-CHECKLIST.md"
+        ? "wave3-79-wave3-consolidation.md" : undefined;
+    if (ownerFile) {
+      const owner = documents.find(doc => doc.file === ownerFile);
+      if (!owner || !owner.text.includes("](" + file + ")")) {
+        throw new Error(file + " companion must be linked from " + ownerFile);
       }
       continue;
     }

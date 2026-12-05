@@ -146,3 +146,20 @@ test("the verification companion belongs to the numbered handoff, not a separate
   assert.throws(() => renderIndex([report], new Map()), /companion/);
   assert.throws(() => renderIndex([handoff, { file: "unrecognized.md", text: simple }], new Map()), /unrecognized handoff/);
 });
+
+test("wave3 consolidation companions belong to the numbered handoff and require links", () => {
+  const companions = [
+    { file: "WAVE3-STATUS.md", text: "# Synthetic status" },
+    { file: "WAVE3-REVIEW-CHECKLIST.md", text: "# Synthetic checklist" },
+  ];
+  const handoff = {
+    file: "wave3-79-wave3-consolidation.md",
+    text: simple + "\n[Status](WAVE3-STATUS.md)\n[Review](WAVE3-REVIEW-CHECKLIST.md)\n",
+  };
+  assert.equal(renderIndex([handoff, ...companions], new Map()), renderIndex([handoff], new Map()));
+  for (const companion of companions) {
+    assert.throws(() => renderIndex([companion], new Map()), /companion/);
+    assert.throws(() => renderIndex([{ ...handoff, text: simple }, companion], new Map()), /companion/);
+  }
+  assert.throws(() => renderIndex([handoff, { file: "WAVE3-OTHER.md", text: simple }], new Map()), /unrecognized handoff/);
+});

@@ -101,4 +101,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-75](wave3-75-product-analytics-events.md) | 2026-12-05 | `3ae1306` | 3,650 / 3,517 / 133 / 0 | None recorded |
 | [wave3-76](wave3-76-ingest-replay-tooling.md) | 2026-12-05 | `2727583` | 3,686 / 3,551 / 135 / 0 | None recorded |
 | [wave3-77](wave3-77-f13-review-packet.md) | 2026-12-05 | `0019907` | 3,686 / 3,551 / 135 / 0 | None recorded |
-| [wave3-78](wave3-78-docs-adrs-runbooks.md) | 2026-12-05 | `Prompt: wave3-78` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave3-78](wave3-78-docs-adrs-runbooks.md) | 2026-12-05 | `1957b62` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave3-79](wave3-79-wave3-consolidation.md) | 2026-12-05 | `Prompt: wave3-79` | 3,686 / 3,551 / 135 / 0 | None recorded |
