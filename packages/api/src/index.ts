@@ -35,3 +35,7 @@ export type { WalletTrackingRecord, WalletTrackingPage, WalletTrackingInput, Wal
 export type { ModerationTargetKind, ModerationReasonCode, ModerationPolicyArea, ModerationSeverity, ModerationDecisionAction, ModerationTargetDto,
   ModerationReportInput, ModerationDecisionInput, ModerationAppealInput, ModerationAppealReviewInput,
   ModerationReceiptDto, ModerationSweepDto, ModerationCaseDto, ModerationCasePage } from "./wire-moderation.js";
+
+export type { CreatorMetadata, CreatorDraftInput, CreatorDraftVersion, CreatorValidationReport, CreatorValidationIssue,
+  CreatorMediaInput, CreatorMediaRecord, CreatorSubmitInput, CreatorLaunchRequest, CreatorContentSnapshotDto,
+  CreatorAnnouncementEditInput, CreatorAnnouncementPublishInput, CreatorAnnouncementRevision, CreatorAnnouncementSnapshot } from "./wire-creator.js";

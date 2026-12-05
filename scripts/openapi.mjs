@@ -15,7 +15,7 @@ const idempotency = { type: "string", minLength: 1, maxLength: 128, pattern: "^[
 // Use distinct named HTTP schemes for non-OAuth scopes; security arrays stay empty per OAS.
 const scopesFor = route => route.auth === "none" ? [] : [
   route.launchpadScope ?? route.requiredScope ?? route.marketScope ?? route.intelScope ?? route.r1Scope ?? route.r2Scope ??
-  (route.socialScope !== undefined || route.notifyScope !== undefined || route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined ? "read" : route.method === "POST" ? "trade" : "read"),
+  (route.socialScope !== undefined || route.notifyScope !== undefined || route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined ? "read" : route.method === "POST" ? "trade" : "read"),
   ...(route.socialScope !== undefined ? ["social:principal"] : []),
   ...(route.notifyScope !== undefined ? ["notification:principal"] : []),
   ...(route.searchScope !== undefined ? ["search:principal"] : []),
@@ -26,6 +26,7 @@ const scopesFor = route => route.auth === "none" ? [] : [
     ...(route.moderationScope === "read+moderation-decision" ? ["moderation:moderator"] : []),
     ...(route.moderationScope === "read+appeal-review" ? ["moderation:independent-reviewer"] : []),
     ...(route.method === "POST" ? ["moderation:write"] : [])] : []),
+  ...(route.creatorScope !== undefined ? ["creator:principal", ...(route.creatorScope === "read+creator-write" ? ["creator:write"] : [])] : []),
   ...(route.r1Scope !== undefined ? ["launchpad:read"] : []),
   ...(route.socialScope === "read+social-write" || route.notifyScope === "read+social-write" || route.walletTrackingScope === "read+social-write" ? ["social:write"] : []),
 ];
@@ -43,7 +44,7 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     const surface = surfaces[route.path];
     if (!shape || !surface || seen.has(route.path)) throw new Error("missing or duplicate wire/surface entry: " + route.path);
     seen.add(route.path);
-    const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.socialScope ?? route.r1Scope ?? route.r2Scope ?? route.notifyScope ?? route.searchScope ?? route.walletTrackingScope ?? route.moderationScope;
+    const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.socialScope ?? route.r1Scope ?? route.r2Scope ?? route.notifyScope ?? route.searchScope ?? route.walletTrackingScope ?? route.moderationScope ?? route.creatorScope;
     if (scope !== undefined) {
       const expectedStatus = route.launchpadScope !== undefined
         ? route.description.endsWith("(frontier pending)") ? "frontier-pending" : "scaffold"
@@ -59,7 +60,7 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
       ({ name: match[1], in: "path", required: true, schema:
         route.walletTrackingScope !== undefined && match[1] === "trackingId"
           ? { type: "string", pattern: "^[0-9a-f]{64}$" }
-          : route.moderationScope !== undefined && match[1] === "reportId"
+          : (route.moderationScope !== undefined && match[1] === "reportId") || route.creatorScope !== undefined
             ? { type: "string", minLength: 1, maxLength: 256, pattern: "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$" }
             : { type: "string", minLength: 1 } }));
     for (const [name, query] of Object.entries(shape.query ?? {})) params.push({
@@ -97,7 +98,7 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
         ...error("Credential missing or invalid"),
         headers: { "WWW-Authenticate": { required: true, schema: { type: "string", enum: ["Bearer"] } } },
       };
-      if (route.launchpadScope || route.marketScope === "admin" || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.requiredScope)
+      if (route.launchpadScope || route.marketScope === "admin" || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.requiredScope)
         responses["403"] = error("Required grant missing");
     }
     responses["404"] = error("Record not found or route disabled");
@@ -113,16 +114,16 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     // surface, social.md, social-messaging.md and observability.md. A bounded
     // history window has a conditional policy instead (see its headers above).
     for (const [code, result] of Object.entries(responses)) {
-      if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope ||
+      if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope ||
           route.requiredScope === "admin" || (route.path === "/health" && code === "200")) {
         result.headers = { ...result.headers, "Cache-Control": { required: true,
           schema: { type: "string", const: "no-store" }, description: "Do not store this response." } };
       }
       // The process-wide limiter can return early before route dispatch. Only
       // a dispatched search response adds the referrer directive.
-      if (route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined) {
+      if (route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined) {
         result.headers = { ...result.headers, "Referrer-Policy": { required: false,
-          schema: { type: "string", const: "no-referrer" }, description: route.searchScope !== undefined ? "Search responses suppress referrer data." : route.walletTrackingScope !== undefined ? "Wallet tracking responses suppress referrer data." : "Moderation responses suppress referrer data." } };
+          schema: { type: "string", const: "no-referrer" }, description: route.searchScope !== undefined ? "Search responses suppress referrer data." : route.walletTrackingScope !== undefined ? "Wallet tracking responses suppress referrer data." : route.moderationScope !== undefined ? "Moderation responses suppress referrer data." : "Creator content responses suppress referrer data." } };
       }
     }
     const operation = {

@@ -14,13 +14,14 @@ import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
+import { creatorFixture, creatorBinding, syntheticCreatorProject, syntheticCreatorAnnouncement } from "./fixtures/creator-contract.synthetic.js";
 import { moderationOptions } from "./fixtures/moderation-contract.synthetic.js";
 import { searchFixture } from "./fixtures/search-contract.synthetic.js";
 import { notificationFixture } from "./fixtures/notifications-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
-import { CommunityQueries, InMemoryCommunityRepository, PreferenceStore, SocialBackend, type CommunityIdentity, type RoleGrant } from "@bark/community";
+import { CommunityQueries, InMemoryCommunityRepository, ModerationWorkspace, PreferenceStore, SocialBackend, type CommunityIdentity, type RoleGrant } from "@bark/community";
 import { PrivateWatchlistStore } from "@bark/market";
 
 interface OperationDocument {
@@ -64,6 +65,11 @@ const r1Cases: ReadCase[] = [
   })),
 ];
 
+const creatorCases: ReadCase[] = [
+  { path: "/v1/creator/projects/:projectId/content", params: { projectId: syntheticCreatorProject }, token },
+  { path: "/v1/creator/projects/:projectId/announcements/:announcementId",
+    params: { projectId: syntheticCreatorProject, announcementId: syntheticCreatorAnnouncement }, token },
+];
 const moderationCases: ReadCase[] = [
   { path: "/v1/moderation/queue", query: { limit: 1, policyArea: "community", severity: "medium" }, token },
   { path: "/v1/moderation/cases", query: { limit: 1 }, token },
@@ -199,7 +205,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -300,7 +306,8 @@ test("every registered GET succeeds on seed data via the standalone client and v
   const serviceServer = serverFor({ store, now: fixture.clock, keys: social.keys, social: social.social,
     market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
     notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key"),
-    moderation: moderationOptions(social.social.backend, "synthetic-system-key") });
+    moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
+    creator: creatorFixture(fixture.clock, social.social.backend.workspace).options("synthetic-system-key") });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
   await draftClient.request("POST /launchpad/projects", { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-seed-draft" });
@@ -310,7 +317,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases];
+  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases];
   const covered = [...legacy.cases, ...serviceCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -376,6 +383,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["POST", "/v1/moderation/reports/:reportId/appeal", "/v1/moderation/reports/synthetic-id/appeal"],
     ["POST", "/v1/moderation/reports/:reportId/appeal-decision", "/v1/moderation/reports/synthetic-id/appeal-decision"],
     ["POST", "/v1/moderation/escalate-overdue", "/v1/moderation/escalate-overdue"],
+    ...ROUTES.filter(route => route.creatorScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
     ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
     ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
@@ -451,6 +459,65 @@ test("moderation workflow responses match OpenAPI and preserve privacy", async t
   assert.equal(result.status, "appeal-overturned");
   assert.ok(backend.service.post(reporter, post.id));
   assert.equal(backend.workspace!.auditCheckpoint().count, 5);
+});
+
+test("creator content mutations match OpenAPI and record only local synthetic metadata and publication", async t => {
+  let time = now;
+  const clock = () => time;
+  const moderation = new ModerationWorkspace(new InMemoryCommunityRepository(() => new Date(time * 1000).toISOString()), {
+    synthetic: true, clock, ownerOf: () => creatorBinding.principalId, canReport: () => false,
+    slaSeconds: { low: 120, medium: 60, high: 10 },
+  });
+  const local = creatorFixture(clock, moderation);
+  const keys = new KeyStore([{
+    id: "synthetic-creator-key", hash: hashKey(token), prefix: "synthetic", scopes: ["read"],
+    label: "synthetic creator fixture", createdAt: now, expiresAt: null,
+  }]);
+  const server = serverFor({ store: storeFor(t), keys, now: clock, creator: local.options("synthetic-creator-key") });
+  const call = transport(server, token);
+  const prefix = "/v1/creator/projects/:projectId";
+  const concrete = (path: string) => origin + (prefix + path)
+    .replace(":projectId", syntheticCreatorProject).replace(":announcementId", syntheticCreatorAnnouncement);
+  const write = async (path: string, retry: string, body: unknown, status = 200) => {
+    const route = prefix + path;
+    const op = operationFor("POST", route)!;
+    assert.equal(op["x-client"], "excluded");
+    const response = await call(concrete(path), { method: "POST", headers: {
+      "Content-Type": "application/json", "Idempotency-Key": retry,
+    }, body: JSON.stringify(body) });
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    return checkResponse("POST", route, response, status);
+  };
+  const media = await write("/media", "synthetic-media", { sha256: "a".repeat(64), mimeType: "image/png", sizeBytes: 640 }) as { id: string };
+  const metadata = { ...local.metadata, mediaIds: [media.id] };
+  const draft = await write("/drafts", "synthetic-draft-edit", { expectedVersion: 1, metadata }) as
+    { version: number; validation: { status: string } };
+  assert.equal(draft.version, 2);
+  assert.equal(draft.validation.status, "valid");
+  const pending = await write("/submit", "synthetic-submit-pending", { draftVersion: 2 }) as { status: string };
+  assert.equal(pending.status, "frontier-pending (F6/F8/F9)");
+  assert.deepEqual(await write("/submit", "synthetic-submit-pending", { draftVersion: 2 }), pending);
+  await write("/submit", "synthetic-submit-pending", { draftVersion: 1 }, 409);
+  const history = await checkResponse("GET", prefix + "/content", await call(concrete("/content")), 200) as {
+    drafts: unknown[]; media: unknown[]; launchRequests: unknown[];
+  };
+  assert.equal(history.drafts.length, 2);
+  assert.deepEqual(history.media, [media]);
+  assert.deepEqual(history.launchRequests, [pending]);
+
+  const path = "/announcements/:announcementId";
+  const schedule = await write(path + "/revisions", "synthetic-schedule", {
+    expectedVersion: 1, text: "Synthetic announcement update", publishAt: now + 10,
+  }) as { status: string };
+  assert.equal(schedule.status, "scheduled");
+  await write(path + "/publish", "synthetic-publish-early", { expectedVersion: 2 }, 409);
+  time += 10;
+  const publication = await write(path + "/publish", "synthetic-publish-due", { expectedVersion: 2 }) as
+    { status: string; publication: { version: number; publishedAt: number } };
+  assert.equal(publication.status, "published-local");
+  assert.deepEqual(publication.publication, { version: 2, publishedAt: time });
+  assert.deepEqual(await checkResponse("GET", prefix + path, await call(concrete(path)), 200), publication);
+  assert.equal(moderation.auditCheckpoint().count, 0, "local publication did not create a staff decision");
 });
 
 test("notification acknowledgement returns a documented owned result and is naturally replay-safe", async t => {
@@ -562,7 +629,7 @@ test("seeded ordinary request variations preserve every registered route contrac
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
   const tracking = walletTrackingFixture(now);
-  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases].map(value => [value.path, value]));
+  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
@@ -574,6 +641,7 @@ test("seeded ordinary request variations preserve every registered route contrac
       search: searchFixture(now).options("synthetic-system-key"),
       walletTracking: tracking.options("synthetic-system-key"),
       moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
+      creator: creatorFixture(() => requestNow, social.social.backend.workspace).options("synthetic-system-key"),
       social: { ...social.social, bind(id) {
         const binding = social.social.bind(id);
         return binding && { ...binding, canWrite: true };
@@ -611,7 +679,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   for (const [index, route] of ROUTES.entries()) {
     requestNow += route.rateLimit.windowSeconds;
     const read = reads.get(route.path);
-    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope) ? token : route.socialScope
+    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope) ? token : route.socialScope
       ? social.cases[0]!.token : legacy.token);
     await fc.assert(fc.asyncProperty(variations, async sample => {
       const actualMethod = sample.registeredMethod ? route.method : "PUT";

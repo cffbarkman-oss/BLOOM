@@ -199,3 +199,22 @@ against the base of the PR or push, not only the generated file in the checkout.
   comparing to its earlier baseline.
 - Contract: b0c99c42d6fee402cdb08c71909a45dca8693eccc3d2dff0eade61dfd7e67bdf -> 2b62488bfbc8284f10b855e7fb87526639b63a81eb436e9ec05d766417bc1114
 - Contract: c70644617de4e3c48ae20f431c179cc24ad2f218dd852e85ffed3545397b78cf -> 2b62488bfbc8284f10b855e7fb87526639b63a81eb436e9ec05d766417bc1114
+
+## 0.1.0 — 2026-12-05 (creator content records, wave3-67)
+
+- Adds seven private, opt-in synthetic routes under
+  `/v1/creator/projects/{projectId}`: metadata revision history, media
+  descriptors, draft submission records and announcement scheduling/edit
+  history with local publication markers. Exact ordinary read scope plus an
+  explicit current host-bound owner is required. Mutations require an
+  additional creator-write grant and an idempotency key.
+- Draft validation is structural and local, not identity verification or
+  launch approval. Media descriptors contain hash, MIME type and byte size
+  only; no upload or content inspection. Submit records only
+  `frontier-pending (F6/F8/F9)`; it never creates, signs or sends anything.
+  Announcement admission and local publication are not public delivery.
+- All responses are private/no-store. The standalone client supports the
+  two reads; every creator mutation is excluded. Existing route shapes
+  and grants are unchanged. Prior wave3-66 social-label schema changes
+  remain acknowledged when comparing to its earlier baseline.
+- Contract: b0c99c42d6fee402cdb08c71909a45dca8693eccc3d2dff0eade61dfd7e67bdf -> 3e545322f3d613e00cd8f982f986f1bbd6014dc3821ee0af8f240dc2199b6b5a

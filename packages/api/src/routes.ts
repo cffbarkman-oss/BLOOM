@@ -20,6 +20,9 @@ export type SocialScope = "read" | "read+social-write";
 /** Host-bound moderation roles are separate from ordinary key scopes. */
 export type ModerationScope = "read+moderation-queue" | "read+moderation-own" | "read+reporter-write" | "read+moderation-staff" | "read+moderation-decision" | "read+appeal-review";
 
+/** Owner-scoped, synthetic creator content; separate from launch grants. */
+export type CreatorScope = "read+creator" | "read+creator-write";
+
 export type Method = "GET" | "POST";
 
 export type AuthMode = "none" | "key";
@@ -51,6 +54,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   walletTrackingScope?: SocialScope;
   /** Synthetic local moderation workspace; staff/independent review are separate grants. */
   moderationScope?: ModerationScope;
+  /** Synthetic content only; no execution or market authority. */
+  creatorScope?: CreatorScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -340,6 +345,24 @@ export const MODERATION_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 20 }, description: "record overdue status without dispatching a page" },
 ];
 
+/** Private synthetic content records. No route issues or executes a launch. */
+export const CREATOR_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/v1/creator/projects/:projectId/content", auth: "key", creatorScope: "read+creator",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own metadata history, media descriptors and pending launch requests" },
+  { method: "POST", path: "/v1/creator/projects/:projectId/drafts", auth: "key", creatorScope: "read+creator-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record a versioned project metadata draft and its local validation report" },
+  { method: "POST", path: "/v1/creator/projects/:projectId/media", auth: "key", creatorScope: "read+creator-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record an owned media hash, MIME type and size only" },
+  { method: "POST", path: "/v1/creator/projects/:projectId/submit", auth: "key", creatorScope: "read+creator-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record a validated metadata submission as a pending launch request only" },
+  { method: "GET", path: "/v1/creator/projects/:projectId/announcements/:announcementId", auth: "key", creatorScope: "read+creator",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own announcement history and scheduling state" },
+  { method: "POST", path: "/v1/creator/projects/:projectId/announcements/:announcementId/revisions", auth: "key", creatorScope: "read+creator-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record an announcement draft or scheduled edit" },
+  { method: "POST", path: "/v1/creator/projects/:projectId/announcements/:announcementId/publish", auth: "key", creatorScope: "read+creator-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record a due local announcement publication after moderation checks" },
+];
+
 export const ROUTES: RouteDef[] = [
   {
     method: "GET",
@@ -454,6 +477,7 @@ export const ROUTES: RouteDef[] = [
   ...SEARCH_ROUTES,
   ...WALLET_TRACKING_ROUTES,
   ...MODERATION_ROUTES,
+  ...CREATOR_ROUTES,
 ];
 
 export interface RouteMatch {

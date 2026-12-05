@@ -1,0 +1,5 @@
+{
+  "synthetic": true,
+  "status": "local-planning-Q04",
+  "prohibitedWords": ["syntheticblockedword"]
+}

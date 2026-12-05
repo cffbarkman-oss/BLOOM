@@ -21,8 +21,43 @@ function rejectSecretFields(json: string): void {
   }
 }
 
+/** Optional strict integer-record transport: syntax was already validated
+ * by JSON.parse. Track duplicate names per object, including escaped names,
+ * and test the exact raw integer token before permitting Number coercion.
+ * Used by the creator routes, not a change to existing route contracts. */
+function checkStrictIntegerRecord(json: string): void {
+  const stack: (Set<string> | null)[] = [];
+  const invalid = () => { throw new LaunchpadInputError("bad_request", "invalid JSON record"); };
+  const tokens = /"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|[\[\]{}]/g;
+  for (const match of json.matchAll(tokens)) {
+    const token = match[0];
+    if (token === "{") stack.push(new Set());
+    else if (token === "[") stack.push(null);
+    else if (token === "}" || token === "]") stack.pop();
+    else if (token.startsWith('"')) {
+      let next = match.index! + token.length;
+      while (next < json.length && /\s/.test(json[next]!)) next += 1;
+      if (json[next] !== ":") continue;
+      const keys = stack.at(-1);
+      const key = JSON.parse(token) as string;
+      if (!keys || keys.has(key)) invalid();
+      keys!.add(key);
+    } else {
+      const number = Number(token);
+      if (!Number.isSafeInteger(number) || number < 0 || Object.is(number, -0)) invalid();
+      const [mantissa, exponentText = "0"] = token.split(/[eE]/);
+      const digits = mantissa!.replace(/[.-]/g, "");
+      if (!/[1-9]/.test(digits)) continue;
+      const exponent = Number(exponentText);
+      if (!Number.isSafeInteger(exponent)) invalid();
+      const fractionPlaces = (mantissa!.split(".")[1]?.length ?? 0) - exponent;
+      if (fractionPlaces > 0 && /[1-9]/.test(digits.slice(-fractionPlaces))) invalid();
+    }
+  }
+}
+
 /** Bounded JSON transport. Never echo a body or parsing error. */
-export async function readBody(req: IncomingMessage): Promise<{ body: unknown; hasBody: boolean }> {
+export async function readBody(req: IncomingMessage, strictIntegerRecord = false): Promise<{ body: unknown; hasBody: boolean }> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
@@ -44,5 +79,6 @@ export async function readBody(req: IncomingMessage): Promise<{ body: unknown; h
     throw new LaunchpadInputError("bad_request", "invalid JSON");
   }
   rejectSecretFields(json);
+  if (strictIntegerRecord) checkStrictIntegerRecord(json);
   return { body, hasBody: true };
 }

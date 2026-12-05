@@ -31,3 +31,5 @@ export type { SearchOptions } from "./routes/search/http.js";
 export type { WalletTrackingOptions, WalletTrackingPrincipalBinding } from "./routes/wallet-tracking/http.js";
 
 export type { ModerationOptions, ModerationPrincipalBinding } from "./routes/moderation/http.js";
+
+export type { CreatorOptions, CreatorPrincipalBinding } from "./routes/creator/http.js";

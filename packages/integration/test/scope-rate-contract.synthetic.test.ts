@@ -10,12 +10,13 @@ import { ROUTES, matchRoute, type ApiError, type LaunchpadScope, type RouteDef }
 import { schemaProblems, type Schema } from "@bark/api-client";
 import { hashKey, KeyStore, type Scope } from "@bark/auth";
 import { FileEventStore } from "@bark/runner";
-import { createServer, KeyIdentityProvider, type KeyBinding, type ServerOptions, type SocialPrincipalBinding, type NotificationPrincipalBinding, type ModerationPrincipalBinding } from "@bark/server";
+import { createServer, KeyIdentityProvider, type KeyBinding, type ServerOptions, type SocialPrincipalBinding, type NotificationPrincipalBinding, type ModerationPrincipalBinding, type CreatorPrincipalBinding } from "@bark/server";
 import { createFixture, now, projectId, token } from "./fixtures/launchpad.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { type SearchAudience } from "@bark/search";
 import { walletTrackingFixture } from "./fixtures/wallet-tracking-contract.synthetic.js";
+import { creatorFixture, creatorBinding, syntheticCreatorProject, syntheticCreatorAnnouncement } from "./fixtures/creator-contract.synthetic.js";
 import { moderationOptions, staffBinding, reviewBinding, ordinaryBinding } from "./fixtures/moderation-contract.synthetic.js";
 import { searchFixture } from "./fixtures/search-contract.synthetic.js";
 import { notificationFixture } from "./fixtures/notifications-contract.synthetic.js";
@@ -74,6 +75,7 @@ interface RequestCase {
   searchBinding?: SearchAudience;
   trackingBinding?: { userId: string; canWrite: boolean };
   moderationBinding?: ModerationPrincipalBinding;
+  creatorBinding?: CreatorPrincipalBinding;
 }
 /** Exercise the real request event with the same fixed local request each time.
  * No listeners, sockets, provider calls, signing, or effect-capable adapters. */
@@ -132,11 +134,17 @@ function setup(t: TestContext) {
   const notifications = notificationFixture(now);
   const search = searchFixture(now);
   const tracking = walletTrackingFixture(now);
+  const creator = creatorFixture(clock, social.social.backend.workspace);
   const launchpad = createFixture();
   const launchpadIdentity = launchpad.launchpad.identity.authenticate("Bearer " + token, now);
   assert.ok(launchpadIdentity);
   const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases].map(read => [read.path, read]));
   function requestFor(route: RouteDef): RequestCase {
+    if (route.creatorScope !== undefined) {
+      const info: ReadCase = { path: route.path, params: { projectId: syntheticCreatorProject, announcementId: syntheticCreatorAnnouncement } };
+      // Mutations still require their retry key and body after the host grant.
+      return { target: target(route, info), allowedStatus: route.method === "POST" ? 400 : 200, creatorBinding };
+    }
     if (route.moderationScope !== undefined) {
       return { target: target(route), allowedStatus: route.method === "GET" || route.path.endsWith("/escalate-overdue") ? 200 : 400,
         moderationBinding: route.moderationScope === "read+appeal-review" ? reviewBinding : staffBinding };
@@ -193,7 +201,7 @@ function setup(t: TestContext) {
     };
   }
   function create(scopes: Scope[], binding?: KeyBinding | null, socialBinding?: SocialPrincipalBinding | null,
-    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null) {
+    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null) {
     const keys = new KeyStore([{
       id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
       scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
@@ -209,6 +217,7 @@ function setup(t: TestContext) {
       search: { synthetic: true, backend: search.backend, bind: id => id === fixture.credentialId ? searchBinding ?? null : null },
       walletTracking: { synthetic: true, backend: tracking.backend, bind: id => id === fixture.credentialId ? trackingBinding ?? null : null },
       moderation: moderationOptions(social.social.backend, fixture.credentialId, moderationBinding ?? null),
+      creator: creator.options(fixture.credentialId, contentBinding ?? null),
     });
   }
   const binding = (scopes: LaunchpadScope[]): KeyBinding => ({
@@ -218,7 +227,7 @@ function setup(t: TestContext) {
 }
 
 function requiresNoStore(route: RouteDef, status: number): boolean {
-  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.requiredScope ||
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.requiredScope ||
       (route.path === "/health" && status === 200));
 }
 
@@ -259,6 +268,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
     const scopes: string[] = route.launchpadScope !== undefined ? [route.launchpadScope]
       : route.r1Scope !== undefined ? ["read", "launchpad:read"]
       : route.r2Scope !== undefined ? [route.r2Scope]
+      : route.creatorScope !== undefined ? ["read", "creator:principal", ...(route.creatorScope === "read+creator-write" ? ["creator:write"] : [])]
       : route.moderationScope !== undefined ? ["read", "moderation:principal",
         ...(route.moderationScope === "read+moderation-queue" ? ["moderation:queue"] : []),
         ...(route.moderationScope === "read+moderation-staff" ? ["moderation:staff"] : []),
@@ -284,7 +294,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
 
 test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
   const h = setup(t);
-  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined);
   for (const route of routes) {
     const request = h.requestFor(route);
     const required = legacyRequired(route);
@@ -435,6 +445,27 @@ test("workspace routes require exact read, host binding and distinct review role
   }
 });
 
+test("creator routes require exact read, current owner binding and an independent write grant", async t => {
+  const h = setup(t);
+  for (const route of ROUTES.filter(route => route.creatorScope !== undefined)) {
+    const request = h.requestFor(route);
+    assert.ok(request.creatorBinding);
+    assertResponse(await call(h.create([]), route, request, false), route, 401, label(route));
+    for (const scopes of subsets(legacyScopes)) for (const grant of ["unbound", "read-only", "write"] as const) {
+      const binding = grant === "unbound" ? null : { ...request.creatorBinding, canWrite: grant === "write" };
+      const permitted = scopes.includes("read") && binding !== null &&
+        (route.creatorScope !== "read+creator-write" || binding.canWrite);
+      assertResponse(await call(h.create(scopes, null, null, null, null, null, null, binding), route, request, true),
+        route, permitted ? request.allowedStatus : 403, label(route) + " " + JSON.stringify({ scopes, grant }));
+    }
+    if (route.method === "GET") {
+      const stranger = { principalId: "synthetic-unrelated-owner", canWrite: true };
+      assertResponse(await call(h.create(["read", "trade", "admin"], null, null, null, null, null, null, stranger), route, request, true),
+        route, 403, label(route) + " unrelated host principal");
+    }
+  }
+});
+
 test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
   for (const route of ROUTES) {
     // Each independent server has the same frozen local clock. Exercise a single
@@ -448,7 +479,7 @@ test("every route's declared window admits its budget, returns typed 429 at exha
       const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
       const server = h.create(scopes, h.binding([...launchpadScopes]),
         request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null);
+        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null);
       const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
       const context = label(route) + (authenticated ? " authorized" : " anonymous");
       for (let i = 0; i < max; i++) {

@@ -1540,6 +1540,97 @@
         "code": "not_implemented"
       },
       "evidenceShape": "{synthetic, recorded: true}; local status only, no page"
+    },
+    "/v1/creator/projects/:projectId/content": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "GET",
+      "scope": "read+creator",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owned synthetic metadata versions, validation reports, media descriptors and pending request references"
+    },
+    "/v1/creator/projects/:projectId/drafts": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Local metadata version and explicit validation report; not identity verification or launch authorization"
+    },
+    "/v1/creator/projects/:projectId/media": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Local hash, MIME and byte-size declaration; no upload or media inspection"
+    },
+    "/v1/creator/projects/:projectId/submit": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Immutable metadata-version request; frontier-pending (F6/F8/F9) only"
+    },
+    "/v1/creator/projects/:projectId/announcements/:announcementId": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "GET",
+      "scope": "read+creator",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owned announcement revisions, current schedule and moderation admission, local publication marker or null"
+    },
+    "/v1/creator/projects/:projectId/announcements/:announcementId/revisions": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owned announcement revision history; no automatic publication"
+    },
+    "/v1/creator/projects/:projectId/announcements/:announcementId/publish": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owned announcement history and local publication marker; no outward delivery"
     }
   }
 }

@@ -28,6 +28,7 @@ import { createSocialHandler, type SocialOptions } from "./routes/social/http.js
 import { createSearchHandler, type SearchOptions } from "./routes/search/http.js";
 import { createNotificationHandler, type NotificationOptions } from "./routes/notify/http.js";
 import { createModerationHandler, type ModerationOptions } from "./routes/moderation/http.js";
+import { createCreatorHandler, type CreatorOptions } from "./routes/creator/http.js";
 import { createWalletTrackingHandler, type WalletTrackingOptions } from "./routes/wallet-tracking/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter } from "./rate-limit.js";
@@ -75,6 +76,8 @@ export interface ServerOptions {
   walletTracking?: WalletTrackingOptions;
   /** Explicit synthetic moderation workspace sharing the configured SocialBackend. */
   moderation?: ModerationOptions;
+  /** Default-off synthetic creator content, without a launch effect port. */
+  creator?: CreatorOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -235,6 +238,15 @@ export function createServer(options: ServerOptions): Server {
   if (options.social && options.moderation && options.social.backend !== options.moderation.backend)
     throw new Error("Moderation and social routes must share a backend");
   const moderation = createModerationHandler(options.keys, options.moderation, limiter.consumeRoute, now);
+  // Creator scheduling, social posting and moderation routes must not split
+  // the active moderation workspace (including when moderation HTTP is off).
+  if (options.creator?.synthetic === true &&
+      ((options.moderation?.synthetic === true && options.moderation.backend.workspace !== undefined &&
+        options.creator.announcements.moderation !== options.moderation.backend.workspace) ||
+       (options.social?.backend.workspace !== undefined &&
+        options.creator.announcements.moderation !== options.social.backend.workspace)))
+    throw new Error("Creator announcements and moderation routes must share a workspace");
+  const creator = createCreatorHandler(options.keys, options.creator, limiter.consumeRoute, now);
   const walletTracking = createWalletTrackingHandler(options.keys, options.walletTracking, limiter.consumeRoute, now);
   const notifications = createNotificationHandler(options.keys, options.notifications, limiter.consumeRoute, now);
 
@@ -333,6 +345,13 @@ export function createServer(options: ServerOptions): Server {
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.creatorScope !== undefined) {
+        void creator(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
       if (match?.route.moderationScope !== undefined) {
         void moderation(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);

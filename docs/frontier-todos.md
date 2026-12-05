@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**246 markers** (one row per occurrence, in file and line order).
+**254 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -68,9 +68,17 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/cli/test/denomination.synthetic.test.ts:71](../packages/cli/test/denomination.synthetic.test.ts#L71) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/project-cmd.synthetic.test.ts:131](../packages/cli/test/project-cmd.synthetic.test.ts#L131) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/cli/test/read-cmd.synthetic.test.ts:419](../packages/cli/test/read-cmd.synthetic.test.ts#L419) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/src/announcement-scheduler.ts:106](../packages/community/src/announcement-scheduler.ts#L106) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/src/creator-content.ts:504](../packages/community/src/creator-content.ts#L504) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
+| [packages/community/src/creator-content.ts:505](../packages/community/src/creator-content.ts#L505) | [F8: Migration and graduation execution](frontier/migration.md) | Q01 |
+| [packages/community/src/creator-content.ts:506](../packages/community/src/creator-content.ts#L506) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/community/src/moderation-workspace.ts:203](../packages/community/src/moderation-workspace.ts#L203) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/moderation-workspace.ts:415](../packages/community/src/moderation-workspace.ts#L415) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/social-consent.ts:152](../packages/community/src/social-consent.ts#L152) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/test/announcement-scheduler.synthetic.test.ts:212](../packages/community/test/announcement-scheduler.synthetic.test.ts#L212) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/test/creator-content.synthetic.test.ts:292](../packages/community/test/creator-content.synthetic.test.ts#L292) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
+| [packages/community/test/creator-content.synthetic.test.ts:293](../packages/community/test/creator-content.synthetic.test.ts#L293) | [F8: Migration and graduation execution](frontier/migration.md) | Q01 |
+| [packages/community/test/creator-content.synthetic.test.ts:294](../packages/community/test/creator-content.synthetic.test.ts#L294) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/community/test/moderation-workspace.synthetic.test.ts:295](../packages/community/test/moderation-workspace.synthetic.test.ts#L295) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/moderation-workspace.synthetic.test.ts:297](../packages/community/test/moderation-workspace.synthetic.test.ts#L297) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/social-consent.synthetic.test.ts:124](../packages/community/test/social-consent.synthetic.test.ts#L124) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
