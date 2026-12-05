@@ -58,7 +58,7 @@ function localModule(file, specifier) {
 // Extract syntax rather than loading runtime code or relying on stale compiled declarations.
 // Named re-exports preserve the exported alias; wildcard re-exports link to their source.
 function readExports(root, dir, file) {
-  const source = ts.createSourceFile(file, readFileSync(join(root, "packages", dir, file), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const source = ts.createSourceFile(file, readFileSync(join(root, dir, file), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   if (source.parseDiagnostics.length) throw new Error(`cannot parse ${dir}/${file}`);
   const names = new Set();
   const reexports = [];
@@ -109,7 +109,7 @@ function collectNames(root, dir, file, seen = new Set()) {
 }
 
 const symbols = names => names.map(name => `\`${name}\``).join(", ");
-const sourceLink = (dir, file) => `[${file}](../packages/${dir}/${file})`;
+const sourceLink = (dir, file) => `[${file}](../${dir}/${file})`;
 
 function renderEntrypoint(root, dir, name, file) {
   const { names, reexports } = readExports(root, dir, file);
@@ -117,7 +117,7 @@ function renderEntrypoint(root, dir, name, file) {
   if (names.length) lines.push(`  - Declared: ${symbols(names)}.`);
   for (const reexport of reexports) {
     const label = reexport.file ? sourceLink(dir, reexport.file) : `\`${reexport.specifier}\``;
-    if (reexport.file) readFileSync(join(root, "packages", dir, reexport.file), "utf8"); // all source links must exist, even for named re-exports
+    if (reexport.file) readFileSync(join(root, dir, reexport.file), "utf8"); // all source links must exist, even for named re-exports
     const names = reexport.selected ?? (reexport.file ? collectNames(root, dir, reexport.file).filter(name => name !== "default") : undefined);
     lines.push(`  - ${reexport.typeOnly ? "Types only from " : "From "}${label}: ${names === undefined ? "all exports" : symbols([...names].sort()) || "no named exports"}.`);
   }
@@ -141,6 +141,7 @@ export function renderPackageSections(root, rows, registry) {
   ];
   for (const row of rows) {
     const manifest = row.manifest;
+    const path = row.path ?? "packages/" + row.dir;
     lines.push(`### ${row.name}`, "", `**Purpose:** ${row.description}`, "",
       `**Status:** code written${row.tests > 0 ? "; tests passing" : ""}`, "", "**Public API:**", "");
     if (manifest.exports) {
@@ -148,16 +149,16 @@ export function renderPackageSections(root, rows, registry) {
         if (subpath !== "." && !/^\.\/[a-zA-Z0-9/-]+$/.test(subpath)) throw new Error(`unsupported export subpath: ${row.name} ${subpath}`);
         const file = sourcePath(entry.types, subpath);
         if (file !== sourcePath(entry.default, subpath)) throw new Error(`type and runtime entrypoints diverge for ${row.name} ${subpath}`);
-        lines.push(...renderEntrypoint(root, row.dir, subpath === "." ? row.name : row.name + subpath.slice(1), file));
+        lines.push(...renderEntrypoint(root, path, subpath === "." ? row.name : row.name + subpath.slice(1), file));
       }
     } else if (manifest.bin) {
       for (const [command, target] of Object.entries(manifest.bin)) {
         const file = sourcePath(target);
-        readFileSync(join(root, "packages", row.dir, file), "utf8");
-        lines.push(`- Executable \`${command}\` (${sourceLink(row.dir, file)}); see the [command reference](commands.md).`);
+        readFileSync(join(root, path, file), "utf8");
+        lines.push(`- Executable \`${command}\` (${sourceLink(path, file)}); see the [command reference](commands.md).`);
       }
     } else {
-      lines.push(...renderEntrypoint(root, row.dir, row.name, sourcePath(manifest.main)));
+      lines.push(...renderEntrypoint(root, path, row.name, sourcePath(manifest.main)));
     }
     const items = [...(frontiers.get(row.dir) ?? [])].sort(([a], [b]) => Number(a.slice(1)) - Number(b.slice(1)));
     lines.push("", "**Frontier stubs / TODOs:** " + (items.length ? items.map(([id, item]) => `[${id}: ${item.title}](${item.design}) (${item.count} ${item.count === 1 ? "marker" : "markers"})`).join("; ") + "." : "No direct registered markers."), "");

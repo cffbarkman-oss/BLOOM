@@ -1,0 +1,31 @@
+{
+  "name": "@bark/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Fixture-only Night Orchard read workspace and accessible presentation components.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "scripts": {
+    "preview": "node dist/src/preview.js",
+    "test:browser": "node --test test/browser.mjs"
+  },
+  "dependencies": {
+    "@bark/api-client": "0.1.0",
+    "@bark/frontier-gates": "0.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild-wasm": "0.28.2",
+    "fast-check": "4.11.0",
+    "playwright-core": "1.56.1"
+  }
+}

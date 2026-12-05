@@ -11,6 +11,12 @@ import { fileURLToPath } from "node:url";
 import { parseSourceRows, classifySourceStatus } from "./source-rows.mjs";
 
 // Shared with the package index so the per-package rows and the prose use the same convention.
+export function workspaceDirectories(root) {
+  return ["packages", "apps"].filter(base => existsSync(join(root, base))).flatMap(base =>
+    readdirSync(join(root, base)).sort().map(dir => join(base, dir))
+      .filter(path => existsSync(join(root, path, "package.json"))));
+}
+
 export function countTests(packageDir) {
   const testDir = join(packageDir, "test");
   if (!existsSync(testDir)) return 0;
@@ -91,9 +97,7 @@ export function updateCounts({ root = process.cwd(), write = false, paths } = {}
       const original = read(path);
       files.set(path, { original, rendered: render(original) });
     };
-    const packageDirs = readdirSync(join(root, "packages"))
-      .map((dir) => join(root, "packages", dir))
-      .filter((dir) => existsSync(join(dir, "package.json")));
+    const packageDirs = workspaceDirectories(root).map(path => join(root, path));
     const packages = packageDirs.length;
     const tests = packageDirs.reduce((sum, dir) => sum + countTests(dir), 0);
     const systemTests = countTests(join(root, "packages/integration"));

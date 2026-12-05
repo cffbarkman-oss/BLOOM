@@ -9,14 +9,14 @@
  * Usage: node scripts/index.mjs [--check]
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { countTests, updateCounts } from "./counts.mjs";
+import { countTests, updateCounts, workspaceDirectories } from "./counts.mjs";
 import { renderPackageSections } from "./package-sections.mjs";
 import { readmePath as packageReadmePath } from "./package-readmes.mjs";
 
 const ROOT = process.cwd();
-const packagesDir = join(ROOT, "packages");
+
 
 const ledger = JSON.parse(readFileSync(join(ROOT, "docs/claims.json"), "utf8"));
 const usedBy = new Map();
@@ -30,19 +30,21 @@ for (const item of ledger.items) {
 
 const { wholePaths } = JSON.parse(readFileSync(join(ROOT, "docs/audit/protected-regions.json"), "utf8"));
 const rows = [];
-for (const dir of readdirSync(packagesDir).sort()) {
-  const manifestPath = join(packagesDir, dir, "package.json");
+for (const path of workspaceDirectories(ROOT)) {
+  const dir = path.split("/")[1];
+  const manifestPath = join(ROOT, path, "package.json");
   if (!existsSync(manifestPath)) continue;
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  const deps = Object.keys(manifest.dependencies ?? {}).filter((d) => d.startsWith("@bark/"));
+  const deps = Object.keys(manifest.dependencies ?? {});
   rows.push({
     manifest,
+    path,
     name: manifest.name,
     dir,
     readme: packageReadmePath(ROOT, dir, wholePaths),
     description: manifest.description ?? "",
     license: manifest.license ?? "UNKNOWN",
-    tests: countTests(join(packagesDir, dir)),
+    tests: countTests(join(ROOT, path)),
     deps,
     usedBy: usedBy.get(dir) ?? [],
   });
@@ -63,7 +65,7 @@ const renderedTable = [
   tableStart,
   "| Package | What it gives Bark | Runtime deps |",
   "| --- | --- | --- |",
-  ...rows.map((row) => "| [" + row.name + "](" + (row.readme.startsWith("docs/") ? row.readme : "packages/" + row.dir) + ") | " + row.description + " | " + (row.deps.length > 0 ? row.deps.join(", ") : "none") + " |"),
+  ...rows.map((row) => "| [" + row.name + "](" + (row.readme.startsWith("docs/") ? row.readme : row.path) + ") | " + row.description + " | " + (row.deps.length > 0 ? row.deps.join(", ") : "none") + " |"),
   tableEnd,
 ].join(String.fromCharCode(10));
 

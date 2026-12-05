@@ -1,0 +1,25 @@
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
+
+export function fixtureServer() {
+  if (process.env.NODE_ENV === "production") requireDecision("Q13");
+  requireAssumption("ASSUME-Q13-NIGHT-ORCHARD-DARK");
+  const files = new Map([
+    ["/", ["text/html; charset=utf-8", readFileSync(new URL("../../index.html", import.meta.url))] as const],
+    ["/ui.js", ["text/javascript", readFileSync(new URL("../ui.js", import.meta.url))] as const],
+    ["/style.css", ["text/css", readFileSync(new URL("../../style.css", import.meta.url))] as const],
+  ]);
+  return createServer((req, res) => {
+    const file = files.get(req.url ?? "");
+    if (req.method !== "GET" || !/^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host ?? "") || !file) {
+      res.writeHead(404).end(); return;
+    }
+    res.writeHead(200, {"Content-Type":file[0], "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
+      "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}).end(file[1]);
+  });
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  fixtureServer().listen(4173, "127.0.0.1", () => console.log("Night Orchard fixture preview at http://127.0.0.1:4173"));
+}

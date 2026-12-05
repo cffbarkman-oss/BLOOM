@@ -80,8 +80,8 @@ test("package sections cover the actual workspace inventory with source-linked A
   const sections = [...doc.matchAll(/^### (@bark\/[^\n]+)\n([\s\S]*?)(?=^### |$)/gm)];
   // Use independent checks for headings and per-section blocks (the end anchor above is line-based).
   const indexed = new Set(sections.map(section => section[1]));
-  const names = readdirSync(join(root, "packages")).map(dir =>
-    JSON.parse(readFileSync(join(root, "packages", dir, "package.json"), "utf8")).name);
+  const names = ["packages", "apps"].flatMap(base => readdirSync(join(root, base)).map(dir =>
+    JSON.parse(readFileSync(join(root, base, dir, "package.json"), "utf8")).name));
   assert.deepEqual([...indexed].sort(), names.sort());
   const body = doc.split("## Package READMEs\n")[1];
   const blocks = body.split(/^### /m).slice(1);

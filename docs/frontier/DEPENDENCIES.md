@@ -35,3 +35,11 @@ allow-list for implementing layouts. The separate Raydium IDL mirror has
 no verified licence grant. A09 therefore has no eligible complete LaunchLab
 trade layout. The GPL SDK is excluded. No Raydium runtime dependency was
 installed. [Instruction reference](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/products/launchlab/instructions.mdx#trade-remaining-accounts) · [Documentation licence](https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/resources/license.mdx#documentation) · [Wave-2 provenance](../../packages/venues/idl/README.md)
+
+## A18 fixture web workspace
+
+The browser renderer uses React 19.3.1, React DOM 19.3.1 and Scheduler 0.28.0 (MIT).
+The private app uses esbuild-wasm 0.28.2 (MIT) at build time and playwright-core
+1.56.1 (Apache-2.0) for Chromium fixture tests. Type declarations and their
+transitives appear in the generated licence inventory. All assets are served locally.
+Q08 leaves production framework and hosting open.
