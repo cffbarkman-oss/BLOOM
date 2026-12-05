@@ -5,3 +5,8 @@ export * from "./case.js";
 export { assertNoSecrets, detectSecret, SecretInputError, redactForLog } from "./secrets.js";
 export * from "./sla.js";
 export * from "./payments.js";
+export * from "./routing.js";
+export * from "./sla-report.js";
+export * from "./attachments.js";
+export * from "./export.js";
+export * from "./workspace.js";

@@ -131,7 +131,10 @@ test("file case repository reopens to identical projection and retains previous 
     repo.append(matched, 1);
     repo.append({ ...baseEntry, id: "entry-approved", type: "payment-instruction-recorded",
       instruction: paymentFixture.approved }, 2);
-    const result = repo.append(resolution, 3);
+    const beforeDenied = readFileSync(path);
+    assert.throws(() => repo.append(resolution, 3), /frontier-pending/);
+    assert.deepEqual(readFileSync(path), beforeDenied);
+    const result = repo.append({ ...baseEntry, id: "entry-review-note", type: "note", text: "Review pending." }, 3);
     const reopened = fileCaseRepository(path, clock);
     assert.deepEqual(readFileSync(path).subarray(0, prefix.length), prefix);
     assert.deepEqual(reopened.get(opening.caseId), result);
@@ -142,6 +145,16 @@ test("file case repository reopens to identical projection and retains previous 
     invalid.append(opening, 0);
     invalid.append(resolution, 1);
     assert.throws(() => fileCaseRepository(corrupted, clock), /Unable to open support journal/);
+    // The legacy matched-money history is no longer a valid closure. Keep bytes
+    // intact and refuse to open rather than silently migrating a prior outcome.
+    const legacyPath = join(dir, "legacy-money.synthetic.jsonl");
+    const legacy = fileJournal<CaseEntry>(legacyPath, clock);
+    legacy.append(opening, 0);
+    legacy.append(matched, 1);
+    legacy.append(resolution, 2);
+    const legacyBytes = readFileSync(legacyPath);
+    assert.throws(() => fileCaseRepository(legacyPath, clock), /Unable to open support journal/);
+    assert.deepEqual(readFileSync(legacyPath), legacyBytes);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

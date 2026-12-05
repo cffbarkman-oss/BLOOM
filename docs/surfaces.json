@@ -1631,6 +1631,84 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Owned announcement history and local publication marker; no outward delivery"
+    },
+    "/v1/support/cases/:caseId/export": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "GET",
+      "scope": "read+support-owner",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Redacted owner export; no private text, payment data or identifiers of other actors"
+    },
+    "/v1/support/admin/cases/:caseId/export": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "GET",
+      "scope": "read+support-admin",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Redacted admin export; no payment authority or private attachment content"
+    },
+    "/v1/support/cases/:caseId/attachments": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "POST",
+      "scope": "read+support-owner-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Bounded screened synthetic attachment intake; hash, size, MIME type and version only"
+    },
+    "/v1/support/admin/cases/:caseId/assignment": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "POST",
+      "scope": "read+support-admin-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Versioned route and reassignment metadata history"
+    },
+    "/v1/support/admin/queues": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "GET",
+      "scope": "read+support-admin",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic assigned and unassigned cases by queue"
+    },
+    "/v1/support/admin/sla": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "GET",
+      "scope": "read+support-admin",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Configured observation window and elapsed-time category statistics; reporting only"
     }
   }
 }

@@ -39,3 +39,7 @@ export type { ModerationTargetKind, ModerationReasonCode, ModerationPolicyArea, 
 export type { CreatorMetadata, CreatorDraftInput, CreatorDraftVersion, CreatorValidationReport, CreatorValidationIssue,
   CreatorMediaInput, CreatorMediaRecord, CreatorSubmitInput, CreatorLaunchRequest, CreatorContentSnapshotDto,
   CreatorAnnouncementEditInput, CreatorAnnouncementPublishInput, CreatorAnnouncementRevision, CreatorAnnouncementSnapshot } from "./wire-creator.js";
+
+export type { SupportRoutingCategory, SupportAssignment, SupportAssignmentInput, SupportRoutingEvent, SupportRoutingSnapshot,
+  SupportQueueSnapshot, SupportAttachmentType, SupportAttachmentInput, SupportAttachmentMetadata, SupportAttachmentRecord,
+  SupportSlaMetric, SupportSlaCategory, SupportSlaReport, SupportExportEntryType, SupportCaseExport } from "./wire-support.js";

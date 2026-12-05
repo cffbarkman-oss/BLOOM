@@ -23,6 +23,9 @@ export type ModerationScope = "read+moderation-queue" | "read+moderation-own" | 
 /** Owner-scoped, synthetic creator content; separate from launch grants. */
 export type CreatorScope = "read+creator" | "read+creator-write";
 
+/** Host-bound support grants are independent of payment and ordinary key authority. */
+export type SupportScope = "read+support-owner" | "read+support-owner-write" | "read+support-admin" | "read+support-admin-write";
+
 export type Method = "GET" | "POST";
 
 export type AuthMode = "none" | "key";
@@ -56,6 +59,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   moderationScope?: ModerationScope;
   /** Synthetic content only; no execution or market authority. */
   creatorScope?: CreatorScope;
+  /** Synthetic-only support metadata and reporting. */
+  supportScope?: SupportScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -363,6 +368,22 @@ export const CREATOR_ROUTES: RouteDef[] = [
     idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record a due local announcement publication after moderation checks" },
 ];
 
+/** Private synthetic support: no intake of payment instructions or compensation decisions. */
+export const SUPPORT_ROUTES: RouteDef[] = [
+  { method: "GET", path: "/v1/support/cases/:caseId/export", auth: "key", supportScope: "read+support-owner",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read a redacted export of an owned synthetic case" },
+  { method: "GET", path: "/v1/support/admin/cases/:caseId/export", auth: "key", supportScope: "read+support-admin",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read a redacted synthetic case export with a support admin grant" },
+  { method: "POST", path: "/v1/support/cases/:caseId/attachments", auth: "key", supportScope: "read+support-owner-write",
+    rateLimit: { windowSeconds: 60, max: 20 }, description: "screen owned synthetic case attachment content and record metadata only" },
+  { method: "POST", path: "/v1/support/admin/cases/:caseId/assignment", auth: "key", supportScope: "read+support-admin-write",
+    rateLimit: { windowSeconds: 60, max: 20 }, description: "record a case route or reassignment with expected version" },
+  { method: "GET", path: "/v1/support/admin/queues", auth: "key", supportScope: "read+support-admin",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read synthetic support assignment queues" },
+  { method: "GET", path: "/v1/support/admin/sla", auth: "key", supportScope: "read+support-admin",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "report elapsed synthetic case SLA observations by category" },
+];
+
 export const ROUTES: RouteDef[] = [
   {
     method: "GET",
@@ -478,6 +499,7 @@ export const ROUTES: RouteDef[] = [
   ...WALLET_TRACKING_ROUTES,
   ...MODERATION_ROUTES,
   ...CREATOR_ROUTES,
+  ...SUPPORT_ROUTES,
 ];
 
 export interface RouteMatch {

@@ -18,12 +18,12 @@ function requireCitations(record: Case, citations: readonly EvidenceCitation[]):
   for (const citation of citations) requireLinked(record, citation.reference);
 }
 
-function assertResolvable(record: Case): void {
+function assertResolvable(record: Case, moneyRecorded: boolean): void {
   if (record.financialImpact === "unknown") throw new Error("Financial impact is unknown");
   const references = record.references.filter(link => link.kind === "reconciliation");
   // Reconciliation links independently trigger the gate. Payment observations
   // cannot be used to relabel a financial case as non-money-related.
-  const financial = record.financialImpact === "money-related" ||
+  const financial = moneyRecorded || record.financialImpact === "money-related" ||
     record.paymentInstructions.length > 0 || record.compensations.length > 0;
   if (financial && references.length === 0) throw new Error("Reconciliation evidence required");
   for (const reference of references) {
@@ -32,6 +32,19 @@ function assertResolvable(record: Case): void {
       throw new Error("Reconciliation remains unresolved");
     }
   }
+  // TODO(frontier: F10) Supplied reconciliation facts cannot establish settlement.
+  // TODO(frontier: F15) Actual payment/compensation resolution requires reviewed authority (Q06).
+  if (financial) throw new Error("unresolved: frontier-pending (F10/F15)");
+}
+
+/** Financial history remains relevant even after a later classification change.
+ * Imported payment/compensation records are facts only, never payment authority.
+ */
+export function hasMoneyHistory(entries: readonly CaseEntry[]): boolean {
+  return entries.some(entry =>
+    ((entry.type === "opened" || entry.type === "financial-impact-recorded") &&
+      entry.financialImpact === "money-related") ||
+    entry.type === "payment-instruction-recorded" || entry.type === "compensation-recorded");
 }
 
 /** Deterministic local projection. It uses recorded observations, not a live
@@ -41,8 +54,10 @@ export function replayCase(entries: readonly CaseEntry[]): Case {
   assertNoSecrets(entries);
   let record: Case | undefined;
   const ids = new Set<string>();
+  let moneyRecorded = false;
   for (const entry of entries) {
     validateEntry(entry);
+    moneyRecorded = moneyRecorded || hasMoneyHistory([entry]);
     if (ids.has(entry.id)) throw new Error("Duplicate case entry");
     ids.add(entry.id);
     if (!record) {
@@ -100,7 +115,7 @@ export function replayCase(entries: readonly CaseEntry[]): Case {
         if (entry.status === "resolved") {
           if (record.status === "resolved") throw new Error("Reopen before replacing resolution");
           requireCitations(record, entry.resolution.evidence);
-          assertResolvable(record);
+          assertResolvable(record, moneyRecorded);
           record = { ...record, status: "resolved", resolution: entry.resolution };
         } else {
           // Explicit reopening does not remove the original resolution from history.
@@ -144,7 +159,7 @@ export function replayCase(entries: readonly CaseEntry[]): Case {
     }
     // A newly unresolved link/observation must be recorded after reopening.
     // A resolved case cannot silently retain a now-invalid resolution.
-    if (record.status === "resolved") assertResolvable(record);
+    if (record.status === "resolved") assertResolvable(record, moneyRecorded);
   }
   if (!record) throw new Error("Case history is empty");
   return structuredClone(record);

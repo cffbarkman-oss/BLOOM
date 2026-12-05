@@ -1,0 +1,32 @@
+{
+  "synthetic": true,
+  "caseId": "synthetic-support-case",
+  "audience": "admin",
+  "category": "trading",
+  "status": "unresolved: frontier-pending (F10/F15)",
+  "openedAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "financialImpact": "money-related",
+  "history": [
+    {
+      "type": "opened",
+      "at": "2026-01-01T00:00:00.000Z",
+      "role": "requester"
+    }
+  ],
+  "attachments": [
+    {
+      "synthetic": true,
+      "mimeType": "text/plain",
+      "sizeBytes": 22,
+      "sha256": "b1a29d200fad663afa3530603745ebce22518cfeb0b3010c4e8b23c0c83db2db"
+    }
+  ],
+  "retention": {
+    "basis": "last-case-entry",
+    "deletion": "frontier-pending",
+    "evaluatedAt": "2026-01-01T01:00:00.000Z",
+    "state": "unavailable",
+    "dueAt": null
+  }
+}

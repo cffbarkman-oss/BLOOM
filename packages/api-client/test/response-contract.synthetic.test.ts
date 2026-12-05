@@ -60,6 +60,12 @@ function example(schema: Schema): unknown {
       if (schema.pattern === "^[0-9a-f]{64}$") return "a".repeat(64);
       if (schema.pattern?.startsWith("^/v1/views/") || schema.pattern?.startsWith("^/v1/(wallet-tracking|views/")) return "/v1/views/r1/project/synthetic-project";
       if (schema.pattern === "^[1-9A-HJ-NP-Za-km-z]{32,44}$") return "1".repeat(32);
+      // Support exports and routing reports contain concrete UTC instants and
+      // canonical language labels. Keep every nested example nonempty.
+      if (schema.pattern === "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$")
+        return "2026-01-01T00:00:00.000Z";
+      if (schema.pattern === "^[a-z]{2,8}(?:-[a-z0-9]{1,8}){0,3}$" ||
+          schema.pattern === "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}$") return "en";
       const candidate = schema.pattern && schema.pattern.includes("[0-9]") ? "9007199254740993123" : "synthetic";
       const padded = candidate.padEnd(schema.minLength ?? 0, "s");
       return padded.slice(0, schema.maxLength ?? padded.length);

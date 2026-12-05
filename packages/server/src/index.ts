@@ -33,3 +33,5 @@ export type { WalletTrackingOptions, WalletTrackingPrincipalBinding } from "./ro
 export type { ModerationOptions, ModerationPrincipalBinding } from "./routes/moderation/http.js";
 
 export type { CreatorOptions, CreatorPrincipalBinding } from "./routes/creator/http.js";
+
+export type { SupportOptions, SupportPrincipalBinding, SupportService } from "./routes/support/http.js";

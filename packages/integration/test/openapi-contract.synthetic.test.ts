@@ -14,6 +14,7 @@ import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
+import { supportFixture, supportBinding, syntheticSupportCase } from "./fixtures/support-contract.synthetic.js";
 import { creatorFixture, creatorBinding, syntheticCreatorProject, syntheticCreatorAnnouncement } from "./fixtures/creator-contract.synthetic.js";
 import { moderationOptions } from "./fixtures/moderation-contract.synthetic.js";
 import { searchFixture } from "./fixtures/search-contract.synthetic.js";
@@ -65,6 +66,12 @@ const r1Cases: ReadCase[] = [
   })),
 ];
 
+const supportCases: ReadCase[] = [
+  { path: "/v1/support/cases/:caseId/export", params: { caseId: syntheticSupportCase }, token },
+  { path: "/v1/support/admin/cases/:caseId/export", params: { caseId: syntheticSupportCase }, token },
+  { path: "/v1/support/admin/queues", token },
+  { path: "/v1/support/admin/sla", token },
+];
 const creatorCases: ReadCase[] = [
   { path: "/v1/creator/projects/:projectId/content", params: { projectId: syntheticCreatorProject }, token },
   { path: "/v1/creator/projects/:projectId/announcements/:announcementId",
@@ -142,7 +149,7 @@ function serverFor(options: ServerOptions) {
 /** Actual request listener, not a second implementation of the contract. The
  * injected FetchTransport builds a Request/Response but never opens a listener
  * or socket. Authentication is owned by this synthetic host transport. */
-function transport(server: Server, credential?: string): FetchTransport {
+function transport(server: Server, credential?: string, beforeBody?: () => void): FetchTransport {
   return async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
@@ -152,7 +159,11 @@ function transport(server: Server, credential?: string): FetchTransport {
     const headerRecord: Record<string, string> = {};
     headers.forEach((value, name) => { headerRecord[name] = value; });
     const bytes = Buffer.from(await request.arrayBuffer());
-    const req = Object.assign(Readable.from(bytes.length ? [bytes] : []), {
+    const data = async function* () {
+      beforeBody?.();
+      if (bytes.length) yield bytes;
+    };
+    const req = Object.assign(Readable.from(data()), {
       method: request.method, url: url.pathname + url.search, headers: headerRecord,
       headersDistinct: Object.fromEntries(Object.entries(headerRecord).map(([name, value]) => [name, [value]])),
     });
@@ -205,7 +216,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -307,7 +318,8 @@ test("every registered GET succeeds on seed data via the standalone client and v
     market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
     notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key"),
     moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
-    creator: creatorFixture(fixture.clock, social.social.backend.workspace).options("synthetic-system-key") });
+    creator: creatorFixture(fixture.clock, social.social.backend.workspace).options("synthetic-system-key"),
+    support: supportFixture(fixture.clock).options("synthetic-system-key") });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
   await draftClient.request("POST /launchpad/projects", { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-seed-draft" });
@@ -317,7 +329,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases];
+  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases];
   const covered = [...legacy.cases, ...serviceCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -383,7 +395,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["POST", "/v1/moderation/reports/:reportId/appeal", "/v1/moderation/reports/synthetic-id/appeal"],
     ["POST", "/v1/moderation/reports/:reportId/appeal-decision", "/v1/moderation/reports/synthetic-id/appeal-decision"],
     ["POST", "/v1/moderation/escalate-overdue", "/v1/moderation/escalate-overdue"],
-    ...ROUTES.filter(route => route.creatorScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
+    ...ROUTES.filter(route => route.creatorScope || route.supportScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
     ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
     ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
@@ -520,6 +532,100 @@ test("creator content mutations match OpenAPI and record only local synthetic me
   assert.equal(moderation.auditCheckpoint().count, 0, "local publication did not create a staff decision");
 });
 
+test("support routes record only routing and screened attachment metadata", async t => {
+  let time = now;
+  const clock = () => time;
+  const local = supportFixture(clock);
+  const principal = supportBinding.principalId;
+  const stranger = "synthetic-other-support-user";
+  const binding = new Map([
+    ["synthetic-support-owner-key", { principalId: principal, isAdmin: false, canWrite: true }],
+    ["synthetic-support-admin-key", { principalId: "synthetic-support-reviewer", isAdmin: true, canWrite: true }],
+    ["synthetic-support-stranger-key", { principalId: stranger, isAdmin: false, canWrite: true }],
+  ]);
+  const owner = "bk_synthetic-support-owner-fixture";
+  const admin = "bk_synthetic-support-admin-fixture";
+  const other = "bk_synthetic-support-other-fixture";
+  const keys = new KeyStore([
+    ["synthetic-support-owner-key", owner], ["synthetic-support-admin-key", admin], ["synthetic-support-stranger-key", other],
+  ].map(([id, credential]) => ({ id: id!, hash: hashKey(credential!), prefix: "synthetic", scopes: ["read"],
+    label: "synthetic fixture", createdAt: now, expiresAt: null })));
+  const logs: string[] = [];
+  const store = storeFor(t);
+  const options = { synthetic: true as const, workspace: local.workspace, bind: (id: string) => binding.get(id) ?? null };
+  const server = createServer({ store, keys, now: clock, support: options, logger: { log(...args) { logs.push(JSON.stringify(args)); } } });
+  const ownPath = "/v1/support/cases/:caseId/export";
+  const adminPath = "/v1/support/admin/cases/:caseId/export";
+  const attachments = "/v1/support/cases/:caseId/attachments";
+  const assignment = "/v1/support/admin/cases/:caseId/assignment";
+  const queues = "/v1/support/admin/queues";
+  const sla = "/v1/support/admin/sla";
+  const path = (name: string) => origin + name.replace(":caseId", syntheticSupportCase);
+  const request = async (method: "GET" | "POST", route: string, credential: string, status: number, body?: unknown, beforeBody?: () => void) => {
+    const response = await transport(server, credential, beforeBody)(path(route), { method,
+      ...(body === undefined ? {} : { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } }) });
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    return checkResponse(method, route, response, status);
+  };
+  await request("GET", ownPath, other, 403);
+  await request("GET", ownPath, admin, 403);
+  await request("GET", adminPath, owner, 403);
+  await request("GET", ownPath, owner, 200);
+  const original = local.repository.history(syntheticSupportCase);
+  const content = "Private note from the requester";
+  const add = { mimeType: "text/plain", content, expectedVersion: 0 };
+  const row = await request("POST", attachments, owner, 200, add) as { sha256: string; version: number };
+  assert.equal(row.version, 1);
+  assert.deepEqual(Object.keys(row).sort(), ["mimeType", "sha256", "sizeBytes", "synthetic", "version"]);
+  await request("POST", attachments, owner, 409, add);
+  await request("POST", attachments, other, 403, { ...add, expectedVersion: 1 });
+  await request("POST", attachments, owner, 400, { ...add, content: "authorization: fabricated-placeholder", expectedVersion: 1 });
+  await request("POST", attachments, owner, 400, { ...add, expectedVersion: 1, role: "admin" });
+  const duplicate = await transport(server, owner)(path(attachments), { method: "POST",
+    body: '{"mimeType":"text/plain","content":"note","expectedVersion":0,"expectedVersion":1}' });
+  await checkResponse("POST", attachments, duplicate, 400);
+  const invalidVersion = await transport(server, owner)(path(attachments), { method: "POST",
+    body: '{"mimeType":"text/plain","content":"note","expectedVersion":1.0000000000000001}' });
+  await checkResponse("POST", attachments, invalidVersion, 400);
+  await request("POST", attachments, owner, 403, { ...add, expectedVersion: 1 }, () => {
+    binding.set("synthetic-support-owner-key", { principalId: principal, isAdmin: false, canWrite: false });
+  });
+
+  await request("POST", assignment, owner, 403, { kind: "route", category: "fees", language: "en", expectedVersion: 0 });
+  const routed = await request("POST", assignment, admin, 200,
+    { kind: "route", category: "fees", language: "en", expectedVersion: 0 }) as { assignment: unknown; version: number };
+  assert.equal(routed.version, 1);
+  assert.deepEqual(routed.assignment, { state: "assigned", queueId: "fees-review" });
+  const moved = await request("POST", assignment, admin, 200,
+    { kind: "reassign", queueId: "language-review", expectedVersion: 1 }) as { history: unknown[]; version: number };
+  assert.equal(moved.version, 2);
+  assert.equal(moved.history.length, 2);
+  await request("POST", assignment, admin, 409, { kind: "reassign", queueId: "fees-review", expectedVersion: 1 });
+  await request("GET", queues, owner, 403);
+  const queueSnapshot = await request("GET", queues, admin, 200) as { queues: { queueId: string; cases: unknown[] }[] };
+  assert.deepEqual(queueSnapshot.queues.find(q => q.queueId === "language-review")?.cases, [moved]);
+  time += 3600;
+  const report = await request("GET", sla, admin, 200) as { basis: string; categories: { category: string; caseCount: number }[] };
+  assert.equal(report.basis, "reporting-only");
+  assert.equal(report.categories.find(category => category.category === "fees")?.caseCount, 1);
+
+  const requesterExport = await request("GET", ownPath, owner, 200) as { status: string; attachments: unknown[]; audience: string };
+  const adminExport = await request("GET", adminPath, admin, 200) as { status: string; attachments: unknown[]; audience: string };
+  assert.equal(requesterExport.audience, "requester");
+  assert.deepEqual(adminExport, { ...requesterExport, audience: "admin" });
+  assert.equal(requesterExport.status, "unresolved: frontier-pending (F10/F15)");
+  assert.equal(requesterExport.attachments.length, 1);
+  const output = JSON.stringify([requesterExport, adminExport]);
+  for (const value of [content, principal, "synthetic-private-subject", "synthetic-private-receipt", "Private synthetic issue",
+    "authorization: fabricated-placeholder", "synthetic-support-reviewer"]) assert.ok(!output.includes(value));
+  for (const value of [content, owner, admin, principal, row.sha256, "authorization: fabricated-placeholder"])
+    assert.ok(!logs.join("\n").includes(value));
+  assert.deepEqual(local.repository.history(syntheticSupportCase), original);
+  for (const effect of ["approve-payment", "execute-payment", "compensation", "delete"]) {
+    assert.equal((await transport(server, admin)(path(adminPath).replace("/export", "/" + effect), { method: "POST" })).status, 404);
+  }
+});
+
 test("notification acknowledgement returns a documented owned result and is naturally replay-safe", async t => {
   const local = notificationFixture(now);
   const keys = new KeyStore([{
@@ -629,7 +735,7 @@ test("seeded ordinary request variations preserve every registered route contrac
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
   const tracking = walletTrackingFixture(now);
-  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases].map(value => [value.path, value]));
+  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
@@ -642,6 +748,7 @@ test("seeded ordinary request variations preserve every registered route contrac
       walletTracking: tracking.options("synthetic-system-key"),
       moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
       creator: creatorFixture(() => requestNow, social.social.backend.workspace).options("synthetic-system-key"),
+      support: supportFixture(() => requestNow).options("synthetic-system-key"),
       social: { ...social.social, bind(id) {
         const binding = social.social.bind(id);
         return binding && { ...binding, canWrite: true };
@@ -679,7 +786,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   for (const [index, route] of ROUTES.entries()) {
     requestNow += route.rateLimit.windowSeconds;
     const read = reads.get(route.path);
-    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope) ? token : route.socialScope
+    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope) ? token : route.socialScope
       ? social.cases[0]!.token : legacy.token);
     await fc.assert(fc.asyncProperty(variations, async sample => {
       const actualMethod = sample.registeredMethod ? route.method : "PUT";

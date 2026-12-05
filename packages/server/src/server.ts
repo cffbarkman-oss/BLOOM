@@ -29,6 +29,7 @@ import { createSearchHandler, type SearchOptions } from "./routes/search/http.js
 import { createNotificationHandler, type NotificationOptions } from "./routes/notify/http.js";
 import { createModerationHandler, type ModerationOptions } from "./routes/moderation/http.js";
 import { createCreatorHandler, type CreatorOptions } from "./routes/creator/http.js";
+import { createSupportHandler, type SupportOptions } from "./routes/support/http.js";
 import { createWalletTrackingHandler, type WalletTrackingOptions } from "./routes/wallet-tracking/http.js";
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter } from "./rate-limit.js";
@@ -78,6 +79,8 @@ export interface ServerOptions {
   moderation?: ModerationOptions;
   /** Default-off synthetic creator content, without a launch effect port. */
   creator?: CreatorOptions;
+  /** Default-off synthetic support metadata and reporting only. */
+  support?: SupportOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -247,6 +250,7 @@ export function createServer(options: ServerOptions): Server {
         options.creator.announcements.moderation !== options.social.backend.workspace)))
     throw new Error("Creator announcements and moderation routes must share a workspace");
   const creator = createCreatorHandler(options.keys, options.creator, limiter.consumeRoute, now);
+  const support = createSupportHandler(options.keys, options.support, limiter.consumeRoute, now);
   const walletTracking = createWalletTrackingHandler(options.keys, options.walletTracking, limiter.consumeRoute, now);
   const notifications = createNotificationHandler(options.keys, options.notifications, limiter.consumeRoute, now);
 
@@ -345,6 +349,13 @@ export function createServer(options: ServerOptions): Server {
 
       // The specialized adapters apply their own scope checks before selecting a caller,
       // but consume the same route windows and process-wide ceiling as the legacy routes.
+      if (match?.route.supportScope !== undefined) {
+        void support(req, url, match, at, requestId).then((response) => {
+          json(res, response.status, response.body, response.headers);
+        }).catch(() => fail());
+        return;
+      }
+
       if (match?.route.creatorScope !== undefined) {
         void creator(req, url, match, at, requestId).then((response) => {
           json(res, response.status, response.body, response.headers);

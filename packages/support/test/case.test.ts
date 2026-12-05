@@ -8,7 +8,7 @@ function observation(value: ReconciliationObservation, id = "entry-recon"): Case
   return { ...baseEntry, id, type: "reconciliation-recorded", observation: value };
 }
 
-test("money case blocks resolution without a matched observation for every reconciliation", () => {
+test("money case blocks resolution even with matched observations", () => {
   const repo = inMemoryCaseRepository(clock);
   repo.append(opening, 0);
   assert.throws(() => repo.append(resolution, 1), /unresolved/);
@@ -23,14 +23,16 @@ test("money case blocks resolution without a matched observation for every recon
     assert.throws(() => repo.append(resolution, i + 2), /unresolved/);
   }
   repo.append(observation({ reconciliationId: "recon-demo", state: "observed", verdict: "matched" }), 5);
-  const resolved = repo.append(resolution, 6);
-  assert.equal(resolved.status, "resolved");
-  assert.deepEqual(resolved, replayCase(repo.history(opening.caseId)));
+  const history = repo.history(opening.caseId);
+  assert.throws(() => repo.append(resolution, 6), /unresolved: frontier-pending/);
+  assert.deepEqual(repo.history(opening.caseId), history);
+  assert.equal(repo.get(opening.caseId)?.status, "open");
+  assert.deepEqual(repo.get(opening.caseId), replayCase(history));
 });
 
 test("entries are append-only and reopening retains the earlier resolution and receipt references", () => {
   const repo = inMemoryCaseRepository(clock);
-  const opened = { ...opening, references: [...opening.references] };
+  const opened = { ...opening, financialImpact: "not-money-related" as const, references: [...opening.references] };
   repo.append(opened, 0);
   opened.references.pop();
   repo.append(observation({ reconciliationId: "recon-demo", state: "observed", verdict: "matched" }), 1);

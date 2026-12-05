@@ -1,0 +1,141 @@
+{
+  "synthetic": true,
+  "basis": "reporting-only",
+  "evaluatedAt": "2026-01-01T01:00:00.000Z",
+  "windowStart": "2025-12-25T01:00:00.000Z",
+  "windowEnd": "2026-01-01T01:00:00.000Z",
+  "categories": [
+    {
+      "category": "wallet",
+      "caseCount": 0,
+      "firstResponse": {
+        "targetMs": 86400000,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      },
+      "resolution": {
+        "targetMs": 259200000,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      }
+    },
+    {
+      "category": "fees",
+      "caseCount": 1,
+      "firstResponse": {
+        "targetMs": 86400000,
+        "observedCount": 0,
+        "pendingCount": 1,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      },
+      "resolution": {
+        "targetMs": 259200000,
+        "observedCount": 0,
+        "pendingCount": 1,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      }
+    },
+    {
+      "category": "claims",
+      "caseCount": 0,
+      "firstResponse": {
+        "targetMs": 86400000,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      },
+      "resolution": {
+        "targetMs": 259200000,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      }
+    },
+    {
+      "category": "account",
+      "caseCount": 0,
+      "firstResponse": {
+        "targetMs": 86400000,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      },
+      "resolution": {
+        "targetMs": 259200000,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      }
+    },
+    {
+      "category": "abuse",
+      "caseCount": 0,
+      "firstResponse": {
+        "targetMs": 86400000,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      },
+      "resolution": {
+        "targetMs": 259200000,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      }
+    },
+    {
+      "category": "unrouted",
+      "caseCount": 0,
+      "firstResponse": {
+        "targetMs": null,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      },
+      "resolution": {
+        "targetMs": null,
+        "observedCount": 0,
+        "pendingCount": 0,
+        "breachedCount": 0,
+        "metCount": 0,
+        "unavailableCount": 0,
+        "meanElapsedMs": null
+      }
+    }
+  ]
+}

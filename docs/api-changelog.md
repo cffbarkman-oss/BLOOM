@@ -218,3 +218,25 @@ against the base of the PR or push, not only the generated file in the checkout.
   and grants are unchanged. Prior wave3-66 social-label schema changes
   remain acknowledged when comparing to its earlier baseline.
 - Contract: b0c99c42d6fee402cdb08c71909a45dca8693eccc3d2dff0eade61dfd7e67bdf -> 3e545322f3d613e00cd8f982f986f1bbd6014dc3821ee0af8f240dc2199b6b5a
+
+## 0.1.0 — 2026-12-05 (support extensions, wave3-68)
+
+- Adds six private, default-off synthetic routes under `/v1/support`:
+  owner and admin redacted JSON case exports, screened attachment metadata,
+  routing and reassignment history, assignment queues and category SLA
+  reporting. Exact ordinary read scope and a current bound host principal
+  are required; admin paths need a distinct support admin grant. Owner
+  paths verify opening requester identity. Both mutations additionally
+  require the host's support write grant and expected version (stale
+  revisions return 409); there is no retry-token promise.
+- Attachments accept bounded UTF-8 text or canonical base64 for allowed
+  types. The decoded limit is 32 KiB; the JSON transport limit is 64 KiB
+  (escaping may reduce usable input). Only hash, size, MIME type and local
+  metadata version are recorded. Text screening is not a safety guarantee.
+- Reports are elapsed-time observations, not service promises, and exports
+  omit raw content and financial instruction details. Deletion remains
+  frontier pending; money-related cases remain unresolved. No payment,
+  compensation or deletion operation is added. All dispatched responses
+  are private/no-store and no-referrer.
+- The standalone client exposes the four reads; both mutations remain
+  excluded. Existing route schemas and grants are unchanged.

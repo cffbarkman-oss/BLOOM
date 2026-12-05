@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**254 markers** (one row per occurrence, in file and line order).
+**262 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -246,14 +246,22 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/solana/src/ws.ts:82](../packages/solana/src/ws.ts#L82) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/solana/test/units.test.ts:47](../packages/solana/test/units.test.ts#L47) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/solana/test/ws.test.ts:169](../packages/solana/test/ws.test.ts#L169) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
+| [packages/support/src/case.ts:35](../packages/support/src/case.ts#L35) | [F10: Settlement Option 3, on-chain parts](frontier/onchain-settlement.md) | Q01, Q03 |
+| [packages/support/src/case.ts:36](../packages/support/src/case.ts#L36) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
+| [packages/support/src/export.ts:133](../packages/support/src/export.ts#L133) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/support/src/payments.ts:8](../packages/support/src/payments.ts#L8) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/src/payments.ts:15](../packages/support/src/payments.ts#L15) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/src/payments.ts:18](../packages/support/src/payments.ts#L18) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/src/payments.ts:25](../packages/support/src/payments.ts#L25) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
+| [packages/support/test/export.synthetic.test.ts:133](../packages/support/test/export.synthetic.test.ts#L133) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/support/test/export.synthetic.test.ts:134](../packages/support/test/export.synthetic.test.ts#L134) | [F10: Settlement Option 3, on-chain parts](frontier/onchain-settlement.md) | Q01, Q03 |
+| [packages/support/test/export.synthetic.test.ts:135](../packages/support/test/export.synthetic.test.ts#L135) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:16](../packages/support/test/payments.test.ts#L16) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:41](../packages/support/test/payments.test.ts#L41) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:42](../packages/support/test/payments.test.ts#L42) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:43](../packages/support/test/payments.test.ts#L43) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
+| [packages/support/test/sla-report.synthetic.test.ts:75](../packages/support/test/sla-report.synthetic.test.ts#L75) | [F10: Settlement Option 3, on-chain parts](frontier/onchain-settlement.md) | Q01, Q03 |
+| [packages/support/test/sla-report.synthetic.test.ts:76](../packages/support/test/sla-report.synthetic.test.ts#L76) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/venues/src/http.ts:162](../packages/venues/src/http.ts#L162) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/venues/test/read-contract.synthetic.test.ts:202](../packages/venues/test/read-contract.synthetic.test.ts#L202) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/wallet-tracking/src/alerts.ts:27](../packages/wallet-tracking/src/alerts.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
