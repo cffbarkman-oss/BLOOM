@@ -69,9 +69,18 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/venues` | @bark/venues | 0.1.0 | MIT | `node_modules/@bark/venues` |
 | `packages/wallet` | @bark/wallet | 0.1.0 | MIT | `node_modules/@bark/wallet` |
 | `packages/wallet-tracking` | @bark/wallet-tracking | 0.1.0 | MIT | `node_modules/@bark/wallet-tracking` |
+| `apps/web` | @bark/web | 0.1.0 | MIT | `node_modules/@bark/web` |
 | `node_modules/@types/node` | @types/node | 22.20.5 | MIT | `node_modules/@types/node` |
+| `node_modules/@types/react` | @types/react | 19.2.14 | MIT | `node_modules/@types/react` |
+| `node_modules/@types/react-dom` | @types/react-dom | 19.2.3 | MIT | `node_modules/@types/react-dom` |
+| `node_modules/csstype` | csstype | 3.2.4 | MIT | `node_modules/csstype` |
+| `node_modules/esbuild-wasm` | esbuild-wasm | 0.28.2 | MIT | `node_modules/esbuild-wasm` |
 | `node_modules/fast-check` | fast-check | 4.11.0 | MIT | `node_modules/fast-check` |
+| `node_modules/playwright-core` | playwright-core | 1.56.1 | Apache-2.0 | `node_modules/playwright-core` |
 | `node_modules/pure-rand` | pure-rand | 8.4.2 | MIT | `node_modules/pure-rand` |
+| `node_modules/react` | react | 19.3.1 | MIT | `node_modules/react` |
+| `node_modules/react-dom` | react-dom | 19.3.1 | MIT | `node_modules/react-dom` |
+| `node_modules/scheduler` | scheduler | 0.28.0 | MIT | `node_modules/scheduler` |
 | `node_modules/typescript` | typescript | 5.9.3 | Apache-2.0 | `node_modules/typescript` |
 | `node_modules/undici-types` | undici-types | 6.21.0 | MIT | `node_modules/undici-types` |
 

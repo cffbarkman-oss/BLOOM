@@ -48,6 +48,11 @@ checks coverage and required sections for both locations.
 | [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 112 | - | - |
 | [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
 | [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 6 | - | - |
+| [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 4 | @bark/frontier-gates | - |
+| [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 7 | @bark/frontier, @bark/solana | - |
+| [@bark/frontier-ledger](../docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | 14 | @bark/frontier-gates, @bark/ledger | - |
+| [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 8 | @bark/frontier-gates, @bark/projection | - |
+| [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 16 | @bark/frontier-gates, @bark/solana, @bark/server | - |
 | [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
 | [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 15 | @bark/stream | #24 |
 | [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 76 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
@@ -84,8 +89,9 @@ checks coverage and required sections for both locations.
 | [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 165 | @bark/solana | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 8 | - | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
+| [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 12 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 54 packages, 3647 tests.
+**Totals:** 60 packages, 3708 tests.
 
 ## Package READMEs
 
@@ -459,6 +465,81 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/gate.ts](../packages/frontier/src/gate.ts): `FrontierGate`, `OwnerDecision`, `isAnswered`.
 
 **Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (2 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
+
+### @bark/frontier-compliance
+
+**Purpose:** Scoped terms acceptance and retention review for synthetic F14 qualification.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/frontier-compliance` ([src/index.ts](../packages/frontier-compliance/src/index.ts))
+
+**Frontier stubs / TODOs:** No direct registered markers.
+
+### @bark/frontier-gates
+
+**Purpose:** Profile, cluster, key and owner-decision guards for isolated frontier composition.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/frontier-gates` ([src/index.ts](../packages/frontier-gates/src/index.ts))
+  - Types only from [src/profile.ts](../packages/frontier-gates/src/profile.ts): `Profile`.
+  - Types only from [src/cluster.ts](../packages/frontier-gates/src/cluster.ts): `GenesisProvider`.
+- `@bark/frontier-gates/cluster` ([src/cluster.ts](../packages/frontier-gates/src/cluster.ts))
+  - Declared: `ClusterNotAllowed`, `GenesisProvider`, `requireCluster`.
+- `@bark/frontier-gates/decisions` ([src/decisions.ts](../packages/frontier-gates/src/decisions.ts))
+  - Declared: `requireAssumption`, `requireDecision`.
+  - From [src/errors.ts](../packages/frontier-gates/src/errors.ts): `OwnerDecisionPending`.
+- `@bark/frontier-gates/flags` ([src/flags.ts](../packages/frontier-gates/src/flags.ts))
+  - Declared: `anyFlagEnabled`, `flagEnabled`.
+- `@bark/frontier-gates/keys` ([src/keys.ts](../packages/frontier-gates/src/keys.ts))
+  - Declared: `generateTestSigner`, `loadDevnetSigner`.
+- `@bark/frontier-gates/profile` ([src/profile.ts](../packages/frontier-gates/src/profile.ts))
+  - Declared: `Profile`, `parseProfile`, `profile`.
+
+**Frontier stubs / TODOs:** No direct registered markers.
+
+### @bark/frontier-ledger
+
+**Purpose:** Synthetic exact fee accrual, holder periods and segregated claim accounting.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/frontier-ledger` ([src/index.ts](../packages/frontier-ledger/src/index.ts))
+  - Types only from `@bark/ledger`: `NativePayoutWithTopUpStrategy`.
+
+**Frontier stubs / TODOs:** No direct registered markers.
+
+### @bark/frontier-solana
+
+**Purpose:** Read-only Raydium instruction-data fixtures for F6 qualification.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/frontier-solana` ([src/index.ts](../packages/frontier-solana/src/index.ts))
+  - Types only from [src/conduct.ts](../packages/frontier-solana/src/conduct.ts): `AppealRecord`, `ConductPolicy`, `ConductRule`, `OpeningHypothesis`.
+
+**Frontier stubs / TODOs:** No direct registered markers.
+
+### @bark/frontier-wallet
+
+**Purpose:** Scoped external-wallet session and exact signing qualification for F9.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/frontier-wallet` ([src/index.ts](../packages/frontier-wallet/src/index.ts))
+
+**Frontier stubs / TODOs:** No direct registered markers.
 
 ### @bark/harness
 
@@ -1181,3 +1262,16 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/alerts.ts](../packages/wallet-tracking/src/alerts.ts): `walletActivityNotificationAccess`, `walletActivityNotificationEvent`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (5 markers).
+
+### @bark/web
+
+**Purpose:** Fixture-only Night Orchard read workspace and accessible presentation components.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/web` ([src/index.ts](../apps/web/src/index.ts))
+  - Declared: `openWorkspace`.
+
+**Frontier stubs / TODOs:** No direct registered markers.

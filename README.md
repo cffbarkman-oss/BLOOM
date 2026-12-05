@@ -54,6 +54,11 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/evidence](packages/evidence) | Typed provenance, coverage and model limitations for market research observations. | none |
 | [@bark/execution](docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | @bark/alerts, @bark/solana |
 | [@bark/frontier](packages/frontier) | Shared pending-frontier error identity and fail-closed denial contract. | none |
+| [@bark/frontier-compliance](docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | @bark/frontier-gates |
+| [@bark/frontier-gates](docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | @bark/frontier, @bark/solana |
+| [@bark/frontier-ledger](docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | @bark/frontier-gates, @bark/ledger |
+| [@bark/frontier-solana](docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | @bark/frontier-gates, @bark/projection |
+| [@bark/frontier-wallet](docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | @bark/frontier-gates, @bark/solana, @bark/server |
 | [@bark/harness](packages/harness) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | none |
 | [@bark/indexer](packages/indexer) | Reference indexer: RPC transactions in, @bark/stream events out. | @bark/stream |
 | [@bark/integration](packages/integration) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues |
@@ -90,6 +95,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/venues](packages/venues) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | @bark/solana |
 | [@bark/wallet](docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | none |
 | [@bark/wallet-tracking](packages/wallet-tracking) | Private, synthetic wallet observation lists and read-only activity. | @bark/api, @bark/notify, @bark/projection, @bark/solana |
+| [@bark/web](apps/web) | Fixture-only Night Orchard read workspace and accessible presentation components. | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection |
 <!-- packages:end -->
 
 Full generated [package reference](docs/package-index.md), including public API and frontier markers.
@@ -133,7 +139,7 @@ npm run build
 npm test
 ~~~
 
-All 3647 tests run offline. No API keys, no RPC endpoint, no network.
+All 3708 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 
