@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 import { parseHistory, renderIndex, stopNote, updateIndex, workspaceCounts } from "./handoff-index.mjs";
 
 const wave = (id, text) => ({ file: `wave2-${id}-synthetic.md`, text });
@@ -92,14 +93,14 @@ No STOP condition remains for permitted work.
   assert.equal(stopNote("## STOP notes\n\nRequired input unavailable.\n\nMore details."), "Required input unavailable.");
 });
 
-test("the newest trailer is stable across the runner commit, but prior prompts record all historical commits", () => {
+test("the introducing HEAD marker is stable across the runner commit, but prior prompts record all historical commits", () => {
   const documents = [wave("02", simple), wave("01", simple)];
   const before = "aaa3333\t2026-12-04\twave2-01(merge): synthetic\naaa2222\t2026-12-04\twave2-01(docs): synthetic";
   const after = "bbb4444\t2026-12-05\twave2-02(docs): synthetic\n" + before;
   const rendered = renderIndex(documents, parseHistory(before));
-  assert.equal(renderIndex(documents, parseHistory(after)), rendered);
+  assert.equal(renderIndex(documents, parseHistory(after), { pending: new Map([["wave2-02", "head"]]) }), rendered);
   assert.match(rendered, /\[wave2-01\].*\| `aaa2222`, `aaa3333` \|/);
-  assert.match(rendered, /\[wave2-02\].*2026-12-04 \| `Prompt: wave2-02` \|/);
+  assert.match(rendered, /\[wave2-02\].*2026-12-04 \| pending runner commit \|/);
   assert.match(renderIndex([...documents, wave("03", simple)], parseHistory(after)), /\[wave2-02\].*\| `bbb4444` \|/);
 });
 
@@ -108,10 +109,10 @@ test("wave3 rollover preserves commit provenance", () => {
   const before = "aaa3333\t2026-12-04\twave2-38(docs): synthetic";
   const after = "bbb4444\t2026-12-05\twave3-39(status): synthetic\n" + before;
   const rendered = renderIndex(documents, parseHistory(before));
-  assert.equal(renderIndex(documents, parseHistory(after)), rendered);
-  assert.match(rendered, /\[wave2-38\].*\| `aaa3333` \|[^\n]*\n\| \[wave3-39\].*2026-12-04 \| `Prompt: wave3-39` \|/);
+  assert.equal(renderIndex(documents, parseHistory(after), { pending: new Map([["wave3-39", "head"]]) }), rendered);
+  assert.match(rendered, /\[wave2-38\].*\| `aaa3333` \|[^\n]*\n\| \[wave3-39\].*2026-12-04 \| pending runner commit \|/);
   assert.match(renderIndex([...documents, { file: "wave3-40-synthetic.md", text: simple }], parseHistory(after)),
-    /\[wave3-39\].*\| `bbb4444` \|[^\n]*\n\| \[wave3-40\].*\| `Prompt: wave3-40` \|/);
+    /\[wave3-39\].*\| `bbb4444` \|[^\n]*\n\| \[wave3-40\].*\| pending runner commit \|/);
   assert.throws(() => renderIndex([{ file: "wave3-39-synthetic.md", text: "# Synthetic report" }], new Map()), /Date:/);
 });
 
@@ -164,7 +165,7 @@ test("wave3 consolidation companions belong to the numbered handoff and require 
   assert.throws(() => renderIndex([handoff, { file: "WAVE3-OTHER.md", text: simple }], new Map()), /unrecognized handoff/);
 });
 
-test("Astra prompts have their own stable trailer stream with numeric and round ordering", () => {
+test("Astra prompts retain exact commit evidence with numeric and round ordering", () => {
   const docs = [
     { file: "wave3-81-synthetic.md", text: simple },
     { file: "astra-A01-synthetic.md", text: simple + "\n**Disposition: STOP — unavailable evidence.**\n" },
@@ -179,18 +180,18 @@ test("Astra prompts have their own stable trailer stream with numeric and round 
     "b111111\t2026-12-05\twave3-81(synthetic): completed",
   ].join("\n");
   const index = renderIndex(docs, parseHistory(before));
-  assert.match(index, /\[wave3-81\].*\| `Prompt: wave3-81` \|/);
+  assert.match(index, /\[wave3-81\].*\| `b111111` \|/);
   assert.match(index, /\[astra-A01\].*\| `c111111` \| 102 \/ 100 \/ 2 \/ 0 \| STOP — unavailable evidence\./);
   assert.match(index, /\[astra-A02\].*\| `c222222` \|/);
   assert.match(index, /\[astra-A10\].*\| `c333333` \|/);
-  assert.match(index, /\[astra-B01\].*\| `Prompt: astra-B01` \|/);
+  assert.match(index, /\[astra-B01\].*\| pending runner commit \|/);
   assert.deepEqual([...index.matchAll(/^\| \[(astra-[A-Z]\d+)\]/gm)].map(match => match[1]), ["astra-A01", "astra-A02", "astra-A10", "astra-B01"]);
   const after = "d111111\t2026-12-06\tastra-B01(synthetic): completed\n" + before;
-  assert.equal(renderIndex(docs, parseHistory(after)), index);
+  assert.equal(renderIndex(docs, parseHistory(after), { pending: new Map([["astra-B01", "head"]]) }), index);
   const next = renderIndex([...docs, { file: "astra-B02-synthetic.md", text: simple }], parseHistory(after));
   assert.match(next, /\[astra-B01\].*\| `d111111` \|/);
-  assert.match(next, /\[astra-B02\].*\| `Prompt: astra-B02` \|/);
-  assert.match(next, /\[wave3-81\].*\| `Prompt: wave3-81` \|/);
+  assert.match(next, /\[astra-B02\].*\| pending runner commit \|/);
+  assert.match(next, /\[wave3-81\].*\| `b111111` \|/);
 });
 
 test("Astra handoffs require a strict prompt filename, unique ID and a prospective date", () => {
@@ -202,4 +203,69 @@ test("Astra handoffs require a strict prompt filename, unique ID and a prospecti
     { file: "astra-A01-second.md", text: simple },
   ], new Map()), /duplicate handoff/);
   assert.throws(() => renderIndex([{ file: "astra-A01-synthetic.md", text: "# Synthetic report" }], new Map()), /Date:/);
+});
+
+test("lower-number A21b-2 runner handoff and A22 history pass before and after commit, then mature", t => {
+  const repo = createSyntheticRepo(t);
+  const a22 = "docs/handoff/astra-A22-synthetic-e2e-composition.md";
+  const a21 = "docs/handoff/astra-A21b-2-f13-review-recon-code.md";
+  repo.write(a22, simple + "\nDisposition: pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding.\n");
+  const a22Hash = repo.commit("astra-A22(synthetic-e2e-composition): Synthetic composition", {Prompt: "astra-A22", Gate: "G4 (synthetic lane only)", Result: "pass-with-limitations"});
+  repo.commit("r2-rebase(status): synthetic metadata");
+  repo.write(a21, simple + "\nDisposition: pass — independent recon review delivered with two open findings and explicit gate verdicts.\n");
+  const index = () => repo.read("docs/handoff/INDEX.md");
+  const row = id => index().split("\n").find(line => line.startsWith("| [" + id + "]"));
+  assert.deepEqual(updateIndex({root: repo.root, write: true}), []);
+  assert.match(row("astra-A22"), new RegExp(a22Hash.slice(0, 7)));
+  assert.match(row("astra-A21b-2"), /pending runner commit/);
+  assert.match(row("astra-A21b-2"), /pass — independent recon review delivered with two open findings and explicit gate verdicts\./);
+  assert.deepEqual(updateIndex({root: repo.root}), []);
+  const pending = index();
+  const runner = repo.commit("astra-A21b-2(f13-review-recon-code): Synthetic review", {Prompt: "astra-A21b-2", Gate: "G6 + G11 (recon part)", Result: "pass"});
+  assert.deepEqual(updateIndex({root: repo.root}), []);
+  assert.equal(index(), pending);
+  repo.write("docs/handoff/INDEX.md", pending.replace("| pending runner commit |", "| `" + runner.slice(0, 7) + "` |"));
+  assert.deepEqual(updateIndex({root: repo.root}), []);
+  // The exception is for one exact row, not any arbitrary hash or stale field.
+  repo.write("docs/handoff/INDEX.md", pending.replace("| pending runner commit |", "| `" + a22Hash.slice(0, 7) + "` |"));
+  assert.notDeepEqual(updateIndex({root: repo.root}), []);
+  repo.write("docs/handoff/INDEX.md", pending.replace("two open findings", "zero open findings"));
+  assert.notDeepEqual(updateIndex({root: repo.root}), []);
+  repo.write("docs/handoff/INDEX.md", pending);
+  repo.commit("synthetic: later unrelated change");
+  assert.notDeepEqual(updateIndex({root: repo.root}), []);
+  assert.deepEqual(updateIndex({root: repo.root, write: true}), []);
+  assert.match(row("astra-A21b-2"), new RegExp(runner.slice(0, 7)));
+  assert.deepEqual(updateIndex({root: repo.root}), []);
+  repo.write("docs/handoff/INDEX.md", index().replace(a22Hash.slice(0, 7), "pending runner commit"));
+  assert.notDeepEqual(updateIndex({root: repo.root}), []);
+});
+
+test("consecutive wave4 and Astra prompt commits mature the prior HEAD row before committing", t => {
+  const repo = createSyntheticRepo(t);
+  repo.commit("synthetic: initial");
+  repo.write("docs/handoff/wave4-83-synthetic.md", simple);
+  assert.deepEqual(updateIndex({root: repo.root, write: true}), []);
+  const first = repo.commit("wave4-83(self-referencing-registers): synthetic", {Prompt: "wave4-83", Result: "pass"});
+  assert.deepEqual(updateIndex({root: repo.root}), []);
+  repo.write("docs/handoff/astra-A23-synthetic.md", simple);
+  assert.deepEqual(updateIndex({root: repo.root, write: true}), []);
+  assert.match(repo.read("docs/handoff/INDEX.md"), new RegExp(first.slice(0, 7)));
+  assert.deepEqual(updateIndex({root: repo.root}), []);
+  const second = repo.commit("astra-A23(synthetic): synthetic", {Prompt: "astra-A23", Gate: "G1", Result: "pass"});
+  assert.deepEqual(updateIndex({root: repo.root}), []);
+  // A later same-prompt commit that edits rather than introduces the handoff
+  // is not eligible for the pending exception.
+  repo.write("docs/handoff/astra-A23-synthetic.md", simple + "\nSynthetic update.\n");
+  const third = repo.commit("astra-A23(synthetic): synthetic amendment", {Prompt: "astra-A23", Gate: "G1", Result: "pass"});
+  assert.notDeepEqual(updateIndex({root: repo.root}), []);
+  assert.deepEqual(updateIndex({root: repo.root, write: true}), []);
+  assert.match(repo.read("docs/handoff/INDEX.md"), new RegExp(second.slice(0, 7) + "`.*, `" + third.slice(0, 7)));
+  assert.doesNotMatch(repo.read("docs/handoff/INDEX.md"), /\| pending runner commit \|/);
+  assert.deepEqual(updateIndex({root: repo.root}), []);
+});
+
+test("plain A21b-2 pass disposition takes precedence over No STOP condition prose", () => {
+  assert.equal(stopNote("Disposition: pass — independent recon review delivered with two open findings and explicit gate verdicts.\n\nNo STOP condition or owner decision blocked the recon review."),
+    "pass — independent recon review delivered with two open findings and explicit gate verdicts.");
 });

@@ -121,13 +121,13 @@ function dispositionResult(text) {
 
 function parseHandoff(doc, problems) {
   const context = doc.file;
-  const declarations = { disposition: [], blocked: [], "decision-needed": [], "assumptions-invoked": [] };
+  const declarations = { disposition: [], gate: [], blocked: [], "decision-needed": [], "assumptions-invoked": [] };
   const lines = documentLines(doc.text);
   // Validate question references in the handoff, including the disposition and
   // structured evidence. Do not infer blockers from unrelated prose.
   questionsIn(lines.join("\n"), context, problems);
   for (const line of lines) {
-    const match = /^\s*(?:[-*+]\s+)?(?:\*\*)?(disposition|blocked|decision-needed|assumptions[- ]invoked)(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*?)\s*$/i.exec(line);
+    const match = /^\s*(?:[-*+]\s+)?(?:\*\*)?(disposition|gate|blocked|decision-needed|assumptions[- ]invoked)(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*?)\s*$/i.exec(line);
     if (!match) continue;
     const key = match[1].toLowerCase().replaceAll(" ", "-");
     const value = match[2].replace(/\*\*$/, "").trim();
@@ -138,6 +138,9 @@ function parseHandoff(doc, problems) {
   if (declarations.disposition.length !== 1) problems.push(context + ": expected exactly one disposition line");
   const result = declarations.disposition.length === 1 ? dispositionResult(disposition) : UNKNOWN;
   if (disposition && result === UNKNOWN) problems.push(context + ": unknown disposition result");
+  if (declarations.gate.length > 1 || declarations.gate.some(gate => /[\x00-\x1f\x7f]/.test(gate))) {
+    problems.push(context + ": ambiguous or malformed Gate declaration");
+  }
   if (declarations["assumptions-invoked"].length > 1) problems.push(context + ": ambiguous assumptions-invoked lines");
 
   const decisions = declarations["decision-needed"];
@@ -152,7 +155,7 @@ function parseHandoff(doc, problems) {
   const blocked = declarations.blocked.length || !["stop", "blocked"].includes(result)
     ? declarations.blocked : [disposition];
   return {
-    file: doc.file, disposition: disposition ?? UNKNOWN, result,
+    file: doc.file, disposition: disposition ?? UNKNOWN, result, gate: declarations.gate[0],
     blocked, decisions, blockedQuestions,
     invoked: declarations["assumptions-invoked"][0],
   };
@@ -221,7 +224,7 @@ function list(values) {
   return values.length > 0 ? values.map(cell).join("; ") : "none recorded";
 }
 
-export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts }) {
+export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts, headHash, headIntroducedHandoffs }) {
   const { commits, problems } = parseHistory(history);
   const { catalog, mappings } = parseAssumptions(assumptions, problems);
   const latest = new Map();
@@ -245,17 +248,27 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
     const doc = documents.get(prompt);
     // A new worktree handoff precedes the runner-owned commit. Once HEAD
     // contains the handoff, the matching commit and trailers are mandatory.
-    const pending = !commit && headHandoffPrompts !== undefined && !headHandoffPrompts.has(prompt);
+    const worktreePending = !commit && headHandoffPrompts !== undefined && !headHandoffPrompts.has(prompt);
+    // The exact pre-commit row remains valid for the single owning runner
+    // commit. A later attempt or unrelated HEAD cannot claim this exception.
+    const headPending = commit && commit.hash === headHash && headIntroducedHandoffs?.has(doc?.file);
+    const pending = worktreePending || headPending;
     if (!commit && !pending) problems.push(prompt + ": handoff has no reachable Astra commit");
     if (!doc) problems.push(prompt + ": no matching handoff for commit " + commit.hash);
     if (commit && doc && commit.result !== UNKNOWN && doc.result !== UNKNOWN && commit.result !== doc.result) {
       problems.push(commit.hash + ": " + prompt + " Result and handoff disposition conflict");
     }
+    if (commit && doc?.gate !== undefined && commit.gate !== UNKNOWN && commit.gate !== doc.gate) {
+      problems.push(commit.hash + ": " + prompt + " Gate and handoff declaration conflict");
+    }
+    // Render the actual pre-commit evidence in the pending representation, but
+    // always validate the real history and trailer compatibility above.
+    const visibleCommit = pending ? undefined : commit;
     const blockedQuestions = new Set(doc?.blockedQuestions ?? []);
     const blockers = [...(doc?.blocked ?? [])];
-    if (commit?.stopReason) {
-      blockers.push("STOP-RECORDED subject: " + commit.stopReason);
-      for (const q of questionsIn(commit.stopReason, commit.hash, [])) blockedQuestions.add(q);
+    if (visibleCommit?.stopReason) {
+      blockers.push("STOP-RECORDED subject: " + visibleCommit.stopReason);
+      for (const q of questionsIn(visibleCommit.stopReason, visibleCommit.hash, [])) blockedQuestions.add(q);
     }
     for (const q of blockedQuestions) reverse.get(q).push(prompt);
     // Use structured mapping(s) from the assumption register, never the entire
@@ -271,8 +284,8 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
     }
     const recorded = (mapping?.applicable !== undefined ? "Applicable: " + mapping.applicable + "; " : "") + "Invoked: " + invoked;
     const handoffLink = doc ? "[" + prompt + "](../handoff/" + doc.file + ")" : prompt + " (handoff unavailable)";
-    rows.push("| " + [handoffLink, cell(commit?.result ?? UNKNOWN), cell(commit?.gate ?? UNKNOWN),
-      commit ? "`" + commit.hash + "`" : pending ? "pending runner commit" : UNKNOWN, cell(doc?.disposition ?? UNKNOWN),
+    rows.push("| " + [handoffLink, cell(visibleCommit?.result ?? UNKNOWN), cell(visibleCommit?.gate ?? doc?.gate ?? UNKNOWN),
+      visibleCommit ? "`" + visibleCommit.hash + "`" : pending ? "pending runner commit" : UNKNOWN, cell(doc?.disposition ?? UNKNOWN),
       doc || blockers.length ? list(blockers) : UNKNOWN, doc ? list(doc.decisions) : UNKNOWN, cell(recorded)].join(" | ") + " |");
   }
 
@@ -293,8 +306,11 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
     "blocked, decision-needed. Legacy STOP-RECORDED subjects may supply a missing Result only.",
     "In ASSUMPTIONS.md, use registered IDs and prompt tables headed Applicable assumptions",
     "or Invoked assumptions; an explicit `assumptions-invoked:` handoff line can also cite the catalog.",
-    "After the prompt commit exists, regenerate and commit STATUS.md in a separate non-Astra",
-    "metadata commit before the branch's final check. A commit cannot contain its own hash.",
+    "A new handoff uses pending runner commit, with unknown trailer fields until the commit exists",
+    "(an optional Gate: declaration records the expected gate and must match the runner trailer).",
+    "The exact pending row or exact committed row is valid only at the handoff's introducing HEAD.",
+    "When another handoff is added or HEAD advances, regenerate to record the real trailer evidence",
+    "and hash. Pending rows do not waive validation of the actual trailers once committed.",
     "",
     "## Latest prompt evidence",
     "",
@@ -323,7 +339,8 @@ export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts
 
 export function updateStatus({ root = process.cwd(), write = false, history } = {}) {
   const dir = join(root, "docs/handoff");
-  const handoffs = readdirSync(dir, { withFileTypes: true })
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const handoffs = entries
     .filter(entry => entry.name.startsWith("astra-") && entry.name.endsWith(".md"))
     .map(entry => {
       if (!entry.isFile()) throw new Error("not a regular Astra handoff: " + entry.name);
@@ -331,19 +348,33 @@ export function updateStatus({ root = process.cwd(), write = false, history } = 
     });
   const assumptionPath = join(root, "docs/frontier/ASSUMPTIONS.md");
   const assumptions = existsSync(assumptionPath) ? readFileSync(assumptionPath, "utf8") : null;
-  const headHandoffPrompts = history === undefined
-    ? new Set(gitRead(root, ["ls-tree", "-rz", "--name-only", "HEAD", "--", "docs/handoff/"]).split("\0")
-      .map(file => HANDOFF.exec(basename(file))?.[1]).filter(Boolean))
-    : undefined;
-  const { markdown, problems } = buildStatus({
-    history: history ?? readHistory(root), handoffs, assumptions, headHandoffPrompts,
-  });
+  const input = { history: history ?? readHistory(root), handoffs, assumptions };
+  if (history === undefined) {
+    const headFiles = new Set(gitRead(root, ["ls-tree", "-rz", "--name-only", "HEAD", "--", "docs/handoff/"])
+      .split("\0").filter(Boolean).map(file => basename(file)));
+    input.headHandoffPrompts = new Set([...headFiles].map(file => HANDOFF.exec(file)?.[1]).filter(Boolean));
+    // A following runner commit moves HEAD; mature the previous pending row
+    // before it happens, including when the following handoff is a Sol prompt.
+    const newHandoff = entries.some(entry => entry.isFile() && entry.name.endsWith(".md")
+      && entry.name !== "INDEX.md" && !headFiles.has(entry.name));
+    if (!newHandoff) {
+      input.headHash = gitRead(root, ["rev-parse", "HEAD"]).trim();
+      input.headIntroducedHandoffs = new Set(gitRead(root, ["diff-tree", "--root", "--no-commit-id",
+        "--diff-filter=A", "--no-renames", "-r", "--name-only", "-z", "HEAD", "--", "docs/handoff/"])
+        .split("\0").filter(Boolean).map(file => basename(file)));
+    }
+  }
+  const { markdown, problems } = buildStatus(input);
   const target = join(root, TARGET);
-  if (!existsSync(target) || readFileSync(target, "utf8") !== markdown) {
+  const current = existsSync(target) ? readFileSync(target, "utf8") : null;
+  if (current !== markdown) {
     // Write diagnostics as well as all interpretable rows, but still fail the
     // command so neither a STOP nor an ambiguous record looks like a clean gate.
     if (write) writeFileSync(target, markdown);
-    else problems.push(TARGET + " is stale; run node scripts/frontier-status.mjs --write");
+    else if (!input.headIntroducedHandoffs?.size
+      || current !== buildStatus({ ...input, headIntroducedHandoffs: undefined }).markdown) {
+      problems.push(TARGET + " is stale; run node scripts/frontier-status.mjs --write");
+    }
   }
   return problems;
 }

@@ -8,10 +8,27 @@ edits still require scope review. F17 remains in effect.
 
 The gate does not authorize any change. A separately authorized frontier
 change must have an explicit row below identifying the registry region,
-the exact new SHA-256, an existing Git commit, a nonempty reason, and the
+the exact new SHA-256, an existing Git commit or the literal `self`, a nonempty reason, and the
 literal pending-review disposition. The approval is scoped to that digest;
 a subsequent digest requires a new row. No approvals are needed for prompt
 40's pure move. No existing region hash may be updated to hide a change.
+
+A runner-owned commit cannot cite its own hash. Use `self` in a new row's
+Commit column when the row and the protected edit are introduced together.
+Before the runner commits, the gate compares the prospective worktree region
+or whole-path digest with HEAD. Afterwards it resolves the row to the commit
+that introduced it in reachable first-parent history. The recorded digest
+must be present at that introduction and differ from every parent. A row
+added later to document an already existing digest, a row accompanying only
+an adjacent unprotected edit, or an ambiguous introduction fails the gate.
+The existing explicit-commit rows keep their original references.
+
+Audit `fixed` disposition rows can likewise use `self` for their introducing
+commit, subject to a changed cited finding source in that same worktree or
+commit. These checks establish local change provenance, not the correctness
+of a fix, independent frontier review, or permission to enable an effectful
+path. The literal reference may remain in the register after the runner
+commits; it is not replaced with a guessed base commit.
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |

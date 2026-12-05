@@ -1,10 +1,11 @@
-// No Git writes, network, real keys, or non-synthetic history.
+// No actual repository Git writes, network, real keys, or non-synthetic history.
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { buildStatus, parseHistory, updateStatus } from "./frontier-status.mjs";
+import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("./frontier-status.synthetic.json", import.meta.url), "utf8"));
 assert.equal(fixture.synthetic, true);
@@ -246,4 +247,107 @@ test("legacy STOP-RECORDED reason supplies explicit blocker evidence and Q mappi
   assert.deepEqual(problems, []);
   assert.match(row(markdown, "astra-A03"), /STOP-RECORDED subject: Q07 synthetic policy unresolved/);
   assert.match(questionRow(markdown, "Q07"), /astra-A03/);
+});
+
+test("synthetic runner commit preserves a pending STATUS without regeneration; later history requires the exact hash", t => {
+  const repo = createSyntheticRepo(t);
+  repo.write("docs/frontier/ASSUMPTIONS.md", "");
+  const target = "docs/frontier/STATUS.md";
+  const prior = "astra-A22", next = "astra-A21b-1";
+  repo.write("docs/handoff/" + prior + "-example.md", "Disposition: pass — synthetic prior handoff\n");
+  const priorHash = repo.commit(prior + "(example): synthetic prior", { Prompt: prior, Gate: "G6", Result: "pass" });
+  repo.commit("synthetic metadata");
+  repo.write("docs/handoff/" + next + "-example.md", "Disposition: pass-with-limitations — synthetic handoff\n");
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  const pending = repo.read(target);
+  assert.match(row(pending, next), /\| unknown \| unknown \| pending runner commit \|/);
+  assert.ok(row(pending, prior).includes(priorHash));
+  assert.deepEqual(updateStatus({ root: repo.root }), []);
+
+  const hash = repo.commit(next + "(example): synthetic runner", { Prompt: next, Gate: "G7", Result: "pass-with-limitations" });
+  assert.deepEqual(updateStatus({ root: repo.root }), []);
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  assert.equal(repo.read(target), pending);
+
+  // The exact committed row is also valid, but the pending exception cannot
+  // mask incorrect trailer evidence or another prompt's missing hash.
+  const committed = pending.replace("| unknown | unknown | pending runner commit |", "| pass-with-limitations | G7 | `" + hash + "` |");
+  repo.write(target, committed);
+  assert.deepEqual(updateStatus({ root: repo.root }), []);
+  for (const corrupt of [
+    committed.replace("G7", "G8"),
+    pending.replace("unknown | unknown | pending runner commit", "pass | unknown | pending runner commit"),
+    pending.replace("`" + priorHash + "`", "pending runner commit"),
+    pending.replace("synthetic prior handoff", "changed prior handoff"),
+  ]) {
+    repo.write(target, corrupt);
+    assert.match(updateStatus({ root: repo.root }).join("\n"), /stale/);
+    assert.equal(repo.read(target), corrupt);
+  }
+
+  repo.write(target, pending);
+  repo.commit("synthetic later commit");
+  assert.match(updateStatus({ root: repo.root }).join("\n"), /stale/);
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  assert.equal(repo.read(target), committed);
+  assert.deepEqual(updateStatus({ root: repo.root }), []);
+});
+
+test("consecutive synthetic prompts mature the previous HEAD row before a new Astra or Sol runner commit", t => {
+  const repo = createSyntheticRepo(t);
+  repo.write("docs/frontier/ASSUMPTIONS.md", "");
+  const target = "docs/frontier/STATUS.md";
+  repo.write("docs/handoff/wave4-83-example.md", "Disposition: pass — synthetic initial\n");
+  repo.commit("synthetic base");
+  const first = "astra-A26", next = "astra-A27";
+  repo.write("docs/handoff/" + first + "-example.md", "Disposition: pass — synthetic first\n");
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  const firstHash = repo.commit(first + "(example): synthetic runner", { Prompt: first, Gate: "G6", Result: "pass" });
+  repo.write("docs/handoff/" + next + "-example.md", "Disposition: pass — synthetic next\n");
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  assert.ok(row(repo.read(target), first).includes(firstHash));
+  assert.match(row(repo.read(target), next), /pending runner commit/);
+  assert.deepEqual(updateStatus({ root: repo.root }), []);
+  const nextHash = repo.commit(next + "(example): synthetic runner", { Prompt: next, Gate: "G6", Result: "pass" });
+  assert.deepEqual(updateStatus({ root: repo.root }), []);
+
+  repo.write("docs/handoff/wave4-84-example.md", "Disposition: pass — synthetic Sol runner\n");
+  assert.match(updateStatus({ root: repo.root }).join("\n"), /stale/);
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  assert.ok(row(repo.read(target), next).includes(nextHash));
+  assert.deepEqual(updateStatus({ root: repo.root }), []);
+  repo.commit("wave4-84(example): synthetic Sol runner", { Prompt: "wave4-84", Result: "pass" });
+  assert.deepEqual(updateStatus({ root: repo.root }), []);
+});
+
+test("HEAD pending representation cannot conceal conflicting runner trailer or apply to a non-introducing commit", t => {
+  const repo = createSyntheticRepo(t);
+  repo.write("docs/frontier/ASSUMPTIONS.md", "");
+  const prompt = "astra-A22", file = "docs/handoff/" + prompt + "-example.md";
+  const target = "docs/frontier/STATUS.md";
+  repo.write("synthetic.txt", "synthetic base\n");
+  repo.commit("synthetic base");
+  repo.write(file, "Disposition: pass — synthetic handoff\n");
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  const pending = repo.read(target);
+  repo.commit(prompt + "(example): synthetic conflicting runner", { Prompt: prompt, Gate: "G6", Result: "stop" });
+  assert.match(updateStatus({ root: repo.root }).join("\n"), /Result and handoff disposition conflict/);
+  const retry = repo.commit(prompt + "(example): synthetic retry", { Prompt: prompt, Gate: "G6", Result: "pass" });
+  assert.match(updateStatus({ root: repo.root }).join("\n"), /stale/);
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  assert.notEqual(repo.read(target), pending);
+  assert.ok(row(repo.read(target), prompt).includes(retry));
+});
+
+test("optional Gate declaration remains exact in a pending row and conflicts with a different runner Gate", t => {
+  const repo = createSyntheticRepo(t);
+  repo.write("docs/frontier/ASSUMPTIONS.md", "");
+  const prompt = "astra-A22";
+  repo.write("synthetic.txt", "synthetic base\n");
+  repo.commit("synthetic base");
+  repo.write("docs/handoff/" + prompt + "-example.md", "Disposition: pass — synthetic handoff\nGate: G6\n");
+  assert.deepEqual(updateStatus({ root: repo.root, write: true }), []);
+  assert.match(row(repo.read("docs/frontier/STATUS.md"), prompt), /\| unknown \| G6 \| pending runner commit \|/);
+  repo.commit(prompt + "(example): synthetic conflict", { Prompt: prompt, Gate: "G7", Result: "pass" });
+  assert.match(updateStatus({ root: repo.root }).join("\n"), /Gate and handoff declaration conflict/);
 });

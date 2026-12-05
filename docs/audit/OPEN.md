@@ -6,6 +6,9 @@ Open, partial, conflict, document-only and frontier findings all remain unresolv
 A missing row or commit is unknown, not a successful fix.
 Wave-3 runner commits may use stable references (`Prompt: wave3-NN`) to their exact Git trailers;
 only the newest uncommitted handoff may use such a reference before its runner commit exists.
+A `self` commit cell refers to the change introducing that exact status row, including
+prospective worktree changes. Validation requires a declared finding file to change there;
+the stable literal is retained in generated records, not an independent review of the fix.
 Owners follow the named wave-3 assignments (42–47); prompt 47 also owns the remaining
 non-money backlog. F16 covers money-moving and retained frontier boundaries (including
 AUD-016's F17 review). An assignment does not authorize edits across protected regions.

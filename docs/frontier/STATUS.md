@@ -13,8 +13,11 @@ with one `Disposition: <result> — <reason>` line. Record explicit `blocked:` a
 blocked, decision-needed. Legacy STOP-RECORDED subjects may supply a missing Result only.
 In ASSUMPTIONS.md, use registered IDs and prompt tables headed Applicable assumptions
 or Invoked assumptions; an explicit `assumptions-invoked:` handoff line can also cite the catalog.
-After the prompt commit exists, regenerate and commit STATUS.md in a separate non-Astra
-metadata commit before the branch's final check. A commit cannot contain its own hash.
+A new handoff uses pending runner commit, with unknown trailer fields until the commit exists
+(an optional Gate: declaration records the expected gate and must match the runner trailer).
+The exact pending row or exact committed row is valid only at the handoff's introducing HEAD.
+When another handoff is added or HEAD advances, regenerate to record the real trailer evidence
+and hash. Pending rows do not waive validation of the actual trailers once committed.
 
 ## Latest prompt evidence
 

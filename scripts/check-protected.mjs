@@ -14,6 +14,8 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
+import { readGitFile, registerGit, resolveSelfRow } from "./register-self-row.mjs";
+import { historyBlobs, nulFields } from "./security-scan-io.mjs";
 
 const HASH = /^[a-f0-9]{64}$/;
 const ID = /^AUD-\d{3}$/;
@@ -129,6 +131,24 @@ export function wholeHash(root, scope, paths) {
   return digest(JSON.stringify(members.map(path => [path, digest(read(root, path))])));
 }
 
+// Historical whole-path hashes use the same ordering and per-file digest as
+// the worktree hash. Read the committed blobs directly, without a checkout;
+// additions/deletions change the member set and nonregular blobs fail closed.
+function historicalWholeHash(root, scope, revision) {
+  const members = nulFields(registerGit(root, ["ls-tree", "-rz", revision])).flatMap(record => {
+    const tab = record.indexOf("\t");
+    if (tab < 0) throw new Error("invalid historical tree entry");
+    const path = record.slice(tab + 1);
+    if (!includesPath(scope, path)) return [];
+    const match = /^(?:100644|100755) blob ([0-9a-f]{40,64})$/.exec(record.slice(0, tab));
+    if (!match) throw new Error("invalid historical protected entry: " + path);
+    return [{ path, oid: match[1] }];
+  });
+  const blobs = historyBlobs(members, (args, input) => registerGit(root, args, input));
+  const paths = new Map(members.map(({ path, oid }) => [path, digest(blobs.get(oid))]));
+  return digest(JSON.stringify([...paths.keys()].sort().map(path => [path, paths.get(path)])));
+}
+
 const HEADER = "| Region | New SHA-256 | Commit | Reason | Frontier review |";
 export function parseApprovals(markdown) {
   const lines = normalize(markdown).split("\n");
@@ -140,7 +160,7 @@ export function parseApprovals(markdown) {
     const cells = line.slice(1, -1).split("|").map(cell => cell.trim());
     const [id, hash, commit, reason, review] = cells;
     if (cells.length !== 5 || !line.endsWith("|") || !id || !HASH.test(hash) ||
-        !/^[a-f0-9]{7,40}$/.test(commit) || !reason || review !== "frontier review: pending") {
+        !(commit === "self" || /^[a-f0-9]{7,40}$/.test(commit)) || !reason || review !== "frontier review: pending") {
       throw new Error("malformed protected change row");
     }
     const key = id + ":" + hash;
@@ -150,9 +170,34 @@ export function parseApprovals(markdown) {
   return approvals;
 }
 
+function approvalIn(markdown, approval) {
+  const lines = normalize(markdown).split("\n");
+  const start = lines.indexOf(HEADER);
+  if (start < 0 || lines[start + 1] !== "| --- | --- | --- | --- | --- |") return false;
+  return lines.slice(start + 2).some(line => {
+    if (!line.startsWith("|") || !line.endsWith("|")) return false;
+    const cells = line.slice(1, -1).split("|").map(cell => cell.trim());
+    return cells.length === 5 && cells[0] === approval.id && cells[1] === approval.hash &&
+      cells[2] === approval.commit && cells[3] === approval.reason && cells[4] === "frontier review: pending";
+  });
+}
+
+function selfApprovedDigest({ root, approval, entry, paths }) {
+  const { commit, parents } = resolveSelfRow(root, "docs/audit/protected-changes.md", markdown => approvalIn(markdown, approval));
+  const at = revision => {
+    if (revision === null) return entry.selector ? regionHash(root, entry) : wholeHash(root, entry.path, paths);
+    if (!entry.selector) return historicalWholeHash(root, entry.path, revision);
+    const blob = readGitFile(root, revision, entry.file);
+    if (blob === null) throw new Error("missing historical protected source");
+    return regionHashSource(blob.toString("utf8"), entry);
+  };
+  return at(commit) === approval.hash && parents.every(parent => at(parent) !== approval.hash);
+}
+
 export function checkProtected({ root, registry, findings, paths, approvals, commitExists }) {
   const errors = [];
   const ids = new Set();
+  const entries = new Map();
   const coverage = new Map();
   function check(entry, compute) {
     if (!entry.id || ids.has(entry.id) || !HASH.test(entry.sha256)) {
@@ -160,11 +205,14 @@ export function checkProtected({ root, registry, findings, paths, approvals, com
       return;
     }
     ids.add(entry.id);
+    entries.set(entry.id, entry);
     try {
       const actual = compute();
       if (actual !== entry.sha256) {
         const approval = approvals.get(entry.id + ":" + actual);
-        if (!approval || !commitExists(approval.commit)) {
+        // Self approvals are validated against their row introduction below,
+        // even if their digest is not the current digest (historical rows).
+        if (!approval || (approval.commit !== "self" && !commitExists(approval.commit))) {
           errors.push(entry.id + ": protected digest changed (expected " + entry.sha256 + ", got " + actual + ")");
         }
       }
@@ -199,8 +247,18 @@ export function checkProtected({ root, registry, findings, paths, approvals, com
     check(entry, () => wholeHash(root, entry.path, paths));
   }
   for (const approval of approvals.values()) {
-    if (!ids.has(approval.id)) errors.push("approval names unknown region: " + approval.id);
-    if (!commitExists(approval.commit)) errors.push("approval commit does not exist: " + approval.commit);
+    const entry = entries.get(approval.id);
+    if (!entry) errors.push("approval names unknown region: " + approval.id);
+    if (approval.commit === "self") {
+      if (!entry) continue;
+      try {
+        if (!selfApprovedDigest({ root, approval, entry, paths })) {
+          errors.push(approval.id + ": self approval did not introduce the recorded protected digest");
+        }
+      } catch (error) {
+        errors.push(approval.id + ": cannot validate self approval protected digest: " + error.message);
+      }
+    } else if (!commitExists(approval.commit)) errors.push("approval commit does not exist: " + approval.commit);
   }
   return errors;
 }

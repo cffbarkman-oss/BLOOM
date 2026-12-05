@@ -11,15 +11,19 @@ import { fileURLToPath } from "node:url";
 const UNKNOWN = "unknown";
 const number = "[0-9][0-9,]*";
 
-function readHistory(root) {
-  const command = spawnSync("git", ["log", "--format=%H%x09%as%x09%s", "HEAD"], {
-    cwd: root, encoding: "utf8",
+function gitRead(root, args) {
+  const command = spawnSync("git", args, {
+    cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
     env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" },
   });
   if (command.status !== 0) {
     throw new Error("cannot read local handoff history: " + (command.stderr || command.error?.message || "git log failed"));
   }
-  return parseHistory(command.stdout);
+  return command.stdout;
+}
+
+function readHistory(root) {
+  return parseHistory(gitRead(root, ["log", "--topo-order", "--format=%H%x09%as%x09%s", "HEAD"]));
 }
 
 export function parseHistory(text) {
@@ -29,12 +33,12 @@ export function parseHistory(text) {
     if (!subject) continue;
     const wave1 = /^recon prompt (\d+):/.exec(subject);
     const harden = /^harden (harden-\d+):/.exec(subject);
-    const runnerWave = /^(wave[23]-\d+)\(/.exec(subject);
+    const runnerWave = /^(wave[234]-\d+)\(/.exec(subject);
     const astra = /^(?:STOP-RECORDED )?(astra-[A-Z]\d+[a-z]?(?:-\d+)?)\(/.exec(subject);
     const id = wave1 ? "wave1-" + wave1[1] : harden?.[1] ?? runnerWave?.[1] ?? astra?.[1];
     if (!id) continue;
     const records = commits.get(id) ?? [];
-    records.unshift({ hash: hash.slice(0, 7), date }); // git log is newest-first
+    records.unshift({ hash: hash.slice(0, 7), fullHash: hash, date }); // git log is newest-first
     commits.set(id, records);
   }
   return commits;
@@ -93,7 +97,7 @@ export function workspaceCounts(text, harden = false) {
 
 export function stopNote(text) {
   const disposition = /^\*\*Disposition:\s*(STOP[\s\S]*?)\*\*/im.exec(text)?.[1];
-  const plainDisposition = /^Disposition:[ \t]*((?:stop|pass-with-limitations|blocked|decision-needed)\b[^\n]*)$/im.exec(text)?.[1];
+  const plainDisposition = /^Disposition:[ \t]*((?:stop|pass-with-limitations|blocked|decision-needed|pass)\b[^\n]*)$/im.exec(text)?.[1];
   if (plainDisposition) return plainDisposition.trim();
   if (disposition) return disposition.replace(/\s+/g, " ").trim();
 
@@ -141,7 +145,7 @@ function collectParts(documents) {
       continue;
     }
     const numbered = /^(\d+)-[\w-]+\.md$/.exec(file);
-    const prefixed = /^((?:wave[23]|harden)-\d+)-[\w-]+\.md$/.exec(file);
+    const prefixed = /^((?:wave[234]|harden)-\d+)-[\w-]+\.md$/.exec(file);
     const astra = /^(astra-[A-Z]\d+[a-z]?(?:-\d+)?)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.exec(file);
     const id = numbered ? "wave1-" + numbered[1] : prefixed?.[1] ?? astra?.[1];
     if (!id) throw new Error("unrecognized handoff filename: " + file);
@@ -160,7 +164,7 @@ function collectParts(documents) {
     if (seen.has(part.id)) throw new Error("duplicate handoff prompt id: " + part.id);
     seen.add(part.id);
   }
-  const groupOrder = ["wave1", "harden", "wave2", "wave3", "astra"];
+  const groupOrder = ["wave1", "harden", "wave2", "wave3", "wave4", "astra"];
   return parts.sort((a, b) => groupOrder.indexOf(a.id.split("-")[0]) - groupOrder.indexOf(b.id.split("-")[0])
     // Astra prefixes group by round (A, B, ...), then prompt number.
     || (a.id.startsWith("astra-") && b.id.startsWith("astra-") ? a.id.charCodeAt(6) - b.id.charCodeAt(6) : 0)
@@ -179,31 +183,27 @@ function escapeCell(text) {
   return text.replaceAll("|", "\\|").replace(/\s+/g, " ");
 }
 
-export function renderIndex(documents, history) {
+const runnerPrompt = id => /^(?:wave[234]-|astra-)/.test(id);
+const PENDING = "pending runner commit";
+
+export function renderIndex(documents, history, { pending } = {}) {
   const parts = collectParts(documents);
-  const latestRunnerWave = parts.filter(({ id }) => /^wave[23]-/.test(id)).at(-1)?.id;
-  const astra = parts.filter(({ id }) => /^astra-/.test(id));
-  // r2 restarts the numeric sequence. Keep display order, but select the
-  // prospective trailer within the latest round (including a split r2 item).
-  const lastRound = astra.at(-1)?.id.slice(0, 7);
-  const round = astra.filter(({ id }) => id.slice(0, 7) === lastRound);
-  // A01–A21 were round one. New round-two items after A21 have no suffix.
-  const secondRound = round.filter(({ id }) => /[a-z](?:-\d+)?$/.test(id) || idOrder(id) >= 22000);
-  const latestAstra = (secondRound.at(-1) ?? round.at(-1))?.id;
+  // For explicitly injected (synthetic) histories without a tree, only an
+  // absent runner record is prospective. Production supplies tree evidence.
+  pending ??= new Map(parts.filter(part => runnerPrompt(part.id) && !history.has(part.id))
+    .map(part => [part.id, "worktree"]));
   const rows = parts.map((part) => {
-    const latest = part.id === latestRunnerWave || part.id === latestAstra;
+    const prospective = pending.get(part.id);
     const commits = history.get(part.id) ?? [];
     const date = part.date ?? declaredDate(part.text) ?? commits[0]?.date ?? UNKNOWN;
-    // The runner commit containing this very index cannot include its own hash.
-    // Keep the newest runner prompt's stable trailer reference before/after commit,
-    // separately for waves and Astra. The next handoff in that stream records
-    // the previous actual hash(es).
-    const commitCell = latest
-      ? "`Prompt: " + part.id + "`"
-      : commits.map(({ hash }) => "`" + hash + "`").join(", ") || UNKNOWN;
-    // Newest handoff must supply a date; using the runner's later commit date could
-    // make the generated index stale immediately after the commit.
-    if (latest && !declaredDate(part.text) && !commits.length) {
+    // HEAD's hash is not available to the tree it commits. Retain every older
+    // recorded commit, replacing only the introducing HEAD or appending a
+    // prospective marker for a new worktree handoff.
+    const visible = prospective === "head" ? commits.slice(0, -1) : commits;
+    const cells = visible.map(({ hash }) => "`" + hash + "`");
+    if (prospective) cells.push(PENDING);
+    const commitCell = cells.join(", ") || UNKNOWN;
+    if (prospective === "worktree" && !declaredDate(part.text)) {
       throw new Error(part.id + ": write a Date: YYYY-MM-DD line in the new handoff before committing the index");
     }
     const counts = workspaceCounts(part.text, part.embeddedHarden);
@@ -218,10 +218,10 @@ export function renderIndex(documents, history) {
     "prompts, not as replacements for their wave-1 records.",
     "",
     "Dates come from the handoff or the commit author date. Commit references come from",
-    "local Git history on HEAD; the newest wave runner handoff and newest Astra handoff",
-    "each use their stable prompt trailer (resolve with `git log --grep='^Prompt: wave3-NN$'`,",
-    "replacing the entire prompt ID, e.g. with `astra-A01`). A commit cannot record its own",
-    "hash. Regeneration after the next handoff in that stream records the previous hash(es).",
+    "local Git history on HEAD. A new worktree handoff or a prompt whose latest commit is",
+    "HEAD and introduced its handoff uses `pending runner commit` for that commit only.",
+    "Check also accepts the exact real hash for the eligible HEAD row. The next handoff",
+    "or later regeneration records the previous hash(es); no extra runner commit is needed.",
     "Missing recorded information is unknown.",
     "",
     "The counts are each prompt's final full-workspace runtime suite (registered / pass /",
@@ -242,8 +242,37 @@ export function updateIndex({ root = process.cwd(), write = false, history } = {
   const documents = readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".md") && entry.name !== "INDEX.md")
     .map(({ name }) => ({ file: name, text: readFileSync(join(dir, name), "utf8") }));
-  const rendered = renderIndex(documents, history ?? readHistory(root));
-  if (existsSync(path) && readFileSync(path, "utf8") === rendered) return [];
+  let pending;
+  if (history === undefined) {
+    history = readHistory(root);
+    const head = gitRead(root, ["rev-parse", "HEAD"]).trim();
+    const headFiles = new Set(gitRead(root, ["ls-tree", "-rz", "--name-only", "HEAD", "--", "docs/handoff/"]).split("\0"));
+    const parts = collectParts(documents).filter(part => runnerPrompt(part.id));
+    pending = new Map(parts.filter(part => !headFiles.has("docs/handoff/" + part.file))
+      .map(part => [part.id, "worktree"]));
+    // A new prompt's commit will move HEAD, so mature the old pending row
+    // before committing another handoff (regardless of its stream or ID).
+    if (!pending.size) {
+      const introduced = new Set(gitRead(root, ["diff-tree", "--root", "--no-commit-id", "--name-only",
+        "--diff-filter=A", "--no-renames", "-r", "-z", "HEAD", "--", "docs/handoff/"]).split("\0"));
+      for (const part of parts) {
+        if (introduced.has("docs/handoff/" + part.file) && history.get(part.id)?.at(-1)?.fullHash === head) {
+          pending.set(part.id, "head");
+        }
+      }
+    }
+  }
+  const rendered = renderIndex(documents, history, { pending });
+  if (existsSync(path)) {
+    const actual = readFileSync(path, "utf8");
+    if (actual === rendered) return [];
+    // Compare the complete alternative document, not a wildcard or regex cell
+    // substitution. No other row, field or diagnostics can become stale.
+    if (!write && pending && [...pending.values()].includes("head")) {
+      const exact = new Map([...pending].filter(([, kind]) => kind !== "head"));
+      if (actual === renderIndex(documents, history, { pending: exact })) return [];
+    }
+  }
   if (!write) return ["docs/handoff/INDEX.md is stale; run node scripts/handoff-index.mjs --write"];
   writeFileSync(path, rendered);
   return [];
@@ -251,17 +280,18 @@ export function updateIndex({ root = process.cwd(), write = false, history } = {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const args = process.argv.slice(2);
-  if (args.length !== 1 || !["--write", "--check"].includes(args[0])) {
+  if (args.length > 1 || (args.length === 1 && !["--write", "--check"].includes(args[0]))) {
     console.error("usage: node scripts/handoff-index.mjs --write | --check");
     process.exitCode = 2;
   } else {
     try {
-      const problems = updateIndex({ write: args[0] === "--write" });
+      const write = args[0] !== "--check";
+      const problems = updateIndex({ write });
       if (problems.length) {
         console.error(problems.join("\n"));
         process.exitCode = 1;
       } else {
-        console.log(args[0] === "--write" ? "handoff index regenerated" : "handoff index ok");
+        console.log(write ? "handoff index regenerated" : "handoff index ok");
       }
     } catch (error) {
       console.error(error.message);

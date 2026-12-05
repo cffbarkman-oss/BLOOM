@@ -353,6 +353,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs)
 - [scripts/recorded-corpus.synthetic.test.mjs](../../scripts/recorded-corpus.synthetic.test.mjs)
 - [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs)
+- [scripts/register-git.synthetic.mjs](../../scripts/register-git.synthetic.mjs)
+- [scripts/register-self-row.mjs](../../scripts/register-self-row.mjs)
 - [scripts/review-surface.mjs](../../scripts/review-surface.mjs)
 - [scripts/review-surface.synthetic.test.mjs](../../scripts/review-surface.synthetic.test.mjs)
 - [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs)
@@ -444,7 +446,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs:134` |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:282`, `scripts/openapi.mjs:283` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
-| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:21`, `scripts/handoff-index.mjs:17` |
+| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:21`, `scripts/handoff-index.mjs:17`, `scripts/register-self-row.mjs:8` |
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs:43` |
@@ -525,6 +527,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `writeFileSync(path)` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `writeFileSync(path)` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `writeFile(path)` |
+| [scripts/register-git.synthetic.mjs](../../scripts/register-git.synthetic.mjs) | `mkdirSync(dirname(join(root, path)))`, `mkdtempSync(join(tmpdir(), "bark-register.synthetic."))`, `rmSync(root)`, `writeFileSync(join(root, path))` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `writeFileSync(path)` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `writeFileSync(join(ROOT, "docs/routes.md"))` |
 | [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs) | `appendFileSync(file)` |
@@ -612,7 +615,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs) | `docs`, `docs/research/bark-map.md` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `../config/forbidden-source-allowlist.json` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `ASSUMPTIONS.md`, `GATES.md`, `assumptions.json`, `decisions.json`, `gates.json` |
-| [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/STATUS.md` |
+| [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `INDEX.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/STATUS.md` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `audit/FIX-STATUS.md`, `docs/frontier-todos.md`, `frontier/anti-snipe-mev.md`, `frontier/claims-ledger.md`, `frontier/compliance.md`, `frontier/curve-engine-and-final-fill.md`, `frontier/fees-and-consent.md`, `frontier/liquidity-controller-and-lp-locks.md`, `frontier/meteora-raydium-transactions.md`, `frontier/migration.md`, `frontier/onchain-settlement.md`, `frontier/reconciliation.md`, `frontier/ui.md`, `frontier/wallet-signing.md` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `funding.synthetic.json`, `genesis.bin` |
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `docs` |
@@ -1115,7 +1118,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/audit-agree.mjs](../../scripts/audit-agree.mjs) | `JSON.parse`, `parse` |
 | [scripts/audit-regressions.mjs](../../scripts/audit-regressions.mjs) | `JSON.parse`, `JSON.stringify`, `validateRegressionMap` |
 | [scripts/audit-sample.mjs](../../scripts/audit-sample.mjs) | `JSON.parse`, `JSON.stringify` |
-| [scripts/audit-status.mjs](../../scripts/audit-status.mjs) | `JSON.parse`, `JSON.stringify`, `validateAuditCommit` |
+| [scripts/audit-status.mjs](../../scripts/audit-status.mjs) | `JSON.parse`, `JSON.stringify`, `validateAuditCommit`, `validateSelfAuditRow` |
 | [scripts/backfill-demo.mjs](../../scripts/backfill-demo.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `JSON.stringify` |
 | [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs) | `JSON.parse` |

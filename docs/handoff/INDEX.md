@@ -5,10 +5,10 @@ The historical handoffs remain intact. Embedded harden notes are indexed as sepa
 prompts, not as replacements for their wave-1 records.
 
 Dates come from the handoff or the commit author date. Commit references come from
-local Git history on HEAD; the newest wave runner handoff and newest Astra handoff
-each use their stable prompt trailer (resolve with `git log --grep='^Prompt: wave3-NN$'`,
-replacing the entire prompt ID, e.g. with `astra-A01`). A commit cannot record its own
-hash. Regeneration after the next handoff in that stream records the previous hash(es).
+local Git history on HEAD. A new worktree handoff or a prompt whose latest commit is
+HEAD and introduced its handoff uses `pending runner commit` for that commit only.
+Check also accepts the exact real hash for the eligible HEAD row. The next handoff
+or later regeneration records the previous hash(es); no extra runner commit is needed.
 Missing recorded information is unknown.
 
 The counts are each prompt's final full-workspace runtime suite (registered / pass /
@@ -106,8 +106,9 @@ Code written and tests passing do not establish independent review or production
 | [wave3-79](wave3-79-wave3-consolidation.md) | 2026-12-05 | `612c1bd` | 3,686 / 3,551 / 135 / 0 | None recorded |
 | [wave3-80](wave3-80-public-devnet-corpus.md) | 2026-12-05 | `12b23c3` | 3,686 / 3,551 / 135 / 0 | None recorded |
 | [wave3-81](wave3-81-frontier-status-register.md) | 2026-12-05 | `841d82c` | 3,686 / 3,551 / 135 / 0 | None recorded |
-| [wave3-82](wave3-82-program-drift-monitor.md) | 2026-12-05 | `Prompt: wave3-82` | 3,686 / 3,551 / 135 / 0 | None recorded |
-| [astra-A01](astra-A01-gates-and-boundary.md) | 2026-12-04 | `ae651ed` | 2,625 / 2,539 / 86 / 0 | None recorded |
+| [wave3-82](wave3-82-program-drift-monitor.md) | 2026-12-05 | `53d5d3c` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave4-83](wave4-83-self-referencing-registers.md) | 2026-12-05 | pending runner commit | 3,860 / 3,725 / 135 / 0 | pass — register verification supports the runner-owned introducing commit without a follow-up status commit; exact historical evidence and validation remain required. |
+| [astra-A01](astra-A01-gates-and-boundary.md) | 2026-12-04 | `ae651ed` | 2,625 / 2,539 / 86 / 0 | pass — Build @bark/frontier-gates: owner-decision and assumption gates, profile and clu |
 | [astra-A02](astra-A02-f1-curve-engine.md) | 2026-12-04 | `2c8f72f` | unknown / unknown / unknown / unknown | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState. |
 | [astra-A03](astra-A03-f3-fees-consent.md) | 2026-12-04 | `0c51ee3` | 2,625 / 2,539 / 86 / 0 | STOP — the specified injected store cannot guarantee atomic consent consumption at `fabb67e`. |
 | [astra-A03b](astra-A03b-f3-atomic-consent-store.md) | 2026-12-05 | `dbc3281` | 3,756 / 3,621 / 135 / 0 | stop — the runner recorded STOP at the pre-commit frontier-status gate (dbc3281). Technical assessment at handoff: the synthetic consent store passes its contract tests. G3 remains open pending fee-policy approval, database qualification and independent integration evidence. |
@@ -124,23 +125,23 @@ Code written and tests passing do not establish independent review or production
 | [astra-A09b](astra-A09b-f6-raydium-partial.md) | 2026-12-05 | `9a7e905` | 3,811 / 3,676 / 135 / 0 | pass-with-limitations — three finalized devnet trades decoded. Both planners remain disabled pending independent G7 binding and Q01. |
 | [astra-A10](astra-A10-f2-final-fill-parity.md) | 2026-12-04 | `9f964ff` | 2,642 / 2,556 / 86 / 0 | STOP at corpus admission. Neither candidate has recorded executions meeting §5a. |
 | [astra-A10b](astra-A10b-f2-synthetic-parity-plumbing.md) | 2026-12-05 | `1c935aa` | 3,815 / 3,680 / 135 / 0 | pass-with-limitations — both synthetic paths exercise the runner. A02b integration and recorded G7 qualification remain open. |
-| [astra-A11](astra-A11-f9-wallet-signing.md) | 2026-12-04 | `e19abe0` | 2,657 / 2,571 / 86 / 0 | None recorded |
+| [astra-A11](astra-A11-f9-wallet-signing.md) | 2026-12-04 | `e19abe0` | 2,657 / 2,571 / 86 / 0 | pass — Implement F9 in packages/frontier-wallet: scoped interactive signing with extern |
 | [astra-A12](astra-A12-f7-liquidity-controller.md) | 2026-12-04 | `c48b475` | 2,657 / 2,571 / 86 / 0 | STOP — Candidate A would entrust lifetime principal restriction to the devnet controller upgrade key. |
 | [astra-A12b](astra-A12b-f7-immutable-controller-localnet.md) | 2026-12-05 | `fa5ddf5` | 3,817 / 3,682 / 135 / 0 | pass-with-limitations — the immutable localnet controller and synthetic prefix checks passed. Production authority, native execution and independent review remain open. |
 | [astra-A13](astra-A13-f8-migration.md) | 2026-12-04 | `52f31e9` | 2,657 / 2,571 / 86 / 0 | STOP — the A14 fee destination and rights contract is missing. |
 | [astra-A13b](astra-A13b-f8-coordinator-deny-default.md) | 2026-12-05 | `9754aa2` | 3,839 / 3,704 / 135 / 0 | pass-with-limitations — synthetic migration, external observation and crash recovery are implemented. Native F6/F7 evidence, a qualified F10 binding and independent G7 review remain outstanding. |
 | [astra-A14](astra-A14-f10-onchain-settlement.md) | 2026-12-04 | `4204b40` | 2,657 / 2,571 / 86 / 0 | STOP — neither candidate route supplies a proved segregated funding lot for the creator payout. |
-| [astra-A15](astra-A15-f11-conduct-mev.md) | 2026-12-04 | `a1c5e60` | 2,662 / 2,576 / 86 / 0 | None recorded |
+| [astra-A15](astra-A15-f11-conduct-mev.md) | 2026-12-04 | `a1c5e60` | 2,662 / 2,576 / 86 / 0 | pass — Implement the parts of F11 that do not need Q04: hypothesis and policy types, a |
 | [astra-A16](astra-A16-f14-compliance.md) | 2026-12-04 | `73ff9c9` | 2,667 / 2,581 / 86 / 0 | STOP — Q05 publication and retention rules await counsel. The required Sol 60, 69 and 74 integration contracts are absent at cafed1c. |
 | [astra-A16b](astra-A16b-f14-hooks-deny-all.md) | 2026-12-05 | `1e8c7e4` | 3,845 / 3,710 / 135 / 0 | pass-with-limitations — test-profile frontier effects use Sol 60. Direct recon publication and worker coverage, native F10 delivery, Q05 and independent G10 review remain open. |
 | [astra-A17](astra-A17-f15-boundary-items.md) | 2026-12-04 | `c44ff5f` | 2,667 / 2,581 / 86 / 0 | STOP at step 1. The pinned MIT SDK lacks a qualified DAMM v2 action-pause layout. Paper calibration also lacks a qualified devnet fill corpus. |
 | [astra-A17b](astra-A17b-f15-slices-synthetic.md) | 2026-12-05 | `5dec7b6` | unknown / unknown / unknown / unknown | pass-with-limitations — all three test-profile slices implemented. Deployment evidence, payment owners, recorded fill qualification and independent review remain open. |
-| [astra-A18](astra-A18-f12-ui-foundation.md) | 2026-12-04 | `4141261` | 2,674 / 2,588 / 86 / 0 | None recorded |
+| [astra-A18](astra-A18-f12-ui-foundation.md) | 2026-12-04 | `4141261` | 2,674 / 2,588 / 86 / 0 | pass — Build the UI foundation in apps/web: Night Orchard design tokens, accessible com |
 | [astra-A19](astra-A19-f12-r1-screens.md) | 2026-12-04 | `2bd3e62` | 2,677 / 2,591 / 86 / 0 | STOP at R1-04 devnet buy. The consent read model is frontier-pending and no qualified F3 implementation supplies immutable bound terms and atomic consent consumption. |
 | [astra-A19b](astra-A19b-f12-r1-pending-pass.md) | 2026-12-05 | `9ae2178` | 3,851 / 3,716 / 135 / 0 | pass-with-limitations — all ten screens exercise disconnected fixture states. The devnet buy and independent G9 review remain open. |
 | [astra-A20](astra-A20-f12-r2-screens.md) | 2026-12-04 | `2cfae50` | 2,679 / 2,593 / 86 / 0 | STOP at R2-10 listing appeal disposition. Q07 covers admission only. |
 | [astra-A20b](astra-A20b-f12-r2-appeal-pending.md) | 2026-12-05 | `bb1774d` | 3,852 / 3,717 / 135 / 0 | pass-with-limitations — all eleven fixture screens exercised. Independent G9 accessibility and disclosure review remains open. |
 | [astra-A21](astra-A21-f13-independent-review.md) | 2026-12-04 | `b4642a4` | unknown / unknown / unknown / unknown | STOP at reviewer selection. GPT-6.2-Astra authored code in the F13 review scope. |
-| [astra-A21b-1](astra-A21b-1-f13-review-astra-code.md) | 2026-12-05 | unknown | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — independent frontier review delivered with eleven open findings; G6 and the frontier part of G11 fail for closure, and source-contract regressions for effect/evidence-integrity findings need owning-team behavioral validation. |
-| [astra-A21b-2](astra-A21b-2-f13-review-recon-code.md) | 2026-12-05 | `c184299` | 3,860 / 3,725 / 135 / 0 | None recorded |
-| [astra-A22](astra-A22-synthetic-e2e-composition.md) | 2026-12-05 | `Prompt: astra-A22` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding. |
+| [astra-A21b-1](astra-A21b-1-f13-review-astra-code.md) | 2026-12-05 | `e22b103` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — independent frontier review delivered with eleven open findings; G6 and the frontier part of G11 fail for closure, and source-contract regressions for effect/evidence-integrity findings need owning-team behavioral validation. |
+| [astra-A21b-2](astra-A21b-2-f13-review-recon-code.md) | 2026-12-05 | `c184299` | 3,860 / 3,725 / 135 / 0 | pass — independent recon review delivered with two open findings and explicit gate verdicts. |
+| [astra-A22](astra-A22-synthetic-e2e-composition.md) | 2026-12-05 | `4498789` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding. |

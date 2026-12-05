@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /** Derive local audit dispositions from the ordered status tables, not the review narrative. */
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readGitFile, registerGit, resolveSelfRow } from "./register-self-row.mjs";
+import { nulFields } from "./security-scan-io.mjs";
 
 const FIX = "docs/audit/FIX-STATUS.md";
 const WAVE = "docs/audit/WAVE2-STATUS.md";
@@ -86,12 +88,12 @@ function readRows(text, path, known) {
     const note = cells[path === FIX ? header.indexOf("Note") : header.length - 1] ?? "";
     const rawCommit = path === FIX ? /^pushed ([0-9a-f]{7,64})(?:;|$)/.exec(note)?.[1] : cells[header.indexOf("Commit")];
     const commit = commitPattern.test(rawCommit ?? "") ||
-      (path === WAVE && promptPattern.test(rawCommit ?? "")) ? rawCommit : null;
+      (path === WAVE && (rawCommit === "self" || promptPattern.test(rawCommit ?? ""))) ? rawCommit : null;
     const status = cells.length !== header.length || !idPattern.test(cells[0]) ? "conflict" : classify(rawStatus, note);
     if ((status === "fixed" || fullFix.test(rawStatus) || residualFix.test(rawStatus) || /^fixed;/i.test(rawStatus)) && !commit) throw new Error(source + ": fixed row without a commit (" + ids.join(", ") + ")");
     if (path === WAVE && rawCommit && rawCommit !== "—" && !commit)
       throw new Error(source + ": invalid commit reference");
-    for (const id of ids) rows.push({ id, section, source, status, rawStatus, note, commit });
+    for (const id of ids) rows.push({ id, section, source, status, rawStatus, note, commit, line: line.trim() });
   }
   if (!rows.length) throw new Error(path + ": audit status table is missing");
   // Also check explicit cross-references outside tables, including scope notes.
@@ -101,13 +103,21 @@ function readRows(text, path, known) {
   return rows;
 }
 
-export function deriveAuditStatus(findings, fixText, waveText, validateCommit = () => {}) {
+export function deriveAuditStatus(findings, fixText, waveText, validateCommit) {
   const known = new Set(findings.map(f => f.id));
   if (!known.size || known.size !== findings.length ||
       findings.some(f => !idPattern.test(f.id) || !severities.includes(f.severity) || typeof f.moneyMoving !== "boolean"))
     throw new Error("audit findings require unique IDs, known severity and explicit moneyMoving flags");
   const rows = [...readRows(fixText, FIX, known), ...readRows(waveText, WAVE, known)];
-  for (const commit of new Set(rows.map(row => row.commit).filter(Boolean))) validateCommit(commit);
+  for (const commit of new Set(rows.map(row => row.commit).filter(commit => commit && commit !== "self"))) validateCommit?.(commit);
+  // Unlike an ordinary commit reference, "self" depends on each individual
+  // row's introduction and the finding-specific changed paths. Never dedupe
+  // these validations, even when several rows use the same literal.
+  for (const row of rows.filter(row => row.commit === "self")) {
+    if (row.status === "conflict") throw new Error(row.source + ": ambiguous self reference");
+    if (!validateCommit) throw new Error(row.source + ": self reference requires a row provenance validator");
+    validateCommit("self", { row, finding: findings.find(f => f.id === row.id) });
+  }
   const byId = new Map();
   for (const row of rows) {
     const list = byId.get(row.id) ?? [];
@@ -183,6 +193,9 @@ export function renderOpen({ findings, details }) {
     "A missing row or commit is unknown, not a successful fix.",
     "Wave-3 runner commits may use stable references (`Prompt: wave3-NN`) to their exact Git trailers;",
     "only the newest uncommitted handoff may use such a reference before its runner commit exists.",
+    "A `self` commit cell refers to the change introducing that exact status row, including",
+    "prospective worktree changes. Validation requires a declared finding file to change there;",
+    "the stable literal is retained in generated records, not an independent review of the fix.",
     "Owners follow the named wave-3 assignments (42–47); prompt 47 also owns the remaining",
     "non-money backlog. F16 covers money-moving and retained frontier boundaries (including",
     "AUD-016's F17 review). An assignment does not authorize edits across protected regions.",
@@ -250,10 +263,75 @@ export function validateAuditCommit(root, commit, git = args =>
   throw new Error("audit commit " + commit + " is not available in local Git history and is not the next uncommitted handoff");
 }
 
+function matchesAuditRow(markdown, row) {
+  // Identify the exact row in a status table, not a matching line in prose.
+  // Duplicate identical rows make the introduction ambiguous.
+  let header = [];
+  let count = 0;
+  for (const line of markdown.split(/\r?\n/)) {
+    const text = line.trim();
+    if (!text.startsWith("|")) { header = []; continue; }
+    const cells = text.replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(cell => cell.trim());
+    if (cells[0] === "ID") { header = cells; continue; }
+    if (text === row.line && cells[0] === row.id && header.includes("Status") &&
+        cells[header.indexOf("Commit")] === "self") count++;
+  }
+  if (count > 1) throw new Error(row.source + ": ambiguous self reference for " + row.id);
+  return count === 1;
+}
+
+function findingPaths(finding) {
+  if (!Array.isArray(finding?.files) || !finding.files.length) throw new Error("self requires declared finding files");
+  return [...new Set(finding.files.map(reference => {
+    if (typeof reference !== "string" || !/:[0-9]+$/.test(reference))
+      throw new Error(finding.id + ": invalid finding file reference");
+    const path = reference.replace(/:[0-9]+$/, "");
+    if (path.split("/").some(part => !part || part === "." || part === ".." || part === ".git" ||
+        /[\\:\x00]/.test(part)) || [FIX, WAVE, CATALOG, OPEN].includes(path))
+      throw new Error(finding.id + ": invalid finding file path");
+    return path;
+  }))];
+}
+
+function readWorktreeFile(root, path, prospectivePaths) {
+  if (!prospectivePaths.has(path)) return null;
+  let current = root;
+  const parts = path.split("/");
+  for (const [index, part] of parts.entries()) {
+    current = join(current, part);
+    let info;
+    try { info = lstatSync(current); }
+    catch (error) { if (error.code === "ENOENT") return null; throw error; }
+    if (index === parts.length - 1 ? !info.isFile() : !info.isDirectory())
+      throw new Error("invalid finding file: " + path);
+  }
+  return readFileSync(current);
+}
+
+function validateSelfAuditRow(root, { row, finding }) {
+  const { commit, parents } = resolveSelfRow(root, WAVE, markdown => matchesAuditRow(markdown, row));
+  // Use the catalog recorded at the introducing commit, not a later edit to
+  // the finding's file list that could retroactively claim unrelated changes.
+  const recorded = commit
+    ? JSON.parse(readGitFile(root, commit, CATALOG)?.toString("utf8") ?? "[]").find(f => f.id === finding.id)
+    : finding;
+  const paths = findingPaths(recorded);
+  const prospective = commit ? null : new Set(nulFields(registerGit(root, [
+    "ls-files", "--cached", "--others", "--exclude-standard", "-z",
+  ])));
+  const equal = (left, right) => left === null ? right === null : right !== null && left.equals(right);
+  const changed = paths.some(path => {
+    const after = commit ? readGitFile(root, commit, path) : readWorktreeFile(root, path, prospective);
+    return parents.every(parent => !equal(after, readGitFile(root, parent, path)));
+  });
+  if (!changed) throw new Error(row.source + ": " + finding.id + " self reference has no change to a finding file in " + (commit ?? "the worktree"));
+}
+
 export function updateAuditStatus({ root = process.cwd(), write = false, validateCommit } = {}) {
   const read = path => readFileSync(join(root, path), "utf8");
   const original = read(CATALOG);
-  const checkCommit = validateCommit ?? (commit => validateAuditCommit(root, commit));
+  const checkCommit = validateCommit ?? ((commit, context) => commit === "self"
+    ? validateSelfAuditRow(root, context) : validateAuditCommit(root, commit));
   const result = deriveAuditStatus(JSON.parse(original), read(FIX), read(WAVE), checkCommit);
   const outputs = [[CATALOG, JSON.stringify(result.findings, null, 2) + "\n"], [OPEN, renderOpen(result)]];
   const drift = [];

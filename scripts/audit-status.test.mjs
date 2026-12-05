@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deriveAuditStatus, ownerFor, renderOpen, updateAuditStatus, validateAuditCommit } from "./audit-status.mjs";
+import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const finding = (id, extra = {}) => ({
   id, severity: "low", moneyMoving: false, title: "Synthetic finding", status: "open", synthetic: true, ...extra,
@@ -199,4 +200,58 @@ test("runner commit validation accepts only an exact unique trailer or the pendi
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+function selfFixture(t) {
+  const repo = createSyntheticRepo(t);
+  assert.equal(repo.synthetic, true);
+  const catalog = "docs/audit/findings.json";
+  const wave = "docs/audit/WAVE2-STATUS.md";
+  const fix = "docs/audit/FIX-STATUS.md";
+  const first = "packages/example/src/first.synthetic.ts";
+  const second = "packages/example/src/second.synthetic.ts";
+  repo.write(catalog, JSON.stringify([
+    finding("AUD-001", { files: [first + ":1"] }),
+    finding("AUD-002", { files: [second + ":1"] }),
+  ]));
+  repo.write(fix, fixTable("| AUD-001 | low | Example | open | Synthetic finding. |"));
+  repo.write(wave, waveTable("| AUD-001 | Open | — | Synthetic finding. |", "| AUD-002 | Open | — | Synthetic finding. |"));
+  repo.write(first, "// Synthetic original.\n");
+  repo.write(second, "// Synthetic original.\n");
+  repo.commit("synthetic base");
+  const check = (write = false) => updateAuditStatus({ root: repo.root, write });
+  assert.deepEqual(check(true).drift, []);
+  repo.commit("synthetic initial generated register");
+  return { ...repo, catalog, wave, first, second, check };
+}
+
+test("audit self references validate worktree and runner commit without regeneration", t => {
+  const repo = selfFixture(t);
+  repo.write(repo.first, "// Synthetic repair.\n");
+  repo.write(repo.wave, waveTable("| AUD-001 | Fixed | self | Synthetic repair. |",
+    "| AUD-002 | Open | — | Synthetic finding. |"));
+  assert.deepEqual(repo.check(true).drift, []);
+  const before = repo.read(repo.catalog);
+  assert.deepEqual(repo.check().drift, []);
+  repo.commit("synthetic runner", { Prompt: "wave4-83", Result: "pass" });
+  assert.deepEqual(repo.check().drift, []);
+  assert.equal(repo.check().result.findings[0].commit, "self");
+  repo.write("unrelated.synthetic.md", "Synthetic later change.\n");
+  repo.commit("synthetic later change");
+  assert.deepEqual(repo.check().drift, []);
+  assert.equal(repo.read(repo.catalog), before);
+});
+
+test("audit self references reject each row if its own referenced finding did not change", t => {
+  const repo = selfFixture(t);
+  repo.write(repo.first, "// Synthetic repair for AUD-001 only.\n");
+  repo.write(repo.wave, waveTable("| AUD-001 | Fixed | self | Synthetic first repair. |",
+    "| AUD-002 | Fixed | self | Synthetic claimed second repair. |"));
+  assert.throws(() => repo.check(true), /AUD-002.*no change to a finding file/);
+  repo.commit("synthetic unrelated runner");
+  assert.throws(() => repo.check(true), /AUD-002.*no change to a finding file/);
+  // A later source edit cannot cure provenance of the earlier row-only commit.
+  repo.write(repo.second, "// Synthetic late repair.\n");
+  repo.commit("synthetic later source change");
+  assert.throws(() => repo.check(true), /AUD-002.*no change to a finding file/);
 });

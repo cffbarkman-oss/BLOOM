@@ -538,7 +538,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/audit-agree.mjs` | `b0e760147f4747cf-e2d701719cc70f02-ea1daeb1474652be-8d40df8297f4eb4b` |
 | `nonstore` | `scripts/audit-regressions.mjs` | `daf41065a2e84a02-46f8f989537cfcbd-124b35d98e936bb1-97ec74025eb0d0b4` |
 | `eval-cache` | `scripts/audit-sample.mjs` | `2133fac7ce3ca8c9-6e147ef7f8eef3f3-8ef747e151372ef8-53d4a70f08c1fe4f` |
-| `nonstore` | `scripts/audit-status.mjs` | `d4156356c9126621-27f9c0d8f4ffcccb-a185b43811fdd138-dba814d64dee12a2` |
+| `nonstore` | `scripts/audit-status.mjs` | `f3c208b9cad605ae-614a9debb3430ea5-a0be8b09e8be2312-bb7531cc8ede022e` |
 | `stream, cli-cache` | `scripts/backfill-demo.mjs` | `63dc578125141745-12c6b915211a8e31-230531e19370c42a-15a091c8726e2c78` |
 | `eval-cache` | `scripts/benchmark-dryrun.mjs` | `137fe9cd4cf1f7a4-fd63b316662e6bd7-09de09b199e8fd63-a7072c049fff78bf` |
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
@@ -547,7 +547,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/check-all.mjs` | `1db26382c17c6b45-a6fc4b738e5d716a-efc6c8089139cd04-f65cef989c2aaadb` |
 | `nonstore` | `scripts/check-commit-scope.mjs` | `5703bf1f2341b7f0-defd76cb8bc2d353-e41aaaa2b8a1c6c7-aba53d66c5153bc6` |
 | `nonstore` | `scripts/check-frontier-boundary.mjs` | `d3ffe52812f738ca-444973f72e0cbad3-30182f66e73fa07f-651ff6af02b27fc4` |
-| `nonstore` | `scripts/check-protected.mjs` | `d23d3769497cbe65-5458a71f1de19c55-6f81a46b37b23364-ae5ea4d7a13b4a86` |
+| `nonstore` | `scripts/check-protected.mjs` | `e11961d5dae8565e-937fa361b3b7f9b8-b8af591622479b29-410c2108b52c8593` |
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `8b2d23dfe041b4ed-685c09af1f10b418-a4ca32ef1da794db-f583bed6223c39a1` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
 | `nonstore` | `scripts/cli-check.mjs` | `856c87a852bbd87f-156e3540f3d47c33-c8cbf53e04608dcb-3844b2cb9fccadc9` |
@@ -559,10 +559,10 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
 | `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
 | `nonstore` | `scripts/forbidden-source-check.mjs` | `fb54c3052d6e3d6e-707f9b7ba8d533c5-bc48f34a639edf1e-1f7d88200f3dec5b` |
-| `nonstore` | `scripts/frontier-status.mjs` | `3adca3ecc22d5f16-98bd20c7b0094471-4ce9dcc77b7fd0bc-3914144ca7e2d6d5` |
+| `nonstore` | `scripts/frontier-status.mjs` | `bd87102e849728e0-203f486e47c75597-f22da230eb6e53a8-fa0867ff535d2fc4` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
-| `nonstore` | `scripts/handoff-index.mjs` | `2e7ed4f8e34be3f4-e178dc444f31f4b5-9994be3a90192cc1-826f86552a82e71b` |
+| `nonstore` | `scripts/handoff-index.mjs` | `11d79b13cdc04991-399ca2d8d4efbe82-5824e6129c9cf81c-17a1a15da5549d67` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
@@ -586,6 +586,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `stream, cli-cache` | `scripts/record-rpc.mjs` | `7c0835baa74833a2-57ece9230f4fa670-9af11f4cc54f256d-8ee1cb0dd1bff3c8` |
 | `nonstore` | `scripts/recorded-corpus.mjs` | `9988c644c8a3bd88-dac978acd6551143-ffe3f104d6efc20d-9311c565e2549436` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
+| `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
 | `nonstore` | `scripts/review-surface.mjs` | `d22057e6f017f927-4b91604038905e33-c000fa73e5d90abb-4532889176a79af9` |
 | `nonstore` | `scripts/routes-doc.mjs` | `ff221a06e6c12619-5ba12c52c86e5c6c-c6a9b0c1fe28b421-22474bb29259b62f` |
 | `cli-cache` | `scripts/sample-launchlab.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
