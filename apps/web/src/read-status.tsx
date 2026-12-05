@@ -1,0 +1,32 @@
+import { StateBanner, type ReadState } from "./components.js";
+import { titles, type Page } from "./screens.js";
+
+// Reviewers can inject a read failure without changing the environment or account mode.
+export const readExamples = {
+  archive: "Archive snapshot",
+  loading: "Loading", empty: "Observed empty result", partial: "Partial coverage", unknown: "Unknown",
+  unavailable: "Source unavailable", conflicting: "Conflicting sources", stale: "Stale",
+  invalid: "Invalid response", missing: "Record unavailable", offline: "Offline",
+  limited: "Rate limited", denied: "Scope denied", pending: "Frontier pending",
+} as const;
+export type Example = keyof typeof readExamples;
+const observations: Record<Exclude<Example,"archive">,readonly [ReadState,string]> = {
+  loading:["loading","Waiting for the selected observation."],
+  empty:["empty","No matching records in the selected fixture snapshot."],
+  partial:["partial","Only the displayed fixture records were examined. Total coverage unknown."],
+  unknown:["partial","No observation exists for the selected read."],
+  conflicting:["partial","Sources disagree. The requested value is unknown."],
+  unavailable:["error","The fixture source could not supply this read."],
+  stale:["stale","Archived observation from 2026-12-03 14:00 UTC. Its age exceeds the fixture review window."],
+  invalid:["error","The response failed validation."],
+  missing:["error","Record not available."],
+  offline:["stale","Offline. Reads paused. No requests queued."],
+  limited:["blocked","Request limit reached. Reset time unknown. Await a later explicit refresh."],
+  denied:["blocked","Eligibility not established. This record is unavailable for this context."],
+  pending:["frontier-pending","This capability is unavailable in this build."],
+};
+export function ReadStatus({example,page}:{example:Example;page:Page}) {
+  if (example==="archive") return null;
+  const [state,message] = observations[example];
+  return <StateBanner state={state}>{titles[page]} · {message}</StateBanner>;
+}

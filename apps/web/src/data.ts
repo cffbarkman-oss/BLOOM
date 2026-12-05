@@ -5,20 +5,21 @@ const source = "Orchard fixture archive";
 const observedAt = "2026-12-03T14:00:00Z";
 const observation = { state: "observed", source, observedAt, coverage: "observed" } as const;
 const records = [
-  ["Orchard Almanac", "Draft"],
-  ["Copper Finch", "Discovery"],
-  ["Midnight Grove", "Draft"],
+  ["Orchard Almanac", "direct-pool-created", "unknown"],
+  ["Copper Finch", "migrating", "near-graduation"],
+  ["Midnight Grove", "abandoned", "unknown"],
+  ["Thistle Creek", "failed", "unknown"],
 ] as const;
 
 export const discoveryFixture = {
   synthetic: true, mode: "demo",
   evidence: { ...observation, coverage: "partial", value: {
-    items: records.map(([id, stage]) => ({
+    items: records.map(([id, stage, group]) => ({
       id, commitment: "confirmed",
       facts: { stage: { ...observation, value: stage }, tokenId: unknown, curveId: unknown,
         curveProgramId: unknown, poolId: unknown, poolProgramId: unknown, migrationTime: unknown,
         lastObservedActivity: unknown },
-      interpretation: { group: "fixture" },
+      interpretation: { group },
     })),
   } },
 } satisfies LaunchpadDiscovery;

@@ -3,6 +3,9 @@ import type { LaunchpadDiscovery } from "@bark/api-client";
 import { readDiscovery } from "./data.js";
 import { Amount, EvidenceChip, InfoDialog, ReadBoundary, ReadTable, Search, StateBanner, Tabs, Toast, type ReadState } from "./components.js";
 
+import { readExamples, ReadStatus, type Example } from "./read-status.js";
+import { ReleaseScreen, titles, type Page } from "./screens.js";
+
 const densities = ["Simple", "Balanced", "Advanced"] as const;
 type Density = typeof densities[number];
 function savedDensity(): Density {
@@ -10,19 +13,38 @@ function savedDensity(): Density {
   catch { return "Balanced"; }
 }
 
-function Register({data}: {data: LaunchpadDiscovery}) {
-  const [filter, change] = useState("");
+type Filters = {identity:string; group:string; chain:string; program:string; commitment:string; sort:string};
+const initialFilters:Filters = {identity:"",group:"All groups",chain:"Any attachment",program:"",commitment:"confirmed",sort:"Archive order"};
+function Register({data, select, filters, change}: {data: LaunchpadDiscovery; select:(id:string)=>void;
+  filters:Filters; change:(value:Filters)=>void}) {
+  const update = (field:keyof Filters,value:string)=>change({...filters,[field]:value});
   const evidence = data.evidence;
   if (evidence.state !== "observed") return <StateBanner state="partial">Discovery {evidence.state}. Coverage unknown.</StateBanner>;
-  const rows = evidence.value.items.filter(row => row.id.toLowerCase().includes(filter.toLowerCase()));
+  const rows = evidence.value.items.filter(row => row.id.toLowerCase().includes(filters.identity.toLowerCase()) &&
+    (filters.group==="All groups" || row.interpretation.group===filters.group) &&
+    (filters.chain==="Any attachment" || [row.facts.tokenId,row.facts.poolId].some(f=>f.value?.chain==="solana")) &&
+    (!filters.program || [row.facts.poolProgramId,row.facts.curveProgramId].some(f=>f.value===filters.program)));
+  if (filters.sort==="Project identity") rows.sort((a,b)=>a.id.localeCompare(b.id,"en"));
   return <section className="card"><div className="card-head"><div><h2>Project register</h2>
     <p>{evidence.source} · <time dateTime={evidence.observedAt}>{evidence.observedAt}</time></p></div>
-    <Search value={filter} change={change}/></div>
-    {rows.length ? <ReadTable caption="Recorded project identities and observations" headings={["Project identity", "Recorded stage", "Commitment"]}>
-      {rows.map(row => <tr key={row.id}><th scope="row">{row.id}</th>
+    <Search value={filters.identity} change={v=>update("identity",v)}/></div>
+    <details><summary>Discovery filters</summary>
+      <label>Projection group<select value={filters.group} onChange={e=>update("group",e.target.value)}>
+        <option>All groups</option><option value="new">New</option><option value="near-graduation">Near graduation</option>
+        <option value="graduated">Graduated</option><option value="unknown">Unknown</option></select></label>
+      <label>Chain filter<select value={filters.chain} onChange={e=>update("chain",e.target.value)}><option>Any attachment</option><option>Observed Solana attachment</option></select></label>
+      <label>Observed program ID<input value={filters.program} onChange={e=>update("program",e.target.value)}/></label>
+      <label>Commitment<select value={filters.commitment} onChange={e=>update("commitment",e.target.value)}><option>confirmed</option><option>finalized</option></select></label>
+      <label>Sort<select value={filters.sort} onChange={e=>update("sort",e.target.value)}><option>Archive order</option><option>Project identity</option></select></label>
+      <button onClick={()=>change(initialFilters)}>Reset filters</button></details>
+    {filters.commitment!=="confirmed" ? <StateBanner state="partial">No finalized discovery snapshot available.</StateBanner> : rows.length ? <ReadTable caption="Recorded project identities and observations" headings={["Project identity", "Recorded stage", "Commitment"]}>
+      {rows.map(row => <tr key={row.id}><th scope="row"><a href="#project" onClick={()=>select(row.id)}>{row.id}</a></th>
         <td><span className="mobile-label" aria-hidden="true">Recorded stage</span>{row.facts.stage.state === "observed" ? <><EvidenceChip>{row.facts.stage.value}</EvidenceChip>
           <small>{row.facts.stage.source} · {row.facts.stage.observedAt}</small></> : row.facts.stage.state}</td>
-        <td><span className="mobile-label" aria-hidden="true">Commitment</span>{row.commitment}</td></tr>)}</ReadTable> :
+        <td><span className="mobile-label" aria-hidden="true">Commitment</span>{row.commitment}<details><summary>Evidence</summary><dl>
+        {Object.entries(row.facts).filter(([key])=>key!=="stage").map(([key,fact])=><div key={key}><dt>{key}</dt>
+          <dd>{fact.state==="observed" ? (typeof fact.value==="object" ? fact.value.chain+" / "+fact.value.address : String(fact.value)) : fact.state}</dd></div>)}
+        </dl></details></td></tr>)}</ReadTable> :
       <StateBanner state="empty">No matching records in this fixture selection.</StateBanner>}
     <p className="foot">Coverage: {evidence.coverage}. Freshness not established.</p></section>;
 }
@@ -47,10 +69,19 @@ function Reference() {
 }
 
 type ReadResult = {status:"loading" | "error"} | {status:"ready"; data: LaunchpadDiscovery};
-const route = () => window.location.hash === "#reference" ? "reference" : "register";
+const route = (): Page | "missing" => {
+  const name = window.location.hash.slice(1) || "register";
+  return Object.hasOwn(titles,name) ? name as Page : "missing";
+};
 export function App() {
   const [page, navigate] = useState(route);
+  const [filters, changeFilters] = useState(initialFilters);
+  const [project, selectProject] = useState<string|null>(null);
   const [density, setDensity] = useState(savedDensity);
+  const [example, chooseExample] = useState<Example>("archive");
+  const showRecords = ["archive","stale","partial","offline"].includes(example);
+  const [generation, rebind] = useState(0);
+  const [offline, setOffline] = useState(!navigator.onLine);
   const [notice, announce] = useState("");
   const [read, setRead] = useState<ReadResult>({status:"loading"});
   useEffect(() => {
@@ -58,8 +89,14 @@ export function App() {
     readDiscovery().then(data => { if (current) setRead({status:"ready", data}); },
       () => { if (current) setRead({status:"error"}); });
     const onHash = () => { navigate(route()); document.getElementById("content")?.focus(); };
+    const clearVisit = () => { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); };
+    const restored = (event:PageTransitionEvent) => { if (event.persisted) clearVisit(); };
+    const network = () => {setOffline(!navigator.onLine); clearVisit();};
+    window.addEventListener("pageshow", restored);
+    window.addEventListener("online", network);
+    window.addEventListener("offline", network);
     window.addEventListener("hashchange", onHash);
-    return () => { current = false; window.removeEventListener("hashchange", onHash); };
+    return () => { current = false; window.removeEventListener("pageshow",restored); window.removeEventListener("online",network); window.removeEventListener("offline",network); window.removeEventListener("hashchange", onHash); };
   }, []);
   function apply(next: Density) {
     setDensity(next);
@@ -70,16 +107,27 @@ export function App() {
     <header><span className="brand"><b aria-hidden="true">✦</b> Bark</span><span>Night Orchard</span>
       <span className="scope">Simulation · Demo · Synthetic</span></header>
     <div className="layout"><aside><nav aria-label="Workspace"><a href="#register" aria-current={page==="register" ? "page" : undefined}>Project register</a>
+      {(["studio","activity","account","support"] as const).map(key=><a href={"#"+key} key={key} aria-current={page===key ? "page" : undefined}>{titles[key]}</a>)}
       <a href="#reference" aria-current={page==="reference" ? "page" : undefined}>Read model reference</a></nav>
       <InfoDialog title="Preview details"><p>Private simulation with synthetic observations. Account disconnected.
-        Sol 61/62 screen endpoints are unavailable. Financial actions are blocked.</p></InfoDialog></aside>
+        Sol 61/62 screen endpoints are unavailable. Financial actions are blocked.</p><label>Fixture read condition<select value={example} onChange={event=>{
+          const next = event.target.value as Example;
+          chooseExample(next);
+          if (next==="denied") { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); }
+        }}>{Object.entries(readExamples).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label></InfoDialog></aside>
       <main id="content" tabIndex={-1}><div className="title"><div><p className="kicker">Night Orchard / Workspace</p>
-        <h1>{page==="register" ? "Launchpad" : "Reference"}</h1></div>
-        <label>Display density<select value={density} onChange={e => apply(e.target.value as Density)}>
+        <h1>{page==="missing" ? "Record not available" : titles[page]}</h1></div>
+        <label>Display density<select disabled={page==="project" || page==="studio"} value={density} onChange={e => apply(e.target.value as Density)}>
           {densities.map(d => <option key={d}>{d}</option>)}</select></label></div>
-        <section className="disclosures" aria-label="Workspace disclosures"><div><h2>Access</h2><p>Read only · Disconnected</p></div>
+        <section className="disclosures" aria-label="Workspace disclosures">{page!=="register" && page!=="reference" &&
+          <><div><h2>Identity</h2><p>{showRecords && ["project","lifecycle","claims","community"].includes(page) ? project ?? "No project binding" : "No verified binding"}</p></div>
+          <div><h2>Authority</h2><p>Unverified · No spending grant</p></div></>}<div><h2>Access</h2><p>Read only · Disconnected</p></div>
           <div><h2>Warnings</h2><p>Synthetic observations</p></div><div><h2>Fees</h2><p><Amount value={{status:"frontier-pending",item:"F3"}}/></p></div></section>
-        <ReadBoundary key={page}>{page==="reference" ? <Reference/> : read.status==="ready" ? <Register data={read.data}/> :
+        {offline && <StateBanner state="stale">Offline. Historical synthetic records only. No requests queued.</StateBanner>}
+        {page!=="missing" && <ReadStatus example={example} page={page}/>}
+        <ReadBoundary key={page}>{!showRecords ? null : page==="missing" ? <p>Screen unavailable.</p> : page==="reference" ? <Reference/> : page!=="register" ? null : read.status==="ready" ? <Register data={read.data} select={selectProject} filters={filters} change={changeFilters}/> :
           <StateBanner state={read.status==="error" ? "error" : "loading"}>Discovery observation {read.status==="error" ? "unavailable." : "requested."}</StateBanner>}</ReadBoundary>
+        <ReadBoundary key={JSON.stringify([generation,project])}><ReleaseScreen page={page==="missing" || (!showRecords && page!=="review") ? "reference" : page} project={project}
+          stage={(read.status==="ready" && read.data.evidence.state==="observed" && read.data.evidence.value.items.find(row=>row.id===project)?.facts.stage.value) || "Unknown"}/></ReadBoundary>
         <Toast message={notice}/></main></div></div>;
 }

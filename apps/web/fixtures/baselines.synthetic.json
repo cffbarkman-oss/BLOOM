@@ -4,7 +4,7 @@
   "browser": "Chromium headless shell 141.0.7390.37",
   "platform": "Debian 13, Linux x86_64, DejaVu Sans/Serif/Mono, device scale factor 1",
   "snapshots": {
-    "register-390.synthetic.png": "579584473353450582d82293581865acefee6b67f41b6c288656b735d2c8d4e3",
-    "register-1440.synthetic.png": "24d4431885090669a4611b880359a6449aa6e469d4e99782cb8d43828ed6334a"
+    "register-390.synthetic.png": "dea91ef61783967fa8acbfde78fef8bcfa165a35646000c3f4f795cab685927f",
+    "register-1440.synthetic.png": "737028ff68dadd3085e3461f2da3c49852a98766e02b12803ceffcdf2dab7433"
   }
 }
