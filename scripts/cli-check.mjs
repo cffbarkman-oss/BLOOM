@@ -114,6 +114,10 @@ const projectFixture = write("project-events.synthetic.json", JSON.stringify({
   }],
 }));
 const projectData = join(DIR, "project-index");
+const replayJournal = write("replay.synthetic.jsonl", JSON.parse(readFileSync(projectFixture, "utf8")).events.map(event => JSON.stringify(event)).join(NL));
+const replayScratch = join(DIR, "replay-scratch");
+const replayAbsent = join(DIR, "replay-live-unavailable");
+mkdirSync(replayScratch);
 
 // Use the same append-only codec as the synthetic moderation workspace.
 const moderationJournal = join(DIR, "moderation.synthetic.jsonl");
@@ -147,6 +151,8 @@ const seedCase = "SYNTHETIC-seed-13-case-launch";
 const cases = [
   { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
   { name: "help includes the read-only project usage", args: ["--help"], code: 0, contains: "project-index --source fixtures|rpc" },
+  { name: "help includes journal replay usage", args: ["--help"], code: 0, contains: "replay --from <slot> --to <slot>" },
+  { name: "replay produces a report with an absent baseline", args: ["replay", "--from", "1", "--to", "1", "--target", "projection", "--dry-run", "--journal", replayJournal, "--live-dir", replayAbsent, "--source-id", "synthetic-source", "--scratch-parent", replayScratch, "--json"], code: 1, jsonKeys: ["version", "synthetic", "dryRun", "target", "from", "to", "sourceId", "scratchDir", "status", "journal", "pipelineProblems", "pipelineBackfill", "rebuiltCount", "liveCount", "partitions", "issues", "networkReads", "coverage", "liveModified"] },
   { name: "an unknown command with no target is a usage error", args: ["nonsense"], code: 2 },
   { name: "a malformed pair is refused", args: ["basis", "SOLUSDC"], code: 2, contains: "a pair looks like" },
   { name: "a lag file is not a basis series", args: ["basis", "--summary", lag], code: 2, contains: "not a basis series" },
@@ -234,7 +240,7 @@ const cases = [
 if (snapshot) {
   const names = JSON.parse(readFileSync(join(ROOT, "docs/commands.json"), "utf8")).commands.map(command => command.name);
   const isolated = new Set(["project-index", "project-status", "project", "discovery", "evidence",
-    "ledger", "support", "harness", "seed", "frontier", "moderation"]);
+    "ledger", "support", "harness", "seed", "frontier", "moderation", "replay"]);
   cases.push(...names.map(name => ({ name: name + " --help", args: [name, "--help"],
     code: isolated.has(name) ? 0 : 2 })));
   const rpc = ["--rpc", "https://rpc.synthetic.invalid"];

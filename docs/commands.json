@@ -471,6 +471,34 @@
       }
     },
     {
+      "name": "replay",
+      "summary": "Rebuild a synthetic journal window into scratch and report consistency against a read-only live snapshot",
+      "flags": [
+        "--from <inclusive slot>",
+        "--to <inclusive slot>",
+        "--target projection|search|views|notifications",
+        "--dry-run (required)",
+        "--journal <file.synthetic.jsonl>",
+        "--live-dir <dir>",
+        "--source-id <id>",
+        "--scratch-parent <dir>",
+        "--programs <file> (defaults to config/programs.json)",
+        "--context <file.synthetic.json>",
+        "--source fixtures|rpc (default fixtures; RPC unavailable pending F4/Q09)",
+        "--json (default)"
+      ],
+      "exits": {
+        "0": "model matches comparable live state",
+        "1": "difference, incomplete evidence, or replay failed",
+        "2": "malformed arguments"
+      },
+      "example": "bark-recon replay --from 1 --to 100 --target projection --dry-run --journal events.synthetic.jsonl --live-dir .bark-data/project-index --source-id synthetic-source",
+      "json": {
+        "covered": true
+      },
+      "notes": "Dry runs never publish into live state. Search and notifications require synthetic context with explicit current audience bindings. See the [replay runbook](runbooks/replay.md)."
+    },
+    {
       "name": "project",
       "subcommands": [
         "list",

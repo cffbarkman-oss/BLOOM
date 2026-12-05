@@ -18,6 +18,7 @@ const NL = String.fromCharCode(10);
 const mainPath = join(ROOT, "packages/cli/src/main.ts");
 const projectPath = join(ROOT, "packages/cli/src/project-cmd.ts");
 const readPath = join(ROOT, "packages/cli/src/read-cmd.ts");
+const replayPath = join(ROOT, "packages/cli/src/replay-cmd.ts");
 const entryPath = join(ROOT, "packages/cli/src/entry.ts");
 const metaPath = join(ROOT, "docs/commands.json");
 const targetPath = join(ROOT, "docs/commands.md");
@@ -38,11 +39,13 @@ const projectSource = readFileSync(projectPath, "utf8");
 const projectUsage = usageCommands(projectSource, "PROJECT_USAGE");
 const readSource = readFileSync(readPath, "utf8");
 const readUsage = usageCommands(readSource, "READ_USAGE");
-const usage = [...usageCommands(mainSource, "USAGE"), ...projectUsage, ...readUsage];
+const replaySource = readFileSync(replayPath, "utf8");
+const replayUsage = usageCommands(replaySource, "REPLAY_USAGE");
+const usage = [...usageCommands(mainSource, "USAGE"), ...projectUsage, ...readUsage, ...replayUsage];
 const meta = JSON.parse(readFileSync(metaPath, "utf8"));
 const problems = [];
 const entrySource = readFileSync(entryPath, "utf8");
-for (const name of [...projectUsage, ...readUsage]) {
+for (const name of [...projectUsage, ...readUsage, ...replayUsage]) {
   if (!entrySource.includes('command === "' + name + '"')) problems.push("read-only command is not dispatched by CLI entry: " + name);
 }
 for (const name of usage.filter((name, i) => usage.indexOf(name) !== i)) problems.push("duplicate CLI usage command: " + name);
@@ -104,11 +107,18 @@ function checkGuard(name, guardedSource, sources) {
   for (const flag of used) if (!guarded.has(flag)) problems.push(name + " guard does not know " + flag);
   for (const flag of guarded) if (!used.has(flag)) problems.push(name + " guard knows " + flag + " but no source uses it");
 }
+const replayModules = new Set(["replay-cmd.ts", "replay.ts", "replay-journal.ts", "replay-models.ts"]);
 const legacySources = readdirSync(join(ROOT, "packages/cli/src"), { recursive: true })
-  .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts")
+  .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts" && !replayModules.has(name))
   .map(name => readFileSync(join(ROOT, "packages/cli/src", name), "utf8"));
 checkGuard("main.ts", mainSource, legacySources);
 checkGuard("project-cmd.ts", projectSource, [projectSource, entrySource]);
+checkGuard("replay-cmd.ts", replaySource, [replaySource]);
+const replayUsageFlags = /"  bark-recon replay ([^"]+)"/.exec(replaySource)?.[1].match(/--[a-z-]+/g) ?? [];
+const replayGuardFlags = /const known = new Set\(\[([^\]]+)\]\)/.exec(replaySource)?.[1].match(/--[a-z-]+/g) ?? [];
+const replayDocFlags = described.get("replay")?.flags.flatMap(flag => flag.match(/--[a-z-]+/g) ?? []) ?? [];
+if (JSON.stringify(replayUsageFlags.sort()) !== JSON.stringify(replayGuardFlags.sort()) ||
+    JSON.stringify(replayUsageFlags) !== JSON.stringify(replayDocFlags.sort())) problems.push("replay parser/usage/docs flag mismatch");
 // The new command-specific node:util parser has an explicit allowlist per
 // subcommand. Match its schemas to usage, docs, and each JSON harness case.
 const readLines = [...readSource.matchAll(/"  bark-recon ([a-z]+) ([a-z]+)([^"]*)"/g)];

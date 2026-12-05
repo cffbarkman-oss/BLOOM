@@ -6,6 +6,7 @@
   "type": "module",
   "main": "./dist/src/entry.js",
   "bin": {
+    "bark": "./dist/src/entry.js",
     "bark-recon": "./dist/src/entry.js"
   },
   "files": [
@@ -13,18 +14,21 @@
   ],
   "dependencies": {
     "@bark/alerts": "0.1.0",
+    "@bark/api": "0.1.0",
     "@bark/chart": "0.1.0",
     "@bark/community": "0.1.0",
     "@bark/eval": "0.1.0",
     "@bark/frontier": "0.1.0",
     "@bark/harness": "0.1.0",
     "@bark/market-intel": "0.1.0",
+    "@bark/notify": "0.1.0",
     "@bark/pnl": "0.1.0",
     "@bark/project": "0.1.0",
     "@bark/projection": "0.1.0",
     "@bark/pumpfun": "0.1.0",
     "@bark/pumpswap": "0.1.0",
     "@bark/runner": "0.1.0",
+    "@bark/search": "0.1.0",
     "@bark/series": "0.1.0",
     "@bark/solana": "0.1.0",
     "@bark/stream": "0.1.0",

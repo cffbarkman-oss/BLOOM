@@ -32,6 +32,7 @@ script cannot trust.
 | resolve | Symbol to chain and contract, with the policy and its reasons |
 | project-index | Replay marked synthetic project observations into a checkpointed read-only model, with explicit coverage and decoder quarantine; RPC projection is unavailable pending F4/Q09 |
 | project-status | Read synthetic project discovery rows and Evidence coverage without network or storage writes; use the same data directory and registry as replay |
+| replay | Rebuild a synthetic journal window into scratch and report consistency against a read-only live snapshot |
 | project | List or show supplied synthetic projects, requested supply and distinct unknown actual stage/finality |
 | discovery | List synthetic projects grouped by canned stage labels, never confirmed or finalized status |
 | evidence | Read token or developer-address evidence bundles with source, state and coverage |
@@ -284,6 +285,17 @@ Uses the same exact base-unit JSON Lines and quote denomination validation as le
 
 **Exit codes:** 0 project observations found · 1 status unknown or store unavailable · 2 malformed arguments or unreadable registry
 **JSON shape:** checked in the CLI harness
+
+## replay
+
+    bark-recon replay --from 1 --to 100 --target projection --dry-run --journal events.synthetic.jsonl --live-dir .bark-data/project-index --source-id synthetic-source
+
+**Flags:** --from <inclusive slot> · --to <inclusive slot> · --target projection|search|views|notifications · --dry-run (required) · --journal <file.synthetic.jsonl> · --live-dir <dir> · --source-id <id> · --scratch-parent <dir> · --programs <file> (defaults to config/programs.json) · --context <file.synthetic.json> · --source fixtures|rpc (default fixtures; RPC unavailable pending F4/Q09) · --json (default)
+
+**Exit codes:** 0 model matches comparable live state · 1 difference, incomplete evidence, or replay failed · 2 malformed arguments
+**JSON shape:** checked in the CLI harness
+
+Dry runs never publish into live state. Search and notifications require synthetic context with explicit current audience bindings. See the [replay runbook](runbooks/replay.md).
 
 ## project
 

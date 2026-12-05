@@ -1,6 +1,6 @@
 # Privacy data map — draft inventory (Q05 open)
 
-This is the storage/per-field review for wave 3, prompt 74, extended for product analytics in prompt 75. **No legal
+This is the storage/per-field review for wave 3, prompt 74, extended for product analytics in prompt 75 and operator replay in prompt 76. **No legal
 basis, approved production retention period, or legal-erasure conclusion
 is implied.** The repository contains local reference stores, in-memory
 projections, file journals, SQL DDL prototypes and host-owned ports; an
@@ -74,6 +74,7 @@ lawfully indefinite archive.
 | `search` | `retention.search.seconds` | purge | SearchIndex postings/sorted vocabulary, SearchSources owner-to-post/room/project hooks and source ports | Profile/post/room owner, title/ticker/text/address, visibility/state, timestamps, ownership maps, derived lookup terms; withdrawal must remove all postings and survive source replay, including old snapshots | TODO(Q05) |
 | `server-idempotency` | `retention.server-idempotency.seconds` | retain-history | InMemoryIdempotencyStore and configured IdempotencyStore ports; SQL launchpad_idempotency_reservations and launchpad_idempotency_completions | Scoped namespace/fingerprint, response DTO, retry metadata and references; preserve uncertain-effect and duplicate-request fences; qualify expirable response sidecar without deleting effect history | TODO(Q05) |
 | `support` | `retention.support.seconds` | retain-history | CaseRepository, CaseJournal (memory/file generic repository), SupportWorkspace routing/SLA/attachment metadata/report/export; SQL support_case_revisions | Case/subject/requester/staff/reviewer/actor IDs, private text/summary/reasons, evidence/correction/compensation/reconciliation/payment references and notifications/attachments, status/versions/time. Never export other cases or raw credentials; preserve audit/payment records and separately review private attachments and staff data | TODO(Q05) |
+| `replay-scratch` | `retention.replay-scratch.seconds` | review-required | Offline synthetic replay scratch pipeline snapshot, model comparison exports, reports and interrupted generations; operator-held baseline exports and context | Project and recipient IDs, source occurrence/slot references, metadata and decoded/quarantined fixture observations; hashes and gap evidence can be linkable. No live adoption, real-data permission, approved retention, or qualified privacy job adapter | TODO(Q05) |
 | `product-analytics` | `retention.product-analytics.seconds` | review-required | In-memory synthetic consent grants and event sink, local file JSONL sink; trusted host flags, transient event projection and count reports | Opaque synthetic subject refs in consent store only, optional rotating wallet HMAC pseudonyms and coarse UTC hour/event vocabulary; no raw address, amount or user ID in events. No qualified identity-to-pseudonym linkage, retention, export/erasure or rotation policy; unavailable to privacy jobs without a qualified adapter | TODO(Q05) |
 | `telemetry` | `retention.telemetry.seconds` | retain-history | Redacted logger and sink/stdout/stderr, request context/spans, aggregate metrics, host log retention | Request IDs, wallet pseudonyms where configured, component/route/status/timing, error/count/operation; pseudonyms remain potentially personal; no raw authorization/body/transaction/path export | TODO(Q05) |
 | `wallet-tracking` | `retention.wallet-tracking.seconds` | purge | WalletTrackingStore private lists/retries and activity/occurrence/feed indexes plus notification audience | Owner ID, tracked address, label/visibility/id/time, request keys/fingerprints, wallet activity/project/event/pseudonymous address/observed times; tracked wallet may belong to someone else; do not treat a watch as ownership proof | TODO(Q05) |
@@ -229,6 +230,10 @@ evidence, not claims of qualified adapters or successful erasure.
 | `cli-cache` | `packages/cli/src/page-html.ts` | `5e64521de8b29725-9980417c3651503a-192183abc71fe8db-75bc4adb7e22721a` |
 | `cli-cache` | `packages/cli/src/project-cmd.ts` | `72ef80b09e0ff067-eb6181913faee5aa-d677695ea5991098-053aa9e22ef63a2c` |
 | `cli-cache` | `packages/cli/src/read-cmd.ts` | `3a69abddca894760-a361ce673e5cf6ae-ae45936317c55e79-90662d53d34c6b98` |
+| `nonstore` | `packages/cli/src/replay-cmd.ts` | `0e1aebdfa3d28be8-28aaf95c4ba09c45-7a97cf5154a48240-0efe7da52f71a842` |
+| `replay-scratch` | `packages/cli/src/replay-journal.ts` | `f6fab476646148b5-4d2b9b2d6795f9d0-cde1b5d162416d5f-bc29612b1f90ca72` |
+| `replay-scratch` | `packages/cli/src/replay-models.ts` | `edb2a051f7010a74-6fb108aac2542b74-14ab820e73dc0eda-cd1100934a933bc3` |
+| `replay-scratch` | `packages/cli/src/replay.ts` | `77ba9f1fd12f4135-131b2e24f1ada0cb-38b905b3f8ebb95f-f0e33d5ec29456ac` |
 | `social-domain, social-moderation, social-consent` | `packages/community/migrations/001_social_journals.sql` | `f28878b9f114b3f1-a5912b8d382a01c9-f66f1839e0b7efcf-7713745833b1936b` |
 | `community-content` | `packages/community/sql/0001_community_journal.sql` | `6b7d5173d9f5b0e5-6780c4b004eea385-5936ffeaa6933458-f114c2c5a81e09aa` |
 | `community-preferences` | `packages/community/sql/0002_preferences.sql` | `e8bd7934be3ceedc-d62c893c6fcfca6c-78b8f3168354b3b3-fbdf7dbbecfe0665` |
@@ -535,8 +540,8 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/check-protected.mjs` | `d23d3769497cbe65-5458a71f1de19c55-6f81a46b37b23364-ae5ea4d7a13b4a86` |
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `8b2d23dfe041b4ed-685c09af1f10b418-a4ca32ef1da794db-f583bed6223c39a1` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
-| `nonstore` | `scripts/cli-check.mjs` | `be2d8f3b51768cf8-1f7946d17bf3b442-fc89ca9fb39594b6-6dcd0a2aab484cbe` |
-| `nonstore` | `scripts/commands-doc.mjs` | `877735b051477d66-9264c4c4fdc2e558-9baefccf532c9e10-539d56d9a407db73` |
+| `nonstore` | `scripts/cli-check.mjs` | `856c87a852bbd87f-156e3540f3d47c33-c8cbf53e04608dcb-3844b2cb9fccadc9` |
+| `nonstore` | `scripts/commands-doc.mjs` | `bec41e40e3f675b6-9a8928ebe9757d45-4c4d0a09c8a9bf97-0097b84fe96d4424` |
 | `nonstore` | `scripts/counts.mjs` | `1ca089c62693ccd8-667a626210e3b372-65390f68812c3c7c-6c3f0424b8f322e6` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2186bf2a774ddfb1-83af7454804601a6-f84c7147c0f243a9-5bd82b0a567a8169` |
 | `nonstore` | `scripts/e2e.mjs` | `ff3c690a1e30c120-0309856e380c851f-4333bf29aa7b7fb3-1449d16a57472343` |
