@@ -2,7 +2,7 @@
 
 Date: 2026-12-05
 
-Disposition: pass-with-limitations — the synthetic consent store passes its contract tests. G3 remains open pending fee-policy approval, database qualification and independent integration evidence.
+Disposition: stop — the runner recorded STOP at the pre-commit frontier-status gate (dbc3281). Technical assessment at handoff: the synthetic consent store passes its contract tests. G3 remains open pending fee-policy approval, database qualification and independent integration evidence.
 
 | Round-1 STOP | A03b treatment |
 | --- | --- |

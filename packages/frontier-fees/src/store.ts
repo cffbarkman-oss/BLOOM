@@ -4,7 +4,7 @@ import { requireAssumption } from "@bark/frontier-gates/decisions";
 import { amount, check, evidence } from "./guard.js";
 import { resource, reviewQuote, type Debit, type Review } from "./quote.js";
 
-export interface Grant { id: string; review: Review; grantedAt: number; expires: number }
+export interface Grant { effectDigest?: string; id: string; review: Review; grantedAt: number; expires: number }
 export interface Request {
   grant: string; operation: string; account: string; role: string; digest: string;
   idempotencyKey: string; operationVersion: bigint;
@@ -27,13 +27,16 @@ interface Terminal {
   outcome: "failed" | "no-effect" | "success" | "partial" | "incident"; actual: readonly Debit[];
 }
 interface Conflict { type: "conflict"; operation: string; disputed: Terminal }
-type Event = Reservation | Terminal | Conflict;
+interface Quarantine {
+  synthetic: true; profile: "test"; type: "quarantine"; operation: string; key: string; evidenceDigest: string; resources: readonly string[];
+}
+type Event = Reservation | Terminal | Conflict | Quarantine;
 function touched(event: Event, attempts: readonly Reservation[]) {
   if (event.type === "reserve") return event.gross;
   if (event.type === "conflict") return event.disputed.actual;
   const reservation = attempts.find(a => a.idempotencyKey === event.key);
   check(reservation, "orphan terminal");
-  return [...reservation.gross, ...event.actual];
+  return event.type === "quarantine" ? [...reservation.gross,...event.resources.map(resource => ({ resource,units:0n }))] : [...reservation.gross, ...event.actual];
 }
 // The review wire codec deliberately encodes bigints as decimal strings. The
 // in-memory journal also needs to distinguish those native types on recovery.
@@ -50,13 +53,16 @@ function journalDigest(value: unknown): string {
 function total(rows: readonly Debit[], resource: string) {
   return rows.reduce((sum, row) => sum + (row.resource === resource ? row.units : 0n), 0n);
 }
+export function fitsBudget(limit: bigint, spent: bigint, held: bigint, proposed: bigint) {
+  return [limit,spent,held,proposed].every(n => typeof n === "bigint" && n >= 0n) && spent + held + proposed <= limit;
+}
 function state(events: readonly Event[]) {
   const attempts = events.filter((e): e is Reservation => e.type === "reserve");
   const terminals = events.filter((e): e is Terminal => e.type === "terminal");
   const open = attempts.filter(a => !terminals.some(t => t.key === a.idempotencyKey));
   return { ordinal: BigInt(attempts.length), version: BigInt(events.length),
     spent: terminals.flatMap(t => t.actual), holds: open.flatMap(a => a.gross), open: open.length,
-    closed: events.some(e => e.type === "conflict") || terminals.some(t => ["success", "partial", "incident"].includes(t.outcome)) };
+    closed: events.some(e => e.type === "conflict" || e.type === "quarantine") || terminals.some(t => ["success", "partial", "incident"].includes(t.outcome)) };
 }
 function status(r: Reservation): Status {
   return { synthetic: true, profile: "test", operation: r.operation, ordinal: r.ordinal, idempotencyKey: r.idempotencyKey };
@@ -134,12 +140,16 @@ export class InMemorySerializableStore implements ConsentReservationStore {
       for (const row of v.gross) {
         const attempts = head.filter((e): e is Reservation => e.type === "reserve");
         const touches = head.filter(e => touched(e, attempts).some(d => d.resource === row.resource));
-        check(!head.some(e => e.type === "conflict" && touched(e, attempts).some(d => d.resource === row.resource)), "disputed shared funds");
+        check(!attempts.some(a => a.gross.some(d => d.resource === row.resource) &&
+          !head.some(e => e.type === "terminal" && e.key === a.idempotencyKey)), "unresolved shared funds");
+        check(!head.some(e => e.type === "terminal" && e.outcome === "incident" &&
+          touched(e, attempts).some(d => d.resource === row.resource)), "disputed shared funds");
+        check(!head.some(e => (e.type === "conflict" || e.type === "quarantine") && touched(e, attempts).some(d => d.resource === row.resource)), "disputed shared funds");
         check(r.resources.some(x => x.resource === row.resource && x.version === BigInt(touches.length)), "stale resource");
         const all = state(head);
         const balance = this.#balances.find(b => b.resource === row.resource);
-        check(balance && total(all.spent, row.resource) + total(all.holds, row.resource) + row.units <= balance.units, "insufficient shared funds");
-        check(total(op.spent, row.resource) + row.units <= v.caps.find(c => c.resource === row.resource)!.units, "gross retry cap");
+        check(balance && fitsBudget(balance.units,total(all.spent,row.resource),total(all.holds,row.resource),row.units), "insufficient shared funds");
+        check(fitsBudget(v.caps.find(c => c.resource === row.resource)!.units,total(op.spent,row.resource),0n,row.units), "gross retry cap");
       }
       const record: Reservation = { ...evidence, type: "reserve", operation: r.operation, ordinal: op.ordinal + 1n,
         idempotencyKey: r.idempotencyKey, fingerprint, grant: g.id, gross: v.gross };
@@ -156,6 +166,36 @@ export class InMemorySerializableStore implements ConsentReservationStore {
       this.#fault?.("after");
       return { kind: "committed" as const, status: status(record) };
     }
+  }
+
+  // A qualified contradiction freezes even after settlement, or before the
+  // actual gross is known. A quarantine never removes a hold or fabricates a debit.
+  verifyEffect(request: Request, effectDigest: string) {
+    const grant = this.#grants.find(g => g.id === request.grant);
+    check(grant && grant.review.digest === request.digest && /^[0-9a-f]{64}$/.test(effectDigest) &&
+      grant.effectDigest === effectDigest, "unbound reviewed effect");
+  }
+  verifyExposure(request: Request, effectDigest: string) {
+    this.verifyEffect(request,effectDigest);
+    const attempt = this.#events.find((e): e is Reservation => e.type === "reserve" && e.idempotencyKey === request.idempotencyKey);
+    check(attempt?.grant === request.grant && attempt.fingerprint === journalDigest(request), "exposure requires original reservation");
+    const grant = this.#grants.find(g => g.id === request.grant)!;
+    const attempts = this.#events.filter((e): e is Reservation => e.type === "reserve");
+    check(!this.#events.some(e => e.type === "terminal" && e.key === attempt.idempotencyKey ||
+      (e.type === "conflict" || e.type === "quarantine") && touched(e,attempts).some(d =>
+        attempt.gross.some(a => a.resource === d.resource))), "terminal or disputed exposure");
+    const now = this.#clock();
+    check(now.trusted === true && Number.isSafeInteger(now.now) && now.now >= this.#highTime, "untrusted exposure clock");
+    this.#highTime = now.now;
+    check(now.generation === grant.review.scope.generation && now.now >= grant.grantedAt &&
+      now.now < Math.min(grant.expires,grant.review.expires) && now.validHash === true && typeof now.height === "bigint" &&
+      now.height >= 0n && now.height <= grant.review.lastHeight, "exposure authority expired");
+  }
+  quarantine(operation: string, key: string, evidenceDigest: string, resources: readonly string[]) {
+    check(/^[0-9a-f]{64}$/.test(evidenceDigest) && this.#events.some(e =>
+      e.type === "reserve" && e.operation === operation && e.idempotencyKey === key), "unbound quarantine");
+    if (this.#events.some(e => e.type === "quarantine" && e.key === key && e.evidenceDigest === evidenceDigest)) return;
+    this.#events = [...this.#events,{ synthetic:true,profile:"test",type:"quarantine",operation,key,evidenceDigest,resources:[...resources] }];
   }
 
   // Test-only F4 terminal evidence port. Missing evidence leaves the reservation intact.

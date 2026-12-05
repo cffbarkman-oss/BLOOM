@@ -168,6 +168,8 @@ registration and qualified subject mapping. Manual review of that
 perimeter remains open F14-21/Q05/Q08. The following rows are source
 evidence, not claims of qualified adapters or successful erasure.
 
+The A04b in-memory reconciliation journal stores synthetic review and reservation identifiers, minimized transfer observations, guard decisions, exposure stages and incident holds under execution. Retention and field review remain open under Q05 and Q08.
+
 The A03b synthetic consent journal and SQL reference fall under execution. They hold scoped review, grant, command, source, debit and attempt identifiers, gross bounds, terminal records and test clock state. Retention and field review remain open under Q05 and Q08.
 
 Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
@@ -628,6 +630,10 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/frontier-gates/src/errors.ts` | `fa85d20e92b34be3-00e25cc2d8afe794-c58d162b981eca46-02d2bc32e5f1cab4` |
 | `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
 | `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
+| `execution` | `packages/frontier-reconcile/src/journal.synthetic.ts` | `59ad71b8167fdd46-e1ed9f3ba0577721-1ab6023ae8d27736-21ac3076087479d9` |
+| `nonstore` | `packages/frontier-reconcile/src/model.synthetic.ts` | `82eda85a442fa730-fe31a11e1d1cd73f-39f0e73a4115bb4c-2e1196bb18e5242e` |
+| `nonstore` | `scripts/frontier-reconcile-kit.synthetic.mjs` | `66cc424cf5bc8b1d-177747d15bdfcb41-19a6a274686e8d83-a24858d8cfa8c4f5` |
+| `nonstore` | `scripts/frontier-reconcile-mutations.synthetic.mjs` | `502599ae7c78287e-c6b7aaa7219a3797-d34b874fd57a9b00-f9f9736798f80eb7` |
 | `execution` | `packages/frontier-fees/sql/0001_f3_consent.sql` | `0ea48bac8e0625bb-26570a801dc6a8c3-8049b5bf2e09fd53-84733ad69d989889` |
 | `nonstore` | `packages/frontier-fees/src/consent.ts` | `3239e863b796b254-8c6e4f3d8d85a0cc-1cc44b11538674b5-f391299bd850326b` |
 | `nonstore` | `scripts/frontier-fees-kit.synthetic.mjs` | `c36d783c3b956bc1-696638bcb4688e8a-71c4bc7973dd49ac-44a388bb6fa2b303` |

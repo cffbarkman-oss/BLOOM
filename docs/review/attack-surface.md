@@ -294,6 +294,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier-fees-kit.synthetic.mjs](../../scripts/frontier-fees-kit.synthetic.mjs)
 - [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs)
 - [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs)
+- [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs)
+- [scripts/frontier-reconcile-mutations.synthetic.mjs](../../scripts/frontier-reconcile-mutations.synthetic.mjs)
 - [scripts/frontier-source-policy.mjs](../../scripts/frontier-source-policy.mjs)
 - [scripts/frontier-source-policy.test.mjs](../../scripts/frontier-source-policy.test.mjs)
 - [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs)
@@ -497,6 +499,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `copyFileSync(fixture, join(dir, "events.synthetic.json"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-page-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-project-index-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-runner-"))`, `rmSync(dir)`, `writeFileSync(goldenPath)` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `mkdirSync(join(root, "data/eval"))`, `mkdirSync(join(root, "docs/eval"))`, `writeFileSync(join(root, LATEST_PATH))`, `writeFileSync(join(root, SPLIT_PATH))`, `writeFileSync(join(root, reportPath))` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `writeFileSync(dir + file)` |
+| [scripts/frontier-reconcile-mutations.synthetic.mjs](../../scripts/frontier-reconcile-mutations.synthetic.mjs) | `cpSync(resolve("packages",pkg), join(temp,pkg))`, `mkdtempSync(join(tmpdir(),"bark-f4-synthetic-"))`, `rmSync(temp)`, `symlinkSync(resolve("node_modules"), join(temp,"node_modules"))`, `writeFileSync(source)` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `writeFileSync(target)` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `writeFileSync(target)` |
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `mkdtempSync(join(tmpdir(), "bark-devnet-idls-"))`, `rmSync(directory)` |
@@ -910,6 +913,9 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-ledger/src/holders.ts](../../packages/frontier-ledger/src/holders.ts) | `JSON.stringify` |
 | [packages/frontier-ledger/src/replay.ts](../../packages/frontier-ledger/src/replay.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |
 | [packages/frontier-ledger/src/session.ts](../../packages/frontier-ledger/src/session.ts) | `JSON.stringify` |
+| [packages/frontier-reconcile/src/journal.synthetic.ts](../../packages/frontier-reconcile/src/journal.synthetic.ts) | `JSON.stringify` |
+| [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
+| [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |
 | [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments` |
 | [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.stringify` |
 | [packages/frontier-wallet/src/gate.ts](../../packages/frontier-wallet/src/gate.ts) | `Buffer.from`, `JSON.stringify` |
@@ -1112,6 +1118,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs) | `JSON.stringify` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `JSON.parse`, `json` |
 | [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs) | `JSON.stringify` |
+| [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `parseAssumptions`, `parseHandoff`, `parseHistory` |
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |

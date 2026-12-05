@@ -4,6 +4,9 @@
 | --- | --- | --- | --- |
 | frontier-gates | @bark/frontier | 0.1.0 | MIT, recon question types |
 | frontier-gates | @bark/solana | 0.1.0 | MIT, base58 identity encoding and validation |
+| frontier-reconcile | @bark/frontier-gates | 0.1.0 | MIT, test-only decision guards |
+| frontier-reconcile | @bark/frontier-fees | 0.1.0 | MIT, consent reservation contract |
+| frontier-reconcile | @bark/lifecycle | 0.1.0 | MIT, declarative transition graph and scalar types |
 | frontier-fees | @bark/frontier-gates | 0.1.0 | MIT, Q03/Q05/Q08 test-only guards |
 | frontier-fees | @bark/quote | 0.1.0 | MIT, disclosure validation, canonical encoder and offline contract kit |
 | frontier-ledger | @bark/frontier-gates | 0.1.0 | MIT, owner decision and synthetic assumption guards |

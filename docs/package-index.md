@@ -52,6 +52,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-fees](../docs/packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 9 | @bark/frontier-gates, @bark/quote | - |
 | [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 7 | @bark/frontier, @bark/solana | - |
 | [@bark/frontier-ledger](../docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | 14 | @bark/frontier-gates, @bark/ledger | - |
+| [@bark/frontier-reconcile](../docs/packages/frontier-reconcile/README.md) | Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards. | 23 | @bark/frontier-gates, @bark/frontier-fees, @bark/lifecycle | - |
 | [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 8 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 16 | @bark/frontier-gates, @bark/solana, @bark/server | - |
 | [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
@@ -92,7 +93,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 12 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 61 packages, 3717 tests.
+**Totals:** 62 packages, 3740 tests.
 
 ## Package READMEs
 
@@ -527,6 +528,19 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/frontier-ledger` ([src/index.ts](../packages/frontier-ledger/src/index.ts))
   - Types only from `@bark/ledger`: `NativePayoutWithTopUpStrategy`.
+
+**Frontier stubs / TODOs:** No direct registered markers.
+
+### @bark/frontier-reconcile
+
+**Purpose:** Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/frontier-reconcile` ([src/index.ts](../packages/frontier-reconcile/src/index.ts))
+  - Types only from [src/model.synthetic.ts](../packages/frontier-reconcile/src/model.synthetic.ts): `SyntheticOutcome`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 

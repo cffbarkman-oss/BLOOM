@@ -155,6 +155,9 @@
       "path": "./packages/frontier-gates"
     },
     {
+      "path": "./packages/frontier-reconcile"
+    },
+    {
       "path": "./packages/frontier-fees"
     },
     {
