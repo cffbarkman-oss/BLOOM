@@ -7,7 +7,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "source": "Vision [PREFERRED] \u00a75A, curve, liquidity and migration docs. Integer representation pending Q01/O3 ([A02 derivation](../handoff/astra-A02-f1-curve-engine.md)).",
     "assumed": "1B max supply, 800M sold, 200M net pool, $25k net quote-equivalent, virtual-reserve constant product",
     "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
   },
@@ -19,8 +19,8 @@
       "localnet",
       "devnet"
     ],
-    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
-    "assumed": "DBC → DAMM v2 first, LaunchLab → CPMM second",
+    "source": "Vision [PREFERRED] \u00a75A; curve, liquidity and migration docs",
+    "assumed": "DBC \u2192 DAMM v2 first, LaunchLab \u2192 CPMM second",
     "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
   },
   {
@@ -31,7 +31,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "source": "Vision [PREFERRED] \u00a75A; curve, liquidity and migration docs",
     "assumed": "DBC 11% LP 25-hour native timer plus 89% controller",
     "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
   },
@@ -43,7 +43,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "source": "Vision [PREFERRED] \u00a75A; curve, liquidity and migration docs",
     "assumed": "parameter (devnet wSOL, test USDC)",
     "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
   },
@@ -55,7 +55,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "Vision [PREFERRED] §5A; curve, liquidity and migration docs",
+    "source": "Vision [PREFERRED] \u00a75A; curve, liquidity and migration docs",
     "assumed": "doc's proposed graduation-crossing policy",
     "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet"
   },
@@ -79,7 +79,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "fees-and-consent.md §8 and claims-ledger.md §8",
+    "source": "fees-and-consent.md \u00a78 and claims-ledger.md \u00a78",
     "assumed": "versioned synthetic sheet, `provisional: true`",
     "restriction": "Quotes marked provisional; consent refused outside test and devnet"
   },
@@ -91,7 +91,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "fees-and-consent.md §8 and claims-ledger.md §8",
+    "source": "fees-and-consent.md \u00a78 and claims-ledger.md \u00a78",
     "assumed": "Zero fees for F1 planning only",
     "restriction": "Quotes marked provisional; consent refused outside test and devnet"
   },
@@ -103,7 +103,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "anti-snipe-mev.md §8 and Vision §16 Q04",
+    "source": "anti-snipe-mev.md \u00a78 and Vision \u00a716 Q04",
     "assumed": "no conduct rule active; controls built off",
     "restriction": "`requireDecision(\"Q04\")` to enable any control"
   },
@@ -127,7 +127,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "Vision §16 Q06 and §13",
+    "source": "Vision \u00a716 Q06 and \u00a713",
     "assumed": "owner `unassigned`, which blocks",
     "restriction": "Incidents block the scope; top-ups and payments disabled"
   },
@@ -175,7 +175,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "ui.md §8 and UI-SPEC.md",
+    "source": "ui.md \u00a78 and UI-SPEC.md",
     "assumed": "dark only, responsive web, placeholder art",
     "restriction": "Light mode and native apps not built"
   },
@@ -187,7 +187,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "Vision §16 Q14",
+    "source": "Vision \u00a716 Q14",
     "assumed": "tracking alerts and embed behind flags; no sniper; copy trading and the sniper disabled",
     "restriction": "`requireDecision(\"Q14\")`"
   },
@@ -199,7 +199,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "Vision §5A and onchain-settlement.md §8",
+    "source": "Vision \u00a75A and onchain-settlement.md \u00a78",
     "assumed": "Qualify segregated earned-fee settlement. Option 2 is the exactly funded fallback.",
     "restriction": "Synthetic qualification only. Devnet is the only public cluster before G8. Actual fee sheets require Q03."
   }
