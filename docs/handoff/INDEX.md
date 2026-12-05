@@ -141,5 +141,6 @@ Code written and tests passing do not establish independent review or production
 | [astra-A20](astra-A20-f12-r2-screens.md) | 2026-12-04 | `2cfae50` | 2,679 / 2,593 / 86 / 0 | STOP at R2-10 listing appeal disposition. Q07 covers admission only. |
 | [astra-A20b](astra-A20b-f12-r2-appeal-pending.md) | 2026-12-05 | `bb1774d` | 3,852 / 3,717 / 135 / 0 | pass-with-limitations — all eleven fixture screens exercised. Independent G9 accessibility and disclosure review remains open. |
 | [astra-A21](astra-A21-f13-independent-review.md) | 2026-12-04 | `b4642a4` | unknown / unknown / unknown / unknown | STOP at reviewer selection. GPT-6.2-Astra authored code in the F13 review scope. |
-| [astra-A21b-2](astra-A21b-2-f13-review-recon-code.md) | 2026-12-05 | unknown | 3,860 / 3,725 / 135 / 0 | None recorded |
+| [astra-A21b-1](astra-A21b-1-f13-review-astra-code.md) | 2026-12-05 | unknown | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — independent frontier review delivered with eleven open findings; G6 and the frontier part of G11 fail for closure, and source-contract regressions for effect/evidence-integrity findings need owning-team behavioral validation. |
+| [astra-A21b-2](astra-A21b-2-f13-review-recon-code.md) | 2026-12-05 | `c184299` | 3,860 / 3,725 / 135 / 0 | None recorded |
 | [astra-A22](astra-A22-synthetic-e2e-composition.md) | 2026-12-05 | `Prompt: astra-A22` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding. |

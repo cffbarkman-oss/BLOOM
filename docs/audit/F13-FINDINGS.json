@@ -33,5 +33,187 @@
     "partId": "F13-RECON-002",
     "statusSource": "docs/audit/F13-REVIEW-RECON.md#f13-recon-002",
     "commit": null
+  },
+  {
+    "id": "F13-ASTRA-001",
+    "severity": "medium",
+    "title": "Ledger session does not share the history wrapper's monotonic clock fence",
+    "files": [
+      "packages/frontier-ledger/src/session.ts:201",
+      "packages/frontier-ledger/src/session.ts:233",
+      "packages/frontier-ledger/src/session.ts:259",
+      "packages/frontier-ledger/src/session.ts:345",
+      "packages/frontier-ledger/src/replay.ts:48"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "F13-ASTRA-001",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-001",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-002",
+    "severity": "medium",
+    "title": "Composed synthetic accounting lacks a continuous balance-history witness",
+    "files": [
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:61",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:66",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:74",
+      "packages/frontier-reconcile/src/model.synthetic.ts:168",
+      "packages/frontier-reconcile/src/journal.synthetic.ts:241"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "F13-ASTRA-002",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-002",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-003",
+    "severity": "medium",
+    "title": "Synthetic parity deduplication does not retain all case identity bindings",
+    "files": [
+      "packages/frontier-curve/src/corpus.ts:97",
+      "packages/frontier-curve/src/corpus.ts:109"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-003",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-003",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-004",
+    "severity": "medium",
+    "title": "F11 finalized-position validation is not bidirectional",
+    "files": [
+      "packages/frontier-solana/src/measurement.ts:41",
+      "packages/frontier-solana/src/measurement.ts:52",
+      "packages/frontier-solana/src/measurement.ts:66",
+      "packages/frontier-solana/src/measurement.ts:77"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-004",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-004",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-005",
+    "severity": "medium",
+    "title": "F11 report omits the execution-profile provenance",
+    "files": [
+      "packages/frontier-solana/src/measurement.ts:134",
+      "packages/frontier-solana/src/measurement.ts:147"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-005",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-005",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-006",
+    "severity": "low",
+    "title": "F11 hypothetical fee evidence lacks runtime bigint validation",
+    "files": [
+      "packages/frontier-solana/src/conduct.ts:56",
+      "packages/frontier-solana/src/conduct.ts:70"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-006",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-006",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-007",
+    "severity": "low",
+    "title": "Detached F5 accounting snapshots and history checkpoints lack lane metadata",
+    "files": [
+      "packages/frontier-ledger/src/session.ts:416",
+      "packages/frontier-ledger/src/replay.ts:57",
+      "packages/frontier-ledger/src/replay.ts:62",
+      "packages/frontier-ledger/src/replay.ts:73"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-007",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-007",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-008",
+    "severity": "low",
+    "title": "F3 conflict journal event lacks its own provenance discriminator",
+    "files": [
+      "packages/frontier-fees/src/store.ts:37",
+      "packages/frontier-fees/src/store.ts:121",
+      "packages/frontier-fees/src/store.ts:239"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-008",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-008",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-009",
+    "severity": "low",
+    "title": "R2 fixture response bodies do not consistently preserve synthetic provenance",
+    "files": [
+      "apps/web/src/preview.ts:24",
+      "apps/web/src/release-two-fixture.ts:96",
+      "apps/web/src/release-two-fixture.ts:104",
+      "apps/web/src/release-two-fixture.ts:116",
+      "apps/web/src/release-two.tsx:21"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-009",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-009",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-010",
+    "severity": "low",
+    "title": "R2 stale and partial scenarios are not bound to stale and partial data",
+    "files": [
+      "apps/web/src/app.tsx:87",
+      "apps/web/src/app.tsx:140",
+      "apps/web/src/app.tsx:149",
+      "apps/web/src/release-two.tsx:26"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-010",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-010",
+    "commit": null
+  },
+  {
+    "id": "F13-ASTRA-011",
+    "severity": "low",
+    "title": "Synthetic terms acceptance receipts lack explicit lane metadata",
+    "files": [
+      "packages/frontier-compliance/src/review.ts:17",
+      "packages/frontier-compliance/src/review.ts:28",
+      "packages/frontier-compliance/src/review.ts:46"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "open",
+    "partId": "F13-ASTRA-011",
+    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-011",
+    "commit": null
   }
 ]
