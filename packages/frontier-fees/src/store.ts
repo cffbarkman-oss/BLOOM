@@ -34,11 +34,13 @@ interface Terminal {
   synthetic: true; profile: "test"; type: "terminal"; operation: string; key: string;
   outcome: "failed" | "no-effect" | "success" | "partial" | "incident"; actual: readonly Debit[];
 }
-interface Conflict { type: "conflict"; operation: string; disputed: Terminal }
+interface Conflict { synthetic: true; profile: "test"; type: "conflict"; operation: string; disputed: Terminal }
+// Pre-A03c checkpoints lack both envelope labels. Keep their anchored bytes intact.
+type LegacyConflict = Omit<Conflict, "synthetic" | "profile"> & { synthetic?: never; profile?: never };
 interface Quarantine {
   synthetic: true; profile: "test"; type: "quarantine"; operation: string; key: string; evidenceDigest: string; resources: readonly string[];
 }
-type Event = Reservation | Terminal | Conflict | Quarantine;
+type Event = Reservation | Terminal | Conflict | LegacyConflict | Quarantine;
 function touched(event: Event, attempts: readonly Reservation[]) {
   if (event.type === "reserve") return event.gross;
   if (event.type === "conflict") return event.disputed.actual;
@@ -118,7 +120,12 @@ export class InMemorySerializableStore implements ConsentReservationStore {
     this.#events = structuredClone(snapshot.events);
     this.#highTime = snapshot.highTime;
   }
-  history() { return structuredClone(this.#events); }
+  history() {
+    return structuredClone(this.#events.map(event =>
+      event.type === "conflict" && event.profile === undefined
+        ? { ...event, profile: "unknown" as const }
+        : event));
+  }
   projection(operation: string) { return structuredClone(state(this.#events.filter(e => e.operation === operation))); }
 
   #requireConsent(g: Grant) {
@@ -236,7 +243,8 @@ export class InMemorySerializableStore implements ConsentReservationStore {
     if (existing) {
       if (canonicalJson(existing) === canonicalJson(event)) return;
       if (!this.#events.some(e => e.type === "conflict" && canonicalJson(e.disputed) === canonicalJson(event))) {
-        this.#events = [...this.#events, { type: "conflict", operation: event.operation, disputed: structuredClone(event) }];
+        const conflict: Conflict = { synthetic: true, profile: "test", type: "conflict", operation: event.operation, disputed: structuredClone(event) };
+        this.#events = [...this.#events, conflict];
       }
       throw new Error("conflicting terminal");
     }

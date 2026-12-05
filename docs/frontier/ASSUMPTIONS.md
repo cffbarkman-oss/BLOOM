@@ -27,6 +27,7 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | Prompt | Applicable assumptions | Disposition |
 | --- | --- | --- |
 | [A02c](../handoff/astra-A02c-f1-curve-engine-rework.md) | ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q03-SYNTHETIC-FEE-SHEET | Test-profile F1 candidates. G2 open. |
+| [A03c](../handoff/astra-A03c-f3-consent-store-rerecord.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE | Synthetic consent store and checkpoint recovery in the test profile. G3 open. |
 | [A04](../handoff/astra-A04-f4-reconciliation.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | STOP before runtime use. Native successor protection evidence is pending. |
 | [A04b](../handoff/astra-A04b-f4-synthetic-reconciliation.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | Synthetic reconciliation only. G4 and native proof remain open. |
 | [A05](../handoff/astra-A05-f5-claims-ledger.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | Offline fixture accounting only. G5 and F10 delivery qualification remain open. |

@@ -51,7 +51,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 7 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |
 | [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 10 | @bark/frontier-gates | - |
 | [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 8 | @bark/frontier-gates | - |
-| [@bark/frontier-fees](../docs/packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 10 | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance | - |
+| [@bark/frontier-fees](../docs/packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 11 | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance | - |
 | [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 7 | @bark/frontier, @bark/solana | - |
 | [@bark/frontier-ledger](../docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | 30 | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance | - |
 | [@bark/frontier-liquidity](../docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | 2 | @bark/frontier-gates, @bark/solana | - |
@@ -98,7 +98,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 14 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 67 packages, 3824 tests.
+**Totals:** 67 packages, 3825 tests.
 
 ## Package READMEs
 

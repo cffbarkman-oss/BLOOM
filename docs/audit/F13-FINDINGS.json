@@ -160,10 +160,10 @@
     ],
     "area": "crosscutting",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-008",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-008",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A03c-f3-consent-store-rerecord.md#conflict-provenance",
+    "commit": "self"
   },
   {
     "id": "F13-ASTRA-009",

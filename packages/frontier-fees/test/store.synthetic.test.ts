@@ -104,3 +104,33 @@ test("conflicting receipts freeze operations and shared funds", async () => {
   await assert.rejects(db.commitReservation(request(c,3n)), /fenced/);
   await assert.rejects(db.commitReservation(request(b)), /disputed/);
 });
+
+test("conflict recovery preserves explicit and unknown provenance", async () => {
+  const g = grant("legacy"), other = grant("other", "second");
+  const fresh = () => new InMemorySerializableStore([g, other], g.review.caps, clock);
+  const db = fresh();
+  await db.commitReservation(request(g));
+  const terminal = { ...fixture, type: "terminal" as const, operation: "op", key: request(g).idempotencyKey,
+    outcome: "no-effect" as const, actual: g.review.gross.map(d => ({ ...d, units: 0n })) };
+  db.reconcile(terminal);
+  const disputed = { ...terminal, outcome: "incident" as const, actual: g.review.gross };
+  assert.throws(() => db.reconcile(disputed), /conflicting/);
+  const current = db.checkpoint();
+  const recovered = fresh();
+  recovered.restore(current.snapshot, current.anchor);
+  assert.deepEqual(recovered.history().at(-1), { ...fixture, type: "conflict", operation: "op", disputed });
+
+  const legacy = { ...current.snapshot, events: current.snapshot.events.map(event => event.type === "conflict"
+    ? { type: event.type, operation: event.operation, disputed: event.disputed }
+    : event) };
+  // Independently captured from the pre-A03c writer with the same grants and clock.
+  const legacyAnchor = "09f7aca299a26e76124a29f0d11508047ff7275c98a40d90f9fb0a1f3f511136";
+  const restarted = fresh();
+  assert.throws(() => restarted.restore(legacy, current.anchor), /integrity/);
+  restarted.restore(legacy, legacyAnchor);
+  assert.throws(() => restarted.reconcile(disputed), /conflicting/);
+  assert.deepEqual(restarted.history().at(-1), { type: "conflict", operation: "op", disputed, profile: "unknown" });
+  assert.deepEqual(restarted.checkpoint(), { snapshot: legacy, anchor: legacyAnchor });
+  assert.ok(restarted.projection("op").closed);
+  await assert.rejects(restarted.commitReservation(request(other)), /disputed/);
+});
