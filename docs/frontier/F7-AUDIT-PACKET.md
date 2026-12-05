@@ -1,0 +1,30 @@
+# F7 review packet — Candidate A custody at expiry
+
+**Decision for F4 and F8: withhold the protection witness from the first value-bearing prefix.** Candidate A assigns 89% of LP units to controller restrictions immediately. At the 90,000-second cliff, the other 11% also needs an enduring restriction. A12 requires the devnet test key to retain controller upgrade authority. That key can change the code controlling the same position-owner PDA. Omitting principal withdrawal from today's instruction set cannot bind tomorrow's executable. This triggers the admin-key STOP even granting perfect migration, exact allocation and direct PDA ownership at creation. [F7 design, particularly F7-02/03 and invariant 14](liquidity-controller-and-lp-locks.md) · [Solana loader authority](https://solana.com/developers/docs/programs/deploying)
+
+## Existing components
+
+The pinned MIT npm tarballs were inspected through their shipped source maps. Raw IDL SHA-256 matched the design for DBC 2.0.1 (`63035b9a4a04b6a7f8fb9f81778275049c129a70d6f8bf6e08866516cf3da4cc`) and cp-amm 1.5.1 (`7f5e5f5e9cab57cd208575dc53359676550e41ee0c19fc822560fe1062fd3ac5`).
+
+| Component | Evidence and consequence |
+| --- | --- |
+| DBC migration | The SDK IDL names two position NFTs and the corresponding position and token accounts. Qualification requires the actual disjoint LP allocation, native clock origin and authority of each claim at creation. A later transfer to custody leaves the earlier prefix unproved. |
+| DBC vesting | For helper inputs (11, 0, 1, 90000, 1), input frequency is 1. Zero periodic liquidity collapses the effective schedule to a single cliff. On the SDK's synthetic maximum u128 basis, integer flooring gives 1,099 basis points still timed at offsets 86,399, 86,400 and 89,999 seconds and zero at 90,000 and 90,001. These are SDK model values. The native migration time, refresh and rounded allocation need execution evidence. |
+| DAMM v2 position | The interface exposes vesting refresh, liquidity removal, permanent lock, split and delegate controls. Candidate A specifies zero permanently locked units. Choosing permanent lock for the whole position would require a distinct Q01 policy and qualification of all claim and fee rights. |
+| DAMM v2 fee claim | The pinned fee and remove-all instructions name the same account roles, including two writable destinations and two pool vaults. A fee-only capability must bind the exact instruction, mints, position, amounts attributable to fees, F10 receiver accounts and their authorities. Account names cannot establish the restriction. Compounded reserves cannot back a fee payout. |
+
+A12 repeated the genesis-guarded A08 read-only devnet probe. Finalized published IDLs were DBC 0.2.0 and cp_amm 0.2.1, against SDK pins 0.2.2 and 0.2.5. The probe returned `UnqualifiedDeployment` (exit 1). The discrepancy leaves deployment semantics unknown. The custody STOP above also applies to an exact SDK match. [A08 deployment evidence and executable identification](../handoff/astra-A08-f6-meteora-plans.md)
+
+## Review obligations
+
+| Threat | Invariant and required evidence |
+| --- | --- |
+| Creator, delegate, keeper, wallet or operator gains a redeemable claim during migration or replacement | At each committed value-bearing prefix, trace both net assets into all original or successor claims. Check exact LP-unit conservation, residuals, mint/position linkage, token delegates, extensions, close and upgrade authorities. Include failed replacement and a terminally safe history with an unsafe intermediate owner. |
+| Native maturity or a permissionless refresh broadens principal rights | At the five offsets above, before and after refresh, time may change only the native vesting bucket. Assert identical restricted custody and principal floors, including after restart and with the keeper absent. No automatic migration or grant to a beneficiary. |
+| Bark changes the signer policy | Inspect loader, ProgramData, executable identity and transitive privileges at admission. A retained controller upgrade authority must yield denial even with a valid current fee-only ABI. Missing or contradictory authority evidence must withhold the witness. |
+| Fee collection redirects or consumes principal | Reconcile both fee deltas into fixed segregated F10 destinations. Test one-unit deficits, substituted receiver authority, mixed or compounded balances, repeated collection and account aliasing. Preserve every LP claim and principal unit. |
+| F4 completes from a terminal observation | Require coverage of every prefix and independent finalized lineage. A gap, stale snapshot or conflicting source keeps completion blocked. F4 separately decides its full lifecycle guard. |
+
+No controller binary, program test or F7 sequence-test result exists for this candidate. Planned seeds are 7, 42, 20261203, 314159 and 2147483647, with at least 2,000 accepted cases per seed per pure invariant plus directed L01–L18 and finite-state reachability. A mutable local test double may exercise the denial case. Affirmative evidence would require a separately qualified immutable custody restriction from first deposit and a qualified native executable.
+
+**G7 and G8 external are open.** Independent frontier review requires a local execution corpus covering admission, expiry, fee-only claims and interrupted replacement. External review requires the exact controller binary and its complete authority graph. F7-01–29 remain open, including Q01 deployment and custody policy, F2/F6 native provenance, F4 prefix mapping, F5/F10 entitlement and receiver evidence, licence and fixture permissions, finalized history coverage and owner release. The full register assigns owners and evidence to each item. [F7 open register and qualification matrix](liquidity-controller-and-lp-locks.md)
