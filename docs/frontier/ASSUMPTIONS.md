@@ -27,3 +27,4 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | Prompt | Applicable assumptions | Disposition |
 | --- | --- | --- |
 | [A04](../handoff/astra-A04-f4-reconciliation.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | STOP before runtime use. Native successor protection evidence is pending. |
+| [A07](../handoff/astra-A07-f16b-venues-auth-launch.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q03-SYNTHETIC-FEE-SHEET | STOP before runtime use. AUD-050 requires the Q03 recipient rate basis. |
