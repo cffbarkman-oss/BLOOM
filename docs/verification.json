@@ -101,6 +101,16 @@
       "fails": "a stale or missing handoff index entry"
     },
     {
+      "command": "node scripts/frontier-status.mjs --check",
+      "proves": "the frontier status register matches the available HEAD history, matching handoff dispositions, decision blockers and assumption evidence without consulting runner logs",
+      "fails": "a stale or missing register, ambiguous or unreadable frontier commit metadata, missing handoff disposition, or unknown question ID"
+    },
+    {
+      "command": "node --test scripts/frontier-status.synthetic.test.mjs",
+      "proves": "synthetic commit history and handoffs exercise result precedence, blocker and assumption extraction, and failure on invalid or drifting evidence",
+      "fails": "a frontier status parsing, generation or check-mode regression"
+    },
+    {
       "command": "node scripts/arch-graph.mjs --check",
       "proves": "the generated graph reflects workspace dependency declarations, including dependency scopes",
       "fails": "a stale graph, unknown workspace dependency or malformed manifest"

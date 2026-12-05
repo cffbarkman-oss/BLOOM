@@ -290,6 +290,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs)
 - [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs)
 - [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs)
+- [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs)
+- [scripts/frontier-status.synthetic.test.mjs](../../scripts/frontier-status.synthetic.test.mjs)
 - [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
@@ -392,7 +394,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs:134` |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:282`, `scripts/openapi.mjs:283` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
-| `GIT_OPTIONAL_LOCKS` | `scripts/handoff-index.mjs:17` |
+| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:21`, `scripts/handoff-index.mjs:17` |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs:43` |
 | `PATH` | `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72`, `scripts/cli-check.mjs:36` |
@@ -453,6 +455,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs) | `link(staged, path)`, `mkdir(path)`, `mkdtemp(join(dirname(path), ".bark-discover-"))`, `rename(staged, path)`, `rm(staging)`, `writeFile(staged)` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `copyFileSync(fixture, join(dir, "events.synthetic.json"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-page-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-project-index-"))`, `mkdtempSync(join(tmpdir(), "bark-e2e-runner-"))`, `rmSync(dir)`, `writeFileSync(goldenPath)` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `mkdirSync(join(root, "data/eval"))`, `mkdirSync(join(root, "docs/eval"))`, `writeFileSync(join(root, LATEST_PATH))`, `writeFileSync(join(root, SPLIT_PATH))`, `writeFileSync(join(root, reportPath))` |
+| [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `writeFileSync(target)` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `writeFileSync(target)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
@@ -547,6 +550,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `config/eval-protocol.json`, `data/eval/split-ids.json`, `docs/eval/holdout-latest.json` |
 | [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs) | `docs`, `docs/research/bark-map.md` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `../config/forbidden-source-allowlist.json` |
+| [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/STATUS.md` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `audit/FIX-STATUS.md`, `docs/frontier-todos.md`, `frontier/anti-snipe-mev.md`, `frontier/claims-ledger.md`, `frontier/compliance.md`, `frontier/curve-engine-and-final-fill.md`, `frontier/fees-and-consent.md`, `frontier/liquidity-controller-and-lp-locks.md`, `frontier/meteora-raydium-transactions.md`, `frontier/migration.md`, `frontier/onchain-settlement.md`, `frontier/reconciliation.md`, `frontier/ui.md`, `frontier/wallet-signing.md` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
@@ -1025,6 +1029,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/fetcher-demo.mjs](../../scripts/fetcher-demo.mjs) | `decode` |
 | [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `decode` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `JSON.parse`, `JSON.stringify`, `URL`, `scanSource`, `validateSourceApprovals` |
+| [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `parseAssumptions`, `parseHandoff`, `parseHistory` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |

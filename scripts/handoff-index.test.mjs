@@ -163,3 +163,43 @@ test("wave3 consolidation companions belong to the numbered handoff and require 
   }
   assert.throws(() => renderIndex([handoff, { file: "WAVE3-OTHER.md", text: simple }], new Map()), /unrecognized handoff/);
 });
+
+test("Astra prompts have their own stable trailer stream with numeric and round ordering", () => {
+  const docs = [
+    { file: "wave3-81-synthetic.md", text: simple },
+    { file: "astra-A01-synthetic.md", text: simple + "\n**Disposition: STOP — unavailable evidence.**\n" },
+    { file: "astra-A02-synthetic.md", text: simple },
+    { file: "astra-A10-synthetic.md", text: simple },
+    { file: "astra-B01-synthetic.md", text: simple },
+  ];
+  const before = [
+    "c333333\t2026-12-05\tastra-A10(synthetic): completed",
+    "c222222\t2026-12-05\tSTOP-RECORDED astra-A02(synthetic): missing evidence",
+    "c111111\t2026-12-05\tastra-A01(synthetic): STOP-RECORDED unavailable evidence",
+    "b111111\t2026-12-05\twave3-81(synthetic): completed",
+  ].join("\n");
+  const index = renderIndex(docs, parseHistory(before));
+  assert.match(index, /\[wave3-81\].*\| `Prompt: wave3-81` \|/);
+  assert.match(index, /\[astra-A01\].*\| `c111111` \| 102 \/ 100 \/ 2 \/ 0 \| STOP — unavailable evidence\./);
+  assert.match(index, /\[astra-A02\].*\| `c222222` \|/);
+  assert.match(index, /\[astra-A10\].*\| `c333333` \|/);
+  assert.match(index, /\[astra-B01\].*\| `Prompt: astra-B01` \|/);
+  assert.deepEqual([...index.matchAll(/^\| \[(astra-[A-Z]\d+)\]/gm)].map(match => match[1]), ["astra-A01", "astra-A02", "astra-A10", "astra-B01"]);
+  const after = "d111111\t2026-12-06\tastra-B01(synthetic): completed\n" + before;
+  assert.equal(renderIndex(docs, parseHistory(after)), index);
+  const next = renderIndex([...docs, { file: "astra-B02-synthetic.md", text: simple }], parseHistory(after));
+  assert.match(next, /\[astra-B01\].*\| `d111111` \|/);
+  assert.match(next, /\[astra-B02\].*\| `Prompt: astra-B02` \|/);
+  assert.match(next, /\[wave3-81\].*\| `Prompt: wave3-81` \|/);
+});
+
+test("Astra handoffs require a strict prompt filename, unique ID and a prospective date", () => {
+  for (const file of ["astra-a01-synthetic.md", "astra-A-synthetic.md", "astra-01-synthetic.md", "astra-A01.md", "astra-A01-Other.md", "astra-A01-two--segments.md"]) {
+    assert.throws(() => renderIndex([{ file, text: simple }], new Map()), /unrecognized handoff/);
+  }
+  assert.throws(() => renderIndex([
+    { file: "astra-A01-first.md", text: simple },
+    { file: "astra-A01-second.md", text: simple },
+  ], new Map()), /duplicate handoff/);
+  assert.throws(() => renderIndex([{ file: "astra-A01-synthetic.md", text: "# Synthetic report" }], new Map()), /Date:/);
+});

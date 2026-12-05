@@ -1,0 +1,359 @@
+#!/usr/bin/env node
+/** Generate a branch-local frontier evidence register, without server state or Git writes. */
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const TARGET = "docs/frontier/STATUS.md";
+const PROMPT = /^astra-[A-Z]\d+$/;
+const HANDOFF = /^(astra-[A-Z]\d+)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+const RESULTS = new Set(["pass", "pass-with-limitations", "stop", "blocked", "decision-needed"]);
+const QUESTIONS = Array.from({ length: 17 }, (_, i) => "Q" + String(i + 1).padStart(2, "0"));
+const QUESTION_SET = new Set(QUESTIONS);
+const ASSUMPTION = /^ASSUME-[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
+const UNKNOWN = "unknown";
+const FORMAT = "%H%x00%s%x00%(trailers:key=Prompt,valueonly,separator=%x1f)%x00%(trailers:key=Gate,valueonly,separator=%x1f)%x00%(trailers:key=Result,valueonly,separator=%x1f)";
+
+function gitRead(root, args) {
+  const run = spawnSync("git", args, {
+    cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
+    env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" },
+  });
+  if (run.status !== 0) throw new Error("cannot read frontier history: " + (run.stderr || run.error?.message || "git failed"));
+  return run.stdout;
+}
+
+function readHistory(root) {
+  if (gitRead(root, ["rev-parse", "--is-shallow-repository"]).trim() !== "false") {
+    throw new Error("cannot check frontier status with incomplete (shallow) history");
+  }
+  // HEAD ancestry only. Remote-tracking refs and other worktrees are not portable CI inputs.
+  return gitRead(root, ["log", "--topo-order", "-z", "--format=" + FORMAT, "HEAD"]);
+}
+
+/** Git supplies actual trailers, not arbitrary lines in a commit message.
+ * Records are descendant/newest-first; do not revive an older pass when the
+ * most recent attempt has malformed evidence. Keep going after each bad record.
+ */
+export function parseHistory(raw) {
+  const commits = [], problems = [];
+  const fields = raw.split("\0");
+  if (fields.at(-1) !== "") problems.push("malformed Git history: missing terminal separator");
+  else fields.pop();
+  if (fields.length % 5 !== 0) problems.push("malformed Git history: incomplete record at " + (fields[Math.floor(fields.length / 5) * 5] || UNKNOWN));
+
+  for (let i = 0; i + 4 < fields.length; i += 5) {
+    const [hash, subject, promptField, gateField, resultField] = fields.slice(i, i + 5);
+    if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(hash)) {
+      problems.push("malformed Git commit identity: " + (hash || UNKNOWN));
+      continue;
+    }
+    const trailers = promptField.split("\x1f").map(value => value.trim());
+    const subjectId = /^(?:STOP-RECORDED\s+)?(astra-[A-Z]\d+)(?=[(:\s]|$)/.exec(subject)?.[1];
+    const astraSubject = /^(?:STOP-RECORDED\s+)?astra-/.test(subject);
+    if (!astraSubject && !trailers.some(value => value.startsWith("astra-"))) continue;
+
+    const issue = detail => problems.push(hash + ": " + detail);
+    questionsIn(subject + "\n" + gateField, hash, problems);
+    const prompt = trailers.length === 1 && PROMPT.test(trailers[0]) ? trailers[0] : undefined;
+    if (!prompt || (astraSubject && subjectId !== prompt)) {
+      issue("missing, malformed, duplicate or conflicting Astra Prompt trailer/subject");
+      // If the subject gives a recognized prompt, keep this attempt as unknown,
+      // rather than displaying an earlier attempt as the latest valid result.
+      if (subjectId) commits.push({ hash, prompt: subjectId, gate: UNKNOWN, result: UNKNOWN });
+      continue;
+    }
+    const gate = gateField.trim();
+    const validGate = gate && !/[\x00-\x1f\x7f]/.test(gate);
+    if (!validGate) issue("missing or ambiguous Gate trailer for " + prompt);
+    const stopMarker = /^(?:STOP-RECORDED\b|astra-[A-Z]\d+(?:\([^)]*\))?:\s*STOP-RECORDED\b)(.*)$/.exec(subject);
+    const stopPrefix = Boolean(stopMarker);
+    const explicitResult = resultField.trim().toLowerCase();
+    const result = explicitResult || (stopPrefix ? "stop" : UNKNOWN);
+    const validResult = RESULTS.has(result) && !(stopPrefix && result !== "stop");
+    if (!validResult) issue("missing, unknown or conflicting Result trailer for " + prompt);
+    commits.push({ hash, prompt, gate: validGate ? gate : UNKNOWN, result: validResult ? result : UNKNOWN,
+      stopReason: stopMarker?.[1].replace(/^[:\s]+/, "").trim() });
+  }
+  return { commits, problems };
+}
+
+// Only actual non-fenced Markdown lines are status declarations. Code examples
+// do not count as a disposition or as a question/blocker.
+function documentLines(text) {
+  let fence = null;
+  const lines = [];
+  for (const line of text.split(/\r?\n/)) {
+    const marker = /^\s{0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (marker && !fence) { fence = marker[1]; continue; }
+    if (fence && marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) {
+      fence = null;
+      continue;
+    }
+    if (!fence) lines.push(line);
+  }
+  return lines;
+}
+
+function questionsIn(text, context, problems) {
+  const ids = new Set();
+  for (const match of text.matchAll(/\bQ\d+\b/g)) {
+    const id = match[0];
+    if (!QUESTION_SET.has(id)) problems.push(context + ": unknown question ID " + id);
+    else ids.add(id);
+  }
+  // Expand explicit inclusive ranges, e.g. Q01–Q03, without inferring
+  // intermediate questions from unrelated mentions.
+  for (const [, first, last] of text.matchAll(/\b(Q\d+)\s*[-–—]\s*(Q\d+)\b/g)) {
+    if (!QUESTION_SET.has(first) || !QUESTION_SET.has(last)) continue;
+    const from = QUESTIONS.indexOf(first), to = QUESTIONS.indexOf(last);
+    if (from > to) problems.push(context + ": reversed question range " + first + "–" + last);
+    else for (const id of QUESTIONS.slice(from, to + 1)) ids.add(id);
+  }
+  return ids;
+}
+
+function dispositionResult(text) {
+  const match = /^(pass[- ]with[- ]limitations|decision[- ]needed|blocked|stop|pass)(?=$|[\s:—–.])/i.exec(text);
+  return match?.[1].toLowerCase().replaceAll(" ", "-") ?? UNKNOWN;
+}
+
+function parseHandoff(doc, problems) {
+  const context = doc.file;
+  const declarations = { disposition: [], blocked: [], "decision-needed": [], "assumptions-invoked": [] };
+  const lines = documentLines(doc.text);
+  // Validate question references in the handoff, including the disposition and
+  // structured evidence. Do not infer blockers from unrelated prose.
+  questionsIn(lines.join("\n"), context, problems);
+  for (const line of lines) {
+    const match = /^\s*(?:[-*+]\s+)?(?:\*\*)?(disposition|blocked|decision-needed|assumptions[- ]invoked)(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*?)\s*$/i.exec(line);
+    if (!match) continue;
+    const key = match[1].toLowerCase().replaceAll(" ", "-");
+    const value = match[2].replace(/\*\*$/, "").trim();
+    if (!value) problems.push(context + ": empty " + key + " line");
+    else declarations[key].push(value);
+  }
+  const [disposition] = declarations.disposition;
+  if (declarations.disposition.length !== 1) problems.push(context + ": expected exactly one disposition line");
+  const result = declarations.disposition.length === 1 ? dispositionResult(disposition) : UNKNOWN;
+  if (disposition && result === UNKNOWN) problems.push(context + ": unknown disposition result");
+  if (declarations["assumptions-invoked"].length > 1) problems.push(context + ": ambiguous assumptions-invoked lines");
+
+  const decisions = declarations["decision-needed"];
+  if (result === "decision-needed" && !decisions.length) decisions.push(disposition);
+  for (const decision of decisions) {
+    if (!questionsIn(decision, context, []).size) problems.push(context + ": decision-needed line requires a known Q ID");
+  }
+  const blockedQuestions = new Set();
+  for (const detail of [...declarations.blocked, ...decisions, ...(result !== "pass" && disposition ? [disposition] : [])]) {
+    for (const id of questionsIn(detail, context, [])) blockedQuestions.add(id);
+  }
+  const blocked = declarations.blocked.length || !["stop", "blocked"].includes(result)
+    ? declarations.blocked : [disposition];
+  return {
+    file: doc.file, disposition: disposition ?? UNKNOWN, result,
+    blocked, decisions, blockedQuestions,
+    invoked: declarations["assumptions-invoked"][0],
+  };
+}
+
+function assumptionIds(value, context, catalog, problems) {
+  if (/^none$/i.test(value)) return "none";
+  const ids = value.split(",").map(id => id.trim().replace(/^`([^`]+)`$/, "$1"));
+  if (!ids.length || ids.some(id => !ASSUMPTION.test(id) || !catalog.has(id)) || new Set(ids).size !== ids.length) {
+    problems.push(context + ": unknown, malformed or duplicate assumption IDs: " + value);
+    return UNKNOWN;
+  }
+  return ids.join(", ");
+}
+
+function parseAssumptions(text, problems) {
+  const catalog = new Set(), mappings = new Map();
+  if (text === null || text === undefined) return { catalog, mappings };
+  const context = "docs/frontier/ASSUMPTIONS.md";
+  const lines = documentLines(text);
+  questionsIn(lines.join("\n"), context, problems);
+  // The generated register has an ID catalog and a separate prompt table.
+  // Respect the actual column heading: applicability is not invocation.
+  let table = null;
+  const rows = [];
+  for (const line of lines) {
+    if (!/^\s*\|.*\|\s*$/.test(line)) { table = null; continue; }
+    const cells = line.trim().slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim());
+    if (cells[0] === "ID") { table = "catalog"; continue; }
+    if (cells[0] === "Prompt") {
+      table = cells[1] === "Applicable assumptions" ? "applicable" : cells[1] === "Invoked assumptions" ? "invoked" : null;
+      if (!table) problems.push(context + ": unrecognized prompt assumptions table header");
+      continue;
+    }
+    if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
+    if (table === "catalog") {
+      const id = cells[0].replace(/^`([^`]+)`$/, "$1");
+      if (!ASSUMPTION.test(id) || catalog.has(id)) problems.push(context + ": malformed or duplicate assumption ID " + id);
+      else catalog.add(id);
+    } else if (table) {
+      rows.push({ type: table, cells });
+    }
+  }
+  for (const { type, cells } of rows) {
+    const label = /^(?:\[([^\]]+)\]\(\.\.\/handoff\/(astra-[A-Z]\d+)-[\w-]+\.md\)|(?:astra-)?([A-Z]\d+))$/.exec(cells[0]);
+    const prompt = label?.[2] ?? (label?.[3] ? "astra-" + label[3] : undefined);
+    if (!prompt || (label[1] && ![prompt, prompt.slice(6)].includes(label[1])) || cells.length < 2) {
+      problems.push(context + ": malformed prompt mapping " + cells[0]);
+      continue;
+    }
+    const map = mappings.get(prompt) ?? {};
+    if (map[type] !== undefined) problems.push(context + ": duplicate " + type + " mapping for " + prompt);
+    map[type] = assumptionIds(cells[1], context + " " + prompt, catalog, problems);
+    mappings.set(prompt, map);
+  }
+  return { catalog, mappings };
+}
+
+// Preserve literal source text as Markdown table values; pipes/backslashes and
+// HTML metacharacters cannot create rows, columns or embedded HTML.
+function cell(text) {
+  return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll("\\", "\\\\").replaceAll("|", "\\|").replace(/\s+/g, " ").trim();
+}
+function list(values) {
+  return values.length > 0 ? values.map(cell).join("; ") : "none recorded";
+}
+
+export function buildStatus({ history, handoffs, assumptions }) {
+  const { commits, problems } = parseHistory(history);
+  const { catalog, mappings } = parseAssumptions(assumptions, problems);
+  const latest = new Map();
+  for (const commit of commits) {
+    if (!latest.has(commit.prompt)) latest.set(commit.prompt, commit);
+  }
+
+  const documents = new Map();
+  for (const doc of [...handoffs].sort((a, b) => a.file.localeCompare(b.file, "en"))) {
+    const prompt = HANDOFF.exec(doc.file)?.[1];
+    const parsed = parseHandoff(doc, problems);
+    if (!prompt) problems.push(doc.file + ": malformed Astra handoff filename");
+    else if (documents.has(prompt)) problems.push(prompt + ": duplicate handoffs (" + documents.get(prompt).file + ", " + doc.file + ")");
+    else documents.set(prompt, parsed);
+  }
+
+  const reverse = new Map(QUESTIONS.map(id => [id, []]));
+  const rows = [];
+  for (const prompt of [...new Set([...latest.keys(), ...documents.keys()])].sort()) {
+    const commit = latest.get(prompt);
+    const doc = documents.get(prompt);
+    if (!commit) problems.push(prompt + ": handoff has no reachable Astra commit");
+    if (!doc) problems.push(prompt + ": no matching handoff for commit " + commit.hash);
+    if (commit && doc && commit.result !== UNKNOWN && doc.result !== UNKNOWN && commit.result !== doc.result) {
+      problems.push(commit.hash + ": " + prompt + " Result and handoff disposition conflict");
+    }
+    const blockedQuestions = new Set(doc?.blockedQuestions ?? []);
+    const blockers = [...(doc?.blocked ?? [])];
+    if (commit?.stopReason) {
+      blockers.push("STOP-RECORDED subject: " + commit.stopReason);
+      for (const q of questionsIn(commit.stopReason, commit.hash, [])) blockedQuestions.add(q);
+    }
+    for (const q of blockedQuestions) reverse.get(q).push(prompt);
+    // Use structured mapping(s) from the assumption register, never the entire
+    // catalog or assumptions guessed from a referenced question.
+    const mapping = mappings.get(prompt);
+    let invoked = mapping?.invoked ?? UNKNOWN;
+    if (doc?.invoked !== undefined) {
+      const explicit = assumptionIds(doc.invoked, doc.file, catalog, problems);
+      if (mapping?.invoked !== undefined && mapping.invoked !== explicit) {
+        problems.push(doc.file + ": assumptions-invoked conflicts with ASSUMPTIONS.md");
+        invoked = UNKNOWN;
+      } else invoked = explicit;
+    }
+    const recorded = (mapping?.applicable !== undefined ? "Applicable: " + mapping.applicable + "; " : "") + "Invoked: " + invoked;
+    const handoffLink = doc ? "[" + prompt + "](../handoff/" + doc.file + ")" : prompt + " (handoff unavailable)";
+    rows.push("| " + [handoffLink, cell(commit?.result ?? UNKNOWN), cell(commit?.gate ?? UNKNOWN),
+      commit ? "`" + commit.hash + "`" : UNKNOWN, cell(doc?.disposition ?? UNKNOWN),
+      doc || blockers.length ? list(blockers) : UNKNOWN, doc ? list(doc.decisions) : UNKNOWN, cell(recorded)].join(" | ") + " |");
+  }
+
+  const diagnostics = [...new Set(problems)];
+  const markdown = [
+    "# Frontier status register",
+    "",
+    "Generated by `node scripts/frontier-status.mjs --write`; `--check` rejects drift and invalid evidence.",
+    "Scope: reachable HEAD history and local Astra handoffs/assumption register only; other refs,",
+    "rounds not in this history and server runner logs are not inputs. A missing record is unknown.",
+    "Results are recorded prompt dispositions, not independent gate approval or production readiness.",
+    "Assumption applicability does not prove invocation. No question is closed by this report.",
+    "",
+    "Maintenance: use a unique `astra-<round><number>(slug): …`-style subject (or another round letter),",
+    "one `Prompt:`, `Gate:` and `Result:` trailer, and a matching `docs/handoff/astra-<round><number>-slug.md`",
+    "with one `Disposition: <result> — <reason>` line. Record explicit `blocked:` and",
+    "`decision-needed: Qnn <question>` lines. Results: pass, pass-with-limitations, stop,",
+    "blocked, decision-needed. Legacy STOP-RECORDED subjects may supply a missing Result only.",
+    "In ASSUMPTIONS.md, use registered IDs and prompt tables headed Applicable assumptions",
+    "or Invoked assumptions; an explicit `assumptions-invoked:` handoff line can also cite the catalog.",
+    "After the prompt commit exists, regenerate and commit STATUS.md in a separate non-Astra",
+    "metadata commit before the branch's final check. A commit cannot contain its own hash.",
+    "",
+    "## Latest prompt evidence",
+    "",
+    ...(rows.length ? [] : ["No Astra prompt evidence in the current branch. Status is unavailable, not passed.", ""]),
+    "| Prompt | Result | Gate | Commit | Handoff disposition | Blockers | Decision-needed questions | Assumptions |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ...rows,
+    "",
+    "## Questions → blocked items",
+    "",
+    "Based on explicit blocked/decision-needed lines, Q references in non-pass dispositions and",
+    "legacy STOP-RECORDED subject reasons,",
+    "not all questions referenced by designs or assumptions. No mapped item does not mean answered.",
+    "",
+    "| Question | Prompt(s) |",
+    "| --- | --- |",
+    ...QUESTIONS.map(q => "| " + q + " | " + list(reverse.get(q)) + " |"),
+    "",
+    "## STOP / validation notes",
+    "",
+    ...(diagnostics.length ? diagnostics.map(problem => "- STOP: " + cell(problem)) : ["None recorded."]),
+    "",
+  ].join("\n");
+  return { markdown, problems: diagnostics };
+}
+
+export function updateStatus({ root = process.cwd(), write = false, history } = {}) {
+  const dir = join(root, "docs/handoff");
+  const handoffs = readdirSync(dir, { withFileTypes: true })
+    .filter(entry => entry.name.startsWith("astra-") && entry.name.endsWith(".md"))
+    .map(entry => {
+      if (!entry.isFile()) throw new Error("not a regular Astra handoff: " + entry.name);
+      return { file: entry.name, text: readFileSync(join(dir, entry.name), "utf8") };
+    });
+  const assumptionPath = join(root, "docs/frontier/ASSUMPTIONS.md");
+  const assumptions = existsSync(assumptionPath) ? readFileSync(assumptionPath, "utf8") : null;
+  const { markdown, problems } = buildStatus({ history: history ?? readHistory(root), handoffs, assumptions });
+  const target = join(root, TARGET);
+  if (!existsSync(target) || readFileSync(target, "utf8") !== markdown) {
+    // Write diagnostics as well as all interpretable rows, but still fail the
+    // command so neither a STOP nor an ambiguous record looks like a clean gate.
+    if (write) writeFileSync(target, markdown);
+    else problems.push(TARGET + " is stale; run node scripts/frontier-status.mjs --write");
+  }
+  return problems;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  if (args.length !== 1 || !["--write", "--check"].includes(args[0])) {
+    console.error("usage: node scripts/frontier-status.mjs --write | --check");
+    process.exitCode = 2;
+  } else {
+    try {
+      const problems = updateStatus({ write: args[0] === "--write" });
+      if (problems.length) {
+        for (const problem of problems) console.error("STOP: " + problem);
+        process.exitCode = 1;
+      } else console.log(args[0] === "--write" ? "frontier status regenerated" : "frontier status ok");
+    } catch (error) {
+      console.error("STOP: " + error.message);
+      process.exitCode = 1;
+    }
+  }
+}

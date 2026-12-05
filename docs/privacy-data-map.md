@@ -549,6 +549,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
 | `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
 | `nonstore` | `scripts/forbidden-source-check.mjs` | `fb54c3052d6e3d6e-707f9b7ba8d533c5-bc48f34a639edf1e-1f7d88200f3dec5b` |
+| `nonstore` | `scripts/frontier-status.mjs` | `e4dcb30de8457c46-f998057bf1fa189f-53f12d6cc968f60f-1ad6852d5462e7ba` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
 | `nonstore` | `scripts/handoff-index.mjs` | `2e7ed4f8e34be3f4-e178dc444f31f4b5-9994be3a90192cc1-826f86552a82e71b` |

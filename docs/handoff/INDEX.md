@@ -5,10 +5,11 @@ The historical handoffs remain intact. Embedded harden notes are indexed as sepa
 prompts, not as replacements for their wave-1 records.
 
 Dates come from the handoff or the commit author date. Commit references come from
-local Git history on HEAD; the newest runner handoff uses its stable prompt trailer
-(resolve with `git log --grep='^Prompt: wave3-NN$'`, replacing the wave and prompt number).
-A commit cannot record its own hash. Regeneration after the next handoff records the
-previous hash(es). Missing recorded information is unknown.
+local Git history on HEAD; the newest wave runner handoff and newest Astra handoff
+each use their stable prompt trailer (resolve with `git log --grep='^Prompt: wave3-NN$'`,
+replacing the entire prompt ID, e.g. with `astra-A01`). A commit cannot record its own
+hash. Regeneration after the next handoff in that stream records the previous hash(es).
+Missing recorded information is unknown.
 
 The counts are each prompt's final full-workspace runtime suite (registered / pass /
 TODO / fail), not a sum of package or system suites or separate script tests. The
@@ -103,4 +104,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-77](wave3-77-f13-review-packet.md) | 2026-12-05 | `0019907` | 3,686 / 3,551 / 135 / 0 | None recorded |
 | [wave3-78](wave3-78-docs-adrs-runbooks.md) | 2026-12-05 | `1957b62` | 3,686 / 3,551 / 135 / 0 | None recorded |
 | [wave3-79](wave3-79-wave3-consolidation.md) | 2026-12-05 | `612c1bd` | 3,686 / 3,551 / 135 / 0 | None recorded |
-| [wave3-80](wave3-80-public-devnet-corpus.md) | 2026-12-05 | `Prompt: wave3-80` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave3-80](wave3-80-public-devnet-corpus.md) | 2026-12-05 | `12b23c3` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave3-81](wave3-81-frontier-status-register.md) | 2026-12-05 | `Prompt: wave3-81` | 3,686 / 3,551 / 135 / 0 | None recorded |
