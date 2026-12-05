@@ -292,7 +292,7 @@ test("holder age policy is validated even for an empty discovery snapshot", () =
     }
   }
   assert.deepEqual(discover(replay([]), { commitment: "confirmed", asOf: time(0), holderFreshnessLimitSeconds: 0 }), {
-    items: [],
+    items: [], synthetic: true,
   });
 });
 

@@ -69,7 +69,14 @@ The package uses the existing MIT Bark event envelope and decoders. A
   in the name).
 - `projectId`, `chain`, `mint`: an explicit project binding; stable
   project identity comes from `@bark/project`, not the venue or pool.
-  Project ids must round-trip through the UTF-8 discovery cursor encoding.
+  Project IDs must be nonblank, round-trip through UTF-8, and fit the
+  canonical cursor encoding: the pure list and both HTTP views.
+  The limit applies to the encoded cursor (4,096
+  characters), including JSON escaping and the route scope, not simply a
+  count of ID characters. Invalid IDs are refused at fixture admission
+  with `FixtureProjectIdError`; the same validation applies to saved
+  pipeline snapshots when they are read. There is no truncation or silent
+  discarding of an unrepresentable ID.
 - `programId`: the owning or emitting program; used for decoder dispatch,
   never guess from a discriminator alone.
 - `commitment`: exactly `confirmed` or `finalized`.
@@ -94,6 +101,12 @@ payloads are:
 `FixtureReplaySource` returns detached repeated snapshots, accepting
 only marked synthetic events with valid envelope and observation metadata.
 Sparse fixture arrays are rejected rather than treated as absent observations.
+The projection, each discovery page, and every detached discovery row carry
+`synthetic: true`. A filtered-empty or source-empty page retains the same
+label. The provenance is inherited from replay, not inferred from row count
+or an HTTP host's optional metadata. Recorded or RPC observations remain
+outside the admitted project fold; the absence of a synthetic label is not
+evidence of recorded data or provider qualification.
 `FixtureReplaySource.fromStores(...stores)` consumes the read-only
 `snapshot()` of `@bark/runner`'s `FileEventStore`; the projector never
 appends. That store deduplicates by id alone, so fixture stores must be

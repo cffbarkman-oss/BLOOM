@@ -421,7 +421,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `projection` | `packages/projection/src/policy.ts` | `3989318e39da0e34-ab0dd851d4edacb0-dc514ee9ba48423c-b7848f904cd69c6e` |
 | `projection` | `packages/projection/src/privacy-view.ts` | `89423b33a158a83f-caf06f42bddc6bc9-20aad16d1d73ace7-d9105e24de95bfb7` |
 | `projection` | `packages/projection/src/projection.ts` | `fa2c5e4819b0f910-152e4e1ed514a403-65e9384fc4f8b41d-4404759d7b6bbba9` |
-| `projection` | `packages/projection/src/source.ts` | `c02fd03082d8240d-614bf3c5b1855824-cef8657426a1e7b9-348f0ca9ff9efb55` |
+| `projection` | `packages/projection/src/source.ts` | `fb35aac683224d17-fb87c0a0642ed9a2-eb40be885f392c5f-611b2e5ca108855e` |
 | `projection` | `packages/projection/src/sources/rpc.ts` | `56c47f4e5ade0767-a971047f5ec8e732-dc615eca17bb9b25-4fbe98f2aea02e28` |
 | `nonstore` | `packages/projection/test-kit/repository.ts` | `906cf5b9ce7199e7-968afbd7f82ad4ef-92a66a5dfda5b6f0-6bb9133c342d894f` |
 | `indexer` | `packages/pumpfun/src/accounts.ts` | `7a29a13752514cae-9d2e3ed85e73e63d-ddc13a01042222db-6b404efa6f4c82d3` |

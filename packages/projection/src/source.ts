@@ -1,4 +1,5 @@
 import { assertEvents, type EventEnvelope } from "@bark/stream";
+import { decodeCursor, encodeCursor, MAX_CURSOR_LENGTH, LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, R1_DISCOVERY_CURSOR_SCOPE } from "@bark/api";
 import type { FileEventStore } from "@bark/runner";
 import type { ProjectId, Chain, Timestamp } from "@bark/project";
 import type { LaunchStage } from "@bark/lifecycle";
@@ -50,11 +51,41 @@ export function isObservationTime(value: unknown): value is Timestamp {
     new Date(value).toISOString() === value;
 }
 
+/** Fixture identity could not safely serve as a discovery cursor position. */
+export class FixtureProjectIdError extends Error {
+  override readonly name = "FixtureProjectIdError";
+  constructor(readonly code: "invalid-project-id" | "unrepresentable-project-id") {
+    super(code === "invalid-project-id"
+      ? "Expected explicit project identity with valid UTF-8 text"
+      : "Project identity exceeds the supported discovery cursor representation");
+  }
+}
+
+function assertDiscoveryProjectId(value: unknown): asserts value is ProjectId {
+  if (typeof value !== "string") throw new FixtureProjectIdError("invalid-project-id");
+  // A UTF-16 code unit needs at least one byte even before JSON and base64url
+  // encoding. Refuse oversized strings before allocating encoding buffers.
+  if (value.length > MAX_CURSOR_LENGTH) throw new FixtureProjectIdError("unrepresentable-project-id");
+  if (!text(value) || Buffer.from(value, "utf8").toString("utf8") !== value) {
+    throw new FixtureProjectIdError("invalid-project-id");
+  }
+  // Use the cursor codec itself, including version/scope and escaping overhead,
+  // rather than an approximate character limit that can disagree with the wire.
+  for (const scope of [undefined, LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, R1_DISCOVERY_CURSOR_SCOPE]) {
+    try {
+      if (decodeCursor(encodeCursor(value, scope), scope) !== value) {
+        throw new FixtureProjectIdError("unrepresentable-project-id");
+      }
+    } catch (error) {
+      if (error instanceof RangeError) throw new FixtureProjectIdError("unrepresentable-project-id");
+      throw error;
+    }
+  }
+}
+
 export function assertFixtureMetadata(event: EventEnvelope): asserts event is FixtureObservation {
   const candidate = event as Partial<FixtureObservation>;
   if (!candidate || typeof candidate !== "object" || candidate.synthetic !== true ||
-      // Project ids must round-trip through discovery's UTF-8 cursor encoding.
-      !text(candidate.projectId) || Buffer.from(candidate.projectId, "utf8").toString("utf8") !== candidate.projectId ||
       !text(candidate.chain) ||
       !text(candidate.mint) || !text(candidate.programId) ||
       (candidate.commitment !== "confirmed" && candidate.commitment !== "finalized") ||
@@ -66,6 +97,7 @@ export function assertFixtureMetadata(event: EventEnvelope): asserts event is Fi
       (candidate.pool !== undefined && !text(candidate.pool))) {
     throw new Error("Expected synthetic event with explicit project identity and observation metadata");
   }
+  assertDiscoveryProjectId(candidate.projectId);
   assertEvents([event]);
 }
 

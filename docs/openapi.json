@@ -49539,93 +49539,23 @@
         "additionalProperties": false
       },
       "LaunchpadDiscovery": {
-        "type": "object",
-        "properties": {
-          "mode": {
-            "type": "string",
-            "enum": [
-              "paper",
-              "demo",
-              "live",
-              "event"
-            ]
-          },
-          "synthetic": {
-            "const": true
-          },
-          "evidence": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "const": "unknown"
-                  },
-                  "value": {
-                    "type": "null"
-                  },
-                  "source": {
-                    "type": "null"
-                  },
-                  "observedAt": {
-                    "type": "null"
-                  },
-                  "coverage": {
-                    "const": "unknown"
-                  }
-                },
-                "required": [
-                  "state",
-                  "value",
-                  "source",
-                  "observedAt",
-                  "coverage"
-                ],
-                "additionalProperties": false
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "paper",
+                  "demo",
+                  "live",
+                  "event"
+                ]
               },
-              {
-                "type": "object",
-                "properties": {
-                  "state": {
-                    "const": "unavailable"
-                  },
-                  "value": {
-                    "type": "null"
-                  },
-                  "source": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "observedAt": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "coverage": {
-                    "const": "unknown"
-                  }
-                },
-                "required": [
-                  "state",
-                  "value",
-                  "source",
-                  "observedAt",
-                  "coverage"
-                ],
-                "additionalProperties": false
+              "synthetic": {
+                "const": true
               },
-              {
+              "evidence": {
                 "type": "object",
                 "properties": {
                   "state": {
@@ -49634,11 +49564,19 @@
                   "value": {
                     "type": "object",
                     "properties": {
+                      "synthetic": {
+                        "const": true,
+                        "description": "Canonical discovery producer labels the page and every detached row; legacy synthetic envelopes may omit this duplicate."
+                      },
                       "items": {
                         "type": "array",
                         "items": {
                           "type": "object",
                           "properties": {
+                            "synthetic": {
+                              "const": true,
+                              "description": "Canonical discovery producer labels the page and every detached row; legacy synthetic envelopes may omit this duplicate."
+                            },
                             "id": {
                               "type": "string"
                             },
@@ -50607,14 +50545,111 @@
                 ],
                 "additionalProperties": false
               }
-            ]
+            },
+            "required": [
+              "mode",
+              "synthetic",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "paper",
+                  "demo",
+                  "live",
+                  "event"
+                ]
+              },
+              "synthetic": {
+                "const": true
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "const": "unknown"
+                      },
+                      "value": {
+                        "type": "null"
+                      },
+                      "source": {
+                        "type": "null"
+                      },
+                      "observedAt": {
+                        "type": "null"
+                      },
+                      "coverage": {
+                        "const": "unknown"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "value",
+                      "source",
+                      "observedAt",
+                      "coverage"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "const": "unavailable"
+                      },
+                      "value": {
+                        "type": "null"
+                      },
+                      "source": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "observedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "coverage": {
+                        "const": "unknown"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "value",
+                      "source",
+                      "observedAt",
+                      "coverage"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "mode",
+              "evidence"
+            ],
+            "additionalProperties": false
           }
-        },
-        "required": [
-          "mode",
-          "evidence"
-        ],
-        "additionalProperties": false
+        ]
       },
       "LaunchpadClaimStatus": {
         "type": "object",
@@ -66843,11 +66878,17 @@
                               "value": {
                                 "type": "object",
                                 "properties": {
+                                  "synthetic": {
+                                    "const": true
+                                  },
                                   "items": {
                                     "type": "array",
                                     "items": {
                                       "type": "object",
                                       "properties": {
+                                        "synthetic": {
+                                          "const": true
+                                        },
                                         "id": {
                                           "type": "string"
                                         },

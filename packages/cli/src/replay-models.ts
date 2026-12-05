@@ -147,12 +147,12 @@ function viewsModel(result: PipelineResult): ModelResult {
       }
     }
     const source: DiscoverySource | null = observedAt === null ? null : {
-      synthetic: true,
+      synthetic: result.synthetic,
       evidence: {
         state: "observed", source: "synthetic replay", observedAt, coverage: "partial",
-        value: { items: result.discovery[commitment].map(row => {
+        value: { synthetic: result.synthetic, items: result.discovery[commitment].map(row => {
           const f = row.facts;
-          return { id: row.id, commitment, facts: {
+          return { synthetic: row.synthetic, id: row.id, commitment, facts: {
             stage: wireObservation(f.stage), tokenId: wireObservation(f.tokenId),
             curveId: wireObservation(f.curveId), curveProgramId: wireObservation(f.curveProgramId),
             poolId: wireObservation(f.poolId), poolProgramId: wireObservation(f.poolProgramId),

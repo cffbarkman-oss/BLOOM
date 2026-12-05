@@ -3,9 +3,8 @@
  * HTTP handlers. TODO(Q08): persistence, isolation and hosting; TODO(Q02): account bindings.
  * The account and beneficiary context comes from authorization, never body/query input.
  */
-import type { Page } from "@bark/api";
 import type { AccountReference, Evidence, IdentityDisclosure, Project, ProjectId } from "@bark/project";
-import type { DiscoveryQuery, DiscoveryRow } from "@bark/projection";
+import type { DiscoveryQuery, DiscoveryPage } from "@bark/projection";
 import type { LifecycleState, LifecycleStepRecord } from "@bark/lifecycle";
 import type { ClaimReceipt, ClaimStatus } from "@bark/ledger";
 import type { Quote } from "@bark/quote";
@@ -47,8 +46,8 @@ export interface LaunchpadPorts {
   /** Reads a stored quote. Does not calculate a quote or contact a provider. */
   readQuote(context: AccountContext, projectId: ProjectId): MaybePromise<PortResult<Quote>>;
   readLifecycle(context: AccountContext, projectId: ProjectId): MaybePromise<PortResult<LifecycleRecord>>;
-  /** Reuse the existing discovery query/page contract. No launch grouping or sorting in HTTP. */
-  listDiscovery(context: AccountContext, query: DiscoveryQuery): MaybePromise<PortResult<Page<DiscoveryRow>>>;
+  /** Reuse the discovery query and provenance-bearing page contract. No launch grouping or sorting in HTTP. */
+  listDiscovery(context: AccountContext, query: DiscoveryQuery): MaybePromise<PortResult<DiscoveryPage>>;
   readClaimStatus(context: AccountContext, projectId: ProjectId): MaybePromise<PortResult<ClaimStatus>>;
   /** Exact project/account receipts, newest first; no balance or claimability inference. */
   listReceipts(context: AccountContext, projectId: ProjectId): MaybePromise<PortResult<readonly ClaimReceipt[]>>;
@@ -61,7 +60,7 @@ export type LaunchpadResult =
   | { readonly kind: "draft"; readonly record: PortResult<DraftRecord> }
   | { readonly kind: "quote"; readonly record: PortResult<Quote> }
   | { readonly kind: "lifecycle"; readonly record: PortResult<LifecycleRecord> }
-  | { readonly kind: "discovery"; readonly record: PortResult<Page<DiscoveryRow>> }
+  | { readonly kind: "discovery"; readonly record: PortResult<DiscoveryPage> }
   | { readonly kind: "claimStatus"; readonly record: PortResult<ClaimStatus> }
   | { readonly kind: "receipts"; readonly record: PortResult<readonly ClaimReceipt[]>; readonly page: ReceiptPageQuery };
 

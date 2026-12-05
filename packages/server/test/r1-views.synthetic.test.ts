@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
-import { encodeCursor, R1_ROUTES, type LaunchpadScope, type R1Discovery, type R1Activity, type R1Claims } from "@bark/api";
+import { encodeCursor, paginate, MAX_CURSOR_LENGTH, R1_DISCOVERY_CURSOR_SCOPE, R1_ROUTES, type LaunchpadScope, type R1Discovery, type R1Activity, type R1Claims } from "@bark/api";
 import { hashKey, KeyStore, type Scope } from "@bark/auth";
 import { FileEventStore } from "@bark/runner";
 import { createServer, KeyIdentityProvider, type R1Options, type DraftRecord, type AccountContext } from "../src/index.js";
-import { account, beneficiaryId, credential, projectId, draftInput, observed, scoped, receipt, lifecycle } from "./fixtures/launchpad.synthetic.js";
+import { account, beneficiaryId, credential, projectId, draftInput, observed, scoped, receipt, lifecycle, discoveryRow } from "./fixtures/launchpad.synthetic.js";
 
 const prefix = "/v1/views/r1/";
 const keyId = "synthetic-view-key";
@@ -41,7 +41,7 @@ function fixture(t: TestContext, config: Setup = {}) {
   const ports: R1Options["ports"] = {
     readDraft(ctx, id) { calls.draft++; return ctx.account.id === context.account.id && id === projectId ? scoped(ctx, observed(draft)) : null; },
     readLifecycle(ctx, id) { calls.lifecycle++; return id === projectId ? scoped(ctx, observed(lifecycle)) : null; },
-    listDiscovery(ctx) { calls.discovery++; return scoped(ctx, observed({ items: [] })); },
+    listDiscovery(ctx) { calls.discovery++; return scoped(ctx, observed({ synthetic: true as const, items: [] })); },
     readClaimStatus(ctx, id) {
       calls.status++;
       return id === projectId ? scoped(ctx, observed({ status: "observed" as const, facts: [receipt(1, "synthetic-other"), receipt(2, ctx.beneficiaryId)] })) : null;
@@ -192,10 +192,40 @@ test("discovery requires commitment and preserves observed empty vs unavailable"
   assert.equal(empty.status, 200);
   assert.equal(empty.body.data?.commitment, "finalized");
   assert.equal(empty.body.data?.projects.evidence.state, "observed");
+  const observedPage = empty.body.data?.projects.evidence;
+  assert.equal(observedPage?.value?.synthetic, true);
   const missing = fixture(t, { ports: { listDiscovery: () => null } });
   const partial = await missing.get<R1Discovery>(path);
   assert.equal(partial.body.state, "partial");
   assert.equal(partial.body.data?.projects.evidence.state, "unknown");
+
+  // The shared cursor domain includes this longer HTTP scope. Keep both page
+  // and detached row labels when serializing the boundary ID through R1.
+  const boundary = "a".repeat(MAX_CURSOR_LENGTH * 3 / 4 -
+    Buffer.byteLength(JSON.stringify([1, R1_DISCOVERY_CURSOR_SCOPE, ""])));
+  const rows = [boundary, "z"].map(id => discoveryRow(id, "finalized"));
+  const paged = fixture(t, { ports: { listDiscovery: (ctx, query) => scoped(ctx,
+    observed({ synthetic: true as const, ...paginate(rows, query.limit ?? 50, query.cursor) })) } });
+  const first = await paged.get<R1Discovery>(path + "&limit=1");
+  assert.equal(first.status, 200);
+  const firstEvidence = first.body.data?.projects.evidence;
+  assert.ok(firstEvidence?.state === "observed");
+  assert.equal(firstEvidence.value.synthetic, true);
+  assert.equal(firstEvidence.value.items[0]?.synthetic, true);
+  assert.equal(firstEvidence.value.items[0]?.id, boundary);
+  const cursor = firstEvidence.value.nextCursor;
+  assert.equal(cursor?.length, MAX_CURSOR_LENGTH);
+  assert.equal(cursor, encodeCursor(boundary, R1_DISCOVERY_CURSOR_SCOPE));
+  const next = await paged.get<R1Discovery>(path + "&limit=1&cursor=" + encodeURIComponent(cursor!));
+  assert.equal(next.status, 200);
+  assert.equal(next.body.data?.projects.evidence.value?.items[0]?.id, "z");
+  assert.equal(next.body.data?.projects.evidence.value?.items[0]?.synthetic, true);
+
+  // Do not replace independent R1 host attestation with the page flag.
+  const noHost = fixture(t, { ports: { listDiscovery: ctx => ({
+    account: ctx.account, value: observed({ synthetic: true as const, items: [] }),
+  }) } });
+  assert.equal((await noHost.get(path)).status, 404);
 });
 
 test("R1 quote and claims have no economic numbers or ready actions; receipt rows are beneficiary filtered", async t => {

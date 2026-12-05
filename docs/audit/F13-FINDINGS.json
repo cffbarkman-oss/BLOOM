@@ -12,10 +12,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
+    "reviewStatus": "pending independent review",
     "partId": "F13-RECON-001",
-    "statusSource": "docs/audit/F13-REVIEW-RECON.md#f13-recon-001",
-    "commit": null
+    "statusSource": "docs/handoff/wave4-88-f13-recon-fixes.md",
+    "commit": "self"
   },
   {
     "id": "F13-RECON-002",
@@ -29,10 +30,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
+    "reviewStatus": "pending independent review",
     "partId": "F13-RECON-002",
-    "statusSource": "docs/audit/F13-REVIEW-RECON.md#f13-recon-002",
-    "commit": null
+    "statusSource": "docs/handoff/wave4-88-f13-recon-fixes.md",
+    "commit": "self"
   },
   {
     "id": "F13-ASTRA-001",

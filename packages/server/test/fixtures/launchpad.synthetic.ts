@@ -99,13 +99,13 @@ const missing = <T>(commitment: Commitment): Observation<T> => ({
   programId: null, evidence: null, slot: null,
 });
 
-function discoveryRow(id: string, commitment: Commitment): DiscoveryRow {
+export function discoveryRow(id: string, commitment: Commitment): DiscoveryRow {
   const stage = {
     status: "observed", value: "published", source: reference.source, observedAt, coverage: "partial",
     commitment, evidence: reference, programId: "synthetic-program", slot: 10,
   } as const;
   return {
-    id, commitment,
+    synthetic: true, id, commitment,
     facts: {
       launch: missing(commitment), tokenId: missing(commitment), stage, curveId: missing(commitment), curveState: missing(commitment),
       curveProgramId: missing(commitment), poolId: missing(commitment), poolState: missing(commitment),
@@ -166,7 +166,7 @@ export async function startLaunchpad(options: HarnessOptions = {}) {
     readLifecycle(ctx, id) { return id === projectId ? scoped(ctx, observed(lifecycle)) : null; },
     listDiscovery(ctx, query) {
       const rows = [projectId, projectId + "-2", projectId + "-3"].map(id => discoveryRow(id, query.commitment));
-      return scoped(ctx, observed(paginate(rows, query.limit ?? 50, query.cursor)));
+      return scoped(ctx, observed({ synthetic: true as const, ...paginate(rows, query.limit ?? 50, query.cursor) }));
     },
     readClaimStatus(ctx, id) {
       return id === projectId ? scoped(ctx, observed<ClaimStatus>({ status: "observed", facts: receipts })) : null;

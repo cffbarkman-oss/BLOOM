@@ -20,7 +20,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/api/src/views/r1/account.ts:22](../packages/api/src/views/r1/account.ts#L22) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/api/src/views/r1/claims.ts:8](../packages/api/src/views/r1/claims.ts#L8) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/api/src/views/r1/community.ts:86](../packages/api/src/views/r1/community.ts#L86) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/api/src/views/r1/discovery.ts:51](../packages/api/src/views/r1/discovery.ts#L51) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
+| [packages/api/src/views/r1/discovery.ts:52](../packages/api/src/views/r1/discovery.ts#L52) | [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) | Q01, Q03 |
 | [packages/api/src/views/r1/lifecycle.ts:41](../packages/api/src/views/r1/lifecycle.ts#L41) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/api/src/views/r1/lifecycle.ts:61](../packages/api/src/views/r1/lifecycle.ts#L61) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
 | [packages/api/src/views/r1/lifecycle.ts:63](../packages/api/src/views/r1/lifecycle.ts#L63) | [F8: Migration and graduation execution](frontier/migration.md) | Q01 |
@@ -260,7 +260,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/test/listing-http.synthetic.test.ts:266](../packages/server/test/listing-http.synthetic.test.ts#L266) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/notify-http.synthetic.test.ts:219](../packages/server/test/notify-http.synthetic.test.ts#L219) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/privacy-http.synthetic.test.ts:265](../packages/server/test/privacy-http.synthetic.test.ts#L265) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/server/test/r1-views.synthetic.test.ts:271](../packages/server/test/r1-views.synthetic.test.ts#L271) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/test/r1-views.synthetic.test.ts:301](../packages/server/test/r1-views.synthetic.test.ts#L301) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/search-http.synthetic.test.ts:213](../packages/server/test/search-http.synthetic.test.ts#L213) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/wallet-tracking-http.synthetic.test.ts:349](../packages/server/test/wallet-tracking-http.synthetic.test.ts#L349) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/solana/src/ws.ts:82](../packages/solana/src/ws.ts#L82) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |

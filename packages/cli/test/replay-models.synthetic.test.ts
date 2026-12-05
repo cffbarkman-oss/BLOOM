@@ -78,6 +78,22 @@ test("discovery read models preserve separated tracks and partial status", t => 
   assert.equal(finalized.data.pricesAndVolume.status, "frontier-pending");
 });
 
+test("F13 replay view: page and detached rows retain provenance", t => {
+  const model = rebuildModel("views", [launch, stage], options(t));
+  const replay = rows(model, "R1-01", "finalized")[0] as {
+    synthetic: true; data: { projects: { synthetic: true; evidence: {
+      state: string; value: { synthetic: true; items: readonly { synthetic: true }[] };
+    } } };
+  };
+  assert.equal(replay.synthetic, true);
+  assert.equal(replay.data.projects.synthetic, true);
+  const page = replay.data.projects.evidence.value;
+  assert.equal(replay.data.projects.evidence.state, "observed");
+  assert.equal(page.items.length, 1);
+  assert.equal(page.synthetic, true);
+  assert.equal(page.items[0]?.synthetic, true);
+});
+
 const meta = {
   projectId, chain, tokenAddress, creatorId: "synthetic-creator", projectPublic: true, tokenPublic: true,
   identity: {name: "Synthetic Cedar", symbol: "CED", description: "Public metadata"},

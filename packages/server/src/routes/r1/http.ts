@@ -2,7 +2,7 @@
 import type { IncomingMessage } from "node:http";
 import {
   apiError, buildActivity, buildClaims, buildDiscovery, buildLifecycle, buildProject, buildQuote, buildStudio,
-  isExhausted, LAUNCHPAD_MODES, mapRequestError, rateLimitHeaders,
+  isExhausted, LAUNCHPAD_MODES, R1_DISCOVERY_CURSOR_SCOPE, mapRequestError, rateLimitHeaders,
   type ErrorCode, type LaunchpadMode, type RouteMatch, type R1Source, type DraftSource, type LifecycleSource, type ReceiptSource, type ClaimStatusSource,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
@@ -94,7 +94,7 @@ export function createR1Handler(keys: KeyStore | undefined, options: R1Options |
       if ((await readBody(req)).hasBody) throw new LaunchpadInputError("bad_request", "read routes do not accept bodies");
       const { ports, peripheral } = options;
       const path = match.route.path;
-      if (path === "/v1/views/r1/discovery") {
+      if (path === R1_DISCOVERY_CURSOR_SCOPE) {
         const query = discoveryQuery(url, path);
         const record = await ports.listDiscovery(context, query);
         if (record?.value.status === "observed" && record.value.value.items.some(item => item.commitment !== query.commitment))

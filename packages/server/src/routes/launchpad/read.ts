@@ -1,4 +1,4 @@
-import { clampLimit, decodeCursor, encodeCursor } from "@bark/api";
+import { clampLimit, decodeCursor, encodeCursor, LAUNCHPAD_DISCOVERY_CURSOR_SCOPE } from "@bark/api";
 import type { DiscoveryGroup, DiscoveryQuery, DiscoverySortKey } from "@bark/projection";
 import { LaunchpadInputError, type AccountContext, type LaunchpadPorts, type LaunchpadResult, type ReceiptPageQuery } from "./ports.js";
 
@@ -29,7 +29,7 @@ export function pageQuery(url: URL, scope: string): ReceiptPageQuery {
   return { limit, cursor: encodeCursor(id) };
 }
 
-export function discoveryQuery(url: URL, scope = "/launchpad/discovery"): DiscoveryQuery {
+export function discoveryQuery(url: URL, scope = LAUNCHPAD_DISCOVERY_CURSOR_SCOPE): DiscoveryQuery {
   checkKeys(url, ["mode", "limit", "cursor", "commitment", "sort", "group", "programId", "chain"], ["group", "programId"]);
   const commitment = url.searchParams.get("commitment");
   if (commitment !== "confirmed" && commitment !== "finalized") return badQuery();
@@ -60,7 +60,7 @@ export async function readLaunchpad(
   params: Readonly<Record<string, string>>,
   url: URL,
 ): Promise<LaunchpadResult> {
-  if (path === "/launchpad/discovery") {
+  if (path === LAUNCHPAD_DISCOVERY_CURSOR_SCOPE) {
     return { kind: "discovery", record: await ports.listDiscovery(context, discoveryQuery(url)) };
   }
   const projectId = params.projectId;

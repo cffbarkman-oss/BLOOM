@@ -1,5 +1,5 @@
 /** Explicit, allowlisted HTTP views. Never pass through a domain record or provider payload. */
-import { decodeCursor, encodeCursor, paginate, type LaunchpadAmount, type LaunchpadAsset, type LaunchpadCoverage, type LaunchpadEvidence } from "@bark/api";
+import { decodeCursor, encodeCursor, paginate, LAUNCHPAD_DISCOVERY_CURSOR_SCOPE, type LaunchpadAmount, type LaunchpadAsset, type LaunchpadCoverage, type LaunchpadEvidence } from "@bark/api";
 import type { Amount, AssetIdentity, Evidence, EvidenceReference } from "@bark/project";
 import type { DiscoveryRow, Observation } from "@bark/projection";
 import type { AssetIdentity as QuoteAsset, CostAmounts, FeeAmount, Quote } from "@bark/quote";
@@ -181,8 +181,10 @@ function publicAddress(value: { readonly chain: string; readonly address: string
 }
 
 function discoveryView(row: DiscoveryRow) {
+  if (row.synthetic !== true) throw new LaunchpadViewError();
   const facts = row.facts;
   return {
+    synthetic: true as const,
     id: text(row.id),
     commitment: text(row.commitment),
     facts: {
@@ -244,7 +246,7 @@ export function safeView(result: LaunchpadResult, context: AccountContext, proje
       (record.account.mode === "event" && (context.account.mode !== "event" || record.account.eventId !== context.account.eventId))) {
     throw new LaunchpadViewError();
   }
-  const synthetic = record.synthetic === true ? { synthetic: true as const } : {};
+  let synthetic = record.synthetic === true ? { synthetic: true as const } : {};
   let view: LaunchpadEvidence<unknown>;
   switch (result.kind) {
     case "draft":
@@ -257,8 +259,14 @@ export function safeView(result: LaunchpadResult, context: AccountContext, proje
       view = evidence(result.record!.value, lifecycleView);
       break;
     case "discovery":
-      view = evidence(result.record!.value, value =>
-        pageView({ items: value.items.map(discoveryView), nextCursor: value.nextCursor }, cursorScope ?? "/launchpad/discovery"));
+      if (record.synthetic !== undefined && record.synthetic !== true) throw new LaunchpadViewError();
+      view = evidence(result.record!.value, value => {
+        // Derive from the admitted replay page, not the wrapper or its row count.
+        if (value.synthetic !== true || !Array.isArray(value.items)) throw new LaunchpadViewError();
+        synthetic = { synthetic: true };
+        return { synthetic: true as const, ...pageView({ items: Array.from(value.items, discoveryView),
+          nextCursor: value.nextCursor }, cursorScope ?? LAUNCHPAD_DISCOVERY_CURSOR_SCOPE) };
+      });
       break;
     case "claimStatus": {
       if (projectId === undefined) throw new LaunchpadViewError();

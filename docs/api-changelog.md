@@ -303,3 +303,25 @@ against the base of the PR or push, not only the generated file in the checkout.
   approval follows. All dispatched privacy responses are no-store and
   no-referrer. The three GETs enter the standalone read client; both POSTs
   remain excluded. Existing route contracts and budgets are unchanged.
+
+## 0.1.0 — 2026-12-06 (discovery provenance, wave4-88)
+
+- `GET /launchpad/discovery` now always labels an observed discovery
+  envelope, page and detached rows with `synthetic: true`, including
+  pages with no results. The R1 discovery view preserves the same inner
+  labels and its existing synthetic host attestation. No observed
+  recorded-provider replay is admitted. Unknown/unavailable responses
+  still express missing evidence; absence of a replay label is not evidence
+  of a recorded observation.
+- Inner page and row labels are additive optional wire fields for historical
+  already-labelled synthetic fixtures, but are required on the canonical
+  producer and server port. An observed discovery envelope must now have
+  the true label; a missing or contradictory label is not accepted as an
+  observed page on the server. Existing strict response validators must
+  regenerate to accept the new properties (the prior schemas were closed),
+  and clients must not treat absent provenance as recorded or qualified
+  data. No operation, cursor format or existing response field is removed.
+- Replay validates project IDs against the existing pure and route-scoped
+  cursor encoding limit (including JSON/UTF-8 overhead); identifiers outside
+  it fail admission instead of producing an unpageable read model.
+- Contract: 05e204a18b2eb0089ca3ae60e6342b03f52ac2d82490df92665359ed4c98fd6c -> ed52a4e71de340f177f9580d180927c1e7d8063844ba74551dd79395eb096c44

@@ -32,12 +32,12 @@ checks coverage and required sections for both locations.
 | --- | --- | --- | --- | --- |
 | [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 107 | - | - |
 | [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 119 | - | #18 |
-| [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 38 | - | - |
+| [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 39 | - | - |
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 27 | @bark/frontier | - |
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
-| [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 269 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
+| [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 270 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 154 | @bark/project, @bark/api | - |
 | [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 40 | - | - |
 | [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
@@ -76,7 +76,7 @@ checks coverage and required sections for both locations.
 | [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 80 | @bark/frontier | - |
 | [@bark/pnl](../packages/pnl/README.md) | FIFO cost basis: realized and unrealized PnL from fills, in integer quote units. | 65 | - | #17 |
 | [@bark/project](../packages/project/README.md) | Launchpad project domain, structural validation and append-only repositories. | 80 | - | - |
-| [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 125 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
+| [@bark/projection](../packages/projection/README.md) | Synthetic project/discovery replay and opt-in read-only RPC observations. | 132 | @bark/stream, @bark/rpc, @bark/runner, @bark/pumpfun, @bark/pumpswap, @bark/bags, @bark/venues, @bark/api, @bark/market-intel, @bark/evidence, @bark/telemetry | - |
 | [@bark/pumpfun](../packages/pumpfun/README.md) | pump.fun bonding-curve math, on-chain account and event decoders, transaction parser and launchpad integration surface. | 109 | @bark/solana | #1, #14 |
 | [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 48 | @bark/solana | #1, #15 |
 | [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |
@@ -85,7 +85,7 @@ checks coverage and required sections for both locations.
 | [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 80 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 33 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 313 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
+| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 317 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -98,7 +98,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 14 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 67 packages, 3874 tests.
+**Totals:** 67 packages, 3887 tests.
 
 ## Package READMEs
 
@@ -151,7 +151,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/api` ([src/index.ts](../packages/api/src/index.ts))
   - From [src/routes.ts](../packages/api/src/routes.ts): `AuthMode`, `CREATOR_ROUTES`, `CreatorScope`, `INTEL_ROUTES`, `LAUNCHPAD_ROUTES`, `LISTING_ROUTES`, `ListingScope`, `MARKET_ROUTES`, `MESSAGING_ROUTES`, `MODERATION_ROUTES`, `MarketScope`, `Method`, `ModerationScope`, `NOTIFY_ROUTES`, `PAPER_ROUTES`, `PRIVACY_ROUTES`, `PrivacyScope`, `R1_ROUTES`, `R2_ROUTES`, `ROUTES`, `RateLimit`, `RouteDef`, `RouteMatch`, `SEARCH_ROUTES`, `SOCIAL_ROUTES`, `SUPPORT_ROUTES`, `SocialScope`, `SupportScope`, `WALLET_TRACKING_ROUTES`, `matchRoute`.
-  - From [src/pagination.ts](../packages/api/src/pagination.ts): `DEFAULT_LIMIT`, `MAX_CURSOR_LENGTH`, `MAX_LIMIT`, `Page`, `clampLimit`, `decodeCursor`, `encodeCursor`, `paginate`.
+  - From [src/pagination.ts](../packages/api/src/pagination.ts): `DEFAULT_LIMIT`, `LAUNCHPAD_DISCOVERY_CURSOR_SCOPE`, `MAX_CURSOR_LENGTH`, `MAX_LIMIT`, `Page`, `R1_DISCOVERY_CURSOR_SCOPE`, `clampLimit`, `decodeCursor`, `encodeCursor`, `paginate`.
   - From [src/http.ts](../packages/api/src/http.ts): `ApiError`, `ErrorCode`, `RateLimitState`, `RequestFailureCode`, `apiError`, `consume`, `isExhausted`, `mapRequestError`, `rateLimitHeaders`.
   - From [src/launchpad.ts](../packages/api/src/launchpad.ts): `IDEMPOTENCY_KEY_HEADER`, `LAUNCHPAD_MODES`, `LaunchpadAmount`, `LaunchpadAsset`, `LaunchpadCoverage`, `LaunchpadDraftRequest`, `LaunchpadEvidence`, `LaunchpadMode`, `LaunchpadRoutePolicy`, `LaunchpadScope`.
   - From [src/wire-schema.ts](../packages/api/src/wire-schema.ts): `QueryDef`, `WireRoute`, `WireSchema`, `array`, `bool`, `choices`, `decimal`, `int`, `literal`, `nil`, `nonnegative`, `nullable`, `num`, `obj`, `page`, `pagination`, `positiveDecimal`, `query`, `ref`, `str`, `union`, `unknown`.
@@ -961,12 +961,12 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/projection` ([src/index.ts](../packages/projection/src/index.ts))
   - Types only from `@bark/project`: `CanonicalTokenId`, `EvidenceReference`, `PoolId`, `ProjectId`.
   - Types only from `@bark/lifecycle`: `LaunchStage`.
-  - From [src/source.ts](../packages/projection/src/source.ts): `AccountKind`, `Commitment`, `EventSource`, `FixtureEvent`, `FixtureObservation`, `FixturePayload`, `FixtureReplaySource`, `assertFixtureEvent`, `assertFixtureMetadata`, `isObservationTime`.
+  - From [src/source.ts](../packages/projection/src/source.ts): `AccountKind`, `Commitment`, `EventSource`, `FixtureEvent`, `FixtureObservation`, `FixturePayload`, `FixtureProjectIdError`, `FixtureReplaySource`, `assertFixtureEvent`, `assertFixtureMetadata`, `isObservationTime`.
   - From [src/observations.ts](../packages/projection/src/observations.ts): `Coverage`, `Observation`, `Observed`, `observed`, `unavailable`, `unknown`.
   - From [src/accounts.ts](../packages/projection/src/accounts.ts): `AccountFact`, `AccountPayload`, `CurveFact`, `DecodedTradeFact`, `InstructionPayload`, `OtherVenueFact`, `PoolFact`, `SwapState`, `VenueDefinition`, `VenueInstructionIdentity`, `VenueInstructionInput`, `VenueInstructionResult`, `VenueRegistry`, `createVenueRegistry`, `decodeVenueInstruction`, `migrationDestination`.
   - From [src/projection.ts](../packages/projection/src/projection.ts): `MigrationIdentityEvidence`, `PoolIdentityEvidence`, `PoolLink`, `ProjectState`, `ProjectTrack`, `Projection`, `TradeFact`, `projectEvents`.
   - From [src/coverage.ts](../packages/projection/src/coverage.ts): `StreamCoverage`, `UnknownInterval`, `prepareReplay`.
-  - From [src/discovery.ts](../packages/projection/src/discovery.ts): `DISCOVERY_SORTS`, `DiscoveryGroup`, `DiscoveryQuery`, `DiscoveryRow`, `DiscoverySortKey`, `DiscoverySortValues`, `GroupInterpretation`, `discover`.
+  - From [src/discovery.ts](../packages/projection/src/discovery.ts): `DISCOVERY_SORTS`, `DiscoveryGroup`, `DiscoveryPage`, `DiscoveryQuery`, `DiscoveryRow`, `DiscoverySortKey`, `DiscoverySortValues`, `GroupInterpretation`, `discover`.
   - From [src/holders.ts](../packages/projection/src/holders.ts): `CoverageFraction`, `HolderAge`, `HolderFact`, `holderAge`, `holderFact`.
   - From [src/policy.ts](../packages/projection/src/policy.ts): `FieldObservationPolicy`, `ProjectionPolicy`, `ProjectionReadStore`.
   - From [src/sources/rpc.ts](../packages/projection/src/sources/rpc.ts): `RpcAccountEvent`, `RpcChainHint`, `RpcEvent`, `RpcEventSource`, `RpcEventSourceOptions`, `RpcSourceStatus`, `RpcTransactionEvent`, `RpcUnavailableInterval`, `RpcUnknownInterval`.

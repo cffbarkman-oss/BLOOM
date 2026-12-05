@@ -89,7 +89,21 @@ Discovery requires `commitment=confirmed|finalized`. Optional filters are
 migrationTime, stageObservedAt, projectId). Discovery ports apply the
 existing `DiscoveryQuery` and pagination. Both discovery and receipts
 accept `limit` (default 50, clamped to 1–200) and opaque `cursor`.
-Observed pages use `{items, nextCursor?}` inside the evidence value.
+Observed receipt pages use `{items, nextCursor?}` inside the evidence value.
+Observed discovery pages carry `synthetic: true` at the response envelope,
+inside the page (even when empty), and on every individual row. The
+discovery port must return explicitly labelled replay pages; missing or
+contradictory page/row provenance is refused rather than published as
+provider evidence. A host wrapper may omit its redundant label for
+launchpad discovery; the R1 adapter still requires explicit synthetic host
+attestation. Unknown or unavailable discovery has no observed page and
+does not imply either recorded or synthetic provenance. Recorded/provider
+replay remains outside this synthetic-only contract.
+Existing synthetic clients that already label the response envelope may
+omit the redundant inner labels in legacy fixture data; the server always
+emits them on observed discovery. Project IDs at replay intake must be
+representable in the bounded pure-list cursor and both route scopes,
+including JSON escaping and UTF-8 encoding.
 Receipt order is the port's stable newest-first record order; paging
 uses the existing ID cursor. Malformed/noncanonical cursors give 400
 `invalid_cursor`; a well-formed cursor no longer present restarts at page
@@ -122,7 +136,10 @@ Successful account responses have this structure (unknown example):
 }
 ```
 
-`synthetic: true` is present when explicitly supplied by the fixture port.
+`synthetic: true` is present when explicitly supplied by the fixture port;
+observed discovery derives the required label from the replay page itself.
+Unknown or unavailable discovery may retain an explicitly supplied host
+label, but the serializer does not infer one from missing evidence.
 The three evidence states are `unknown` (no observation), `unavailable`
 (the requested evidence could not be supplied), and `observed` (the
 record was supplied with a named source and observation time). Coverage

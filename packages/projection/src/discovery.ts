@@ -26,6 +26,8 @@ export interface DiscoverySortValues {
   readonly projectId: ProjectId;
 }
 export interface DiscoveryRow {
+  /** Provenance is retained when a row leaves its page. */
+  readonly synthetic: true;
   readonly id: ProjectId;
   readonly commitment: Commitment;
   readonly facts: Omit<ProjectTrack, "risk">;
@@ -33,6 +35,10 @@ export interface DiscoveryRow {
   readonly risk: ProjectTrack["risk"];
   readonly streamCoverage: StreamCoverage | null;
   readonly sortKeys: DiscoverySortValues;
+}
+/** Replay provenance describes the entire page, including when no row matches. */
+export interface DiscoveryPage extends Page<DiscoveryRow> {
+  readonly synthetic: true;
 }
 export interface DiscoveryQuery {
   readonly commitment: Commitment;
@@ -74,7 +80,7 @@ function row(project: ProjectState, projection: Projection, query: DiscoveryQuer
   const { risk, ...facts } = project[commitment];
   const chain = value(facts.tokenId)?.chain;
   return {
-    id: project.id, commitment, facts, risk, interpretation: {...group(facts.stage),
+    synthetic: projection.synthetic, id: project.id, commitment, facts, risk, interpretation: {...group(facts.stage),
       holderAge: holderAge(facts.holderSnapshot, query.asOf, query.holderFreshnessLimitSeconds)},
     streamCoverage: projection.streamCoverage.find(c => c.chain === chain && c.commitment === commitment) ?? null,
     sortKeys: {projectId: project.id, lastObservedActivity: value(facts.lastObservedActivity),
@@ -100,7 +106,8 @@ function compareRows(a: DiscoveryRow, b: DiscoveryRow, key: DiscoverySortKey): n
  * As in @bark/api, an unknown cursor starts at the first page. A changed replay
  * may change the sort order; no cross-snapshot pagination guarantee is made.
  */
-export function discover(projection: Projection, query: DiscoveryQuery): Page<DiscoveryRow> {
+export function discover(projection: Projection, query: DiscoveryQuery): DiscoveryPage {
+  if (projection.synthetic !== true) throw new Error("Only explicit synthetic projection provenance is supported");
   const sort = query.sort ?? "lastObservedActivity";
   if (!DISCOVERY_SORTS.some(option => option.key === sort)) throw new Error("Unknown discovery sort");
   if (query.commitment !== "confirmed" && query.commitment !== "finalized") throw new Error("Explicit commitment required");
@@ -116,5 +123,5 @@ export function discover(projection: Projection, query: DiscoveryQuery): Page<Di
         .some(programId => programId !== null && query.programIds!.includes(programId))) return false;
       return true;
     }).sort((a, b) => compareRows(a, b, sort));
-  return paginate(rows, clampLimit(query.limit), query.cursor);
+  return { ...paginate(rows, clampLimit(query.limit), query.cursor), synthetic: projection.synthetic };
 }

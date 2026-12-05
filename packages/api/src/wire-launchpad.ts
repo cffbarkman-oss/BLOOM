@@ -3,13 +3,14 @@ import { array, choices, decimal, int, literal, nil, nonnegative, nullable, obj,
 
 export const mode = choices("paper", "demo", "live", "event");
 const coverage = choices("unknown", "observed", "partial", "truncated");
+const missingEvidence = [
+  obj({ state: literal("unknown"), value: nil, source: nil, observedAt: nil, coverage: literal("unknown") }),
+  obj({ state: literal("unavailable"), value: nil, source: nullable(str), observedAt: nullable(str), coverage: literal("unknown") }),
+];
+const observedEvidence = (value: WireSchema) => obj({ state: literal("observed"), value, source: str, observedAt: str, coverage });
 /** Missing evidence is distinct from an observed empty collection or amount. */
 export function launchpadEvidence(value: WireSchema): WireSchema {
-  return union(
-    obj({ state: literal("unknown"), value: nil, source: nil, observedAt: nil, coverage: literal("unknown") }),
-    obj({ state: literal("unavailable"), value: nil, source: nullable(str), observedAt: nullable(str), coverage: literal("unknown") }),
-    obj({ state: literal("observed"), value, source: str, observedAt: str, coverage }),
-  );
+  return union(...missingEvidence, observedEvidence(value));
 }
 const e = launchpadEvidence;
 const asset = ref("LaunchpadAsset");
@@ -20,6 +21,15 @@ const fee = e(obj({ amount, exactUnits: e(obj({ numerator: decimal, denominator:
 const address = obj({ chain: str, address: str });
 const fact = obj({ id: str, kind: str, recordedAt: str, amount: e(amount), synthetic: literal(true) }, ["synthetic"]);
 const envelope = (value: WireSchema) => obj({ mode, synthetic: literal(true), evidence: e(value) }, ["synthetic"]);
+/** Observed discovery is currently synthetic-only. The canonical server labels
+ * every page and row, including the empty page. Inner labels stay optional on
+ * the read contract for legacy fixtures with the explicit synthetic envelope. */
+const discoveryLabel = { ...literal(true), description: "Canonical discovery producer labels the page and every detached row; legacy synthetic envelopes may omit this duplicate." };
+const discoveryRow = obj({ synthetic: discoveryLabel, id: str, commitment: str, facts: obj({
+  stage: e(str), tokenId: e(address), curveId: e(str), curveProgramId: e(str), poolId: e(address),
+  poolProgramId: e(str), migrationTime: e(str), lastObservedActivity: e(str),
+}), interpretation: obj({ group: str }) }, ["synthetic"]);
+const discoveryPage = obj({ synthetic: discoveryLabel, items: array(discoveryRow), nextCursor: str }, ["synthetic", "nextCursor"]);
 export const launchpadSchemas = {
   LaunchpadAsset: union(
     obj({ kind: literal("projectToken"), chain: str, decimals: nonnegative, projectId: str }),
@@ -39,10 +49,10 @@ export const launchpadSchemas = {
     costs: obj({ actualCost: e(amounts), potentialCost: e(amounts), recoverableReserve: e(amounts) }) })),
   LaunchpadLifecycle: envelope(obj({ state: str, step: obj({ stepId: str, actualStage: e(str), confirmation: e(str),
     finality: e(str), amountsSpent: e(amounts), unusedReserves: e(amounts), permittedNextActions: e(array(str)) }) })),
-  LaunchpadDiscovery: envelope(page(obj({ id: str, commitment: str, facts: obj({
-    stage: e(str), tokenId: e(address), curveId: e(str), curveProgramId: e(str), poolId: e(address),
-    poolProgramId: e(str), migrationTime: e(str), lastObservedActivity: e(str),
-  }), interpretation: obj({ group: str }) }))),
+  LaunchpadDiscovery: union(
+    obj({ mode, synthetic: literal(true), evidence: observedEvidence(discoveryPage) }),
+    obj({ mode, synthetic: literal(true), evidence: union(...missingEvidence) }, ["synthetic"]),
+  ),
   LaunchpadClaimStatus: envelope(obj({ facts: array(fact) })),
   LaunchpadReceipts: envelope(page(fact)),
 };

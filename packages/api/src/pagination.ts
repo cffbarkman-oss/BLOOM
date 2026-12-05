@@ -17,6 +17,10 @@ export const DEFAULT_LIMIT = 50;
 /** Bound wire length before allocating a decoded buffer. */
 export const MAX_CURSOR_LENGTH = 4096;
 const DEFAULT_SCOPE = "list";
+/** Discovery transports re-scope the pure list cursor before returning it. Replay
+ * admission uses these same scopes so every accepted project ID fits the wire limit. */
+export const LAUNCHPAD_DISCOVERY_CURSOR_SCOPE = "/launchpad/discovery";
+export const R1_DISCOVERY_CURSOR_SCOPE = "/v1/views/r1/discovery";
 
 /** Versioned, list-scoped position. Base64url so it survives URLs without escaping. */
 export function encodeCursor(id: string, scope = DEFAULT_SCOPE): string {
