@@ -32,3 +32,4 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A07](../handoff/astra-A07-f16b-venues-auth-launch.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q03-SYNTHETIC-FEE-SHEET | STOP before runtime use. AUD-050 requires the Q03 recipient rate basis. |
 | [A08](../handoff/astra-A08-f6-meteora-plans.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q02-EXTERNAL-WALLET | STOP at devnet IDL qualification. Only candidate-path selection was exercised. |
 | [A09](../handoff/astra-A09-f6-raydium-plans.md) | ASSUME-Q01-CANDIDATE-PATHS | Synthetic instruction-data decoding only. The LaunchLab trade account layout is unqualified. |
+| [A10](../handoff/astra-A10-f2-final-fill-parity.md) | ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-GRAD-CROSSING | STOP before runtime use. Neither candidate has a qualified final-fill or migration execution corpus. |
