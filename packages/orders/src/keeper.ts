@@ -9,7 +9,7 @@
  * derivable from the order and the market, which is why this function can be replayed in a test.
  */
 
-import { evaluate, evaluateTrailing, type Evaluation, type Market, type Order, type TrailingState } from "./orders.js";
+import { usablePrice, evaluate, evaluateTrailing, type Evaluation, type Market, type Order, type TrailingState } from "./orders.js";
 
 export interface KeeperState {
   /** Trailing state per order id. Absent means "not started". */
@@ -49,8 +49,8 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
 
     // a trailing order's exit condition IS the trailing stop; evaluating its base trigger as well
     // would turn a protective sell into an immediate market sell
-    if (order.trailing !== undefined) {
-      if (market.price === undefined) {
+    if (order.trailing !== undefined && !(order.expiresAt !== undefined && market.now > order.expiresAt)) {
+      if (!usablePrice(order, market)) {
         waiting += 1;
         continue;
       }

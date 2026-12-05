@@ -70,3 +70,10 @@ test("the error carries every rejection so a UI can show them together", () => {
     assert.match(error.message, /size-above-limit/);
   }
 });
+
+test("AUD-160: unavailable and inconsistent observations refuse readiness", () => {
+  for (const change of [{ now: NaN }, { now: 1 }, { quoteReceivedAt: Infinity }, { maxQuoteAgeSeconds: -1 },
+    { currentBlockHeight: NaN }, { lastValidBlockHeight: Infinity }, { currentBlockHeight: -1 }]) {
+    assert.throws(() => assertGatesPass(context(change)), GateRejectionError);
+  }
+});

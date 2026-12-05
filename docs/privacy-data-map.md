@@ -308,8 +308,8 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `execution` | `packages/execution/src/copy-trade.ts` | `a714e2497db529f7-03024d3ec8359812-7ac9ad6ce07d0825-2c8c64e874ada85e` |
 | `execution` | `packages/execution/src/gates.ts` | `f31c655fa5aa7507-f76025b971802eb3-40804f2640069de1-612c1781cd05f035` |
 | `execution` | `packages/execution/src/jito.ts` | `749397f6e7f2e23a-465633cc95ddf26c-e4c0d06c3d03679e-f95df5622ee174a3` |
-| `execution` | `packages/execution/src/order-state.ts` | `0cd24e0fd44916a3-2e3a7e643fcc603c-f4b06761df3aef65-29519459b75b4568` |
-| `execution` | `packages/execution/src/order-store.ts` | `f2228b67df630d85-be68b59c2e52c746-dca948feb47ac26e-c3ce92b892001e40` |
+| `execution` | `packages/execution/src/order-state.ts` | `6c4e23c43dc9ea54-a2b4a195b370eb57-be220585ee757d8e-6217e754d6ad87c0` |
+| `execution` | `packages/execution/src/order-store.ts` | `56b63cece6d4f8da-373ec07444e682e6-6ffd33870c6492f3-4571c707c310dd92` |
 | `execution` | `packages/execution/src/rate-limit.ts` | `8edbe2d183186fda-172541a51e89b871-1634b9473eb43ea9-f5c50cf8ef6ba5f7` |
 | `execution` | `packages/execution/src/settlement.ts` | `9d3ab54d99caadbb-b780b2cb44e6fc65-d42ce057334bbb46-40d02b2d29bad326` |
 | `execution` | `packages/execution/src/sniper.ts` | `f635ffc1f35ed74f-9cd72e4a5f3a057a-5eb8105530bd9322-00e59258df4eb3ea` |
@@ -390,7 +390,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `notifications` | `packages/notify/src/engine.ts` | `732781abe16cdb03-35a1ec0baecbd04e-887fa90c1432033c-ad5edd107c84653b` |
 | `notifications` | `packages/notify/src/preferences.ts` | `9bdcf3e929403c79-b8e543dbde7e29b4-317d0870dafe3890-c96ead2e1a471d9b` |
 | `notifications` | `packages/notify/src/sources.ts` | `44ad7e8bfb0cea6a-b57d0d970e778840-e685d52b333110e6-ed504c768e148667` |
-| `execution` | `packages/orderentry/src/entry.ts` | `bcb1ad56cdfbf31c-7f6ab1f1174cf0a3-889887200f692b23-417612c73f56865b` |
+| `execution` | `packages/orderentry/src/entry.ts` | `461e74452d3c3ea8-83b30acf437baea7-4c6e1abc5f253674-5e6bdce997f17dc0` |
 | `execution` | `packages/orders/src/keeper.ts` | `e6a761f09a19286b-f762b9d7b7ac9196-4f966d74a52b27ba-ca9dae81e91aec17` |
 | `execution` | `packages/orders/src/orders.ts` | `b01261b7a4fd0d3b-44cfa1837f6d4a43-2961c15651f14606-b00d3a7e9f187be9` |
 | `paper` | `packages/paper/sql/0001_paper_receipts.sql` | `0e9b583c234f354e-448b893d5ebe565a-7a53b888e80f3a3a-6f5835e59845b20f` |

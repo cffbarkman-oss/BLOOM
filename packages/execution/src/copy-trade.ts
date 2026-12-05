@@ -10,6 +10,8 @@
  * nothing and promises no speed.
  */
 
+import { requireOwnerDecision } from "@bark/frontier";
+
 export type Chain = "solana" | "evm";
 
 export type Sizing =
@@ -32,6 +34,7 @@ export const FREE_WALLET_LIMIT = 5;
 export const PREMIUM_WALLET_LIMIT = 12;
 
 export function validateCopyTradeConfig(config: CopyTradeConfig): string[] {
+  requireOwnerDecision("Q14", "validateCopyTradeConfig");
   const problems: string[] = [];
   const limit = config.premium ? PREMIUM_WALLET_LIMIT : FREE_WALLET_LIMIT;
   if (config.wallets.length === 0) problems.push("no wallets to follow");
@@ -60,6 +63,7 @@ export function planCopyTrade(
   config: CopyTradeConfig,
   observedPriorityFeeSol: number,
 ): CopyDecision {
+  requireOwnerDecision("Q14", "planCopyTrade");
   if (!(leaderAmountSol > 0)) return { follow: false, amountSol: 0, reason: "leader amount is not positive" };
   if (observedPriorityFeeSol > config.maxPriorityFeeSol) {
     return { follow: false, amountSol: 0, reason: "priority fee " + observedPriorityFeeSol + " SOL exceeds the ceiling " + config.maxPriorityFeeSol };

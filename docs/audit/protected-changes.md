@@ -54,6 +54,29 @@ approval of its behavior or qualification of a deployment.
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
+| docs/execution-gates.md### Seven gates | 319e9b9a1316538fc0f9a7edc2c955ce3fce73ea962c84c2534a9cdca492d8f7 | self | A06c AUD-160 offline remediation and regression coverage | frontier review: pending |
+| docs/execution-gates.md### What it does not do | e7025b605cb9854b928468d1e5212050f482b4946649f71289a15863a87df155 | self | A06c AUD-006 offline remediation and regression coverage | frontier review: pending |
+| docs/order-store.md### Tests | e566ffb022dfcd516329272c4872d0a7b2303ba91ac0eaab9985617a3cd2c2f7 | self | A06c AUD-158 offline remediation and regression coverage | frontier review: pending |
+| packages/execution/src/copy-trade.ts#planCopyTrade | f6ff553a4c9ea502721a83b03b00cac4b0694262071b7aceb6a290d4b0a012a0 | self | A06c AUD-041 offline remediation and regression coverage | frontier review: pending |
+| packages/execution/src/dca.ts#planDca | b3fe7c534215bf4c4c57791f7c215163d6509ed6ff2115ec0ba71210de234822 | self | A06c AUD-100 offline remediation and regression coverage | frontier review: pending |
+| packages/execution/src/gates.ts#evaluateGates | 652678c223ac0e219c88b816d919d5eaffeb0230bb8a5981ff1f29d820e5211d | self | A06c AUD-160 offline remediation and regression coverage | frontier review: pending |
+| packages/execution/src/order-state.ts#OrderReconciler | 20778298f738820b821b9b6e681fdced9492b22cbe34600fea6a455a6d3c1beb | self | A06c AUD-006, AUD-007, AUD-009, AUD-151, AUD-152, AUD-157 offline remediation and regression coverage | frontier review: pending |
+| packages/execution/src/order-store.ts#FileOrderStore | 380311fe46a9018195dbf8f8721c31f7bd8d111b0f96eefb165a6a4d5ee39654 | self | A06c AUD-007, AUD-009, AUD-152, AUD-157, AUD-158 offline remediation and regression coverage | frontier review: pending |
+| packages/execution/src/settlement.ts#reconcileSwap | df12e5a33286bf098bba86bb876bd32601470e0851dc2bc92c6df9b288b71bea | self | A06c AUD-040 offline remediation and regression coverage | frontier review: pending |
+| packages/execution/src/sniper.ts#planMultiBuy | 34295dbbceeaeeafeafa68099b6688d6a77f7c2525e4332099d306875af923ba | self | A06c AUD-042 offline remediation and regression coverage | frontier review: pending |
+| packages/orderentry/src/entry.ts#OrderEntry | 7c51efe73f894647b4024e578483c4213c7eaf33dda6b40b294440f5a0eed22c | self | A06c AUD-008 offline remediation and regression coverage | frontier review: pending |
+| packages/orderentry/src/entry.ts#preview | c1cd4787163f724a84467383447848ab72bab4526b7801b60105d7f8244b1356 | self | A06c AUD-101 offline remediation and regression coverage | frontier review: pending |
+| packages/orders/src/keeper.ts#tick | 4c2a7db1a6b6480d059126a7afad9b388977105ac10602c2d1ae92ebd6d178cd | self | A06c AUD-045, AUD-046 offline remediation and regression coverage | frontier review: pending |
+| packages/orders/src/orders.ts#evaluate | 60aa3bac2d27e50fb4f16dd65c570e382fdcb42812f3c457f401d3c370237f43 | self | A06c AUD-045, AUD-047, AUD-106 offline remediation and regression coverage | frontier review: pending |
+| packages/orders/src/orders.ts#evaluateTrailing | b98c4fcd9cc2a480f12160f35f2795cc73489ff78d5f0db7a65e0f950474737f | self | A06c AUD-046 offline remediation and regression coverage | frontier review: pending |
+| packages/orders/src/orders.ts#Market | 0ea6a98af0a5c2d22626a331cf8af2ae95c0662eb4f54eafc7e1e472f6a6b390 | self | A06c AUD-047 offline remediation and regression coverage | frontier review: pending |
+| packages/orders/src/orders.ts#validateOrder | 1e03184faab156efe3304a009fb0b1245fe550bf9bf55dd4485a3689787afda8 | self | A06c AUD-052 offline remediation and regression coverage | frontier review: pending |
+| packages/runner/src/market.ts#latestEventOf | 09dd83ebf66c37a75ed369597ceba0bf323fc5acc12d94cabddbd08cbca844a7 | self | A06c AUD-106, AUD-159 offline remediation and regression coverage | frontier review: pending |
+| packages/runner/src/market.ts#marketFromStore | 3f53d7361b69a67d24c3378bf75e389c43f0c88e0643b2a4ff5ca2c4958a5d7e | self | A06c AUD-047, AUD-106, AUD-159 offline remediation and regression coverage | frontier review: pending |
+| packages/runner/src/market.ts#MarketSnapshot | 0b6d2a18262d20617f0250068fbf418ee6d142b5ef1eebb433992ea9ef6f5334 | self | A06c AUD-047 offline remediation and regression coverage | frontier review: pending |
+| whole:packages/execution/ | e9c96db7fb9b59982c8ba38f30fc66eecc3f0d4c0fdd6ccedc014ab35c635eee | self | A06c AUD-006, AUD-007, AUD-009, AUD-040, AUD-041, AUD-042, AUD-100, AUD-151, AUD-152, AUD-157, AUD-158, AUD-160 offline remediation and regression coverage | frontier review: pending |
+| whole:packages/orders/src/keeper.ts | cf50bc0086463304bbdf717b258acdd2c574236485fd83a64d1d161bb758046d | self | A06c AUD-045, AUD-046 offline remediation and regression coverage | frontier review: pending |
+| whole:packages/runner/src/market.ts | ffcf5d75ffcf795c3f0f5680a92466cb53be7dd57bf4df9ce169798b15d62e61 | self | A06c AUD-047, AUD-106, AUD-159 offline remediation and regression coverage | frontier review: pending |
 | whole:packages/frontier-curve/ | 36261c23f20aa847eace2292614d59f0ad4f1647425cf3c6904ce323a8b9ad23 | self | A02c test-only F1 reserve policies and contract coverage | frontier review: pending |
 | whole:packages/frontier-liquidity/ | 5508144d5422e2496ad1c0a9a2c5fe8b80e5e4c3c909f7d5298a445f9386917e | self | A23c test-only localnet harness and controller integration | frontier review: pending |
 | whole:packages/frontier-localnet/ | 35ee089909f47a1a00b06cc6487b5bc790fbe20116a7657c4f297be39857d739 | self | A23c test-only localnet harness and controller integration | frontier review: pending |

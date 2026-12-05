@@ -46,8 +46,9 @@ export class OrderEntryError extends Error {
 /** The cost and output text a confirmation should show, derived rather than written. */
 export function preview(quote: Quote, expectedOutAtQuote: bigint): Preview {
   if (expectedOutAtQuote <= 0n) throw new OrderEntryError("expected output must be positive");
+  if (quote.minOut < 0n) throw new OrderEntryError("minimum output cannot be negative");
   const gap = expectedOutAtQuote - quote.minOut;
-  const slippageBps = gap <= 0n ? 0 : Number((gap * 10_000n) / expectedOutAtQuote);
+  const slippageBps = gap <= 0n ? 0 : Number((gap * 10_000n + expectedOutAtQuote - 1n) / expectedOutAtQuote);
   return {
     expectedOut: quote.expectedOut,
     minOut: quote.minOut,
@@ -61,6 +62,7 @@ export function preview(quote: Quote, expectedOutAtQuote: bigint): Preview {
 
 export class OrderEntry {
   private status: EntryStatus = "idle";
+  private generation?: symbol;
   private quote: Quote | null = null;
 
   getStatus(): EntryStatus {
@@ -68,24 +70,27 @@ export class OrderEntry {
   }
 
   getQuote(): Quote | null {
-    return this.quote;
+    return this.quote && { ...this.quote };
   }
 
-  requestQuote(): void {
+  requestQuote(): symbol {
     if (this.status !== "idle" && this.status !== "cancelled") {
       throw new OrderEntryError("cannot request a quote while " + this.status);
     }
     this.status = "quoting";
+    this.generation = Symbol("quote request");
+    return this.generation;
   }
 
-  receiveQuote(quote: Quote): void {
+  receiveQuote(quote: Quote, generation: symbol): void {
     if (this.status !== "quoting") {
       throw new OrderEntryError("received a quote without requesting one");
     }
+    if (generation !== this.generation) throw new OrderEntryError("response belongs to a stale quote request");
     if (quote.lastValidBlockHeight <= 0n) {
       throw new OrderEntryError("a quote needs a valid expiry block");
     }
-    this.quote = quote;
+    this.quote = { ...quote };
     this.status = "quoted";
   }
 

@@ -8,29 +8,27 @@ tested before it is trusted with money.
 
 ## Why one "failed" state is not enough
 
-After a quote there are four different outcomes, and they need different actions:
+A quote can expire before submission. After submission, the poller tracks the signature until it has enough evidence to resolve the order.
 
-| State | Meaning | What the user should do |
+| State | Evidence | User action |
 | --- | --- | --- |
-| expired | the quote died before landing; nothing was attempted | re-quote |
-| rejected | the cluster refused it outright; nothing is in flight | retry |
-| failed | it landed and reverted; funds moved, the trade did not | inspect the error |
-| landed | committed on chain | reconcile settlement |
+| expired | Quote or signed order passed its validity height before submission | Request a fresh quote |
+| rejected | Sender refused before submission | Inspect the refusal |
+| unknown-pending-reconciliation | A lookup returned no usable status | Keep polling the same signature and hold replacement |
+| pending | Transaction observed at processed commitment | Await confirmation, including after the height deadline |
+| failed | Confirmed or finalized execution error | Inspect the error |
+| landed | Confirmed or finalized success | Reconcile settlement |
 
-The distinction that matters most is between **expired** and **failed**, and the only reliable
-test is the block height. A quote is valid until lastValidBlockHeight, so "not found on chain"
-means pending before that height and expired after it. A UI that calls both "failed" teaches
-users to retry trades that already did nothing, and to distrust ones that actually landed.
+The last valid block height bounds new inclusion. A lookup after that height can still reveal a transaction included earlier. N1 reserves the definition of an acceptable absence receipt for the owner.
 
 ---
 
 ## The lifecycle
 
 ~~~text
-quoted -> signed -> submitted -> pending -> landed
-                           |-> failed     (landed and reverted)
-                           |-> expired    (never seen by the deadline)
-              |-> rejected                (refused at submission)
+quoted or signed -> expired or rejected
+signed -> submitted -> pending or unknown-pending-reconciliation
+submitted, pending or unknown-pending-reconciliation -> landed or failed
 ~~~
 
 Every transition is timestamped and kept in the record's history, because the useful production
@@ -51,13 +49,13 @@ Two deliberate restrictions:
 "Landed" is not "did what you were told". reconcileSwap(intent, observed) compares the intent
 against balance deltas and returns one of:
 
-- **filled** - output met the minimum
+- **filled** - output met the minimum and input matched the intent
 - **shortfall** - output below the minimum; a guarantee broken, never normal
 - **partial** - less input consumed than requested
+- **excess-input** - input debit exceeded the intent while output met the minimum
 - **empty** - no balance movement in either mint
 
-A shortfall is reported even though a successful transaction should make it impossible. Treating
-"impossible" as silently fine is how a settlement bug survives to production.
+The report carries the excess input in base units even when the output also falls short.
 
 The report also asks for realised slippage, so the result carries realisedFractionOfQuote when the
 caller supplies the quoted output.
@@ -74,9 +72,6 @@ caller supplies the quoted output.
 
 ---
 
-## Next
+## Restart
 
-The natural follow-on is persistence: an order table keyed by requestId, so lifecycle survives a
-page reload and the terminal can show a trade as pending across sessions. That needs a database
-decision - and the report defers ClickHouse to analytics, which is the right call, because this
-wants an operational store, not a warehouse.
+The single-writer file store restores orders and signatures into the reconciler before it accepts new requests. Duplicate request IDs remain reserved, and unresolved signatures return to the poller. [Order store](order-store.md)

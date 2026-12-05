@@ -10,7 +10,10 @@ const TARGET = "docs/frontier/STATUS.md";
 const PROMPT = /^astra-[A-Z]\d+[a-z]?(?:-\d+)?$/;
 const HANDOFF = /^(astra-[A-Z]\d+[a-z]?(?:-\d+)?)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const RESULTS = new Set(["pass", "pass-with-limitations", "stop", "blocked", "decision-needed"]);
-const QUESTIONS = Array.from({ length: 17 }, (_, i) => "Q" + String(i + 1).padStart(2, "0"));
+const QUESTIONS = [
+  ...Array.from({ length: 17 }, (_, i) => "Q" + String(i + 1).padStart(2, "0")),
+  ...Array.from({ length: 9 }, (_, i) => "N" + (i + 1)),
+];
 const QUESTION_SET = new Set(QUESTIONS);
 const ASSUMPTION = /^ASSUME-[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
 const UNKNOWN = "unknown";
@@ -145,17 +148,17 @@ function documentLines(text) {
 
 function questionsIn(text, context, problems) {
   const ids = new Set();
-  for (const match of text.matchAll(/\bQ\d+\b/g)) {
+  for (const match of text.matchAll(/\b(?:Q\d+|N[1-9]\d*)\b/g)) {
     const id = match[0];
     if (!QUESTION_SET.has(id)) problems.push(context + ": unknown question ID " + id);
     else ids.add(id);
   }
   // Expand explicit inclusive ranges, e.g. Q01–Q03, without inferring
   // intermediate questions from unrelated mentions.
-  for (const [, first, last] of text.matchAll(/\b(Q\d+)\s*[-–—]\s*(Q\d+)\b/g)) {
+  for (const [, first, last] of text.matchAll(/\b([QN]\d+)\s*[-–—]\s*([QN]\d+)\b/g)) {
     if (!QUESTION_SET.has(first) || !QUESTION_SET.has(last)) continue;
     const from = QUESTIONS.indexOf(first), to = QUESTIONS.indexOf(last);
-    if (from > to) problems.push(context + ": reversed question range " + first + "–" + last);
+    if (first[0] !== last[0] || from > to) problems.push(context + ": reversed question range " + first + "–" + last);
     else for (const id of QUESTIONS.slice(from, to + 1)) ids.add(id);
   }
   return ids;
@@ -193,7 +196,7 @@ function parseHandoff(doc, problems) {
   const decisions = declarations["decision-needed"];
   if (result === "decision-needed" && !decisions.length) decisions.push(disposition);
   for (const decision of decisions) {
-    if (!questionsIn(decision, context, []).size) problems.push(context + ": decision-needed line requires a known Q ID");
+    if (!questionsIn(decision, context, []).size) problems.push(context + ": decision-needed line requires a known Q ID or N ID");
   }
   const blockedQuestions = new Set();
   for (const detail of [...declarations.blocked, ...decisions, ...(result !== "pass" && disposition ? [disposition] : [])]) {
@@ -396,7 +399,7 @@ export function buildStatus({ history, handoffs, assumptions, skips = [], headHa
     "Maintenance: use a unique `astra-<round><number>(slug): …`-style subject (or another round letter),",
     "one `Prompt:`, `Gate:` and `Result:` trailer, and a matching `docs/handoff/astra-<round><number>-slug.md`",
     "with one `Disposition: <result> — <reason>` line. Record explicit `blocked:` and",
-    "`decision-needed: Qnn <question>` lines. Results: pass, pass-with-limitations, stop,",
+    "`decision-needed: Qnn/Nn <question>` lines. Results: pass, pass-with-limitations, stop,",
     "blocked, decision-needed. Legacy STOP-RECORDED subjects may supply a missing Result only.",
     "A runner skip commit uses `r3-runner(skip): astra-<id> …`, a matching `Prompt:` and",
     "`Result: skipped` (Gate optional). It adds only the matching `docs/frontier/skips/<id>.md`.",
@@ -430,7 +433,7 @@ export function buildStatus({ history, handoffs, assumptions, skips = [], headHa
     "",
     "## Questions → blocked items",
     "",
-    "Based on explicit blocked/decision-needed lines, Q references in non-pass dispositions and",
+    "Based on explicit blocked/decision-needed lines, Q and N references in non-pass dispositions and",
     "legacy STOP-RECORDED subject reasons,",
     "not all questions referenced by designs or assumptions. No mapped item does not mean answered.",
     "",

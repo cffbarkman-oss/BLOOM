@@ -10,6 +10,8 @@
  * It signs nothing.
  */
 
+import { requireOwnerDecision } from "@bark/frontier";
+
 export type TriggerKind = "symbol" | "mint" | "creator";
 
 export interface SniperTrigger {
@@ -28,6 +30,7 @@ export interface SniperConfig {
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export function validateSniperConfig(config: SniperConfig): string[] {
+  requireOwnerDecision("Q14", "validateSniperConfig");
   const problems: string[] = [];
   if (!Number.isFinite(config.buyAmountSol) || config.buyAmountSol <= 0) problems.push("buyAmountSol must be positive");
   if (!Number.isFinite(config.feeSol) || config.feeSol < 0) problems.push("feeSol cannot be negative");
@@ -62,6 +65,7 @@ export interface MultiBuyRequest {
 }
 
 export function planMultiBuy(request: MultiBuyRequest): MultiBuyPlan {
+  requireOwnerDecision("Q14", "planMultiBuy");
   if (request.wallets.length === 0) throw new Error("multi buy needs at least one wallet");
   if (new Set(request.wallets).size !== request.wallets.length) throw new Error("multi buy wallets must be unique");
   const warnings: string[] = [];
@@ -124,6 +128,7 @@ export interface MigrationSnipePlan {
  * function says which rule fired so a reader can disagree with the rule rather than with a verdict.
  */
 export function planMigrationSnipe(event: MigrationEvent, config: MigrationSnipeConfig): MigrationSnipePlan {
+  requireOwnerDecision("Q14", "planMigrationSnipe");
   const reasons: string[] = [];
   if (!config.enabled) return { action: "skip", reasons: ["planner disabled"] };
   if (config.maxQuote <= 0n) throw new Error("maxQuote must be positive");

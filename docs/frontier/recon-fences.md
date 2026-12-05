@@ -10,10 +10,15 @@ static analysis; keep fences explicit and review indirect calls separately.
 Computed arguments are unknown, not owner answers. Test calls are separately labelled;
 neither a listed call nor a green gate establishes authorization or audit closure.
 
-Runtime call sites: 0. Test call sites: 4.
+Runtime call sites: 5. Test call sites: 4.
 
 | Source | Scope | Question | Site | Expected decision ID |
 | --- | --- | --- | --- | --- |
+| `packages/execution/src/copy-trade.ts:37:3` | runtime | "Q14" | "validateCopyTradeConfig" | — |
+| `packages/execution/src/copy-trade.ts:66:3` | runtime | "Q14" | "planCopyTrade" | — |
+| `packages/execution/src/sniper.ts:33:3` | runtime | "Q14" | "validateSniperConfig" | — |
+| `packages/execution/src/sniper.ts:68:3` | runtime | "Q14" | "planMultiBuy" | — |
+| `packages/execution/src/sniper.ts:131:3` | runtime | "Q14" | "planMigrationSnipe" | — |
 | `packages/frontier/test/decision.synthetic.test.ts:54:25` | test | (computed / unknown) | (computed / unknown) | — |
 | `packages/frontier/test/decision.synthetic.test.ts:55:25` | test | (computed / unknown) | (computed / unknown) | "synthetic-expected-id" |
 | `packages/frontier/test/decision.synthetic.test.ts:61:23` | test | (computed / unknown) | "synthetic-unknown" | — |

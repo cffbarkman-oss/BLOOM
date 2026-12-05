@@ -1,56 +1,54 @@
 import assert from "node:assert/strict";
+import { FrontierPendingError } from "@bark/frontier";
 import { test } from "node:test";
 import { planMultiBuy, validateSniperConfig } from "../src/sniper.js";
 
+function refused(site: string, call: () => unknown): void {
+  assert.throws(call, (error: unknown) =>
+    error instanceof FrontierPendingError && error.question === "Q14" && error.site === site);
+}
+
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 
-test("Nova-style triggers validate: symbol, mint and creator", () => {
-  assert.deepEqual(validateSniperConfig({ trigger: { kind: "symbol", value: "BONK" }, buyAmountSol: 0.1, feeSol: 0.001, tipSol: 0.001, slippageBps: 100 }), []);
-  assert.deepEqual(validateSniperConfig({ trigger: { kind: "mint", value: MINT }, buyAmountSol: 0.1, feeSol: 0, tipSol: 0, slippageBps: 0 }), []);
-  assert.equal(validateSniperConfig({ trigger: { kind: "mint", value: "not-a-mint" }, buyAmountSol: 0.1, feeSol: 0, tipSol: 0, slippageBps: 0 }).length, 1);
-  assert.equal(validateSniperConfig({ trigger: { kind: "symbol", value: "TOOLONGSYMBOLNAME" }, buyAmountSol: 1, feeSol: 0, tipSol: 0, slippageBps: 0 }).length, 1);
+test("AUD-042: Q14 refuses symbol and mint configurations", () => {
+  refused("validateSniperConfig", () => validateSniperConfig({ trigger: { kind: "symbol", value: "BONK" }, buyAmountSol: 0.1, feeSol: 0.001, tipSol: 0.001, slippageBps: 100 }));
+  refused("validateSniperConfig", () => validateSniperConfig({ trigger: { kind: "mint", value: MINT }, buyAmountSol: 0.1, feeSol: 0, tipSol: 0, slippageBps: 0 }));
+  refused("validateSniperConfig", () => validateSniperConfig({ trigger: { kind: "mint", value: "not-a-mint" }, buyAmountSol: 0.1, feeSol: 0, tipSol: 0, slippageBps: 0 }));
+  refused("validateSniperConfig", () => validateSniperConfig({ trigger: { kind: "symbol", value: "TOOLONGSYMBOLNAME" }, buyAmountSol: 1, feeSol: 0, tipSol: 0, slippageBps: 0 }));
 });
 
-test("a non-positive buy or out-of-range slippage is refused", () => {
-  assert.equal(validateSniperConfig({ trigger: { kind: "symbol", value: "X" }, buyAmountSol: 0, feeSol: 0, tipSol: 0, slippageBps: 0 }).length, 1);
-  assert.equal(validateSniperConfig({ trigger: { kind: "symbol", value: "X" }, buyAmountSol: 1, feeSol: 0, tipSol: 0, slippageBps: 100_001 }).length, 1);
+test("AUD-042: Q14 refuses invalid amounts and slippage", () => {
+  refused("validateSniperConfig", () => validateSniperConfig({ trigger: { kind: "symbol", value: "X" }, buyAmountSol: 0, feeSol: 0, tipSol: 0, slippageBps: 0 }));
+  refused("validateSniperConfig", () => validateSniperConfig({ trigger: { kind: "symbol", value: "X" }, buyAmountSol: 1, feeSol: 0, tipSol: 0, slippageBps: 100_001 }));
 });
 
-test("equal distribution buys the same amount per wallet", () => {
-  const plan = planMultiBuy({ distribution: "equal", wallets: ["a", "b", "c"], perWalletSol: 0.25 });
-  assert.deepEqual(plan.buys.map((buy) => buy.amountSol), [0.25, 0.25, 0.25]);
-  assert.equal(plan.totalSol, 0.75);
+test("AUD-042: Q14 refuses equal distribution", () => {
+  refused("planMultiBuy", () => planMultiBuy({ distribution: "equal", wallets: ["a", "b", "c"], perWalletSol: 0.25 }));
 });
 
-test("split divides the total and warns when lamports are not exact", () => {
-  const plan = planMultiBuy({ distribution: "split", wallets: ["a", "b", "c"], totalSol: 1 });
-  assert.equal(plan.totalSol, 1);
-  assert.equal(plan.warnings.some((warning) => warning.includes("lamport")), true);
+test("AUD-042: Q14 refuses split distribution", () => {
+  refused("planMultiBuy", () => planMultiBuy({ distribution: "split", wallets: ["a", "b", "c"], totalSol: 1 }));
 });
 
-test("custom needs one amount per wallet, and duplicates are refused", () => {
-  assert.throws(() => planMultiBuy({ distribution: "custom", wallets: ["a", "b"], customSol: [1] }), /one amount per wallet/);
-  assert.throws(() => planMultiBuy({ distribution: "equal", wallets: ["a", "a"], perWalletSol: 1 }), /unique/);
-  const plan = planMultiBuy({ distribution: "custom", wallets: ["a", "b"], customSol: [0.2, 0.3] });
-  assert.equal(plan.totalSol, 0.5);
+test("AUD-042: Q14 refuses custom and duplicate wallet distributions", () => {
+  refused("planMultiBuy", () => planMultiBuy({ distribution: "custom", wallets: ["a", "b"], customSol: [1] }));
+  refused("planMultiBuy", () => planMultiBuy({ distribution: "equal", wallets: ["a", "a"], perWalletSol: 1 }));
+  refused("planMultiBuy", () => planMultiBuy({ distribution: "custom", wallets: ["a", "b"], customSol: [0.2, 0.3] }));
 });
-test("a migration that clears the policy becomes a buy intent, with the evidence named", async () => {
+test("AUD-042: Q14 refuses eligible migration", async () => {
   const { planMigrationSnipe } = await import("../src/sniper.js");
-  const plan = planMigrationSnipe(
+  refused("planMigrationSnipe", () => planMigrationSnipe(
     { mint: "Mint111", venue: "pumpswap", at: 100, liquidityUsd: 42_000, holders: 120, devSold: false },
     { enabled: true, maxQuote: 1_000_000n, minLiquidityUsd: 20_000, maxHolders: 500, skipIfDevSold: true },
-  );
-  assert.equal(plan.action, "buy");
-  assert.equal(plan.order?.quote, 1_000_000n);
-  assert.equal(plan.reasons.length > 0, true);
+  ));
 });
 
-test("each policy rule can skip a migration, and the reason names it", async () => {
+test("AUD-042: Q14 refuses filtered and disabled migrations", async () => {
   const { planMigrationSnipe } = await import("../src/sniper.js");
   const base = { mint: "Mint111", venue: "raydium-cpmm", at: 100, liquidityUsd: 42_000, holders: 120, devSold: false };
   const config = { enabled: true, maxQuote: 100n, minLiquidityUsd: 20_000, maxHolders: 500, skipIfDevSold: true };
-  assert.match(planMigrationSnipe({ ...base, liquidityUsd: 1 }, config).reasons[0] ?? "", /below floor/);
-  assert.match(planMigrationSnipe({ ...base, holders: 9_000 }, config).reasons[0] ?? "", /above cap/);
-  assert.match(planMigrationSnipe({ ...base, devSold: true }, config).reasons[0] ?? "", /creator recorded as sold/);
-  assert.equal(planMigrationSnipe(base, { ...config, enabled: false }).action, "skip");
+  refused("planMigrationSnipe", () => planMigrationSnipe({ ...base, liquidityUsd: 1 }, config));
+  refused("planMigrationSnipe", () => planMigrationSnipe({ ...base, holders: 9_000 }, config));
+  refused("planMigrationSnipe", () => planMigrationSnipe({ ...base, devSold: true }, config));
+  refused("planMigrationSnipe", () => planMigrationSnipe(base, { ...config, enabled: false }));
 });

@@ -16,6 +16,9 @@ import type { FileEventStore } from "./store.js";
 export interface MarketSnapshot {
   /** Price of the last stored trade in replay order, absent when there is none. */
   price?: number;
+  priceObservedAt?: number;
+  priceSlot?: number;
+  migrationSupport: "unsupported";
   lastEvent?: { kind: "migration" | "graduation"; at: number };
   now: number;
 }
@@ -33,13 +36,15 @@ export function marketFromStore(store: FileEventStore, mint: string, now: number
     .filter((event) => event.kind === "trade" && event.mint === mint && event.blockTime <= now)
     .sort(compareEvents);
 
-  const snapshot: MarketSnapshot = { now };
+  const snapshot: MarketSnapshot = { now, migrationSupport: "unsupported" };
 
   const lastTrade = trades[trades.length - 1];
   if (lastTrade !== undefined) {
     const payload = lastTrade.payload as { price?: number };
     if (typeof payload.price === "number" && Number.isFinite(payload.price) && payload.price > 0) {
       snapshot.price = payload.price;
+      snapshot.priceObservedAt = lastTrade.blockTime;
+      snapshot.priceSlot = lastTrade.slot;
     }
   }
 
@@ -60,7 +65,7 @@ function latestEventOf(
   let latest: EventEnvelope | null = null;
   for (const event of events) {
     if (event.kind !== kind) continue;
-    if (event.mint !== undefined && event.mint !== mint) continue;
+    if (!mint || event.mint !== mint) continue;
     if (event.blockTime > now) continue;
     if (latest === null || event.blockTime > latest.blockTime) latest = event;
   }

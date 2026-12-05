@@ -61,14 +61,20 @@ export function evaluateGates(context: GateContext): Rejection[] {
   if (context.sizeLamports <= 0n) {
     rejections.push({ gate: "amount-not-positive", message: "the order size is zero" });
   }
-  if (context.now - context.quoteReceivedAt > context.maxQuoteAgeSeconds) {
+  const validObservation = (n: number) => Number.isSafeInteger(n) && n >= 0;
+  if (![context.now, context.quoteReceivedAt, context.maxQuoteAgeSeconds].every(validObservation) ||
+      context.now < context.quoteReceivedAt) {
+    rejections.push({ gate: "quote-stale", message: "quote age unavailable or clock inconsistent" });
+  } else if (context.now - context.quoteReceivedAt > context.maxQuoteAgeSeconds) {
     rejections.push({
       gate: "quote-stale",
       message:
         "the quote is " + (context.now - context.quoteReceivedAt) + "s old, over the " + context.maxQuoteAgeSeconds + "s limit",
     });
   }
-  if (context.currentBlockHeight > context.lastValidBlockHeight) {
+  if (![context.currentBlockHeight, context.lastValidBlockHeight].every(validObservation)) {
+    rejections.push({ gate: "blockhash-expired", message: "block height unavailable" });
+  } else if (context.currentBlockHeight > context.lastValidBlockHeight) {
     rejections.push({
       gate: "blockhash-expired",
       message:

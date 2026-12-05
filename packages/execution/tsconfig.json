@@ -14,6 +14,9 @@
       "path": "../alerts"
     },
     {
+      "path": "../frontier"
+    },
+    {
       "path": "../solana"
     }
   ]

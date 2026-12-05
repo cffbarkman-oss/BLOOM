@@ -138,6 +138,58 @@
       ]
     },
     {
+      "id": "AUD-006",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-006: null lookups across the height deadline keep polling"
+        },
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-006: processed at height 20 remains pollable until finality at 21"
+        }
+      ]
+    },
+    {
+      "id": "AUD-007",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-007: failed saves leave registration and transition retryable"
+        },
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-007: uncertain acknowledgement fences new writes until durable recovery"
+        },
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-007: failed rename leaves no staged file-store record in memory"
+        }
+      ]
+    },
+    {
+      "id": "AUD-008",
+      "tests": [
+        {
+          "file": "packages/orderentry/dist/test/entry.test.js",
+          "name": "AUD-008: cancelled completions cannot occupy a new request"
+        }
+      ]
+    },
+    {
+      "id": "AUD-009",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-009: restart restores polling and duplicate protection"
+        },
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-009: legacy expiry of a submitted signature resumes reconciliation"
+        }
+      ]
+    },
+    {
       "id": "AUD-010",
       "tests": [
         {
@@ -982,6 +1034,104 @@
       ]
     },
     {
+      "id": "AUD-040",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/settlement.test.js",
+          "name": "AUD-040: excess input is visible independently of output shortfall"
+        }
+      ]
+    },
+    {
+      "id": "AUD-041",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/copy-trade.test.js",
+          "name": "AUD-041: Q14 refuses free and premium wallet configurations"
+        },
+        {
+          "file": "packages/execution/dist/test/copy-trade.test.js",
+          "name": "AUD-041: Q14 refuses Solana frontrun configuration"
+        },
+        {
+          "file": "packages/execution/dist/test/copy-trade.test.js",
+          "name": "AUD-041: Q14 refuses fixed and proportional copy plans"
+        },
+        {
+          "file": "packages/execution/dist/test/copy-trade.test.js",
+          "name": "AUD-041: Q14 refuses duplicate wallets and invalid sizing"
+        }
+      ]
+    },
+    {
+      "id": "AUD-042",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses symbol and mint configurations"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses invalid amounts and slippage"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses equal distribution"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses split distribution"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses custom and duplicate wallet distributions"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses eligible migration"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses filtered and disabled migrations"
+        }
+      ]
+    },
+    {
+      "id": "AUD-045",
+      "tests": [
+        {
+          "file": "packages/orders/dist/test/keeper.test.js",
+          "name": "AUD-045: expiry wins before trailing price and state updates"
+        }
+      ]
+    },
+    {
+      "id": "AUD-046",
+      "tests": [
+        {
+          "file": "packages/orders/dist/test/orders.test.js",
+          "name": "AUD-046: invalid prices preserve the last valid high water"
+        }
+      ]
+    },
+    {
+      "id": "AUD-047",
+      "tests": [
+        {
+          "file": "packages/orders/dist/test/keeper.test.js",
+          "name": "AUD-047: explicit price age bounds apply before firing or changing trailing state"
+        },
+        {
+          "file": "packages/orders/dist/test/orders.test.js",
+          "name": "AUD-047: price-dependent order admission requires an explicit freshness limit"
+        },
+        {
+          "file": "packages/runner/dist/test/market.test.js",
+          "name": "AUD-047: snapshot retains price time and slot through outage and recovery"
+        }
+      ]
+    },
+    {
       "id": "AUD-051",
       "tests": [
         {
@@ -999,6 +1149,15 @@
         {
           "file": "packages/cli/dist/test/liquidity-alert.test.js",
           "name": "liqalert rejects invalid liquidity without corrupting the persisted baseline"
+        }
+      ]
+    },
+    {
+      "id": "AUD-052",
+      "tests": [
+        {
+          "file": "packages/orders/dist/test/orders.test.js",
+          "name": "AUD-052: numeric settings and timestamp domains are validated"
         }
       ]
     },
@@ -1806,6 +1965,33 @@
       ]
     },
     {
+      "id": "AUD-100",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/dca.test.js",
+          "name": "AUD-100: every tranche requires at least one base unit"
+        }
+      ]
+    },
+    {
+      "id": "AUD-101",
+      "tests": [
+        {
+          "file": "packages/orderentry/dist/test/entry.test.js",
+          "name": "AUD-101: preview rounds maximum slippage upward"
+        }
+      ]
+    },
+    {
+      "id": "AUD-106",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/market.test.js",
+          "name": "AUD-106: adapter explicitly reports migration observations unsupported"
+        }
+      ]
+    },
+    {
       "id": "AUD-107",
       "tests": [
         {
@@ -2456,6 +2642,24 @@
       ]
     },
     {
+      "id": "AUD-151",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-151: a provisional error can reconcile to success"
+        }
+      ]
+    },
+    {
+      "id": "AUD-152",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-152: returned histories are detached from reconciler and store"
+        }
+      ]
+    },
+    {
       "id": "AUD-153",
       "tests": [
         {
@@ -2532,6 +2736,42 @@
         {
           "file": "packages/runner/dist/test/store-index.test.js",
           "name": "AUD-156 stored records and query snapshots independently own their event data"
+        }
+      ]
+    },
+    {
+      "id": "AUD-157",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-157: repeated observations preserve the last transition and write count"
+        }
+      ]
+    },
+    {
+      "id": "AUD-158",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-158: invalid storage refuses reconciliation and preserves evidence"
+        }
+      ]
+    },
+    {
+      "id": "AUD-159",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/market.test.js",
+          "name": "AUD-159: mint-specific graduation requires positive attribution"
+        }
+      ]
+    },
+    {
+      "id": "AUD-160",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/gates.test.js",
+          "name": "AUD-160: unavailable and inconsistent observations refuse readiness"
         }
       ]
     },

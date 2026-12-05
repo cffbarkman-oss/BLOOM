@@ -51,3 +51,11 @@ test("a refund in the input mint is not treated as spend", () => {
   assert.equal(report.spent, 0n);
   assert.equal(report.status, "partial");
 });
+
+test("AUD-040: excess input is visible independently of output shortfall", () => {
+  for (const received of [INTENT.minOut, INTENT.minOut - 1n]) {
+    const report = reconcileSwap(INTENT, { inputDelta: -INTENT.inAmount - 1n, outputDelta: received });
+    assert.equal(report.excessInput, 1n);
+    assert.equal(report.status, received < INTENT.minOut ? "shortfall" : "excess-input");
+  }
+});

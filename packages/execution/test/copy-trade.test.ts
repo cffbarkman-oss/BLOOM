@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
+import { FrontierPendingError } from "@bark/frontier";
 import { test } from "node:test";
 import { FREE_WALLET_LIMIT, PREMIUM_WALLET_LIMIT, planCopyTrade, validateCopyTradeConfig } from "../src/copy-trade.js";
+
+function refused(site: string, call: () => unknown): void {
+  assert.throws(call, (error: unknown) =>
+    error instanceof FrontierPendingError && error.question === "Q14" && error.site === site);
+}
 
 const base = {
   chain: "solana" as const,
@@ -11,28 +17,27 @@ const base = {
   maxPriorityFeeSol: 0.002,
 };
 
-test("the documented wallet limits hold, free and premium", () => {
+test("AUD-041: Q14 refuses free and premium wallet configurations", () => {
   const five = Array.from({ length: FREE_WALLET_LIMIT }, (_, i) => "w" + i);
-  assert.deepEqual(validateCopyTradeConfig({ ...base, wallets: five }), []);
-  assert.equal(validateCopyTradeConfig({ ...base, wallets: [...five, "w5"] }).some((p) => p.includes("exceeds")), true);
+  refused("validateCopyTradeConfig", () => validateCopyTradeConfig({ ...base, wallets: five }));
+  refused("validateCopyTradeConfig", () => validateCopyTradeConfig({ ...base, wallets: [...five, "w5"] }));
   const twelve = Array.from({ length: PREMIUM_WALLET_LIMIT }, (_, i) => "p" + i);
-  assert.deepEqual(validateCopyTradeConfig({ ...base, wallets: twelve, premium: true }), []);
+  refused("validateCopyTradeConfig", () => validateCopyTradeConfig({ ...base, wallets: twelve, premium: true }));
 });
 
-test("frontrun is refused on Solana with the reason, not silently ignored", () => {
-  const problems = validateCopyTradeConfig({ ...base, frontrun: true });
-  assert.equal(problems.some((p) => p.includes("no public mempool")), true);
+test("AUD-041: Q14 refuses Solana frontrun configuration", () => {
+  refused("validateCopyTradeConfig", () => validateCopyTradeConfig({ ...base, frontrun: true }));
 });
 
-test("fixed and proportional sizing compute, clamp and refuse with reasons", () => {
-  assert.deepEqual(planCopyTrade(1, 1, base, 0.001), { follow: true, amountSol: 0.1, reason: "copy 0.1 SOL" });
+test("AUD-041: Q14 refuses fixed and proportional copy plans", () => {
+  refused("planCopyTrade", () => planCopyTrade(1, 1, base, 0.001));
   const proportional = { ...base, sizing: { mode: "proportional" as const, shareBps: 1_000 } };
-  assert.equal(planCopyTrade(2, 1, proportional, 0).amountSol, 0.2);
-  assert.equal(planCopyTrade(2, 0.05, proportional, 0).follow, false);
-  assert.equal(planCopyTrade(2, 1, proportional, 0.01).reason.includes("exceeds the ceiling"), true);
+  refused("planCopyTrade", () => planCopyTrade(2, 1, proportional, 0));
+  refused("planCopyTrade", () => planCopyTrade(2, 0.05, proportional, 0));
+  refused("planCopyTrade", () => planCopyTrade(2, 1, proportional, 0.01));
 });
 
-test("bad sizing and duplicate wallets are reported", () => {
-  assert.equal(validateCopyTradeConfig({ ...base, wallets: ["a", "a"] }).some((p) => p.includes("twice")), true);
-  assert.equal(validateCopyTradeConfig({ ...base, sizing: { mode: "proportional", shareBps: 20_000 } }).length, 1);
+test("AUD-041: Q14 refuses duplicate wallets and invalid sizing", () => {
+  refused("validateCopyTradeConfig", () => validateCopyTradeConfig({ ...base, wallets: ["a", "a"] }));
+  refused("validateCopyTradeConfig", () => validateCopyTradeConfig({ ...base, sizing: { mode: "proportional", shareBps: 20_000 } }));
 });

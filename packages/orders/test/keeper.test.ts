@@ -95,3 +95,27 @@ test("a tick with no orders is a no-op that preserves state", () => {
   assert.deepEqual(result.state, state);
   assert.equal(result.waiting, 0);
 });
+
+test("AUD-045: expiry wins before trailing price and state updates", () => {
+  const stop = order("t", { expiresAt: 1050, trailing: { distanceBps: 100 } });
+  for (const price of [undefined, 1]) {
+    const result = tick([stop], { now: 1100, price }, emptyState());
+    assert.equal(result.expired.length, 1);
+    assert.equal(result.fired.length, 0);
+    assert.deepEqual(result.state, emptyState());
+  }
+});
+
+test("AUD-047: explicit price age bounds apply before firing or changing trailing state", () => {
+  const settings = { slippageBps: 0, priorityLamports: 0n, maxPriceAgeSeconds: 10 };
+  const limit = order("limit", { trigger: { kind: "price", op: "above", price: 1 }, settings });
+  const trailing = order("trail", { trailing: { distanceBps: 100 }, settings });
+  for (const priceObservedAt of [undefined, 89, 101]) {
+    const result = tick([limit, trailing], { now: 100, price: 2, priceSlot: 3, priceObservedAt }, emptyState());
+    assert.equal(result.waiting, 2);
+    assert.deepEqual(result.state, emptyState());
+  }
+  const recovered = tick([limit, trailing], { now: 100, price: 2, priceSlot: 3, priceObservedAt: 90 }, emptyState());
+  assert.equal(recovered.fired[0]?.order.id, "limit");
+  assert.equal(recovered.state.trailing.trail?.highWater, 2);
+});

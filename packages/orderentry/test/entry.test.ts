@@ -16,8 +16,8 @@ function quote(overrides: Partial<Quote> = {}): Quote {
 
 function quoted(): OrderEntry {
   const entry = new OrderEntry();
-  entry.requestQuote();
-  entry.receiveQuote(quote());
+  const generation = entry.requestQuote();
+  entry.receiveQuote(quote(), generation);
   return entry;
 }
 
@@ -45,7 +45,7 @@ test("signing at exactly the expiry block is allowed", () => {
 
 test("a quote cannot arrive unrequested", () => {
   const entry = new OrderEntry();
-  assert.throws(() => entry.receiveQuote(quote()), /without requesting/);
+  assert.throws(() => entry.receiveQuote(quote(), Symbol()), /without requesting/);
 });
 
 test("submission requires signing", () => {
@@ -56,8 +56,8 @@ test("submission requires signing", () => {
 
 test("a quote with an impossible expiry is refused", () => {
   const entry = new OrderEntry();
-  entry.requestQuote();
-  assert.throws(() => entry.receiveQuote(quote({ lastValidBlockHeight: 0n })), /valid expiry/);
+  const generation = entry.requestQuote();
+  assert.throws(() => entry.receiveQuote(quote({ lastValidBlockHeight: 0n }), generation), /valid expiry/);
 });
 
 test("cancelling returns the entry to a reusable state", () => {
@@ -82,4 +82,22 @@ test("a minimum above the quote is not negative slippage", () => {
 
 test("a zero expectation is refused", () => {
   assert.throws(() => preview(quote(), 0n), /positive/);
+});
+
+test("AUD-008: cancelled completions cannot occupy a new request", () => {
+  for (const oldFirst of [true, false]) {
+    const entry = new OrderEntry();
+    const old = entry.requestQuote();
+    entry.cancel();
+    const current = entry.requestQuote();
+    const late = () => entry.receiveQuote(quote({ requestId: "old" }), old);
+    if (oldFirst) assert.throws(late);
+    entry.receiveQuote(quote({ requestId: "current" }), current);
+    if (!oldFirst) assert.throws(late);
+    assert.equal(entry.getQuote()?.requestId, "current");
+  }
+});
+
+test("AUD-101: preview rounds maximum slippage upward", () => {
+  assert.equal(preview(quote({ minOut: 19_999n }), 20_000n).slippageBps, 1);
 });

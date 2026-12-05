@@ -2,6 +2,7 @@
 
 | Workspace | Dependency | Locked version | Licence and purpose |
 | --- | --- | --- | --- |
+| execution | @bark/frontier | 0.1.0 | MIT, Q14 owner-decision refusal |
 | frontier-gates | @bark/frontier | 0.1.0 | MIT, recon question types |
 | frontier-gates | @bark/solana | 0.1.0 | MIT, base58 identity encoding and validation |
 | frontier-migration | @bark/frontier-gates | 0.1.0 | MIT, Q01 and profile gating |

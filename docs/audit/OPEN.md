@@ -14,7 +14,7 @@ non-money backlog. F16 covers money-moving and retained frontier boundaries (inc
 AUD-016's F17 review). An assignment does not authorize edits across protected regions.
 See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.md).
 
-## medium (25)
+## medium (16)
 
 ### Prompt 47
 
@@ -30,28 +30,19 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-006 | document-only | — | [FIX-STATUS.md:12](FIX-STATUS.md#L12) | documented only (money-moving) — money-moving area: documented only |
-| AUD-007 | document-only | — | [FIX-STATUS.md:13](FIX-STATUS.md#L13) | documented only (money-moving) — money-moving area: documented only |
-| AUD-008 | document-only | — | [FIX-STATUS.md:14](FIX-STATUS.md#L14) | documented only (money-moving) — money-moving area: documented only |
-| AUD-009 | document-only | — | [FIX-STATUS.md:15](FIX-STATUS.md#L15) | documented only (money-moving) — money-moving area: documented only |
+| AUD-006 | partial | self | [WAVE2-STATUS.md:385](WAVE2-STATUS.md#L385) | partial — Missing status remains pollable and replacement stays disabled pending N1. |
 | AUD-016 | frontier | d008e1b | [WAVE2-STATUS.md:135](WAVE2-STATUS.md#L135) | Read-path residual addressed; F17 KEEP unchanged — Compatible backfill/store enrichment and conflict evidence, bounded optional metadata, chart and health ordering-uncertainty reports; stream property tests, RPC timeout and store reopen tests. No keeper adapter changes. |
 | AUD-029 | frontier | — | [WAVE2-STATUS.md:375](WAVE2-STATUS.md#L375) | frontier — File binding mutations publish after rename. The failed-write synthetic regression passes. Independent G8 review and durable multi-writer controls remain open. |
-| AUD-040 | document-only | — | [FIX-STATUS.md:46](FIX-STATUS.md#L46) | documented only (money-moving) — money-moving area: documented only |
-| AUD-041 | document-only | — | [FIX-STATUS.md:47](FIX-STATUS.md#L47) | documented only (money-moving) — money-moving area: documented only |
-| AUD-042 | document-only | — | [FIX-STATUS.md:48](FIX-STATUS.md#L48) | documented only (money-moving) — money-moving area: documented only |
+| AUD-041 | partial | self | [WAVE2-STATUS.md:390](WAVE2-STATUS.md#L390) | partial — Q14 refuses copy-trade configuration and planning in all profiles. |
+| AUD-042 | partial | self | [WAVE2-STATUS.md:391](WAVE2-STATUS.md#L391) | partial — Q14 refuses sniper configuration, multi-buy and migration planning. |
 | AUD-043 | frontier | — | [WAVE2-STATUS.md:376](WAVE2-STATUS.md#L376) | frontier — Sellability requires an explicit null execution result. Synthetic missing-result regression passes. G8 review pending. |
 | AUD-044 | open | — | [WAVE2-STATUS.md:377](WAVE2-STATUS.md#L377) | open — Hard STOP. The existing unattributed custom-code test requires a high-severity token rejection. See the A07b handoff for the conflicting expectation. |
-| AUD-045 | document-only | — | [FIX-STATUS.md:51](FIX-STATUS.md#L51) | documented only (money-moving) — money-moving area: documented only |
-| AUD-046 | document-only | — | [FIX-STATUS.md:52](FIX-STATUS.md#L52) | documented only (money-moving) — money-moving area: documented only |
-| AUD-047 | document-only | — | [FIX-STATUS.md:53](FIX-STATUS.md#L53) | documented only (money-moving) — money-moving area: documented only |
+| AUD-047 | partial | self | [WAVE2-STATUS.md:394](WAVE2-STATUS.md#L394) | partial — Snapshot carries observation time and slot. Mandatory freshness for existing replay callers awaits Sol caller migration. |
 | AUD-048 | document-only | — | [FIX-STATUS.md:54](FIX-STATUS.md#L54) | documented only (money-moving) — money-moving area: documented only |
 | AUD-049 | document-only | — | [FIX-STATUS.md:55](FIX-STATUS.md#L55) | documented only (money-moving) — money-moving area: documented only |
 | AUD-050 | open | — | [WAVE2-STATUS.md:378](WAVE2-STATUS.md#L378) | open — Q03 decision needed on rate basis and residual owner. Synthetic characterization covers the exactly divisible example. The non-test decision fence remains outstanding. |
-| AUD-052 | document-only | — | [FIX-STATUS.md:58](FIX-STATUS.md#L58) | documented only (money-moving) — money-moving area: documented only |
-| AUD-151 | document-only | — | [FIX-STATUS.md:81](FIX-STATUS.md#L81) | documented only (money-moving) — money-moving area: documented only |
-| AUD-152 | document-only | — | [FIX-STATUS.md:82](FIX-STATUS.md#L82) | documented only (money-moving) — money-moving area: documented only |
 
-## low (27)
+## low (20)
 
 ### Prompt 45
 
@@ -75,22 +66,15 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-086 | open | — | [WAVE2-STATUS.md:74](WAVE2-STATUS.md#L74) | Open — STOP F16 — Out of scope (money-moving; F16). |
 | AUD-087 | open | — | [WAVE2-STATUS.md:75](WAVE2-STATUS.md#L75) | Open — STOP F16 — Out of scope (money-moving; F16). |
 | AUD-099 | open | — | — | No disposition in either table. |
-| AUD-100 | open | — | — | No disposition in either table. |
-| AUD-101 | open | — | — | No disposition in either table. |
 | AUD-102 | open | — | — | No disposition in either table. |
 | AUD-103 | open | — | — | No disposition in either table. |
 | AUD-104 | open | — | — | No disposition in either table. |
 | AUD-105 | open | — | — | No disposition in either table. |
-| AUD-106 | open | — | — | No disposition in either table. |
 | AUD-110 | open | — | — | No disposition in either table. |
 | AUD-111 | open | — | — | No disposition in either table. |
 | AUD-112 | open | — | [WAVE2-STATUS.md:347](WAVE2-STATUS.md#L347) | Open — STOP F16 — Protected rewards unit terminology and representation require frontier review; no fee/rate arithmetic or unit reinterpretation. |
 | AUD-114 | open | — | — | No disposition in either table. |
 | AUD-149 | open | — | — | No disposition in either table. |
-| AUD-157 | open | — | — | No disposition in either table. |
-| AUD-158 | open | — | — | No disposition in either table. |
-| AUD-159 | open | — | — | No disposition in either table. |
-| AUD-160 | open | — | — | No disposition in either table. |
 | AUD-168 | open | — | — | No disposition in either table. |
 | AUD-183 | open | — | — | No disposition in either table. |
 | AUD-184 | frontier | — | [WAVE2-STATUS.md:379](WAVE2-STATUS.md#L379) | frontier — Read errors other than missing files now propagate. The directory-read regression passes. Legacy corrupt-JSON recovery and G8 review remain open. |

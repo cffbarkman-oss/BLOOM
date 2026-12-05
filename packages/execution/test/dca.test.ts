@@ -22,3 +22,7 @@ test("invalid schedules are refused instead of producing a lossy plan", () => {
   assert.throws(() => planDca({ totalQuote: 10n, tranches: 2, intervalSeconds: 30, startedAt: 0 }), /at least 60/);
   assert.throws(() => dueTranches({ totalQuote: 0n, tranches: [] }, -1), /now/);
 });
+
+test("AUD-100: every tranche requires at least one base unit", () => {
+  assert.throws(() => planDca({ totalQuote: 2n, tranches: 3, startedAt: 0, intervalSeconds: 60 }), /base unit/);
+});

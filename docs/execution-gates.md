@@ -15,12 +15,14 @@ without gates *"submits everything it can sign"*.
 | Gate | Refuses when |
 | --- | --- |
 | amount-not-positive | the order size is zero |
-| quote-stale | the quote is older than the configured age |
-| blockhash-expired | block height passed the last valid height |
+| quote-stale | the quote exceeds the configured age or the clock evidence is invalid |
+| blockhash-expired | block height passed the last valid height or either height is unavailable |
 | slippage | quoted output is below the floor the user accepted |
 | fee-above-limit | the fee exceeds the user's ceiling |
 | size-above-limit | the size exceeds the user's ceiling |
 | insufficient-balance | balance covers size but **not size plus fee** |
+
+The caller supplies Unix seconds from a consistent clock and ledger heights from the same cluster and blockhash context. Each observation and the age limit must be a nonnegative safe integer. A clock earlier than quote receipt makes the age unknown. These local checks cannot authenticate a provider.
 
 Each rejection names its gate, so a message can be specific rather than "invalid order".
 
@@ -40,7 +42,7 @@ Each rejection names its gate, so a message can be specific rather than "invalid
 
 - **No simulation.** A gate is arithmetic over what the caller knows; the honeypot classifier (item
   19) is the simulation path and needs a funded account.
-- **No retry policy.** `expired` means safe to rebuild, but rebuilding is the caller's decision.
+- **Submitted orders stay under reconciliation.** Missing status leaves the signature pollable across the height deadline. Replacement requires an owner-defined absence receipt under N1. Only a quote or a signature still awaiting submission can expire by height.
 - **No venue knowledge.** Slippage and fee limits are supplied, not inferred from a venue.
 
 ---

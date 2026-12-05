@@ -34,6 +34,7 @@ export function planDca(schedule: DcaSchedule): DcaPlan {
   if (!Number.isInteger(schedule.intervalSeconds) || schedule.intervalSeconds < 60) throw new Error("interval must be at least 60 seconds");
   if (!Number.isInteger(schedule.startedAt) || schedule.startedAt < 0) throw new Error("startedAt must be a non-negative integer");
   const each = schedule.totalQuote / BigInt(schedule.tranches);
+  if (each === 0n) throw new Error("each tranche requires at least one base unit");
   const remainder = schedule.totalQuote - each * BigInt(schedule.tranches);
   const tranches: DcaTranche[] = [];
   for (let index = 0; index < schedule.tranches; index += 1) {

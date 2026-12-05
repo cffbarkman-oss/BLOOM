@@ -46,6 +46,5 @@ persisted, which is a different investigation from "the order is missing".
 
 ## Tests
 
-Four store tests - a record surviving reload with its bigint and history, every transition persisted,
-unknown ids null, a corrupt file yielding an empty store - plus one server test covering all three
+A reopened store restores duplicate protection and polling. Malformed files or rows set `complete` to false. The store preserves the original bytes and refuses writes, reconciliation and record lookups until repaired. Its size counts the rows it decoded. Tests cover these cases, bigint reload and isolated histories. The server suite checks
 route outcomes and exact string encoding.

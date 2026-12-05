@@ -377,3 +377,28 @@ result was observed, and no remediation status or fix commit is superseded here.
 | AUD-044 | open | — | Hard STOP. The existing unattributed custom-code test requires a high-severity token rejection. See the A07b handoff for the conflicting expectation. |
 | AUD-050 | open | — | Q03 decision needed on rate basis and residual owner. Synthetic characterization covers the exactly divisible example. The non-test decision fence remains outstanding. |
 | AUD-184 | frontier | — | Read errors other than missing files now propagate. The directory-read regression passes. Legacy corrupt-JSON recovery and G8 review remain open. |
+
+## A06c execution and order remediation
+
+| ID | Status | Commit | Note |
+| --- | --- | --- | --- |
+| AUD-006 | partial | self | Missing status remains pollable and replacement stays disabled pending N1. |
+| AUD-007 | fixed | self | Publish to memory after successful save and rename. |
+| AUD-008 | fixed | self | Correlate quote completions to an opaque request generation. |
+| AUD-009 | fixed | self | Restore durable orders and recover legacy post-submission expiry. |
+| AUD-040 | fixed | self | Report excess input alongside output shortfall. |
+| AUD-041 | partial | self | Q14 refuses copy-trade configuration and planning in all profiles. |
+| AUD-042 | partial | self | Q14 refuses sniper configuration, multi-buy and migration planning. |
+| AUD-045 | fixed | self | Expiry precedes trailing evaluation. |
+| AUD-046 | fixed | self | Invalid price leaves trailing history intact. |
+| AUD-047 | partial | self | Snapshot carries observation time and slot. Mandatory freshness for existing replay callers awaits Sol caller migration. |
+| AUD-052 | fixed | self | Validate integer settings, price, fee and lifetime domains. |
+| AUD-100 | fixed | self | Reject schedules with fewer base units than tranches. |
+| AUD-101 | fixed | self | Round the maximum slippage up to whole basis points. |
+| AUD-106 | fixed | self | Adapter declares verified migration unsupported independently of graduation. |
+| AUD-151 | fixed | self | Require confirmed or finalized error before terminal failure. |
+| AUD-152 | fixed | self | Detach mutable records across storage and reconciler boundaries. |
+| AUD-157 | fixed | self | Repeated pending evidence preserves transition time and avoids writes. |
+| AUD-158 | fixed | self | Invalid storage explicitly blocks restore and writes while retaining original bytes. |
+| AUD-159 | fixed | self | Require affirmative mint attribution. |
+| AUD-160 | fixed | self | Reject invalid clock, age and ledger height evidence. |

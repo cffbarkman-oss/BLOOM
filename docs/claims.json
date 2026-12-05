@@ -47,7 +47,7 @@
       "packages": [
         "execution"
       ],
-      "evidence": "eight-state machine, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1",
+      "evidence": "order lifecycle with pending reconciliation, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1",
       "tests": [
         "an expired blockhash is refused before submission"
       ]

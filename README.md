@@ -52,7 +52,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/embedded](docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | none |
 | [@bark/eval](packages/eval) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | @bark/stream |
 | [@bark/evidence](packages/evidence) | Typed provenance, coverage and model limitations for market research observations. | none |
-| [@bark/execution](docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | @bark/alerts, @bark/solana |
+| [@bark/execution](docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | @bark/alerts, @bark/frontier, @bark/solana |
 | [@bark/frontier](packages/frontier) | Shared pending-frontier error identity and fail-closed denial contract. | none |
 | [@bark/frontier-compliance](docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market |
 | [@bark/frontier-curve](docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | @bark/frontier-gates |
@@ -148,7 +148,7 @@ npm run build
 npm test
 ~~~
 
-All 3825 tests run offline. No API keys, no RPC endpoint, no network.
+All 3849 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

@@ -31,7 +31,7 @@ export interface ObservedSwap {
   outputDelta: bigint;
 }
 
-export type SettlementStatus = "filled" | "shortfall" | "partial" | "empty";
+export type SettlementStatus = "filled" | "shortfall" | "partial" | "empty" | "excess-input";
 
 export interface SettlementReport {
   status: SettlementStatus;
@@ -45,6 +45,7 @@ export interface SettlementReport {
   realisedFractionOfQuote: number | null;
   /** Input actually consumed, as a positive number. */
   spent: bigint;
+  excessInput: bigint;
   /** True when less input was consumed than the intent asked for. */
   underSpent: boolean;
   explanation: string;
@@ -74,11 +75,13 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
       surplusOverMinimum: -intent.minOut,
       realisedFractionOfQuote: intent.quotedOut === undefined ? null : 0,
       spent: 0n,
+      excessInput: 0n,
       underSpent: spent < intent.inAmount,
       explanation: "no balance change observed in either mint",
     };
   }
 
+  const excessInput = spent > intent.inAmount ? spent - intent.inAmount : 0n;
   const shortfall = received < intent.minOut;
   if (shortfall) {
     return {
@@ -91,6 +94,7 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
           ? null
           : Number(received) / Number(intent.quotedOut),
       spent,
+      excessInput,
       underSpent: spent < intent.inAmount,
       explanation:
         "received " + received.toString() + " against a minimum of " +
@@ -105,14 +109,15 @@ export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): Settl
       : Number(received) / Number(intent.quotedOut);
 
   return {
-    status: underSpent ? "partial" : "filled",
+    status: excessInput > 0n ? "excess-input" : underSpent ? "partial" : "filled",
     received,
     minimum: intent.minOut,
     surplusOverMinimum: received - intent.minOut,
     realisedFractionOfQuote: realised,
     spent,
+    excessInput,
     underSpent,
-    explanation: underSpent
+    explanation: excessInput > 0n ? "input debit exceeded intent by " + excessInput : underSpent
       ? "consumed " + spent.toString() + " of " + intent.inAmount.toString() + " requested"
       : "filled at or above the minimum",
   };

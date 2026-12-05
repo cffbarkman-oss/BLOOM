@@ -457,7 +457,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs:134` |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:282`, `scripts/openapi.mjs:283` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
-| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:47`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
+| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs:43` |

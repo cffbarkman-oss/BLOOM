@@ -96,3 +96,31 @@ test("a trailing stop tracks its high water mark and fires on the drawdown", () 
   result = evaluateTrailing(state, 10.5);
   assert.equal(result.fire, true);
 });
+
+test("AUD-046: invalid prices preserve the last valid high water", () => {
+  const state = { highWater: 12, distanceBps: 1000 };
+  for (const price of [NaN, Infinity, 0, -1]) {
+    assert.deepEqual(evaluateTrailing(state, price), { updated: state, fire: false });
+  }
+  for (const highWater of [Infinity, NaN, -1, 0]) {
+    const corrupt = { ...state, highWater };
+    assert.deepEqual(evaluateTrailing(corrupt, 9), { updated: corrupt, fire: false });
+  }
+  assert.equal(evaluateTrailing(state, 9).fire, true);
+});
+
+test("AUD-052: numeric settings and timestamp domains are validated", () => {
+  for (const overrides of [
+    { settings: { slippageBps: 0.1, priorityLamports: 0n } }, { settings: { slippageBps: 0, priorityLamports: -1n } },
+    { trigger: { kind: "price" as const, op: "above" as const, price: NaN } },
+    { expiresAt: 999 }, { createdAt: Infinity }, { trailing: { distanceBps: 0 } },
+  ]) assert.throws(() => validateOrder(order(overrides)), OrderError);
+});
+
+test("AUD-047: price-dependent order admission requires an explicit freshness limit", () => {
+  for (const candidate of [order({ trailing: { distanceBps: 100 } }),
+    order({ trigger: { kind: "price", op: "above", price: 2 } })]) {
+    assert.throws(() => validateOrder(candidate), /maximum price age/);
+    validateOrder({ ...candidate, settings: { ...candidate.settings, maxPriceAgeSeconds: 0 } });
+  }
+});

@@ -21,7 +21,7 @@ const row = (markdown, id) => {
   return result;
 };
 const questionRow = (markdown, id) => {
-  const result = markdown.split("\n").find(line => /^\|\s*`?Q\d+/.test(line) && line.includes(id));
+  const result = markdown.split("\n").find(line => line.startsWith("| " + id + " |"));
   assert.ok(result, "expected reverse-map row for " + id);
   return result;
 };
@@ -81,6 +81,15 @@ test("an unrecognized result is an error rather than a guessed pass or stop", ()
   const { markdown, problems } = synthetic({ history });
   assert.ok(problems.join("\n").includes(corrupt[0]));
   assert.match(row(markdown, "astra-A02"), /pass-with-limitations/i);
+});
+
+test("N1 absence evidence is registered independently from Q decisions", () => {
+  const withDecision = id => fixture.handoffs.map((doc, i) => i === 3
+    ? { ...doc, text: doc.text + "\ndecision-needed: " + id + " Which absence receipt is required?\n" } : doc);
+  const { markdown, problems } = synthetic({ handoffs: withDecision("N1") });
+  assert.deepEqual(problems, []);
+  assert.match(questionRow(markdown, "N1"), /astra-A04/);
+  assert.match(synthetic({ handoffs: withDecision("N10") }).problems.join("\n"), /unknown question ID N10/);
 });
 
 test("unknown question IDs in explicit blocker or decision lines fail", () => {

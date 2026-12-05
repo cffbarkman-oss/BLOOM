@@ -5,6 +5,126 @@
       "prompt": "wave4-84",
       "path": "scripts/frontier-reconcile-mutations.synthetic.mjs",
       "reason": "S84 step 1 explicitly permits pinning the mutation child test reporter."
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/package.json",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/copy-trade.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/dca.ts",
+      "auditId": "AUD-100"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/gates.ts",
+      "auditId": "AUD-160"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/order-state.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/order-store.ts",
+      "auditId": "AUD-158"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/settlement.ts",
+      "auditId": "AUD-040"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/sniper.ts",
+      "auditId": "AUD-042"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/copy-trade.test.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/dca.test.ts",
+      "auditId": "AUD-100"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/gates.test.ts",
+      "auditId": "AUD-160"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/order-state.test.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/order-store.test.ts",
+      "auditId": "AUD-158"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/settlement.test.ts",
+      "auditId": "AUD-040"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/sniper.test.ts",
+      "auditId": "AUD-042"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/tsconfig.json",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orderentry/src/entry.ts",
+      "auditId": "AUD-008"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orderentry/test/entry.test.ts",
+      "auditId": "AUD-008"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orders/src/keeper.ts",
+      "auditId": "AUD-045"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orders/src/orders.ts",
+      "auditId": "AUD-052"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orders/test/keeper.test.ts",
+      "auditId": "AUD-045"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orders/test/orders.test.ts",
+      "auditId": "AUD-052"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/runner/src/market.ts",
+      "auditId": "AUD-159"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/runner/test/market.test.ts",
+      "auditId": "AUD-159"
     }
   ]
 }

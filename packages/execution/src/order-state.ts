@@ -9,18 +9,21 @@
  *   failed   - it landed and reverted; funds moved, the trade did not happen
  *   landed   - it committed; settlement still has to be reconciled separately
  *
- * The distinguishing information is the block height. A quote is valid until
- * lastValidBlockHeight, so "not found on chain" means pending before that
- * height and expired after it - never both, and never failed.
+ * Block height bounds quote validity. A submitted signature needs chain evidence
+ * to resolve its outcome even after that height has passed.
  *
  * This module is deliberately network-free: it takes chain status as input, so
  * the same state machine runs in a browser, a server, or a test.
  */
 
+import { isDeepStrictEqual } from "node:util";
+import type { OrderPersister } from "./order-store.js";
+
 export type OrderState =
   | "quoted"
   | "signed"
   | "submitted"
+  | "unknown-pending-reconciliation"
   | "pending"
   | "landed"
   | "failed"
@@ -36,6 +39,8 @@ export interface StateTransition {
 export interface OrderRecord {
   requestId: string;
   state: OrderState;
+  /** Absence after submission requires a separate owner-approved receipt. */
+  replaceable?: false;
   signature: string | null;
   slot: number | null;
   error: unknown;
@@ -81,11 +86,16 @@ export function isTerminal(state: OrderState): boolean {
  */
 export class OrderReconciler {
   private readonly orders = new Map<string, OrderRecord>();
-  private readonly persister: { save(record: OrderRecord): void } | null;
+  private readonly persister: OrderPersister | null;
+  private needsRecovery = false;
 
   /** A persister is called on every state change, so a restart does not lose an order. */
-  constructor(options: { persister?: { save(record: OrderRecord): void } } = {}) {
+  constructor(options: { persister?: OrderPersister } = {}) {
     this.persister = options.persister ?? null;
+    if (this.persister?.complete === false) throw new OrderStateError("incomplete order store");
+    for (const record of this.persister?.all?.() ?? []) {
+      this.orders.set(record.requestId, structuredClone(record));
+    }
   }
 
   /** Records a freshly quoted order. */
@@ -105,17 +115,34 @@ export class OrderReconciler {
       updatedAt: now,
       history: [{ state: "quoted", at: now }],
     };
-    this.orders.set(input.requestId, record);
-    this.persister?.save(record);
-    return record;
+    return this.commit(record);
+  }
+
+  private commit(next: OrderRecord): OrderRecord {
+    if (this.needsRecovery) throw new OrderStateError("order persistence requires recovery");
+    const record = structuredClone(next);
+    try {
+      this.persister?.save(structuredClone(record));
+    } catch (error) {
+      // A writer may have committed before it lost the acknowledgement. Permit a
+      // retry only if a readable snapshot still agrees with the pre-write state.
+      this.needsRecovery = true;
+      const snapshot = this.persister?.all?.();
+      if (snapshot && isDeepStrictEqual(new Map(snapshot.map(r => [r.requestId, r])), this.orders)) {
+        this.needsRecovery = false;
+      }
+      throw error;
+    }
+    this.orders.set(record.requestId, record);
+    return structuredClone(record);
   }
 
   get(requestId: string): OrderRecord | null {
-    return this.orders.get(requestId) ?? null;
+    return structuredClone(this.orders.get(requestId) ?? null);
   }
 
   all(): OrderRecord[] {
-    return [...this.orders.values()].sort((a, b) => b.createdAt - a.createdAt);
+    return structuredClone([...this.orders.values()]).sort((a, b) => b.createdAt - a.createdAt);
   }
 
   private transition(
@@ -134,16 +161,20 @@ export class OrderReconciler {
         "Order " + requestId + " is already terminal (" + record.state + ")",
       );
     }
+    if (record.state === next && record.history.at(-1)?.note === note &&
+        (patch.slot === undefined || patch.slot === record.slot) &&
+        (!Object.hasOwn(patch, "error") || isDeepStrictEqual(record.error, patch.error))) {
+      return structuredClone(record);
+    }
     const updated: OrderRecord = {
       ...record,
       ...patch,
+      ...(next === "unknown-pending-reconciliation" ? { replaceable: false as const } : {}),
       state: next,
       updatedAt: at,
       history: [...record.history, { state: next, at, ...(note === undefined ? {} : { note }) }],
     };
-    this.orders.set(requestId, updated);
-    this.persister?.save(updated);
-    return updated;
+    return this.commit(updated);
   }
 
   /** The taker signed; the transaction is ready to send. */
@@ -171,20 +202,20 @@ export class OrderReconciler {
 
   /** The sender refused it outright - nothing is in flight. */
   markRejected(requestId: string, reason: unknown, now = Date.now()): OrderRecord {
+    const state = this.orders.get(requestId)?.state;
+    if (state !== "quoted" && state !== "signed") throw new OrderStateError("cannot reject after submission");
     return this.transition(requestId, "rejected", now, String(reason), { error: reason });
   }
 
   /**
    * Applies a chain status lookup.
    *
-   * A null status means the cluster has not seen the transaction. That is
-   * pending while the quote is still valid and expired after it, which is why
-   * this method needs the current block height.
+   * Missing status never proves absence, even beyond the quote deadline.
    */
   applyChainStatus(
     requestId: string,
-    status: ChainStatusInput | null,
-    currentBlockHeight: bigint,
+    status: ChainStatusInput | null | undefined,
+    _currentBlockHeight: bigint,
     now = Date.now(),
   ): OrderRecord {
     const record = this.get(requestId);
@@ -195,40 +226,27 @@ export class OrderReconciler {
       return record;
     }
 
-    if (status === null) {
-      if (currentBlockHeight > record.lastValidBlockHeight) {
-        return this.transition(
-          requestId,
-          "expired",
-          now,
-          "not found by block " + currentBlockHeight.toString() +
-            " (quote valid to " + record.lastValidBlockHeight.toString() + ")",
-        );
-      }
-      return this.transition(
-        requestId,
-        "pending",
-        now,
-        "not yet visible on chain; quote still valid",
-      );
+    if (status == null || !Number.isSafeInteger(status.slot) || status.slot < 0 ||
+        !["processed", "confirmed", "finalized"].includes(status.confirmationStatus ?? "") ||
+        status.err === undefined) {
+      return this.transition(requestId, "unknown-pending-reconciliation", now, "awaiting reconciliation");
     }
 
-    if (status.err !== null && status.err !== undefined) {
+    const confirmed = status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized";
+    if (confirmed && status.err !== null) {
       return this.transition(requestId, "failed", now, "landed and reverted", {
         slot: status.slot,
         error: status.err,
       });
     }
 
-    const confirmed =
-      status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized";
     if (confirmed) {
       return this.transition(requestId, "landed", now, "confirmed at slot " + status.slot, {
-        slot: status.slot,
+        slot: status.slot, error: null,
       });
     }
     return this.transition(requestId, "pending", now, "processed, awaiting confirmation", {
-      slot: status.slot,
+      slot: status.slot, error: status.err,
     });
   }
 
@@ -236,7 +254,7 @@ export class OrderReconciler {
   expireStale(currentBlockHeight: bigint, now = Date.now()): OrderRecord[] {
     const expired: OrderRecord[] = [];
     for (const record of this.orders.values()) {
-      if (isTerminal(record.state)) {
+      if (record.state !== "quoted" && record.state !== "signed") {
         continue;
       }
       if (currentBlockHeight > record.lastValidBlockHeight) {
@@ -255,8 +273,8 @@ export class OrderReconciler {
 
   /** Orders still waiting on chain, for a poller to re-check. */
   inFlight(): OrderRecord[] {
-    return [...this.orders.values()].filter(
-      (record) => record.state === "submitted" || record.state === "pending",
-    );
+    return structuredClone([...this.orders.values()].filter(
+      (record) => record.state === "submitted" || record.state === "pending" || record.state === "unknown-pending-reconciliation",
+    ));
   }
 }
