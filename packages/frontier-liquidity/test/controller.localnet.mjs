@@ -1,27 +1,23 @@
 // Isolated Agave fixture. All signing keys are ephemeral KeyObjects.
 import { verifyPrefixes } from "../dist/src/controller.synthetic.js";
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, sign, randomBytes } from "node:crypto";
-import { spawn, execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { createHash, randomBytes } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { start, signer as localSigner, mint, token } from "@bark/frontier-localnet/test";
 import { setTimeout as delay } from "node:timers/promises";
 import { PublicKey, encodeBase58, decodeBase58, findProgramAddress } from "@bark/solana";
 import { compileMessage, createAccount, u64, TOKEN_PROGRAM, SYSTEM_PROGRAM } from "@bark/txbuilder";
-import { requireCluster } from "@bark/frontier-gates/cluster";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 
 if (profile !== "test") requireDecision("Q01");
 requireAssumption("ASSUME-Q01-CANDIDATE-A-PROTECTION");
-const label = { synthetic: true, profile, cluster: "localnet" };
-const dir = mkdtempSync(join(tmpdir(), "bark-f7-"));
 const loader = "BPFLoaderUpgradeab1e11111111111111111111111";
 const key = () => encodeBase58(randomBytes(32));
 const pair = () => {
-  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
-  return { address: encodeBase58(Buffer.from(publicKey.export({format:"jwk"}).x, "base64url")), privateKey };
+  const handle = localSigner();
+  return { address:handle.publicKey, sign:handle.sign };
 };
 const payer = pair(), state = pair(), program = key();
 const vaultKey=pair(), vault=vaultKey.address;
@@ -33,33 +29,14 @@ function derive(id, seeds) {
 const [authority,bump] = derive(program,[decodeBase58(state.address)]);
 const [intakeOwner,intakeBump] = derive(program,["intake",decodeBase58(state.address)]);
 const [programData] = derive(loader,[decodeBase58(program)]);
-const args = ["--quiet","--ledger",join(dir,"ledger"),"--bind-address","127.0.0.1",
-  "--rpc-port","20881","--faucet-port","20885","--gossip-port","20884","--dynamic-port-range","20900-20960",
-  "--mint",key(),"--upgradeable-program",program,join(dir,"controller.localnet.so"),payer.address];
-function account(address, owner, data) {
-  const path = join(dir,address+".localnet.json");
-  writeFileSync(path,JSON.stringify({...label,pubkey:address,account:{owner,lamports:1000000000,
-    data:[data.toString("base64"),"base64"],executable:false,rentEpoch:0}}));
-  args.push("--account",address,path);
-}
-function mint(address,supply) {
-  const data = Buffer.alloc(82);
-  data.writeBigUInt64LE(supply,36); data[45]=1;
-  account(address,TOKEN_PROGRAM,data);
-}
-function token(address,mint,owner,balance) {
-  const data = Buffer.alloc(165);
-  data.set(decodeBase58(mint)); data.set(decodeBase58(owner),32);
-  data.writeBigUInt64LE(balance,64); data[108]=1;
-  account(address,TOKEN_PROGRAM,data);
-}
-async function rpc(method,params=[]) {
-  const r = await fetch("http://127.0.0.1:20881",{method:"POST",redirect:"error",signal:AbortSignal.timeout(3000),
-    headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
-  const reply=await r.json();
-  if (!r.ok || reply.error) throw Error(method+" failed: "+JSON.stringify(reply.error?.data?.err ?? reply.error?.code));
-  return reply.result;
-}
+const session = await start({controller:{program, authority:payer.address}, accounts:[
+  mint(lp,100n), mint(asset,15n),
+  {address:payer.address,owner:SYSTEM_PROGRAM,data:Buffer.alloc(0)},
+  {address:state.address,owner:program,data:Buffer.alloc(224)},
+  token(successor,lp,authority,0n), token(fees,asset,authority,0n),
+  token(intake,asset,intakeOwner,0n), token(source,lp,state.address,100n), token(feeSource,asset,payer.address,15n),
+]});
+const {rpc,evidence:label} = session;
 const ro = pubkey => ({pubkey,isWritable:false,isSigner:false});
 const rw = pubkey => ({...ro(pubkey),isWritable:true});
 const signer = pubkey => ({...rw(pubkey),isSigner:true});
@@ -74,7 +51,7 @@ async function submit(ixs,expected=null,errorIndex=0) {
   const signatures=m.keys.slice(0,m.numRequiredSignatures).map(k=>{
     const signer=[payer,state,vaultKey].find(p=>p.address===k);
     assert.ok(signer);
-    return sign(null,m.bytes,signer.privateKey);
+    return signer.sign(m.bytes);
   });
   const wire=Buffer.concat([Uint8Array.of(signatures.length),...signatures,m.bytes]).toString("base64");
   if (expected !== null) {
@@ -83,40 +60,16 @@ async function submit(ixs,expected=null,errorIndex=0) {
     return;
   }
   const sig=await rpc("sendTransaction",[wire,{encoding:"base64",preflightCommitment:"confirmed"}]);
-  for(let i=0;i<100;i++){
-    const s=(await rpc("getSignatureStatuses",[[sig]])).value[0];
-    if(s?.err) throw Error("local transaction failed: "+JSON.stringify(s.err));
-    if(["confirmed","finalized"].includes(s?.confirmationStatus)) return;
-    await delay(100);
-  }
-  throw Error("local confirmation timeout");
+  await session.confirm(sig, payer.address);
 }
 async function read(address){
   const value=(await rpc("getAccountInfo",[address,{...commitment,encoding:"base64"}])).value;
   return Buffer.from(value.data[0],"base64");
 }
 const balance=async address=>(await read(address)).readBigUInt64LE(64);
-let validator,closed;
 try {
-  execFileSync("bash",["programs/bark-liquidity-controller/build.localnet.sh",dir]);
-  mint(lp,100n); mint(asset,15n);
-  account(payer.address,SYSTEM_PROGRAM,Buffer.alloc(0));
-  account(state.address,program,Buffer.alloc(224));
-  token(successor,lp,authority,0n);
-  token(fees,asset,authority,0n); token(intake,asset,intakeOwner,0n);
-  token(source,lp,state.address,100n); token(feeSource,asset,payer.address,15n);
-  validator=spawn(process.argv[2]??"solana-test-validator",args,{cwd:dir,stdio:"ignore"});
-  closed=new Promise(resolve=>{validator.once("close",resolve);validator.once("error",resolve)});
-  let ready=false;
-  for(let i=0;i<120 && validator.exitCode===null;i++){
-    try { if(await rpc("getHealth")==="ok"){ready=true;break;} } catch {}
-    await delay(250);
-  }
-  assert.ok(ready,"loopback validator unavailable");
-  await requireCluster({getGenesisHash:()=>rpc("getGenesisHash")},"localnet",
-    encodeBase58(createHash("sha256").update(readFileSync(join(dir,"ledger/genesis.bin"))).digest()));
   for(let i=0;i<80 && await rpc("getSlot",[commitment])<3;i++) await delay(250);
-  const binding = {...label,genesis:await rpc("getGenesisHash"),program,binaryHash:createHash("sha256").update(readFileSync(join(dir,"controller.localnet.so"))).digest("hex"),
+  const binding = {...label,genesis:await rpc("getGenesisHash"),program,binaryHash:createHash("sha256").update(readFileSync(session.elf)).digest("hex"),
     state:state.address,principalMint:lp,feeMint:asset,fees,intake,principal:100n,accrued:10n,initialFeeBalance:15n};
   const prefixes=[], steps=[];
   async function observe(position,claimed){
@@ -162,9 +115,12 @@ try {
   await submit([claim(1n)],8);
   assert.equal(await balance(intake),10n);
   assert.equal(await balance(fees),5n);
-  console.log(JSON.stringify({...label,programSha256:createHash("sha256").update(readFileSync(join(dir,"controller.localnet.so"))).digest("hex"),
+  const elfBytes = statSync(session.elf).size;
+  const rent = bytes => execFileSync("solana", ["--url","http://127.0.0.1:"+session.port,
+    "rent",String(bytes),"--lamports"], {encoding:"utf8"}).trim();
+  console.log(JSON.stringify({...label,programSha256:binding.binaryHash,elfBytes,
+    programDataRentEstimate:rent(elfBytes+45),programAccountRentEstimate:rent(36),
     mutableAdmission:"denied",sealed:true,successorUnits:"100",claimedUnits:"10",quarantinedUnits:"5"}));
 } finally {
-  if(validator){validator.kill("SIGKILL");await closed;}
-  rmSync(dir,{recursive:true,force:true});
+  await session.stop();
 }

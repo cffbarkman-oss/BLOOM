@@ -19,3 +19,5 @@ Q01, G7 and external G8 are open. Localnet and devnet profile imports throw Owne
 ## Tests
 
 After the workspace build, run `node --test packages/frontier-liquidity/dist/test/*.test.js`. For the complete host properties and loopback corpus run `bash programs/bark-liquidity-controller/test.localnet.sh /path/to/solana-test-validator`. Set `SBF_LLVM_BIN` to the Solana platform-tools v1.57 LLVM binary directory if installed outside the default cache.
+
+The controller uses the shared test-only launcher. See the [localnet runbook](../../frontier/LOCALNET.md) for validator selection, the combined self-test and evidence labels.

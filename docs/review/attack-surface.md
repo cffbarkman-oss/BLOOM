@@ -247,7 +247,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 | Manifest | Scripts | Binaries |
 | --- | --- | --- |
-| [package.json](../../package.json) | `build`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
+| [package.json](../../package.json) | `build`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:localnet`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
 | [packages/cli/package.json](../../packages/cli/package.json) |  | `bark`, `bark-recon` |
 
 - [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs)
@@ -402,7 +402,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (50)
+## Environment variable names (52)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -442,12 +442,14 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_FRONTIER_F16` | `packages/frontier-gates/src/flags.ts:22` |
 | `BARK_FRONTIER_F17` | `packages/frontier-gates/src/flags.ts:23` |
 | `BARK_FRONTIER_PROFILE` | `packages/frontier-gates/src/profile.ts:11` |
+| `BARK_LOCALNET` | `packages/frontier-localnet/src/harness.localnet.ts:17` |
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:139`, `packages/telemetry/test/observability.synthetic.test.ts:183`, `packages/telemetry/test/observability.synthetic.test.ts:185`, `packages/telemetry/test/observability.synthetic.test.ts:191`, `packages/telemetry/test/observability.synthetic.test.ts:192` |
 | `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:333`, `packages/integration/test/openapi-contract.synthetic.test.ts:334`, `packages/integration/test/openapi-contract.synthetic.test.ts:338`, `packages/integration/test/openapi-contract.synthetic.test.ts:339`, `packages/integration/test/openapi-contract.synthetic.test.ts:935`, `packages/integration/test/openapi-contract.synthetic.test.ts:936`, `packages/integration/test/openapi-contract.synthetic.test.ts:957`, `packages/integration/test/openapi-contract.synthetic.test.ts:958`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:64`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:65`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:68`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/server/src/server.ts:244`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
 | `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
 | `BARK_RPC_URL` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:22`, `scripts/fetcher-rpc.mjs:14`, `scripts/program-drift.mjs:142`, `scripts/record-rpc.mjs:189` |
+| `BARK_VALIDATOR_BIN` | `packages/frontier-localnet/src/selection.ts:6` |
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:147`, `packages/wallet-tracking/src/store.ts:25` |
 | `E2E_RPC_URL` | `scripts/e2e.mjs:381` |
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs:134` |
@@ -457,7 +459,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs:43` |
-| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:125`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72`, `scripts/cli-check.mjs:36` |
 | `TZ` | `scripts/cli-check.mjs:36` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
@@ -492,6 +494,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/cli/src/replay.ts](../../packages/cli/src/replay.ts) | `fsyncSync(dirfd)`, `fsyncSync(fd)`, `mkdtempSync(join(parent, "bark-replay-"))`, `openSync(directory, flags: "r")`, `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, join(directory, name))`, `writeFileSync(fd)` |
 | [packages/execution/src/order-store.ts](../../packages/execution/src/order-store.ts) | `mkdirSync(dirname(this.path))`, `renameSync(temporary, this.path)`, `writeFileSync(temporary)` |
 | [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
+| [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `mkdirSync(out)`, `mkdtempSync(join(out, "run-"))`, `mkdtempSync(join(temp, "bark-localnet-"))`, `rmSync(build)`, `rmSync(dir)`, `writeFileSync(file)` |
 | [packages/frontier-wallet/src/reservation.ts](../../packages/frontier-wallet/src/reservation.ts) | `fsyncSync(descriptor)`, `fsyncSync(fd)`, `mkdirSync(join(this.#slot, stage))`, `mkdirSync(slot)`, `openSync(directory, flags: "r")`, `openSync(join(slot, "binding"), flags: "wx")`, `writeFileSync(fd)` |
 | [packages/harness/src/seed-read.ts](../../packages/harness/src/seed-read.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
 | [packages/integration/src/scenario.ts](../../packages/integration/src/scenario.ts) | `mkdtempSync(join(tmpdir(), "bark-fail-"))`, `mkdtempSync(join(tmpdir(), "bark-fail-labels-"))`, `mkdtempSync(join(tmpdir(), "bark-labels-"))`, `mkdtempSync(join(tmpdir(), "bark-migration-"))`, `mkdtempSync(join(tmpdir(), "bark-scenario-"))` |
@@ -586,6 +589,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `../../../../docs/eval/holdout-latest.json` |
 | [packages/frontier-gates/src/decisions.ts](../../packages/frontier-gates/src/decisions.ts) | `assumptions.json`, `decisions.json` |
 | [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `../../../../docs/frontier/denied-public-keys.json` |
+| [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `.localnet.json`, `data`, `genesis.bin` |
 | [packages/frontier/src/decision.ts](../../packages/frontier/src/decision.ts) | `./decisions.json` |
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `../../../../docs/frontier-todos.md` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `../../config/harness.synthetic.json` |
@@ -743,6 +747,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `http · 127.0.0.1:8080`, `https · api.mainnet-beta.solana.com` |
 | [packages/eval/src/capture.ts](../../packages/eval/src/capture.ts) | `https · dexscreener.com` |
 | [packages/evidence/src/astrasol-contract.ts](../../packages/evidence/src/astrasol-contract.ts) | `https · json-schema.org` |
+| [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `http · 127.0.0.1` |
 | [packages/frontier-wallet/src/session.ts](../../packages/frontier-wallet/src/session.ts) | `https · bark.invalid` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `http · 127.0.0.1` |
 | [packages/pnl/src/card.ts](../../packages/pnl/src/card.ts) | `http · www.w3.org` |
@@ -802,6 +807,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `fetch(url)` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `fetch((constructed or configured))` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `fetchImpl((constructed or configured))` |
+| [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `fetch((constructed or configured))` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
@@ -949,6 +955,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-ledger/src/replay.ts](../../packages/frontier-ledger/src/replay.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |
 | [packages/frontier-ledger/src/session.ts](../../packages/frontier-ledger/src/session.ts) | `JSON.stringify` |
 | [packages/frontier-liquidity/src/controller.synthetic.ts](../../packages/frontier-liquidity/src/controller.synthetic.ts) | `Buffer.from`, `JSON.stringify` |
+| [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `.json`, `BigInt`, `Buffer.alloc`, `JSON.stringify`, `URL` |
 | [packages/frontier-reconcile/src/journal.synthetic.ts](../../packages/frontier-reconcile/src/journal.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
 | [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |

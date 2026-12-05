@@ -8,6 +8,8 @@
 | frontier-migration | @bark/projection | 0.1.0 | MIT, finalized synthetic project identity |
 | frontier-liquidity | @bark/frontier-gates | 0.1.0 | MIT, Q01 and test-profile gating |
 | frontier-liquidity | @bark/solana | 0.1.0 | MIT, public-address encoding and PDA derivation |
+| frontier-localnet | @bark/frontier-gates | 0.1.0 | MIT, test signer and profile and genesis guards |
+| frontier-localnet | @bark/solana | 0.1.0 | MIT, local account addresses and genesis encoding |
 | frontier-reconcile | @bark/frontier-gates | 0.1.0 | MIT, test-only decision guards |
 | frontier-reconcile | @bark/frontier-fees | 0.1.0 | MIT, consent reservation contract |
 | frontier-reconcile | @bark/lifecycle | 0.1.0 | MIT, declarative transition graph and scalar types |

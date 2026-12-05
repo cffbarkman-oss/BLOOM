@@ -54,6 +54,9 @@ approval of its behavior or qualification of a deployment.
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
+| whole:packages/frontier-liquidity/ | 5508144d5422e2496ad1c0a9a2c5fe8b80e5e4c3c909f7d5298a445f9386917e | self | A23c test-only localnet harness and controller integration | frontier review: pending |
+| whole:packages/frontier-localnet/ | 35ee089909f47a1a00b06cc6487b5bc790fbe20116a7657c4f297be39857d739 | self | A23c test-only localnet harness and controller integration | frontier review: pending |
+| whole:programs/bark-liquidity-controller/ | b588d4f0ea7c615bdef3c94b790c3940164386b60cef84b107193a52fb714223 | self | A23c test-only localnet harness and controller integration | frontier review: pending |
 | whole:packages/frontier-gates/ | ae0e32718dbb679c5841fbead19bfdb7ffb7c2adde4389c239ed86e3479d4e88 | ae651ed | A01 private profile, cluster, decision and signer guards on the runner base | frontier review: pending |
 | whole:packages/frontier-ledger/ | 030a0c962cdb8fe4c2ef1e563393602044ed686ddee5674c0dc1e5cb443e24b7 | c4dcdb6 | A05 isolated synthetic ledger and worked-vector tests on the runner base | frontier review: pending |
 | whole:packages/frontier-solana/ | 0c9ff941ac7e6b46ead88b5e1e7b8b3f532c358297cdb27fa90279aca2d946db | 462723d | A09 private Raydium argument decoder, refusal gate and synthetic fixtures on the runner base | frontier review: pending |

@@ -21,6 +21,7 @@
   },
   "private": true,
   "devDependencies": {
-    "@bark/txbuilder": "0.1.0"
+    "@bark/txbuilder": "0.1.0",
+    "@bark/frontier-localnet": "0.1.0"
   }
 }

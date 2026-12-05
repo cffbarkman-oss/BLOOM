@@ -55,6 +55,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 7 | @bark/frontier, @bark/solana | - |
 | [@bark/frontier-ledger](../docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | 30 | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance | - |
 | [@bark/frontier-liquidity](../docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | 2 | @bark/frontier-gates, @bark/solana | - |
+| [@bark/frontier-localnet](../packages/frontier-localnet/README.md) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | 3 | @bark/frontier-gates, @bark/solana | - |
 | [@bark/frontier-migration](../docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | 22 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-reconcile](../docs/packages/frontier-reconcile/README.md) | Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards. | 23 | @bark/frontier-gates, @bark/frontier-fees, @bark/lifecycle | - |
 | [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 12 | @bark/frontier-gates, @bark/projection | - |
@@ -97,7 +98,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 14 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 66 packages, 3817 tests.
+**Totals:** 67 packages, 3820 tests.
 
 ## Package READMEs
 
@@ -576,6 +577,21 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/frontier-liquidity` ([src/index.ts](../packages/frontier-liquidity/src/index.ts))
   - Types only from [src/controller.synthetic.ts](../packages/frontier-liquidity/src/controller.synthetic.ts): `Account`, `Binding`, `Checkpoint`, `Prefix`.
+
+**Frontier stubs / TODOs:** No direct registered markers.
+
+### @bark/frontier-localnet
+
+**Purpose:** Test-only loopback validator lifecycle and synthetic SPL fixtures.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/frontier-localnet` ([src/index.ts](../packages/frontier-localnet/src/index.ts))
+  - Types only from [src/harness.localnet.ts](../packages/frontier-localnet/src/harness.localnet.ts): `LocalEvidence`.
+- `@bark/frontier-localnet/test` ([src/harness.localnet.ts](../packages/frontier-localnet/src/harness.localnet.ts))
+  - Declared: `LocalEvidence`, `ToolchainUnavailable`, `checkProgramArgs`, `findValidator`, `mint`, `signer`, `start`, `token`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 

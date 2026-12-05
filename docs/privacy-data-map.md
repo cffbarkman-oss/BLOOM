@@ -647,6 +647,8 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/frontier-gates/src/decisions.ts` | `868ddd953d39e131-979b198d6d835198-3e1d90b331f4e1d1-118eff64d75cbe57` |
 | `nonstore` | `packages/frontier-gates/src/errors.ts` | `fa85d20e92b34be3-00e25cc2d8afe794-c58d162b981eca46-02d2bc32e5f1cab4` |
 | `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
+| `nonstore` | `packages/frontier-localnet/src/harness.localnet.ts` | `fb687ddbb4220109-18e250be39c6c687-b85e05696acfb855-e0882bf185b9bed0` |
+| `nonstore` | `packages/frontier-localnet/src/selection.ts` | `58828ede25bd0a73-21071afc54ee08af-9cbbf019906bee83-31d6c73b5486b9da` |
 | `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
 | `execution` | `packages/frontier-reconcile/src/journal.synthetic.ts` | `59ad71b8167fdd46-e1ed9f3ba0577721-1ab6023ae8d27736-21ac3076087479d9` |
 | `nonstore` | `packages/frontier-reconcile/src/model.synthetic.ts` | `82eda85a442fa730-fe31a11e1d1cd73f-39f0e73a4115bb4c-2e1196bb18e5242e` |

@@ -112,7 +112,7 @@ Code written and tests passing do not establish independent review or production
 | [wave4-84](wave4-84-node-portability-ci-matrix.md) | 2026-12-05 | `a7b56bd` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — reporter pinning and the Node 22/24 CI configuration are implemented; the complete Node 22 local check passed, but Node 24 was not locally available. |
 | [wave4-85](wave4-85-commit-scope-and-protected-granularity.md) | 2026-12-05 | `2692bae` | 3,860 / 3,725 / 135 / 0 | pass — round-3 commit scope and granular protected-source gates implemented, with historical approvals reconciled and synthetic history regressions passing. |
 | [wave4-86](wave4-86-recon-owner-decision-fence.md) | 2026-12-05 | `8853b84` | 3,868 / 3,733 / 135 / 0 | pass — the shared recon fence denies all unanswered decisions in every profile, validates packaged decision evidence, and has a deterministic call-site register; no protected call sites were installed. |
-| [wave4-87](wave4-87-skip-records-and-stop-taxonomy.md) | 2026-12-05 | pending runner commit | 3,868 / 3,733 / 135 / 0 | pass — runner skip records, redaction, STOP classification and generated skip-run visibility are implemented; all three historical skips are recorded as unverified inferences. |
+| [wave4-87](wave4-87-skip-records-and-stop-taxonomy.md) | 2026-12-05 | `5a3ce06` | 3,868 / 3,733 / 135 / 0 | pass — runner skip records, redaction, STOP classification and generated skip-run visibility are implemented; all three historical skips are recorded as unverified inferences. |
 | [astra-A01](astra-A01-gates-and-boundary.md) | 2026-12-04 | `ae651ed` | 2,625 / 2,539 / 86 / 0 | pass — Build @bark/frontier-gates: owner-decision and assumption gates, profile and clu |
 | [astra-A02](astra-A02-f1-curve-engine.md) | 2026-12-04 | `2c8f72f` | unknown / unknown / unknown / unknown | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState. |
 | [astra-A03](astra-A03-f3-fees-consent.md) | 2026-12-04 | `0c51ee3` | 2,625 / 2,539 / 86 / 0 | STOP — the specified injected store cannot guarantee atomic consent consumption at `fabb67e`. |
@@ -150,6 +150,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A21b-1](astra-A21b-1-f13-review-astra-code.md) | 2026-12-05 | `e22b103` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — independent frontier review delivered with eleven open findings; G6 and the frontier part of G11 fail for closure, and source-contract regressions for effect/evidence-integrity findings need owning-team behavioral validation. |
 | [astra-A21b-2](astra-A21b-2-f13-review-recon-code.md) | 2026-12-05 | `c184299` | 3,860 / 3,725 / 135 / 0 | pass — independent recon review delivered with two open findings and explicit gate verdicts. |
 | [astra-A22](astra-A22-synthetic-e2e-composition.md) | 2026-12-05 | `4498789` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding. |
+| [astra-A23c](astra-A23c-localnet-harness-rework.md) | 2026-12-05 | pending runner commit | 3,871 / 3,736 / 135 / 0 | pass — cached Agave ran the synthetic localnet lifecycle and the A12b controller corpus. |
 
 ## Skip records
 
