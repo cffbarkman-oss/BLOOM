@@ -14,7 +14,7 @@ The [package manifest](../../../packages/frontier-ledger/package.json) identifie
 
 ## Stability
 
-Frontier package (devnet, localnet and simulation only). Every owner-decision path runs behind `@bark/frontier-gates` and throws `OwnerDecisionPending` outside the `test`, `localnet` and `devnet` profiles. Code written and tests passing are distinct from independent review and production readiness; the review gates in [GATES.md](../../frontier/GATES.md) remain open.
+Frontier package (devnet, localnet and simulation only). The internal simulation and synthetic delivery evidence require the test profile. Every owner-decision path runs behind `@bark/frontier-gates` and throws `OwnerDecisionPending` outside the `test`, `localnet` and `devnet` profiles. Code written and tests passing are distinct from independent review and production readiness; the review gates in [GATES.md](../../frontier/GATES.md) remain open.
 
 ## Frontier markers
 
@@ -22,4 +22,4 @@ Markers for this package are recorded in the [Frontier TODO registry](../../fron
 
 ## Tests
 
-1 test file(s) under `packages/frontier-ledger/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.
+Three test files under `packages/frontier-ledger/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.

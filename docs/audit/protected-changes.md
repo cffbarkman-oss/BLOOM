@@ -28,3 +28,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:apps/ | 2f2fd515f578d7bd0ba710a4ce58b97b4e5d4f98cb1c22b645c51cdf7bf8320a | d5b5a37 | r2: apps/web fixtures send the Cache-Control: no-store header that wave-3 prompt 61 made required | frontier review: pending |
 | whole:packages/frontier-*/ | 02e568a84dea933b4137f8b868e0a0edc1da505be8295383c12f957826104d8a | b21318d | A03b synthetic fee waterfall and atomic consent store on runner base | frontier review: pending |
 | whole:packages/frontier-*/ | 004c63081771dcca8423203f0f27284393fcddb3626a4bb36ae16e0865938de5 | e085a1f | A04b synthetic F4 reconciliation and shared F3 resource fencing on runner base | frontier review: pending |
+| whole:packages/frontier-*/ | 957b178269855f5c3402e49da827fbccd89b9603bcf6d38fda26aad1f6ef16a7 | a0b606f | A05b test-profile F5 ledger, versioned claims, segregated expenses and independent synthetic oracle | frontier review: pending |

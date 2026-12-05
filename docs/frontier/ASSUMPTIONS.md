@@ -29,6 +29,7 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A04](../handoff/astra-A04-f4-reconciliation.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | STOP before runtime use. Native successor protection evidence is pending. |
 | [A04b](../handoff/astra-A04b-f4-synthetic-reconciliation.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE | Synthetic reconciliation only. G4 and native proof remain open. |
 | [A05](../handoff/astra-A05-f5-claims-ledger.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | Offline fixture accounting only. G5 and F10 delivery qualification remain open. |
+| [A05b](../handoff/astra-A05b-f5-ledger-rerun.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | Test-profile ledger and synthetic delivery only. G5 remains open. |
 | [A06](../handoff/astra-A06-f16a-execution-orders.md) | ASSUME-Q14-OFF | STOP at AUD-006. The evidence required to authorize a replacement order is unresolved. |
 | [A07](../handoff/astra-A07-f16b-venues-auth-launch.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q03-SYNTHETIC-FEE-SHEET | STOP before runtime use. AUD-050 requires the Q03 recipient rate basis. |
 | [A08](../handoff/astra-A08-f6-meteora-plans.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q02-EXTERNAL-WALLET | STOP at devnet IDL qualification. Only candidate-path selection was exercised. |

@@ -1,4 +1,6 @@
-import { requireAssumption } from "@bark/frontier-gates/decisions";
+import { profile } from "@bark/frontier-gates/profile";
+import { fixtureDeliveryEvidence } from "./delivery.synthetic.js";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import type { AssetIdentity, ClaimRequest, FundClass, SplitDirection } from "@bark/ledger";
 import { check, compare, exact, minus, plus, scale, type Exact } from "./exact.js";
 import { DAY, holderWeights, order, type History } from "./holders.js";
@@ -24,6 +26,10 @@ export interface Policy {
   readonly versions: readonly Version[];
   readonly thresholdCents: bigint;
   readonly noticeSeconds: bigint;
+  readonly periodSeconds?: bigint;
+  readonly replacementNoticeSeconds?: bigint;
+  /** A separately approved aggregate fee-payer budget in this session's asset and vault. */
+  readonly operatingBudget?: { readonly intent: string; readonly destination: string; readonly maximum: bigint };
 }
 export interface Effect {
   readonly synthetic: true;
@@ -80,7 +86,7 @@ export interface Price {
   readonly expires: bigint;
 }
 export interface Lot {
-  source: string; occurred: bigint; instruction: string; purpose: Direction["purpose"] | "holder" | "pending";
+  source: string; version: string; occurred: bigint; instruction: string; purpose: Direction["purpose"] | "holder" | "pending";
   earned: Exact; remaining: Exact; locked: Exact;
 }
 type Bucket = "available" | "reserved" | "referral" | "external";
@@ -115,6 +121,7 @@ export function splitCreatorShare(amount: Exact, directions: readonly Direction[
 
 /** One isolated synthetic project, asset and vault. No RPC, dispatch or production storage. */
 export function openSimulation(input: Policy, now: () => bigint) {
+  if (profile !== "test") requireDecision("Q03");
   requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
   requireAssumption("ASSUME-SETTLEMENT-OPTION-3");
   const p = structuredClone(input);
@@ -122,14 +129,31 @@ export function openSimulation(input: Policy, now: () => bigint) {
     p.asset.chain === "synthetic-localnet" && p.asset.assetId && p.asset.assetId !== p.holderMint &&
     Number.isInteger(p.asset.decimals) && p.asset.decimals >= 0 && p.asset.decimals <= 255 &&
     typeof p.thresholdCents === "bigint" && p.thresholdCents >= 0n && typeof p.noticeSeconds === "bigint" && p.noticeSeconds > 0n && p.versions[0]?.effective === 0n, "invalid simulation policy");
+  const duration = p.periodSeconds === undefined ? DAY : p.periodSeconds;
+  check(typeof duration === "bigint" && duration > 0n, "invalid period length");
+  const budget = p.operatingBudget;
+  if (budget !== undefined) check(budget.intent && budget.destination && typeof budget.maximum === "bigint" &&
+    budget.maximum > 0n, "invalid operating budget");
+  let expenseApproved = false;
   const instructions = new Map(p.instructions.map(i => [i.id, i]));
   check(instructions.size === p.instructions.length && p.instructions.every(i => i.id && i.beneficiary && i.destination),
     "invalid instructions");
   const versions = p.versions;
   check(new Set(versions.map(v => v.id)).size === versions.length, "duplicate version");
+  const charityIds = (v: Version) => fingerprint(v.directions.filter(d => d.purpose === "charity-held")
+    .map(d => d.beneficiaryInstructionId).sort());
   versions.forEach((v, i) => {
-    check(v.id && v.effective % DAY === 0n && (i === 0 || (v.notice >= versions[i - 1].effective &&
-      v.effective >= v.notice + p.noticeSeconds && v.effective > versions[i - 1].effective)), "invalid notice");
+    check(v.id && typeof v.effective === "bigint" && v.effective % duration === 0n, "invalid notice boundary");
+    if (i === 0) return;
+    const previous = versions[i - 1];
+    let delay = p.noticeSeconds;
+    if (charityIds(previous) !== charityIds(v)) {
+      check(typeof p.replacementNoticeSeconds === "bigint" && p.replacementNoticeSeconds > 0n,
+        "missing replacement notice policy");
+      if (p.replacementNoticeSeconds > delay) delay = p.replacementNoticeSeconds;
+    }
+    check(typeof v.notice === "bigint" && v.notice >= previous.effective && v.effective >= v.notice + delay &&
+      v.effective > previous.effective, "invalid notice");
   });
   const effects = new Map<string, string>();
   const faults: { effect: Delivery; reason: string }[] = [];
@@ -139,7 +163,8 @@ export function openSimulation(input: Policy, now: () => bigint) {
   const released = new Set<string>();
   const closes = new Map<bigint, string>();
   const usedGrants = new Set<string>();
-  const claims = new Map<string, { grant: Grant; request: ClaimRequest; parts: { lot: Lot; amount: Exact }[] }>();
+  const handedOff = new Set<string>();
+  const claims = new Map<string, { grant: Grant; price: Price; request: ClaimRequest; parts: { lot: Lot; amount: Exact }[] }>();
   let held = false;
   function quarantine(reason: string): never { held = true; throw new Error(reason); }
   function inspect(kind: string, e: Effect) {
@@ -158,8 +183,8 @@ export function openSimulation(input: Policy, now: () => bigint) {
     check(e.project === p.project && sameAsset(e.asset, p.asset), "effect scope mismatch");
     return { duplicate: old !== undefined, commit: () => effects.set(e.effectId, payload) };
   }
-  function lot(source: string, occurred: bigint, instruction: string, purpose: Lot["purpose"], amount: Exact) {
-    if (amount.numerator) lots.push({ source, occurred, instruction, purpose, earned: amount, remaining: amount, locked: exact(0n) });
+  function lot(source: string, version: string, occurred: bigint, instruction: string, purpose: Lot["purpose"], amount: Exact) {
+    if (amount.numerator) lots.push({ source, version, occurred, instruction, purpose, earned: amount, remaining: amount, locked: exact(0n) });
   }
   function move(id: string, fundClass: FundClass, from: Bucket, to: Bucket, units: bigint) {
     if (units > 0n) journal.push({ id, fundClass, asset: p.asset, from, to, units });
@@ -175,7 +200,7 @@ export function openSimulation(input: Policy, now: () => bigint) {
     check(!held && typeof e.occurrence === "bigint" && e.occurrence >= 0n && e.occurrence <= now(), "earning held");
     const value = exact(e.creator.numerator, e.creator.denominator);
     const version = versions.filter(v => v.effective <= e.occurrence).at(-1)!;
-    const period = e.occurrence / DAY * DAY;
+    const period = e.occurrence / duration * duration;
     if (closes.has(period)) quarantine("late earning after close");
     let allocations;
     try {
@@ -184,11 +209,11 @@ export function openSimulation(input: Policy, now: () => bigint) {
         "unapproved creator");
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
-      lot(e.effectId, e.occurrence, version.id, "pending", value);
+      lot(e.effectId, version.id, e.occurrence, version.id, "pending", value);
       event.commit();
       return;
     }
-    for (const a of allocations) lot(e.effectId, e.occurrence, a.direction.beneficiaryInstructionId, a.direction.purpose, a.amount);
+    for (const a of allocations) lot(e.effectId, version.id, e.occurrence, a.direction.beneficiaryInstructionId, a.direction.purpose, a.amount);
     event.commit();
   }
   function collect(e: Collection) {
@@ -206,7 +231,7 @@ export function openSimulation(input: Policy, now: () => bigint) {
     check(!held && history.project === p.project && history.mint === p.holderMint &&
       history.earningsComplete === true && now() >= history.end &&
       fingerprint([...history.excludedOwners].sort()) === fingerprint([...p.exclusions].sort()), "period unavailable");
-    const weights = holderWeights(history);
+    const weights = holderWeights(history, duration);
     const digest = fingerprint({
       ...history, accounts: [...history.accounts].sort((a, b) => order(a.id, b.id)),
       excludedOwners: [...history.excludedOwners].sort(),
@@ -225,7 +250,7 @@ export function openSimulation(input: Policy, now: () => bigint) {
     });
     const pools = lots.filter(l => l.purpose === "holder-pool" && l.occurred >= history.start && l.occurred < history.end);
     if (sum) for (const pool of pools) {
-      for (const h of holders) lot(pool.source, pool.occurred, h.instruction, "holder", scale(pool.remaining, h.w, sum));
+      for (const h of holders) lot(pool.source, pool.version, pool.occurred, h.instruction, "holder", scale(pool.remaining, h.w, sum));
       pool.remaining = exact(0n);
     }
     closes.set(history.start, digest);
@@ -243,11 +268,21 @@ export function openSimulation(input: Policy, now: () => bigint) {
       compare(scale(exact(price.centsPerUnit.numerator, price.centsPerUnit.denominator), r.amount, 1n), exact(p.thresholdCents)) >= 0n,
       "threshold unavailable");
     check(balance("beneficiary-liabilities", "available") >= r.amount, "insufficient backing");
+    check(![...claims.values()].some(c => c.request.id === r.id), "request already consumed");
     let need = exact(r.amount);
+    const eligible = lots.filter(l => (l.purpose === "creator" || l.purpose === "holder") &&
+      l.instruction === r.beneficiaryInstructionId)
+      .sort((a, b) => order(a.occurred, b.occurred) || order(a.source, b.source));
+    const totals = new Map<string, Exact>();
+    for (const l of eligible) {
+      totals.set(l.version, plus(totals.get(l.version) ?? exact(0n), minus(l.remaining, l.locked)));
+    }
+    const group = [...totals].find(([, total]) => compare(total, need) >= 0);
+    check(group, "insufficient eligible rights");
     const parts = [];
-    for (const l of [...lots].sort((a, b) => order(a.occurred, b.occurred) || order(a.source, b.source))) {
+    for (const l of eligible) {
       if (!need.numerator) break;
-      if ((l.purpose !== "creator" && l.purpose !== "holder") || l.instruction !== r.beneficiaryInstructionId) continue;
+      if (l.version !== group[0]) continue;
       const free = minus(l.remaining, l.locked);
       const amount = compare(need, free) < 0n ? need : free;
       if (amount.numerator) parts.push({ lot: l, amount });
@@ -266,20 +301,60 @@ export function openSimulation(input: Policy, now: () => bigint) {
   function reserve(r: ClaimRequest, price: Price, grant: Grant) {
     const old = claims.get(r.idempotencyKey);
     if (old) {
-      check(fingerprint(old.request) === fingerprint(r) && fingerprint(old.grant) === fingerprint(grant), "claim key conflict");
+      check(fingerprint(old.request) === fingerprint(r) && fingerprint(old.grant) === fingerprint(grant) &&
+        fingerprint(old.price) === fingerprint(price), "claim key conflict");
       return;
     }
     const parts = plan(r, price, grant);
     const storedGrant = structuredClone(grant);
     const request = structuredClone(r);
+    const storedPrice = structuredClone(price);
     for (const part of parts) part.lot.locked = plus(part.lot.locked, part.amount);
     move(r.idempotencyKey, "beneficiary-liabilities", "available", "reserved", r.amount);
     usedGrants.add(grant.id);
-    claims.set(r.idempotencyKey, { request, parts, grant: storedGrant });
+    claims.set(r.idempotencyKey, { request, parts, grant: storedGrant, price: storedPrice });
   }
-  function settle(e: Delivery) {
+  /** Prepare independent legs together. A failed reservation unwinds only this call's new locks. */
+  function reserveBatch(legs: readonly { request: ClaimRequest; price: Price; grant: Grant }[]) {
+    check(!held && legs.length > 0, "empty or unavailable batch");
+    const keys = legs.map(l => l.request.idempotencyKey);
+    check(new Set(keys).size === keys.length, "duplicate batch leg");
+    const start = journal.length;
+    const added: string[] = [];
+    try {
+      for (const leg of legs) {
+        const key = leg.request.idempotencyKey;
+        const existing = claims.has(key);
+        reserve(leg.request, leg.price, leg.grant);
+        if (!existing) added.push(key);
+      }
+    } catch (error) {
+      for (const key of added) {
+        const c = claims.get(key)!;
+        for (const part of c.parts) part.lot.locked = minus(part.lot.locked, part.amount);
+        usedGrants.delete(c.grant.id);
+        claims.delete(key);
+      }
+      journal.length = start;
+      throw error;
+    }
+  }
+  /** Synthetic one-use handoff witness. No transaction or external dispatch. */
+  function handoff(request: ClaimRequest, price: Price, grant: Grant) {
+    const key = request.idempotencyKey;
+    const c = claims.get(key);
+    const t = now();
+    check(!held && c && !handedOff.has(key) && !released.has(key) && !receipts.has(key) &&
+      fingerprint(c.request) === fingerprint(request) && fingerprint(c.grant) === fingerprint(grant) &&
+      fingerprint(c.price) === fingerprint(price) && grant.issued <= t && t < grant.expires &&
+      price.issued <= t && t < price.expires, "handoff unavailable");
+    handedOff.add(key);
+  }
+  function settle(observation: Delivery) {
+    const e = fixtureDeliveryEvidence.read(observation);
     const event = inspect("delivery", e);
     if (event.duplicate) return;
+    check(!held, "custody unavailable");
     const claim = claims.get(e.claimKey);
     check(claim, "no reserved claim");
     const r = claim.request;
@@ -311,11 +386,33 @@ export function openSimulation(input: Policy, now: () => bigint) {
     released.add(e.claimKey);
     event.commit();
   }
+  function reserveExpenses(intent: string) {
+    check(!held && budget && intent === budget.intent, "unapproved expense intent");
+    if (expenseApproved) return;
+    check(balance("bark-operating-money", "available") >= budget.maximum, "insufficient operating backing");
+    move(intent, "bark-operating-money", "available", "reserved", budget.maximum);
+    expenseApproved = true;
+  }
+  function recordExpense(observation: Delivery) {
+    const e = fixtureDeliveryEvidence.read(observation);
+    const event = inspect("operating-expense", e);
+    if (event.duplicate) return;
+    check(!held && budget && expenseApproved && e.claimKey === budget.intent, "unreserved expense");
+    if (e.source !== p.vault || e.destination !== budget.destination || typeof e.sourceDebit !== "bigint" ||
+      e.sourceDebit <= 0n || e.sourceDebit !== e.spendableCredit || e.otherDeltas.length !== 0 ||
+      e.sourceDebit > balance("bark-operating-money", "reserved")) {
+      faults.push({ effect: structuredClone(e), reason: "unexplained expense" });
+      event.commit();
+      quarantine("unexplained expense");
+    }
+    move(e.effectId, "bark-operating-money", "reserved", "external", e.sourceDebit);
+    event.commit();
+  }
   function snapshot() {
     return structuredClone({
-      held, faults, consumedGrants: [...usedGrants].sort(), lots: [...lots].sort((a, b) => order(a.source, b.source) || order(a.instruction, b.instruction)),
+      held, faults, handedOff: [...handedOff].sort(), consumedGrants: [...usedGrants].sort(), lots: [...lots].sort((a, b) => order(a.source, b.source) || order(a.instruction, b.instruction)),
       journal, receipts: [...receipts.values()]
     });
   }
-  return { accrue, collect, close, canClaim, reserve, settle, release, balance, snapshot };
+  return { accrue, collect, close, canClaim, reserve, reserveBatch, handoff, settle, release, reserveExpenses, recordExpense, balance, snapshot };
 }

@@ -3,7 +3,7 @@ import { check } from "./exact.js";
 import { openSimulation, type Policy } from "./session.js";
 
 type Session = ReturnType<typeof openSimulation>;
-type Operation = "accrue" | "collect" | "close" | "reserve" | "settle" | "release";
+type Operation = "accrue" | "collect" | "close" | "reserve" | "settle" | "release" | "reserveExpenses" | "recordExpense" | "reserveBatch" | "handoff";
 export type Command = { [K in Operation]: { kind: K; args: Parameters<Session[K]> } }[Operation];
 
 function apply(session: Session, command: Command) {
@@ -13,6 +13,10 @@ function apply(session: Session, command: Command) {
     case "close": return session.close(...command.args);
     case "reserve": return session.reserve(...command.args);
     case "settle": return session.settle(...command.args);
+    case "reserveBatch": return session.reserveBatch(...command.args);
+    case "handoff": return session.handoff(...command.args);
+    case "reserveExpenses": return session.reserveExpenses(...command.args);
+    case "recordExpense": return session.recordExpense(...command.args);
     case "release": return session.release(...command.args);
     default: throw new Error("unknown operation");
   }
