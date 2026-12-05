@@ -6,6 +6,8 @@ import { Amount, EvidenceChip, InfoDialog, ReadBoundary, ReadTable, Search, Stat
 import { readExamples, ReadStatus, type Example } from "./read-status.js";
 import { ReleaseScreen, titles, type Page } from "./screens.js";
 
+import { isReleaseTwo, PaperBanner, ReleaseTwoScreen } from "./release-two.js";
+
 const densities = ["Simple", "Balanced", "Advanced"] as const;
 type Density = typeof densities[number];
 function savedDensity(): Density {
@@ -88,7 +90,13 @@ export function App() {
     let current = true;
     readDiscovery().then(data => { if (current) setRead({status:"ready", data}); },
       () => { if (current) setRead({status:"error"}); });
-    const onHash = () => { navigate(route()); document.getElementById("content")?.focus(); };
+    let previousPage = route();
+    const paperMode = (name:string)=>name==="paper" || name==="practice";
+    const onHash = () => {
+      const next = route();
+      if (paperMode(previousPage)!==paperMode(next)) rebind(n=>n+1);
+      previousPage=next;
+      navigate(next); document.getElementById("content")?.focus(); };
     const clearVisit = () => { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); };
     const restored = (event:PageTransitionEvent) => { if (event.persisted) clearVisit(); };
     const network = () => {setOffline(!navigator.onLine); clearVisit();};
@@ -105,29 +113,33 @@ export function App() {
   }
   return <div data-density={density}><a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById("content")?.focus(); }}>Skip to content</a>
     <header><span className="brand"><b aria-hidden="true">✦</b> Bark</span><span>Night Orchard</span>
-      <span className="scope">Simulation · Demo · Synthetic</span></header>
+      <span className="scope">Simulation · {page==="paper" || page==="practice" ? "Paper" : "Demo"} · Synthetic</span></header>
     <div className="layout"><aside><nav aria-label="Workspace"><a href="#register" aria-current={page==="register" ? "page" : undefined}>Project register</a>
-      {(["studio","activity","account","support"] as const).map(key=><a href={"#"+key} key={key} aria-current={page===key ? "page" : undefined}>{titles[key]}</a>)}
+      {(["studio","activity","account","support","market"] as const).map(key=><a href={"#"+key} key={key} aria-current={page===key ? "page" : undefined}>{titles[key]}</a>)}
       <a href="#reference" aria-current={page==="reference" ? "page" : undefined}>Read model reference</a></nav>
       <InfoDialog title="Preview details"><p>Private simulation with synthetic observations. Account disconnected.
         Sol 61/62 screen endpoints are unavailable. Financial actions are blocked.</p><label>Fixture read condition<select value={example} onChange={event=>{
           const next = event.target.value as Example;
           chooseExample(next);
-          if (next==="denied") { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); }
+          if (["denied","expired","mismatch"].includes(next)) { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); }
         }}>{Object.entries(readExamples).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label></InfoDialog></aside>
       <main id="content" tabIndex={-1}><div className="title"><div><p className="kicker">Night Orchard / Workspace</p>
         <h1>{page==="missing" ? "Record not available" : titles[page]}</h1></div>
-        <label>Display density<select disabled={page==="project" || page==="studio"} value={density} onChange={e => apply(e.target.value as Density)}>
+        <label>Display density<select disabled={page==="project" || page==="studio" || page==="terminal"} value={density} onChange={e => apply(e.target.value as Density)}>
           {densities.map(d => <option key={d}>{d}</option>)}</select></label></div>
         <section className="disclosures" aria-label="Workspace disclosures">{page!=="register" && page!=="reference" &&
           <><div><h2>Identity</h2><p>{showRecords && ["project","lifecycle","claims","community"].includes(page) ? project ?? "No project binding" : "No verified binding"}</p></div>
           <div><h2>Authority</h2><p>Unverified · No spending grant</p></div></>}<div><h2>Access</h2><p>Read only · Disconnected</p></div>
           <div><h2>Warnings</h2><p>Synthetic observations</p></div><div><h2>Fees</h2><p><Amount value={{status:"frontier-pending",item:"F3"}}/></p></div></section>
+        {(page==="paper" || page==="practice") && <PaperBanner/>}
         {offline && <StateBanner state="stale">Offline. Historical synthetic records only. No requests queued.</StateBanner>}
+        {page==="terminal" && <p role="note">Non-binding route preview · Simulation only</p>}
         {page!=="missing" && <ReadStatus example={example} page={page}/>}
         <ReadBoundary key={page}>{!showRecords ? null : page==="missing" ? <p>Screen unavailable.</p> : page==="reference" ? <Reference/> : page!=="register" ? null : read.status==="ready" ? <Register data={read.data} select={selectProject} filters={filters} change={changeFilters}/> :
           <StateBanner state={read.status==="error" ? "error" : "loading"}>Discovery observation {read.status==="error" ? "unavailable." : "requested."}</StateBanner>}</ReadBoundary>
         <ReadBoundary key={JSON.stringify([generation,project])}><ReleaseScreen page={page==="missing" || (!showRecords && page!=="review") ? "reference" : page} project={project}
           stage={(read.status==="ready" && read.data.evidence.state==="observed" && read.data.evidence.value.items.find(row=>row.id===project)?.facts.stage.value) || "Unknown"}/></ReadBoundary>
+        {isReleaseTwo(page) && showRecords && !offline && example!=="offline" && <ReadBoundary key={JSON.stringify([page,generation,project,example])}>
+          <ReleaseTwoScreen page={page} project={project} select={selectProject}/></ReadBoundary>}
         <Toast message={notice}/></main></div></div>;
 }

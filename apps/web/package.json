@@ -13,13 +13,19 @@
   },
   "scripts": {
     "preview": "node dist/src/preview.js",
-    "test:browser": "node --test test/browser.mjs test/release.mjs"
+    "test:browser": "node --test test/browser.mjs test/release.mjs test/release-two.mjs"
   },
   "dependencies": {
     "@bark/api-client": "0.1.0",
     "@bark/frontier-gates": "0.1.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@bark/community": "0.1.0",
+    "@bark/evidence": "0.1.0",
+    "@bark/market": "0.1.0",
+    "@bark/paper": "0.1.0",
+    "@bark/project": "0.1.0",
+    "@bark/projection": "0.1.0"
   },
   "devDependencies": {
     "@types/react": "19.2.14",

@@ -23,3 +23,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:packages/frontier-*/ | e3ae075a47d27e1362f42f0edcf74ec7bf1f8d28d818320ed221444cced33d9d | cafed1c | A16 scoped terms and retention simulation plus fail-closed eligibility checks at F9 rehearsal boundaries | frontier review: pending |
 | whole:apps/ | 63495096976b2e0915b48474bf06b1801215072819c04cd6769b1df3937887f3 | c639c14 | A18 fixture-only Night Orchard workspace on the runner base | frontier review: pending |
 | whole:apps/ | 9ceec4f9ad406579e96eae93dc1871452f655eb9463621ef48a68d1bb36fe0ab | 7068cff | A19 synthetic launchpad screens, fixture reads and disclosure journey checks on the runner base | frontier review: pending |
+| whole:apps/ | a719e3931aaadda570b9b3a8710f3d2f79fea4af63cece423ac3bdabb08f6553 | c8bf2e5 | A20 synthetic release-two screens, scoped fixture reads, isolated paper history and disclosure tests | frontier review: pending |

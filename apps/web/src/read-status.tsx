@@ -7,7 +7,7 @@ export const readExamples = {
   loading: "Loading", empty: "Observed empty result", partial: "Partial coverage", unknown: "Unknown",
   unavailable: "Source unavailable", conflicting: "Conflicting sources", stale: "Stale",
   invalid: "Invalid response", missing: "Record unavailable", offline: "Offline",
-  limited: "Rate limited", denied: "Scope denied", pending: "Frontier pending",
+  expired:"Session expired", mismatch:"Scope or mode mismatch", limited: "Rate limited", denied: "Scope denied", pending: "Frontier pending",
 } as const;
 export type Example = keyof typeof readExamples;
 const observations: Record<Exclude<Example,"archive">,readonly [ReadState,string]> = {
@@ -22,6 +22,8 @@ const observations: Record<Exclude<Example,"archive">,readonly [ReadState,string
   missing:["error","Record not available."],
   offline:["stale","Offline. Reads paused. No requests queued."],
   limited:["blocked","Request limit reached. Reset time unknown. Await a later explicit refresh."],
+  expired:["blocked","Session expired. Revalidation required."],
+  mismatch:["blocked","The response belongs to a different scope or mode."],
   denied:["blocked","Eligibility not established. This record is unavailable for this context."],
   pending:["frontier-pending","This capability is unavailable in this build."],
 };

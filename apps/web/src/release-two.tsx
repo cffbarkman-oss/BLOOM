@@ -1,0 +1,172 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { BarkApiClient, type MarketProject, type MarketSearch, type ResearchCoverage } from "@bark/api-client";
+import { StateBanner } from "./components.js";
+import type { PaperArchive } from "./release-two-fixture.js";
+
+export const releaseTwoTitles = {
+  market:"Marketplace", terminal:"Market project", intelligence:"Project intelligence", watchlist:"Watchlist",
+  social:"Social project hub", profile:"Social profile", moderation:"Moderation and appeals",
+  paper:"Paper account", practice:"Paper trade archive", listing:"Listing review", embed:"Embedded chart",
+} as const;
+type Screen = keyof typeof releaseTwoTitles;
+export function isReleaseTwo(page:string):page is Screen {return Object.hasOwn(releaseTwoTitles,page);}
+const paperLabel = "Paper — simulated results only; not live or verified performance.";
+export function PaperBanner() {return <p className="scope" role="note">{paperLabel}</p>;}
+
+function Links({pages}:{pages:Screen[]}) {
+  return <nav className="related" aria-label="Release two destinations">{pages.map(page=>
+    <a key={page} href={"#"+page}>{releaseTwoTitles[page]}</a>)}</nav>;
+}
+async function fixtureFetch(url:RequestInfo|URL, init?:RequestInit) {
+  const response = await fetch(url,{...init,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
+  if (response.ok && response.headers.get("x-bark-synthetic")!=="true") throw Error("Source qualification missing");
+  return response;
+}
+function Read<T>({load,children}:{load:(client:BarkApiClient,signal:AbortSignal)=>Promise<T>;children:(data:T)=>ReactNode}) {
+  const [result,set] = useState<{data:T}|{failed:true}|null>(null);
+  // Callers key this panel by every input to the read. A new binding discards the old result.
+  useEffect(()=>{
+    const controller = new AbortController();
+    const client = new BarkApiClient(window.location.origin,(url,init)=>fixtureFetch(url,{...init,signal:controller.signal}));
+    load(client,controller.signal).then(data=>{if (!controller.signal.aborted) set({data});},
+      ()=>{if (!controller.signal.aborted) set({failed:true});});
+    return ()=>controller.abort();
+  },[]);
+  if (!result) return <StateBanner state="loading">Reading the selected fixture observation.</StateBanner>;
+  if ("failed" in result) return <StateBanner state="error">Fixture record unavailable for this view.</StateBanner>;
+  return <>{children(result.data)}</>;
+}
+type Observation = {state:string;source:string|null;observedAt:number|null;method:string;coverage:ResearchCoverage;value:unknown};
+function Fact({label,item,display}:{label:string;item:Observation;display?:ReactNode}) {
+  const value = display ?? (typeof item.value==="number" || typeof item.value==="string" ? String(item.value) : "Observed");
+  return <div><dt>{label}</dt><dd>{item.state==="observed" ? value : item.state}
+    <small>{item.source ?? "Source unknown"} · {item.method} · {item.observedAt===null ? "Time unknown" : new Date(item.observedAt*1000).toISOString()}</small>
+    <small>Examined {item.coverage.examined ?? "unknown"} / {item.coverage.total ?? "unknown"} · Freshness not established</small></dd></div>;
+}
+function Market({select}:{select:(id:string)=>void}) {
+  const [query,edit] = useState(""), [sort,order] = useState<MarketSearch["sort"]>("recency");
+  const [search,apply] = useState({q:"",sort}), [invalid,fail] = useState(false);
+  return <section className="card"><h2>Listed project snapshot</h2><p>Assumed admission requires observed Bark launch origin. Listing describes catalog status only.</p>
+    <form onSubmit={e=>{e.preventDefault();const bad=query.trim().length>128 || /[\u0000-\u001f\u007f]/.test(query);fail(bad);if (!bad) apply({q:query.trim(),sort});}}>
+      <label>Public token search<input type="search" value={query} onChange={e=>edit(e.target.value)}/></label>
+      <label>Order by<select value={sort} onChange={e=>order(e.target.value as MarketSearch["sort"])}>
+        <option value="recency">Last activity</option><option value="volume">Reported volume</option>
+        <option value="holders">Observed holders</option><option value="graduationProgress">Graduation progress</option></select></label>
+      {invalid && <p role="alert">Use up to 128 characters without control characters.</p>}<button>Search catalog</button>
+      <button type="button" onClick={()=>{edit("");order("recency");apply({q:"",sort:"recency"});fail(false);}}>Reset search</button></form>
+    <Read key={JSON.stringify(search)} load={c=>search.q ? c.request("GET /market/search",{query:search}) : c.request("GET /market/discovery",{query:{sort:search.sort}})}>
+      {data=>data.state!=="observed" ? <StateBanner state="partial">Catalog observations {data.state}.</StateBanner> : <>
+        <p role="status">{data.results.length} matches displayed · snapshot limit 50 · unknown ranking inputs last</p>
+        {!data.results.length && <p>No listed matches in this snapshot.</p>}
+        {data.results.map(row=><article key={row.id}><h3><a href="#terminal" onClick={()=>select(row.id)}>{row.name.value ?? row.id} · {row.address.value?.address ?? "Address unknown"}</a></h3>
+          <p>{row.match} · {row.commitment} · {row.listing.value?.status ?? "Listing unknown"}</p><dl className="facts">
+          <Fact label="Ranking input" item={row.rankingInputs[data.sort]}/></dl></article>)}</>}</Read>
+    <Links pages={["watchlist","social","paper","listing","embed"]}/></section>;
+}
+function Preview({project}:{project:MarketProject}) {
+  const [amount,edit] = useState(""),[request,set] = useState(""),[invalid,fail] = useState(false);
+  const mint=project.address.value?.address;
+  return <section><h2>Non-binding route preview</h2><p>Simulation · Read-only venue observation. Prices and costs may change.</p>
+    {!mint || project.listing.value?.status!=="listed" ? <p>Route unavailable for this project.</p> : <>
+      <form onSubmit={e=>{e.preventDefault();const valid=/^[1-9][0-9]{0,127}$/.test(amount);fail(!valid);set(valid ? amount : "");}}>
+        <label>Input base units · fixture-credit · 0 decimals<input inputMode="numeric" value={amount} onChange={e=>{edit(e.target.value);set("");fail(false);}}/></label>
+        <p>Output · {mint} · synthetic token · 0 decimals</p>{invalid && <p role="alert">Enter 1 to 128 digits starting with a nonzero digit.</p>}
+        <button>Preview route</button></form>{request && <Read key={request} load={async c=>{
+          const query={amount:request,inputMint:"fixture-credit",outputMint:mint,network:"simulation"} as const;
+          const result=await c.request("GET /market/projects/:projectId/quote",{params:{projectId:project.id},query});
+          const preview=result.preview;
+          if (!preview || result.projectId!==project.id || result.listing.value?.status!=="listed" ||
+              Object.entries(query).some(([k,v])=>preview.request[k as keyof typeof query]!==v) ||
+              (preview.quote.inAmount.state==="observed" && preview.quote.inAmount.value!==request)) throw Error("Unbound preview");
+          return preview;
+        }}>{preview=><><dl className="facts">{Object.entries({...preview.quote,...preview.fees,...preview.expiry}).map(([key,fact])=>
+          <Fact key={key} label={key} item={fact}/>)}</dl><p>All-in cost and validity unknown. Authorization unavailable.</p></>}</Read>}</>}
+    <a href="#project">Open launchpad curve terminal</a></section>;
+}
+function Project({id}:{id:string}) {
+  return <Read load={async c=>{const p=await c.request("GET /market/projects/:projectId",{params:{projectId:id}});
+    if(p.id!==id) throw Error("Project mismatch");return p;}}>{p=><section className="card">
+    <h2>{p.name.value ?? p.id}</h2><p>{p.address.value?.chain} · {p.address.value?.address ?? "Address unknown"} · {p.commitment}</p>
+    <dl className="facts"><Fact label="Listing status" item={p.listing} display={p.listing.value?.status}/>
+      <Fact label="Observed stage" item={p.stage}/><Fact label="Indicative USD price" item={p.priceUsd}/>
+      <Fact label="Indicative USD liquidity" item={p.liquidityUsd}/><Fact label="Price series" item={p.chart}/>
+      <Fact label="Trade history" item={p.history} display={p.history.value?.length===0 ? "No recorded trades in this series" : undefined}/></dl>
+    {p.chart.value && <table><caption>One-minute indicative candles · {p.address.value?.address} / fixture-credit · Synthetic</caption>
+      <thead><tr>{["UTC","Open / high / low / close","Base volume (0 decimals)","Quote volume (0 decimals)"].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
+      <tbody>{p.chart.value.candles.map(row=><tr key={row.time}><th scope="row">{new Date(row.time*1000).toISOString()}</th>
+        <td>{[row.open,row.high,row.low,row.close].join(" / ")}</td><td>{row.volumeBase} {p.address.value?.address}</td><td>{row.volumeQuote} {row.quoteMint}</td></tr>)}</tbody></table>}
+    <Preview project={p}/><Links pages={["intelligence","social","paper","listing","market"]}/></section>}</Read>;
+}
+function Intelligence({id}:{id:string}) {
+  const params={projectId:id};
+  return <section className="card"><h2>{id} evidence</h2><Read load={async c=>{
+    const v=await c.request("GET /market/projects/:projectId/evidence",{params});if(v.projectId!==id) throw Error("Scope mismatch");return v;
+  }}>{v=><><h3>Research observations</h3><dl className="facts">{v.bundle?.entries.map((entry,i)=>
+    <Fact key={i} item={entry} label={entry.kind+" · "+entry.method}/>)}</dl><p>Detector calibration unavailable. Developer attribution withheld.</p></>}</Read>
+    <h3>Holder population</h3><Read load={async c=>{const v=await c.request("GET /market/projects/:projectId/holders",{params});
+      if(v.projectId!==id) throw Error("Scope mismatch");return v;}}>{v=><dl className="facts">
+      <Fact label="Token account snapshot" item={v.snapshot} display={v.snapshot.value && "Truncated token-account sample · "+v.snapshot.value.snapshotReference}/><Fact label="Independent holder count" item={v.holderCount}/>
+      {v.snapshot.value?.accounts.map(row=><div key={row.address}><dt>{row.address}</dt><dd>{row.amount} base units · {id} synthetic token · 0 decimals · Owner {row.owner ?? "unknown"}</dd></div>)}
+      <Fact label="Supply coverage" item={v.supplyCoverage} display={v.supplyCoverage.value && v.supplyCoverage.value.numerator+"/"+v.supplyCoverage.value.denominator}/></dl>}</Read>
+    <Links pages={["terminal","market"]}/></section>;
+}
+function Social({page,project}:{page:"social"|"profile"|"moderation";project:string|null}) {
+  if (page==="social" && project!=="Orchard Almanac" && project!=="Copper Finch") return <section className="card">
+    <h2>Select a listed project</h2><p>Each project has its own discussion.</p><Links pages={["market","profile","moderation"]}/></section>;
+  const assetId=project==="Orchard Almanac" ? "fixture-ALM" : "fixture-FIN";
+  if (page==="social") return <section className="card"><h2>{project} · Project discussion</h2><a href="#community">Open creator announcements and moderated chat</a>
+    <p>Public statements visible to the synthetic reader. Creator verification unknown.</p><Read load={c=>c.request("GET /social/feed/asset/:assetId",{params:{assetId}})}>
+      {feed=><>{feed.items.length===0 && <p>No visible statements in this snapshot.</p>}{feed.items.map(post=><article key={post.id}>
+        <h3>{post.statement}</h3><p>{post.content.map(n=>n.text).join("")}</p><small>{new Date(post.createdAt*1000).toISOString()} · Project feed · Partial coverage · Freshness unknown</small></article>)}</>}</Read>
+    <Links pages={["profile","moderation","market"]}/></section>;
+  if (page==="profile") return <section className="card"><h2>Visible profile</h2><Read load={c=>c.request("GET /social/profiles/:principalId",{params:{principalId:"fixture-author"}})}>
+    {p=><><h3>{p.displayName}</h3><p>{p.bio.map(n=>n.text).join("")}</p><p>Visibility · {p.privacy.visibility}</p></>}</Read>
+    <dl className="facts">{["Participation reputation","Verified performance","Subscription status"].map(label=><div key={label}><dt>{label}</dt><dd>Unknown · No scoped observation</dd></div>)}</dl>
+    <p>Mute and block preferences require the owner’s session.</p><Links pages={["social","moderation"]}/></section>;
+  return <section className="card"><h2>Own moderation records</h2><Read load={c=>c.request("GET /social/moderation",{})}>
+    {actions=>actions.length ? actions.map(item=><p key={item.action.id}>{item.action.action} · {item.state} · {item.action.ground} · {item.action.reason} · {new Date(item.action.createdAt*1000).toISOString()}</p>) : <p>No actions in this reader’s fixture view.</p>}</Read>
+    <h3>Own appeals</h3><Read load={c=>c.request("GET /social/appeals",{})}>{items=>items.length ? items.map(item=><p key={item.appeal.id}>Appeal {item.state} · {new Date(item.appeal.createdAt*1000).toISOString()}</p>) : <p>No appeals in this reader’s fixture view.</p>}</Read>
+    <p>Moderator audit and reviewer decisions require separate grants.</p><a href="#support">Open support inbox</a></section>;
+}
+async function readPaper(signal:AbortSignal):Promise<PaperArchive> {
+  const res=await fixtureFetch("/fixtures/paper",{signal});
+  if (!res.ok) throw Error("Archive unavailable");
+  const p=await res.json();
+  if (p?.synthetic!==true || p.mode!=="paper" || p.model!=="reference-naive" || p.receipt!=="fill-recorded" ||
+      !Number.isSafeInteger(p.seed) || p.seed<0 || p.seed>0xffffffff || !Number.isSafeInteger(p.delayMs) || p.delayMs<0 ||
+      p.previousStatus!=="retired" || p.nextStatus!=="active" || p.quoteAsset!=="paper-usd-cent" || p.asset!=="paper-finch" ||
+      ![p.previousCash,p.nextCash,p.allIn,p.quantity].every(v=>typeof v==="string" && /^(0|[1-9][0-9]*)$/.test(v)) ||
+      typeof p.at!=="string" || new Date(p.at).toISOString()!==p.at) throw Error("Invalid paper archive");
+  return p;
+}
+function Paper({practice}:{practice:boolean}) {
+  const [detail,show]=useState(false);
+  return <section className="card"><h2>{practice ? "Illustrative simulated order" : "Private reference ledger"}</h2>
+    <Read load={(_,signal)=>readPaper(signal)}>{p=><><p>Paper · Synthetic archive · {p.at} · One recorded example · Freshness not established</p>
+      <p>{p.model} · Model seed {p.seed} · Fixed simulated latency {p.delayMs} ms. Uses the supplied all-in fictional quote. Additional impact, queue and liquidity are unmodelled.</p>
+      {practice ? <><h3>Archived buy review</h3><p>Simulated receipt · {p.quantity} base units of {p.asset}, 0 decimals</p>
+        <p>All-in simulated debit · {p.allIn} base units of {p.quoteAsset}, 2 decimals</p>
+        <button aria-expanded={detail} onClick={()=>show(!detail)}>Inspect ledger receipt</button>
+        {detail && <p>Simulated fill recorded · {p.at} · {p.receipt}. Paper only.</p>}
+        <p>New order unavailable. The host has no qualified paper quote expiry or single-use review binding.</p></> :
+        <><h3>Active paper account</h3><p>Fictional cash · {p.nextCash} base units of {p.quoteAsset}, 2 decimals</p>
+        <h3>Performance</h3><p>Period valuations and marks unavailable. Flow-neutral PnL, time-weighted return and XIRR unknown.</p>
+        <button aria-expanded={detail} onClick={()=>show(!detail)}>Inspect reset history</button>
+        {detail && <p>Prior account · {p.previousStatus} · Ending cash {p.previousCash} base units of {p.quoteAsset}, 2 decimals.
+          Recorded reset opened a separate {p.nextStatus} account. The prior receipts remain readable.</p>}</>}
+      <Links pages={practice ? ["paper"] : ["practice","market"]}/></>}</Read></section>;
+}
+export function ReleaseTwoScreen({page,project,select}:{page:Screen;project:string|null;select:(id:string)=>void}) {
+  switch(page) {
+    case "market":return <Market select={select}/>;
+    case "terminal":case "intelligence":return project ? (page==="terminal" ? <Project id={project}/> : <Intelligence id={project}/>) :
+      <section className="card"><p>Select a listed project to inspect its observations.</p><Links pages={["market"]}/></section>;
+    case "profile":case "social":case "moderation":return <Social page={page} project={project}/>;
+    case "paper":case "practice":return <Paper practice={page==="practice"}/>;
+    case "watchlist":return <section className="card"><h2>Watched projects</h2><p>No bound watchlist account. Membership unknown.</p>
+      <h3>Alert preferences</h3><StateBanner state="blocked">Alert evaluation and delivery disabled under assumed Q14 off.</StateBanner><Links pages={["market"]}/></section>;
+    case "listing":return <section className="card"><h2>Listing operations and appeals</h2><p>Assumed policy · Only projects with observed Bark launch origin may enter this catalog.</p>
+      <StateBanner state="blocked">No listing administrator grant. Delisting grounds, appeal assignment and relisting policy await Q07.</StateBanner><Links pages={["market"]}/><a href="#support">Open support inbox</a></section>;
+    case "embed":return <section className="card"><h2>Partner frame access</h2><StateBanner state="blocked">Embed disabled under assumed Q14 off. Partner and framing origin unqualified.</StateBanner></section>;
+  }
+}
