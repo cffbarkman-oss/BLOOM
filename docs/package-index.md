@@ -47,7 +47,7 @@ checks coverage and required sections for both locations.
 | [@bark/eval](../packages/eval/README.md) | Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices. | 141 | @bark/stream | #25 |
 | [@bark/evidence](../packages/evidence/README.md) | Typed provenance, coverage and model limitations for market research observations. | 112 | - | - |
 | [@bark/execution](../docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | 58 | @bark/alerts, @bark/solana | #4, #17 |
-| [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 6 | - | - |
+| [@bark/frontier](../packages/frontier/README.md) | Shared pending-frontier error identity and fail-closed denial contract. | 14 | - | - |
 | [@bark/frontier-compliance](../docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | 7 | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market | - |
 | [@bark/frontier-curve](../docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | 6 | @bark/frontier-gates | - |
 | [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 8 | @bark/frontier-gates | - |
@@ -97,7 +97,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 14 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 66 packages, 3809 tests.
+**Totals:** 66 packages, 3817 tests.
 
 ## Package READMEs
 
@@ -466,9 +466,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/frontier` ([src/index.ts](../packages/frontier/src/index.ts))
-  - Declared: `FrontierDenial`, `FrontierItem`, `FrontierPendingError`, `FrontierQuestion`, `frontierDeny`, `isFrontierPending`.
+  - Declared: `FrontierDenial`, `FrontierItem`, `FrontierPendingError`, `FrontierQuestion`, `OwnerQuestionN`, `frontierDeny`, `isFrontierPending`.
   - From [src/registry.ts](../packages/frontier/src/registry.ts): `FrontierRegistryRow`, `readFrontierRegistry`.
   - From [src/gate.ts](../packages/frontier/src/gate.ts): `FrontierGate`, `OwnerDecision`, `isAnswered`.
+  - From [src/decision.ts](../packages/frontier/src/decision.ts): `requireOwnerDecision`.
 
 **Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (2 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
 

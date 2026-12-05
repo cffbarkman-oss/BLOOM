@@ -349,6 +349,9 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/project-docs.mjs](../../scripts/project-docs.mjs)
 - [scripts/project-docs.test.mjs](../../scripts/project-docs.test.mjs)
 - [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs)
+- [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs)
+- [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs)
+- [scripts/recon-fence-sites.synthetic.test.mjs](../../scripts/recon-fence-sites.synthetic.test.mjs)
 - [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs)
 - [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs)
 - [scripts/recorded-corpus.synthetic.test.mjs](../../scripts/recorded-corpus.synthetic.test.mjs)
@@ -528,6 +531,8 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs) | `writeFileSync(jsonOut)` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `writeFileSync(path)` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `writeFileSync(path)` |
+| [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs) | `copyFileSync(source, target)` |
+| [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs) | `writeFileSync(TARGET)` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `writeFile(path)` |
 | [scripts/register-git.synthetic.mjs](../../scripts/register-git.synthetic.mjs) | `mkdirSync(dirname(join(root, path)))`, `mkdtempSync(join(tmpdir(), "bark-register.synthetic."))`, `rmSync(root)`, `writeFileSync(join(root, path))` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `writeFileSync(path)` |
@@ -579,6 +584,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `../../../../docs/eval/holdout-latest.json` |
 | [packages/frontier-gates/src/decisions.ts](../../packages/frontier-gates/src/decisions.ts) | `assumptions.json`, `decisions.json` |
 | [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `../../../../docs/frontier/denied-public-keys.json` |
+| [packages/frontier/src/decision.ts](../../packages/frontier/src/decision.ts) | `./decisions.json` |
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `../../../../docs/frontier-todos.md` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `../../config/harness.synthetic.json` |
 | [packages/harness/src/runner.ts](../../packages/harness/src/runner.ts) | `.synthetic.json` |
@@ -641,6 +647,8 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `../docs/programs.json` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `docs/audit/FIX-STATUS.md`, `docs/audit/WAVE2-STATUS.md`, `docs/audit/findings.json`, `docs/recon/final-report.md`, `docs/recon/resume-checkpoint.md`, `docs/state-of-the-project.md` |
 | [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs) | `docs/research/bark-map.md` |
+| [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs) | `../docs/frontier/decisions.json`, `../packages/frontier/dist/src/decisions.json` |
+| [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs) | `docs/frontier/recon-fences.md` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.synthetic.json` |
 | [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs) | `../docs/fixtures/recorded-corpus-manifest.v1.schema.json`, `../docs/fixtures/recorded-corpus-record.v1.schema.json`, `manifest.json` |
 | [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs) | `../docs/fixtures/recorded-tx.schema.json`, `../docs/fixtures/recorded-tx.synthetic.json` |
@@ -948,6 +956,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-wallet/src/proof.ts](../../packages/frontier-wallet/src/proof.ts) | `BigInt`, `Buffer.from` |
 | [packages/frontier-wallet/src/session.ts](../../packages/frontier-wallet/src/session.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-wallet/src/transaction.ts](../../packages/frontier-wallet/src/transaction.ts) | `Buffer.from` |
+| [packages/frontier/src/decision.ts](../../packages/frontier/src/decision.ts) | `JSON.parse`, `URL`, `parseDecisionRegister` |
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `URL` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `URL`, `parseHarnessConfig` |
 | [packages/harness/src/fixtures/lifecycle.synthetic.ts](../../packages/harness/src/fixtures/lifecycle.synthetic.ts) | `BigInt` |
@@ -1176,6 +1185,8 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseIdlAccount`, `parseProgram`, `parseProgramData`, `parseUnambiguousJson`, `validatePin` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `JSON.parse` |
+| [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs) | `URL` |
+| [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs) | `JSON.stringify`, `scanFenceSites` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/recorded-corpus.mjs](../../scripts/recorded-corpus.mjs) | `BigInt`, `JSON.parse`, `URL`, `validateCorpusRecord`, `validateManifestShape` |
 | [scripts/recorded-tx-check.mjs](../../scripts/recorded-tx-check.mjs) | `JSON.parse`, `URL`, `validate` |

@@ -6,6 +6,21 @@
       "fails": "An unknown assumption, unsafe environment read or stale gate register is present."
     },
     {
+      "command": "node scripts/recon-decisions.mjs --check",
+      "proves": "the packaged recon decision data exactly matches the canonical owner register",
+      "fails": "a missing or stale package copy of the canonical register"
+    },
+    {
+      "command": "node scripts/recon-fence-sites.mjs --check",
+      "proves": "the generated owner-decision fence inventory matches statically resolved package, app and script call sites, with test-only calls separated",
+      "fails": "a missing or stale generated call-site register"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/recon-fence-sites.synthetic.test.mjs",
+      "proves": "synthetic direct, alias, namespace and reexport calls are inventoried, unrelated references excluded, and stale inventory rejected",
+      "fails": "a regression in static fence inventory or check mode"
+    },
+    {
       "command": "test \"$(git rev-parse --is-shallow-repository)\" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'",
       "proves": "CI checkout has a non-shallow history and the remote main branch resolves to a commit",
       "fails": "the checkout is shallow, the base ref is absent or Git cannot read it"

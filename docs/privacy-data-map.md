@@ -308,6 +308,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `execution` | `packages/execution/src/sniper.ts` | `f635ffc1f35ed74f-9cd72e4a5f3a057a-5eb8105530bd9322-00e59258df4eb3ea` |
 | `execution` | `packages/execution/src/telegram-flow.ts` | `d40c7b9e3b7c9a1d-906ac6421648aad5-a36972267a2991ef-9d763b6de458af11` |
 | `nonstore` | `packages/frontier/src/index.ts` | `0f8b2e20369e69f8-403c424810fda6b8-f3b282afd1bcdc5a-771b94162d85f979` |
+| `nonstore` | `packages/frontier/src/decision.ts` | `c984877f91a144f7-3c955887d50e09fd-cf0e5121f022f22a-b1c3a94a4842340f` |
 | `nonstore` | `packages/frontier/src/registry.ts` | `ac32646229697b2e-ebf7b597877de83f-5176af071818c045-614a80b2e36a07aa` |
 | `nonstore` | `packages/harness/src/lifecycle-actions.ts` | `6254f9f5fa1e61b9-ff0208c114c08c06-ab8d8ec39c921eea-85c0d0669595515d` |
 | `nonstore` | `packages/harness/src/mock-provider.ts` | `b4abdb3ec2013263-fe4897ace0d2d9e3-a0d90b841e16ebc4-90b717810b2d1d5b` |
@@ -588,6 +589,8 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
 | `nonstore` | `scripts/review-surface.mjs` | `d22057e6f017f927-4b91604038905e33-c000fa73e5d90abb-4532889176a79af9` |
+| `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
+| `nonstore` | `scripts/recon-fence-sites.mjs` | `b91b9a5bbcd1a710-4fdf935f89282d84-3acbb7ea6cc655ff-da8b6e038465f18a` |
 | `nonstore` | `scripts/routes-doc.mjs` | `ff221a06e6c12619-5ba12c52c86e5c6c-c6a9b0c1fe28b421-22474bb29259b62f` |
 | `cli-cache` | `scripts/sample-launchlab.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |

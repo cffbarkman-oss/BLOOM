@@ -2,15 +2,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { isAnswered } from "../src/index.js";
-import type { FrontierGate, FrontierQuestion, OwnerDecision } from "../src/index.js";
+import type { FrontierGate, FrontierQuestion, OwnerDecision, OwnerQuestionN } from "../src/index.js";
 
-test("owner decision registry contains all seventeen unresolved questions with unknown provenance", () => {
+test("owner decision registry contains all seventeen unresolved Q questions and nine owner N questions with unknown provenance", () => {
   const questions: readonly FrontierQuestion[] = [
     "Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09",
     "Q10", "Q11", "Q12", "Q13", "Q14", "Q15", "Q16", "Q17",
   ];
+  const ownerQuestions: readonly OwnerQuestionN[] = [
+    "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9",
+  ];
   const expected: FrontierGate = {
-    decisions: questions.map(question => ({
+    decisions: [...questions, ...ownerQuestions].map(question => ({
       question, status: "unanswered", source: null, date: null,
     })),
   };
