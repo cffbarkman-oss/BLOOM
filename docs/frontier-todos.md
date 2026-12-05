@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**242 markers** (one row per occurrence, in file and line order).
+**246 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -68,7 +68,11 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/cli/test/denomination.synthetic.test.ts:71](../packages/cli/test/denomination.synthetic.test.ts#L71) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/project-cmd.synthetic.test.ts:131](../packages/cli/test/project-cmd.synthetic.test.ts#L131) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/cli/test/read-cmd.synthetic.test.ts:419](../packages/cli/test/read-cmd.synthetic.test.ts#L419) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/src/moderation-workspace.ts:203](../packages/community/src/moderation-workspace.ts#L203) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/src/moderation-workspace.ts:415](../packages/community/src/moderation-workspace.ts#L415) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/social-consent.ts:152](../packages/community/src/social-consent.ts#L152) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/test/moderation-workspace.synthetic.test.ts:295](../packages/community/test/moderation-workspace.synthetic.test.ts#L295) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/test/moderation-workspace.synthetic.test.ts:297](../packages/community/test/moderation-workspace.synthetic.test.ts#L297) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/social-consent.synthetic.test.ts:124](../packages/community/test/social-consent.synthetic.test.ts#L124) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/compliance/src/evaluate.ts:12](../packages/compliance/src/evaluate.ts#L12) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/compliance/src/retention.ts:23](../packages/compliance/src/retention.ts#L23) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -208,7 +212,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/search/src/search.ts:9](../packages/search/src/search.ts#L9) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/search/src/sources.ts:52](../packages/search/src/sources.ts#L52) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/search/src/tokenizer.ts:157](../packages/search/src/tokenizer.ts#L157) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/search/test/sources.synthetic.test.ts:233](../packages/search/test/sources.synthetic.test.ts#L233) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/search/test/sources.synthetic.test.ts:237](../packages/search/test/sources.synthetic.test.ts#L237) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/launchpad/frontier.ts:7](../packages/server/src/routes/launchpad/frontier.ts#L7) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/server/src/routes/launchpad/frontier.ts:9](../packages/server/src/routes/launchpad/frontier.ts#L9) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/src/routes/launchpad/frontier.ts:10](../packages/server/src/routes/launchpad/frontier.ts#L10) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |

@@ -650,6 +650,27 @@
       "notes": "Reads the export only; does not run the seed writer. Versions 1 and 2 are recognized, absent version-1 creator/ledger collections are unknown (null). Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed."
     },
     {
+      "name": "moderation",
+      "subcommands": ["verify"],
+      "summary": "Check a supplied synthetic moderation audit journal's chain and replay without writing",
+      "flags": [
+        "--expected-count <n>",
+        "--expected-head <sha256>",
+        "--json"
+      ],
+      "exits": {
+        "0": "audit chain and replay consistent; supplied checkpoint matches",
+        "2": "usage error",
+        "3": "journal unavailable or empty",
+        "4": "integrity failure (including checkpoint mismatch)"
+      },
+      "example": "bark-recon moderation verify <journal-file> --json",
+      "notes": "Reads a stopped host-owned marked synthetic journal using the community append-only storage codec. Optional --expected-count and --expected-head must be supplied together from a separately retained trusted checkpoint. Without a checkpoint, a self-consistent prefix or complete replacement cannot be detected; success pertains only to the supplied history, not authenticity, original reporter identity, policy approval or real-world authorization. Output contains event count, chain head and checkpoint disposition only. Missing or empty files are unavailable, not known zero-event histories. Never prints source entries, evidence refs, reporter identity, or raw errors; no network calls or writes.",
+      "json": {
+        "covered": true
+      }
+    },
+    {
       "name": "frontier",
       "subcommands": [
         "todos"

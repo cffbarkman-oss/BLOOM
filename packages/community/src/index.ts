@@ -15,3 +15,5 @@ export * from "./social-consent.js";
 export * from "./social-backend.js";
 export { ModerationProjection, assertId, assertReason } from "./moderation-rules.js";
 export type { ActionState, ModerationMutation } from "./moderation-rules.js";
+
+export * from "./moderation-workspace.js";

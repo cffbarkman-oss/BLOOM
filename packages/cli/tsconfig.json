@@ -10,6 +10,6 @@
     { "path": "../solana" },
     { "path": "../pumpfun" },
     { "path": "../market-intel" },
-    { "path": "../pumpswap" }, { "path": "../stream" }, { "path": "../projection" }, { "path": "../harness" }, { "path": "../frontier" }, { "path": "../project" }
+    { "path": "../pumpswap" }, { "path": "../stream" }, { "path": "../projection" }, { "path": "../harness" }, { "path": "../frontier" }, { "path": "../project" }, { "path": "../community" }
   ]
 }

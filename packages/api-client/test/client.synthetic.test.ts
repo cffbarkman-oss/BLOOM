@@ -90,3 +90,22 @@ test("room eligibility response preserves explicit unknown denial", async () => 
     params: { roomId: "synthetic-room" },
   }), denied);
 });
+
+test("social labels are report metadata, not reporter disclosures", async () => {
+  const profile = {
+    id: "synthetic-owner", handle: "synthetic", displayName: "Synthetic profile",
+    bio: [], links: [], privacy: { visibility: "public" }, wallets: [],
+    moderationLabels: [{ ground: "scam-report", status: "reported-not-verified" }],
+  } as const;
+  let body: unknown = profile;
+  const client = new BarkApiClient(fixture.origin, async () => new Response(JSON.stringify(body), {
+    status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" },
+  }));
+  assert.deepEqual(await client.request("GET /social/profiles/:principalId", {
+    params: { principalId: "synthetic-owner" },
+  }), profile);
+  body = { ...profile, moderationLabels: [{ ...profile.moderationLabels[0], reporterId: "synthetic-private" }] };
+  await assert.rejects(client.request("GET /social/profiles/:principalId", {
+    params: { principalId: "synthetic-owner" },
+  }), (error: unknown) => error instanceof ApiClientError && error.code === "invalid-response");
+});

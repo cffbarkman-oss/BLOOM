@@ -17,6 +17,9 @@ export type MarketScope = "public" | "admin";
 /** Social writes require the ordinary read scope AND an explicit host social-write grant. */
 export type SocialScope = "read" | "read+social-write";
 
+/** Host-bound moderation roles are separate from ordinary key scopes. */
+export type ModerationScope = "read+moderation-queue" | "read+moderation-own" | "read+reporter-write" | "read+moderation-staff" | "read+moderation-decision" | "read+appeal-review";
+
 export type Method = "GET" | "POST";
 
 export type AuthMode = "none" | "key";
@@ -46,6 +49,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   searchScope?: "read";
   /** Conditional synthetic tracking with a private principal and explicit metadata-write grant. */
   walletTrackingScope?: SocialScope;
+  /** Synthetic local moderation workspace; staff/independent review are separate grants. */
+  moderationScope?: ModerationScope;
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -317,6 +322,24 @@ export const WALLET_TRACKING_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 120 }, description: "read observed activity for one own tracked address" },
 ];
 
+/** Separate staff queue and affected-user paths; audit export is local-only. */
+export const MODERATION_ROUTES: RouteDef[] = [
+  { method: "POST", path: "/v1/moderation/reports", auth: "key", moderationScope: "read+reporter-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "submit a private report on an existing target" },
+  { method: "GET", path: "/v1/moderation/queue", auth: "key", moderationScope: "read+moderation-queue",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read the authorized queue by policy area and severity" },
+  { method: "GET", path: "/v1/moderation/cases", auth: "key", moderationScope: "read+moderation-own",
+    rateLimit: { windowSeconds: 60, max: 120 }, description: "read own affected decisions and appeal status" },
+  { method: "POST", path: "/v1/moderation/reports/:reportId/decision", auth: "key", moderationScope: "read+moderation-decision",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record a conservative content decision or pending escalation" },
+  { method: "POST", path: "/v1/moderation/reports/:reportId/appeal", auth: "key", moderationScope: "read+reporter-write",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "submit an affected principal's appeal" },
+  { method: "POST", path: "/v1/moderation/reports/:reportId/appeal-decision", auth: "key", moderationScope: "read+appeal-review",
+    idempotencyRequired: true, rateLimit: { windowSeconds: 60, max: 20 }, description: "record an assigned independent appeal outcome" },
+  { method: "POST", path: "/v1/moderation/escalate-overdue", auth: "key", moderationScope: "read+moderation-staff",
+    rateLimit: { windowSeconds: 60, max: 20 }, description: "record overdue status without dispatching a page" },
+];
+
 export const ROUTES: RouteDef[] = [
   {
     method: "GET",
@@ -430,6 +453,7 @@ export const ROUTES: RouteDef[] = [
   ...NOTIFY_ROUTES,
   ...SEARCH_ROUTES,
   ...WALLET_TRACKING_ROUTES,
+  ...MODERATION_ROUTES,
 ];
 
 export interface RouteMatch {

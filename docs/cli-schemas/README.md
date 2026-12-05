@@ -1,7 +1,8 @@
 # Offline read CLI JSON schemas (v1)
 
 These files define the stdout JSON contracts for the ten subcommands
-introduced by wave 2 prompt 33. Each is a JSON Schema Draft 2020-12 document;
+introduced by wave 2 prompt 33 and the moderation audit verifier introduced
+by wave 3 prompt 66. Each is a JSON Schema Draft 2020-12 document;
 relative references resolve against the checked-in
 [common definitions](common.schema.json). No network lookup is required.
 The schema version describes the CLI output, not the seed dataset version.
@@ -18,8 +19,9 @@ The schema version describes the CLI output, not the seed dataset version.
 | `harness run` | [harness-run.schema.json](harness-run.schema.json) |
 | `seed inspect` | [seed-inspect.schema.json](seed-inspect.schema.json) |
 | `frontier todos` | [frontier-todos.schema.json](frontier-todos.schema.json) |
+| `moderation verify` | [moderation-verify.schema.json](moderation-verify.schema.json) |
 
-All ten accept `--json`; without it, output is a table. With valid
+All accept `--json`; without it, output is a table. With valid
 arguments, JSON data is one document on stdout. The schemas describe
 only the supplied synthetic read model and harness reports. They do not
 authorize real-data collection (F14), imply production readiness, or
@@ -30,6 +32,12 @@ monetary facts. Its configuration retains whole-token planning values,
 not a base-unit supply observation. The support case schema describes
 the recognized seed case and its supplied replay, not arbitrary
 real-data support histories.
+The moderation verifier reports the integrity of a supplied synthetic
+audit journal's chain and event replay, not the truth of its recorded
+reports or the authority of historical role assignments. A separately
+trusted count/head checkpoint is needed to detect a consistent truncation
+or wholesale rewrite. Neither format includes any reporter, evidence or
+decision payloads.
 
 The [command reference](../commands.md) describes positional arguments
 and flags. The exit codes apply to JSON and table output:

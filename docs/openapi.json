@@ -28235,6 +28235,2212 @@
           }
         }
       }
+    },
+    "/v1/moderation/reports": {
+      "post": {
+        "operationId": "postV1ModerationReports",
+        "summary": "submit a private report on an existing target",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-moderation-principal": [],
+            "bark-moderation-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "moderation:principal",
+          "moderation:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+          "method": "POST",
+          "scope": "read+reporter-write",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "{synthetic, id} acknowledgement only; no reporter or evidence identity"
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationReportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationReceiptDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/moderation/queue": {
+      "get": {
+        "operationId": "getV1ModerationQueue",
+        "summary": "read the authorized queue by policy area and severity",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-moderation-principal": [],
+            "bark-moderation-queue": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "moderation:principal",
+          "moderation:queue"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+          "method": "GET",
+          "scope": "read+moderation-queue",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "{synthetic, items: [redacted case], nextCursor?}; staff or assigned independent review, area/severity filters"
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "policyArea",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "community",
+                "identity",
+                "link-safety",
+                "launch-conduct"
+              ]
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationCasePage"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/moderation/cases": {
+      "get": {
+        "operationId": "getV1ModerationCases",
+        "summary": "read own affected decisions and appeal status",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-moderation-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "moderation:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+          "method": "GET",
+          "scope": "read+moderation-own",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "{synthetic, items: [redacted case], nextCursor?}; affected principal decisions and appeals only"
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationCasePage"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/moderation/reports/{reportId}/decision": {
+      "post": {
+        "operationId": "postV1ModerationReportsByReportIdDecision",
+        "summary": "record a conservative content decision or pending escalation",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-moderation-principal": [],
+            "bark-moderation-moderator": [],
+            "bark-moderation-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "moderation:principal",
+          "moderation:moderator",
+          "moderation:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+          "method": "POST",
+          "scope": "read+moderation-decision",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "redacted case; policy version, reviewer and action; escalation has no market effect"
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationDecisionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationCaseDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/moderation/reports/{reportId}/appeal": {
+      "post": {
+        "operationId": "postV1ModerationReportsByReportIdAppeal",
+        "summary": "submit an affected principal's appeal",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-moderation-principal": [],
+            "bark-moderation-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "moderation:principal",
+          "moderation:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+          "method": "POST",
+          "scope": "read+reporter-write",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "{synthetic, id}; affected principal only"
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationAppealInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationReceiptDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/moderation/reports/{reportId}/appeal-decision": {
+      "post": {
+        "operationId": "postV1ModerationReportsByReportIdAppealDecision",
+        "summary": "record an assigned independent appeal outcome",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-moderation-principal": [],
+            "bark-moderation-independent-reviewer": [],
+            "bark-moderation-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "moderation:principal",
+          "moderation:independent-reviewer",
+          "moderation:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+          "method": "POST",
+          "scope": "read+appeal-review",
+          "idempotencyRequired": true,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "redacted case; assigned independent reviewer, original actor excluded"
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[!-+\\x2D-~]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationAppealReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationCaseDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting request or uncertain recorded outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/moderation/escalate-overdue": {
+      "post": {
+        "operationId": "postV1ModerationEscalateOverdue",
+        "summary": "record overdue status without dispatching a page",
+        "security": [
+          {
+            "bark-read": [],
+            "bark-moderation-principal": [],
+            "bark-moderation-staff": [],
+            "bark-moderation-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "moderation:principal",
+          "moderation:staff",
+          "moderation:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+          "method": "POST",
+          "scope": "read+moderation-staff",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "{synthetic, recorded: true}; local status only, no page"
+        },
+        "x-client": "excluded",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationSweepDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Moderation responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -48343,6 +50549,33 @@
               ],
               "additionalProperties": false
             }
+          },
+          "moderationLabels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ground": {
+                  "type": "string",
+                  "enum": [
+                    "spam",
+                    "harassment",
+                    "threatening-content",
+                    "prohibited-link",
+                    "impersonation-report",
+                    "scam-report"
+                  ]
+                },
+                "status": {
+                  "const": "reported-not-verified"
+                }
+              },
+              "required": [
+                "ground",
+                "status"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -48531,6 +50764,33 @@
           },
           "endorsement": {
             "const": "not-implied"
+          },
+          "moderationLabels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ground": {
+                  "type": "string",
+                  "enum": [
+                    "spam",
+                    "harassment",
+                    "threatening-content",
+                    "prohibited-link",
+                    "impersonation-report",
+                    "scam-report"
+                  ]
+                },
+                "status": {
+                  "const": "reported-not-verified"
+                }
+              },
+              "required": [
+                "ground",
+                "status"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -89333,6 +91593,464 @@
           "attributionCoverage"
         ],
         "additionalProperties": false
+      },
+      "ModerationTargetDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "profile",
+              "post",
+              "token",
+              "launch"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationReportInput": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/ModerationTargetDto"
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "harassment",
+              "threatening-content",
+              "prohibited-link",
+              "impersonation-report",
+              "scam-report"
+            ]
+          },
+          "policyArea": {
+            "type": "string",
+            "enum": [
+              "community",
+              "identity",
+              "link-safety",
+              "launch-conduct"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+            }
+          }
+        },
+        "required": [
+          "target",
+          "reasonCode",
+          "policyArea",
+          "severity",
+          "evidenceRefs"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationDecisionInput": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "hide",
+              "label",
+              "restrict-posting",
+              "remove-from-listing",
+              "escalated"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "action",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationAppealInput": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationAppealReviewInput": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "upheld",
+              "overturned"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "outcome",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationReceiptDto": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          }
+        },
+        "required": [
+          "synthetic",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationSweepDto": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "recorded": {
+            "const": true
+          }
+        },
+        "required": [
+          "synthetic",
+          "recorded"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationReportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "target": {
+            "$ref": "#/components/schemas/ModerationTargetDto"
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "harassment",
+              "threatening-content",
+              "prohibited-link",
+              "impersonation-report",
+              "scam-report"
+            ]
+          },
+          "policyArea": {
+            "type": "string",
+            "enum": [
+              "community",
+              "identity",
+              "link-safety",
+              "launch-conduct"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "dueAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "evidenceCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "target",
+          "reasonCode",
+          "policyArea",
+          "severity",
+          "dueAt",
+          "evidenceCount"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationDecisionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reportId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "hide",
+              "label",
+              "restrict-posting",
+              "remove-from-listing",
+              "escalated: policy-pending (Q04)"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "policyVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          },
+          "reviewerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "reportId",
+          "action",
+          "reason",
+          "policyVersion",
+          "reviewerId"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationAppealReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "upheld",
+              "overturned"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "reviewerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "outcome",
+          "reason",
+          "reviewerId"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationAppealDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reportId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,255}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModerationAppealReviewDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "reportId",
+          "reason",
+          "review"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationCaseDto": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "report": {
+            "$ref": "#/components/schemas/ModerationReportDto"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "escalated",
+              "decided",
+              "appeal-pending",
+              "appeal-upheld",
+              "appeal-overturned"
+            ]
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModerationDecisionDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "appeal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModerationAppealDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "synthetic",
+          "report",
+          "status",
+          "overdue",
+          "decision",
+          "appeal"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationCasePage": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationCaseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "synthetic",
+          "items"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -89395,6 +92113,36 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Host verifies wallet-tracking:principal authority."
+      },
+      "bark-moderation-principal": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies moderation:principal authority."
+      },
+      "bark-moderation-write": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies moderation:write authority."
+      },
+      "bark-moderation-queue": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies moderation:queue authority."
+      },
+      "bark-moderation-moderator": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies moderation:moderator authority."
+      },
+      "bark-moderation-independent-reviewer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies moderation:independent-reviewer authority."
+      },
+      "bark-moderation-staff": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies moderation:staff authority."
       }
     }
   }

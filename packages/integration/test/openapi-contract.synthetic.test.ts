@@ -14,12 +14,13 @@ import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
+import { moderationOptions } from "./fixtures/moderation-contract.synthetic.js";
 import { searchFixture } from "./fixtures/search-contract.synthetic.js";
 import { notificationFixture } from "./fixtures/notifications-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
-import { CommunityQueries, InMemoryCommunityRepository, PreferenceStore } from "@bark/community";
+import { CommunityQueries, InMemoryCommunityRepository, PreferenceStore, SocialBackend, type CommunityIdentity, type RoleGrant } from "@bark/community";
 import { PrivateWatchlistStore } from "@bark/market";
 
 interface OperationDocument {
@@ -63,6 +64,10 @@ const r1Cases: ReadCase[] = [
   })),
 ];
 
+const moderationCases: ReadCase[] = [
+  { path: "/v1/moderation/queue", query: { limit: 1, policyArea: "community", severity: "medium" }, token },
+  { path: "/v1/moderation/cases", query: { limit: 1 }, token },
+];
 const searchCases: ReadCase[] = [{ path: "/v1/search", query: { q: "Aurora", limit: 1 }, token }];
 function trackingCases(local: ReturnType<typeof walletTrackingFixture>): ReadCase[] {
   return [
@@ -194,7 +199,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -294,7 +299,8 @@ test("every registered GET succeeds on seed data via the standalone client and v
   const tracking = walletTrackingFixture(now);
   const serviceServer = serverFor({ store, now: fixture.clock, keys: social.keys, social: social.social,
     market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
-    notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key") });
+    notifications: notificationFixture(now).options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key"),
+    moderation: moderationOptions(social.social.backend, "synthetic-system-key") });
 
   const draftClient = new BarkApiClient(origin, transport(serviceServer, token));
   await draftClient.request("POST /launchpad/projects", { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-seed-draft" });
@@ -304,7 +310,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     })),
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
-  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking)];
+  const serviceCases = [...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases];
   const covered = [...legacy.cases, ...serviceCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -363,6 +369,13 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["GET", "/v1/views/r2/marketplace", "/v1/views/r2/marketplace?mode=paper"],
     ["GET", "/notifications/inbox", "/notifications/inbox"],
     ["GET", "/v1/search", "/v1/search?q=Aurora"],
+    ["GET", "/v1/moderation/queue", "/v1/moderation/queue"],
+    ["GET", "/v1/moderation/cases", "/v1/moderation/cases"],
+    ["POST", "/v1/moderation/reports", "/v1/moderation/reports"],
+    ["POST", "/v1/moderation/reports/:reportId/decision", "/v1/moderation/reports/synthetic-id/decision"],
+    ["POST", "/v1/moderation/reports/:reportId/appeal", "/v1/moderation/reports/synthetic-id/appeal"],
+    ["POST", "/v1/moderation/reports/:reportId/appeal-decision", "/v1/moderation/reports/synthetic-id/appeal-decision"],
+    ["POST", "/v1/moderation/escalate-overdue", "/v1/moderation/escalate-overdue"],
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
     ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
     ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
@@ -372,6 +385,72 @@ test("all registered POSTs are gated by the actual server; existing financial st
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
     assert.equal(body.error.code, "not_implemented");
   }
+});
+
+test("moderation workflow responses match OpenAPI and preserve privacy", async t => {
+  const roles = (name: string): readonly RoleGrant[] => name === "mod" ? [{ role: "bark-moderator" }] :
+    name === "review" ? [{ role: "independent-reviewer" }] : [];
+  const makeIdentity = (name: string): CommunityIdentity => ({
+    principalId: "synthetic-moderation-" + name, credential: { id: "synthetic-contract-" + name, scopes: ["read"] },
+    roles: roles(name), chatProjects: [],
+  });
+  const identities = [makeIdentity("owner"), makeIdentity("report"), makeIdentity("mod"), makeIdentity("review")] as const;
+  const [owner, reporter, moderator, reviewer] = identities;
+  const actorKey = (identity: CommunityIdentity) => "bk_synthetic-contract-" + identity.principalId;
+  const keys = new KeyStore(identities.map(actor => ({
+    id: actor.credential.id, hash: hashKey(actorKey(actor)), prefix: "synthetic", scopes: ["read"],
+    label: "synthetic fixture", createdAt: now, expiresAt: null,
+  })));
+  let time = now;
+  const backend = SocialBackend.memory(() => time, { workspace: {
+    synthetic: true, slaSeconds: { low: 120, medium: 60, high: 10 },
+    reviewers: { isAssigned: (id, scope) => id === reviewer.principalId && scope === "moderation-workspace" },
+  } });
+  backend.service.upsertProfile(owner, {
+    handle: "synthetic_mod_owner", displayName: "Synthetic owner", bio: "Fixture",
+    privacy: { visibility: "public" },
+  });
+  const post = backend.service.publish(owner, {
+    kind: "ruff", text: "Synthetic post", visibility: "public", link: { kind: "asset", id: "synthetic-asset" },
+  });
+  const server = serverFor({ store: storeFor(t), keys, now: () => time,
+    moderation: { synthetic: true, backend, bind(id) {
+      const actor = identities.find(value => value.credential.id === id);
+      return actor ? { principalId: actor.principalId, canWrite: true, roles: actor.roles } : null;
+    } },
+  });
+  const route = "/v1/moderation";
+  const perform = async <T>(actor: CommunityIdentity, method: "GET" | "POST", suffix: string,
+    concrete = suffix, body?: unknown, retry?: string): Promise<T> => {
+    const response = await transport(server, actorKey(actor))(origin + route + concrete, {
+      method, ...(retry === undefined ? {} : { headers: { "Idempotency-Key": retry } }),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    return await checkResponse(method, route + suffix, response, 200) as T;
+  };
+  const report = await perform<{ id: string }>(reporter, "POST", "/reports", "/reports", {
+    target: { kind: "post", id: post.id }, reasonCode: "spam",
+    severity: "high", policyArea: "community", evidenceRefs: ["synthetic-private-evidence"],
+  }, "new-report");
+  const queue = await perform<{ items: readonly { status: string }[] }>(moderator, "GET", "/queue");
+  assert.equal(queue.items[0]!.status, "queued");
+  assert.ok(!JSON.stringify(queue).includes(reporter.principalId));
+  assert.ok(!JSON.stringify(queue).includes("synthetic-private-evidence"));
+  time += 10;
+  assert.deepEqual(await perform(moderator, "POST", "/escalate-overdue"), { synthetic: true, recorded: true });
+  const concrete = "/reports/" + report.id;
+  await perform(moderator, "POST", "/reports/:reportId/decision", concrete + "/decision",
+    { action: "hide", reason: "Synthetic review" }, "decision");
+  const ownerCases = await perform<{ items: readonly { status: string }[] }>(owner, "GET", "/cases");
+  assert.equal(ownerCases.items[0]!.status, "decided");
+  assert.ok(!JSON.stringify(ownerCases).includes(reporter.principalId));
+  await perform(owner, "POST", "/reports/:reportId/appeal", concrete + "/appeal",
+    { reason: "Synthetic appeal" }, "appeal");
+  const result = await perform<{ status: string }>(reviewer, "POST", "/reports/:reportId/appeal-decision", concrete + "/appeal-decision",
+    { outcome: "overturned", reason: "Synthetic review" }, "independent-review");
+  assert.equal(result.status, "appeal-overturned");
+  assert.ok(backend.service.post(reporter, post.id));
+  assert.equal(backend.workspace!.auditCheckpoint().count, 5);
 });
 
 test("notification acknowledgement returns a documented owned result and is naturally replay-safe", async t => {
@@ -483,7 +562,7 @@ test("seeded ordinary request variations preserve every registered route contrac
     { path: "/launchpad/discovery", query: { mode: "paper", commitment: "confirmed" }, token },
   ];
   const tracking = walletTrackingFixture(now);
-  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking)].map(value => [value.path, value]));
+  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...searchCases, ...trackingCases(tracking), ...moderationCases].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
@@ -494,6 +573,7 @@ test("seeded ordinary request variations preserve every registered route contrac
       notifications: notificationFixture(now).options("synthetic-system-key"),
       search: searchFixture(now).options("synthetic-system-key"),
       walletTracking: tracking.options("synthetic-system-key"),
+      moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
       social: { ...social.social, bind(id) {
         const binding = social.social.bind(id);
         return binding && { ...binding, canWrite: true };
@@ -531,7 +611,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   for (const [index, route] of ROUTES.entries()) {
     requestNow += route.rateLimit.windowSeconds;
     const read = reads.get(route.path);
-    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope || route.walletTrackingScope) ? token : route.socialScope
+    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.searchScope || route.walletTrackingScope || route.moderationScope) ? token : route.socialScope
       ? social.cases[0]!.token : legacy.token);
     await fc.assert(fc.asyncProperty(variations, async sample => {
       const actualMethod = sample.registeredMethod ? route.method : "PUT";

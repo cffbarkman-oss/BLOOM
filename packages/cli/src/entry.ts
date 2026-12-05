@@ -8,7 +8,7 @@ if (command === "project-index" || command === "project-status") {
   process.exitCode = runProjectCommand(command, argv.slice(1));
 } else if (command === "project" || command === "discovery" || command === "evidence" ||
     command === "ledger" || command === "support" || command === "harness" ||
-    command === "seed" || command === "frontier") {
+    command === "seed" || command === "frontier" || command === "moderation") {
   const { runReadCommand } = await import("./read-cmd.js");
   process.exitCode = await runReadCommand(command, argv.slice(1));
 } else {

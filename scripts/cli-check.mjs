@@ -19,6 +19,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { PUMP_PROGRAM_ID } from "@bark/pumpfun";
+import { FileCommunityRepository, ModerationWorkspace } from "@bark/community";
 
 const ROOT = process.cwd();
 const CLI = join(ROOT, "packages/cli/dist/src/entry.js");
@@ -114,6 +115,18 @@ const projectFixture = write("project-events.synthetic.json", JSON.stringify({
 }));
 const projectData = join(DIR, "project-index");
 
+// Use the same append-only codec as the synthetic moderation workspace.
+const moderationJournal = join(DIR, "moderation.synthetic.jsonl");
+const moderation = new ModerationWorkspace(new FileCommunityRepository(moderationJournal, () => "2026-12-04T12:00:00.000Z"), {
+  synthetic: true, clock: () => 1796385600, ownerOf: () => "synthetic-owner", canReport: () => true,
+  slaSeconds: { low: 3600, medium: 1800, high: 900 },
+});
+moderation.report({ credential: { id: "synthetic-credential", scopes: ["read"] },
+  principalId: "synthetic-reporter", roles: [], chatProjects: [] }, {
+  id: "synthetic-report", target: { kind: "post", id: "synthetic-post" }, reasonCode: "spam",
+  policyArea: "community", severity: "medium", evidenceRefs: ["synthetic-evidence"],
+});
+
 const seedDir = join(DIR, "read-seed");
 const seeded = spawnSync(process.execPath, [...preload, join(ROOT, "scripts/seed.mjs")], {
   cwd: ROOT, encoding: "utf8", env: { ...snapshotEnv, BARK_ENV: "simulation", BARK_DATA_DIR: seedDir },
@@ -208,6 +221,7 @@ const cases = [
   { name: "harness selected offline scenario JSON", args: ["harness", "run", "--scenario", "missing-evidence", "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "label", "config", "scenarioCount", "passes", "checkedAssertions", "results", "notCovered"] },
   { name: "seed inspect JSON", args: ["seed", "inspect", "--data-dir", seedDir, "--json"], code: 0, jsonKeys: ["synthetic", "schemaVersion", "seed", "counts", "coverage"] },
   { name: "frontier todos JSON", args: ["frontier", "todos", "--json"], code: 0, jsonKeys: ["count", "rows"] },
+  { name: "moderation audit integrity JSON", args: ["moderation", "verify", moderationJournal, "--json"], code: 0, jsonKeys: ["synthetic", "count", "head", "checkpoint"] },
   { name: "project table shows unknown", args: ["project", "list", "--data-dir", seedDir], code: 0, contains: "unknown" },
   { name: "read command disallows foreign flag", args: ["project", "list", "--data-dir", seedDir, "--rpc", "ignored"], code: 2, contains: "Invalid or unknown option" },
   { name: "discovery rejects invalid numeric limit", args: ["discovery", "list", "--group", "new", "--limit", "NaN", "--data-dir", seedDir], code: 2, contains: "--limit must be" },
@@ -220,7 +234,7 @@ const cases = [
 if (snapshot) {
   const names = JSON.parse(readFileSync(join(ROOT, "docs/commands.json"), "utf8")).commands.map(command => command.name);
   const isolated = new Set(["project-index", "project-status", "project", "discovery", "evidence",
-    "ledger", "support", "harness", "seed", "frontier"]);
+    "ledger", "support", "harness", "seed", "frontier", "moderation"]);
   cases.push(...names.map(name => ({ name: name + " --help", args: [name, "--help"],
     code: isolated.has(name) ? 0 : 2 })));
   const rpc = ["--rpc", "https://rpc.synthetic.invalid"];

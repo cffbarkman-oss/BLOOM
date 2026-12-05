@@ -31,3 +31,7 @@ export type { SearchPage, SearchRankingComponents, SearchResultItem } from "./wi
 
 export type { WalletTrackingRecord, WalletTrackingPage, WalletTrackingInput, WalletTrackingDeletion,
   WalletActivityItem, WalletActivityPage, WalletActivityProvenance, WalletActivityInterval, WalletActivityGap } from "./wire-wallet-tracking.js";
+
+export type { ModerationTargetKind, ModerationReasonCode, ModerationPolicyArea, ModerationSeverity, ModerationDecisionAction, ModerationTargetDto,
+  ModerationReportInput, ModerationDecisionInput, ModerationAppealInput, ModerationAppealReviewInput,
+  ModerationReceiptDto, ModerationSweepDto, ModerationCaseDto, ModerationCasePage } from "./wire-moderation.js";

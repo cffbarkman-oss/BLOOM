@@ -1,4 +1,11 @@
-import type { MarkupNode } from "./types.js";
+import type { MarkupNode, ModerationGround } from "./types.js";
+
+/** A reviewer-recorded report label is neither verified misconduct nor a
+ * safety verdict. Private case/reporter data never enters this projection. */
+export interface SocialModerationLabel {
+  readonly ground: ModerationGround;
+  readonly status: "reported-not-verified";
+}
 
 export type Visibility = "public" | "followers" | "friends" | "private";
 
@@ -26,9 +33,10 @@ export interface Profile {
   readonly privacy: Pick<PrivacySettings, "visibility"> & Partial<Omit<PrivacySettings, "visibility">>;
   /** Viewer-eligible, explicitly shared associations, never proof of address control. */
   readonly wallets: readonly WalletAssociation[];
+  readonly moderationLabels?: readonly SocialModerationLabel[];
 }
 
-export type ProfileData = Omit<Profile, "wallets" | "privacy"> & { readonly privacy: PrivacySettings };
+export type ProfileData = Omit<Profile, "wallets" | "privacy" | "moderationLabels"> & { readonly privacy: PrivacySettings };
 
 export interface WalletAssociation {
   readonly walletId: string;
@@ -83,11 +91,16 @@ export interface Post {
   readonly statement: "author-opinion" | "user-statement";
   readonly verification: { readonly state: "unknown" };
   readonly endorsement: "not-implied";
+  readonly moderationLabels?: readonly SocialModerationLabel[];
 }
 
 export type SocialTarget = { readonly kind: "profile" | "post"; readonly id: string };
 export interface SocialVisibility {
   isHidden(target: SocialTarget): boolean;
+  /** Optional workspace-only visibility effects, independent of legacy hides. */
+  isRemovedFromListings?(target: SocialTarget): boolean;
+  isPostingRestricted?(principalId: string): boolean;
+  labels?(target: SocialTarget): readonly ModerationGround[];
 }
 export type SocialFeedKind = "home" | "profile" | "asset";
 

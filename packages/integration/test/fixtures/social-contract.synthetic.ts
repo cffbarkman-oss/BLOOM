@@ -38,7 +38,7 @@ export function socialFixture(clock: () => number = () => 1_700_000_000): {
     principalId: actor.principalId, canWrite: false, roles: actor.roles,
   } satisfies SocialPrincipalBinding]));
   const reviewers = { isAssigned: (principalId: string) => principalId === reviewer.principalId };
-  const backend = SocialBackend.memory(clock, { reviewers });
+  const backend = SocialBackend.memory(clock, { reviewers, workspace: { synthetic: true, slaSeconds: { low: 120, medium: 60, high: 30 }, reviewers } });
   const messaging = MessagingBackend.memory(backend, clock, {
     retentionSeconds: 300, windowSeconds: 60, accountMax: 15, roomMax: 10, requestMax: 3,
     holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10, reviewers,

@@ -39,6 +39,7 @@ script cannot trust.
 | support | Read a supplied support case and audit entries; financial impact may be unknown |
 | harness | Run existing synthetic harness scenarios and show assertions and not-covered frontier items |
 | seed | Inspect synthetic seed schema, configuration seed and sample counts |
+| moderation | Check a supplied synthetic moderation audit journal's chain and replay without writing |
 | frontier | Print the prompt-16 generated frontier TODO registry with item, site and blocking questions |
 
 ## capture
@@ -378,6 +379,19 @@ Without a data directory uses the bundled synthetic config; with a directory use
 See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 Reads the export only; does not run the seed writer. Versions 1 and 2 are recognized, absent version-1 creator/ledger collections are unknown (null). Data directory defaults to BARK_DATA_DIR. Only recognized, marked synthetic snapshots are admitted; --allow-real-data explicitly opts out of the required marker but no real-data read model is qualified (F14), so such data remains unavailable. No files or provider state are changed.
+
+## moderation
+
+    bark-recon moderation verify <journal-file> --json
+
+**Flags:** --expected-count <n> · --expected-head <sha256> · --json
+
+**Exit codes:** 0 audit chain and replay consistent; supplied checkpoint matches · 2 usage error · 3 journal unavailable or empty · 4 integrity failure (including checkpoint mismatch)
+**JSON shape:** checked in the CLI harness
+**JSON schemas (v1):** [moderation verify](cli-schemas/moderation-verify.schema.json)
+See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
+
+Reads a stopped host-owned marked synthetic journal using the community append-only storage codec. Optional --expected-count and --expected-head must be supplied together from a separately retained trusted checkpoint. Without a checkpoint, a self-consistent prefix or complete replacement cannot be detected; success pertains only to the supplied history, not authenticity, original reporter identity, policy approval or real-world authorization. Output contains event count, chain head and checkpoint disposition only. Missing or empty files are unavailable, not known zero-event histories. Never prints source entries, evidence refs, reporter identity, or raw errors; no network calls or writes.
 
 ## frontier
 

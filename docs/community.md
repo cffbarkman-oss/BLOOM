@@ -164,3 +164,11 @@ reversal/audit state retention (including overlapping actions), policy limits,
 attribution labels, idempotency across restart, private preferences, no
 subscription grants, and seeded property replay against an independent active
 action model. All fixtures are synthetic; no network or real credentials.
+
+## Moderation workspace
+
+The optional [R2-07 workspace](moderation-workspace.md) adds report intake,
+severity/area queues, independent appeals, configured synthetic SLA
+deadlines and hash-chained replay in a distinct, private journal. It uses
+the existing moderation roles and grounds; final Q04/Q06 policy remains
+undecided. Token/launch actions are escalation records only.

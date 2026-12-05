@@ -6,6 +6,7 @@ const postKind = choices("ruff", "thesis");
 const actionKind = choices("hide", "remove");
 const ground = choices("spam", "harassment", "threatening-content", "prohibited-link",
   "impersonation-report", "scam-report");
+const moderationLabels = array(obj({ ground, status: literal("reported-not-verified") }));
 const outcome = choices("upheld", "overturned");
 const markup = ref("SocialMarkup");
 const link = obj({ kind: choices("asset", "project"), id: str });
@@ -44,7 +45,8 @@ export const socialSchemas: Record<string, WireSchema> = {
     obj({ kind: literal("link"), text: str, href: str }),
   ),
   SocialProfile: obj({ id: str, handle: str, displayName: str, bio: array(markup),
-    links: array(str), privacy, wallets: array(obj({ walletId: str, association: literal("user-statement") })) }),
+    links: array(str), privacy, wallets: array(obj({ walletId: str, association: literal("user-statement") })),
+    moderationLabels }, ["moderationLabels"]),
   SocialRelations: obj({
     following: array(obj({ followerId: str, targetId: str, enabled: bool, updatedAt: nonnegative })),
     friendships: array(obj({ requesterId: str, recipientId: str,
@@ -55,8 +57,8 @@ export const socialSchemas: Record<string, WireSchema> = {
     id: str, authorId: str, kind: postKind, link, evidenceReferences: array(str),
     createdAt: nonnegative, updatedAt: nonnegative, revision, content: array(markup), visibility,
     statement: choices("author-opinion", "user-statement"), verification: obj({ state: literal("unknown") }),
-    endorsement: literal("not-implied"),
-  }),
+    endorsement: literal("not-implied"), moderationLabels,
+  }, ["moderationLabels"]),
   SocialPostPage: page(post),
   SocialPostConsent: obj({ id: str, purpose: literal("promotional-reuse"), postId: str,
     authorId: str, postRevision: revision, sequence: revision, granted: bool, createdAt: nonnegative }),

@@ -1,11 +1,12 @@
 /** Offline read tools. Legacy CLI and money-moving entrypoints are not imported. */
 import { parseArgs, type ParseArgsConfig } from "node:util";
+import { lstatSync } from "node:fs";
 import { loadHarnessConfig, loadScenarios, openSeedReadModel, ReadDataError, runHarness, type SeedDataset } from "@bark/harness";
 import { readFrontierRegistry } from "@bark/frontier";
 import type { AssetIdentity, Amount } from "@bark/project";
 
 export const READ_USAGE = [
-  "Local read tools (synthetic seed data, no provider calls):",
+  "Local read tools (synthetic data, no provider calls):",
   "  bark-recon project list [--limit <n>] [--data-dir <dir>] [--allow-real-data] [--json]",
   "  bark-recon project show <projectId> [--data-dir <dir>] [--allow-real-data] [--json]",
   "  bark-recon discovery list --group new|near-graduation|graduated [--limit <n>] [--data-dir <dir>] [--allow-real-data] [--json]",
@@ -16,6 +17,7 @@ export const READ_USAGE = [
   "  bark-recon harness run [--scenario <id>] [--data-dir <dir>] [--allow-real-data] [--json]",
   "  bark-recon seed inspect [--data-dir <dir>] [--allow-real-data] [--json]",
   "  bark-recon frontier todos [--json]",
+  "  bark-recon moderation verify <journal-file> [--expected-count <n> --expected-head <sha256>] [--json]",
   "  Data directory defaults to BARK_DATA_DIR. Harness without a data directory uses bundled synthetic config.",
   "  Exit codes: 0 ok, 2 usage, 3 data unavailable, 4 integrity failure",
 ].join("\n");
@@ -35,6 +37,7 @@ const subcommands = {
   "harness run": { count: 0, options: { ...dataOptions, scenario: { type: "string" } } },
   "seed inspect": { count: 0, options: dataOptions },
   "frontier todos": { count: 0, options: {} },
+  "moderation verify": { count: 1, options: { "expected-count": { type: "string" }, "expected-head": { type: "string" } } },
 } as const;
 type Command = keyof typeof subcommands;
 
@@ -123,12 +126,49 @@ function projectTable(rows: ReturnType<typeof projectRow>[]): Table {
     ...rows.map(row => [row.id, row.stageLabel, row.actualStage.status, row.finality.status,
       row.fixedSupply.mint, row.fixedSupply.units, row.fixedSupply.decimals, row.coverage.status])];
 }
+
+/** Verify a stopped, host-owned synthetic journal without opening it for
+ * writes. FileCommunityRepository validates its tagged create-only envelope;
+ * the domain verifier validates each event, its chain and replay. A trusted
+ * out-of-band checkpoint is necessary to detect a consistently truncated
+ * history or replacement of the entire chain. */
+async function verifyModerationJournal(path: string, values: Record<string, string | boolean | undefined>, json: boolean): Promise<number> {
+  const countText = values["expected-count"];
+  const expectedHead = values["expected-head"];
+  let expected: { count: number; head: string } | undefined;
+  if (countText !== undefined || expectedHead !== undefined) {
+    if (typeof countText !== "string" || !/^[1-9][0-9]*$/.test(countText) ||
+        !Number.isSafeInteger(Number(countText)) || typeof expectedHead !== "string" ||
+        !/^[0-9a-f]{64}$/.test(expectedHead)) {
+      throw new UsageError("Expected a positive integer count and lowercase SHA-256 head together");
+    }
+    expected = { count: Number(countText), head: expectedHead };
+  }
+  const { FileCommunityRepository, verifyModerationAudit } = await import("@bark/community");
+  const before = lstatSync(path, { bigint: true });
+  if (!before.isFile() || before.nlink !== 1n) throw new Error("Not a regular journal");
+  const repository = new FileCommunityRepository<import("@bark/community").ModerationAuditEntry>(path,
+    () => { throw new Error("Audit inspection is read-only"); });
+  const entries = repository.all();
+  const after = lstatSync(path, { bigint: true });
+  if (!after.isFile() || before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size ||
+      before.mtimeNs !== after.mtimeNs || before.ctimeNs !== after.ctimeNs) throw new Error("Journal changed during inspection");
+  // No entries means no synthetic marker to inspect. Missing/empty is not a
+  // verified history with zero events.
+  if (entries.length === 0) throw new ReadDataError(3, "Moderation journal unavailable or empty");
+  const { count, head } = verifyModerationAudit(entries, expected);
+  const checkpoint = expected === undefined ? "not-supplied" : "matched";
+  return emit(json, { synthetic: true, count, head, checkpoint },
+    [["Events", "Chain head", "External checkpoint"], [count, head, checkpoint]]);
+}
+
 export async function runReadCommand(command: string, argv: readonly string[]): Promise<number> {
   try {
     const args = parse(command, argv);
     if (args === null) { process.stdout.write(READ_USAGE + "\n"); return 0; }
     const { key, values, ids, limit } = args;
     const json = values.json === true;
+    if (key === "moderation verify") return await verifyModerationJournal(ids[0]!, values, json);
     if (key === "frontier todos") {
       const rows = readFrontierRegistry();
       return emit(json, { count: rows.length, rows }, [["Site", "Item", "Title", "Questions"],

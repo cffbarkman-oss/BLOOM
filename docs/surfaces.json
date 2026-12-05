@@ -1449,6 +1449,97 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Finalized synthetic observations with partial or unknown coverage and unknown gaps"
+    },
+    "/v1/moderation/reports": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+reporter-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, id} acknowledgement only; no reporter or evidence identity"
+    },
+    "/v1/moderation/queue": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "GET",
+      "scope": "read+moderation-queue",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, items: [redacted case], nextCursor?}; staff or assigned independent review, area/severity filters"
+    },
+    "/v1/moderation/cases": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "GET",
+      "scope": "read+moderation-own",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, items: [redacted case], nextCursor?}; affected principal decisions and appeals only"
+    },
+    "/v1/moderation/reports/:reportId/decision": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+moderation-decision",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "redacted case; policy version, reviewer and action; escalation has no market effect"
+    },
+    "/v1/moderation/reports/:reportId/appeal": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+reporter-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, id}; affected principal only"
+    },
+    "/v1/moderation/reports/:reportId/appeal-decision": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+appeal-review",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "redacted case; assigned independent reviewer, original actor excluded"
+    },
+    "/v1/moderation/escalate-overdue": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+moderation-staff",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, recorded: true}; local status only, no page"
     }
   }
 }

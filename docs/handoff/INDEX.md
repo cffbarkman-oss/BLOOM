@@ -88,4 +88,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-62](wave3-62-r2-read-models.md) | 2026-12-04 | `000c6c3` | 3,200 / 3,102 / 98 / 0 | None recorded |
 | [wave3-63](wave3-63-notifications.md) | 2026-12-05 | `fc918db` | 3,250 / 3,146 / 104 / 0 | None recorded |
 | [wave3-64](wave3-64-search.md) | 2026-12-05 | `7d16aa9` | 3,291 / 3,183 / 108 / 0 | None recorded |
-| [wave3-65](wave3-65-wallet-tracking-read.md) | 2026-12-05 | `Prompt: wave3-65` | 3,330 / 3,219 / 111 / 0 | None recorded |
+| [wave3-65](wave3-65-wallet-tracking-read.md) | 2026-12-05 | `d7cd6c0` | 3,330 / 3,219 / 111 / 0 | None recorded |
+| [wave3-66](wave3-66-moderation-workflow.md) | 2026-12-05 | `Prompt: wave3-66` | 3,363 / 3,250 / 113 / 0 | None recorded |

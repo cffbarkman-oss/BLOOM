@@ -10,6 +10,7 @@ import { r2Schemas, r2Wire } from "./views/r2/wire.js";
 import { searchSchemas, searchWire } from "./wire-search.js";
 import { notifySchemas, notifyWire } from "./wire-notify.js";
 import { walletTrackingSchemas, walletTrackingWire } from "./wire-wallet-tracking.js";
+import { moderationSchemas, moderationWire } from "./wire-moderation.js";
 import type { ErrorCode } from "./http.js";
 
 const codes = [
@@ -34,7 +35,8 @@ export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
   ...notifySchemas,
   ...searchSchemas,
   ...walletTrackingSchemas,
+  ...moderationSchemas,
 };
 export const WIRE_ROUTES: Readonly<Record<string, WireRoute>> = {
-  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...searchWire, ...walletTrackingWire,
+  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...searchWire, ...walletTrackingWire, ...moderationWire,
 };

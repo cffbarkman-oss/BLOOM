@@ -179,3 +179,23 @@ against the base of the PR or push, not only the generated file in the checkout.
 - See [private tracking backend](wallet-tracking.md).
 - Contract: c70644617de4e3c48ae20f431c179cc24ad2f218dd852e85ffed3545397b78cf -> b0c99c42d6fee402cdb08c71909a45dca8693eccc3d2dff0eade61dfd7e67bdf
 - Contract: 4cd7a45def9b33aec57bd5602ba7cbf98c6d6b07519b1e6bd0c0f1d988fce00a -> b0c99c42d6fee402cdb08c71909a45dca8693eccc3d2dff0eade61dfd7e67bdf
+
+## 0.1.0 — 2026-12-05 (moderation workspace, wave3-66)
+
+- Adds seven private synthetic moderation routes under `/v1/moderation`.
+  The queue requires a bound admin or global moderator, or an independently
+  assigned reviewer; the original decision requires the explicit global
+  moderator role. Reports and affected-owner appeals have a separate
+  host-bound write grant. No staff grant exposes reporter identity, raw
+  evidence references or private messages through these routes.
+- Normal social profile/post reads and feed items can include optional
+  `moderationLabels` with an existing ground and the status
+  `reported-not-verified`. Regenerate closed-schema readers before
+  enabling the workspace. Absent labels convey no safety verdict; raw
+  owner-only histories remain unchanged. No other social field is removed
+  or made required. Token/launch decisions only record policy-pending
+  escalation, never an automatic market effect.
+- The wave3-65 notification enum/link expansion remains acknowledged when
+  comparing to its earlier baseline.
+- Contract: b0c99c42d6fee402cdb08c71909a45dca8693eccc3d2dff0eade61dfd7e67bdf -> 2b62488bfbc8284f10b855e7fb87526639b63a81eb436e9ec05d766417bc1114
+- Contract: c70644617de4e3c48ae20f431c179cc24ad2f218dd852e85ffed3545397b78cf -> 2b62488bfbc8284f10b855e7fb87526639b63a81eb436e9ec05d766417bc1114

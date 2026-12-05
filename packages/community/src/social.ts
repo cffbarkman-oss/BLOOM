@@ -8,7 +8,7 @@ import type { PageOptions } from "./queries.js";
 import { FileCommunityRepository, InMemoryCommunityRepository } from "./repository.js";
 import type { CommunityRepository } from "./repository.js";
 import { allowedHttpsUrl, InvalidContent, sanitize, validateAllowedHosts } from "./sanitize.js";
-import type { CommunityIdentity } from "./types.js";
+import type { CommunityIdentity, MarkupNode } from "./types.js";
 import type { Follow, Friendship, FriendshipAction, Post, PrivacySettings, Profile, ProfileData, ProfileInput, SocialEditInput,
   SocialFeedKind, SocialLink, SocialPostInput, SocialRecord, SocialTarget, SocialVisibility, Visibility } from "./social-types.js";
 
@@ -357,8 +357,17 @@ export class SocialService {
   }
   private view(s: State, p: ProfileData, viewer: string): Profile {
     const privacy = viewer === p.id ? p.privacy : { visibility: p.privacy.visibility };
+    const moderationLabels = this.labels({ kind: "profile", id: p.id });
     return structuredClone({ ...p, privacy, wallets: [...s.wallets.values()].filter(item => item.ownerId === p.id && item.visible)
-      .map(item => ({ walletId: item.walletId, association: "user-statement" as const })) });
+      .map(item => ({ walletId: item.walletId, association: "user-statement" as const })),
+      ...(moderationLabels.length ? { moderationLabels } : {}) });
+  }
+  private labels(target: SocialTarget) {
+    return (this.moderation.labels?.(target) ?? []).map(ground => ({ ground, status: "reported-not-verified" as const }));
+  }
+  private postView(post: Post): Post {
+    const moderationLabels = this.labels({ kind: "post", id: post.id });
+    return structuredClone({ ...post, ...(moderationLabels.length ? { moderationLabels } : {}) });
   }
   private excluded(s: State, viewer: string, owner: string): boolean {
     return blocked(s, viewer, owner) || muted(s, viewer, owner);
@@ -390,6 +399,14 @@ export class SocialService {
     const s = this.state(), p = s.profiles.get(principalId);
     return p && this.visible(s, viewer, principalId, p.privacy.visibility) && displayNameAllowed(p.displayName) &&
       contentAllowed(p.bio, this.hosts) && linksAllowed(p.links, this.hosts) ? this.view(s, p, viewer) : null;
+  }
+
+  /** Listing reads are narrower than direct access (including for the owner).
+   * Search rechecks these current grants before returning any cached row. */
+  listedProfile(identity: CommunityIdentity, principalId: string): Profile | null {
+    const profile = this.profile(identity, principalId);
+    return profile && this.moderation.isRemovedFromListings?.({ kind: "profile", id: principalId }) !== true
+      ? profile : null;
   }
 
   /** A self-declared display association only. No keys, signing, proof or wallet lookup. */
@@ -455,7 +472,7 @@ export class SocialService {
 
   publish(identity: CommunityIdentity, input: SocialPostInput): Post {
     const authorId = this.actor(identity), s = this.state(), base = this.base(s);
-    if (!s.profiles.has(authorId)) denied();
+    if (!s.profiles.has(authorId) || this.moderation.isPostingRestricted?.(authorId) === true) denied();
     const post = postData(authorId, "social-post-" + randomUUID(), input, base.at, this.hosts);
     this.append({ ...base, kind: "post", post, original: input.text });
     return structuredClone(post);
@@ -465,7 +482,7 @@ export class SocialService {
     const authorId = this.actor(identity), s = this.state();
     identifier(postId);
     const previous = s.posts.get(postId)?.at(-1);
-    if (!previous || previous.authorId !== authorId) return denied();
+    if (!previous || previous.authorId !== authorId || this.moderation.isPostingRestricted?.(authorId) === true) return denied();
     const base = this.base(s);
     const post = editData(previous, input, base.at, this.hosts);
     this.append({ ...base, kind: "post", post, original: input.text });
@@ -475,7 +492,13 @@ export class SocialService {
   post(identity: CommunityIdentity, postId: string): Post | null {
     const viewer = this.actor(identity); identifier(postId);
     const s = this.state(), post = s.posts.get(postId)?.at(-1);
-    return post && this.postVisible(s, viewer, post) ? structuredClone(post) : null;
+    return post && this.postVisible(s, viewer, post) ? this.postView(post) : null;
+  }
+
+  listedPost(identity: CommunityIdentity, postId: string): Post | null {
+    const post = this.post(identity, postId);
+    return post && this.moderation.isRemovedFromListings?.({ kind: "post", id: postId }) !== true &&
+      this.moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true ? post : null;
   }
 
   ownHistory(identity: CommunityIdentity, postId: string): readonly Post[] {
@@ -498,8 +521,11 @@ export class SocialService {
     const ordered = [...s.posts.values()].reverse().map(history => history.at(-1)!)
       .filter(post => (kind === "home" ? follows(s, viewer, post.authorId) :
         kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId) &&
-        this.postVisible(s, viewer, post));
-    return structuredClone(paginate(ordered, options.limit ?? 50, options.cursor, scope));
+        this.postVisible(s, viewer, post) &&
+        this.moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
+        this.moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true);
+    const page = paginate(ordered, options.limit ?? 50, options.cursor, scope);
+    return { ...page, items: page.items.map(post => this.postView(post)) };
   }
 
   /** Trusted host only: independent of visibility, so an appeal can identify its affected author. */
@@ -508,6 +534,15 @@ export class SocialService {
     const s = this.state();
     if (target.kind === "profile") return s.profiles.get(target.id)?.id ?? null;
     if (target.kind === "post") return s.posts.get(target.id)?.at(-1)?.authorId ?? null;
+    return invalid();
+  }
+
+  /** Trusted moderation composition only. No new raw-content or DM route. */
+  moderationContent(target: SocialTarget): readonly MarkupNode[] | null {
+    identifier(target.id);
+    const s = this.state();
+    if (target.kind === "profile") return structuredClone(s.profiles.get(target.id)?.bio ?? null);
+    if (target.kind === "post") return structuredClone(s.posts.get(target.id)?.at(-1)?.content ?? null);
     return invalid();
   }
 

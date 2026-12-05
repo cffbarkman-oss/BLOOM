@@ -36,7 +36,11 @@ function setup() {
   const socialRepo = new InMemoryCommunityRepository<SocialRecord>(iso);
   const moderationRepo = new InMemoryCommunityRepository<SocialModerationRecord>(iso);
   const messagingRepo = new InMemoryCommunityRepository<MessagingRecord>(iso);
-  const social: SocialService = new SocialService(socialRepo, clock, { moderation: { isHidden: target => moderation.isHidden(target) } });
+  const listingRemovals = new Set<string>();
+  const social: SocialService = new SocialService(socialRepo, clock, { moderation: {
+    isHidden: target => moderation.isHidden(target),
+    isRemovedFromListings: target => listingRemovals.has(target.kind + ":" + target.id),
+  } });
   const moderation: SocialModerationService = new SocialModerationService(moderationRepo, target => social.ownerOf(target), clock);
   let eligibility: Eligibility = { eligible: true, reason: "eligible" };
   const messaging = new MessagingService(messagingRepo, clock, {
@@ -63,7 +67,7 @@ function setup() {
   const updateSocial = () => sources.socialEvent(socialRepo.all().at(-1)!);
   const updateModeration = (target?: Parameters<SearchSources["moderationEvent"]>[1]) => sources.moderationEvent(moderationRepo.all().at(-1)!, target);
   const query = (text: string, identity: CommunityIdentity | null = viewer) => index.search(text, sources.audience(identity));
-  return { index, sources, social, moderation, messaging, access, denied, query, socialRepo,
+  return { index, sources, social, moderation, messaging, access, denied, query, socialRepo, listingRemovals,
     updateSocial, updateModeration, updateMessaging: () => sources.messagingEvent(messagingRepo.all().at(-1)!),
     setProjection: (projection: Projection) => { currentProjection = projection; },
     setMetadata: (project: ProjectSearchMetadata | null) => { currentMetadata = project; },
@@ -231,3 +235,17 @@ test("room titles need discovery, active membership and eligibility", () => {
 });
 
 test.todo("TODO(frontier: F14) Q04/Q05 approved search discovery, identity, room publication and retention policy");
+
+test("current listing suppression excludes stale search rows", () => {
+  const t = setup();
+  const post = t.social.publish(author, { kind: "ruff", text: "Synthetic elm report", link: { kind: "project", id: f.projectId }, visibility: "public" });
+  t.updateSocial();
+  assert.equal(t.query("elm report").total, 1);
+  // Trusted current listing view intentionally narrower than direct access.
+  // A retained stale search row must not be returned or counted.
+  t.listingRemovals.add("post:" + post.id);
+  assert.ok(t.social.post(viewer, post.id));
+  none(t.query("elm report"));
+  t.listingRemovals.clear();
+  assert.equal(t.query("elm report").total, 1);
+});

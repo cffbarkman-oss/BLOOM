@@ -149,7 +149,7 @@ for (const [, command, subcommand, flags] of readLines) {
   const pair = command + " " + subcommand;
   const schema = schemaByName.get(pair) ?? "";
   const parserFlags = [...sharedFlags("outputOptions"), ...(schema.includes("dataOptions") ? sharedFlags("dataOptions") : []),
-    ...[...schema.matchAll(/([a-z-]+): \{ type: "(?:string|boolean)"/g)].map(match => "--" + match[1])];
+    ...[...schema.matchAll(/(?:"([a-z-]+)"|([a-z-]+)): \{ type: "(?:string|boolean)"/g)].map(match => "--" + (match[1] ?? match[2]))];
   if (!same(parserFlags, flags.match(/--[a-z-]+/g) ?? [])) problems.push(pair + " parser/usage flag mismatch");
   if (!jsonPairs.has(pair)) problems.push(pair + " lacks a JSON shape case");
 }

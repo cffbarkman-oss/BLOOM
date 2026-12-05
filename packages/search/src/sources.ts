@@ -56,7 +56,7 @@ export interface SearchSourcePorts {
   readonly synthetic: true;
   readonly projection: () => Projection;
   readonly project: (projectId: string) => ProjectSearchMetadata | null;
-  readonly social: Pick<SocialService, "profile" | "post" | "ownerOf" | "relationshipForMessaging">;
+  readonly social: Pick<SocialService, "listedProfile" | "listedPost" | "ownerOf" | "relationshipForMessaging">;
   readonly messaging: Pick<MessagingService, "room" | "memberships" | "eligibility">;
   /** Existing host-bound owner identity for canonical, normal owner reads. */
   readonly ownerIdentity: (principalId: string) => CommunityIdentity | null;
@@ -223,12 +223,12 @@ export class SearchSources {
 
   private readSocial(target: SocialTarget, identity: CommunityIdentity): { subject: SearchSubject; doc: SearchDocument } | null {
     if (target.kind === "profile") {
-      const profile = this.ports.social.profile(identity, target.id);
+      const profile = this.ports.social.listedProfile(identity, target.id);
       return profile?.id === target.id ? this.profileRow(profile) : null;
     }
-    const post = this.ports.social.post(identity, target.id);
+    const post = this.ports.social.listedPost(identity, target.id);
     if (post?.id !== target.id) return null;
-    const owner = this.ports.social.profile(identity, post.authorId);
+    const owner = this.ports.social.listedProfile(identity, post.authorId);
     return owner ? this.postRow(post, owner) : null;
   }
 
@@ -296,7 +296,7 @@ export class SearchSources {
     if (room?.id !== id || room.ownerId !== ownerId) return;
     this.roomOwners.set(id, ownerId);
     this.remember(this.roomsByOwner, ownerId, id);
-    const profile = this.ports.social.profile(identity, ownerId);
+    const profile = this.ports.social.listedProfile(identity, ownerId);
     const row = profile ? this.roomRow(room, profile) : null;
     if (row) this.index.upsert(row.doc);
   }
@@ -337,7 +337,7 @@ export class SearchSources {
                   !this.ports.messaging.memberships(viewer, room.id).some(member => member.roomId === room.id &&
                     member.principalId === viewer.principalId && member.state === "active") ||
                   this.ports.messaging.eligibility(viewer, room.id).eligible !== true) return false;
-              const owner = this.ports.social.profile(viewer, room.ownerId);
+              const owner = this.ports.social.listedProfile(viewer, room.ownerId);
               row = owner ? this.roomRow(room, owner) : null;
             }
           }

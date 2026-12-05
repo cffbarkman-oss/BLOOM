@@ -188,3 +188,14 @@ atomic idempotency, production auth, real transport, or public release.
 The supplied memory idempotency store does not establish replay protection
 across process restart; do not re-execute unresolved requests after reopening
 without a qualified durable reservation/result store.
+
+### Optional moderation workspace
+
+[Moderation workspace (R2-07)](moderation-workspace.md) composes a fourth,
+hash-chained journal with the same social backend. Independent active hides
+from either journal apply. Workspace listing removal is checked before feed
+paging and in current search listing reads, while direct visibility remains
+separately checked. Workspace posting restrictions gate social publish/edit;
+neutral labels carry only report ground and `reported-not-verified`.
+The optional local service does not change existing moderator grants or
+grant market effects, private DM inspection, or real-data release.
