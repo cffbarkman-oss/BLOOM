@@ -571,6 +571,7 @@ evidence, not claims of qualified adapters or successful erasure.
 | `nonstore` | `scripts/ranks-check.mjs` | `b0d8c145d1bfbea2-3b84bd060e522059-97295928bd5dcaea-3d2d7ea5d2f2e84c` |
 | `stream, cli-cache` | `scripts/record-rpc.mjs` | `7c0835baa74833a2-57ece9230f4fa670-9af11f4cc54f256d-8ee1cb0dd1bff3c8` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
+| `nonstore` | `scripts/review-surface.mjs` | `d22057e6f017f927-4b91604038905e33-c000fa73e5d90abb-4532889176a79af9` |
 | `nonstore` | `scripts/routes-doc.mjs` | `ff221a06e6c12619-5ba12c52c86e5c6c-c6a9b0c1fe28b421-22474bb29259b62f` |
 | `cli-cache` | `scripts/sample-launchlab.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |

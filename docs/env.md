@@ -22,7 +22,7 @@ may itself contain a credential; never track actual values or put them in logs o
 | `BARK_WALLET_TRACKING` | `@bark/wallet-tracking` | Unset or exact `0`: off. Exact `1` opts in to the synthetic prototype only (Q14). Other values fail validation. No live source or real-purpose tracking is enabled. |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `@bark/telemetry` product analytics | Wallet-bearing synthetic events are rejected unless a private 32–1024 character salt without surrounding whitespace is configured; read on every ingestion. No real-data collection. |
 | `BARK_LOG_WALLET_SALT` | `@bark/telemetry` | Without a private deployment salt of at least 32 trimmed characters, designated wallet association is redacted rather than hashed. |
-| `BARK_DATA_DIR` | `scripts/seed.mjs` | Seed refuses a missing or empty target. Supply an explicit dedicated synthetic directory under an existing parent; only recognized synthetic data may be replaced. |
+| `BARK_DATA_DIR` | `scripts/seed.mjs`, CLI `read-cmd.ts` | Seed refuses a missing or empty target. Supply an explicit dedicated synthetic directory under an existing parent; only recognized synthetic data may be replaced. |
 
 The two projection RPC flags are scoped to the new projection adapter, not the older RPC
 consumers. Only the exact value `1` opts in; other nonempty values except
@@ -48,6 +48,12 @@ These are supplied by the host/test runner, not application credential configura
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs` | Enables CI reporting if set. |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs`, `scripts/validator.mjs` | Optional CI summary path. |
 | `PATH` | `scripts/verify-chain.mjs` (child process environment) | Inherited host search path with the validator binary path prepended. |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs`, `scripts/check-commit-scope.mjs` | Explicit Git comparison ref; default `origin/main`. |
+| `BARK_COMMIT_SCOPE_BASE` | `scripts/check-commit-scope.mjs`, CI workflow | Explicit review range base supplied by CI; local fallback is the base ref. |
+| `GITHUB_EVENT_PATH` | `scripts/openapi.mjs` | Optional host event metadata for the compatibility comparison. |
+| `GIT_OPTIONAL_LOCKS` | `scripts/handoff-index.mjs` (child process environment) | Set to 0 for the read-only Git history command. |
+| `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs` (child process environment) | Removed from the fixture subprocess environment to isolate its test runner context. |
+| `TZ` | `scripts/cli-check.mjs` (snapshot child process environment) | Fixed to UTC in synthetic snapshot mode. |
 
 ## Key-gated integrations
 

@@ -99,4 +99,5 @@ Code written and tests passing do not establish independent review or production
 | [wave3-73](wave3-73-rate-limit-abuse.md) | 2026-12-05 | `43c29b9` | 3,589 / 3,460 / 129 / 0 | None recorded |
 | [wave3-74](wave3-74-privacy-export-delete.md) | 2026-12-05 | `d88c551` | 3,621 / 3,489 / 132 / 0 | STOP — Q05 legal-basis, retention, holds, disclosure and erasure decisions required; existing source records retained. |
 | [wave3-75](wave3-75-product-analytics-events.md) | 2026-12-05 | `3ae1306` | 3,650 / 3,517 / 133 / 0 | None recorded |
-| [wave3-76](wave3-76-ingest-replay-tooling.md) | 2026-12-05 | `Prompt: wave3-76` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave3-76](wave3-76-ingest-replay-tooling.md) | 2026-12-05 | `2727583` | 3,686 / 3,551 / 135 / 0 | None recorded |
+| [wave3-77](wave3-77-f13-review-packet.md) | 2026-12-05 | `Prompt: wave3-77` | 3,686 / 3,551 / 135 / 0 | None recorded |

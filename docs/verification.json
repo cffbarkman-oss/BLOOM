@@ -126,8 +126,8 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs",
-      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records",
+      "command": "node --test scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs",
+      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate",
       "fails": "a regression in a documentation generator or check mode or protected-region gate regression"
     },
     {
@@ -284,6 +284,11 @@
       "command": "node --test scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs",
       "proves": "synthetic package trees and commit-parent records pin permitted and prohibited scope changes without external calls",
       "fails": "a regression in the source-boundary or commit-scope gate"
+    },
+    {
+      "command": "node scripts/review-surface.mjs --check",
+      "proves": "the F13 review inventory matches the compiled route registry, statically discovered environment names and source surface index",
+      "fails": "a stale or missing inventory, a new route or environment name not reflected in it, or an unresolved computed runtime environment key"
     }
   ]
 }
