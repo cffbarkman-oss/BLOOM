@@ -188,6 +188,9 @@
       "path": "./packages/frontier-curve"
     },
     {
+      "path": "./packages/frontier-migration"
+    },
+    {
       "path": "./packages/frontier-liquidity"
     }
   ]

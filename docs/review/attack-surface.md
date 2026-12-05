@@ -295,6 +295,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs)
 - [scripts/frontier-ledger-kit.synthetic.mjs](../../scripts/frontier-ledger-kit.synthetic.mjs)
 - [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs)
+- [scripts/frontier-migration-kit.synthetic.mjs](../../scripts/frontier-migration-kit.synthetic.mjs)
 - [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs)
 - [scripts/frontier-reconcile-mutations.synthetic.mjs](../../scripts/frontier-reconcile-mutations.synthetic.mjs)
 - [scripts/frontier-source-policy.mjs](../../scripts/frontier-source-policy.mjs)

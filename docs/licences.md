@@ -34,6 +34,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/frontier-gates` | @bark/frontier-gates | 0.1.0 | MIT | `node_modules/@bark/frontier-gates` |
 | `packages/frontier-ledger` | @bark/frontier-ledger | 0.1.0 | MIT | `node_modules/@bark/frontier-ledger` |
 | `packages/frontier-liquidity` | @bark/frontier-liquidity | 0.1.0 | MIT | `node_modules/@bark/frontier-liquidity` |
+| `packages/frontier-migration` | @bark/frontier-migration | 0.1.0 | MIT | `node_modules/@bark/frontier-migration` |
 | `packages/frontier-reconcile` | @bark/frontier-reconcile | 0.1.0 | MIT | `node_modules/@bark/frontier-reconcile` |
 | `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | MIT | `node_modules/@bark/frontier-solana` |
 | `packages/frontier-wallet` | @bark/frontier-wallet | 0.1.0 | MIT | `node_modules/@bark/frontier-wallet` |

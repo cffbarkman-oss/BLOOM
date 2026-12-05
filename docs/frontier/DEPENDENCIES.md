@@ -4,6 +4,8 @@
 | --- | --- | --- | --- |
 | frontier-gates | @bark/frontier | 0.1.0 | MIT, recon question types |
 | frontier-gates | @bark/solana | 0.1.0 | MIT, base58 identity encoding and validation |
+| frontier-migration | @bark/frontier-gates | 0.1.0 | MIT, Q01 and profile gating |
+| frontier-migration | @bark/projection | 0.1.0 | MIT, finalized synthetic project identity |
 | frontier-liquidity | @bark/frontier-gates | 0.1.0 | MIT, Q01 and test-profile gating |
 | frontier-liquidity | @bark/solana | 0.1.0 | MIT, public-address encoding and PDA derivation |
 | frontier-reconcile | @bark/frontier-gates | 0.1.0 | MIT, test-only decision guards |

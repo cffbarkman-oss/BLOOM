@@ -1,0 +1,23 @@
+{
+  "name": "@bark/frontier-migration",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Provider-neutral synthetic migration coordination and fenced recovery.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/projection": "0.1.0"
+  },
+  "private": true
+}
