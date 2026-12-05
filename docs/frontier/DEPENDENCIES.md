@@ -4,6 +4,8 @@
 | --- | --- | --- | --- |
 | frontier-gates | @bark/frontier | 0.1.0 | MIT, recon question types |
 | frontier-gates | @bark/solana | 0.1.0 | MIT, base58 identity encoding and validation |
+| frontier-fees | @bark/frontier-gates | 0.1.0 | MIT, Q03/Q05/Q08 test-only guards |
+| frontier-fees | @bark/quote | 0.1.0 | MIT, disclosure validation, canonical encoder and offline contract kit |
 | frontier-ledger | @bark/frontier-gates | 0.1.0 | MIT, owner decision and synthetic assumption guards |
 | frontier-ledger | @bark/ledger | 0.1.0 | MIT, accounting interfaces and offline property harness |
 | frontier-solana | @bark/frontier-gates | 0.1.0 | MIT, Q01 assumption and decision guards |

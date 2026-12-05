@@ -1,0 +1,77 @@
+import { amount, check, evidence } from "./guard.js";
+
+export interface FeeSheet {
+  readonly synthetic: true;
+  readonly provisional: true;
+  readonly profile: "test";
+  readonly version: string;
+  // Stages are ordered. Each stage uses its opening balance as the common basis.
+  // Stable row order breaks equal remainders.
+  readonly stages: readonly (readonly { category: string; bps: bigint }[])[];
+}
+const denominator = 10_000n;
+const ceil = (n: bigint, d: bigint) => (n + d - 1n) / d;
+
+function stageRate(stage: FeeSheet["stages"][number]) {
+  check(stage.length > 0, "missing stage");
+  const sum = stage.reduce((n, r) => n + amount(r.bps), 0n);
+  check(sum < denominator, "stage consumes entire basis");
+  return sum;
+}
+function validate(sheet: FeeSheet) {
+  check(sheet.synthetic === true && sheet.provisional === true && sheet.profile === "test" && sheet.version.trim() && sheet.stages.length, "missing provisional sheet");
+  const ids = sheet.stages.flat().map(row => row.category);
+  check(ids.every(id => id.trim()) && new Set(ids).size === ids.length, "duplicate or empty charge");
+}
+
+export function waterfall(gross: bigint, sheet: FeeSheet) {
+  validate(sheet);
+  let net = amount(gross);
+  const rows = sheet.stages.flatMap(stage => {
+    const basis = net;
+    const charged = ceil(basis * stageRate(stage), denominator);
+    const lines = stage.map(({ category, bps }) => {
+      const numerator = basis * bps;
+      return { category, basis, exactUnits: { numerator, denominator }, units: numerator / denominator };
+    });
+    let dust = charged - lines.reduce((n, line) => n + line.units, 0n);
+    const ranked = [...lines].sort((a, b) => {
+      const diff = b.exactUnits.numerator % denominator - a.exactUnits.numerator % denominator;
+      return diff > 0n ? 1 : diff < 0n ? -1 : 0;
+    });
+    for (const line of ranked) {
+      if (dust === 0n) break;
+      line.units++;
+      dust--;
+    }
+    net -= charged;
+    return lines;
+  });
+  return { ...evidence, gross, total: gross - net, net, rows };
+}
+
+export function minimumGross(target: bigint, sheet: FeeSheet) {
+  validate(sheet);
+  return [...sheet.stages].reverse().reduce((n, stage) =>
+    amount(ceil(n * denominator, denominator - stageRate(stage))), amount(target));
+}
+
+export function boundedCharge(basis: bigint, numerator: bigint, divisor: bigint, min: bigint, max: bigint) {
+  check(divisor > 0n && amount(min) <= amount(max), "invalid fee bounds");
+  const raw = amount(basis) * amount(numerator);
+  const bounded = raw < min * divisor ? min * divisor : raw > max * divisor ? max * divisor : raw;
+  return { ...evidence, raw, bounded, denominator: divisor, payable: ceil(bounded, divisor) };
+}
+
+export function networkCost(limit: bigint, microPrice: bigint, fullMessageFee: bigint | null) {
+  const priority = boundedCharge(limit, microPrice, 1_000_000n, 0n, (1n << 64n) - 1n);
+  check(priority.raw === priority.bounded, "priority overflow");
+  if (fullMessageFee !== null) check(amount(fullMessageFee) >= priority.payable, "inconsistent message fee");
+  return { ...evidence, priority, gas: fullMessageFee ?? "unknown" };
+}
+
+export function benchmark(reference: bigint, execution: bigint) {
+  check(amount(reference) > 0n, "missing benchmark basis");
+  const difference = reference - amount(execution);
+  return { ...evidence, adverse: difference > 0n ? difference : 0n, favourable: difference < 0n ? -difference : 0n, basis: reference };
+}

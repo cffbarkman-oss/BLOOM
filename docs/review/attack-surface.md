@@ -291,6 +291,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs)
 - [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs)
 - [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs)
+- [scripts/frontier-fees-kit.synthetic.mjs](../../scripts/frontier-fees-kit.synthetic.mjs)
 - [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs)
 - [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs)
 - [scripts/frontier-source-policy.mjs](../../scripts/frontier-source-policy.mjs)
@@ -662,6 +663,7 @@ SQL schema/migration files (logical persistence surfaces, not evidence of deploy
 - [packages/community/sql/0004_social_moderation.sql](../../packages/community/sql/0004_social_moderation.sql)
 - [packages/community/sql/0005_social_consent.sql](../../packages/community/sql/0005_social_consent.sql)
 - [packages/evidence/sql/0001_evidence_snapshot.sql](../../packages/evidence/sql/0001_evidence_snapshot.sql)
+- [packages/frontier-fees/sql/0001_f3_consent.sql](../../packages/frontier-fees/sql/0001_f3_consent.sql)
 - [packages/ledger/migrations/001_records.sql](../../packages/ledger/migrations/001_records.sql)
 - [packages/ledger/migrations/002_append_only.sql](../../packages/ledger/migrations/002_append_only.sql)
 - [packages/ledger/sql/0001_ledger_records.sql](../../packages/ledger/sql/0001_ledger_records.sql)
@@ -898,6 +900,9 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/execution/src/policy.ts](../../packages/execution/src/policy.ts) | `parsePolicy` |
 | [packages/execution/src/sniper.ts](../../packages/execution/src/sniper.ts) | `validateSniperConfig` |
 | [packages/frontier-compliance/src/review.ts](../../packages/frontier-compliance/src/review.ts) | `JSON.stringify` |
+| [packages/frontier-fees/src/quote.ts](../../packages/frontier-fees/src/quote.ts) | `BigInt` |
+| [packages/frontier-fees/src/store.ts](../../packages/frontier-fees/src/store.ts) | `BigInt` |
+| [packages/frontier-fees/src/waterfall.ts](../../packages/frontier-fees/src/waterfall.ts) | `validate` |
 | [packages/frontier-gates/src/decisions.ts](../../packages/frontier-gates/src/decisions.ts) | `JSON.parse`, `URL` |
 | [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `Buffer.from`, `JSON.parse`, `URL` |
 | [packages/frontier-gates/src/profile.ts](../../packages/frontier-gates/src/profile.ts) | `parseProfile` |

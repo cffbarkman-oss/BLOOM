@@ -55,6 +55,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/execution](docs/packages/execution/README.md) | Order lifecycle and settlement reconciliation: quoted, signed, submitted, landed, failed, expired. | @bark/alerts, @bark/solana |
 | [@bark/frontier](packages/frontier) | Shared pending-frontier error identity and fail-closed denial contract. | none |
 | [@bark/frontier-compliance](docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | @bark/frontier-gates |
+| [@bark/frontier-fees](docs/packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | @bark/frontier-gates, @bark/quote |
 | [@bark/frontier-gates](docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | @bark/frontier, @bark/solana |
 | [@bark/frontier-ledger](docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | @bark/frontier-gates, @bark/ledger |
 | [@bark/frontier-solana](docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | @bark/frontier-gates, @bark/projection |
@@ -139,7 +140,7 @@ npm run build
 npm test
 ~~~
 
-All 3708 tests run offline. No API keys, no RPC endpoint, no network.
+All 3717 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

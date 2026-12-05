@@ -110,6 +110,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A01](astra-A01-gates-and-boundary.md) | 2026-12-04 | `ae651ed` | 2,625 / 2,539 / 86 / 0 | None recorded |
 | [astra-A02](astra-A02-f1-curve-engine.md) | 2026-12-04 | `2c8f72f` | unknown / unknown / unknown / unknown | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState. |
 | [astra-A03](astra-A03-f3-fees-consent.md) | 2026-12-04 | `0c51ee3` | 2,625 / 2,539 / 86 / 0 | STOP — the specified injected store cannot guarantee atomic consent consumption at `fabb67e`. |
+| [astra-A03b](astra-A03b-f3-atomic-consent-store.md) | 2026-12-05 | `Prompt: astra-A03b` | 3,756 / 3,621 / 135 / 0 | pass-with-limitations — the synthetic consent store passes its contract tests. G3 remains open pending fee-policy approval, database qualification and independent integration evidence. |
 | [astra-A04](astra-A04-f4-reconciliation.md) | 2026-12-04 | `bbc35ea` | 2,625 / 2,539 / 86 / 0 | STOP — native successor custody and protection evidence required for observeGraduation is unavailable. |
 | [astra-A05](astra-A05-f5-claims-ledger.md) | 2026-12-04 | `c4dcdb6` | 2,639 / 2,553 / 86 / 0 | STOP at F5 acceptance. The wave-3 ledger contract kit and qualified F10 on-chain delivery evidence are unavailable. |
 | [astra-A06](astra-A06-f16a-execution-orders.md) | 2026-12-04 | `3a739a3` | 2,625 / 2,539 / 86 / 0 | STOP — AUD-006 requires an owner decision on the evidence that makes a submitted order safe to rebuild. |
@@ -127,4 +128,4 @@ Code written and tests passing do not establish independent review or production
 | [astra-A18](astra-A18-f12-ui-foundation.md) | 2026-12-04 | `4141261` | 2,674 / 2,588 / 86 / 0 | None recorded |
 | [astra-A19](astra-A19-f12-r1-screens.md) | 2026-12-04 | `2bd3e62` | 2,677 / 2,591 / 86 / 0 | STOP at R1-04 devnet buy. The consent read model is frontier-pending and no qualified F3 implementation supplies immutable bound terms and atomic consent consumption. |
 | [astra-A20](astra-A20-f12-r2-screens.md) | 2026-12-04 | `2cfae50` | 2,679 / 2,593 / 86 / 0 | STOP at R2-10 listing appeal disposition. Q07 covers admission only. |
-| [astra-A21](astra-A21-f13-independent-review.md) | 2026-12-04 | `Prompt: astra-A21` | unknown / unknown / unknown / unknown | STOP at reviewer selection. GPT-6.2-Astra authored code in the F13 review scope. |
+| [astra-A21](astra-A21-f13-independent-review.md) | 2026-12-04 | `b4642a4` | unknown / unknown / unknown / unknown | STOP at reviewer selection. GPT-6.2-Astra authored code in the F13 review scope. |

@@ -23,6 +23,7 @@ metadata commit before the branch's final check. A commit cannot contain its own
 | [astra-A01](../handoff/astra-A01-gates-and-boundary.md) | pass | G6 | `ae651ed95920bc97b156e4e0089c164d26bab93f` | pass — Build @bark/frontier-gates: owner-decision and assumption gates, profile and clu | none recorded | none recorded | Invoked: unknown |
 | [astra-A02](../handoff/astra-A02-f1-curve-engine.md) | stop | G2 | `2c8f72fd99ded8bec5aab608e4b392fd5b541c33` | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState. | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState.; STOP-RECORDED subject: Q01/O3 exact reserves require a representation decision | none recorded | Invoked: unknown |
 | [astra-A03](../handoff/astra-A03-f3-fees-consent.md) | stop | G3 | `0c51ee342014429b4aabe60897cdfb6718e6140d` | STOP — the specified injected store cannot guarantee atomic consent consumption at `fabb67e`. | STOP — the specified injected store cannot guarantee atomic consent consumption at `fabb67e`.; STOP-RECORDED subject: consent store cannot guarantee atomic reservation | none recorded | Invoked: unknown |
+| [astra-A03b](../handoff/astra-A03b-f3-atomic-consent-store.md) | unknown | unknown | pending runner commit | pass-with-limitations — the synthetic consent store passes its contract tests. G3 remains open pending fee-policy approval, database qualification and independent integration evidence. | G3 is open. An independent GPT-6.2-Sol static review confirmed the grouped ceiling, inverse and single-process CAS argument. It identified incomplete binding of economic terms, conflict handling and clock rollback. The subsequent revision binds the supported transfer schedule to its projection, preserves conflict evidence and tracks trusted time. Full independently authored state-model coverage, V2 native/branch schemas and F4/F6/F9 evidence, grant issuance, exposure fencing and selected-store qualification remain release prerequisites. The synthetic receipt port checks failed gas and assumes complete F4-qualified terminal facts. It cannot establish them. | Q08 Which operational database and isolation configuration should run the store contract, multi-process crash/restart and latest-tail recovery suite?; Q03 Which fee sheet, funding and recipient rules, minimums, rounding and retry policy does the owner approve? | Invoked: ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE |
 | [astra-A04](../handoff/astra-A04-f4-reconciliation.md) | stop | G4 (then G7 with native evidence) | `bbc35ea7e532234065a0f2e1532024574df2d5a0` | STOP — native successor custody and protection evidence required for observeGraduation is unavailable. | STOP — native successor custody and protection evidence required for observeGraduation is unavailable.; STOP-RECORDED subject: native F6/F7 successor protection evidence unavailable | none recorded | Applicable: ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q06-UNASSIGNED, ASSUME-Q08-ACID-STORE; Invoked: unknown |
 | [astra-A05](../handoff/astra-A05-f5-claims-ledger.md) | stop | G5 | `c4dcdb62d07111bc38d5d9205f1b366a41ead8ae` | STOP at F5 acceptance. The wave-3 ledger contract kit and qualified F10 on-chain delivery evidence are unavailable. | STOP at F5 acceptance. The wave-3 ledger contract kit and qualified F10 on-chain delivery evidence are unavailable.; STOP-RECORDED subject: missing wave-3 ledger contract kit and qualified F10 delivery evidence | none recorded | Applicable: ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3; Invoked: unknown |
 | [astra-A06](../handoff/astra-A06-f16a-execution-orders.md) | stop | G8 | `3a739a352e84ebe11491733746085e90b6857925` | STOP — AUD-006 requires an owner decision on the evidence that makes a submitted order safe to rebuild. | STOP — AUD-006 requires an owner decision on the evidence that makes a submitted order safe to rebuild.; STOP-RECORDED subject: AUD-006 replacement-order evidence requires an owner decision | none recorded | Applicable: ASSUME-Q14-OFF; Invoked: unknown |
@@ -52,12 +53,12 @@ not all questions referenced by designs or assumptions. No mapped item does not 
 | --- | --- |
 | Q01 | astra-A02 |
 | Q02 | none recorded |
-| Q03 | astra-A07 |
+| Q03 | astra-A03b; astra-A07 |
 | Q04 | none recorded |
 | Q05 | astra-A16 |
 | Q06 | none recorded |
 | Q07 | astra-A20 |
-| Q08 | none recorded |
+| Q08 | astra-A03b |
 | Q09 | none recorded |
 | Q10 | none recorded |
 | Q11 | none recorded |

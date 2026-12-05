@@ -168,6 +168,8 @@ registration and qualified subject mapping. Manual review of that
 perimeter remains open F14-21/Q05/Q08. The following rows are source
 evidence, not claims of qualified adapters or successful erasure.
 
+The A03b synthetic consent journal and SQL reference fall under execution. They hold scoped review, grant, command, source, debit and attempt identifiers, gross bounds, terminal records and test clock state. Retention and field review remain open under Q05 and Q08.
+
 Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
 
 
@@ -552,7 +554,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
 | `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
 | `nonstore` | `scripts/forbidden-source-check.mjs` | `fb54c3052d6e3d6e-707f9b7ba8d533c5-bc48f34a639edf1e-1f7d88200f3dec5b` |
-| `nonstore` | `scripts/frontier-status.mjs` | `e4dcb30de8457c46-f998057bf1fa189f-53f12d6cc968f60f-1ad6852d5462e7ba` |
+| `nonstore` | `scripts/frontier-status.mjs` | `3adca3ecc22d5f16-98bd20c7b0094471-4ce9dcc77b7fd0bc-3914144ca7e2d6d5` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
 | `nonstore` | `scripts/handoff-index.mjs` | `2e7ed4f8e34be3f4-e178dc444f31f4b5-9994be3a90192cc1-826f86552a82e71b` |
@@ -626,6 +628,13 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/frontier-gates/src/errors.ts` | `fa85d20e92b34be3-00e25cc2d8afe794-c58d162b981eca46-02d2bc32e5f1cab4` |
 | `nonstore` | `packages/frontier-gates/src/flags.ts` | `82596a5729c5709b-40041f692b249bfe-cb2ba0b849bea8e1-3b767403da379ccc` |
 | `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
+| `execution` | `packages/frontier-fees/sql/0001_f3_consent.sql` | `0ea48bac8e0625bb-26570a801dc6a8c3-8049b5bf2e09fd53-84733ad69d989889` |
+| `nonstore` | `packages/frontier-fees/src/consent.ts` | `3239e863b796b254-8c6e4f3d8d85a0cc-1cc44b11538674b5-f391299bd850326b` |
+| `nonstore` | `scripts/frontier-fees-kit.synthetic.mjs` | `c36d783c3b956bc1-696638bcb4688e8a-71c4bc7973dd49ac-44a388bb6fa2b303` |
+| `nonstore` | `packages/frontier-fees/src/outcome.ts` | `fcb641ab3c4e189f-1e8eba8ce053c2ba-b0db7ac68c1a2cf1-2d25f0753843b418` |
+| `nonstore` | `packages/frontier-fees/src/quote.ts` | `c44a842118549375-a6446d8abce9e364-5f06a48cbd9ac8ae-1991afcab1a3a06c` |
+| `execution` | `packages/frontier-fees/src/store.ts` | `9e0327212df70173-3d8604bc90a429ee-26798d0a3e01f45d-2fee3afa984f9266` |
+| `nonstore` | `packages/frontier-fees/src/waterfall.ts` | `26c6f6b09a395877-7acc11210ab35480-69767299ba9bb6f9-869969c67eeba149` |
 | `ledger` | `packages/frontier-ledger/src/holders.ts` | `fbea1bb51508e837-b53e180a54a6c260-4180a8375f493e85-c620e7e74182d161` |
 | `ledger` | `packages/frontier-ledger/src/session.ts` | `cdae2205ad2c9b0b-88025f7b1a6a3afb-de7f2ff6bad8621b-fa051cf8bf2d6432` |
 | `nonstore` | `packages/frontier-solana/src/measurement.ts` | `fae500e6845bec7e-0b014acea07fa8b0-65ceec9631665e32-40f14e3405612ded` |

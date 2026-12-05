@@ -93,6 +93,8 @@ export function workspaceCounts(text, harden = false) {
 
 export function stopNote(text) {
   const disposition = /^\*\*Disposition:\s*(STOP[\s\S]*?)\*\*/im.exec(text)?.[1];
+  const plainDisposition = /^Disposition:[ \t]*((?:stop|pass-with-limitations|blocked|decision-needed)\b[^\n]*)$/im.exec(text)?.[1];
+  if (plainDisposition) return plainDisposition.trim();
   if (disposition) return disposition.replace(/\s+/g, " ").trim();
 
   // Explicit per-audit dispositions preserve STOPs even when the local verification was green.
@@ -180,7 +182,12 @@ function escapeCell(text) {
 export function renderIndex(documents, history) {
   const parts = collectParts(documents);
   const latestRunnerWave = parts.filter(({ id }) => /^wave[23]-/.test(id)).at(-1)?.id;
-  const latestAstra = parts.filter(({ id }) => /^astra-/.test(id)).at(-1)?.id;
+  const astra = parts.filter(({ id }) => /^astra-/.test(id));
+  // r2 restarts the numeric sequence. Keep display order, but select the
+  // prospective trailer within the latest round (including a split r2 item).
+  const lastRound = astra.at(-1)?.id.slice(0, 7);
+  const round = astra.filter(({ id }) => id.slice(0, 7) === lastRound);
+  const latestAstra = (round.filter(({ id }) => /[a-z](?:-\d+)?$/.test(id)).at(-1) ?? round.at(-1))?.id;
   const rows = parts.map((part) => {
     const latest = part.id === latestRunnerWave || part.id === latestAstra;
     const commits = history.get(part.id) ?? [];

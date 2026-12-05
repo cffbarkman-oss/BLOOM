@@ -151,7 +151,7 @@
       "localnet",
       "devnet"
     ],
-    "source": "Frontier README, Q08 integration and the F3/F4 store seam ([A03 store assessment](../handoff/astra-A03-f3-fees-consent.md))",
+    "source": "Frontier README, Q08 integration and the F3/F4 store seam ([A03 store assessment](../handoff/astra-A03-f3-fees-consent.md), [A03b synthetic contract](../handoff/astra-A03b-f3-atomic-consent-store.md))",
     "assumed": "(in-memory transactional fake plus SQL text); frontier code on branch `frontier/astra-2026-12` in `packages/frontier-*`, `programs/*`, `apps/*`",
     "restriction": "No host or driver; nothing merges to main or Core"
   },

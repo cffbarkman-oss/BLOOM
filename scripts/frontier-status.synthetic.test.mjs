@@ -150,6 +150,19 @@ test("orphan handoff is not silently attributed to another prompt or commit", ()
   assert.match(row(markdown, "astra-A06"), /unknown/i);
 });
 
+test("a new worktree handoff has pending commit evidence until HEAD contains it", () => {
+  const file = "astra-A06-example.md";
+  const doc = { file, text: "Disposition: pass — synthetic test" };
+  const handoffs = [...fixture.handoffs, doc];
+  const pending = synthetic({ handoffs, headHandoffPrompts: new Set() });
+  assert.deepEqual(pending.problems, []);
+  assert.match(row(pending.markdown, "astra-A06"), /\| unknown \| unknown \| pending runner commit \|/);
+  const orphan = synthetic({ handoffs, headHandoffPrompts: new Set(["astra-A06"]) });
+  assert.match(orphan.problems.join("\n"), /astra-A06: handoff has no reachable Astra commit/);
+  const invalid = synthetic({ handoffs: [{ file, text: "" }], headHandoffPrompts: new Set() });
+  assert.ok(invalid.problems.some(problem => problem.includes(file + ": expected exactly one disposition")));
+});
+
 test("newest malformed result remains unknown rather than reviving earlier status", () => {
   const corrupt = [...fixture.records[0]];
   corrupt[4] = "";

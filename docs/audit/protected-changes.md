@@ -26,3 +26,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:apps/ | a719e3931aaadda570b9b3a8710f3d2f79fea4af63cece423ac3bdabb08f6553 | 2bd3e62 | A20 synthetic release-two screens, scoped fixture reads, isolated paper history and disclosure tests | frontier review: pending |
 | whole:packages/frontier-*/ | feeae569dcea239016cf36f93659d5607497e246613b630503fba5d6b7457f4d | d5b5a37 | r2: apps/web fixtures send the Cache-Control: no-store header that wave-3 prompt 61 made required | frontier review: pending |
 | whole:apps/ | 2f2fd515f578d7bd0ba710a4ce58b97b4e5d4f98cb1c22b645c51cdf7bf8320a | d5b5a37 | r2: apps/web fixtures send the Cache-Control: no-store header that wave-3 prompt 61 made required | frontier review: pending |
+| whole:packages/frontier-*/ | 02e568a84dea933b4137f8b868e0a0edc1da505be8295383c12f957826104d8a | b21318d | A03b synthetic fee waterfall and atomic consent store on runner base | frontier review: pending |

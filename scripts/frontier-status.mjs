@@ -2,7 +2,7 @@
 /** Generate a branch-local frontier evidence register, without server state or Git writes. */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TARGET = "docs/frontier/STATUS.md";
@@ -221,7 +221,7 @@ function list(values) {
   return values.length > 0 ? values.map(cell).join("; ") : "none recorded";
 }
 
-export function buildStatus({ history, handoffs, assumptions }) {
+export function buildStatus({ history, handoffs, assumptions, headHandoffPrompts }) {
   const { commits, problems } = parseHistory(history);
   const { catalog, mappings } = parseAssumptions(assumptions, problems);
   const latest = new Map();
@@ -243,7 +243,10 @@ export function buildStatus({ history, handoffs, assumptions }) {
   for (const prompt of [...new Set([...latest.keys(), ...documents.keys()])].sort()) {
     const commit = latest.get(prompt);
     const doc = documents.get(prompt);
-    if (!commit) problems.push(prompt + ": handoff has no reachable Astra commit");
+    // A new worktree handoff precedes the runner-owned commit. Once HEAD
+    // contains the handoff, the matching commit and trailers are mandatory.
+    const pending = !commit && headHandoffPrompts !== undefined && !headHandoffPrompts.has(prompt);
+    if (!commit && !pending) problems.push(prompt + ": handoff has no reachable Astra commit");
     if (!doc) problems.push(prompt + ": no matching handoff for commit " + commit.hash);
     if (commit && doc && commit.result !== UNKNOWN && doc.result !== UNKNOWN && commit.result !== doc.result) {
       problems.push(commit.hash + ": " + prompt + " Result and handoff disposition conflict");
@@ -269,7 +272,7 @@ export function buildStatus({ history, handoffs, assumptions }) {
     const recorded = (mapping?.applicable !== undefined ? "Applicable: " + mapping.applicable + "; " : "") + "Invoked: " + invoked;
     const handoffLink = doc ? "[" + prompt + "](../handoff/" + doc.file + ")" : prompt + " (handoff unavailable)";
     rows.push("| " + [handoffLink, cell(commit?.result ?? UNKNOWN), cell(commit?.gate ?? UNKNOWN),
-      commit ? "`" + commit.hash + "`" : UNKNOWN, cell(doc?.disposition ?? UNKNOWN),
+      commit ? "`" + commit.hash + "`" : pending ? "pending runner commit" : UNKNOWN, cell(doc?.disposition ?? UNKNOWN),
       doc || blockers.length ? list(blockers) : UNKNOWN, doc ? list(doc.decisions) : UNKNOWN, cell(recorded)].join(" | ") + " |");
   }
 
@@ -328,7 +331,13 @@ export function updateStatus({ root = process.cwd(), write = false, history } = 
     });
   const assumptionPath = join(root, "docs/frontier/ASSUMPTIONS.md");
   const assumptions = existsSync(assumptionPath) ? readFileSync(assumptionPath, "utf8") : null;
-  const { markdown, problems } = buildStatus({ history: history ?? readHistory(root), handoffs, assumptions });
+  const headHandoffPrompts = history === undefined
+    ? new Set(gitRead(root, ["ls-tree", "-rz", "--name-only", "HEAD", "--", "docs/handoff/"]).split("\0")
+      .map(file => HANDOFF.exec(basename(file))?.[1]).filter(Boolean))
+    : undefined;
+  const { markdown, problems } = buildStatus({
+    history: history ?? readHistory(root), handoffs, assumptions, headHandoffPrompts,
+  });
   const target = join(root, TARGET);
   if (!existsSync(target) || readFileSync(target, "utf8") !== markdown) {
     // Write diagnostics as well as all interpretable rows, but still fail the

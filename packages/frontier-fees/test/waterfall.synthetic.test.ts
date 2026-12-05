@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { benchmark, boundedCharge, minimumGross, networkCost, waterfall } from "../src/waterfall.js";
+import { outcome } from "../src/outcome.js";
+import { sheet } from "./fixtures.synthetic.js";
+import { vectors } from "./vectors.synthetic.js";
+
+test("Tables A and B literal base units, allocation, exact witnesses and minimal inverse", () => {
+  for (const v of [...vectors.common, ...vectors.illustrative]) {
+    const policy = sheet(v.id.startsWith("sequential"));
+    const w = waterfall(v.gross, policy);
+    assert.deepEqual([w.total, w.net, w.rows.map(d => d.units)], [v.total,v.net,v.allocation]);
+    const exact = "exact" in v ? v.exact : "lpExact" in v ? [,,,v.lpExact] : [];
+    exact.forEach((f,i) => { if (f) assert.equal(w.rows[i].exactUnits.numerator * f.denominator, f.numerator * w.rows[i].exactUnits.denominator); });
+  }
+  const M = (1n << 64n) - 1n;
+  for (const [target, gross] of [[124n,125n],[125n,127n],[9920n,10000n],[18299170121119875202n,M]]) {
+    assert.equal(minimumGross(target,sheet()), gross);
+    assert.equal(waterfall(gross-1n,sheet()).net,target-1n);
+  }
+  assert.equal(minimumGross(99200n,sheet(true)),100000n);
+  assert.equal(waterfall(99999n,sheet(true)).net,99199n);
+  assert.throws(() => minimumGross(18299170121119875203n,sheet()));
+  for (const invalid of [-1n,M+1n]) assert.throws(() => waterfall(invalid,sheet()));
+  const custom = (...rates: bigint[]) => ({ ...sheet(), stages: [rates.map((bps,i) => ({ category: String(i), bps }))] });
+  for (const [basis, expected] of [[1n,[1n,0n]],[5000n,[1n,0n]],[5001n,[1n,1n]]] as const)
+    assert.deepEqual(waterfall(basis,custom(1n,1n,0n,0n)).rows.map(r => r.units), [...expected,0n,0n]);
+  assert.equal(waterfall(9999n,custom(9999n)).net,0n);
+  assert.equal(waterfall(10000n,custom(9999n)).net,1n);
+  assert.equal(waterfall(M,custom(0n)).net,M);
+  for (const [basis, bounded] of [[5n,5n],[6n,6n],[7n,6n]]) {
+    const r = boundedCharge(basis,1n,3n,0n,2n);
+    assert.deepEqual([r.raw,r.bounded,r.payable], [basis,bounded,2n]);
+  }
+  assert.equal(boundedCharge(1n,1n,3n,1n,2n).payable,1n);
+  for (const [rate, payable] of [[9n,1n],[10n,1n],[11n,2n]]) assert.equal(networkCost(100000n,rate,12n).priority.payable,payable);
+  assert.equal(networkCost(100000n,11n,12n).gas,12n);
+  assert.equal(networkCost(100000n,11n,null).gas,"unknown");
+  assert.equal(benchmark(2000n,1990n).adverse,10n);
+  assert.equal(benchmark(2000n,2010n).favourable,10n);
+});
+
+test("Table C source, recipient, charges and recoverable reserve per branch", () => {
+  const source = (resource: string, units: bigint) => ({ resource,units });
+  for (const [principal,fee,gas,reserve,receipt,withheld,min,x,g] of [
+    [0n,0n,0n,0n,0n,0n,0n,0n,0n], [0n,0n,10n,0n,0n,0n,0n,0n,10n],
+    [992n,8n,10n,0n,2000n,5n,1995n,1000n,10n], [992n,8n,10n,30n,2000n,5n,1995n,1000n,40n],
+    [496n,4n,10n,30n,1000n,3n,997n,500n,40n]]) {
+    const r = outcome({ principal: [source("payer/X",principal)], charges: [source("payer/X",fee),source("sponsor/G",gas)],
+      reserves: [{ ...source("sponsor/G",reserve), recovery: "sponsor" }], receipts: receipt ? [{ destination: "R/Y", gross: receipt, withholding: withheld, minimum: min }] : [] });
+    assert.deepEqual(r.gross.map(d => d.units), [x,g]);
+    assert.deepEqual(r.receipts.map(d => d.net), receipt ? [min] : []);
+    assert.deepEqual(r.incurred, []);
+  }
+  assert.throws(() => outcome({ principal: [], charges: [], reserves: [], receipts: [
+    { destination: "R1/Y", gross: 1001n, withholding: 0n, minimum: 1000n }, { destination: "R2/Y", gross: 994n, withholding: 0n, minimum: 995n }] }), /shortfall/);
+});
+
+test("seeded aggregate ceiling, conservation, bounds and predecessor across both staged policies", () => {
+  for (const seed of [0n,1n,42n,20261203n,2147483647n]) {
+    let n = seed;
+    for (let i=0; i<10000; i++) {
+      n = BigInt.asUintN(64, n * 6364136223846793005n + 1442695040888963407n);
+      const sequential = i % 2 === 0, policy = sheet(sequential);
+      const r = waterfall(n,policy);
+      const expected = sequential ? (n * 9932n / 10000n) * 9988n / 10000n : n * 9920n / 10000n;
+      assert.equal(r.net, expected);
+      assert.equal(r.rows.reduce((a,b) => a+b.units,0n) + expected,n);
+      assert.ok(r.rows.every(row => row.units >= 0n));
+      const inverse = minimumGross(expected,policy);
+      assert.ok(inverse <= n && waterfall(inverse,policy).net === expected);
+      if (inverse) assert.ok(waterfall(inverse-1n,policy).net < expected);
+    }
+  }
+});
+
+test("wave-3 F3 kit on provisional sheets and local advisory consent projection", () => {
+  const script = new URL("../../../../scripts/frontier-fees-kit.synthetic.mjs", import.meta.url);
+  execFileSync(process.execPath, [fileURLToPath(script)]);
+});
