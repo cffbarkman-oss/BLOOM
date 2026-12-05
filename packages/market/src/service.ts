@@ -12,11 +12,27 @@ import type { ListingWorkflow } from "./listing-workflow.js";
 import { MarketSearchIndex, type MarketSearchStore, type MarketSort, type RankingInputs, type SearchDocument } from "./search.js";
 import { evidenceView, fromProjection, holderView, type EvidenceTools } from "./views.js";
 import { RouteQuoteService, type RouteQuoteRequest, type RouteQuotePreview } from "./routes.js";
+import { candleAssetKey, candleRows, projectionSeries } from "./candle-projection.js";
+import { DISPLAY_ONLY, type MarketDataSeries, type MarketInterval, type MarketStats, type ObservedCandle } from "./candles.js";
 
 export interface MarketChart {
   readonly interval: Interval;
   readonly candles: readonly Candle[];
   readonly markers: readonly Marker[];
+}
+
+export interface MarketCandleQuery {
+  readonly interval: MarketInterval;
+  readonly commitment: Commitment;
+  readonly from: number;
+  readonly to: number;
+}
+
+export interface MarketCandleResult {
+  readonly synthetic: true;
+  readonly disclosure: typeof DISPLAY_ONLY;
+  readonly candles: readonly ObservedCandle[];
+  readonly stats: MarketStats;
 }
 
 /** Captured observations only. TODO(Q09): select identity, price, liquidity,
@@ -135,6 +151,9 @@ export class MarketService {
   private index: MarketSearchIndex | undefined;
   private indexedIds: ReadonlySet<ProjectId> = new Set();
   private indexUnavailable = false;
+  private candleSnapshotUnavailable = true;
+  private candleTracks: Record<Commitment, ReadonlyMap<string, DiscoveryRow>> = { confirmed: new Map(), finalized: new Map() };
+  private candleSeries = new Map<DiscoveryRow, MarketDataSeries>();
   private readonly unsubscribe: (() => void) | undefined;
 
   constructor(private readonly options: MarketOptions) {
@@ -146,9 +165,14 @@ export class MarketService {
     marketAge(null, null, this.freshnessLimit);
     if (options.pipeline !== undefined) {
       if (options.projection !== undefined || options.discover !== undefined) throw new TypeError("Choose one discovery source");
-      this.unsubscribe = options.pipeline.subscribe(result => this.replaceRows(pipelineRows(result, options.commitment)));
+      this.unsubscribe = options.pipeline.subscribe(result => {
+        this.candleSnapshotUnavailable = true;
+        this.replaceRows(pipelineRows(result, "confirmed"), pipelineRows(result, "finalized"));
+      });
     } else {
-      this.replaceRows(discoveryRows(options.projection, options.discover, options.commitment));
+      if (options.projection.synthetic !== true) throw new TypeError("Only synthetic market projection snapshots");
+      this.replaceRows(discoveryRows(options.projection, options.discover, "confirmed"),
+        discoveryRows(options.projection, options.discover, "finalized"));
     }
   }
 
@@ -178,15 +202,17 @@ export class MarketService {
     return workflow?.managed ? workflow.listing : this.options.listings.get(row.id);
   }
 
+  private isListed(row: DiscoveryRow): boolean {
+    const workflow = this.workflowLookup(row);
+    // A known canonical identity is necessary to rule out a removed asset
+    // appearing under a second project. Missing identity is not a grant.
+    if (workflow && this.observedAsset(row) === undefined) return false;
+    if (workflow?.managed) return workflow.visible === true && workflow.listing?.record.status === "listed";
+    return this.options.listings.get(row.id)?.record.status === "listed";
+  }
+
   private listed(rows: ReadonlyMap<ProjectId, DiscoveryRow>): DiscoveryRow[] {
-    return [...rows.values()].filter(row => {
-      const workflow = this.workflowLookup(row);
-      // A known canonical identity is necessary to rule out a removed asset
-      // appearing under a second project. Missing identity is not a grant.
-      if (workflow && this.observedAsset(row) === undefined) return false;
-      if (workflow?.managed) return workflow.visible === true && workflow.listing?.record.status === "listed";
-      return this.options.listings.get(row.id)?.record.status === "listed";
-    });
+    return [...rows.values()].filter(row => this.isListed(row));
   }
 
   private assertLegacyMutationAllowed(row: DiscoveryRow): void {
@@ -205,10 +231,16 @@ export class MarketService {
     this.indexUnavailable = false;
   }
 
-  private replaceRows(rows: readonly DiscoveryRow[]): void {
+  private replaceRows(confirmed: readonly DiscoveryRow[], finalized: readonly DiscoveryRow[]): void {
+    this.candleSnapshotUnavailable = true;
+    const rows = this.options.commitment === "confirmed" ? confirmed : finalized;
     const next = new Map(rows.map(row => [row.id, row]));
+    const nextCandleTracks = { confirmed: candleRows(confirmed, "confirmed"), finalized: candleRows(finalized, "finalized") };
     this.updateIndex(next);
     this.rows = next;
+    this.candleTracks = nextCandleTracks;
+    this.candleSeries = new Map();
+    this.candleSnapshotUnavailable = false;
   }
 
   private missing<T>(method: string): Evidence<T> {
@@ -308,6 +340,25 @@ export class MarketService {
   }
 
   discovery(sort?: MarketSort, limit?: number) { return this.search("", sort, limit); }
+
+  /** Read only the explicitly selected projection track; absent identity is
+   * not a grant to substitute another commitment or chain. This new display
+   * surface follows current listing visibility; old project history remains
+   * available by project id under the legacy contract. */
+  candles(asset: CanonicalTokenId, request: MarketCandleQuery): MarketCandleResult | null {
+    if (request.commitment !== "confirmed" && request.commitment !== "finalized")
+      throw new MarketInputError("Explicit candle commitment required");
+    if (this.candleSnapshotUnavailable) throw new Error("Market candle snapshot unavailable; rebuild required");
+    const row = this.candleTracks[request.commitment].get(candleAssetKey(asset));
+    if (!row || !this.isListed(row)) return null;
+    let series = this.candleSeries.get(row);
+    if (!series) {
+      series = projectionSeries(asset, row);
+      this.candleSeries.set(row, series);
+    }
+    return marketCopy({ synthetic: true, disclosure: DISPLAY_ONLY,
+      candles: series.candles(request.interval, request.from, request.to), stats: series.stats24h(request.to) });
+  }
 
   project(projectId: ProjectId): MarketProjectPage | null {
     const row = this.rows.get(projectId);

@@ -12,7 +12,9 @@ export type FixturePayload =
   | { readonly type: "stage"; readonly stage: Exclude<LaunchStage, "graduated"> }
   | { readonly type: "migration"; readonly fromCurve: string; readonly actorAddress?: string }
   | { readonly type: "venue-instruction"; readonly dataHex: string; readonly accounts: readonly string[] }
-  | { readonly type: "trade"; readonly baseSize: bigint; readonly quoteSize: bigint; readonly price?: number; readonly side?: "buy" | "sell"; readonly trader?: string }
+  | { readonly type: "trade"; readonly baseSize: bigint; readonly quoteSize: bigint; readonly price?: number;
+      /** Explicit quote mint only; absence is unknown, not native SOL. */
+      readonly quoteMint?: string; readonly side?: "buy" | "sell"; readonly trader?: string }
   | { readonly type: "pump-trade"; readonly dataHex: string }
   | { readonly type: "holders"; readonly snapshotReference: string;
       readonly accounts: readonly { readonly address: string; readonly amount: string; readonly owner?: string }[];
@@ -93,6 +95,7 @@ export function assertFixtureEvent(event: EventEnvelope): asserts event is Fixtu
     case "trade":
       if (event.kind !== "trade" || typeof payload.baseSize !== "bigint" || payload.baseSize < 0n ||
           typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n ||
+          (payload.quoteMint !== undefined && (!text(payload.quoteMint) || /\s/.test(payload.quoteMint) || payload.quoteMint === event.mint)) ||
           (payload.price !== undefined && (!Number.isFinite(payload.price) || payload.price < 0)) ||
           (payload.side !== undefined && payload.side !== "buy" && payload.side !== "sell") ||
           (payload.trader !== undefined && (!text(payload.trader) || /\s/.test(payload.trader)))) break;

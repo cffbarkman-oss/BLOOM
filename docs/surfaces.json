@@ -137,6 +137,19 @@
       "status": "frontier-pending",
       "evidenceShape": "{mode, error: {code: \"frontier-pending\", message, requestId}}; no financial result or evidence"
     },
+    "/v1/market/:asset/candles": {
+      "cli": null,
+      "why": "projection-derived display candles and statistics are scoped to listed assets",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic display-only observations with decimal-string OHLC, exact price ratios, nullable unknowns, explicit gaps and finality; 24h base-unit volume and count, USD unavailable, snapshot-bound pagination"
+    },
     "/market/discovery": {
       "cli": null,
       "why": "listed project discovery and observation coverage are marketplace-specific",

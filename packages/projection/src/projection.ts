@@ -9,8 +9,14 @@ import { holderFact, type HolderFact } from "./holders.js";
 export interface TradeFact {
   readonly id: string;
   readonly blockTime: number;
+  /** Occurrence ordering, not a transaction-success assertion. Legacy facts may lack it. */
+  readonly signature?: string;
+  readonly eventIndex?: number;
+  readonly transactionIndex?: number;
   readonly baseSize: bigint;
   readonly quoteSize: bigint;
+  /** Raw quote units are denominated only when the trade identifies their mint. */
+  readonly quoteMint?: string;
   readonly price: Observation<number>;
   readonly side: Observation<"buy" | "sell">;
   readonly pool: Observation<string>;
@@ -211,7 +217,8 @@ function linkObservedPools(track: WorkingTrack): void {
 }
 function appendTrade(track: WorkingTrack, event: FixtureEvent, trade: TradeFact): void {
   const previous = track.tradeHistory.status === "observed" ? track.tradeHistory.value : [];
-  previous.push(observed(event, trade));
+  previous.push(observed(event, { ...trade, signature: event.signature, eventIndex: event.index,
+    ...(event.transactionIndex === undefined ? {} : {transactionIndex: event.transactionIndex}) }));
   track.tradeHistory = observed(event, previous, "partial");
   track.lastObservedActivity = observed(event, new Date(event.blockTime * 1000).toISOString(), "partial");
 }
@@ -305,6 +312,7 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
     case "trade":
       appendTrade(track, event, { id: event.id, blockTime: event.blockTime,
         baseSize: payload.baseSize, quoteSize: payload.quoteSize, block0Fee: unknown(event.commitment),
+        ...(payload.quoteMint === undefined ? {} : {quoteMint: payload.quoteMint}),
         ...(payload.trader === undefined ? {} : {trader: payload.trader}),
         price: payload.price === undefined ? unknown(event.commitment) : observed(event, payload.price),
         side: payload.side === undefined ? unknown(event.commitment) : observed(event, payload.side),
@@ -318,6 +326,7 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
       const trade = venue.decodeTrade(event, Buffer.from(payload.dataHex, "hex"));
       appendTrade(track, event, { id: event.id, blockTime: event.blockTime, baseSize: trade.baseSize,
         quoteSize: trade.quoteSize, price: unknown(event.commitment),
+        ...(trade.quoteMint === undefined ? {} : {quoteMint: trade.quoteMint}),
         ...(trade.trader === undefined ? {} : {trader: trade.trader}),
         side: trade.side === undefined ? unknown(event.commitment) : observed(event, trade.side),
         block0Fee: optionalField(event, trade.block0Fee, "Field absent from decoded trade layout"),

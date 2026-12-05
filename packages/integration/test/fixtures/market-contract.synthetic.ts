@@ -57,7 +57,7 @@ export function marketFixture(clock: () => number = () => 1_700_000_000): {
       event(1, { type: "launch", creatorAddress: creator }, "synthetic-contract-prior", "synthetic-contract-prior-mint"),
       event(2, { type: "launch", creatorAddress: creator }),
       event(3, { type: "stage", stage: "published" }),
-      event(4, { type: "trade", baseSize: amount, quoteSize: 7n, price: 1.25, side: "buy" }),
+      event(4, { type: "trade", baseSize: amount, quoteSize: 7n, price: 1.25, side: "buy", quoteMint }),
       event(6, { type: "holders", snapshotReference, accounts: [
         { address: "synthetic-contract-holder-a", amount: amount.toString() },
         { address: "synthetic-contract-holder-b", owner: "synthetic-contract-owner", amount: "7" },
@@ -109,6 +109,7 @@ export function marketFixture(clock: () => number = () => 1_700_000_000): {
   };
   const params = { projectId };
   const cases: MarketReadCase[] = [
+    { path: "/v1/market/:asset/candles", params: { asset: mint }, query: { chain, interval: "1s", commitment: "finalized", from: now - 97, to: now - 94, limit: 2 } },
     { path: "/market/discovery", query: { limit: 1 } },
     { path: "/market/search", query: { q: mint, sort: "holders" } },
     { path: "/market/projects/:projectId", params },

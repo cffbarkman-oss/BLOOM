@@ -190,7 +190,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/paper/src/simulator.ts:102](../packages/paper/src/simulator.ts#L102) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:81](../packages/paper/test/simulator.test.ts#L81) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:89](../packages/paper/test/simulator.test.ts#L89) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
-| [packages/projection/src/accounts.ts:153](../packages/projection/src/accounts.ts#L153) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
+| [packages/projection/src/accounts.ts:156](../packages/projection/src/accounts.ts#L156) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/projection/src/pipeline.ts:299](../packages/projection/src/pipeline.ts#L299) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/projection/test/pipeline.synthetic.test.ts:253](../packages/projection/test/pipeline.synthetic.test.ts#L253) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/projection/test/projection.test.ts:164](../packages/projection/test/projection.test.ts#L164) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |

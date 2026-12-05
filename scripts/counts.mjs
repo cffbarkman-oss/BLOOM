@@ -130,7 +130,7 @@ export function updateCounts({ root = process.cwd(), write = false, paths } = {}
       const claims = (status) => claimItems.filter((item) => item.status === status).length;
       const routePaths = Object.keys(json("docs/surfaces.json").routes);
       const launchpadRoutes = routePaths.filter((path) => path.startsWith("/launchpad/")).length;
-      const marketRoutes = routePaths.filter((path) => path.startsWith("/market/")).length;
+      const marketRoutes = routePaths.filter((path) => path.startsWith("/market/") || path.startsWith("/v1/market/")).length;
       const intelRoutes = routePaths.filter((path) => path.startsWith("/intel/")).length;
       const legacyRoutes = routePaths.length - launchpadRoutes - marketRoutes - intelRoutes;
       generate("docs/state-of-the-project.md", (text) => {

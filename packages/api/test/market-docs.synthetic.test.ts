@@ -8,9 +8,9 @@ test("market route policy and documentation agree for every local HTTP surface",
     routes: Record<string, { method: string; scope: string; idempotencyRequired: boolean; evidenceShape: string }>;
   };
   const api = readFileSync(new URL("../../../../docs/api-launchpad.md", import.meta.url), "utf8");
-  const rows = [...api.matchAll(/^\| (GET|POST) (?:\|) (\/market\/[^ ]+) \| (public|admin) \| (—|Required) \|/gm)];
+  const rows = [...api.matchAll(/^\| (GET|POST) (?:\|) (\/(?:v1\/)?market\/[^ ]+) \| (public|admin) \| (—|Required) \|/gm)];
   assert.equal(rows.length, MARKET_ROUTES.length);
-  assert.deepEqual(Object.keys(surfaces.routes).filter(path => path.startsWith("/market/")).sort(),
+  assert.deepEqual(Object.keys(surfaces.routes).filter(path => path.startsWith("/market/") || path.startsWith("/v1/market/")).sort(),
     MARKET_ROUTES.map(route => route.path).sort());
   for (const route of MARKET_ROUTES) {
     const matches = rows.filter(row => row[2] === route.path);

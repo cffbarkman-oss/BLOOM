@@ -260,3 +260,21 @@ against the base of the PR or push, not only the generated file in the checkout.
 - The three GET routes are available in the standalone client. Six mutations
   are excluded. Existing route contracts and grants are unchanged; all
   dispatched listing responses are no-store and no-referrer.
+
+## 0.1.0 — 2026-12-05 (observed candles, wave3-70)
+
+- Adds the additive public GET `/v1/market/:asset/candles` for listed,
+  synthetic projection assets. It requires explicit chain identity,
+  commitment, interval and aligned Unix-second bounds. Ranges are bounded
+  at 1,000 buckets, and page sizes at 200. No-store applies to results and
+  errors. Unconfigured service returns 501; assets not visible return 404.
+- All pages include the disclosure `display-only: not an executable price`.
+  Exact base-unit volumes and rational price witnesses are decimal strings;
+  displayed decimal OHLC prices expose their rounding. Empty buckets carry
+  null observations rather than carried-forward prices. Mixed or missing
+  denominations cannot be aggregated as comparable prices.
+- Continuation cursors are bound to the asset, range, interval, commitment
+  and observed snapshot. Invalid or stale cursors return 400. Every page
+  carries 24h statistics ending at the requested exclusive bound; USD is
+  unavailable. The standalone read client validates the closed DTOs.
+  Legacy candle routes and their numeric contracts are unchanged.

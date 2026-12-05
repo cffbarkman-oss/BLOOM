@@ -71,6 +71,16 @@ outcome, not a reason to repeat the listing write. If listing metadata is
 changed directly by a trusted host, reads re-filter against that metadata
 without writing on GET; the next feed refresh rebuilds the durable index.
 
+## Observed candles and market statistics
+
+The [observed market-data contract](candles-market-data.md) adds a separate
+synthetic chart/reporting read over the projection. It operates on observed
+trade amounts and explicit asset identities, exposes gaps and commitment
+without claiming complete history, and does not consume the venue quote
+adapter. The bounded candle route and 24-hour statistics carry the literal
+`display-only: not an executable price` disclosure. USD conversion remains
+unavailable; existing chart and market-page contracts are unchanged.
+
 ## Admission and listing state
 
 `AdmissionPolicy.evaluate(AdmissionSubject)` returns `admitted`, `pending` or

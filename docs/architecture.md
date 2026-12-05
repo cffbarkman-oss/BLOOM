@@ -44,7 +44,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/launch](../packages/launch/package.json) | — | — | — | — |
 | [@bark/ledger](../packages/ledger/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/launch](../packages/launch/package.json), [@bark/project](../packages/project/package.json), [@bark/rewards](../packages/rewards/package.json) |
 | [@bark/lifecycle](../packages/lifecycle/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/project](../packages/project/package.json) |
-| [@bark/market](../packages/market/package.json) | — | — | — | [@bark/api](../packages/api/package.json), [@bark/chart](../packages/chart/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/venues](../packages/venues/package.json) |
+| [@bark/market](../packages/market/package.json) | — | — | — | [@bark/api](../packages/api/package.json), [@bark/chart](../packages/chart/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/solana](../packages/solana/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/venues](../packages/venues/package.json) |
 | [@bark/market-intel](../packages/market-intel/package.json) | [@bark/solana](../packages/solana/package.json), [@bark/stream](../packages/stream/package.json) | — | — | — |
 | [@bark/messaging](../packages/messaging/package.json) | [@bark/api](../packages/api/package.json), [@bark/community](../packages/community/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
 | [@bark/notify](../packages/notify/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/community](../packages/community/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/projection](../packages/projection/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
@@ -183,7 +183,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ## Testing strategy
 
-The suite is offline and deterministic: **3456 tests, no network**.
+The suite is offline and deterministic: **3480 tests, no network**.
 
 Three tiers:
 

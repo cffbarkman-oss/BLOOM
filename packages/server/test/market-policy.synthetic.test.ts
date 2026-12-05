@@ -69,7 +69,7 @@ test("market administration requires admin scope before accessing listing or res
 });
 
 test("market route inventory exposes no private watchlist or account selector", () => {
-  assert.equal(MARKET_ROUTES.length, 8);
+  assert.equal(MARKET_ROUTES.length, 9);
   assert.equal(MARKET_ROUTES.filter(route => route.method === "POST").length, 2);
   for (const route of MARKET_ROUTES) {
     assert.ok(!/watchlist|accountId|eventId/.test(route.path));

@@ -10,6 +10,7 @@
  */
 
 import type { LaunchpadRoutePolicy } from "./launchpad.js";
+import { MARKET_CANDLE_PATH } from "./wire-candles.js";
 
 /** Marketplace listing administration uses the existing explicit admin key scope. */
 export type MarketScope = "public" | "admin";
@@ -151,8 +152,10 @@ export const R2_ROUTES: RouteDef[] = [
     rateLimit: { windowSeconds: 60, max: 60 }, description: "read conditional synthetic chart preview" },
 ];
 
-/** Discovery and quote previews only; no order, custody or transaction endpoints. */
+/** Discovery, display analytics and quote previews; no order, custody or transaction endpoints. */
 export const MARKET_ROUTES: RouteDef[] = [
+  { method: "GET", path: MARKET_CANDLE_PATH, auth: "none", marketScope: "public",
+    rateLimit: { windowSeconds: 60, max: 60 }, description: "read display-only observed trade candles and 24h statistics" },
   { method: "GET", path: "/market/discovery", auth: "none", marketScope: "public",
     rateLimit: { windowSeconds: 60, max: 60 }, description: "discover listed projects with observation coverage" },
   { method: "GET", path: "/market/search", auth: "none", marketScope: "public",

@@ -13,6 +13,7 @@ export * from "./launchpad.js";
 
 export * from "./wire-schema.js";
 export * from "./wire.js";
+export { MARKET_CANDLE_PATH, MARKET_CANDLE_DISCLOSURE, MARKET_CANDLE_MAX_BUCKETS, MARKET_CANDLE_IDENTIFIER_PATTERN } from "./wire-candles.js";
 
 export * from "./views/r1/core.js";
 export * from "./views/r1/account.js";

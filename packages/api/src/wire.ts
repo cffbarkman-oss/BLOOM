@@ -4,6 +4,7 @@ import { choices, literal, obj, str, type WireRoute, type WireSchema } from "./w
 import { launchpadSchemas, launchpadWire, mode } from "./wire-launchpad.js";
 import { legacySchemas, legacyWire } from "./wire-legacy.js";
 import { marketIntelSchemas, marketIntelWire } from "./wire-market.js";
+import { candleSchemas, candleWire } from "./wire-candles.js";
 import { socialSchemas, socialWire } from "./wire-social.js";
 import { r1Schemas, r1Wire } from "./views/r1/wire.js";
 import { r2Schemas, r2Wire } from "./views/r2/wire.js";
@@ -32,6 +33,7 @@ export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
   ...legacySchemas,
   ...launchpadSchemas,
   ...marketIntelSchemas,
+  ...candleSchemas,
   ...socialSchemas,
   ...r1Schemas,
   ...r2Schemas,
@@ -44,5 +46,5 @@ export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
   ...listingSchemas,
 };
 export const WIRE_ROUTES: Readonly<Record<string, WireRoute>> = {
-  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...searchWire, ...walletTrackingWire, ...moderationWire, ...creatorWire, ...supportWire, ...listingWire,
+  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...candleWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...searchWire, ...walletTrackingWire, ...moderationWire, ...creatorWire, ...supportWire, ...listingWire,
 };

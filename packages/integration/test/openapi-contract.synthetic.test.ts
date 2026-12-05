@@ -348,6 +348,46 @@ test("every registered GET succeeds on seed data via the standalone client and v
   for (const value of listingCases) await readCase(listingServer, value);
 });
 
+test("actual projection candles page through the standalone client and respect current listing visibility", async t => {
+  const market = marketFixture(fixture.clock);
+  const info = market.cases.find(value => value.path === "/v1/market/:asset/candles")!;
+  const registered = serverFor({ store: storeFor(t), now: fixture.clock, market: market.market });
+  const client = new BarkApiClient(origin, transport(registered));
+  // Use the same generated operation as the exhaustive GET inventory.
+  const operation = ("GET " + info.path) as Operation;
+  type DisplayPage = { synthetic: true; disclosure: string; candles: readonly {
+    time: number; status: string; volumeBase: string | null; open: string | null;
+    finality: string; priceRatios: { open: { numerator: string; denominator: string } | null };
+  }[]; stats: { volumeBase: string; trades: number; usd: string }; nextCursor: string | null };
+  const read = async (extra: Record<string, string> = {}) =>
+    await client.request(operation, { params: info.params, query: { ...info.query, ...extra } } as Inputs[Operation]) as unknown as DisplayPage;
+  const first = await read();
+  assert.equal(first.synthetic, true);
+  assert.equal(first.disclosure, "display-only: not an executable price");
+  assert.equal(first.candles[0]?.status, "no-observations");
+  assert.equal(first.candles[0]?.open, null);
+  const trade = first.candles[1]!;
+  assert.equal(trade.status, "observed");
+  assert.equal(trade.volumeBase, "9007199254740993123");
+  assert.equal(trade.finality, "finalized");
+  assert.notEqual(trade.open, "1.25", "the provider's legacy float is not used for observed OHLC");
+  assert.deepEqual(trade.priceRatios.open, { numerator: "7", denominator: "9007199254740993123" });
+  assert.deepEqual(first.stats.volumeBase, trade.volumeBase);
+  assert.equal(first.stats.trades, 1);
+  assert.equal(first.stats.usd, "unavailable");
+  assert.ok(first.nextCursor);
+  const tail = await read({ cursor: first.nextCursor });
+  assert.deepEqual(tail.candles.map(c => c.status), ["no-observations"]);
+  assert.equal(tail.nextCursor, null);
+  assert.deepEqual(tail.stats, first.stats);
+  await assert.rejects(read({ chain: "different-localnet" }), (error: unknown) =>
+    error instanceof ApiClientError && error.status === 404);
+  const project = market.cases.find(value => value.path === "/market/projects/:projectId")!.params!.projectId!;
+  assert.ok(await market.market.service.delist(project, "administrative", "synthetic-reviewer", new Date(now * 1000).toISOString()));
+  await assert.rejects(read({ cursor: first.nextCursor }), (error: unknown) =>
+    error instanceof ApiClientError && error.status === 404);
+});
+
 test("all registered POSTs are gated by the actual server; existing financial stubs deny with documented 501", async t => {
   const launchpad = createFixture();
   const identity = launchpad.launchpad.identity;
@@ -394,6 +434,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
   for (const [method, path, url] of [
     ["POST", "/orders", "/orders"],
     ["GET", "/market/discovery", "/market/discovery"],
+    ["GET", "/v1/market/:asset/candles", "/v1/market/synthetic-asset/candles?chain=solana-localnet&interval=1s&commitment=finalized&from=1&to=2"],
     ["GET", "/intel/tokens/:mint/evidence", "/intel/tokens/synthetic-mint/evidence"],
     ["GET", "/social/relations", "/social/relations"],
     ["GET", "/v1/views/r1/discovery", "/v1/views/r1/discovery?mode=paper&commitment=confirmed"],

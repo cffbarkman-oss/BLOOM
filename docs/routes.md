@@ -29,6 +29,7 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /launchpad/projects/:projectId/receipts | key | 120 / 60s | json | none | list account-scoped claim receipts |
 | POST | /launchpad/projects/:projectId/consent | key | 20 / 60s | json | none | submit consent (frontier pending) |
 | POST | /launchpad/projects/:projectId/claims | key | 20 / 60s | json | none | request a claim (frontier pending) |
+| GET | /v1/market/:asset/candles | none | 60 / 60s | json | none | read display-only observed trade candles and 24h statistics |
 | GET | /market/discovery | none | 60 / 60s | json | none | discover listed projects with observation coverage |
 | GET | /market/search | none | 60 / 60s | json | none | search listed tokens using disclosed data ranking inputs |
 | GET | /market/projects/:projectId | none | 120 / 60s | json | none | read a project page and its listing status |
@@ -177,6 +178,7 @@ A true idempotency requirement means an Idempotency-Key is required. Evidence ha
 | GET | /launchpad/projects/:projectId/receipts | launchpad:read | no | scaffold | {mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {items, nextCursor?}; scoped receipts with per-record amount evidence or null |
 | POST | /launchpad/projects/:projectId/consent | launchpad:consent | yes | frontier-pending (501) | {mode, error: {code: "frontier-pending", message, requestId}}; no financial result or evidence |
 | POST | /launchpad/projects/:projectId/claims | launchpad:claim | yes | frontier-pending (501) | {mode, error: {code: "frontier-pending", message, requestId}}; no financial result or evidence |
+| GET | /v1/market/:asset/candles | public | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic display-only observations with decimal-string OHLC, exact price ratios, nullable unknowns, explicit gaps and finality; 24h base-unit volume and count, USD unavailable, snapshot-bound pagination |
 | GET | /market/discovery | public | no | requires-configuration; 501 not_implemented when unconfigured | {query, sort, ordering, rankingInputs, total, results, state, coverage}; listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group, projectionAge and per-field fieldAges; total is local match count |
 | GET | /market/search | public | no | requires-configuration; 501 not_implemented when unconfigured | {query, sort, ordering, rankingInputs, total, results, state, coverage}; matched listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group, projectionAge and per-field fieldAges; total is local match count |
 | GET | /market/projects/:projectId | public | no | requires-configuration; 501 not_implemented when unconfigured | MarketProjectPage; identity, ranking inputs, listing, stage, streamCoverage, priceUsd, liquidityUsd, chart and history are evidence-qualified observations; projectionAge and fieldAges disclose observation age; retained listing history omits actor IDs |

@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { ROUTES, WIRE_ROUTES, WIRE_SCHEMAS, IDEMPOTENCY_KEY_HEADER } from "@bark/api";
+import { ROUTES, WIRE_ROUTES, WIRE_SCHEMAS, IDEMPOTENCY_KEY_HEADER, MARKET_CANDLE_PATH, MARKET_CANDLE_IDENTIFIER_PATTERN } from "@bark/api";
 import { breakingChanges, changelogCovers, contractDigest } from "./openapi-compat.mjs";
 import { resolveBaseRef } from "./base-ref.mjs";
 
@@ -68,6 +68,8 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
       ({ name: match[1], in: "path", required: true, schema:
         route.walletTrackingScope !== undefined && match[1] === "trackingId"
           ? { type: "string", pattern: "^[0-9a-f]{64}$" }
+          : route.path === MARKET_CANDLE_PATH && match[1] === "asset"
+            ? { type: "string", minLength: 1, maxLength: 128, pattern: MARKET_CANDLE_IDENTIFIER_PATTERN }
           : (route.supportScope !== undefined && match[1] === "caseId") || route.listingScope !== undefined
             ? { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$" }
           : (route.moderationScope !== undefined && match[1] === "reportId") || route.creatorScope !== undefined

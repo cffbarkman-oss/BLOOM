@@ -3708,6 +3708,251 @@
         }
       }
     },
+    "/v1/market/{asset}/candles": {
+      "get": {
+        "operationId": "getV1MarketByAssetCandles",
+        "summary": "read display-only observed trade candles and 24h statistics",
+        "security": [],
+        "x-required-scopes": [],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 60
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "projection-derived display candles and statistics are scoped to listed assets",
+          "method": "GET",
+          "scope": "public",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Synthetic display-only observations with decimal-string OHLC, exact price ratios, nullable unknowns, explicit gaps and finality; 24h base-unit volume and count, USD unavailable, snapshot-bound pagination"
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          },
+          {
+            "name": "chain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+            }
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1s",
+                "1m",
+                "5m",
+                "15m",
+                "1h",
+                "4h",
+                "1d"
+              ]
+            }
+          },
+          {
+            "name": "commitment",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "finalized"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Inclusive Unix seconds, aligned to the requested interval."
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Exclusive Unix seconds, aligned to the interval. At most 1000 buckets; also fixes the end of the 24h observation window."
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "Opaque position scoped to this asset, query and observed snapshot; changed snapshots require a new first page."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketCandlePage"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not implemented or configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplemented"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              }
+            }
+          }
+        }
+      }
+    },
     "/market/discovery": {
       "get": {
         "operationId": "getMarketDiscovery",
@@ -57245,6 +57490,1828 @@
           "holders"
         ],
         "additionalProperties": false
+      },
+      "MarketConfirmedCandle": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "open": {
+                "type": "null"
+              },
+              "high": {
+                "type": "null"
+              },
+              "low": {
+                "type": "null"
+              },
+              "close": {
+                "type": "null"
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "null"
+                  },
+                  "high": {
+                    "type": "null"
+                  },
+                  "low": {
+                    "type": "null"
+                  },
+                  "close": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              },
+              "priceRounding": {
+                "const": "unavailable"
+              },
+              "volumeBase": {
+                "type": "null"
+              },
+              "volumeQuote": {
+                "type": "null"
+              },
+              "quoteMint": {
+                "type": "null"
+              },
+              "trades": {
+                "const": 0
+              },
+              "status": {
+                "const": "no-observations"
+              },
+              "coverage": {
+                "const": "unknown"
+              },
+              "finality": {
+                "const": "unknown"
+              },
+              "orderingUncertain": {
+                "const": false
+              },
+              "priceStatus": {
+                "const": "no-observations"
+              }
+            },
+            "required": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close",
+              "priceRatios",
+              "priceRounding",
+              "volumeBase",
+              "volumeQuote",
+              "quoteMint",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "orderingUncertain",
+              "priceStatus"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Exact observed base units, not a decimal-adjusted token amount."
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "const": "observed"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "finality": {
+                "const": "provisional"
+              },
+              "orderingUncertain": {
+                "type": "boolean"
+              },
+              "open": {
+                "type": "null"
+              },
+              "high": {
+                "type": "null"
+              },
+              "low": {
+                "type": "null"
+              },
+              "close": {
+                "type": "null"
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "null"
+                  },
+                  "high": {
+                    "type": "null"
+                  },
+                  "low": {
+                    "type": "null"
+                  },
+                  "close": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              },
+              "priceRounding": {
+                "const": "unavailable"
+              },
+              "volumeQuote": {
+                "type": "null"
+              },
+              "quoteMint": {
+                "type": "null"
+              },
+              "priceStatus": {
+                "type": "string",
+                "enum": [
+                  "unknown-denomination",
+                  "mixed-denomination"
+                ]
+              }
+            },
+            "required": [
+              "time",
+              "volumeBase",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "orderingUncertain",
+              "open",
+              "high",
+              "low",
+              "close",
+              "priceRatios",
+              "priceRounding",
+              "volumeQuote",
+              "quoteMint",
+              "priceStatus"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Exact observed base units, not a decimal-adjusted token amount."
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "const": "observed"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "finality": {
+                "const": "provisional"
+              },
+              "orderingUncertain": {
+                "type": "boolean"
+              },
+              "open": {
+                "type": "null"
+              },
+              "high": {
+                "type": "null"
+              },
+              "low": {
+                "type": "null"
+              },
+              "close": {
+                "type": "null"
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "null"
+                  },
+                  "high": {
+                    "type": "null"
+                  },
+                  "low": {
+                    "type": "null"
+                  },
+                  "close": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              },
+              "priceRounding": {
+                "const": "unavailable"
+              },
+              "volumeQuote": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Exact observed base units, not a decimal-adjusted token amount."
+              },
+              "quoteMint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "priceStatus": {
+                "const": "invalid-amount"
+              }
+            },
+            "required": [
+              "time",
+              "volumeBase",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "orderingUncertain",
+              "open",
+              "high",
+              "low",
+              "close",
+              "priceRatios",
+              "priceRounding",
+              "volumeQuote",
+              "quoteMint",
+              "priceStatus"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "const": "observed"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "finality": {
+                "const": "provisional"
+              },
+              "volumeQuote": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+              },
+              "quoteMint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "priceStatus": {
+                "const": "observed"
+              },
+              "high": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "low": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "priceRounding": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "rounded"
+                ]
+              },
+              "orderingUncertain": {
+                "const": false
+              },
+              "open": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "close": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "high": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "low": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "close": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "time",
+              "volumeBase",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "volumeQuote",
+              "quoteMint",
+              "priceStatus",
+              "high",
+              "low",
+              "priceRounding",
+              "orderingUncertain",
+              "open",
+              "close",
+              "priceRatios"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "const": "observed"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "finality": {
+                "const": "provisional"
+              },
+              "volumeQuote": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+              },
+              "quoteMint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "priceStatus": {
+                "const": "observed"
+              },
+              "high": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "low": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "priceRounding": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "rounded"
+                ]
+              },
+              "orderingUncertain": {
+                "const": true
+              },
+              "open": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                    "description": "Quote units per base unit; see exact ratio and priceRounding."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "close": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                    "description": "Quote units per base unit; see exact ratio and priceRounding."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "high": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "low": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "close": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "time",
+              "volumeBase",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "volumeQuote",
+              "quoteMint",
+              "priceStatus",
+              "high",
+              "low",
+              "priceRounding",
+              "orderingUncertain",
+              "open",
+              "close",
+              "priceRatios"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MarketFinalizedCandle": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "open": {
+                "type": "null"
+              },
+              "high": {
+                "type": "null"
+              },
+              "low": {
+                "type": "null"
+              },
+              "close": {
+                "type": "null"
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "null"
+                  },
+                  "high": {
+                    "type": "null"
+                  },
+                  "low": {
+                    "type": "null"
+                  },
+                  "close": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              },
+              "priceRounding": {
+                "const": "unavailable"
+              },
+              "volumeBase": {
+                "type": "null"
+              },
+              "volumeQuote": {
+                "type": "null"
+              },
+              "quoteMint": {
+                "type": "null"
+              },
+              "trades": {
+                "const": 0
+              },
+              "status": {
+                "const": "no-observations"
+              },
+              "coverage": {
+                "const": "unknown"
+              },
+              "finality": {
+                "const": "unknown"
+              },
+              "orderingUncertain": {
+                "const": false
+              },
+              "priceStatus": {
+                "const": "no-observations"
+              }
+            },
+            "required": [
+              "time",
+              "open",
+              "high",
+              "low",
+              "close",
+              "priceRatios",
+              "priceRounding",
+              "volumeBase",
+              "volumeQuote",
+              "quoteMint",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "orderingUncertain",
+              "priceStatus"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Exact observed base units, not a decimal-adjusted token amount."
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "const": "observed"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "finality": {
+                "const": "finalized"
+              },
+              "orderingUncertain": {
+                "type": "boolean"
+              },
+              "open": {
+                "type": "null"
+              },
+              "high": {
+                "type": "null"
+              },
+              "low": {
+                "type": "null"
+              },
+              "close": {
+                "type": "null"
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "null"
+                  },
+                  "high": {
+                    "type": "null"
+                  },
+                  "low": {
+                    "type": "null"
+                  },
+                  "close": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              },
+              "priceRounding": {
+                "const": "unavailable"
+              },
+              "volumeQuote": {
+                "type": "null"
+              },
+              "quoteMint": {
+                "type": "null"
+              },
+              "priceStatus": {
+                "type": "string",
+                "enum": [
+                  "unknown-denomination",
+                  "mixed-denomination"
+                ]
+              }
+            },
+            "required": [
+              "time",
+              "volumeBase",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "orderingUncertain",
+              "open",
+              "high",
+              "low",
+              "close",
+              "priceRatios",
+              "priceRounding",
+              "volumeQuote",
+              "quoteMint",
+              "priceStatus"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Exact observed base units, not a decimal-adjusted token amount."
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "const": "observed"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "finality": {
+                "const": "finalized"
+              },
+              "orderingUncertain": {
+                "type": "boolean"
+              },
+              "open": {
+                "type": "null"
+              },
+              "high": {
+                "type": "null"
+              },
+              "low": {
+                "type": "null"
+              },
+              "close": {
+                "type": "null"
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "null"
+                  },
+                  "high": {
+                    "type": "null"
+                  },
+                  "low": {
+                    "type": "null"
+                  },
+                  "close": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              },
+              "priceRounding": {
+                "const": "unavailable"
+              },
+              "volumeQuote": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Exact observed base units, not a decimal-adjusted token amount."
+              },
+              "quoteMint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "priceStatus": {
+                "const": "invalid-amount"
+              }
+            },
+            "required": [
+              "time",
+              "volumeBase",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "orderingUncertain",
+              "open",
+              "high",
+              "low",
+              "close",
+              "priceRatios",
+              "priceRounding",
+              "volumeQuote",
+              "quoteMint",
+              "priceStatus"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "const": "observed"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "finality": {
+                "const": "finalized"
+              },
+              "volumeQuote": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+              },
+              "quoteMint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "priceStatus": {
+                "const": "observed"
+              },
+              "high": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "low": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "priceRounding": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "rounded"
+                ]
+              },
+              "orderingUncertain": {
+                "const": false
+              },
+              "open": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "close": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "high": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "low": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "close": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "time",
+              "volumeBase",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "volumeQuote",
+              "quoteMint",
+              "priceStatus",
+              "high",
+              "low",
+              "priceRounding",
+              "orderingUncertain",
+              "open",
+              "close",
+              "priceRatios"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "const": "observed"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "finality": {
+                "const": "finalized"
+              },
+              "volumeQuote": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+              },
+              "quoteMint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "priceStatus": {
+                "const": "observed"
+              },
+              "high": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "low": {
+                "type": "string",
+                "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Quote units per base unit; see exact ratio and priceRounding."
+              },
+              "priceRounding": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "rounded"
+                ]
+              },
+              "orderingUncertain": {
+                "const": true
+              },
+              "open": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                    "description": "Quote units per base unit; see exact ratio and priceRounding."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "close": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])",
+                    "description": "Quote units per base unit; see exact ratio and priceRounding."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "priceRatios": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "high": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "low": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "close": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "open",
+                  "high",
+                  "low",
+                  "close"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "time",
+              "volumeBase",
+              "trades",
+              "status",
+              "coverage",
+              "finality",
+              "volumeQuote",
+              "quoteMint",
+              "priceStatus",
+              "high",
+              "low",
+              "priceRounding",
+              "orderingUncertain",
+              "open",
+              "close",
+              "priceRatios"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MarketConfirmedStats": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "type": "object",
+                "properties": {
+                  "chain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "chain",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "null"
+              },
+              "trades": {
+                "const": 0
+              },
+              "finality": {
+                "const": "unknown"
+              },
+              "coverage": {
+                "const": "unknown"
+              },
+              "usd": {
+                "const": "unavailable"
+              },
+              "disclosure": {
+                "const": "display-only: not an executable price"
+              }
+            },
+            "required": [
+              "asset",
+              "from",
+              "to",
+              "volumeBase",
+              "trades",
+              "finality",
+              "coverage",
+              "usd",
+              "disclosure"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "type": "object",
+                "properties": {
+                  "chain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "chain",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Exact observed base units, not a decimal-adjusted token amount."
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "finality": {
+                "const": "provisional"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "usd": {
+                "const": "unavailable"
+              },
+              "disclosure": {
+                "const": "display-only: not an executable price"
+              }
+            },
+            "required": [
+              "asset",
+              "from",
+              "to",
+              "volumeBase",
+              "trades",
+              "finality",
+              "coverage",
+              "usd",
+              "disclosure"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MarketFinalizedStats": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "type": "object",
+                "properties": {
+                  "chain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "chain",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "null"
+              },
+              "trades": {
+                "const": 0
+              },
+              "finality": {
+                "const": "unknown"
+              },
+              "coverage": {
+                "const": "unknown"
+              },
+              "usd": {
+                "const": "unavailable"
+              },
+              "disclosure": {
+                "const": "display-only: not an executable price"
+              }
+            },
+            "required": [
+              "asset",
+              "from",
+              "to",
+              "volumeBase",
+              "trades",
+              "finality",
+              "coverage",
+              "usd",
+              "disclosure"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "type": "object",
+                "properties": {
+                  "chain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "chain",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "volumeBase": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])",
+                "description": "Exact observed base units, not a decimal-adjusted token amount."
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "finality": {
+                "const": "finalized"
+              },
+              "coverage": {
+                "const": "partial"
+              },
+              "usd": {
+                "const": "unavailable"
+              },
+              "disclosure": {
+                "const": "display-only: not an executable price"
+              }
+            },
+            "required": [
+              "asset",
+              "from",
+              "to",
+              "volumeBase",
+              "trades",
+              "finality",
+              "coverage",
+              "usd",
+              "disclosure"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MarketCandlePage": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "synthetic": {
+                "const": true
+              },
+              "disclosure": {
+                "const": "display-only: not an executable price"
+              },
+              "asset": {
+                "type": "object",
+                "properties": {
+                  "chain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "chain",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              "interval": {
+                "type": "string",
+                "enum": [
+                  "1s",
+                  "1m",
+                  "5m",
+                  "15m",
+                  "1h",
+                  "4h",
+                  "1d"
+                ]
+              },
+              "commitment": {
+                "const": "confirmed"
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "candles": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MarketConfirmedCandle"
+                }
+              },
+              "stats": {
+                "$ref": "#/components/schemas/MarketConfirmedStats"
+              },
+              "nextCursor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "synthetic",
+              "disclosure",
+              "asset",
+              "interval",
+              "commitment",
+              "from",
+              "to",
+              "candles",
+              "stats",
+              "nextCursor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "synthetic": {
+                "const": true
+              },
+              "disclosure": {
+                "const": "display-only: not an executable price"
+              },
+              "asset": {
+                "type": "object",
+                "properties": {
+                  "chain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "chain",
+                  "address"
+                ],
+                "additionalProperties": false
+              },
+              "interval": {
+                "type": "string",
+                "enum": [
+                  "1s",
+                  "1m",
+                  "5m",
+                  "15m",
+                  "1h",
+                  "4h",
+                  "1d"
+                ]
+              },
+              "commitment": {
+                "const": "finalized"
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "candles": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MarketFinalizedCandle"
+                }
+              },
+              "stats": {
+                "$ref": "#/components/schemas/MarketFinalizedStats"
+              },
+              "nextCursor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "synthetic",
+              "disclosure",
+              "asset",
+              "interval",
+              "commitment",
+              "from",
+              "to",
+              "candles",
+              "stats",
+              "nextCursor"
+            ],
+            "additionalProperties": false
+          }
+        ]
       },
       "SocialMarkup": {
         "oneOf": [

@@ -31,6 +31,12 @@
     },
     {
       "path": "../chart"
+    },
+    {
+      "path": "../pnl"
+    },
+    {
+      "path": "../solana"
     }
   ]
 }

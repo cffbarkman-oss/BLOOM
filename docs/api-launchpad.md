@@ -252,6 +252,7 @@ unconfigured service return 501 `not_implemented`. All responses are
 
 | Method | Path | Scope | Idempotency-Key | Inputs / result |
 | --- | --- | --- | --- | --- |
+| GET | /v1/market/:asset/candles | public | — | Required chain, interval, commitment, from and to; optional limit and cursor; synthetic display observations and 24h statistics |
 | GET | /market/discovery | public | — | Optional `sort`, `limit`; listed projects and ranking observations |
 | GET | /market/search | public | — | Optional `q`, `sort`, `limit`; listed matches with ranking inputs and ordering |
 | GET | /market/projects/:projectId | public | — | Retained project detail, listing state and history without admin actor IDs |
@@ -284,6 +285,30 @@ reference an observed project token; provider-reported fees and expiry are
 individual observations (missing remains null). They are neither alternative
 Bark-native fees nor a validity/consent determination. The service has no
 transaction-construction port.
+
+The versioned candle route exposes only synthetic projection observations for
+currently listed assets. `asset` is the case-sensitive token address; `chain`
+is mandatory. `commitment` must be `confirmed` or `finalized`: a missing
+track does not fall back to another. `from` and `to` are inclusive and
+exclusive integer Unix seconds aligned to `interval` (`1s`, `1m`, `5m`,
+`15m`, `1h`, `4h`, `1d`); the requested range is limited to 1,000 buckets.
+Pages support a 1–200 limit (default 50), oldest bucket first, with
+`nextCursor` null on the final page. A cursor identifies the preceding bucket
+within the exact observed result, bound to the asset, chain, commitment,
+interval and bounds. A changed result or malformed cursor returns 400
+`invalid_cursor`; restart without a cursor. Visibility is checked on each
+page, so an asset no longer listed returns 404 even with a former cursor.
+
+Each page and its attached 24h statistics carry the literal
+`display-only: not an executable price`. OHLC strings are raw quote units per
+raw base unit, with exact ratio witnesses and explicit rounding; no supplied
+float or quote provider determines the prices. Empty buckets have
+`no-observations` status and null volume and prices. Observations always have
+partial coverage, independent of commitment finality. The 24h stats window
+ends at `to` (clamped to the Unix epoch); the observed base-unit volume and
+trade count refer to the named asset. USD is unavailable. See
+[candle semantics](candles-market-data.md) for ordering, precision and coverage
+limits.
 
 The two POST routes require an explicit authenticated `admin` key scope and a
 single nonempty `Idempotency-Key` (1–128 printable non-space ASCII characters,

@@ -1,10 +1,13 @@
 import type { IncomingMessage } from "node:http";
 import {
   apiError, isExhausted, mapRequestError, rateLimitHeaders, IDEMPOTENCY_KEY_HEADER,
+  MARKET_CANDLE_PATH, MARKET_CANDLE_DISCLOSURE, MARKET_CANDLE_MAX_BUCKETS, MARKET_CANDLE_IDENTIFIER_PATTERN,
+  decodeCursor, encodeCursor, DEFAULT_LIMIT, MAX_CURSOR_LENGTH, MAX_LIMIT,
   type ErrorCode, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
-import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason } from "@bark/market";
+import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason, MarketInterval, MarketCandleQuery, ObservedCandle } from "@bark/market";
+import { isInterval, INTERVAL_SECONDS } from "@bark/chart";
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore } from "../launchpad/idempotency.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
@@ -12,7 +15,7 @@ import type { ConsumeRouteWindow } from "../../rate-limit.js";
 
 /** Only explicit read/data administration ports; no venue, signer or transaction capability. */
 export interface MarketOptions {
-  readonly service: Pick<MarketService, "search" | "discovery" | "project" | "holders" | "evidence" | "quote" | "review" | "delist"> & Partial<Pick<MarketService, "listingWorkflow">>;
+  readonly service: Pick<MarketService, "search" | "discovery" | "project" | "holders" | "evidence" | "quote" | "review" | "delist"> & Partial<Pick<MarketService, "listingWorkflow" | "candles">>;
   readonly idempotency: IdempotencyStore;
 }
 
@@ -52,6 +55,136 @@ function listingQuery(url: URL, search: boolean): { query: string; sort?: Market
 function identifier(value: string | null | undefined): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= 128 &&
     !/[\s/\\\u0000-\u001f\u007f]/.test(value);
+}
+
+const candleIdentifier = new RegExp(MARKET_CANDLE_IDENTIFIER_PATTERN, "u");
+function candleId(value: string | null | undefined): value is string {
+  return identifier(value) && candleIdentifier.test(value);
+}
+
+function exactSecond(value: string | null): number {
+  if (value === null || !/^(0|[1-9][0-9]{0,15})$/.test(value)) return badInput();
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && String(parsed) === value ? parsed : badInput();
+}
+
+function candleQuery(url: URL, address: string | undefined) {
+  queryKeys(url, ["chain", "interval", "commitment", "from", "to", "limit", "cursor"]);
+  const chain = url.searchParams.get("chain");
+  const intervalValue = url.searchParams.get("interval");
+  const commitment = url.searchParams.get("commitment");
+  if (!candleId(chain) || !candleId(address) ||
+      (intervalValue !== "1s" && !isInterval(intervalValue)) ||
+      (commitment !== "confirmed" && commitment !== "finalized")) return badInput();
+  const interval: MarketInterval = intervalValue;
+  const width = intervalValue === "1s" ? 1 : INTERVAL_SECONDS[intervalValue];
+  const from = exactSecond(url.searchParams.get("from"));
+  const to = exactSecond(url.searchParams.get("to"));
+  if (from % width !== 0 || to % width !== 0 || to <= from || (to - from) / width > MARKET_CANDLE_MAX_BUCKETS)
+    return badInput();
+  const limitText = url.searchParams.get("limit");
+  const limit = limitText === null ? DEFAULT_LIMIT : exactSecond(limitText);
+  if (limit < 1 || limit > MAX_LIMIT) return badInput();
+  const cursor = url.searchParams.get("cursor");
+  if (cursor !== null && (cursor.length === 0 || cursor.length > MAX_CURSOR_LENGTH ||
+      !/^[A-Za-z0-9_-]+$/.test(cursor))) throw new LaunchpadInputError("invalid_cursor", "invalid cursor");
+  const request: MarketCandleQuery = { interval, commitment, from, to };
+  return { asset: { chain, address }, request, width, limit, cursor };
+}
+
+/** Select only declared display fields from the current host-bound read model. */
+function candleDto(row: ObservedCandle) {
+  const ratio = (value: ObservedCandle["priceRatios"]["open"]) =>
+    value === null ? null : { numerator: value.numerator, denominator: value.denominator };
+  return {
+    time: row.time, open: row.open, high: row.high, low: row.low, close: row.close,
+    volumeBase: row.volumeBase, volumeQuote: row.volumeQuote, quoteMint: row.quoteMint, trades: row.trades,
+    status: row.status, coverage: row.coverage, finality: row.finality, orderingUncertain: row.orderingUncertain,
+    priceStatus: row.priceStatus, priceRounding: row.priceRounding,
+    priceRatios: { open: ratio(row.priceRatios.open), high: ratio(row.priceRatios.high),
+      low: ratio(row.priceRatios.low), close: ratio(row.priceRatios.close) },
+  };
+}
+
+function validUnits(value: unknown): value is bigint {
+  return typeof value === "bigint" && value >= 0n;
+}
+const positiveInteger = /^[1-9][0-9]*$/;
+const exactPrice = /^([1-9][0-9]*(\.[0-9]+)?|0\.[0-9]*[1-9][0-9]*)$/;
+const PRICE_FIELDS = ["open", "high", "low", "close"] as const;
+function validPricePair(value: string | null, ratio: ObservedCandle["priceRatios"]["open"]): boolean {
+  if (value === null) return ratio === null;
+  return typeof value === "string" && exactPrice.test(value) && value.trim() === value && ratio !== null &&
+    typeof ratio?.numerator === "string" && positiveInteger.test(ratio.numerator) && ratio.numerator.trim() === ratio.numerator &&
+    typeof ratio?.denominator === "string" && positiveInteger.test(ratio.denominator) && ratio.denominator.trim() === ratio.denominator;
+}
+
+function validateCandle(row: ObservedCandle, time: number, commitment: MarketCandleQuery["commitment"], address: string): void {
+  const fail = () => { throw new Error("invalid market candle observation"); };
+  if (row.time !== time || !Number.isSafeInteger(row.trades) ||
+      typeof row.orderingUncertain !== "boolean") return fail();
+  const noPrices = PRICE_FIELDS.every(field => row[field] === null && row.priceRatios?.[field] === null);
+  if (row.status === "no-observations") {
+    if (!noPrices || row.volumeBase !== null || row.volumeQuote !== null || row.quoteMint !== null ||
+        row.coverage !== "unknown" || row.finality !== "unknown" || row.trades !== 0 ||
+        row.orderingUncertain || row.priceStatus !== "no-observations" || row.priceRounding !== "unavailable") return fail();
+    return;
+  }
+  if (row.status !== "observed" || row.coverage !== "partial" || row.trades <= 0 || !validUnits(row.volumeBase) ||
+      row.finality !== (commitment === "finalized" ? "finalized" : "provisional")) return fail();
+  if (row.priceStatus === "unknown-denomination" || row.priceStatus === "mixed-denomination") {
+    if (row.volumeQuote !== null || row.quoteMint !== null || !noPrices || row.priceRounding !== "unavailable") return fail();
+    return;
+  }
+  if (typeof row.quoteMint !== "string" || row.quoteMint.length === 0 || row.quoteMint.length > 512 || row.quoteMint.trim() !== row.quoteMint ||
+      /[\u0000-\u001f\u007f]/.test(row.quoteMint) || row.quoteMint === address ||
+      !validUnits(row.volumeQuote)) return fail();
+  if (row.priceStatus === "invalid-amount") {
+    if (!noPrices || row.priceRounding !== "unavailable") return fail();
+    return;
+  }
+  if (row.priceStatus !== "observed" || row.volumeBase === 0n || row.volumeQuote === 0n ||
+      (row.priceRounding !== "exact" && row.priceRounding !== "rounded") || row.high === null || row.low === null ||
+      (!row.orderingUncertain && (row.open === null || row.close === null)) ||
+      !PRICE_FIELDS.every(field => validPricePair(row[field], row.priceRatios?.[field]))) return fail();
+}
+
+/** The continuation identifies the last bucket in the same immutable observed
+ * result. Content-addressing detects late updates or commitment upgrades even
+ * before the prior page's position; no partial page is silently reinterpreted. */
+async function candlePage(service: NonNullable<MarketOptions["service"]["candles"]>, input: ReturnType<typeof candleQuery>) {
+  const { asset, request, width, limit, cursor } = input;
+  const { from, to } = request;
+  const result = await service(asset, request);
+  if (result === null) return null;
+  const stats = result.stats;
+  if (!Array.isArray(result.candles) || result.candles.length !== (to - from) / width)
+    throw new Error("inconsistent market candle range");
+  for (let i = 0; i < result.candles.length; i++) validateCandle(result.candles[i]!, from + i * width, request.commitment, asset.address);
+  const candles = result.candles.map(candleDto);
+  if (result.synthetic !== true || result.disclosure !== MARKET_CANDLE_DISCLOSURE ||
+      stats.asset.chain !== asset.chain || stats.asset.address !== asset.address ||
+      stats.from !== Math.max(0, to - 86_400) || stats.to !== to ||
+      stats.disclosure !== MARKET_CANDLE_DISCLOSURE || stats.usd !== "unavailable" ||
+      !Number.isSafeInteger(stats.trades) || stats.trades < 0 ||
+      (stats.trades === 0 ? stats.volumeBase !== null || stats.finality !== "unknown" || stats.coverage !== "unknown"
+        : !validUnits(stats.volumeBase) || stats.coverage !== "partial" ||
+          stats.finality !== (request.commitment === "finalized" ? "finalized" : "provisional")))
+    throw new Error("inconsistent market candle snapshot");
+  const base = { synthetic: true, disclosure: MARKET_CANDLE_DISCLOSURE, asset, ...request,
+    stats: { asset, from: stats.from, to: stats.to, volumeBase: stats.volumeBase, trades: stats.trades,
+      finality: stats.finality, coverage: stats.coverage, usd: stats.usd, disclosure: stats.disclosure } };
+  const scope = fingerprint("market:candles:v1", asset.address, checkedBody({ ...base, candles }));
+  let start = 0;
+  if (cursor !== null) {
+    const position = decodeCursor(cursor, scope);
+    const index = position === null ? -1 : candles.findIndex(row => String(row.time) === position);
+    if (index < 0 || index === candles.length - 1) throw new LaunchpadInputError("invalid_cursor", "invalid cursor");
+    start = index + 1;
+  }
+  const items = candles.slice(start, start + limit);
+  const nextCursor = start + items.length < candles.length ? encodeCursor(String(items.at(-1)!.time), scope) : null;
+  return { ...base, candles: items, nextCursor };
 }
 
 function quoteRequest(url: URL): RouteQuoteRequest {
@@ -175,6 +308,13 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
 
       const { hasBody } = await readBody(req);
       if (hasBody) return badInput();
+      if (match.route.path === MARKET_CANDLE_PATH) {
+        const input = candleQuery(url, match.params.asset);
+        const service = options?.service;
+        if (!service?.candles) return unconfigured();
+        const result = await candlePage(service.candles.bind(service), input);
+        return result === null ? missing() : reply(200, result);
+      }
       if (match.route.path === "/market/search" || match.route.path === "/market/discovery") {
         const search = match.route.path === "/market/search";
         const { query, sort, limit } = listingQuery(url, search);

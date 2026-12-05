@@ -39,6 +39,8 @@ export type AccountFact =
 export interface DecodedTradeFact {
   readonly baseSize: bigint;
   readonly quoteSize: bigint;
+  /** Only an explicit quote mint from the decoded trade layout. */
+  readonly quoteMint?: string;
   readonly side?: "buy" | "sell";
   readonly block0Fee?: bigint;
   /** Explicit participant from the decoded log, not account ownership. */
@@ -109,6 +111,7 @@ const referenceVenues: readonly VenueDefinition[] = [
       const trade = decodeTradeEvent(data);
       assertMint(event, trade.mint.toString());
       return { baseSize: trade.tokenAmount, quoteSize: trade.layout === "v2" ? trade.quoteAmount : trade.solAmount,
+        ...(trade.layout === "v2" && trade.quoteMint !== null ? {quoteMint: trade.quoteMint.toString()} : {}),
         side: trade.isBuy ? "buy" : "sell", trader: trade.user.toString(),
         ...(trade.layout === "v2" && trade.block0Fee !== null ? {block0Fee: trade.block0Fee} : {}) };
     },
