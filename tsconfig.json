@@ -161,6 +161,9 @@
       "path": "./packages/frontier-solana"
     },
     {
+      "path": "./packages/frontier-wallet"
+    },
+    {
       "path": "./packages/compliance"
     },
     {

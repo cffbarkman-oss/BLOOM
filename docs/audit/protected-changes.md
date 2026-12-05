@@ -18,3 +18,4 @@ a subsequent digest requires a new row. No approvals are needed for prompt
 | whole:packages/frontier-*/ | ae0e32718dbb679c5841fbead19bfdb7ffb7c2adde4389c239ed86e3479d4e88 | c8878f5 | A01 private profile, cluster, decision and signer guards on the runner base | frontier review: pending |
 | whole:packages/frontier-*/ | dac45bf812406478ed9502bce2db0db05d88c26933159ff3b8d9c2849b5fa2c5 | f9dd04d | A05 isolated synthetic ledger and worked-vector tests on the runner base | frontier review: pending |
 | whole:packages/frontier-*/ | 7a1aa22d07c9add916c7cdcb4186088c3c752517b86d237d36d77ebdbbd47030 | 356ee6f | A09 private Raydium argument decoder, refusal gate and synthetic fixtures on the runner base | frontier review: pending |
+| whole:packages/frontier-*/ | 3bc5e4973b11c1b2d4475290d20377f15b333731892962862f3b96c41bf05299 | 10bd36a | A11 isolated wallet session, exact signed-return gate and durable synthetic exposure tests on the runner base | frontier review: pending |
