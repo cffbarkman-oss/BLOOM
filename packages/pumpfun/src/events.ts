@@ -150,6 +150,18 @@ export class EventDecodeError extends Error {
   public override readonly name = "EventDecodeError";
 }
 
+/** Preserve the public decoder error contract for bounds-checked reads. */
+function withEventDecodeError<T>(decode: () => T): T {
+  try {
+    return decode();
+  } catch (error) {
+    if (error instanceof RangeError) {
+      throw new EventDecodeError(error.message, { cause: error });
+    }
+    throw error;
+  }
+}
+
 function readCommon(reader: ByteReader): TradeEventBase {
   return {
     mint: new PublicKey(reader.bytes(32)),
@@ -199,6 +211,10 @@ function readOptionalU64(reader: ByteReader, field: string): bigint | null {
  * newer event of the same size.
  */
 export function decodeTradeEvent(data: Uint8Array): TradeEvent {
+  return withEventDecodeError(() => readTradeEvent(data));
+}
+
+function readTradeEvent(data: Uint8Array): TradeEvent {
   if (!matchesDiscriminator(data, DISCRIMINATORS.tradeEvent)) {
     throw new EventDecodeError("Not a pump.fun TradeEvent");
   }
@@ -320,6 +336,10 @@ export interface CompleteEvent {
 }
 
 export function decodeCreateEvent(data: Uint8Array): CreateEvent {
+  return withEventDecodeError(() => readCreateEvent(data));
+}
+
+function readCreateEvent(data: Uint8Array): CreateEvent {
   if (!matchesDiscriminator(data, DISCRIMINATORS.createEvent)) {
     throw new EventDecodeError("Not a pump.fun CreateEvent");
   }
@@ -373,6 +393,10 @@ export function decodeCreateEvent(data: Uint8Array): CreateEvent {
 }
 
 export function decodeCompleteEvent(data: Uint8Array): CompleteEvent {
+  return withEventDecodeError(() => readCompleteEvent(data));
+}
+
+function readCompleteEvent(data: Uint8Array): CompleteEvent {
   if (!matchesDiscriminator(data, DISCRIMINATORS.completeEvent)) {
     throw new EventDecodeError("Not a pump.fun CompleteEvent");
   }

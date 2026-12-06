@@ -116,12 +116,28 @@ export class EventDecodeError extends Error {
   public override readonly name = "EventDecodeError";
 }
 
+/** Preserve the public decoder error contract for bounds-checked reads. */
+function withEventDecodeError<T>(decode: () => T): T {
+  try {
+    return decode();
+  } catch (error) {
+    if (error instanceof RangeError) {
+      throw new EventDecodeError(error.message, { cause: error });
+    }
+    throw error;
+  }
+}
+
 function readString(reader: ByteReader): string {
   const length = reader.u32();
   return new TextDecoder().decode(reader.bytes(length));
 }
 
 export function decodeSellEvent(data: Uint8Array): AmmSellEvent {
+  return withEventDecodeError(() => readSellEvent(data));
+}
+
+function readSellEvent(data: Uint8Array): AmmSellEvent {
   if (!matchesDiscriminator(data, DISCRIMINATORS.sellEvent)) {
     throw new EventDecodeError("Not a PumpSwap SellEvent");
   }
@@ -177,6 +193,10 @@ export function decodeSellEvent(data: Uint8Array): AmmSellEvent {
 }
 
 export function decodeBuyEvent(data: Uint8Array): AmmBuyEvent {
+  return withEventDecodeError(() => readBuyEvent(data));
+}
+
+function readBuyEvent(data: Uint8Array): AmmBuyEvent {
   if (!matchesDiscriminator(data, DISCRIMINATORS.buyEvent)) {
     throw new EventDecodeError("Not a PumpSwap BuyEvent");
   }
@@ -276,6 +296,10 @@ export interface AmmCreatePoolEvent {
 }
 
 export function decodeCreatePoolEvent(data: Uint8Array): AmmCreatePoolEvent {
+  return withEventDecodeError(() => readCreatePoolEvent(data));
+}
+
+function readCreatePoolEvent(data: Uint8Array): AmmCreatePoolEvent {
   if (!matchesDiscriminator(data, DISCRIMINATORS.createPoolEvent)) {
     throw new EventDecodeError("Not a PumpSwap CreatePoolEvent");
   }

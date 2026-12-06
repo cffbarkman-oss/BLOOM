@@ -47,6 +47,9 @@ export function decodePool(address: PublicKey | string, data: Uint8Array): Pool 
   if (!matchesDiscriminator(data, DISCRIMINATORS.pool)) {
     throw new PoolDecodeError("Not a PumpSwap pool account");
   }
+  if (data.length < POOL_DECODED_LENGTH) {
+    throw new PoolDecodeError("Buffer underflow: pool account requires at least " + POOL_DECODED_LENGTH + " bytes, have " + data.length);
+  }
 
   const reader = new ByteReader(data);
   reader.skip(8);

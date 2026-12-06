@@ -290,6 +290,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs)
 - [scripts/compliance-sites.synthetic.test.mjs](../../scripts/compliance-sites.synthetic.test.mjs)
 - [scripts/counts.mjs](../../scripts/counts.mjs)
+- [scripts/decoder-contracts.mjs](../../scripts/decoder-contracts.mjs)
 - [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs)
 - [scripts/dev-server-r1.mjs](../../scripts/dev-server-r1.mjs)
 - [scripts/dev-server-r2.mjs](../../scripts/dev-server-r2.mjs)
@@ -1111,7 +1112,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/pumpfun/src/curve.ts](../../packages/pumpfun/src/curve.ts) | `BigInt` |
 | [packages/pumpfun/src/decode-transaction.ts](../../packages/pumpfun/src/decode-transaction.ts) | `Buffer.from`, `decodePumpfunTransaction`, `decodePumpfunTransactionDetailed` |
 | [packages/pumpfun/src/derive.ts](../../packages/pumpfun/src/derive.ts) | `TextEncoder` |
-| [packages/pumpfun/src/events.ts](../../packages/pumpfun/src/events.ts) | `.decode`, `TextDecoder`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePumpEvent`, `decodeTradeEvent` |
+| [packages/pumpfun/src/events.ts](../../packages/pumpfun/src/events.ts) | `.decode`, `TextDecoder`, `decode`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePumpEvent`, `decodeTradeEvent` |
 | [packages/pumpfun/src/launch.ts](../../packages/pumpfun/src/launch.ts) | `validateLaunchParams` |
 | [packages/pumpfun/src/parse.ts](../../packages/pumpfun/src/parse.ts) | `Buffer.from`, `Number.parseInt`, `decodeBase64`, `parsePumpLogs`, `parsePumpTransaction` |
 | [packages/pumpfun/src/programs.ts](../../packages/pumpfun/src/programs.ts) | `Number.parseInt` |
@@ -1119,7 +1120,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/pumpfun/src/v3.ts](../../packages/pumpfun/src/v3.ts) | `BigInt`, `decodeFeeConfig`, `decodeV3Instruction` |
 | [packages/pumpfun/src/watch.ts](../../packages/pumpfun/src/watch.ts) | `Buffer.from` |
 | [packages/pumpswap/src/decode-transaction.ts](../../packages/pumpswap/src/decode-transaction.ts) | `Buffer.from`, `decodePumpswapTransaction` |
-| [packages/pumpswap/src/events.ts](../../packages/pumpswap/src/events.ts) | `.decode`, `TextDecoder`, `decodeBuyEvent`, `decodeCreatePoolEvent`, `decodeSellEvent`, `decodeSwapEvent` |
+| [packages/pumpswap/src/events.ts](../../packages/pumpswap/src/events.ts) | `.decode`, `TextDecoder`, `decode`, `decodeBuyEvent`, `decodeCreatePoolEvent`, `decodeSellEvent`, `decodeSwapEvent` |
 | [packages/pumpswap/src/markers.ts](../../packages/pumpswap/src/markers.ts) | `Buffer.from`, `decodePumpswapMarkers` |
 | [packages/pumpswap/src/math.ts](../../packages/pumpswap/src/math.ts) | `BigInt` |
 | [packages/pumpswap/src/parse.ts](../../packages/pumpswap/src/parse.ts) | `Buffer.from`, `decodeBase64`, `parseAmmTransaction` |
@@ -1238,6 +1239,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `JSON.parse`, `scanComplianceSites`, `validateComplianceSites` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `JSON.parse`, `json` |
+| [scripts/decoder-contracts.mjs](../../scripts/decoder-contracts.mjs) | `URL` |
 | [scripts/dev-server-r1.mjs](../../scripts/dev-server-r1.mjs) | `BigInt` |
 | [scripts/dev-server-r2.mjs](../../scripts/dev-server-r2.mjs) | `BigInt`, `JSON.stringify` |
 | [scripts/dev-server.mjs](../../scripts/dev-server.mjs) | `JSON.stringify`, `URL` |
