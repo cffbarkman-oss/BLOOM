@@ -60,7 +60,7 @@ These are supplied by the host/test runner, not application credential configura
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts`, `packages/cli/test/page-html-golden.test.ts` | Only `1` opts into rewriting golden files; otherwise tests compare with existing fixtures. Leave unset for normal verification. |
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs` | Enables CI reporting if set. |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs`, `scripts/validator.mjs` | Optional CI summary path. |
-| `PATH` | `scripts/verify-chain.mjs` (child process environment) | Inherited host search path with the validator binary path prepended. |
+| `PATH` | `scripts/verify-chain.mjs`, `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment) | Inherited host search path; the legacy verification script prepends its validator binary path. The hygiene suite passes only the host search path plus isolated Git/temp settings, not ambient provider or execution flags. |
 | `BARK_BASE_REF` | `scripts/base-ref.mjs`, `scripts/check-commit-scope.mjs` | Explicit Git comparison ref; default `origin/main`. |
 | `BARK_COMMIT_SCOPE_BASE` | `scripts/check-commit-scope.mjs`, CI workflow | Explicit review range base supplied by CI; local fallback is the base ref. |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs` | Runner-controlled absolute path outside the candidate worktree to an independent exception authorization manifest. Unset grants no new exceptions. |
@@ -69,6 +69,11 @@ These are supplied by the host/test runner, not application credential configura
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` selects the offline million-event ingest/replay workload. Otherwise the test runs the 10,000-event smoke workload. |
 | `BARK_SOAK_ENFORCE` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` makes measured soak resource-budget breaches fail the test. Otherwise breaches are advisory; correctness failures always fail. |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs` | Optional host event metadata for the compatibility comparison. |
+| `GIT_DIR` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment only) | Points the disposable checkout preflight at the source Git metadata for read-only status; the ordinary preflight uses the target worktree context. |
+| `GIT_WORK_TREE` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment only) | Points that check at the external materialized HEAD, not the source checkout. |
+| `TMPDIR` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment) | Set to a fresh external scratch directory for each offline harness; every child must leave it empty. The runner should always use an OS temp directory outside every worktree. |
+| `TMP` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment) | Same isolated external scratch directory as `TMPDIR`, for platform fallback. |
+| `TEMP` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment) | Same isolated external scratch directory as `TMPDIR`, for platform fallback. |
 | `GIT_OPTIONAL_LOCKS` | `scripts/handoff-index.mjs` (child process environment) | Set to 0 for the read-only Git history command. |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs` (child process environment) | Removed from the fixture subprocess environment to isolate its test runner context. |
 | `TZ` | `scripts/cli-check.mjs` (snapshot child process environment) | Fixed to UTC in synthetic snapshot mode. |

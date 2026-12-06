@@ -393,6 +393,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/review-surface.mjs](../../scripts/review-surface.mjs)
 - [scripts/review-surface.synthetic.test.mjs](../../scripts/review-surface.synthetic.test.mjs)
 - [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs)
+- [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs)
 - [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs)
 - [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs)
 - [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs)
@@ -508,7 +509,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `packages/compliance/src/recon.ts:29`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43` |
-| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:148`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:148`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
 | `USER` | `packages/cli/src/commands/label.ts:20` |
@@ -726,6 +727,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs) | `../packages/support/test/fixtures/retention-policy.synthetic.json`, `../packages/support/test/fixtures/retention-purge.synthetic.json` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `docs/commands.json`, `docs/env.md`, `docs/review/attack-surface.md`, `package.json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `docs/commands.json`, `docs/routes.md`, `docs/serve.md`, `docs/surfaces.json` |
+| [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs) | `.bark-basis.jsonl`, `.bark-data/events.jsonl`, `.bark-data/events.jsonl.decode-failures.jsonl`, `.bark-data/events.jsonl.history-gaps.jsonl`, `.bark-data/events.jsonl.pending.json`, `.bark-demo.html`, `.bark-lag.jsonl`, `.bark-watch.json`, `README.md`, `data/eval/split-ids.json`, `dist/perf-budgets-report.synthetic.json`, `dist/sbom.cdx.json`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/R3-OPEN.md`, `docs/audit/findings.json`, `docs/audit/labels-audit-key.jsonl`, `docs/audit/labels-audit-sheet.jsonl`, `docs/calibration-golden.json`, `docs/calibration-synthetic.md`, `docs/claims.md`, `docs/commands.md`, `docs/compliance-hook-sites.md`, `docs/dev-dependencies.md`, `docs/e2e-golden.json`, `docs/eval/holdout-latest.json`, `docs/evidence/write-path-latest.json`, `docs/frontier-todos.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/GATES.md`, `docs/frontier/STATUS.md`, `docs/frontier/recon-fences.md`, `docs/handoff/INDEX.md`, `docs/licences.md`, `docs/lifecycle.md`, `docs/openapi.json`, `docs/package-index.md`, `docs/page-golden.html`, `docs/page-golden.txt`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/serve-flags.md`, `docs/state-of-the-project.md`, `docs/verification.md`, `labels.jsonl`, `packages/frontier-migration/test/fixtures/localnet/f7-f8.localnet.json` |
 | [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs) | `labels.jsonl` |
 | [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs) | `labels.jsonl` |
 | [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs) | `labels.jsonl` |
@@ -1295,6 +1297,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `JSON.parse`, `json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `JSON.parse` |
+| [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs) | `Buffer.from`, `JSON.stringify`, `parseStatus` |
 | [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
 | [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
 | [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
