@@ -684,6 +684,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/frontier-gates.mjs` | `ab802f6e233b5995-4546fad4f2a1b13e-7950e16502b36d0a-bfff07b2788a32fe` |
 | `nonstore` | `scripts/frontier-ledger-kit.synthetic.mjs` | `1d38c77e237aadb8-a15817b50adc3ede-49e2f8c2d46b3636-81a2fe7e7677b65e` |
 | `nonstore` | `scripts/frontier-ledger-properties.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
+| `nonstore` | `scripts/frontier/corpus-lane.recorded.mjs` | `b223fd4ac873a462-7f44d232d9fba563-73b6f7148a5a42f8-8f28b341ce1d3a58` |
 | `nonstore` | `scripts/frontier/launchlab-observed.mjs` | `cdfe5338abe7a213-808833df959ab3b3-ed305800c5856ccd-b0e2317934ddf178` |
 | `nonstore` | `scripts/frontier/meteora-diff.mjs` | `aec2361c408fb2f0-6c6042294fa682f4-9a2ceeb9f3a40681-c149f957e82cda95` |
 | `nonstore` | `scripts/frontier/meteora-probe.mjs` | `4d1500257dff7dea-e3499a8c466cd7e5-3cd7519530dfec61-037048cd4fbecf74` |

@@ -4,6 +4,7 @@ import { candidatePrograms } from "../devnet-programs.mjs";
 import { readProgramCorpus } from "../recorded-corpus.mjs";
 
 export function readRecordedInventory(path, root = new URL("../../fixtures/recorded/devnet/", import.meta.url)) {
+  if (!["dbc-damm", "launchlab-cpmm"].includes(path)) throw Error("Unknown recorded path");
   const programs = [];
   const candidates = [];
   for (const program of Object.values(candidatePrograms)) {
@@ -15,9 +16,12 @@ export function readRecordedInventory(path, root = new URL("../../fixtures/recor
     }
     const { records } = readProgramCorpus(directory, program.id);
     programs.push({ program: program.id, status: "manifest-checked", count: records.length });
-    for (const { fixture, classification, observations, recordSha256 } of records) {
-      candidates.push({ lane: "recorded", synthetic: false, profile: "devnet", path, id: fixture.signature,
-        program: program.id, slot: fixture.slot, recordSha256, classification,
+    for (const { fixture, status, classification, observations, recordSha256 } of records) {
+      candidates.push({ lane: "recorded", recorded: true, synthetic: false, profile: "devnet", path, id: fixture.signature,
+        program: program.id, slot: fixture.slot, recordSha256, status, classification,
+        provenance: { signature: fixture.signature, slot: fixture.slot, programId: program.id,
+          capturedAt: fixture.capturedAt, captureProfile: fixture.captureProfile,
+          decoderVersion: "recorded-corpus-v1/recorded-tx-v2:" + program.idlSha256 },
         pre: fixture.preTokenBalances, instructionWitnesses: observations, post: fixture.postTokenBalances,
         providerIntegers: fixture.providerIntegers, accountDataHashes: fixture.rawAccountDataHashes,
         admission: "missing-bound-state-and-intent" });

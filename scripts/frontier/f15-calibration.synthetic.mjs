@@ -2,15 +2,12 @@
 // case, including non-trades. Split at second 360, after three full seed blocks.
 import { generate } from "../../packages/frontier-curve/dist/test/fixtures/corpus.synthetic.js";
 import { calibrate } from "../../packages/frontier-curve/dist/src/calibration.synthetic.js";
-import { assessRecorded, runSynthetic } from "../../packages/frontier-curve/dist/src/corpus.js";
-import { readRecordedCandidates } from "./recorded-candidates.mjs";
+import { runSynthetic } from "../../packages/frontier-curve/dist/src/corpus.js";
+import { corpusRoot, recordedReports } from "./corpus-lane.recorded.mjs";
 
 const cohorts = [];
-const recordedIntake = [];
-for (const path of ["dbc-damm", "launchlab-cpmm"]) {
-  const recorded = assessRecorded(path, readRecordedCandidates(path));
-  recordedIntake.push({ path, synthetic: false, profile: "devnet", lane: recorded.lane,
-    candidates: recorded.candidates.length, admitted: 0, verdict: recorded.verdict });
+const recordedIntake = recordedReports(corpusRoot(process.argv.slice(2)));
+for (const { path } of recordedIntake) {
   const entries = await generate(path);
   if (runSynthetic(path, entries).verdict !== "synthetic-pass") throw Error("Incomplete parity fixture");
   for (const side of ["buy", "sell"]) {
@@ -23,5 +20,5 @@ for (const path of ["dbc-damm", "launchlab-cpmm"]) {
     cohorts.push(calibrate(path, side, samples, 360));
   }
 }
-console.log(JSON.stringify({ label: "synthetic-calibration-report", synthetic: true, profile: "test",
-  cohorts, recordedIntake }, (_, v) => typeof v === "bigint" ? String(v) : v, 2));
+console.log(JSON.stringify({ synthetic: { label: "synthetic-calibration-report", synthetic: true, profile: "test",
+  cohorts }, recordedIntake }, (_, v) => typeof v === "bigint" ? String(v) : v, 2));

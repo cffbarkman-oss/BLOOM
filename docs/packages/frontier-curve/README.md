@@ -26,7 +26,7 @@ G7 is open. The per-trade report compares both F1 reserve policies with the fixt
 
 After the workspace build, run `node --test packages/frontier-curve/dist/test/*.test.js`. Run `node scripts/frontier/f2-parity.synthetic.mjs` to print the full per-trade JSON and recorded deficits. To regenerate the SDK vectors, put the two A08 pinned tarballs and bn.js-5.2.2.tgz in one directory and run `node scripts/frontier/sdk-quotes.synthetic.mjs DIRECTORY`. The generator verifies the archives and runs selected MIT arithmetic declarations in isolation. Workspace tests replay the committed results offline.
 
-Run `node scripts/frontier/f15-calibration.synthetic.mjs` to fit the synthetic A10b training windows and measure held-out error by route and direction. The command also checks S80 candidate manifests. The public paper model remains `reference-naive`.
+Run `node scripts/frontier/f15-calibration.synthetic.mjs` to fit the synthetic A10b training windows and measure held-out error by route and direction. Both report commands accept `--corpus-root DEVNET_DIRECTORY` for offline replay of four manifest-bound S80 program directories. The recorded output contains one reconstruction disposition per member and a separate F15 coverage table. The in-tree empty-corpus fallback decodes two recorded A09b trades. [Recorded coverage and evidence limits](../../recorded-corpus.md#a33-f2-parity-and-f15-calibration-coverage) The public paper model remains `reference-naive`.
 
 Use `BARK_LONG_PROPERTIES=1 node --test packages/frontier-curve/dist/test/*.test.js` for the 12,000-case F1 run per policy (2,000 per seed). The [F1 comparison](../../frontier/F1-POLICY-COMPARISON.md) records the synthetic A02 endpoints and per-trade gaps.
 

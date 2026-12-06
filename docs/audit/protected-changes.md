@@ -219,3 +219,4 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-compliance/ | f2914354af16aa959550f5bf742610ff3b2122ad790f58d00a7567fed8d53ca2 | self | A30 synthetic privacy scope checks | frontier review: pending |
 | whole:packages/frontier-curve/ | 8a8d9a885b3c2d7e39b56044605ae17bc694052a812ab5f579377ac26bfda6d0 | self | A30 synthetic cohort denomination binding | frontier review: pending |
 | whole:packages/frontier-solana/ | cf6a92a2d7df12eaf33ec8f736f773441635de27e80be38a5449da93c4b186be | self | A31 recorded devnet message privileges and ordinal account identity comparisons for two A09b trades | frontier review: pending |
+| whole:packages/frontier-curve/ | e5af2d7208c4047a1dd39c9e666a689c3d1c4cb98b282e18d87db73d9354f310 | self | A33 bind third-party S80 candidate provenance before offline parity assessment | frontier review: pending |

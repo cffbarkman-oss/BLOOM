@@ -72,3 +72,4 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A30](../handoff/astra-A30-fix-r3-findings-ui-f14-f16.md) | ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q14-OFF | Synthetic UI, privacy checks and F15 cohort units. G9, G10 and G11 open. |
 | [A31](../handoff/astra-A31-f6-launchlab-observed-roles.md) | ASSUME-Q01-CANDIDATE-PATHS | Offline recorded instruction decoding. G7 binding open. |
 | [A32](../handoff/astra-A32-f6-meteora-evidence-pack.md) | None | Offline comparison of recorded Meteora instruction prefixes and account counts. G7 binding open. |
+| [A33](../handoff/astra-A33-recorded-corpus-lane.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q09-NO-CALIBRATION-SOURCE | Offline third-party devnet observations. G7 qualification stays open. |

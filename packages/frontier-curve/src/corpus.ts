@@ -12,8 +12,11 @@ export interface SyntheticEntry {
 // S80 v1 omits the instruction bodies and historical pool/config snapshots.
 // This branch cannot enter a predictor or contribute to the execution minima.
 export interface RecordedCandidate {
-  lane: "recorded"; synthetic: false; profile: "devnet"; path: Path; id: string;
+  lane: "recorded"; recorded: true; synthetic: false; profile: "devnet"; path: Path; id: string;
   program: string; slot: string; recordSha256: string;
+  classification: "buy" | "sell" | "create" | "migrate" | "failed" | "unknown";
+  provenance: { signature: string; slot: string; programId: string; capturedAt: string;
+    captureProfile: "devnet-read-only"; decoderVersion: string };
   // The S80 validator has checked the v2 schema and exact manifest membership.
   pre: readonly unknown[] | null; post: readonly unknown[] | null;
   instructionWitnesses: readonly unknown[]; providerIntegers: null; accountDataHashes: null;
@@ -33,6 +36,10 @@ export function shortfall(count: typeof minima) {
 export function assessRecorded(path: Path, candidates: readonly RecordedCandidate[]) {
   for (const candidate of candidates) {
     if (candidate.path !== path || candidate.lane !== "recorded" || candidate.synthetic !== false ||
+        candidate.recorded !== true || candidate.provenance?.signature !== candidate.id ||
+        candidate.provenance?.slot !== candidate.slot || candidate.provenance?.programId !== candidate.program ||
+        candidate.provenance?.captureProfile !== "devnet-read-only" || !candidate.provenance.decoderVersion ||
+        !Number.isFinite(Date.parse(candidate.provenance.capturedAt)) ||
         candidate.profile !== "devnet" || candidate.admission !== "missing-bound-state-and-intent" ||
         candidate.providerIntegers !== null || candidate.accountDataHashes !== null) {
       throw new TypeError("Unsupported recorded parity evidence");

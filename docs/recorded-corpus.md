@@ -282,3 +282,41 @@ this tool. See [F2](frontier/curve-engine-and-final-fill.md) and
 [F6](frontier/meteora-raydium-transactions.md), the existing
 [frontier TODO registry](frontier-todos.md), and
 [prompt 58's evidence limitations](recorded-fixtures.md#licence-and-evidence-limitations).
+
+### A33 F2 parity and F15 calibration coverage
+
+**Recorded third-party devnet, not qualification.** After building, run
+either report against an offline directory containing the four S80 program
+manifests. Each command validates every member. A missing or stale manifest
+fails the explicit-root run. Output contains public transaction references
+and account-level observations and belongs under the capture's retention terms.
+
+```sh
+node scripts/frontier/f2-parity.synthetic.mjs --corpus-root "$DEVNET_CORPUS_DIRECTORY"
+node scripts/frontier/f15-calibration.synthetic.mjs --corpus-root "$DEVNET_CORPUS_DIRECTORY"
+```
+
+| Held S101 path | Distinct transactions | Buy / sell | Create / unknown | Migration / failed | Unreconstructable | Observed quote/outcome pairs | Bark-controlled §5a fill / migration / negative |
+| --- | ---: | --- | --- | --- | ---: | ---: | --- |
+| DBC → DAMM v2 | 318 | 0 / 0 | 1 / 317 | 0 / 0 | 318 | 0 | 0/100 · 0/20 · 0/30 |
+| LaunchLab → CPMM | 105 | 0 / 0 | 0 / 105 | 0 / 0 | 105 | 0 | 0/100 · 0/20 · 0/30 |
+
+On both paths the recorded direction is unknown for every held member. All
+423 have at least one matched account balance. Each reported delta is
+post minus pre in integer base units for the same token account, mint,
+program and decimals across the entire transaction. An unmatched balance
+has no delta. These measurements do not identify a trade receipt or fees.
+S80 retained neither historical pool/configuration account bytes nor a
+bound historical quote. The A02c policy and A10b adapter deltas are null
+for every row. The three candidate finishing modes (exact-out, partial-fill
+and bounded-exact-in) each have zero observed pairs and zero final fills
+against ten required per supported mode. Both buy and sell lack a pair.
+
+Without an explicit root the reports scan the repository's S80 directories.
+When those yield no members, the LaunchLab report decodes the two A09b
+recorded exact-input examples. They supply one buy and one sell, zero known
+finishing modes and zero pairs. The instruction's minimum output is a
+limit. Neither a timestamped quote nor an attributable receipt was retained.
+These examples have finalized slot/index locators and transaction hashes.
+Their signature field is explicitly null. They appear separately from
+manifest discovery counts and are excluded from the held table above.
