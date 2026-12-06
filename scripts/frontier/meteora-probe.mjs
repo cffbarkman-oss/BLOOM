@@ -82,7 +82,7 @@ if (profile !== "devnet" || !flagEnabled("F06")) throw Error("F06 devnet profile
 if (process.argv.length !== 3) throw Error("Pass the directory containing the two pinned SDK tarballs");
 const genesisHash = await rpc("getGenesisHash", []);
 await requireCluster({ getGenesisHash: async () => genesisHash }, "devnet");
-requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
+requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
 const programs = [];
 for (const release of releases) programs.push(await observe(process.argv[2], release));
 const observedAt = new Date().toISOString();

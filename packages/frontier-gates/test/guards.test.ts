@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicKey, verify } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, symlinkSync, linkSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { encodeBase58, decodeBase58 } from "@bark/solana";
@@ -57,14 +58,47 @@ test("disabled frontier roots expose only types", () => {
   assert.ok(packages.includes("frontier-gates"));
   for (const p of packages) assert.equal(child(`if(Object.keys(await import("${"@bark/"+p}")).length) process.exit(2)`).status,0);
 });
-test("owner decisions deny and registered assumptions carry their scope", () => {
+test("owner decisions deny and registered assumptions carry their scope", async t => {
   assert.throws(() => requireDecision("Q01"), OwnerDecisionPending);
-  const a = requireAssumption("ASSUME-Q01-CONFIG-A");
+  await t.test("owner answers and product directions preserve every operational fence", () => {
+    const approvals = [
+      ["procurement", "Q09", "D-19"], ["mainnet execution", "N6", "N6"],
+      ["custody", "Q02", "Q02"], ["public release", "Q02", "Q02"],
+      ["payments owner and independent approver", "Q06", "Q06"], ["approved fee sheet", "Q03", "Q03"],
+      ["counsel matrix", "Q05", "Q05"], ["Meteora legal", "N2", "N2"],
+    ];
+    const registerPath = new URL("../../../../docs/frontier/owner/decisions.json", import.meta.url);
+    const answers: {item?:number; qid?:string; id:string; retainedApprovals:string[]}[] =
+      JSON.parse(readFileSync(registerPath, "utf8")).decisions;
+    assert.equal(new Set(answers.map(answer => answer.id)).size, 28);
+    assert.deepEqual(answers.slice(0, 26).map(answer => answer.item), Array.from({length:26}, (_, i) => i+1));
+    const directions = answers.slice(18, 26).map((answer, i) => {
+      assert.equal(answer.id, "D-" + (19+i));
+      assert.deepEqual(answer.retainedApprovals, ["procurement", "mainnet execution", "custody", "public release"]);
+      return ["product direction", answer.qid, answer.id];
+    });
+    const report = new URL("../../../../scripts/frontier/blocking-questions.mjs", import.meta.url);
+    const generation = spawnSync(process.execPath, [fileURLToPath(report)], {encoding:"utf8"});
+    assert.equal(generation.status, 0, generation.stderr);
+    for (const profile of ["test", "localnet", "devnet", "production", "mainnet"]) {
+      const probe = child(`import assert from "node:assert/strict";
+        import { requireOwnerDecision, FrontierPendingError } from "@bark/frontier";
+        for (const [site, question, id] of ${JSON.stringify([...approvals, ...directions])}) {
+          assert.throws(() => requireOwnerDecision(question, site, id), FrontierPendingError);
+          await assert.rejects(async () => {
+            const { requireDecision } = await import("@bark/frontier-gates/decisions");
+            requireDecision(id);
+          }, {name: "OwnerDecisionPending"});
+        }`, { BARK_FRONTIER_PROFILE: profile });
+      assert.equal(probe.status, 0, probe.stderr);
+    }
+  });
+  const a = requireAssumption("DECISION-Q01-CURVE-R");
   assert.equal(a.status,"assumed");
   assert.equal(a.profile,"test");
   for (const profile of ["localnet","devnet"]) {
     assert.equal(child(`import {requireAssumption} from "${moduleName}/decisions";
-      if(requireAssumption("ASSUME-Q08-ACID-STORE").profile !== "${profile}") process.exit(1);`,
+      if(requireAssumption("DECISION-Q08-FRONTIER-PACKAGES").profile !== "${profile}") process.exit(1);`,
       {BARK_FRONTIER_PROFILE:profile}).status,0);
   }
   assert.equal(child(`import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("unregistered")`).status,1);

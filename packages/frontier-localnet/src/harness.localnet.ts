@@ -7,12 +7,12 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { decodeBase58, encodeBase58 } from "@bark/solana";
 import { requireCluster } from "@bark/frontier-gates/cluster";
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { generateTestSigner } from "@bark/frontier-gates/keys";
 import { profile } from "@bark/frontier-gates/profile";
 import { candidates, select, ToolchainUnavailable } from "./selection.js";
 
-if (profile !== "test") requireDecision("Q01");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
 function optIn() {
   if (process.env.BARK_LOCALNET !== "1") throw Error("Set BARK_LOCALNET=1 for the loopback fixture");
 }

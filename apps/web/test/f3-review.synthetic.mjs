@@ -38,7 +38,7 @@ function display({review:r, expires}) {
     ]};
 }
 export function reviewFixture() {
-  if (requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET").profile !== "test" || process.env.NODE_ENV==="production") requireDecision("Q03");
+  if (requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET").profile !== "test" || process.env.NODE_ENV==="production") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
   const inputCap = 9_007_199_254_740_993n;
   const grants = [300n,inputCap].map(n=>grant("transfer-"+n,"transfer-example",n,40n,inputCap));
   const store = new InMemorySerializableStore(grants,grants[0].review.caps,clock);

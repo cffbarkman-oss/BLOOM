@@ -1,4 +1,4 @@
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { WalletSession } from "./session.js";
 import type { Wallet } from "./gate.js";
 
@@ -10,7 +10,7 @@ interface ExternalWallet extends Wallet {
   };
 }
 
-export function embeddedWallet(): never { return requireDecision("Q02"); }
+export function embeddedWallet(): never { return requireDecision(requireAssumption("DECISION-Q02-WALLET-PILOT").question); }
 
 // User chooses both wallet instance and account. Any host change poisons
 // this connection, including a change while the connect prompt is open.

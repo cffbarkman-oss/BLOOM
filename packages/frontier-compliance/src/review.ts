@@ -3,7 +3,7 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { flagEnabled } from "@bark/frontier-gates/flags";
 
 function testProfile(): void {
-  if (requireAssumption("ASSUME-Q05-DENY-EFFECTFUL").profile !== "test" || flagEnabled("F14")) requireDecision("Q05");
+  if (requireAssumption("DECISION-Q05-COUNSEL").profile !== "test" || flagEnabled("F14")) requireDecision(requireAssumption("DECISION-Q05-COUNSEL").question);
 }
 
 // Host-resolved opaque scope binds the account, action, environment and locale.

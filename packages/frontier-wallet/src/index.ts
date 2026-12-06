@@ -1,5 +1,5 @@
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { flagEnabled } from "@bark/frontier-gates/flags";
 
 // G8 and the owner decision are both outstanding.
-if (flagEnabled("F09")) requireDecision("Q02");
+if (flagEnabled("F09")) requireDecision(requireAssumption("DECISION-Q02-WALLET-PILOT").question);

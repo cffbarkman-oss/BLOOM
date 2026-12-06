@@ -5,9 +5,9 @@ import type { Account, Wallet } from "./gate.js";
 import { digest, publicBytes, verifies } from "./proof.js";
 
 export function qualificationOnly(): void {
-  const assumption = requireAssumption("ASSUME-Q02-EXTERNAL-WALLET");
-  requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
-  if (assumption.profile !== "test" && assumption.profile !== "devnet") requireDecision("Q02");
+  const assumption = requireAssumption("DECISION-Q02-WALLET-PILOT");
+  requireAssumption("DECISION-Q05-COUNSEL");
+  if (assumption.profile !== "test" && assumption.profile !== "devnet") requireDecision(requireAssumption("DECISION-Q02-WALLET-PILOT").question);
 }
 
 export type Chain = "solana:devnet" | "solana:localnet";

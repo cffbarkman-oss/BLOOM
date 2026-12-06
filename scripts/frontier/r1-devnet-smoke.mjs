@@ -6,9 +6,9 @@ import { flagEnabled } from "@bark/frontier-gates/flags";
 import { profile } from "@bark/frontier-gates/profile";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 
-if (process.env.NODE_ENV === "production" || profile !== "devnet" || !flagEnabled("F12")) requireDecision("Q13");
-requireAssumption("ASSUME-Q13-NIGHT-ORCHARD-DARK");
-requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
+if (process.env.NODE_ENV === "production" || profile !== "devnet" || !flagEnabled("F12")) requireDecision(requireAssumption("DECISION-Q13-DARK-FIRST").question);
+requireAssumption("DECISION-Q13-DARK-FIRST");
+requireAssumption("DECISION-Q05-COUNSEL");
 await requireCluster({async getGenesisHash() {
   const response = await fetch("https://api.devnet.solana.com", {method:"POST", redirect:"error",
     signal:AbortSignal.timeout(10000), headers:{"content-type":"application/json"},

@@ -15,7 +15,7 @@ const QUESTIONS = [
   ...Array.from({ length: 9 }, (_, i) => "N" + (i + 1)),
 ];
 const QUESTION_SET = new Set(QUESTIONS);
-const ASSUMPTION = /^ASSUME-[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
+const ASSUMPTION = /^(?:ASSUME|DECISION)-[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
 const UNKNOWN = "unknown";
 const SKIP_SUBJECT = /^r3-runner\(skip\): (astra-[A-Z]\d{2}[a-z]?(?:-\d+)?)(?:\s|$)/;
 

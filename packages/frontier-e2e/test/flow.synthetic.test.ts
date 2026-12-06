@@ -3,12 +3,12 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 import { balanceHistory, checkHistory } from "./history.synthetic.js";
 import { createTestEngine, ExactRationalPolicy, ConservativeIntegerPolicy, adapters, digest, fees, Journal, ledger, migration, minimumGross, paths, Q, reconciliation as f4 } from "#ports";
 
-if (profile !== "test") requireDecision("Q01");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
 const label = { synthetic: true, profile: "test" } as const;
 const quoteAsset = { chain: "synthetic-localnet", assetId: "quote", decimals: 0 };
 const denomination = (id: string, chain = quoteAsset.chain) => JSON.stringify([chain, id, 0]);

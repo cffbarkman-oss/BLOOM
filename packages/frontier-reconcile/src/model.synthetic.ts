@@ -3,10 +3,10 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { profile } from "@bark/frontier-gates/profile";
 import type { ConsentReservationStore } from "@bark/frontier-fees";
 
-if (profile !== "test") requireDecision("Q01");
-requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
+requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
 requireAssumption("ASSUME-Q06-UNASSIGNED");
-requireAssumption("ASSUME-Q08-ACID-STORE");
+requireAssumption("DECISION-Q08-FRONTIER-PACKAGES");
 
 export const label = Object.freeze({ synthetic: true, profile: "test", genesis: "synthetic-f4" } as const);
 export type Label = typeof label;

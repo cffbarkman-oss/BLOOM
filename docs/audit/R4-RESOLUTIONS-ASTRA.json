@@ -1,0 +1,9 @@
+[
+  {
+    "id": "AUD-044",
+    "status": "fixed (pending independent review)",
+    "disposition": "fixed (decision N9 recorded)",
+    "evidence": ["docs/frontier/BLOCKING-QUESTIONS.md", "packages/simulate/test/honeypot.test.ts", "apps/web/test/screens.test.ts", "apps/web/src/app.tsx"],
+    "commit": "self"
+  }
+]

@@ -4,9 +4,9 @@ import { profile } from "@bark/frontier-gates/profile";
 import { idealOpening, type RationalCurveState, type ReservePolicy } from "./policy.js";
 import { ceil, compare, divide, floor, multiply, rational, shift } from "./rational.js";
 
-if (profile !== "test") requireDecision("Q01");
-requireAssumption("ASSUME-Q01-GRAD-CROSSING");
-requireAssumption("ASSUME-Q01-QUOTE-ASSET");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
+requireAssumption("DECISION-Q01-FINAL-TRADE");
+requireAssumption("DECISION-Q01-VENUE-UNITS");
 const D = 10_000n;
 export type Crossing = "bounded-exact-in" | "partial-fill" | "exact-out";
 export interface EngineQuote {
@@ -94,7 +94,7 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
   });
   const retained = D - rates.reduce((a,b) => a+b);
   if (retained <= 0n) throw new RangeError("invalid aggregate fee");
-  if (retained === D) requireAssumption("ASSUME-Q03-ZERO-FEE-PLANNING");
+  if (retained === D) requireAssumption("DECISION-Q03-ROUNDING");
   else requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
   const grossForNet = (net: bigint) => ceil(rational(net*D, retained));
   const seed = policy.opening(idealOpening(p));

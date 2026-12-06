@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 
-if (profile !== "test") requireDecision("Q01");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
 export const lane = { synthetic: true, profile: "test", lane: "synthetic" } as const;
 export const boundaries = ["curve", "quote", "initial-funding", "publish-curve", "consent", "matched", "ledger", "migration", "claim"] as const;
 type Stage = typeof boundaries[number];

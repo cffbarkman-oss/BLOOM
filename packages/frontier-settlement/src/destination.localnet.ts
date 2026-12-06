@@ -4,7 +4,7 @@ import { profile } from "@bark/frontier-gates/profile";
 import { isDeepStrictEqual } from "node:util";
 import { DenyByDefaultFeeDestination, type FeeDestinationPort, type RightsContract } from "@bark/frontier-migration/destination";
 
-if (profile !== "test" || flagEnabled("F10")) requireDecision("Q01");
+if (profile !== "test" || flagEnabled("F10")) requireDecision(requireAssumption("DECISION-SETTLEMENT-OPTION-3").question);
 
 // The port consumes a verified single-bank fixture receipt. It cannot authorize
 // a send, provider migration, or a successor with different rights.
@@ -19,7 +19,7 @@ export interface LocalSettlementReceipt {
 
 export function localFeeDestination(r: LocalSettlementReceipt, destinationProfile: string = "disabled"): FeeDestinationPort {
   if (destinationProfile !== "localnet" || process.env.BARK_LOCALNET !== "1") return new DenyByDefaultFeeDestination();
-  requireAssumption("ASSUME-SETTLEMENT-OPTION-3");
+  requireAssumption("DECISION-SETTLEMENT-OPTION-3");
   if (r.synthetic !== true || r.cluster !== "localnet" || r.profile !== "test" ||
       !Array.isArray(r.collections) || r.collections.length === 0 || !r.collections.every(id => typeof id === "string" && id.length > 0) ||
       new Set(r.collections).size !== r.collections.length || !r.genesis || !r.project || !r.checkpoint || !r.occurrence || !/^[0-9a-f]{64}$/.test(r.journal) ||

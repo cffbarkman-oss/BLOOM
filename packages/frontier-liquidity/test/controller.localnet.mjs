@@ -11,8 +11,8 @@ import { compileMessage, createAccount, u64, TOKEN_PROGRAM, SYSTEM_PROGRAM } fro
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 
-if (profile !== "test") requireDecision("Q01");
-requireAssumption("ASSUME-Q01-CANDIDATE-A-PROTECTION");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-FUNDED-LAUNCH").question);
+requireAssumption("DECISION-Q01-FUNDED-LAUNCH");
 const loader = "BPFLoaderUpgradeab1e11111111111111111111111";
 const key = () => encodeBase58(randomBytes(32));
 const pair = () => {

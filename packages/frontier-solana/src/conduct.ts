@@ -30,7 +30,7 @@ export type PlannerOptions = Readonly<Partial<Record<Control, boolean>>>;
 // No default parameters or native implementation until Q04 and G7/G8.
 export function checkPlannerOptions(options: PlannerOptions = {}): void {
   for (const [name, value] of Object.entries(options)) {
-    if (!controls.some(control => control === name) || value !== false) requireDecision("Q04");
+    if (!controls.some(control => control === name) || value !== false) requireDecision(requireAssumption("DECISION-Q04-CONDUCT").question);
   }
 }
 
@@ -74,7 +74,7 @@ function validateFees(evidence: FixturePlanEvidence) {
   }
 }
 export function replayPrerequisite(control: Control, evidence?: FixturePlanEvidence) {
-  requireAssumption("ASSUME-Q04-NONE");
+  requireAssumption("DECISION-Q04-CONDUCT");
   if (evidence?.synthetic !== true) return "unknown";
   validateFees(evidence);
   let matched: boolean;

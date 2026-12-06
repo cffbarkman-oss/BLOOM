@@ -727,7 +727,8 @@ footprint.
 | `execution, ledger` | `scripts/frontier/store-durability.synthetic.mjs` | `0bc9e8db5c19ad9c-d2521beb575d2498-87bbc280310362b9-499284b4f81d953a` |
 | `execution, ledger` | `scripts/frontier/store-worker.synthetic.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `scripts/frontier/sdk-quotes.synthetic.mjs` | `08053814e4492351-dc4d04e14f107e75-ca4b693574977c95-35ed35548657353f` |
-| `nonstore` | `scripts/frontier-gates.mjs` | `ab802f6e233b5995-4546fad4f2a1b13e-7950e16502b36d0a-bfff07b2788a32fe` |
+| `nonstore` | `scripts/frontier/blocking-questions.mjs` | `53b8d09f4a2ea90b-906c019364f7f747-2efce566097ebcb0-28c7b617a189110e` |
+| `nonstore` | `scripts/frontier-gates.mjs` | `3f6f74883dbb323e-1ad1c485f86d4b8e-d2bda1c7dff562b4-14affa4431ab7dbe` |
 | `nonstore` | `scripts/frontier-ledger-kit.synthetic.mjs` | `1d38c77e237aadb8-a15817b50adc3ede-49e2f8c2d46b3636-81a2fe7e7677b65e` |
 | `nonstore` | `scripts/frontier-ledger-properties.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `scripts/frontier/corpus-lane.recorded.mjs` | `b223fd4ac873a462-7f44d232d9fba563-73b6f7148a5a42f8-8f28b341ce1d3a58` |

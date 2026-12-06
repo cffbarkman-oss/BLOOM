@@ -5,8 +5,8 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { flagEnabled } from "@bark/frontier-gates/flags";
 import { profile } from "@bark/frontier-gates/profile";
 
-if (profile !== "test" || flagEnabled("F07")) requireDecision("Q01");
-requireAssumption("ASSUME-Q01-CANDIDATE-A-PROTECTION");
+if (profile !== "test" || flagEnabled("F07")) requireDecision(requireAssumption("DECISION-Q01-FUNDED-LAUNCH").question);
+requireAssumption("DECISION-Q01-FUNDED-LAUNCH");
 
 const loader = "BPFLoaderUpgradeab1e11111111111111111111111";
 const token = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";

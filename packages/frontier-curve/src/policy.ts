@@ -3,8 +3,8 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { profile } from "@bark/frontier-gates/profile";
 import { ceil, floor, rational } from "./rational.js";
 
-if (profile !== "test") requireDecision("Q01");
-requireAssumption("ASSUME-Q01-CONFIG-A");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
+requireAssumption("DECISION-Q01-CURVE-R");
 
 export interface Reserves { readonly x: Q; readonly y: Q }
 export interface ReservePolicy {

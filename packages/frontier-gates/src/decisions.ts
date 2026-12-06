@@ -11,7 +11,11 @@ function register(name: string) {
 const decisions = register("decisions.json").decisions as readonly {
   question: FrontierQuestion; status: string; source: unknown; date: unknown;
 }[];
+const ownerAnswers = register("owner/decisions.json").decisions as readonly {
+  id: string; qid?: string; status: string; source: string; date: string;
+}[];
 interface Assumption {
+  decision: string;
   id: string;
   question: FrontierQuestion;
   profiles: string[];
@@ -29,10 +33,13 @@ export function requireAssumption(id: string) {
   const matches = assumptions.filter(row => row.id === id);
   const row = matches[0];
   const records = decisions.filter(record => record.question === row?.question);
+  const answers = ownerAnswers.filter(answer => answer.id === row?.decision && answer.qid === row.question);
   if (matches.length !== 1 || !row.source.trim() || !row.assumed.trim() || !Array.isArray(row.profiles) || !row.profiles.includes(profile)
       || records.length !== 1 || records[0].status !== "unanswered" || records[0].source !== null
-      || records[0].date !== null || !(id.startsWith("ASSUME-" + row.question + "-")
-        || id === "ASSUME-SETTLEMENT-OPTION-3" && row.question === "Q01")) {
+      || records[0].date !== null || answers.length !== 1 || answers[0].status !== "answered"
+      || answers[0].source !== "Charlie via T3" || !answers[0].date
+      || !(id.startsWith("ASSUME-" + row.question + "-") || id.startsWith("DECISION-" + row.question + "-")
+        || id === "DECISION-SETTLEMENT-OPTION-3" && row.question === "Q01")) {
     throw new OwnerDecisionPending("Assumption unavailable");
   }
   return Object.freeze({ id, question: row.question, status: "assumed" as const, value: row.assumed,

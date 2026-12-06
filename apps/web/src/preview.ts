@@ -11,7 +11,7 @@ export function fixtureServer() {
 }
 
 export async function contractServer() {
-  if (process.env.NODE_ENV === "production" || requireAssumption("ASSUME-Q13-NIGHT-ORCHARD-DARK").profile !== "test") requireDecision("Q13");
+  if (process.env.NODE_ENV === "production" || requireAssumption("DECISION-Q13-DARK-FIRST").profile !== "test") requireDecision(requireAssumption("DECISION-Q13-DARK-FIRST").question);
   const moduleUrl = new URL("../../../../scripts/dev-server.mjs", import.meta.url);
   const {createDevServer} = await import(moduleUrl.href);
   const upstream: ReturnType<typeof createServer> = createDevServer();
@@ -33,8 +33,8 @@ export async function contractServer() {
 }
 
 function preview(contract?: string) {
-  if (process.env.NODE_ENV === "production") requireDecision("Q13");
-  requireAssumption("ASSUME-Q13-NIGHT-ORCHARD-DARK");
+  if (process.env.NODE_ENV === "production") requireDecision(requireAssumption("DECISION-Q13-DARK-FIRST").question);
+  requireAssumption("DECISION-Q13-DARK-FIRST");
   const readFixture = contract ? null : releaseTwoFixture();
   const files = new Map([
     ["/", ["text/html; charset=utf-8", readFileSync(new URL("../../index.html", import.meta.url))] as const],

@@ -1,11 +1,11 @@
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 
-if (profile !== "test") requireDecision("Q06");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q06-HUMAN-COVERAGE").question);
 requireAssumption("ASSUME-Q06-UNASSIGNED");
 
-export function approvePayment(): never { return requireDecision("Q06"); }
-export function executePayment(): never { return requireDecision("Q06"); }
+export function approvePayment(): never { return requireDecision(requireAssumption("DECISION-Q06-HUMAN-COVERAGE").question); }
+export function executePayment(): never { return requireDecision(requireAssumption("DECISION-Q06-HUMAN-COVERAGE").question); }
 
 interface Terms { amount: bigint; recipient: string; funding: string }
 type Role = "assessment" | "preparation" | "approval";

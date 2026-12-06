@@ -1,9 +1,9 @@
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 
-if (profile !== "test") requireDecision("Q03");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
 requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
-requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
+requireAssumption("DECISION-Q05-COUNSEL");
 
 export const evidence = Object.freeze({ synthetic: true, profile: "test", feeSheetStatus: "provisional" } as const);
 

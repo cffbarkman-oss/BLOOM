@@ -79,11 +79,11 @@ function paperArchive() {
 }
 export type PaperArchive = ReturnType<typeof paperArchive>;
 export function releaseTwoFixture() {
-  if (process.env.NODE_ENV==="production") requireDecision("Q07");
-  const { profile } = requireAssumption("ASSUME-Q07-BARK-LAUNCHED-ONLY");
+  if (process.env.NODE_ENV==="production") requireDecision(requireAssumption("DECISION-Q07-LISTING-APPEAL").question);
+  const { profile } = requireAssumption("DECISION-Q07-LISTING-APPEAL");
   const listing = profile === "test" ? listingHistory() : null;
-  requireAssumption("ASSUME-Q14-OFF");
-  requireAssumption("ASSUME-Q09-NO-CALIBRATION-SOURCE");
+  requireAssumption("DECISION-Q14-INFORMATIONAL-ALERTS");
+  requireAssumption("DECISION-Q09-PROVIDER-EVALUATION");
   const market = marketFixture(), social = socialFixture(), paper = paperArchive();
   const read = async (url:URL):Promise<unknown>=>{
     const params = url.searchParams;
@@ -127,7 +127,7 @@ export function releaseTwoFixture() {
         return scenarioObservation(fresh, url.pathname === "/fixtures/stale.synthetic.json" ? "stale" : "partial");
       }
       case "/fixtures/paper":return paper;
-      case "/fixtures/listing-history.synthetic.json":return listing ?? requireDecision("Q07");
+      case "/fixtures/listing-history.synthetic.json":return listing ?? requireDecision(requireAssumption("DECISION-Q07-LISTING-APPEAL").question);
       default:return null;
     }
   };

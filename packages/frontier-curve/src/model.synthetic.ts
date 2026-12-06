@@ -1,10 +1,10 @@
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 
-if (profile !== "test") requireDecision("Q01");
-requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
+requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
 
-requireAssumption("ASSUME-Q03-ZERO-FEE-PLANNING");
+requireAssumption("DECISION-Q03-ROUNDING");
 
 export const paths = ["dbc-damm", "launchlab-cpmm"] as const;
 export type Path = typeof paths[number];

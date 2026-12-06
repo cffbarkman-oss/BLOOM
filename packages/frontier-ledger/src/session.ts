@@ -128,9 +128,9 @@ export const ledgerContract = Object.freeze({
 
 /** One isolated synthetic project, asset and vault. No RPC, dispatch or production storage. */
 export function openSimulation(input: Policy, source: (() => bigint) | TrustedClock, matrix?: MatrixSource) {
-  if (profile !== "test") requireDecision("Q03");
+  if (profile !== "test") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
   requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
-  requireAssumption("ASSUME-SETTLEMENT-OPTION-3");
+  requireAssumption("DECISION-SETTLEMENT-OPTION-3");
   const clock = typeof source === "function" ? new TrustedClock(source) : source;
   const p = structuredClone(input);
   check(p.synthetic === true && p.openingCustody === "verified-empty" && p.project && p.vault && p.holderMint && p.asset.kind === "chainAsset" &&

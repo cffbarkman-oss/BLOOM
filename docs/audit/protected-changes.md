@@ -233,3 +233,17 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-localnet/ | e88fd2f0a526665fa11aff5c53fe56612bb77aad566d3c8c9f1891faa7447383 | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
 | whole:programs/bark-liquidity-controller/ | a72f35ff04329016da3f9e104de270c2a8308b17c59057f1d00b7539659629af | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
 | whole:apps/web/ | 8a6378c8c321dda2d7096f28c171d4564d52610b13b001db9635d6e234a17fac | self | A38 contract-backed synthetic release screens and accessibility coverage | frontier review: pending |
+| whole:apps/web/ | 01cba6ea13d3d4e2183bfc8b9a61b56b619eafdefd6fb325d89cba1f77cc70b8 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-compliance/ | a371411ef6b5c8055049808557fc1071814b71feaa2ac52d31bae86a86aef584 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-curve/ | c789f571a9d4b45b0060560b62781d493925029be391e1474635670045c75b22 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-e2e/ | bcb6488ef8e336f2133331b07c55fe4ca48174563b25d2ce957e526162a2106d | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-fees/ | d3c026e88b68985e0547021265728e7fc3584153bdd5da957c08d37a02731e11 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-gates/ | 735750a71a3bc523492a5a71449d32696c7a2a235f20a2b3f03c93adc2568a66 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-ledger/ | f09939085162b663cc0d7807f9cf6d2722d7136eb9bf7f8056d811f038bd4728 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-liquidity/ | 8ce92d5ebde6f92b7cfe5f9867440fc819815aa4cb5a8e5351ce0d56b27778d4 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-migration/ | 59761011214084f9e7733a169307068e5b5c99d6dd87fd4eae0aaad513787d45 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-reconcile/ | bb8991b68673041c439ec1669496468742b8c548ed1a297bc6822372d8a240d6 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-solana/ | f503913d4f0e751e3f85ee452e0940b54fc3600ef5d0ea9e7c5b684c9026e0db | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-wallet/ | 53d4dde863aa6621830f1d7057158b7b896f3a795b269555b811098dc7017299 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-localnet/ | 54f60f94bca5a76e7b15c936f21cedc608c27b6757b2aa106b657a2e28cfcc37 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-settlement/ | 418b4f807313137ce89df02bfbaab8dba68f401d25f0cacaece574aa476dc214 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |

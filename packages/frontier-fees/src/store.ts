@@ -86,7 +86,7 @@ export class InMemorySerializableStore implements ConsentReservationStore {
   readonly #clock: Clock;
   readonly #fault?: (point: "before" | "after") => void;
   constructor(grants: readonly Grant[], balances: readonly Debit[], clock: Clock, fault?: (p: "before" | "after") => void, private readonly policy?: ConsentPolicy) {
-    requireAssumption("ASSUME-Q08-ACID-STORE");
+    requireAssumption("DECISION-Q08-FRONTIER-PACKAGES");
     this.#grants = grants.map(g => {
       const review = verifyStoredReview(g.review);
       check(g.id.trim() && [g.grantedAt, g.expires].every(Number.isSafeInteger) && review.issued <= g.grantedAt && g.grantedAt < g.expires, "invalid stored grant");

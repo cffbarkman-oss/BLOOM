@@ -320,6 +320,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs)
 - [scripts/frontier-status.synthetic.test.mjs](../../scripts/frontier-status.synthetic.test.mjs)
 - [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs)
+- [scripts/frontier/blocking-questions.mjs](../../scripts/frontier/blocking-questions.mjs)
 - [scripts/frontier/corpus-lane.recorded.mjs](../../scripts/frontier/corpus-lane.recorded.mjs)
 - [scripts/frontier/corpus-lane.recorded.test.mjs](../../scripts/frontier/corpus-lane.recorded.test.mjs)
 - [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs)
@@ -508,7 +509,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `packages/compliance/src/recon.ts:29`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43` |
-| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:148`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-localnet/src/harness.localnet.ts:148`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
 | `USER` | `packages/cli/src/commands/label.ts:20` |
@@ -576,6 +577,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/frontier-reconcile-mutations.synthetic.mjs](../../scripts/frontier-reconcile-mutations.synthetic.mjs) | `cpSync(resolve("packages",pkg), join(temp,pkg))`, `mkdtempSync(join(tmpdir(),"bark-f4-synthetic-"))`, `rmSync(temp)`, `symlinkSync(resolve("node_modules"), join(temp,"node_modules"))`, `writeFileSync(source)` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `writeFileSync(target)` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `writeFileSync(target)` |
+| [scripts/frontier/blocking-questions.mjs](../../scripts/frontier/blocking-questions.mjs) | `writeFileSync(target)` |
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `mkdtempSync(join(tmpdir(), "bark-devnet-idls-"))`, `rmSync(directory)` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `mkdtempSync(join(tmpdir(), "bark-f9-validator-"))`, `rmSync(dir)`, `writeFileSync(funding)` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `mkdirSync(output)`, `mkdtempSync(join(output, ".meteora-"))`, `renameSync(join(staging, "report"), destination)`, `rmSync(staging)`, `writeFileSync(join(staging, "report"))` |
@@ -644,7 +646,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/evidence/src/astrasol-modelcard.ts](../../packages/evidence/src/astrasol-modelcard.ts) | `docs/eval/astrasol-v1.synthetic.md` |
 | [packages/evidence/src/freshness.ts](../../packages/evidence/src/freshness.ts) | `../../../../config/evidence.json` |
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `../../../../docs/eval/holdout-latest.json` |
-| [packages/frontier-gates/src/decisions.ts](../../packages/frontier-gates/src/decisions.ts) | `assumptions.json`, `decisions.json` |
+| [packages/frontier-gates/src/decisions.ts](../../packages/frontier-gates/src/decisions.ts) | `assumptions.json`, `decisions.json`, `owner/decisions.json` |
 | [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `../../../../docs/frontier/denied-public-keys.json` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `.localnet.json`, `data`, `genesis.bin` |
 | [packages/frontier/src/decision.ts](../../packages/frontier/src/decision.ts) | `./decisions.json` |
@@ -687,9 +689,10 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `config/eval-protocol.json`, `data/eval/split-ids.json`, `docs/eval/holdout-latest.json` |
 | [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs) | `docs`, `docs/research/bark-map.md` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `../config/forbidden-source-allowlist.json` |
-| [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `ASSUMPTIONS.md`, `GATES.md`, `assumptions.json`, `decisions.json`, `gates.json` |
+| [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `ASSUMPTIONS.md`, `GATES.md`, `assumptions.json`, `decisions.json`, `gates.json`, `owner/decisions.json` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `INDEX.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/STATUS.md` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `audit/FIX-STATUS.md`, `docs/frontier-todos.md`, `frontier/anti-snipe-mev.md`, `frontier/claims-ledger.md`, `frontier/compliance.md`, `frontier/curve-engine-and-final-fill.md`, `frontier/fees-and-consent.md`, `frontier/liquidity-controller-and-lp-locks.md`, `frontier/meteora-raydium-transactions.md`, `frontier/migration.md`, `frontier/onchain-settlement.md`, `frontier/reconciliation.md`, `frontier/ui.md`, `frontier/wallet-signing.md` |
+| [scripts/frontier/blocking-questions.mjs](../../scripts/frontier/blocking-questions.mjs) | `BLOCKING-QUESTIONS.md`, `owner/decisions.json` |
 | [scripts/frontier/corpus-lane.recorded.mjs](../../scripts/frontier/corpus-lane.recorded.mjs) | `-exact-in.json` |
 | [scripts/frontier/launchlab-observed.mjs](../../scripts/frontier/launchlab-observed.mjs) | `launchlab-accounts.recorded.json` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `funding.synthetic.json`, `genesis.bin` |
@@ -1249,6 +1252,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs) | `JSON.stringify` |
 | [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `parseAssumptions`, `parseHandoff`, `parseHistory` |
+| [scripts/frontier/blocking-questions.mjs](../../scripts/frontier/blocking-questions.mjs) | `JSON.parse`, `URL` |
 | [scripts/frontier/corpus-lane.recorded.mjs](../../scripts/frontier/corpus-lane.recorded.mjs) | `BigInt`, `Buffer.from`, `JSON.parse`, `URL` |
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |

@@ -1,5 +1,5 @@
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 
 export function openWorkspace(): never {
-  return requireDecision("Q13");
+  return requireDecision(requireAssumption("DECISION-Q13-DARK-FIRST").question);
 }
