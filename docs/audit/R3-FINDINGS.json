@@ -722,5 +722,117 @@
     "partId": "R3-G9-007",
     "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
     "commit": null
+  },
+  {
+    "id": "R3-G10-001",
+    "severity": "medium",
+    "title": "Standalone synthetic eligibility evaluator lacks ambient-profile admission",
+    "files": [
+      "packages/compliance/src/evaluate.ts",
+      "packages/compliance/src/types.ts",
+      "packages/frontier-compliance/src/hooks.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-001",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G10-002",
+    "severity": "high",
+    "title": "Direct recon publication and read paths lack integrated current-policy hooks",
+    "files": [
+      "packages/frontier-compliance/src/publication.ts",
+      "packages/market/src/listing.ts",
+      "packages/community/src/posting.ts",
+      "packages/server/src/routes/listing/http.ts",
+      "packages/server/src/routes/creator/http.ts",
+      "packages/server/src/routes/search/http.ts"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-002",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G10-003",
+    "severity": "high",
+    "title": "Privacy composition lacks complete scoped approval and schedule-generation binding",
+    "files": [
+      "packages/frontier-compliance/src/privacy.ts",
+      "packages/compliance/src/privacy.ts",
+      "packages/server/src/routes/privacy/http.ts",
+      "packages/frontier-compliance/src/review.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-003",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G10-004",
+    "severity": "high",
+    "title": "Complete scoped evidence and shared revocation fence unqualified",
+    "files": [
+      "packages/frontier-compliance/src/hooks.ts",
+      "packages/compliance/src/types.ts",
+      "packages/frontier-fees/src/store.ts",
+      "packages/frontier-wallet/src/gate.ts",
+      "packages/frontier-ledger/src/session.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-004",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G10-005",
+    "severity": "medium",
+    "title": "Frontier identity and migration output lack separately qualified F14 scope",
+    "files": [
+      "packages/frontier-wallet/src/session.ts",
+      "packages/frontier-wallet/src/connection.ts",
+      "packages/frontier-migration/src/coordinator.synthetic.ts",
+      "packages/frontier-migration/src/destination.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-005",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G10-006",
+    "severity": "medium",
+    "title": "Adjacent notification/reporting and legacy host compositions have no blanket F14 admission",
+    "files": [
+      "packages/notify/src/engine.ts",
+      "packages/alerts/src/delivery.ts",
+      "packages/alerts/src/network-channels.ts",
+      "packages/embed/src/embed.ts",
+      "packages/orderentry/src/entry.ts",
+      "packages/server/src/routes/launchpad/http.ts"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-006",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
   }
 ]

@@ -225,6 +225,6 @@
     "partId": "F13-ASTRA-011",
     "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
     "commit": "self",
-    "reviewStatus": "pending independent review"
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic receipt regression only; wave4-97)"
   }
 ]
