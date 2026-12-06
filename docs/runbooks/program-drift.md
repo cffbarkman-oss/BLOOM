@@ -142,3 +142,16 @@ It also cannot exclude changes between account reads. Leave runtime admission an
 protected money paths fail closed; no new dispatch is authorized by
 this monitor. Missing executable/authority qualification and actual
 runtime binding remain frontier work, not a passed live gate.
+
+S115 adds a report-level and per-row `synthetic` boolean. An injected
+test transport or synthetic manifest marks the entire report synthetic;
+such reports cannot enter the non-synthetic report observation lane.
+The offline `scripts/ops-status-metrics.mjs drift <report.json>` exporter
+validates the complete current devnet inventory and timestamp before
+emitting bounded counts. It requires an explicitly supplied positive safe
+integer `--max-age-seconds` limit for report availability; there is no
+default. Missing or invalid numeric limits and missing provenance in older
+reports emit unavailable without comparison counts, not a clean comparison.
+Any manually supplied limit is an observation window only, not an approved
+policy. See [alerts](alerts.md) for the synthetic freshness test design and
+first actions.

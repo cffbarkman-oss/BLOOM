@@ -389,6 +389,11 @@
       "command": "node scripts/perf-budgets.mjs --check",
       "proves": "three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; CI also measures the inventory and writes the advisory report artifact",
       "fails": "invalid calibration or benchmark execution, or an over-budget measurement with explicit BARK_PERF_ENFORCE=1 only"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/slo.synthetic.test.mjs",
+      "proves": "synthetic SLO compiler fixtures match emitted metric, route and view registries; deterministic rule and panel rendering, runbook coverage and drift detection are exercised in temporary test directories only; operational artifacts are blocked by scope",
+      "fails": "a compiler validation, deterministic output, missing or stale test artifact rejection, or alert runbook coverage assertion fails"
     }
   ]
 }

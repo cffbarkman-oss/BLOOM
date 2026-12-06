@@ -37,8 +37,9 @@ import { createWalletTrackingHandler, type WalletTrackingOptions } from "./route
 import { createMetrics, UNMATCHED_ROUTE, type RequestRecord, type ServerMetrics } from "./metrics.js";
 import { createRateLimiter, keySubject, type RateLimiterOptions } from "./rate-limit.js";
 import { createLogger, newRequestId, currentRequestId, withRequestId, observabilityMetrics,
+  renderOperationalHealthMetrics,
   type Logger, type ObservabilityMetrics, type PipelineHealth } from "@bark/telemetry";
-import { healthSnapshot } from "./health.js";
+import { healthMetricsSnapshot, healthSnapshot } from "./health.js";
 
 /**
  * What a caller must supply for a token page, plus whether risk was actually checked.
@@ -633,7 +634,8 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       json(res, 404, apiError("not_found", "metrics are disabled", requestId), headers);
       return;
     }
-    const payload = ctx.observability.exposition();
+    const payload = ctx.observability.exposition() + renderOperationalHealthMetrics(
+      healthMetricsSnapshot({ store, indexer: ctx.indexer, pipeline: ctx.pipeline, now: ctx.now }));
     res.writeHead(200, { ...headers, "content-type": "text/plain; version=0.0.4; charset=utf-8",
       "content-length": Buffer.byteLength(payload), "cache-control": "no-store",
       "x-content-type-options": "nosniff" });

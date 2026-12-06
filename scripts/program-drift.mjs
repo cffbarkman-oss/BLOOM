@@ -136,6 +136,10 @@ function pinsFrom(manifest) {
   return pins;
 }
 
+// Offline readers can compare a report against the exact current pin inventory
+// and the monitor's status contract without invoking any RPC.
+export { pinsFrom as programDriftPins, classify as classifyDrift, parseUnambiguousJson };
+
 // Official public cluster roots only. No hostname guess, custom endpoint,
 // authentication, path, userinfo, query, port, redirect or fallback cluster.
 function endpointFor(cluster, env) {
@@ -334,6 +338,9 @@ async function observe(pin, readAccount, configurationReason) {
 /** Read-only JSON report: no auto-updated pins or automatic runtime/registry changes. */
 export async function runDrift({ env = process.env, fetchImpl = globalThis.fetch,
   manifest = parseUnambiguousJson(readFileSync(new URL("../docs/programs.json", import.meta.url), "utf8"), "invalid-program-manifest"), now = () => new Date() } = {}) {
+  // An injected transport or explicitly synthetic manifest is never recorded
+  // as a live observation, including in its individual rows.
+  const synthetic = fetchImpl !== globalThis.fetch || manifest?.synthetic === true;
   // Separate runner authorization and tool opt-in are both mandatory.
   // Neither inventory entries nor a configured URL grant permission.
   const mainnetReadAllowed = env.BARK_MAINNET_READ === "1" && env.BARK_DRIFT_MAINNET_READ === "1";
@@ -357,9 +364,9 @@ export async function runDrift({ env = process.env, fetchImpl = globalThis.fetch
     const reason = configurationReason ?? (denied ? "stopped-after-rpc-denial" : undefined);
     const row = await observe(pin, readers.get(pin.cluster), reason);
     if (row.reasons.includes("rpc-auth-required-or-denied")) denied = true;
-    rows.push(row);
+    rows.push({ ...row, synthetic });
   }
-  return { schemaVersion: 1, enabled: configurationReason === undefined && readers.size > 0, generatedAt,
+  return { schemaVersion: 1, synthetic, enabled: configurationReason === undefined && readers.size > 0, generatedAt,
     // A refusal is evidence to stop, not a request for credentials.
     stopped: denied, rows };
 }

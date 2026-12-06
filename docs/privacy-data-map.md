@@ -617,6 +617,7 @@ durable migration journal is added.
 | `nonstore` | `scripts/openapi.mjs` | `20bf1a55acf6724a-4f748a798a34c495-44a0771f40c88539-ff072a41ef639816` |
 | `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
 | `nonstore` | `scripts/package-sections.mjs` | `5c77cdad7421ebc0-265623ee15ac9b25-e99a602c9ab5ef9f-cfd0b432e0928c5c` |
+| `nonstore` | `scripts/ops-status-metrics.mjs` | `d428ed8bb21b9d0c-2741f12bb9a9c822-b0e6a6c89688a00b-06268e42dfe57b35` |
 | `nonstore` | `scripts/perf-budgets.mjs` | `9281683634cae212-fbe0c4b03ed398da-2658dd8058b1b4b6-6da03b0ea484acd4` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
 | `nonstore` | `scripts/program-drift.mjs` | `f51df520c7d860a4-aa1e52745722d1e1-11ca7e2d9470317a-739a072fe1069bdb` |
@@ -652,6 +653,7 @@ durable migration journal is added.
 | `runner-events, auth-keys` | `scripts/serve.mjs` | `1ff9ac99ea314579-938649b9ecb1f6b1-b770619c1af6d634-54ff1315ad27e2e6` |
 | `cli-cache` | `scripts/source-probe.mjs` | `78f638c7ad894deb-38ff5eaa31e8aaac-e3903b4749256e8b-9e88e3b77e851a90` |
 | `nonstore` | `scripts/skip-record.mjs` | `8bebbcbe7daefbac-bed761f24666aaf4-0c27e4dc31c78920-70bc69588394ba16` |
+| `nonstore` | `scripts/slo.mjs` | `4126345d1c07be6b-b86b29dce0e58acb-1deaff8cc2bf7ff1-e2c97ce4d98e76ee` |
 | `nonstore` | `scripts/source-rows.mjs` | `b6215c77c268ba32-8fad09f2523e1336-3377474b9c49e63e-2a05eeda0f0b006c` |
 | `nonstore` | `scripts/sources-check.mjs` | `3fd60b5b34f2919f-89657fd5dc803501-464f3bf13f1d05c3-7b8ea027972ebab4` |
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |

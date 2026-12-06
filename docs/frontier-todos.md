@@ -306,7 +306,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [scripts/discover-tx.synthetic.test.mjs:337](../scripts/discover-tx.synthetic.test.mjs#L337) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [scripts/lifecycle-doc.mjs:14](../scripts/lifecycle-doc.mjs#L14) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [scripts/lifecycle-doc.mjs:62](../scripts/lifecycle-doc.mjs#L62) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
-| [scripts/program-drift.mjs:328](../scripts/program-drift.mjs#L328) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
+| [scripts/program-drift.mjs:332](../scripts/program-drift.mjs#L332) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [scripts/program-drift.synthetic.test.mjs:540](../scripts/program-drift.synthetic.test.mjs#L540) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [scripts/recorded-tx-check.mjs:94](../scripts/recorded-tx-check.mjs#L94) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
 | [scripts/retention-purge.synthetic.mjs:8](../scripts/retention-purge.synthetic.mjs#L8) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |

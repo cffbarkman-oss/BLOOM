@@ -69,3 +69,10 @@ No numeric SLO, pager destination, incident owner, production sink,
 real-data policy or retention period has been approved here. Q05/Q06/Q08/Q09
 and independent F13 review remain open; [product analytics](../product-analytics.md)
 is a separate synthetic contract.
+
+S115 exercises synthetic/localnet reference SLO thresholds and rule
+expressions in tests, without shipping a policy or generated operator
+artifacts. Those require a scope-authorized follow-up. See
+[reference alert definitions and first actions](alerts.md) for the new local ingest
+and freshness gauges, report-only drift/frontier gauges, synthetic probe
+opt-in and explicit missing-evidence behavior.

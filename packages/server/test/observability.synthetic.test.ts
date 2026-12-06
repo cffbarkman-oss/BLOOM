@@ -604,3 +604,66 @@ test("AUD-028 both route metric collectors bound 10,000 generated distinct paths
   assert.equal(series(exposition).length, 15 * expected.length);
   assert.equal(legacy.snapshot().total, 10_000 + templates.length);
 });
+
+test("S115 admin scrape emits bounded observed ingest lag and view recency gauges", async t => {
+  // The fixture is fully local; neither poll time nor event time stands in for a remote chain tip.
+  let now = NOW;
+  const h = harness(t, {
+    now: () => now,
+    indexer: { status: () => ({
+      running: true, runs: 1, failures: 0, consecutiveFailures: 0,
+      lastRunAt: NOW * 1_000 - 4000, lastSuccessAt: NOW * 1_000 - 4000,
+      freshnessWindowMs: 30_000, nextDelayMs: 1000, lastError: null, lastBatch: null,
+    }) },
+    pipeline: { status: () => ({ state: "ok", lagSlots: 17, lastCheckpointAt: NOW * 1_000 - 9000 }) },
+  }, "1");
+  const health = h.store.healthObservation();
+  h.store.healthObservation = () => ({
+    ...health, events: 1, newestEventTime: NOW - 31, lastAppendedAt: NOW - 100,
+  });
+  const scrape = async () => {
+    const response = await h.request("/metrics", authorization("admin"));
+    assert.equal(response.status, 200);
+    return response.payload;
+  };
+  const first = await scrape();
+  assert.match(first, /^# TYPE bark_ingest_lag_slots gauge$/m);
+  assert.match(first, /^# TYPE bark_view_freshness_age_seconds gauge$/m);
+  assert.match(first, /^bark_ingest_lag_slots 17$/m);
+  assert.match(first, /^bark_view_freshness_age_seconds\{view="journal-events"\} 31$/m);
+  assert.match(first, /^bark_view_freshness_age_seconds\{view="indexer-cycle"\} 4$/m);
+  assert.match(first, /^bark_view_freshness_age_seconds\{view="projection-checkpoint"\} 9$/m);
+  now += 10;
+  const second = await scrape();
+  assert.match(second, /^bark_view_freshness_age_seconds\{view="journal-events"\} 41$/m);
+  assert.match(second, /^bark_view_freshness_age_seconds\{view="indexer-cycle"\} 14$/m);
+  assert.match(second, /^bark_view_freshness_age_seconds\{view="projection-checkpoint"\} 19$/m);
+});
+
+test("S115 gauge scrapes omit unavailable, unhealthy and future-dated evidence rather than cache a value", async t => {
+  let unavailable = false;
+  const h = harness(t, {
+    indexer: { status: () => ({
+      running: !unavailable, runs: 1, failures: 0, consecutiveFailures: 0,
+      lastRunAt: NOW * 1_000, lastSuccessAt: NOW * 1_000,
+      freshnessWindowMs: 30_000, nextDelayMs: 1000, lastError: null, lastBatch: null,
+    }) },
+    pipeline: { status: () => unavailable
+      ? { state: "degraded", lagSlots: 0, lastCheckpointAt: NOW * 1_000 + 4000 }
+      : { state: "ok", lagSlots: 0, lastCheckpointAt: NOW * 1_000 } },
+  }, "1");
+  const health = h.store.healthObservation();
+  h.store.healthObservation = () => unavailable
+    ? { ...health, events: 1, newestEventTime: NOW + 5, lastAppendedAt: NOW + 5 }
+    : { ...health, events: 1, newestEventTime: NOW, lastAppendedAt: NOW };
+  const first = (await h.request("/metrics", authorization("admin"))).payload;
+  assert.match(first, /^bark_ingest_lag_slots 0$/m, "observed zero lag is a valid sample");
+  assert.equal(first.split("\n").filter(line => line.startsWith("bark_view_freshness_age_seconds{")).length, 3);
+  unavailable = true;
+  const second = (await h.request("/metrics", authorization("admin"))).payload;
+  assert.doesNotMatch(second, /^bark_ingest_lag_slots\b/m);
+  assert.doesNotMatch(second, /^bark_view_freshness_age_seconds\b/m);
+  const empty = harness(t, {}, "1");
+  const emptyPayload = (await empty.request("/metrics", authorization("admin"))).payload;
+  assert.doesNotMatch(emptyPayload, /^bark_(ingest_lag_slots|view_freshness_age_seconds)\b/m);
+});

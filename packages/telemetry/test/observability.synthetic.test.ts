@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { ROUTES } from "@bark/api";
 import {
   createLogger, createObservabilityMetrics, currentRequestId, newRequestId, withRequestId,
+  FRESHNESS_VIEWS, OBSERVABILITY_METRICS, renderOperationalHealthMetrics,
   type LogLevel,
 } from "../src/index.js";
 
@@ -191,4 +192,21 @@ test("wallet salt defaults to deployment environment without exposing its value"
     if (before === undefined) delete process.env.BARK_LOG_WALLET_SALT;
     else process.env.BARK_LOG_WALLET_SALT = before;
   }
+});
+
+test("S115 health metric registry emits only fixed view names and rejects invalid numeric samples", () => {
+  const fixture = {
+    synthetic: true as const, ingestLagSlots: Number.NaN,
+    viewAgeSeconds: {
+      "journal-events": 0, "indexer-cycle": -1, "projection-checkpoint": Number.POSITIVE_INFINITY,
+      "synthetic-secret-view": 42,
+    },
+  };
+  const text = renderOperationalHealthMetrics(fixture);
+  assert.deepEqual(FRESHNESS_VIEWS, ["journal-events", "indexer-cycle", "projection-checkpoint"]);
+  assert.match(text, /^# TYPE bark_ingest_lag_slots gauge$/m);
+  assert.match(text, /^# TYPE bark_view_freshness_age_seconds gauge$/m);
+  assert.deepEqual(text.split("\n").filter(line => line.startsWith("bark_")),
+    [`${OBSERVABILITY_METRICS.viewAgeSeconds}{view="journal-events"} 0`]);
+  assert.doesNotMatch(text, /synthetic-secret-view|NaN|Infinity/);
 });

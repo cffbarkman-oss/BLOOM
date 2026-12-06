@@ -32,6 +32,7 @@ export const GATES = [
   ["supply chain selftests", ["node", "--test", "--test-reporter=tap", "scripts/supply-chain.test.mjs", "scripts/sbom.test.mjs", "scripts/security-scan.synthetic.test.mjs"]],
   ["recorded fixtures", ["node", "scripts/check-recorded-fixtures.mjs"]],
   ["recorded fixture selftests", ["node", "--test", "--test-reporter=tap", "scripts/capture-tx.synthetic.test.mjs", "scripts/discover-tx.synthetic.test.mjs", "scripts/devnet-programs.synthetic.test.mjs", "scripts/recorded-corpus.synthetic.test.mjs"]],
+  ["observability SLO selftests", ["node", "--test", "--test-reporter=tap", "scripts/slo.synthetic.test.mjs"]],
   ["program drift selftests", ["node", "--test", "--test-reporter=tap", "scripts/program-drift.synthetic.test.mjs"]],
   ["perf-budgets selftests", ["node", "--test", "--test-reporter=tap", "scripts/perf-budgets.synthetic.test.mjs", "scripts/bench-api.synthetic.test.mjs"]],
   ["perf-budgets", ["node", "scripts/perf-budgets.mjs", "--check"]],

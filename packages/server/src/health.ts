@@ -1,5 +1,5 @@
 import type { FileEventStore, HistoryStatus, SchedulerStatus } from "@bark/runner";
-import type { PipelineHealth } from "@bark/telemetry";
+import type { OperationalHealthMetrics, PipelineHealth } from "@bark/telemetry";
 
 type State = "ok" | "degraded" | "unknown";
 type IndexerState = "ok" | "starting" | "stopped" | "failed" | "stale" | "unknown";
@@ -176,6 +176,31 @@ export function healthSnapshot({ store, indexer, pipeline, now }: HealthOptions)
       store: { state: storeState },
       indexer: { state: indexerState },
       pipeline: { state: pipelineState, lagSlots, lastCheckpointAgeSeconds },
+    },
+  };
+}
+
+/** Reuse the same independently validated local observations as /health,
+ * sampled afresh for the administrator scrape. A degraded or missing view
+ * cannot look current because it retained a timestamp from a prior success.
+ * A healthy but stale indexer's last successful cycle remains measurable.
+ */
+export function healthMetricsSnapshot(options: HealthOptions): OperationalHealthMetrics {
+  const health = healthSnapshot(options);
+  const storeAge = health.components.store.state === "ok" &&
+    health.events !== null && health.events > 0 &&
+    health.newestEventTime !== null && Number.isFinite(options.now) &&
+    options.now >= health.newestEventTime
+    ? options.now - health.newestEventTime : null;
+  const indexerAge = ["ok", "stale"].includes(health.components.indexer.state)
+    ? health.indexer?.lagSeconds ?? null : null;
+  const pipeline = health.components.pipeline;
+  return {
+    ingestLagSlots: pipeline.state === "ok" ? pipeline.lagSlots : null,
+    viewAgeSeconds: {
+      "journal-events": storeAge,
+      "indexer-cycle": indexerAge,
+      "projection-checkpoint": pipeline.state === "ok" ? pipeline.lastCheckpointAgeSeconds : null,
     },
   };
 }

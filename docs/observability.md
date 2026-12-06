@@ -222,3 +222,26 @@ since last successful batch, not slot lag.
 
 Product analytics (consented categorical observations, not operational or
 financial metrics) has a separate [synthetic event and count contract](product-analytics.md).
+
+## Reference SLOs and alert rules (S115)
+
+The admin scrape also samples the same independently validated local health
+observations when requested. These are gauges, not lifetime counters:
+
+| Metric | Labels | Meaning |
+| --- | --- | --- |
+| `bark_ingest_lag_slots` | none | Latest explicitly observed matching source/chain tip-to-checkpoint lag, when pipeline state is ok |
+| `bark_view_freshness_age_seconds` | view | Local age of an observed view: journal-events (newest accepted event time), indexer-cycle (last successful cycle, including stale successful cycle) or projection-checkpoint (last acknowledged advance) |
+
+Unavailable, contradictory, failed or unobserved inputs omit the sample;
+a restart does not reconstruct lost observation times. No per-token or
+per-product freshness or contemporaneous chain-head claim follows from
+these local views. Synthetic/localnet API scrapes require the trusted
+`synthetic="true"` collector target label; the server's existing metric
+wire format does not infer source provenance. The [alert runbook](runbooks/alerts.md)
+describes the synthetic reference design and first actions, manual offline
+drift/frontier status metrics and a separate opt-in synthetic check. Reference
+thresholds and rule expressions are verified with synthetic test inputs only;
+deployable policy, rule and dashboard artifacts require a scope-authorized
+follow-up. No vendor dependency, production policy, external service or
+qualifying evidence is added.
