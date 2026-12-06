@@ -834,5 +834,163 @@
     "partId": "R3-G10-006",
     "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
     "commit": null
+  },
+  {
+    "id": "R3-G11-001",
+    "severity": "medium",
+    "title": "Recovery completeness is not mandatory for supplied order persisters",
+    "files": [
+      "packages/execution/src/order-state.ts",
+      "packages/execution/src/order-store.ts",
+      "packages/execution/test/order-store.test.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-001",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-002",
+    "severity": "medium",
+    "title": "Keeper replay lacks mandatory freshness, chronology and denomination evidence",
+    "files": [
+      "packages/orders/src/orders.ts",
+      "packages/orders/src/keeper.ts",
+      "packages/runner/src/market.ts",
+      "packages/integration/src/scenario.ts",
+      "scripts/e2e.mjs"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-002",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-003",
+    "severity": "medium",
+    "title": "Offline E2E does not pin the N9 unattributed verdict contract",
+    "files": [
+      "scripts/e2e.mjs",
+      "packages/simulate/src/honeypot.ts",
+      "packages/simulate/test/honeypot.test.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-003",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-004",
+    "severity": "medium",
+    "title": "Quote normalization and display do not preserve all missing monetary evidence",
+    "files": [
+      "packages/venues/src/jupiter-swap-v2.ts",
+      "packages/cli/src/providers.ts",
+      "packages/cli/src/main.ts",
+      "docs/providers.md"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-004",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-005",
+    "severity": "medium",
+    "title": "Migration inventory completeness is not established by optional pool amount",
+    "files": [
+      "packages/launch/src/migration.ts",
+      "packages/launch/test/migration.test.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-005",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-006",
+    "severity": "low",
+    "title": "Expired binding retention is only pruned in the in-memory or next-write contract",
+    "files": [
+      "packages/auth/src/telegram-binding.ts",
+      "packages/auth/src/binding-store-file.ts",
+      "packages/auth/test/telegram-binding.test.ts"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-006",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-007",
+    "severity": "low",
+    "title": "Fee schedule preview lacks affirmative runtime mode admission",
+    "files": [
+      "packages/launch/src/fee-schedule.ts",
+      "packages/launch/src/config.ts",
+      "packages/launch/test/launch.test.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-007",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-008",
+    "severity": "low",
+    "title": "Adjacent rewards documentation retains inconsistent rate terminology",
+    "files": [
+      "packages/rewards/src/cashback-precise.ts",
+      "packages/rewards/test/axiom-programs.test.ts",
+      "docs/recon/trojan-telegram.md",
+      "docs/recon/bonkbot-telegram.md",
+      "docs/research/bark-map.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-008",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-009",
+    "severity": "medium",
+    "title": "F15 calibration report lacks native cohort binding and qualification provenance",
+    "files": [
+      "packages/frontier-curve/src/calibration.synthetic.ts",
+      "scripts/frontier/f15-calibration.synthetic.mjs",
+      "scripts/frontier/recorded-candidates.mjs",
+      "packages/paper/src/simulator.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-009",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
   }
 ]
