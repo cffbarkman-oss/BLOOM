@@ -107,3 +107,15 @@ Registers regenerated via `node scripts/handoff-index.mjs` and `node scripts/fro
 | `npm run check` | All 64 aggregate gates green. |
 
 The complete command exited 0 on the first full run. Baseline and final workspace counts match; all existing runtime and system expectations unchanged. Green verification means repository checks, not G2 acceptance. Runner owns commit and independent post-commit verification.
+
+## 2026-12-06 — S100 closure verdict (A28)
+
+Reviewed A28 `97ed2ee` against its parent and current HEAD `59a7f8d`. **G2 remains open; two bounded synthetic review findings close.** No provider width, candidate, fee policy or operational authorization is accepted.
+
+| Finding | Verdict and independent evidence |
+| --- | --- |
+| R3-G2-001 | Closed (model review). Independently reran the original finite fenced script: integer reserve-stage 25/2, raw floor 12, receipt 10, incremental excess 2/3 and cumulative overshoot 1; rational reserve-stage 10 and excess 0. A28 adds the detached raw stage, request/dust and excess witness without confusing the cap entitlement with the reserve-stage output. On the exact archival pre-A28 engine module transpiled in memory, the assertion on `reserveStage` failed (undefined) despite the original numerical controls passing; current code passes. |
+| R3-G2-002 | Open — per-seed nonempty buy/sell/graduation partitions and closed-form checks are improvements, not an independent frozen full reference, full per-family history matrix or fault-specific mutation evidence. |
+| R3-G2-003 | Closed (model review) for the named finite-vector discrepancy. Original boundary and history scripts ran unchanged and passed; archived pre-A28 dust `request` assertion failed (undefined). Review vector tests pin signed histories, cap neighbors, directed dust, both 80-bps endpoints, fee ties, wide bigint and F01 activation refusal. Pure bigint does not establish provider-width encoding; the wider reference and matrix remain G2-002. |
+
+Reruns: `R3-G2-001.synthetic.repro.md`, `R3-G2-003.synthetic.repro.md`, `G2-boundary-vectors.synthetic.repro.md` fenced scripts, each `BARK_FRONTIER_PROFILE=test node --input-type=module -` exit 0; `packages/frontier-curve/dist/test/review.synthetic.test.js` included in the A28 50/50 focused suite. Exact tests include `R3-G2-001 capped buy preserves raw reserve stage and incremental principal`, `R3-G2-003 one-unit requests, cap neighbors and wide bigint curve`, `R3-G2-003 signed history differences and preferred fee-bearing endpoints`, `R3-G2-003 aggregate fee steps, tie order, high fee and incomplete rates`, `preferred fee at u64 maximum on an independently scaled mathematical curve`, and `F01 activation requires Q01`. See [S100 handoff](../handoff/wave4-100-review-closure-r3-fixes.md).

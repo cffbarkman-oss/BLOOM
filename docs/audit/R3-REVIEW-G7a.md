@@ -107,3 +107,16 @@ These are defensive evidence/coverage findings, not demonstrations of operationa
 ## Remaining sign-offs and gate verdict
 
 The bounded model review passes with conditions; G7 is open (F2/F6/F7/F8). Required: independent native ABI binding and coverage accepting the specific pinned route/config/asset/fee policies; human review of account/authority roles, qualified finality, actual same-execution deltas and drift invalidation; G2 qualification and independent full native F2 corpus; external F7 principal/authority audit, F8 integration/interruptions and clean-state lifecycle including both direct routes unless Charlie narrows scope. N5 and N7 reviewer acceptance remain owner decisions; this different-model review is not a substitute for them or an external signature. Q01, Q03, Q09 remain undecided; applicable Q02/Q04/Q05/Q06/Q08 remain effect/recovery release requirements. N2 native clone licensing, N3 CC-BY facts and N6 public mainnet read are not approved; no clone or mainnet read performed. Counsel/licence review, T3 human and Charlie authorization are still required. No supplied full research brief, no funded key, no new devnet execution or native localnet evidence; nothing in this report enables a money path.
+
+## 2026-12-06 — S100 closure verdict (A29)
+
+Reviewed A29 `3a1c4ce` against its parent, and current HEAD `59a7f8d`. **G7a remains open; no native qualification.** All four original R3 findings remain open; none was marked fixed pending independent review.
+
+| Finding | Verdict and independent evidence |
+| --- | --- |
+| R3-G7a-001 | Open — permitted complete native ABI, deployment and per-action effect evidence still absent. |
+| R3-G7a-002 | Open — full allowed Raydium layout, authority and same-execution economic effect binding still absent. |
+| R3-G7a-003 | Open, partial fix confirmed — `both default paths retain the scale-42 ten-base exact-output ceiling witness` passes. Fresh offline F2 report has 166/161 trades (DBC/LaunchLab), 120 final fills, 40 migrations, 400 negatives and 40 sells per path. Each ceiling witness has target 10, adapter debit 11 and receipt 10, both engine debits 3, and residual +51/101 and +1/2 respectively. Full boundary, deduction and native partitions are not established. |
+| R3-G7a-004 | Open, partial fix confirmed — `unscanned F2 discovery carries no measured inventory count` and `F2 inventory distinguishes missing, partial and manifest-verified empty directories` pass. Both recorded inventories are incomplete, with unavailable-directory counts null, zero admitted cases and deficits of 100 fills/20 migrations/30 negatives per path. Discovery is not admission. |
+
+`packages/frontier-curve/dist/test/parity.synthetic.test.js` and `scripts/frontier/recorded-inventory.synthetic.test.mjs` ran in the 40/40 passing A29 focused suite; the F2 report was regenerated to stdout only. F13-ASTRA-003's original bounded script passed again. All evidence is synthetic/test or static read-only; no native execution or funded evidence. The wider worksheets require missing independently attributable evidence, so an executable failing-first qualification test is unavailable. See [S100 handoff](../handoff/wave4-100-review-closure-r3-fixes.md).

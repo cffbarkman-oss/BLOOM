@@ -43,6 +43,7 @@ export const GATES = [
   ["workspace graph", ["node", "scripts/arch-graph.mjs", "--check"]],
   ["protected-regions", ["node", "scripts/check-protected.mjs"]],
   ["audit-status", ["node", "scripts/audit-status.mjs", "--check"]],
+  ["R3 audit status", ["node", "scripts/r3-audit-status.mjs", "--check"]],
   ["audit-regressions", ["node", "scripts/audit-regressions.mjs"]],
   ["audit regression selftests", ["node", "--test", "--test-reporter=tap", "scripts/audit-regressions.synthetic.test.mjs"]],
   ["project docs", ["node", "scripts/project-docs.mjs", "--check"]],

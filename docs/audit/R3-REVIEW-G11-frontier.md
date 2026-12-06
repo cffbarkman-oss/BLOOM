@@ -165,3 +165,15 @@ Node 22.23.5 / npm 10.9.9. Baseline from S97: workspace 3,958 registered / 3,824
 - `BARK_FRONTIER_PROFILE=<test|localnet|devnet> node --test packages/execution/dist/test/{copy-trade,sniper}.test.js`: 11/11 each, exit 0; profile selection only, no network. AUD-050's explicit test vector and non-test refusal tests passed in focused suite.
 - `node scripts/frontier/f15-calibration.synthetic.mjs`: exit 0, report above; no recorded qualification candidates.
 - Full runner check (without read-only Git fetch): `npm ci && npm run build && npm run typecheck && npm test && npm run test:system && node scripts/e2e.mjs && npm run check`. Exit 0 on the first complete run: install, build, typecheck, workspace 3,958 / 3,824 / 134 / 0, system 76/76, offline E2E 19/19, all 64 aggregate gates OK. Zero skipped or cancelled workspace/system tests. See [S98 handoff](../handoff/wave4-98-review-g11-f15-f16-f17.md).
+
+## 2026-12-06 — S100 closure verdict (A30)
+
+Reviewed A30 `59a7f8d` against `3a1c4ce`. **G11-frontier remains open; all nine R3 findings remain open.** No recon package changed in A30.
+
+- R3-G11-001/002/003/005/007: persister recovery completeness, keeper replay chronology/freshness/denomination, N9 offline E2E assertion, migration inventory completeness and affirmative preview mode still require runner-authorized recon changes and caller regression evidence. N9 is an owner decision, not an open question.
+- R3-G11-004 is a partial provider-guide correction: `totalLamportCost` described as a fee subtotal, but existing parser defaults remain; require independent authorized normalizer/CLI tests for missing fee, payer, mode, bound and validity.
+- R3-G11-006, decision-needed Q05: `FileTelegramBindingStore` non-test construction refuses Q02 before reading, and `AUD-183 non-test file binding refuses before reading the provided path` and `AUD-087 prunes expired pending records during serialization and restore` pass. Idle retained bytes still lack expiration-only durable cleanup; no blanket retention compliance, approved schedule or processor disposal asserted.
+- R3-G11-008: documentation now uses centi-bps; legacy comment in `axiom-programs.test.ts` still inconsistent. Runner-authorized correction outstanding.
+- R3-G11-009 partial repair confirmed: `calibration.synthetic.test.js` rejects mixed output denomination/precision; non-test imports refuse; fresh F15 report has four synthetic path/side cohorts with output asset base for buy and quote for sell and zero fixture decimals. Both recorded paths have zero admitted, unqualified candidates. Need matched historical intent/state, asset/precision/time and representative held-out native outcome evidence with approved coverage/error criteria.
+
+A30 focused 69/69 tests included auth binding/persistence and curve calibration; `scripts/frontier/f15-calibration.synthetic.mjs` ran offline. An independent failing-first test for selected retention/native cohort qualification is unavailable pending the approved and attributable inputs. No code or existing test expectation changed by S100. See [S100 handoff](../handoff/wave4-100-review-closure-r3-fixes.md).

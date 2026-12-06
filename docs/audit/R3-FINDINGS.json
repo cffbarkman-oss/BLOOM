@@ -12,10 +12,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G2-001",
-    "statusSource": "docs/handoff/astra-A28-fix-r3-findings-f1-f5.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G2.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": "97ed2ee3f195c8357e10d2350160aa1175b53a79",
+    "reviewStatus": "S100 — Original finite reproduction and regression pass; archival pre-A28 reserveStage assertion failed. Bounded synthetic/test only."
   },
   {
     "id": "R3-G2-002",
@@ -49,10 +50,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G2-003",
-    "statusSource": "docs/handoff/astra-A28-fix-r3-findings-f1-f5.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G2.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": "97ed2ee3f195c8357e10d2350160aa1175b53a79",
+    "reviewStatus": "S100 — Original finite and boundary reproductions and regression pass; archival pre-A28 dust request assertion failed. Provider qualification and broader G2-002 remain open. Bounded synthetic/test only."
   },
   {
     "id": "R3-G3-001",
@@ -87,8 +89,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G3-002",
-    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; in-process race/expiry/recovery controls pass; non-test fees module refuses; selected-store independent workers and durable cuts absent."
   },
   {
     "id": "R3-G3-003",
@@ -103,8 +106,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G3-003",
-    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; non-test fees module refuses; SQL template not selected/executed; full durable lifecycle parity absent."
   },
   {
     "id": "R3-G3-004",
@@ -137,10 +141,11 @@
     "area": "crosscutting",
     "moneyMoving": true,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G3-005",
-    "statusSource": "docs/handoff/astra-A28-fix-r3-findings-f1-f5.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": "97ed2ee3f195c8357e10d2350160aa1175b53a79",
+    "reviewStatus": "S100 — Independent typed Table C five-branch reproduction and regression pass; archival pre-A28 withheld expense assertion failed. Bounded synthetic/test only."
   },
   {
     "id": "R3-G4-001",
@@ -211,8 +216,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G4-004",
-    "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; synthetic in-process cut and non-test import denials pass; fresh-process selected-store recovery absent."
   },
   {
     "id": "R3-G5-001",
@@ -272,8 +278,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G5-003",
-    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q06; fixture matrix rechecks and non-test decision denials pass; approved roles and historical recognition absent."
   },
   {
     "id": "R3-G5-004",
@@ -292,8 +299,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G5-004",
-    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; synthetic snapshot/history recovery controls and non-test denial pass; selected durable checkpoint/tail/latest-head authority absent."
   },
   {
     "id": "R3-G5-005",
@@ -458,8 +466,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G7b-004",
-    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#2026-12-06--s100-closure-verdict-a29",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; non-test migration import and native ports refuse; in-memory journal tests pass; selected durable chain-derived recovery and dedup absent."
   },
   {
     "id": "R3-G7b-005",
@@ -532,8 +541,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G8-002",
-    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#2026-12-06--s100-closure-verdict-a29",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; F14 current matrix and non-test wallet/hook denials pass; shared durable reservation/budget/lost-ack recovery absent."
   },
   {
     "id": "R3-G8-003",
@@ -584,10 +594,11 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G8-005",
-    "statusSource": "docs/handoff/astra-A29-fix-r3-findings-f2-f11.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#2026-12-06--s100-closure-verdict-a29",
+    "commit": "3a1c4ce4f777fb8924fbf56ee28a0fad4a0ef462",
+    "reviewStatus": "S100 — Independent detached window serialization metadata assertion failed before and passed after A29; five measurement tests pass. Bounded synthetic/test only."
   },
   {
     "id": "R3-G9-001",
@@ -604,10 +615,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G9-001",
-    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Current scoped project row and illustrative conditions verified; Node unobserved-project/condition tests and R1 journeys pass. Bounded synthetic/test only."
   },
   {
     "id": "R3-G9-002",
@@ -623,10 +635,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "reopened",
     "partId": "R3-G9-002",
-    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Reopened: independent synthetic keyboard Marketplace Back journey loses prior invoker focus, query and scroll; R1 targeted regressions pass but do not cover this. Bounded synthetic/test only."
   },
   {
     "id": "R3-G9-003",
@@ -642,10 +655,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G9-003",
-    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Visible compact labels confirmed at 320px/100% and 200% text on all three affected tables; human AT/400% zoom remain separate. Bounded synthetic/test only."
   },
   {
     "id": "R3-G9-004",
@@ -662,10 +676,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G9-004",
-    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Validated per-panel profile or absent/unknown observation and separate simulation mode confirmed in Chromium compact/scenario tests. Bounded synthetic/test only."
   },
   {
     "id": "R3-G9-005",
@@ -681,10 +696,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G9-005",
-    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Catalog-only scenarios, independent age/coverage, rate-limited retry and unknown denominator confirmed in synthetic Chromium journeys. Bounded synthetic/test only."
   },
   {
     "id": "R3-G9-006",
@@ -699,10 +715,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G9-006",
-    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Associated invalid field guidance and focus confirmed in compact browser regression with no search read for invalid field. Bounded synthetic/test only."
   },
   {
     "id": "R3-G9-007",
@@ -718,10 +735,11 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "fixed (pending independent review)",
+    "status": "closed (model review)",
     "partId": "R3-G9-007",
-    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
-    "commit": "self"
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Risk disclosure before creation/trade/claim inspection confirmed by Node ordering test; human wording/comprehension review remains separate. Bounded synthetic/test only."
   },
   {
     "id": "R3-G10-001",
@@ -794,8 +812,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G10-004",
-    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q05; F14 non-test admission and missing evidence deny; authenticated complete scope/shared revocation unqualified."
   },
   {
     "id": "R3-G10-005",
@@ -812,8 +831,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G10-005",
-    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q05; no money path admitted, migration denied and rehearsal matrix checks pass; separate internal wallet association purpose is not qualified, so blanket fail-closed not confirmed."
   },
   {
     "id": "R3-G10-006",
@@ -936,8 +956,9 @@
     "owner": "astra",
     "status": "open",
     "partId": "R3-G11-006",
-    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q05; non-test file binding denies before path read, fixture expiry pruning passes; durable idle-file cleanup and retention policy absent."
   },
   {
     "id": "R3-G11-007",

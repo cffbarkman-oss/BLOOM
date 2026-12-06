@@ -350,6 +350,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/program-drift.synthetic.test.mjs](../../scripts/program-drift.synthetic.test.mjs)
 - [scripts/project-docs.mjs](../../scripts/project-docs.mjs)
 - [scripts/project-docs.test.mjs](../../scripts/project-docs.test.mjs)
+- [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs)
 - [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs)
 - [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs)
 - [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs)
@@ -541,6 +542,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs) | `writeFileSync(jsonOut)` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `writeFileSync(path)` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `writeFileSync(path)` |
+| [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs) | `writeFileSync(target)` |
 | [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs) | `copyFileSync(source, target)` |
 | [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs) | `writeFileSync(TARGET)` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `writeFile(path)` |
@@ -656,6 +658,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `docs/privacy-data-map.md` |
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `../docs/programs.json` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `docs/audit/FIX-STATUS.md`, `docs/audit/WAVE2-STATUS.md`, `docs/audit/findings.json`, `docs/recon/final-report.md`, `docs/recon/resume-checkpoint.md`, `docs/state-of-the-project.md` |
+| [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs) | `F13-FINDINGS.json`, `R3-FINDINGS.json`, `R3-OPEN.md` |
 | [scripts/ranks-check.mjs](../../scripts/ranks-check.mjs) | `docs/research/bark-map.md` |
 | [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs) | `../docs/frontier/decisions.json`, `../packages/frontier/dist/src/decisions.json` |
 | [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs) | `docs/frontier/recon-fences.md` |
@@ -1200,6 +1203,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseIdlAccount`, `parseProgram`, `parseProgramData`, `parseUnambiguousJson`, `validatePin` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `JSON.parse` |
+| [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs) | `JSON.parse` |
 | [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs) | `URL` |
 | [scripts/recon-fence-sites.mjs](../../scripts/recon-fence-sites.mjs) | `JSON.stringify`, `scanFenceSites` |
 | [scripts/record-rpc.mjs](../../scripts/record-rpc.mjs) | `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |

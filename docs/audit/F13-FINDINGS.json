@@ -71,7 +71,8 @@
     "status": "fixed",
     "partId": "F13-ASTRA-002",
     "statusSource": "docs/handoff/astra-A22c-e2e-engine-reintegration.md",
-    "commit": "self"
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic regression only; wave4-91, reconfirmed wave4-100)"
   },
   {
     "id": "F13-ASTRA-003",
@@ -171,7 +172,8 @@
     "status": "fixed",
     "partId": "F13-ASTRA-008",
     "statusSource": "docs/handoff/astra-A03c-f3-consent-store-rerecord.md#conflict-provenance",
-    "commit": "self"
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic regression only; wave4-90, reconfirmed wave4-100)"
   },
   {
     "id": "F13-ASTRA-009",

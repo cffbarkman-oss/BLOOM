@@ -97,3 +97,18 @@ All open, owner astra. Non-executed Markdown evidence/acceptance specifications,
 ## Remaining sign-offs and gate verdict
 
 G7b model verdict **fail** for complete guarantees, bounded synthetic localnet mechanics independently reproduced. G7/G8 remain open. Require T3/human acceptance of the scoped findings; external audit of exact native controller binary, deployment and complete transitive authority graph before any funded use; independent native F2/F4/F6/F7/F8/F10 proof of approved routes, finalized two-asset receipts/rights/custody, native timer, per-prefix history and interrupted/repeated migration/recovery. Q01/N4 custody/route and configuration choice, Q03 fee rights/backing, Q08 durable store, Q09 evidence/finality policy, N2 permitted native clone/licence, N5 ABI reviewer and N7 human/external reviewer policy remain undecided. Full research BR-2026-12-01-016 not supplied; no native program cloned. Owner, counsel/licence and external sign-offs still required; broader release dependencies not waived. Existing fail-closed defaults unchanged. This review neither selects a route nor enables any money path.
+
+## 2026-12-06 — S100 closure verdict (A29)
+
+Reviewed A29 `3a1c4ce` against its parent, and current HEAD `59a7f8d`. **G7b remains open.** The six findings retain their original acceptance requirements:
+
+| Finding | Verdict and independent evidence |
+| --- | --- |
+| R3-G7b-001 | Open — A29 adds confirmed failure-slot comparison of seven accounts. The reported A29 localnet result is author evidence, not a new independently witnessed S100 transaction. Full sealed-binary integer/authority and rollback matrix remains unqualified. |
+| R3-G7b-002 | Open — independently witnessed native principal, vesting, fee rights and full L01–L18 qualification absent. |
+| R3-G7b-003 | Open — localnet initial selection regressions pass; independent approved toolchain digests and session-wide program/effect provenance still absent. |
+| R3-G7b-004 | Open, decision-needed Q08 — `MigrationJournal` is in-memory; worker current-tail and CAS tests M06/M07/M11/M16/M17/M19 pass. Native ports remain unqualified/denied and offline non-test import checks of public and coordinator modules refuse Q01 on devnet/localnet. Require selected durable store, independently scoped chain observations, process-loss recovery and durable consumer deduplication. |
+| R3-G7b-005 | Open, partial fix confirmed — coordinator journals detached receipt and fixture rights through observation and failure; missing/mismatched witness holds later admission. Three new tests cover observed-prefix gap across restart, failed receipt with detached checkpoint, and mismatched receipt/rights scope. Qualified independent F4/F7 rights, lineage, custody and F10 evidence remain absent. |
+| R3-G7b-006 | Open — documentation clarifies key retention, but abnormal-exit cleanup, retention and diagnostics policy lacks independent qualification. |
+
+Focused A29 suite including `packages/frontier-migration/dist/test/coordinator.synthetic.test.js`, `packages/frontier-liquidity/dist/test/controller.synthetic.test.js` and `packages/frontier-localnet/dist/test/selection.synthetic.test.js` passed (40/40 combined with G7a tests). No local transaction or signer rerun in S100; author-recorded A29 localnet results are not credited as S100 independent evidence. A failing-first full qualification test cannot run without selected store/native witnesses and full permitted test matrix. See [S100 handoff](../handoff/wave4-100-review-closure-r3-fixes.md).

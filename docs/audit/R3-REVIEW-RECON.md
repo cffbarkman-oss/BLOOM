@@ -43,3 +43,7 @@ The nested v2 transaction, v1 wrapper and manifest require recorded provenance. 
 For AUD-006, a missing or incomplete status moves the in-flight order to unknown reconciliation with replacement disabled. Later height alone cannot expire it. The expiration pass covers quoted and signed orders only. The order-state and file-store suites cover late finality and restoration. N1 still needs Charlie's definition of replacement evidence. The general recovery adapter limitation remains in R3-G11-001.
 
 For AUD-050, the first operation of splitFee fences every profile other than explicit test. The regression exercises non-test refusal before invalid amounts can reach calculation. The divisible test vector characterizes existing arithmetic only. Q03 still needs Charlie's recipient rate basis and rounding decision. No candidate selected. [Fee regression](../../packages/launch/test/fee-basis.synthetic.test.ts) · [Reconciler](../../packages/execution/src/order-state.ts)
+
+## 2026-12-06 — S100 scope note
+
+The six R3-RECON rows are marked fixed pending independent review by Sol's S99 `e3099c9`. S100 is independent review of Astra A28–A30, not independent review of Sol-authored S99. No closure verdict was issued on those six rows; a different reviewer must review the S99 changes. The generated [R3-OPEN.md](R3-OPEN.md) preserves all six as unresolved.

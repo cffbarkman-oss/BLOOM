@@ -156,6 +156,11 @@
       "fails": "stale generated status, an unknown audit ID or a missing fixed-row commit"
     },
     {
+      "command": "node scripts/r3-audit-status.mjs --check",
+      "proves": "the unresolved round-3 and F13 findings summary matches the recorded status and model-review evidence",
+      "fails": "a missing or stale summary, duplicate or unknown finding status, or incomplete round-3 closure verdict"
+    },
+    {
       "command": "node scripts/audit-regressions.mjs",
       "proves": "each locally fixed or partial audit ID has named compiled regression tests which run and pass without a TODO or skip",
       "fails": "a fixed or partial audit ID lacks mapped tests, a mapped test is missing, ambiguous, skipped, TODO or failing, or the map is malformed"

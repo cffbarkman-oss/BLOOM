@@ -181,6 +181,11 @@ redacted Markdown; it does not persist raw logs or create a runtime storage
 surface. Review the retained record for residual sensitive information before
 committing; the original runner logs are outside this repository.
 
+S100 round-3 audit summary generator reads repository finding metadata only and
+writes the deterministic documentation register. Iteration groups, IDs and counts
+are transient; it neither opens a runtime record store nor retains user records.
+It is classified as `nonstore`, not an approved privacy adapter.
+
 Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
 
 
@@ -590,6 +595,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
 | `nonstore` | `scripts/program-drift.mjs` | `f51df520c7d860a4-aa1e52745722d1e1-11ca7e2d9470317a-739a072fe1069bdb` |
 | `nonstore` | `scripts/project-docs.mjs` | `55fe99227dc1b342-1a3125d17fd49cc8-53a708dbb981e05d-f832d566caff8439` |
+| `nonstore` | `scripts/r3-audit-status.mjs` | `ccd216969aef5d49-87dd72c1afeaa272-823f006c38be1407-b23e51d522168b6e` |
 | `nonstore` | `scripts/ranks-check.mjs` | `b0d8c145d1bfbea2-3b84bd060e522059-97295928bd5dcaea-3d2d7ea5d2f2e84c` |
 | `stream, cli-cache` | `scripts/record-rpc.mjs` | `7c0835baa74833a2-57ece9230f4fa670-9af11f4cc54f256d-8ee1cb0dd1bff3c8` |
 | `nonstore` | `scripts/recorded-corpus.mjs` | `a16010dd51713102-d69176dc89460159-88c408be19d5afbd-3e50867d4acf1d76` |
