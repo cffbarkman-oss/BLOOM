@@ -109,7 +109,7 @@
   {
     "id": "R3-G3-004",
     "severity": "medium",
-    "title": "Incomplete independent Table A\u2013D witness and qualification coverage",
+    "title": "Incomplete independent Table A–D witness and qualification coverage",
     "files": [
       "packages/frontier-fees/test/waterfall.synthetic.test.ts:9",
       "packages/frontier-fees/test/vectors.synthetic.ts:1",
@@ -587,6 +587,140 @@
     "status": "open",
     "partId": "R3-G8-005",
     "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G9-001",
+    "severity": "medium",
+    "title": "R1 freshness and partial read labels are not consistently bound to scoped observations",
+    "files": [
+      "apps/web/src/app.tsx:85",
+      "apps/web/src/app.tsx:143",
+      "apps/web/src/read-status.tsx:18",
+      "apps/web/src/read-status.tsx:22",
+      "apps/web/src/screens.tsx:59",
+      "apps/web/src/lifecycle.tsx:53"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G9-001",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G9-002",
+    "severity": "medium",
+    "title": "Route and replacement controls lack complete focus and status continuity",
+    "files": [
+      "apps/web/src/app.tsx:98",
+      "apps/web/index.html:2",
+      "apps/web/src/transfer-review.synthetic.tsx:17",
+      "apps/web/src/case-trail.tsx:27",
+      "docs/frontier/UI-SPEC.md"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G9-002",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G9-003",
+    "severity": "medium",
+    "title": "Compact card tables omit visible column labels",
+    "files": [
+      "apps/web/style.css:62",
+      "apps/web/src/app.tsx:46",
+      "apps/web/src/screens.tsx:82",
+      "apps/web/src/release-two.tsx:105",
+      "apps/web/src/release-two.tsx:191"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G9-003",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G9-004",
+    "severity": "medium",
+    "title": "R2 verified fixture profile and unqualified observation state not consistently displayed",
+    "files": [
+      "apps/web/src/fixture-envelope.synthetic.ts:25",
+      "apps/web/src/release-two.tsx:24",
+      "apps/web/src/release-two.tsx:44",
+      "apps/web/src/app.tsx:121",
+      "apps/web/src/app.tsx:139",
+      "apps/web/style.css:19"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G9-004",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G9-005",
+    "severity": "medium",
+    "title": "R2 aggregate coverage and scope-specific orthogonal read states incomplete",
+    "files": [
+      "apps/web/src/release-two.tsx:42",
+      "apps/web/src/release-two.tsx:68",
+      "apps/web/src/release-two.tsx:214",
+      "apps/web/src/observation.synthetic.ts:24",
+      "apps/web/src/release-two-fixture.ts:123"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G9-005",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G9-006",
+    "severity": "low",
+    "title": "R2 search and preview validation errors lack programmatic field association",
+    "files": [
+      "apps/web/src/release-two.tsx:61",
+      "apps/web/src/release-two.tsx:66",
+      "apps/web/src/release-two.tsx:82",
+      "apps/web/src/release-two.tsx:84"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G9-006",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G9-007",
+    "severity": "medium",
+    "title": "Money-adjacent R1 inspection controls precede complete risk explanation",
+    "files": [
+      "apps/web/src/app.tsx:136",
+      "apps/web/src/screens.tsx:73",
+      "apps/web/src/screens.tsx:85",
+      "apps/web/src/screens.tsx:94",
+      "apps/web/src/screens.tsx:109"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G9-007",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
     "commit": null
   }
 ]

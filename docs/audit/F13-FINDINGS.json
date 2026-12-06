@@ -190,7 +190,7 @@
     "partId": "F13-ASTRA-009",
     "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
     "commit": "self",
-    "reviewStatus": "pending independent review"
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic regression only; wave4-96)"
   },
   {
     "id": "F13-ASTRA-010",
@@ -208,7 +208,7 @@
     "partId": "F13-ASTRA-010",
     "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
     "commit": "self",
-    "reviewStatus": "pending independent review"
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic regression only; wave4-96)"
   },
   {
     "id": "F13-ASTRA-011",
