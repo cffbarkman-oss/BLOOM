@@ -180,7 +180,8 @@ Code written and tests passing do not establish independent review or production
 | [astra-A30](astra-A30-fix-r3-findings-ui-f14-f16.md) | 2026-12-06 | `59a7f8d` | 3,979 / 3,845 / 134 / 0 | pass-with-limitations — Fixture repairs and terminology updates. Recon integration, empirical qualification and independent reviews remain open. |
 | [astra-A31](astra-A31-f6-launchlab-observed-roles.md) | 2026-12-06 | `81d14fc` | 3,979 / 3,845 / 134 / 0 | pass-with-limitations — replayed all 36 positions in one recorded buy and one recorded sell. The corpus falls below the three-per-direction threshold for steps 2 and 3. |
 | [astra-A32](astra-A32-f6-meteora-evidence-pack.md) | 2026-12-06 | `5770415` | 3,979 / 3,845 / 134 / 0 | pass-with-limitations — compared all 711 recorded target instructions. The research brief and independent ABI sign-off are outstanding. |
-| [astra-A33](astra-A33-recorded-corpus-lane.md) | 2026-12-06 | pending runner commit | 3,980 / 3,846 / 134 / 0 | pass-with-limitations — both offline reports retain every observed row. The available captures lack reconstructable pool state and bound quote/outcome pairs. |
+| [astra-A33](astra-A33-recorded-corpus-lane.md) | 2026-12-06 | `4cc0bc8` | 3,980 / 3,846 / 134 / 0 | pass-with-limitations — both offline reports retain every observed row. The available captures lack reconstructable pool state and bound quote/outcome pairs. |
+| [astra-A34](astra-A34-f7-f8-localnet-integration.md) | 2026-12-06 | pending runner commit | unknown / unknown / unknown / unknown | pass-with-limitations — the single-intent synthetic localnet scenario exercises controller custody and coordinator recovery. Native venue evidence, durable relay recovery and independent review remain open. |
 
 ## Skip records
 

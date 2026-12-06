@@ -56,7 +56,7 @@ export interface LocalEvidence {
 }
 const commitment = {commitment: "confirmed"} as const;
 const methods = ["getGenesisHash", "getHealth", "getSlot", "getLatestBlockhash", "simulateTransaction",
-  "sendTransaction", "getSignatureStatuses", "getAccountInfo", "getMultipleAccounts", "requestAirdrop"] as const;
+  "sendTransaction", "getTransaction", "getSignatureStatuses", "getAccountInfo", "getMultipleAccounts", "requestAirdrop"] as const;
 type Method = typeof methods[number];
 interface Session {
   evidence: LocalEvidence;

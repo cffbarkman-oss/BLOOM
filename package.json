@@ -31,7 +31,7 @@
     "check:cli": "node scripts/cli-check.mjs",
     "timings": "node scripts/gate-timings.mjs",
     "check": "node scripts/check-all.mjs",
-    "test:localnet": "node packages/frontier-localnet/test/self.localnet.mjs && bash programs/bark-liquidity-controller/test.localnet.sh"
+    "test:localnet": "node packages/frontier-localnet/test/self.localnet.mjs && bash programs/bark-liquidity-controller/test.localnet.sh && node packages/frontier-migration/test/handoff.localnet.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

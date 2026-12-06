@@ -19,5 +19,12 @@
     "@bark/frontier-gates": "0.1.0",
     "@bark/projection": "0.1.0"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@bark/frontier-curve": "0.1.0",
+    "@bark/frontier-liquidity": "0.1.0",
+    "@bark/frontier-localnet": "0.1.0",
+    "@bark/solana": "0.1.0",
+    "@bark/txbuilder": "0.1.0"
+  }
 }

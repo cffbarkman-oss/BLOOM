@@ -50,3 +50,20 @@ The SBF test used four committed value-bearing prefixes and confirmed local bank
 | Provider-native irreversible restriction | Requires evidence of irreversibility, exact protected units, fee-right separation and provider authorities from the first value-bearing prefix. |
 
 Production selection is pending. The 11% SDK cliff is synthetic and native timer execution awaits N2. G7 independent review and external G8 remain open. The handoff records the command, seeds, counts and local outcomes. [A12b handoff](../handoff/astra-A12b-f7-immutable-controller-localnet.md)
+
+## A34 · F8 handoff on the sealed controller
+
+The A23c loopback run used Agave 2.3.13 and the A12b ELF with SHA-256 `167d25210bcfa3b6cba387c3b1906b6b544cc0e7c86a8833eb773f605b8622e4`. The loader seal preceded issuance of the 100 synthetic LP units. F8 returned `ineligible` at intake. The in-process A02c exact-rational engine bought the remaining 800,000,000,000,000 base units for 25,000,000,000 quote units. Two bundled SPL transfers settled the simulated fill. After the threshold transaction finalized, the coordinator authorized one fixture handoff. Its atomic transaction replaced the LP vault and credited 200,000,000,000,000 base units and 25,000,000,000 quote units to the synthetic deposit accounts. The retired vault held zero and the successor held all 100 units. [Transaction and restart records](../../packages/frontier-migration/test/fixtures/localnet/f7-f8.localnet.json)
+
+| Attempt following the handoff | First instruction | Committed error |
+| --- | --- | --- |
+| Withdraw one LP unit with the payer's signature | SPL Token transfer | Custom 4 |
+| Change the successor token account owner | SPL Token set authority | Custom 4 |
+| Seal the immutable program again | Upgradeable loader set authority | Immutable |
+| Submit the handoff again with a fresh transaction signature | F7 replace successor from the retired vault | Custom 9 |
+
+The double-migration check covers replay from the original vault. F7 still permits the state signer to move the current position into another equivalent empty vault. Each failed transaction preserved the inspected controller, program, mint and token account bytes. Transaction fees are outside that account comparison. For each of nine coordinator interruption points, the worker and its journal were discarded. Recovery verified a finalized bank snapshot, the LP custody and reserve balances, and the known signature's status. After the handoff, the transaction metadata supplied the actual fee and slot for the synthetic completion. Each worker used the same single intent and the relay held its signed envelope privately for the duration of the run. The trace covers worker interruption and a lost acknowledgement. Recovery of a lost relay, multiple writers and durable outbox delivery remain open.
+
+The test profile labels the bonding stage `simulated-curve`. The fixture issues its own LP claims and funds its own deposits. It has no third-party venue, native AMM pricing, earned fee stream, or devnet execution. No G7 or G8 qualification follows from these amounts. Sol's independent G7b re-review, external F7 audit and the owner's N4 decision remain outstanding.
+
+After building, run `BARK_LOCALNET=1 npm run test:localnet` to replay on a fresh genesis. The opt-in driver accepts `--record` to emit a full transaction-signature artifact in a fresh temporary directory under `fixtures/localnet/` and refresh the in-tree summary. The summary retains each transaction slot and the SHA-256 of its decoded 64-byte signature. Both artifacts contain only public observations.

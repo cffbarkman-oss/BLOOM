@@ -1,0 +1,281 @@
+{
+  "synthetic": true,
+  "cluster": "localnet",
+  "profile": "test",
+  "genesis": "8dt88JdbcLSuW1Lk785VTPqdfi7uJjnRw4Ah7CQEfBUf",
+  "validatorVersion": "solana-test-validator 2.3.13 (src:5466f459; feat:2142755730, client:Agave)",
+  "validatorSha256": "d1825e82b9bb65752f6adfe03881077686eaf7b9e153a4530a1496eece744df4",
+  "elfSha256": "167d25210bcfa3b6cba387c3b1906b6b544cc0e7c86a8833eb773f605b8622e4",
+  "program": "8wMv4jftVSz8s2EDMvFmdFq52xPsyKNW9AR9qnVMKUDt",
+  "state": "G2tkFsAk2EiqeXzmXJY3xC2SqeyBNgGVqhqAbgHASHyu",
+  "programData": "Gm9ovzgtd1QwT4XdZd8zMewgSV3E9FqGGkVGYxiuygaw",
+  "payer": "GKxv2ib1ruMmjaUgbsvaRmuMFMUtfhayzET5ugu4yPts",
+  "lp": "GucPshtbEh6bUmtK8uwLaANvCkqjyWGYkFkiFF84gtvZ",
+  "base": "BLkxjhXVht2EXUcepNVBukjFpLimYhN8vcacTAib83an",
+  "quote": "8Qvh2mAX3m6Zshc1TSXf4fS9NDqtaYp1NB3z7EgMBQcx",
+  "vault": "CpvHPbqzoyLZw75CgqkXEmGKYfgXYsqHXav1az2om1Nw",
+  "successor": "AADrkkgybks1pSm8QtjvCDHvn4qNNskJTvwHfcqF54jN",
+  "deposits": {
+    "base": "Cojo78aYKtDzWGsZcxe3vAvgvLaxgww8ZfD6Rwit4ian",
+    "quote": "HPFQSSFCiSaPM4iXnp3Qfm68uuHq4Mktt11um9dNGvnH"
+  },
+  "curve": "simulated-curve",
+  "transactions": [
+    {
+      "stage": "airdrop",
+      "slot": 1,
+      "err": null,
+      "signatureDigest": "sha256-hXCpuNrbbu8nw1Kh6oyAEbgyzwf7dXmTqmmVLXLo3MM="
+    },
+    {
+      "stage": "seal",
+      "slot": 2,
+      "err": null,
+      "programIds": [
+        "BPFLoaderUpgradeab1e11111111111111111111111"
+      ],
+      "signatureDigest": "sha256-OT1ApH3un+Wg/2/NS8O1e5h0NzDGN7AM2ZTfV43ifaI="
+    },
+    {
+      "stage": "create-principal",
+      "slot": 3,
+      "err": null,
+      "programIds": [
+        "11111111111111111111111111111111",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "11111111111111111111111111111111",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "signatureDigest": "sha256-q/k3kxScb3JYWoLb3DW00uMDNAVEW6WCeTexMQaFrcI="
+    },
+    {
+      "stage": "intake",
+      "slot": 4,
+      "err": null,
+      "programIds": [
+        "11111111111111111111111111111111",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "8wMv4jftVSz8s2EDMvFmdFq52xPsyKNW9AR9qnVMKUDt"
+      ],
+      "signatureDigest": "sha256-VVa0VC3/4OhpMf/MoS5wchT3kidlbbOExyrqcNbTGYI="
+    },
+    {
+      "stage": "simulated-curve-settlement",
+      "slot": 5,
+      "err": null,
+      "programIds": [
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "signatureDigest": "sha256-332asXbJqdlgbkshfoRh7dvBrmpxMiXCcWx78OWsPyw="
+    },
+    {
+      "stage": "handoff",
+      "slot": 40,
+      "err": null,
+      "programIds": [
+        "8wMv4jftVSz8s2EDMvFmdFq52xPsyKNW9AR9qnVMKUDt",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "signatureDigest": "sha256-qGJVMeJ/ujcKNYDHDB+hxMRsYfMjm6KN/jUk+eOi5LQ="
+    },
+    {
+      "stage": "principal-withdrawal",
+      "slot": 75,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 4
+          }
+        ]
+      },
+      "programIds": [
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "signatureDigest": "sha256-uxLklF5ZL1/aD33M17sRVMaOXokFx/wfLeTiZvGSOz8="
+    },
+    {
+      "stage": "authority-change",
+      "slot": 76,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 4
+          }
+        ]
+      },
+      "programIds": [
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "signatureDigest": "sha256-YdNsIEI/wa1KCuwZCaPrNbYLIa8dyznAm1vvrHUzpLc="
+    },
+    {
+      "stage": "re-seal",
+      "slot": 77,
+      "err": {
+        "InstructionError": [
+          0,
+          "Immutable"
+        ]
+      },
+      "programIds": [
+        "BPFLoaderUpgradeab1e11111111111111111111111"
+      ],
+      "signatureDigest": "sha256-esQw/i0de+hPmNsIHqpWaPJfcZ6aoZbs+YKVa8bEYlQ="
+    },
+    {
+      "stage": "double-migration",
+      "slot": 78,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 9
+          }
+        ]
+      },
+      "programIds": [
+        "8wMv4jftVSz8s2EDMvFmdFq52xPsyKNW9AR9qnVMKUDt",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+      ],
+      "signatureDigest": "sha256-5eh/NPT9lWiJMb16pEqmZnQ8dDld6TNlAA69lI8dlcM="
+    }
+  ],
+  "restarts": [
+    {
+      "stage": "prepare",
+      "slot": 5,
+      "position": "CpvHPbqzoyLZw75CgqkXEmGKYfgXYsqHXav1az2om1Nw",
+      "principalUnits": "100",
+      "baseDepositUnits": "0",
+      "quoteDepositUnits": "0",
+      "custodyRef": "sha256-UIAmXCBSwkxqycefEgd9RBMMzGwP3ftDTabF8WG6UE4=",
+      "signatureObserved": false
+    },
+    {
+      "stage": "reserve",
+      "slot": 5,
+      "position": "CpvHPbqzoyLZw75CgqkXEmGKYfgXYsqHXav1az2om1Nw",
+      "principalUnits": "100",
+      "baseDepositUnits": "0",
+      "quoteDepositUnits": "0",
+      "custodyRef": "sha256-UIAmXCBSwkxqycefEgd9RBMMzGwP3ftDTabF8WG6UE4=",
+      "signatureObserved": false
+    },
+    {
+      "stage": "sign",
+      "slot": 6,
+      "position": "CpvHPbqzoyLZw75CgqkXEmGKYfgXYsqHXav1az2om1Nw",
+      "principalUnits": "100",
+      "baseDepositUnits": "0",
+      "quoteDepositUnits": "0",
+      "custodyRef": "sha256-7TbulBOkUf0z/TlwOGgP0pQjgm4idd7aK/bVC23m1jU=",
+      "signatureObserved": false
+    },
+    {
+      "stage": "simulation",
+      "slot": 6,
+      "position": "CpvHPbqzoyLZw75CgqkXEmGKYfgXYsqHXav1az2om1Nw",
+      "principalUnits": "100",
+      "baseDepositUnits": "0",
+      "quoteDepositUnits": "0",
+      "custodyRef": "sha256-7TbulBOkUf0z/TlwOGgP0pQjgm4idd7aK/bVC23m1jU=",
+      "signatureObserved": false
+    },
+    {
+      "stage": "send",
+      "slot": 7,
+      "position": "CpvHPbqzoyLZw75CgqkXEmGKYfgXYsqHXav1az2om1Nw",
+      "principalUnits": "100",
+      "baseDepositUnits": "0",
+      "quoteDepositUnits": "0",
+      "custodyRef": "sha256-2dsw+kyZNsZUU+BSyA+E22yWNp8QRwZ5sr8z9fymQHA=",
+      "signatureObserved": false
+    },
+    {
+      "stage": "dispatch",
+      "slot": 7,
+      "position": "CpvHPbqzoyLZw75CgqkXEmGKYfgXYsqHXav1az2om1Nw",
+      "principalUnits": "100",
+      "baseDepositUnits": "0",
+      "quoteDepositUnits": "0",
+      "custodyRef": "sha256-2dsw+kyZNsZUU+BSyA+E22yWNp8QRwZ5sr8z9fymQHA=",
+      "signatureObserved": false
+    },
+    {
+      "stage": "receipt",
+      "slot": 40,
+      "position": "AADrkkgybks1pSm8QtjvCDHvn4qNNskJTvwHfcqF54jN",
+      "principalUnits": "100",
+      "baseDepositUnits": "200000000000000",
+      "quoteDepositUnits": "25000000000",
+      "feeLamports": "10000",
+      "custodyRef": "sha256-0opYPB15IL3qVMdKaGBaWJ64Lg/fw0aL/5+yu788pv4=",
+      "signatureObserved": true
+    },
+    {
+      "stage": "close",
+      "slot": 40,
+      "position": "AADrkkgybks1pSm8QtjvCDHvn4qNNskJTvwHfcqF54jN",
+      "principalUnits": "100",
+      "baseDepositUnits": "200000000000000",
+      "quoteDepositUnits": "25000000000",
+      "feeLamports": "10000",
+      "custodyRef": "sha256-0opYPB15IL3qVMdKaGBaWJ64Lg/fw0aL/5+yu788pv4=",
+      "signatureObserved": true
+    },
+    {
+      "stage": "completion",
+      "slot": 41,
+      "position": "AADrkkgybks1pSm8QtjvCDHvn4qNNskJTvwHfcqF54jN",
+      "principalUnits": "100",
+      "baseDepositUnits": "200000000000000",
+      "quoteDepositUnits": "25000000000",
+      "feeLamports": "10000",
+      "custodyRef": "sha256-P7PI6aP3sQWlJiSh0t3ZA/IBH07sOx824tr4PTsYYQg=",
+      "signatureObserved": true
+    },
+    {
+      "stage": "graduate",
+      "slot": 41,
+      "position": "AADrkkgybks1pSm8QtjvCDHvn4qNNskJTvwHfcqF54jN",
+      "principalUnits": "100",
+      "baseDepositUnits": "200000000000000",
+      "quoteDepositUnits": "25000000000",
+      "feeLamports": "10000",
+      "custodyRef": "sha256-P7PI6aP3sQWlJiSh0t3ZA/IBH07sOx824tr4PTsYYQg=",
+      "signatureObserved": true
+    },
+    {
+      "stage": "graduated",
+      "slot": 42,
+      "position": "AADrkkgybks1pSm8QtjvCDHvn4qNNskJTvwHfcqF54jN",
+      "principalUnits": "100",
+      "baseDepositUnits": "200000000000000",
+      "quoteDepositUnits": "25000000000",
+      "feeLamports": "10000",
+      "custodyRef": "sha256-ddNLbEDf3V6S57hMBXXVLJVXsHYJte1EV0ylpUesAKM=",
+      "signatureObserved": true
+    }
+  ],
+  "intake": {
+    "slot": 4,
+    "custodyRef": "sha256-Nu7X+UsqNqa1kY1yq0B3GV/QnfMC71NViugj4hxGkAQ=",
+    "position": "CpvHPbqzoyLZw75CgqkXEmGKYfgXYsqHXav1az2om1Nw",
+    "principalUnits": "100"
+  },
+  "trade": {
+    "sold": "800000000000000",
+    "quoteUnits": "25000000000",
+    "poolBase": "200000000000000",
+    "policy": "exact-rational"
+  },
+  "principalUnits": "100",
+  "coverage": "partial"
+}

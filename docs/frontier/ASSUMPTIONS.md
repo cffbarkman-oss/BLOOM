@@ -73,3 +73,4 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A31](../handoff/astra-A31-f6-launchlab-observed-roles.md) | ASSUME-Q01-CANDIDATE-PATHS | Offline recorded instruction decoding. G7 binding open. |
 | [A32](../handoff/astra-A32-f6-meteora-evidence-pack.md) | None | Offline comparison of recorded Meteora instruction prefixes and account counts. G7 binding open. |
 | [A33](../handoff/astra-A33-recorded-corpus-lane.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q09-NO-CALIBRATION-SOURCE | Offline third-party devnet observations. G7 qualification stays open. |
+| [A34](../handoff/astra-A34-f7-f8-localnet-integration.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION, ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING | Simulated curve and localnet SPL handoff. G7 remains open. |
