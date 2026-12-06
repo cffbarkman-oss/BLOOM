@@ -259,7 +259,9 @@ test("creator body contracts reject extra economic fields, imprecise record inte
   assertError(await call(server, "POST", draftPath, { actor: "owner", key: "invalid",
     raw: raw(normal.replace('"name":"Synthetic Fox"', '"name":"First","name":"Synthetic Fox"')) }), 400, "bad_request");
   assertError(await call(server, "POST", draftPath, { actor: "owner", key: "invalid", raw: Buffer.from([0xff]) }), 400, "bad_request");
-  assertError(await call(server, "POST", draftPath, { actor: "owner", key: "invalid", raw: Buffer.alloc(65 * 1024, 0x20) }), 400, "bad_request");
+  const oversized = await call(server, "POST", draftPath, { actor: "owner", key: "invalid", raw: Buffer.alloc(65 * 1024, 0x20) });
+  assertError(oversized, 413, "bad_request");
+  assert.equal(oversized.headers.connection, "close");
   assertError(await call(server, "POST", draftPath, { actor: "owner", key: "invalid",
     body: { ...input, seed: "synthetic placeholder" } }), 400, "secret-fields-forbidden");
   assert.equal(h.content.read(principal("owner"), project).drafts.length, 0);

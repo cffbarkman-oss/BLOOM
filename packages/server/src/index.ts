@@ -41,5 +41,8 @@ export type { ListingWorkflowOptions, ListingPrincipalBinding } from "./routes/l
 export type { PaperRecordsOptions, PaperPrincipalBinding } from "./routes/paper/http.js";
 
 export type { RateLimiterOptions, AbuseSignalRecord } from "./rate-limit.js";
+export type { HttpSecurityOptions } from "./http-security.js";
 
 export type { PrivacyOptions, PrivacyPrincipalBinding } from "./routes/privacy/http.js";
+
+export type { HttpLimitsOptions } from "./http-limits.js";

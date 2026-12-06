@@ -203,6 +203,18 @@ are temporary schema inventories and not retained person-linked data.
 The root migration baseline and runner are deferred; no database or
 durable migration journal is added.
 
+S116 adds HTTP transport control state: per-socket active-response counts
+and closing flags, plus per-request numeric body ceilings/exceeded/expiry
+flags, are weakly keyed by
+transport objects, with no durable storage, user identifiers, or retained
+request content. The configured CORS origin/header sets contain host
+policy and fixed header names; transient response-header sets contain
+names, not values. Both new HTTP helper modules are classified as
+`nonstore`; the existing server telemetry/quota classification and
+retention policy obligations remain unchanged. The bounded body reader
+still holds input only while parsing it, and has the same storage-surface
+footprint.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
@@ -477,6 +489,8 @@ durable migration journal is added.
 | `nonstore` | `packages/series/src/index.ts` | `e515e0dc8aa86d51-5682a4433d377a36-a86a34008238060c-2ff4d345d4a9c544` |
 | `server-idempotency` | `packages/server/sql/0001_launchpad_idempotency.sql` | `8433d4642ecae699-b19cea3b8a887b43-454ea955c0632e86-3847600166b5185b` |
 | `telemetry, api-quota` | `packages/server/src/health.ts` | `176f6d4953221538-27e2f7cc7367f91f-116da017093f7cf7-f49eef5afe0128cf` |
+| `nonstore` | `packages/server/src/http-limits.ts` | `8c4c01fc94dbbc46-4f9305bf4ff6034b-cfb17e9902c0bfed-0d35c67a6fa3e60e` |
+| `nonstore` | `packages/server/src/http-security.ts` | `40dd4780b487f7b5-e590cdcee92230d6-8e920c0281f75f5f-43dd0807451fdb6b` |
 | `telemetry, api-quota` | `packages/server/src/metrics.ts` | `49bcdb8ffdcd4abc-2b0ea4b48b4f538d-6adb4f566118b5f6-f4b952f6b2679831` |
 | `api-quota` | `packages/server/src/rate-limit.ts` | `2e35965a45ce307b-9c0b5102e1a058da-3a90e92838040183-cabefe018d3e4192` |
 | `nonstore` | `packages/server/src/routes/creator/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
@@ -500,7 +514,7 @@ durable migration journal is added.
 | `social-domain, messaging-domain, server-idempotency` | `packages/server/src/routes/social/http.ts` | `d1a43f12f83c2ffd-fde395dc330cb5cd-fcd7a3a65b0a2ae9-aca27ccfac0aedd4` |
 | `nonstore` | `packages/server/src/routes/support/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `nonstore` | `packages/server/src/routes/wallet-tracking/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
-| `telemetry, api-quota` | `packages/server/src/server.ts` | `6a06a6d94897fb9d-750a41bda8982909-e70e8a043ccb8905-15f59d3a75204f2c` |
+| `telemetry, api-quota` | `packages/server/src/server.ts` | `f0a168be0d50575d-e463ebcfa2ffef68-62903ff7f6b3cd54-072df3a18953b799` |
 | `nonstore` | `packages/server/src/shutdown.ts` | `a7a5b0a0382838be-632990e61347c85a-088399484501f39f-1f9af4c86cd2b8cd` |
 | `nonstore` | `packages/server/test-kit/repository.ts` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `packages/solana/src/base58.ts` | `1e0930a3dce76c7f-0230f8ef0b560676-e8e2970d0b680406-d5c7f8b2ffcc7930` |

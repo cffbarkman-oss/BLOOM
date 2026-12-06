@@ -36,8 +36,16 @@ test("the page route returns a document with a content-security-policy", async (
     const response = await fetch(base + "/tokens/" + MINT + "/page");
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type") ?? "", /text\/html/);
-    assert.match(response.headers.get("content-security-policy") ?? "", /default-src 'none'/);
+    const csp = response.headers.get("content-security-policy") ?? "";
+    assert.match(csp, /default-src 'none'/);
+    assert.match(csp, /frame-ancestors 'none'/);
+    assert.match(csp, /style-src 'sha256-/);
+    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(response.headers.get("cross-origin-resource-policy"), "same-origin");
+    assert.ok(response.headers.get("permissions-policy"));
+    assert.equal(response.headers.get("connection"), "keep-alive");
     const body = await response.text();
     assert.match(body, /^<!doctype html>/);
     assert.equal(/<script/i.test(body), false);

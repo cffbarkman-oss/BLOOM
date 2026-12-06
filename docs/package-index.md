@@ -86,20 +86,20 @@ checks coverage and required sections for both locations.
 | [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 89 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 36 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 336 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
+| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 360 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 52 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
 | [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 116 | @bark/project, @bark/frontier, @bark/compliance | - |
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 57 | @bark/api, @bark/support | #20 |
-| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 52 | @bark/chart | - |
+| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 54 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
 | [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 178 | @bark/solana, @bark/frontier | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 68 packages, 4057 tests.
+**Totals:** 68 packages, 4083 tests.
 
 ## Package READMEs
 
@@ -1176,7 +1176,9 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - Types only from [src/routes/listing/http.ts](../packages/server/src/routes/listing/http.ts): `ListingPrincipalBinding`, `ListingWorkflowOptions`.
   - Types only from [src/routes/paper/http.ts](../packages/server/src/routes/paper/http.ts): `PaperPrincipalBinding`, `PaperRecordsOptions`.
   - Types only from [src/rate-limit.ts](../packages/server/src/rate-limit.ts): `AbuseSignalRecord`, `RateLimiterOptions`.
+  - Types only from [src/http-security.ts](../packages/server/src/http-security.ts): `HttpSecurityOptions`.
   - Types only from [src/routes/privacy/http.ts](../packages/server/src/routes/privacy/http.ts): `PrivacyOptions`, `PrivacyPrincipalBinding`.
+  - Types only from [src/http-limits.ts](../packages/server/src/http-limits.ts): `HttpLimitsOptions`.
 - `@bark/server/test-kit` ([test-kit/index.ts](../packages/server/test-kit/index.ts))
   - Declared: `idempotencyRepositoryContract`.
 

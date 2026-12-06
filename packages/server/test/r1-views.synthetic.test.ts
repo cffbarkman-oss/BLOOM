@@ -164,7 +164,9 @@ test("mode, extra or repeated params, missing commitment and GET bodies fail bef
     assert.equal(result.body.mode, "paper");
   }
   assert.equal((await h.get(route("studio"), { body: "{}" })).status, 400);
-  assert.equal((await h.get(route("quote-review"), { method: "POST" })).status, 404);
+  const wrongMethod = await h.get(route("quote-review"), { method: "POST" });
+  assert.equal(wrongMethod.status, 405);
+  assert.equal(new Headers(wrongMethod.headers).get("allow"), "GET");
   assert.deepEqual(h.calls, { draft: 0, lifecycle: 0, discovery: 0, status: 0, receipts: 0 });
 });
 

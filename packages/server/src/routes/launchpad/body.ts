@@ -1,4 +1,5 @@
 import type { IncomingMessage } from "node:http";
+import { bodyLimit, markBodyLimitExceeded, requestExpired } from "../../http-limits.js";
 import { LaunchpadInputError } from "./ports.js";
 
 function forbidden(field: string): boolean {
@@ -61,14 +62,17 @@ export async function readBody(req: IncomingMessage, strictIntegerRecord = false
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    if (requestExpired(req)) throw new LaunchpadInputError("bad_request", "request timed out");
     const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     size += bytes.length;
-    if (size > 64 * 1024) {
-      req.resume();
+    if (size > bodyLimit(req)) {
+      markBodyLimitExceeded(req);
+      // The HTTP boundary closes this connection instead of draining an unbounded body.
       throw new LaunchpadInputError("bad_request", "body too large");
     }
     chunks.push(bytes);
   }
+  if (requestExpired(req)) throw new LaunchpadInputError("bad_request", "request timed out");
   if (size === 0) return { body: {}, hasBody: false };
   let json: string;
   let body: unknown;

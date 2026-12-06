@@ -9,7 +9,8 @@ export function escapeHtml(value: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 export interface VenueRow {
@@ -63,15 +64,15 @@ export function renderHtmlPage(view: PageHtmlView): string {
   );
   const missing = view.missing.map((item) => "      <li>" + escapeHtml(item) + "</li>");
   const venueRows = (view.venues ?? []).map((venue) =>
-    "    <tr><th>" + escapeHtml(venue.venue) + "</th><td>" + venue.pairs + " pair(s), " +
+    "    <tr><th>" + escapeHtml(venue.venue) + "</th><td>" + escapeHtml(String(venue.pairs)) + " pair(s), " +
     Math.round(venue.liquidityUsd).toLocaleString("en-US") + " USD liquidity, " +
     Math.round(venue.volume24hUsd).toLocaleString("en-US") + " USD 24h</td></tr>",
   );
   const spreadLine = view.spread === null || view.spread === undefined
     ? '    <p class="muted">No spread measured: fewer than two venues quoted a price.</p>'
     : "    <p>Spread " + ((view.spread.ratio - 1) * 100).toFixed(2) + "% between " +
-      escapeHtml(view.spread.lowVenue) + " (low " + view.spread.low + ") and " +
-      escapeHtml(view.spread.highVenue) + " (high " + view.spread.high + "). Reported, not averaged.</p>";
+      escapeHtml(view.spread.lowVenue) + " (low " + escapeHtml(String(view.spread.low)) + ") and " +
+      escapeHtml(view.spread.highVenue) + " (high " + escapeHtml(String(view.spread.high)) + "). Reported, not averaged.</p>";
   const chart = view.svg !== null
     ? "  <section>" + NL + "    <h2>Chart</h2>" + NL + '    <div class="chart">' + view.svg + "</div>" + NL + "  </section>"
     : '  <section><h2>Chart</h2><p class="muted">No trades for this mint in this store.</p></section>';

@@ -267,7 +267,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/test/listing-http.synthetic.test.ts:266](../packages/server/test/listing-http.synthetic.test.ts#L266) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/notify-http.synthetic.test.ts:219](../packages/server/test/notify-http.synthetic.test.ts#L219) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/privacy-http.synthetic.test.ts:265](../packages/server/test/privacy-http.synthetic.test.ts#L265) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/server/test/r1-views.synthetic.test.ts:301](../packages/server/test/r1-views.synthetic.test.ts#L301) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/test/r1-views.synthetic.test.ts:303](../packages/server/test/r1-views.synthetic.test.ts#L303) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/search-http.synthetic.test.ts:213](../packages/server/test/search-http.synthetic.test.ts#L213) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/wallet-tracking-http.synthetic.test.ts:349](../packages/server/test/wallet-tracking-http.synthetic.test.ts#L349) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/solana/src/ws.ts:83](../packages/solana/src/ws.ts#L83) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |

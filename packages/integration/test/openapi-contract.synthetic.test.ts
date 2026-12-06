@@ -1019,7 +1019,8 @@ test("seeded ordinary request variations preserve every registered route contrac
       const text = await response.clone().text();
       assert.ok(!/(?:\n|\\n)\s+at\s+\S|node:internal\/|[\\/](?:home|tmp|Users)[\\/]/.test(text), "no private diagnostics");
       if (!sample.registeredMethod) {
-        assert.equal(response.status, 404, route.path);
+        assert.equal(response.status, 405, route.path);
+        assert.equal(response.headers.get("allow"), route.method, route.path);
         const unregistered: unknown = await response.json();
         assert.deepEqual(schemaProblems(document.components.schemas.ApiError!, unregistered, document.components.schemas), []);
         return;

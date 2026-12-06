@@ -879,17 +879,20 @@ test("unmatched requests share a single metric and log route label", (t) => {
   for (const [method, url, expected] of [
     ["GET", "/heath", 404],
     ["GET", "/trade", 404],
-    ["POST", "/health", 404],
+    ["POST", "/health", 405],
     ["GET", "/health", 200],
     ["GET", "/tokens/example", 404],
   ] as const) {
     let status = 0;
+    let headers: Record<string, string> = {};
     const res = Object.assign(new EventEmitter(), {
-      writeHead(code: number) { status = code; },
+      writeHead(code: number, values: Record<string, string>) { status = code; headers = values; },
       end() { res.emit("finish"); res.emit("close"); },
     });
     own.emit("request", { method, url, headers: {} }, res);
     assert.equal(status, expected);
+    if (expected === 405) assert.equal(new Headers(headers).get("allow"), "GET");
+    else assert.equal(new Headers(headers).get("allow"), null);
   }
 
   assert.deepEqual(routes, ["<unmatched>", "<unmatched>", "<unmatched>", "/health", "/tokens/:mint"]);

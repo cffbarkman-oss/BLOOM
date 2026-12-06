@@ -9,8 +9,8 @@
  * Auth routes answer 401 rather than 501, because they are specified and gated, not missing.
  */
 
-import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, mapRequestError, matchRoute, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
+import { createServer as createHttpServer, IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
@@ -40,6 +40,10 @@ import { createLogger, newRequestId, currentRequestId, withRequestId, observabil
   renderOperationalHealthMetrics,
   type Logger, type ObservabilityMetrics, type PipelineHealth } from "@bark/telemetry";
 import { healthMetricsSnapshot, healthSnapshot } from "./health.js";
+import { createHttpSecurity, type HttpSecurityOptions } from "./http-security.js";
+import { resolveHttpMethod } from "./http-methods.js";
+import { bodyLimitExceeded, declaredBodyTooLarge, hasFramedBody, markRequestExpired, resolveHttpLimits, setBodyLimit, type HttpLimitsOptions } from "./http-limits.js";
+import type { Duplex } from "node:stream";
 
 /**
  * What a caller must supply for a token page, plus whether risk was actually checked.
@@ -93,6 +97,10 @@ export interface ServerOptions {
   privacy?: PrivacyOptions;
   /** Optional local quota storage and explicit observational abuse policy. */
   rateLimits?: RateLimiterOptions;
+  /** Explicit TLS termination and exact browser-origin policy; no CORS grants by default. */
+  httpSecurity?: HttpSecurityOptions;
+  /** Finite transport bounds; overrides may only tighten the defaults. */
+  httpLimits?: HttpLimitsOptions;
   store: FileEventStore;
   /**
    * Venue snapshots keyed by mint, captured by a caller. The route never calls a third party: a page
@@ -172,8 +180,6 @@ function html(res: ServerResponse, body: string, headers: Record<string, string>
   res.writeHead(200, {
     ...headers,
     "content-type": "text/html; charset=utf-8",
-    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
-    "x-content-type-options": "nosniff",
   });
   res.end(body);
 }
@@ -184,8 +190,6 @@ function svgResponse(res: ServerResponse, body: string, headers: Record<string, 
     ...headers,
     "content-type": "image/svg+xml; charset=utf-8",
     "content-length": Buffer.byteLength(body),
-    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
-    "x-content-type-options": "nosniff",
   });
   res.end(body);
 }
@@ -230,7 +234,17 @@ function tooManyRequests(res: ServerResponse, requestId: string, headers: Record
   json(res, 429, apiError("rate_limited", "rate limit exceeded for this window", requestId), headers);
 }
 
+/** Distinguish missing headers from ambiguous repeated values. */
+function singleHeader(req: IncomingMessage, name: string): string | undefined | null {
+  const distinct = req.headersDistinct?.[name];
+  if (distinct !== undefined) return distinct.length === 1 ? distinct[0] : null;
+  const value = req.headers[name];
+  return typeof value === "string" || value === undefined ? value : null;
+}
+
 export function createServer(options: ServerOptions): Server {
+  const security = createHttpSecurity(options.httpSecurity);
+  const limits = resolveHttpLimits(options.httpLimits);
   const pages = options.pages ?? new Map<string, PageRegistration>();
   const venueSnapshots = options.venueSnapshots ?? new Map();
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
@@ -280,7 +294,29 @@ export function createServer(options: ServerOptions): Server {
 
   let inFlight = 0;
 
-  const server = createHttpServer((req, res) => withRequestId(newRequestId(), () => {
+  // Used only to avoid writing parser-level errors in the middle of a response.
+  const activeSockets = new WeakMap<Duplex, number>();
+  const closingSockets = new WeakSet<Duplex>();
+  const server = createHttpServer({
+    maxHeaderSize: limits.headerBytes,
+    headersTimeout: limits.headersTimeoutMs,
+    requestTimeout: limits.requestTimeoutMs,
+    keepAliveTimeout: limits.keepAliveTimeoutMs,
+    connectionsCheckingInterval: Math.min(1000, limits.headersTimeoutMs, limits.requestTimeoutMs),
+    insecureHTTPParser: false,
+  }, (req, res) => withRequestId(newRequestId(), () => {
+    const socket = req instanceof IncomingMessage ? req.socket : undefined;
+    // A prior terminal response owns this transport until it closes. Do not
+    // dispatch another application request or interleave another response.
+    if (socket && closingSockets.has(socket)) {
+      res.shouldKeepAlive = false;
+      return;
+    }
+    if (socket) activeSockets.set(socket, (activeSockets.get(socket) ?? 0) + 1);
+    setBodyLimit(req, limits.bodyBytes);
+    const origin = singleHeader(req, "origin") ?? undefined;
+    const commonHeaders = security.headers(origin);
+    if (req.method === "OPTIONS") commonHeaders.vary = "Origin, Access-Control-Request-Method, Access-Control-Request-Headers";
     inFlight += 1;
     const startedAt = performance.now();
     const requestId = currentRequestId()!;
@@ -298,7 +334,23 @@ export function createServer(options: ServerOptions): Server {
       started = true;
       observe(() => logger.log("info", "request.start", { method, route }));
     };
+    const responseClosed = () => finished || res.destroyed || res.writableEnded;
+    const transportFailure = (statusCode: number, message: string, extra: Record<string, string> = {}) => {
+      if (responseClosed()) return;
+      json(res, statusCode, apiError("bad_request", message, requestId),
+        { ...headers, ...extra, "cache-control": "no-store", connection: "close" });
+    };
+    const reply = (response: { status: number; body: unknown; headers: Record<string, string> }) => {
+      if (responseClosed()) return;
+      if (bodyLimitExceeded(req)) {
+        transportFailure(413, "request body too large", response.headers);
+        return;
+      }
+      json(res, response.status, response.body, response.headers);
+    };
     const fail = (code: RequestFailureCode = "internal") => {
+      if (responseClosed()) return;
+      if (bodyLimitExceeded(req)) { transportFailure(413, "request body too large"); return; }
       start();
       if (res.headersSent) {
         responseErrors.set(res, code);
@@ -315,9 +367,31 @@ export function createServer(options: ServerOptions): Server {
       status = code;
       const index = typeof rest[0] === "string" ? 1 : 0;
       const provided = rest[index];
-      rest[index] = Array.isArray(provided)
-        ? [...provided, "x-request-id", requestId]
-        : { ...(provided as Record<string, unknown> | undefined), "x-request-id": requestId };
+      // Any early response to an incomplete framed body closes the transport
+      // rather than leaving Node to drain input the handler declined to read.
+      // Bodyless requests may still be inside the parser callback; preserve
+      // their ordinary keep-alive behavior.
+      const mustClose = bodyLimitExceeded(req) ||
+        (socket !== undefined && !req.complete && hasFramedBody(req));
+      if (mustClose) res.shouldKeepAlive = false;
+      const enforced = { ...commonHeaders, "x-request-id": requestId,
+        ...(mustClose ? { connection: "close" } : {}) };
+      const keys = new Set(Object.keys(enforced));
+      keys.add("strict-transport-security");
+      const isPolicyHeader = (name: string) => keys.has(name.toLowerCase()) || name.toLowerCase().startsWith("access-control-");
+      if (Array.isArray(provided)) {
+        const filtered: unknown[] = [];
+        for (let i = 0; i < provided.length; i += 2) {
+          if (!isPolicyHeader(String(provided[i]))) filtered.push(provided[i], provided[i + 1]);
+        }
+        rest[index] = [...filtered, ...Object.entries(enforced).flat()];
+      } else {
+        const filtered = Object.fromEntries(Object.entries((provided as Record<string, unknown> | undefined) ?? {})
+          .filter(([name]) => !isPolicyHeader(name)));
+        rest[index] = { ...filtered, ...enforced };
+      }
+      if (socket && (mustClose || (!Array.isArray(provided) && Object.entries((provided as Record<string, unknown> | undefined) ?? {})
+        .some(([name, value]) => name.toLowerCase() === "connection" && value === "close")))) closingSockets.add(socket);
       sentHeaders = true;
       return (originalWriteHead as unknown as (...args: unknown[]) => ServerResponse)(code, ...rest);
     }) as typeof res.writeHead;
@@ -346,8 +420,24 @@ export function createServer(options: ServerOptions): Server {
       observe(() => metrics.record(record));
       observe(() => options.sink?.(record));
     });
-    res.on("finish", () => end("finished"));
+    // Absolute response deadline, independent of data progress or host clock.
+    // Async read ports may still finish later; never write a second response.
+    const deadline = setTimeout(() => {
+      if (responseClosed()) return;
+      markRequestExpired(req);
+      if (res.headersSent) res.destroy();
+      else transportFailure(408, "request timed out");
+    }, limits.requestTimeoutMs);
+    deadline.unref?.();
+    res.on("finish", () => { clearTimeout(deadline); end("finished"); });
     res.on("close", () => {
+      clearTimeout(deadline);
+      if (!finished) markRequestExpired(req);
+      if (socket) {
+        const remaining = (activeSockets.get(socket) ?? 1) - 1;
+        if (remaining === 0) activeSockets.delete(socket);
+        else activeSockets.set(socket, remaining);
+      }
       inFlight -= 1;
       end("aborted");
     });
@@ -367,7 +457,35 @@ export function createServer(options: ServerOptions): Server {
         fail("bad_request");
         return;
       }
-      const match = matchRoute(method as "GET" | "POST", url.pathname);
+      const { match, allow } = resolveHttpMethod(req.method, url.pathname);
+      // Rejected transports and preflights share the existing bounded unmatched
+      // budget. Do not invoke an adapter or consume authenticated identity.
+      if (declaredBodyTooLarge(req) || req.headers.expect !== undefined || req.method === "OPTIONS") {
+        const state = limiter.consumeRoute(null, null, at, req);
+        headers = { ...rateLimitHeaders(state), "cache-control": "no-store" };
+        if (isExhausted(state)) { tooManyRequests(res, requestId, headers); return; }
+        if (declaredBodyTooLarge(req)) { transportFailure(413, "request body too large"); return; }
+        if (req.headers.expect !== undefined) { transportFailure(417, "request expectation not supported"); return; }
+        const requestedMethod = singleHeader(req, "access-control-request-method");
+        const requestedHeaders = singleHeader(req, "access-control-request-headers");
+        const preflightMatch = requestedMethod != null ? resolveHttpMethod(requestedMethod, url.pathname).match : null;
+        const preflight = requestedHeaders !== null && !hasFramedBody(req) && preflightMatch !== null &&
+          !preflightMatch.invalidParams
+          ? security.preflight(origin, requestedMethod ?? undefined, requestedHeaders, allow)
+          : null;
+        if (preflight !== null) {
+          Object.assign(commonHeaders, preflight);
+          res.writeHead(204, headers);
+          res.end();
+        } else if (allow.length === 0) {
+          json(res, 404, apiError("not_found", "no route matches this request", requestId), headers);
+        } else if (preflightMatch === null) {
+          json(res, 405, apiError("bad_request", "method not allowed", requestId), { ...headers, allow: allow.join(", "), "cache-control": "no-store" });
+        } else {
+          transportFailure(403, "cross-origin preflight not allowed");
+        }
+        return;
+      }
       // Reuse the already matched route for the observer. Never parse request data again on finish.
       route = match?.route.path ?? UNMATCHED_ROUTE;
       start();
@@ -376,91 +494,91 @@ export function createServer(options: ServerOptions): Server {
       // but consume the same route windows and process-wide ceiling as the legacy routes.
       if (match?.route.privacyScope !== undefined) {
         void privacy(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.paperScope !== undefined) {
         void paper(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.listingScope !== undefined) {
         void listing(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.supportScope !== undefined) {
         void support(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.creatorScope !== undefined) {
         void creator(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.moderationScope !== undefined) {
         void moderation(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.walletTrackingScope !== undefined) {
         void walletTracking(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.searchScope !== undefined) {
         void search(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.notifyScope !== undefined) {
         void notifications(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.socialScope !== undefined) {
         void social(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.marketScope !== undefined) {
         void market(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.r2Scope !== undefined) {
         void r2(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
 
       if (match?.route.r1Scope !== undefined) {
         void r1(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
@@ -468,7 +586,7 @@ export function createServer(options: ServerOptions): Server {
       if (match?.route.launchpadScope !== undefined) {
         // New asynchronous handlers share the existing request id, metrics and JSON response writer.
         void launchpad(req, url, match, at, requestId).then((response) => {
-          json(res, response.status, response.body, response.headers);
+          reply(response);
         }).catch(() => fail());
         return;
       }
@@ -506,7 +624,12 @@ export function createServer(options: ServerOptions): Server {
         return;
       }
       if (match === null) {
-        json(res, 404, apiError("not_found", "no route matches this request", requestId), headers);
+        if (allow.length > 0) {
+          json(res, 405, apiError("bad_request", "method not allowed", requestId),
+            { ...headers, allow: allow.join(", "), "cache-control": "no-store" });
+        } else {
+          json(res, 404, apiError("not_found", "no route matches this request", requestId), headers);
+        }
         return;
       }
 
@@ -518,6 +641,10 @@ export function createServer(options: ServerOptions): Server {
         fail("bad_request");
         return;
       }
+
+      // The legacy read-only dispatcher does not parse bodies. Refuse framed
+      // bodies instead of accepting unbounded input on these routes.
+      if (hasFramedBody(req)) { transportFailure(400, "unexpected request body"); return; }
 
       if (match.route.intelScope !== undefined) {
         const result = readIntel(options.intel, url, match, at, requestId);
@@ -546,6 +673,38 @@ export function createServer(options: ServerOptions): Server {
       fail();
     }
   }));
+
+  server.setTimeout(limits.idleTimeoutMs);
+  // Never silently truncate headers at the count boundary. The parser's finite
+  // byte ceiling bounds the list and permits duplicate-header validation.
+  server.maxHeadersCount = 0;
+
+  // Suppress Node's automatic interim 100 response. Unsupported Expect values
+  // go through the same quota, error-envelope and security-header boundary.
+  server.on("checkContinue", (req, res) => server.emit("request", req, res));
+  server.on("checkExpectation", (req, res) => server.emit("request", req, res));
+
+  // Parser-level failures have no trustworthy request/origin. Use a fixed
+  // public envelope, common security headers and closure, never raw parser
+  // bytes or exception details. Do not interleave with an active response.
+  server.on("clientError", (error, socket) => {
+    if (socket.destroyed || !socket.writable || closingSockets.has(socket) || activeSockets.has(socket) ||
+        (error as NodeJS.ErrnoException).code === "ECONNRESET") {
+      socket.destroy();
+      return;
+    }
+    closingSockets.add(socket);
+    const code = (error as NodeJS.ErrnoException).code;
+    const status = code === "HPE_HEADER_OVERFLOW" ? 431 : code === "ERR_HTTP_REQUEST_TIMEOUT" ? 408 : 400;
+    const message = status === 431 ? "request headers too large" : status === 408 ? "request timed out" : "invalid request";
+    const requestId = newRequestId();
+    const body = JSON.stringify(apiError("bad_request", message, requestId));
+    const fields = { ...security.headers(), "x-request-id": requestId, connection: "close",
+      "cache-control": "no-store", "content-type": "application/json; charset=utf-8",
+      "content-length": String(Buffer.byteLength(body)) };
+    socket.end(`HTTP/1.1 ${status} ${status === 431 ? "Request Header Fields Too Large" : status === 408 ? "Request Timeout" : "Bad Request"}\r\n` +
+      Object.entries(fields).map(([name, value]) => name + ": " + value).join("\r\n") + "\r\n\r\n" + body);
+  });
 
   // graceful shutdown waits on this; see shutdown.ts
   // configurable so a test can simulate a stuck request without a second server implementation
