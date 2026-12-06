@@ -141,5 +141,77 @@
     "partId": "R3-G3-005",
     "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
     "commit": null
+  },
+  {
+    "id": "R3-G4-001",
+    "severity": "medium",
+    "title": "Full F4 deterministic vector, V2 and contract matrix incomplete",
+    "files": [
+      "packages/frontier-reconcile/test/guard-matrix.synthetic.test.ts:32",
+      "packages/frontier-reconcile/test/reconciliation-vectors.synthetic.test.ts:63",
+      "scripts/frontier-reconcile-kit.synthetic.mjs:13",
+      "docs/frontier/reconciliation.md:556"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G4-001",
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G4-002",
+    "severity": "medium",
+    "title": "F4 independent full-state model and scheduled prefix qualification incomplete",
+    "files": [
+      "packages/frontier-reconcile/test/reference-model.synthetic.test.ts:14",
+      "packages/frontier-reconcile/test/reference-model.synthetic.test.ts:36",
+      "packages/frontier-reconcile/test/guard-matrix.synthetic.test.ts:41",
+      "docs/frontier/reconciliation.md:597"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G4-002",
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G4-003",
+    "severity": "medium",
+    "title": "Composition lane boundary and P13 integration evidence incomplete",
+    "files": [
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:48",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:297",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:324",
+      "docs/frontier/reconciliation.md:610"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G4-003",
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G4-004",
+    "severity": "medium",
+    "title": "Composed continuous balance witness lacks selected-store process-loss qualification",
+    "files": [
+      "packages/frontier-e2e/test/history.synthetic.ts:15",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:292",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:353",
+      "docs/frontier/E2E-SYNTHETIC.md:15"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G4-004",
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
+    "commit": null
   }
 ]
