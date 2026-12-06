@@ -114,6 +114,7 @@ Code written and tests passing do not establish independent review or production
 | [wave4-86](wave4-86-recon-owner-decision-fence.md) | 2026-12-05 | `8853b84` | 3,868 / 3,733 / 135 / 0 | pass — the shared recon fence denies all unanswered decisions in every profile, validates packaged decision evidence, and has a deterministic call-site register; no protected call sites were installed. |
 | [wave4-87](wave4-87-skip-records-and-stop-taxonomy.md) | 2026-12-05 | `5a3ce06` | 3,868 / 3,733 / 135 / 0 | pass — runner skip records, redaction, STOP classification and generated skip-run visibility are implemented; all three historical skips are recorded as unverified inferences. |
 | [wave4-88](wave4-88-f13-recon-fixes.md) | 2026-12-06 | `a436d68` | 3,946 / 3,812 / 134 / 0 | pass — both recon findings have regression-backed fixes; independent review remains pending for A27. |
+| [wave4-89](wave4-89-review-g2-f1.md) | 2026-12-06 | pending runner commit | 3,958 / 3,824 / 134 / 0 | pass-with-limitations — review complete for both policies; G2 model verdict fail on qualification-evidence gaps. The A02 derivation matches, existing tests pass, and no gate is passed by this review. |
 | [astra-A01](astra-A01-gates-and-boundary.md) | 2026-12-04 | `ae651ed` | 2,625 / 2,539 / 86 / 0 | pass — Build @bark/frontier-gates: owner-decision and assumption gates, profile and clu |
 | [astra-A02](astra-A02-f1-curve-engine.md) | 2026-12-04 | `2c8f72f` | unknown / unknown / unknown / unknown | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState. |
 | [astra-A02c](astra-A02c-f1-curve-engine-rework.md) | 2026-12-05 | `d8d99bf` | 3,883 / 3,748 / 135 / 0 | pass-with-limitations — both candidates run in the test profile. The v1 property domain and two v1 exact-policy contract cases cannot represent the design. |
@@ -160,7 +161,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A23c](astra-A23c-localnet-harness-rework.md) | 2026-12-05 | `b2a8890` | 3,871 / 3,736 / 135 / 0 | pass — cached Agave ran the synthetic localnet lifecycle and the A12b controller corpus. |
 | [astra-A24](astra-A24-f13-fixes-ledger.md) | 2026-12-06 | `c052942` | 3,951 / 3,817 / 134 / 0 | pass — F13-ASTRA-001 and F13-ASTRA-007 have passing synthetic regressions and await independent review. |
 | [astra-A25](astra-A25-f13-fixes-f11-measurement.md) | 2026-12-06 | `b82ec6b` | unknown / unknown / unknown / unknown | pass — F13-ASTRA-004, 005 and 006 are fixed pending independent review. |
-| [astra-A26](astra-A26-f13-fixes-provenance-ui-compliance.md) | 2026-12-06 | pending runner commit | 3,958 / 3,824 / 134 / 0 | pass — F13-ASTRA-009, 010 and 011 are fixed pending independent review. |
+| [astra-A26](astra-A26-f13-fixes-provenance-ui-compliance.md) | 2026-12-06 | `a21a2e8` | 3,958 / 3,824 / 134 / 0 | pass — F13-ASTRA-009, 010 and 011 are fixed pending independent review. |
 
 ## Skip records
 

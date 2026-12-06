@@ -1,0 +1,57 @@
+[
+  {
+    "id": "R3-G2-001",
+    "severity": "medium",
+    "title": "Capped F1 quotes lose the reserve-stage rounding and cap-excess witness",
+    "files": [
+      "packages/frontier-curve/src/engine.ts:12",
+      "packages/frontier-curve/src/engine.ts:145",
+      "packages/frontier-curve/src/engine.ts:150",
+      "docs/frontier/curve-engine-and-final-fill.md:270"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G2-001",
+    "statusSource": "docs/audit/R3-REVIEW-G2.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G2-002",
+    "severity": "medium",
+    "title": "F1 property coverage and independent floor optimality are not enforced",
+    "files": [
+      "packages/frontier-curve/test/engine.synthetic.test.ts:89",
+      "packages/frontier-curve/test/engine.synthetic.test.ts:105",
+      "packages/frontier-curve/test/engine.synthetic.test.ts:115",
+      "scripts/frontier-curve-contract.synthetic.mjs:28"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G2-002",
+    "statusSource": "docs/audit/R3-REVIEW-G2.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G2-003",
+    "severity": "medium",
+    "title": "The F1 suite does not pin the complete design boundary and differential vectors",
+    "files": [
+      "packages/frontier-curve/test/engine.synthetic.test.ts:36",
+      "packages/frontier-curve/test/engine.synthetic.test.ts:64",
+      "packages/frontier-curve/test/engine.synthetic.test.ts:135",
+      "docs/frontier/F1-POLICY-COMPARISON.md:24",
+      "docs/frontier/curve-engine-and-final-fill.md:389"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G2-003",
+    "statusSource": "docs/audit/R3-REVIEW-G2.md#findings-and-required-follow-up",
+    "commit": null
+  }
+]
