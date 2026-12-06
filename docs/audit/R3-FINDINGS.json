@@ -584,10 +584,10 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-G8-005",
-    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A29-fix-r3-findings-f2-f11.md#implementation-and-regressions",
+    "commit": "self"
   },
   {
     "id": "R3-G9-001",

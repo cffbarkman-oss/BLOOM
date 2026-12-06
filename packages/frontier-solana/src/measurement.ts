@@ -189,7 +189,7 @@ export function researchReport(window: Window, trades: readonly RecordedTrade[],
   return freezeReport({
     ...provenance,
     verdict: issues.length || metrics.status !== "observed" ? "incomplete" : "clean", issues: issues.map(issue => ({ ...issue, provenance })),
-    schemaVersion: 2n, baselineLane: "rpc", assumption: assumption.id, status: assumption.status, window: { ...window },
+    schemaVersion: 2n, baselineLane: "rpc", assumption: assumption.id, status: assumption.status, window: { ...window, provenance },
     opening: { ...metrics, provenance },
     baseline: { provenance, ...cohorts(rows, provenance),
       attemptsPerIntent: rows.map(r => ({ provenance, intent: r.id, attempts: r.attempts })) },
@@ -221,6 +221,13 @@ function freezeReport<T>(value: T): T {
 }
 
 type Report = ReturnType<typeof researchReport>;
+export function validateWindowProvenance(window: Pick<Report["window"], "chain" | "provenance">, profile: Profile): void {
+  if (!["test", "localnet", "devnet"].includes(profile) || window?.chain !== "synthetic" ||
+      !isDeepStrictEqual(window.provenance, simulationProvenance(profile))) {
+    throw new TypeError("Invalid F11 window provenance");
+  }
+}
+
 export function validateReportProvenance(report: Report): void {
   if (report?.synthetic !== true || report.environment !== "simulation" ||
       !["test", "localnet", "devnet"].includes(report.profile) || report.cluster !== "synthetic" ||
@@ -228,6 +235,7 @@ export function validateReportProvenance(report: Report): void {
       report.lane !== "rpc" || report.baselineLane !== report.lane || report.devnet?.status !== "unavailable") {
     throw new TypeError("Invalid F11 report provenance");
   }
+  validateWindowProvenance(report.window, report.profile);
   const expected = simulationProvenance(report.profile);
   const groups = [report.baseline, ...report.comparisons];
   const evidence = [report.opening, ...report.issues, ...report.baseline.attemptsPerIntent,

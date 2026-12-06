@@ -209,3 +209,9 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-fees/ | b66dd892c5944dff1abec1080d19a768e198675a636604011e90800e381abcbb | self | A28 synthetic expense projections and fee and review witnesses | frontier review: pending |
 | whole:packages/frontier-e2e/ | 62a2250503bbac8e9a7d0024424a276389cfecd41f4d96403d876047081d096c | self | A28 synthetic scoped composition and both-route restart witnesses | frontier review: pending |
 | whole:packages/frontier-ledger/ | 558f782dc27fe8ba789434c3f2963807808ea49d98f2d744c2290dfc81acd057 | self | A28 synthetic funded zero-holder and replay witnesses | frontier review: pending |
+| whole:packages/frontier-curve/ | 190361fa0f40fad7165232514ce61fe0b61414d1f61bb77026deaa670f0afc25 | self | A29 synthetic signed ceiling and recorded inventory | frontier review: pending |
+| whole:packages/frontier-solana/ | 234d08fc057594f49f6ca427287fcb0f6f4dc75329efffa81794ea2830267425 | self | A29 detached F11 window provenance | frontier review: pending |
+| whole:packages/frontier-liquidity/ | 5014b358e57d1189b801d68e608e07d76db0a5df79f297f10dce3c1f6a7534cb | self | A29 confirmed localnet fee-transfer rollback | frontier review: pending |
+| whole:packages/frontier-localnet/ | 3dbb1a15b456e660a0ce75d4f4f4809a58fd0943e897b23fff80301ba8669192 | self | A29 fixture and validator identity retention scope | frontier review: pending |
+| whole:packages/frontier-migration/ | 06f16095bd0c0910e77d0c7b14e4c8c5d59df2e4b17c0ec567bb62ddce218d9d | self | A29 synthetic receipt-bound post-effect history | frontier review: pending |
+| whole:packages/frontier-e2e/ | 7e6f3e250d6e5141d8b17c4b5167f451969e13d75507454fc97d6eadea7a7c96 | self | A29 pin extended migration receipt declaration | frontier review: pending |

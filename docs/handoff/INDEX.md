@@ -173,7 +173,8 @@ Code written and tests passing do not establish independent review or production
 | [astra-A25](astra-A25-f13-fixes-f11-measurement.md) | 2026-12-06 | `b82ec6b` | unknown / unknown / unknown / unknown | pass — F13-ASTRA-004, 005 and 006 are fixed pending independent review. |
 | [astra-A26](astra-A26-f13-fixes-provenance-ui-compliance.md) | 2026-12-06 | `a21a2e8` | 3,958 / 3,824 / 134 / 0 | pass — F13-ASTRA-009, 010 and 011 are fixed pending independent review. |
 | [astra-A27](astra-A27-review-sol-gates-and-recon-r3.md) | 2026-12-06 | `54e95ed` | 3,958 / 3,824 / 134 / 0 | pass-with-limitations — both F13 recon fixes confirmed. Six new Sol findings remain open. Human review and owner decisions remain pending. |
-| [astra-A28](astra-A28-fix-r3-findings-f1-f5.md) | 2026-12-06 | pending runner commit | 3,968 / 3,834 / 134 / 0 | pass-with-limitations — synthetic curve and fee corrections await independent review. Store, reference-model, contract and integration evidence remains outstanding. |
+| [astra-A28](astra-A28-fix-r3-findings-f1-f5.md) | 2026-12-06 | `97ed2ee` | 3,968 / 3,834 / 134 / 0 | pass-with-limitations — synthetic curve and fee corrections await independent review. Store, reference-model, contract and integration evidence remains outstanding. |
+| [astra-A29](astra-A29-fix-r3-findings-f2-f11.md) | 2026-12-06 | pending runner commit | 3,975 / 3,841 / 134 / 0 | pass-with-limitations — Synthetic F2 reporting, F8 receipt history, F11 window provenance and localnet rollback addressed. Native evidence, durable recovery and independent reviews remain open. |
 
 ## Skip records
 

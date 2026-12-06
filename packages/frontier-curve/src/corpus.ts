@@ -40,7 +40,7 @@ export function assessRecorded(path: Path, candidates: readonly RecordedCandidat
   }
   const count = { finalFills: 0, migrations: 0, negatives: 0 };
   return { lane: "recorded" as const, synthetic: false as const, profile: "devnet" as const, path,
-    candidates, count, deficit: shortfall(count), verdict: "unqualified" as const,
+    discovery: { status: "not-scanned" as const, count: null }, candidates, count, deficit: shortfall(count), verdict: "unqualified" as const,
     missing: ["reviewed deployment/configuration binding", "finalized pre/post state and instruction",
       "independent integer predictions and per-asset effects", "both directions and applicable boundary partitions"],
     requiredResetReplays: 3, requiredPerSupportedMode: 10 };
@@ -105,6 +105,7 @@ export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
   const trades = [];
   const boundaries = { width: false, permission: false, inventoryBeforeThreshold: false,
     thresholdBeforeInventory: false, belowCap: false, overCap: false };
+  const fractionalCeilings = { engineR: 0, engineI: 0 };
   let sells = 0;
   for (const entry of entries) {
     validate(entry);
@@ -121,8 +122,17 @@ export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
     distinct.push(entry);
     const { pre, instruction: ix, observed } = entry;
     const prediction = adapters[path].predict(pre, ix);
-    if (ix.kind === "trade") comparisons.push(compareTrade(entry, ix, prediction));
     const failure = mismatch(entry, prediction);
+    if (ix.kind === "trade") {
+      const comparison = compareTrade(entry, ix, prediction);
+      comparisons.push(comparison);
+      if (!failure && observed.status === "fill" && ix.mode === "exact-out") {
+        for (const policy of ["engineR", "engineI"] as const) {
+          const engine = comparison[policy];
+          if (engine.status === "fill" && engine.rounding.residual.numerator > 0n) fractionalCeilings[policy]++;
+        }
+      }
+    }
     if (failure) { failures.push(failure); continue; }
     if (observed.status === "migration") count.migrations++;
     else if (observed.status !== "fill") {
@@ -162,10 +172,10 @@ export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
   }
   const deficit = shortfall(count);
   const complete = Object.values(deficit).every(n => n === 0) && modes.every(mode => perMode[mode] >= 10) && sells > 0
-    && Object.values(boundaries).every(Boolean) && comparisons.every(c =>
+    && Object.values(fractionalCeilings).every(n => n > 0) && Object.values(boundaries).every(Boolean) && comparisons.every(c =>
       c.engineR.status !== "unrepresentable-state" && c.engineI.status !== "unrepresentable-state");
   const verdict: "synthetic-pass" | "synthetic-fail" | "synthetic-incomplete" =
     failures.length ? "synthetic-fail" : complete ? "synthetic-pass" : "synthetic-incomplete";
   return { lane: "synthetic" as const, synthetic: true as const, profile: "test" as const,
-    path, verdict, count, deficit, perMode, sells, boundaries, failures, trades, comparisons };
+    path, verdict, count, deficit, perMode, sells, boundaries, fractionalCeilings, failures, trades, comparisons };
 }

@@ -221,3 +221,50 @@ test("M10 all 4096 combinations of scoped completion evidence",()=>{
     assert.equal(s.step()==="graduate",mask===4095,"completion mask "+mask);
   }
 });
+
+test("an observed prefix without a matching rights witness blocks later synthetic admission", () => {
+  for (const actor of ["local", "external"] as const) {
+    const s = fixture();
+    if (actor === "local") dispatch(s);
+    s.observe("install", { actor });
+    Reflect.deleteProperty(s.ports, "postEffect");
+    if (actor === "external") assert.equal(s.step(), "observe-external");
+    else assert.equal(s.step(), "close");
+    const observed = s.journal.checkpoint().at(-1)!;
+    assert.equal(observed.receipt?.occurrence, "install-tx");
+    assert.equal(Reflect.get(observed, "postEffect"), null);
+    s.restart();
+    assert.equal(s.step(), "F7-unqualified");
+    assert.equal(s.journal.checkpoint().length, actor === "local" ? 5 : 1);
+  }
+});
+
+test("a failed receipt keeps a detached checkpoint of the fixture rights", () => {
+  const s = fixture();
+  dispatch(s);
+  s.observe("install", { outcome: "finalized-no-success", cost: 1n });
+  assert.equal(s.step(), "failure");
+  const failed = s.journal.checkpoint().at(-1)!;
+  assert.ok(failed.postEffect);
+  assert.deepEqual(failed.postEffect.receipt, failed.receipt);
+  assert.deepEqual(failed.postEffect.rightsAfter, s.binding.rights);
+  failed.postEffect.receipt.cost = 9n;
+  assert.equal(s.journal.checkpoint().at(-1)?.postEffect?.receipt.cost, 1n);
+});
+
+test("a witness from another receipt or rights scope leaves the observed prefix held", () => {
+  for (const mismatch of ["receipt", "rights"] as const) {
+    const s = fixture();
+    const witness = s.ports.postEffect!;
+    s.ports.postEffect = receipt => {
+      const proof = witness(receipt)!;
+      if (mismatch === "receipt") proof.receipt.occurrence = "other-occurrence";
+      else proof.rightsAfter = { ...proof.rightsAfter, project: "other-project" };
+      return proof;
+    };
+    close(s, "install");
+    assert.equal(s.journal.checkpoint().at(-1)?.postEffect, null);
+    s.ports.postEffect = witness;
+    assert.equal(s.step(), "F7-unqualified");
+  }
+});

@@ -414,7 +414,7 @@ test("composition pins every participating workspace contract version", () => {
     ["reconcile", "journal.synthetic", "c0062d2027b179dc14fa3715c2fd138f5debbd7ac61f25602311892a60bb14ab"],
     ["ledger", "session", "af780cd030a96efa98c89ca808773e5a35a5926b662a470480b50cfc70202a45"],
     ["ledger", "clock", "061e3be0bbb00e9ca154b3ab089eef968d006d4520963e414ae9ebb5b1fd9d4d"],
-    ["migration", "coordinator.synthetic", "b88fef8d53d88d6e14b8f9e66a3083eaccd3d6eabdeb1b2de7ba78555b4104a3"],
+    ["migration", "coordinator.synthetic", "eaa698e5aea72b18876b72bdb578c372b204c716369eb4b8b8e01024c764ac81"],
     ["compliance", "hooks", "56228320bc1f3ac4a6d641cc8895457beca05ed8608833a3acf6c3a45920067c"],
   ] as const;
   for (const [name, contract, hash] of contracts) {

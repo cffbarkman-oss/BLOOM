@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { InvalidFeeEvidence, replayPrerequisite } from "../src/conduct.js";
-import { researchReport, serializeReport, validateReportProvenance } from "../src/measurement.js";
+import { researchReport, serializeReport, validateReportProvenance, validateWindowProvenance } from "../src/measurement.js";
 import { intents, trades, window } from "./fixtures/opening.synthetic.js";
 
 const trade = trades[0];
@@ -99,4 +99,20 @@ test("every F11 activation path denies Q04 in non-test execution profiles", () =
       { env: { BARK_FRONTIER_PROFILE: profile, BARK_FRONTIER_F11: profile }, encoding: "utf8" });
     assert.equal(child.status, 0, child.stderr);
   }
+});
+
+test("detached F11 windows retain checked provenance through serialization", () => {
+  const report = researchReport(window, [trade], [claim]);
+  const parsed = JSON.parse(serializeReport(report));
+  assert.deepEqual(parsed.window.provenance, parsed.opening.provenance);
+  validateWindowProvenance(parsed.window, "test");
+  assert.throws(() => validateWindowProvenance(parsed.window, "localnet"), /provenance/);
+  for (const key of Object.keys(parsed.opening.provenance)) {
+    const changed = structuredClone(parsed);
+    delete changed.window.provenance[key];
+    assert.throws(() => validateWindowProvenance(changed.window, "test"), /provenance/);
+    assert.throws(() => validateReportProvenance(changed), /provenance/);
+  }
+  parsed.window.chain = "devnet";
+  assert.throws(() => validateReportProvenance(parsed), /provenance/);
 });

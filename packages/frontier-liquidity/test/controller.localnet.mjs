@@ -45,7 +45,7 @@ function instruction(op, keys, data=[], stateSigner=false) {
     ro(authority),ro(TOKEN_PROGRAM),...keys],data:Uint8Array.of(op,...data)};
 }
 const commitment={commitment:"confirmed"};
-async function submit(ixs,expected=null,errorIndex=0) {
+async function submit(ixs,expected=null,errorIndex=0,commitFailure=false) {
   const hash=(await rpc("getLatestBlockhash",[commitment])).value.blockhash;
   const m=compileMessage(ixs,payer.address,decodeBase58(hash));
   const signatures=m.keys.slice(0,m.numRequiredSignatures).map(k=>{
@@ -57,7 +57,17 @@ async function submit(ixs,expected=null,errorIndex=0) {
   if (expected !== null) {
     const sim=await rpc("simulateTransaction",[wire,{...commitment,encoding:"base64",sigVerify:true}]);
     assert.deepEqual(sim.value.err,{InstructionError:[errorIndex,{Custom:expected}]},JSON.stringify(sim.value.logs));
-    return;
+    if (!commitFailure) return;
+    const sig=await rpc("sendTransaction",[wire,{encoding:"base64",skipPreflight:true}]);
+    for (let attempt=0;attempt<100;attempt++) {
+      const status=(await rpc("getSignatureStatuses",[[sig]])).value[0];
+      if (["confirmed","finalized"].includes(status?.confirmationStatus)) {
+        assert.deepEqual(status.err,sim.value.err);
+        return status.slot;
+      }
+      await delay(100);
+    }
+    throw Error("Local rollback confirmation timeout");
   }
   const sig=await rpc("sendTransaction",[wire,{encoding:"base64",preflightCommitment:"confirmed"}]);
   await session.confirm(sig, payer.address);
@@ -91,11 +101,21 @@ try {
   assert.equal((await rpc("getAccountInfo",[vault,commitment])).value,null);
   await submit([{programId:loader,keys:[rw(programData),signer(payer.address)],data:Uint8Array.of(4,0,0,0)}]);
   assert.equal((await read(programData))[12],0);
+  const claim=(amount,to=intake)=>instruction(1,[rw(fees),rw(to)],u64(amount));
+  // The empty fee reserve rejects this one-unit SPL transfer. Confirm that
+  // the failed transaction also rolls back the preceding vault admission.
+  const rollbackAccounts = [state.address,vault,source,fees,intake,successor,programData];
+  const snapshot = async (minContextSlot = 0) => (await rpc("getMultipleAccounts",
+    [rollbackAccounts,{...commitment,encoding:"base64",minContextSlot}])).value;
+  const beforeAdmission = await snapshot();
+  const failedSlot = await submit([...admission,claim(1n)],1,3,true);
+  assert.ok(Number.isSafeInteger(failedSlot));
+  assert.deepEqual(await snapshot(failedSlot),beforeAdmission);
   await submit([...admission,{programId:TOKEN_PROGRAM,keys:[rw(feeSource),rw(fees),signer(payer.address)],data:Uint8Array.of(3,...u64(15n))}]);
   assert.equal(await balance(source),0n);
   assert.equal(await balance(vault),100n);
   await observe(vault,0n);
-  const claim=(amount,to=intake)=>instruction(1,[rw(fees),rw(to)],u64(amount));
+
   await submit([claim(3n,feeSource)],8);
   await submit([claim(3n)]);
   await observe(vault,3n);
@@ -120,7 +140,7 @@ try {
     "rent",String(bytes),"--lamports"], {encoding:"utf8"}).trim();
   console.log(JSON.stringify({...label,programSha256:binding.binaryHash,elfBytes,
     programDataRentEstimate:rent(elfBytes+45),programAccountRentEstimate:rent(36),
-    mutableAdmission:"denied",sealed:true,successorUnits:"100",claimedUnits:"10",quarantinedUnits:"5"}));
+    failedFeeTransferRollback:"confirmed",mutableAdmission:"denied",sealed:true,successorUnits:"100",claimedUnits:"10",quarantinedUnits:"5"}));
 } finally {
   await session.stop();
 }

@@ -30,6 +30,7 @@ export function fixture(route: Binding["route"] = "dbc-damm-v2") {
     deductions:structuredClone(plan.reserves.flatMap(r=>r.deductions)),initialOccurrence:"migration",finalizedMatched:true};
   let receipt: Receipt | undefined;
   const ports: Ports = {fill:()=>fill,plan:()=>plan,protected:()=>"restricted",availability:()=>"enabled",
+    postEffect: observed => ({...label,receipt:structuredClone(observed),rightsAfter:structuredClone(reviewed)}),
     destination:{assess: contract => isDeepStrictEqual(contract,reviewed) ? "synthetic-bound" : "denied"},
     observe:(_binding,node)=>receipt?.node === node ? receipt : undefined,completion:()=>proof};
   const open = MigrationJournal.ledger();

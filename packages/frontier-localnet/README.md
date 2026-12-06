@@ -19,3 +19,5 @@ G7 infrastructure review is open. The test profile admits local fixtures. Other 
 ## Tests
 
 The workspace suite exercises selection and refusal offline. Run the loopback integration with `BARK_LOCALNET=1 npm run test:localnet` after building. See the [localnet runbook](../../docs/frontier/LOCALNET.md).
+
+The in-memory signer belongs to the application fixture. Agave can write infrastructure identity files in the private temporary ledger. Normal session cleanup removes the ledger. An abrupt host or process loss can leave it on disk. The genesis loader checks bind the initial controller build. Session-wide program admission and independently approved toolchain digests remain open.

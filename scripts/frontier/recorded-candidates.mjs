@@ -1,15 +1,21 @@
-import { existsSync } from "node:fs";
+import { lstatSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { candidatePrograms } from "../devnet-programs.mjs";
 import { readProgramCorpus } from "../recorded-corpus.mjs";
 
-export function readRecordedCandidates(path) {
+export function readRecordedInventory(path, root = new URL("../../fixtures/recorded/devnet/", import.meta.url)) {
+  const programs = [];
   const candidates = [];
   for (const program of Object.values(candidatePrograms)) {
     if (program.name.startsWith("Meteora") !== (path === "dbc-damm")) continue;
-    const directory = fileURLToPath(new URL("../../fixtures/recorded/devnet/" + program.id, import.meta.url));
-    if (!existsSync(directory)) continue;
-    for (const { fixture, classification, observations, recordSha256 } of readProgramCorpus(directory, program.id).records) {
+    const directory = fileURLToPath(new URL(program.id, root));
+    if (!lstatSync(directory, { throwIfNoEntry: false })) {
+      programs.push({ program: program.id, status: "unavailable", count: null });
+      continue;
+    }
+    const { records } = readProgramCorpus(directory, program.id);
+    programs.push({ program: program.id, status: "manifest-checked", count: records.length });
+    for (const { fixture, classification, observations, recordSha256 } of records) {
       candidates.push({ lane: "recorded", synthetic: false, profile: "devnet", path, id: fixture.signature,
         program: program.id, slot: fixture.slot, recordSha256, classification,
         pre: fixture.preTokenBalances, instructionWitnesses: observations, post: fixture.postTokenBalances,
@@ -17,5 +23,11 @@ export function readRecordedCandidates(path) {
         admission: "missing-bound-state-and-intent" });
     }
   }
-  return candidates;
+  const complete = programs.length > 0 && programs.every(program => program.status === "manifest-checked");
+  return { candidates, discovery: { status: complete ? "manifest-checked" : "incomplete",
+    count: complete ? candidates.length : null, programs } };
+}
+
+export function readRecordedCandidates(path) {
+  return readRecordedInventory(path).candidates;
 }

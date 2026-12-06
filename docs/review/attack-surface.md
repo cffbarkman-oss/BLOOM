@@ -317,6 +317,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs)
 - [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs)
 - [scripts/frontier/recorded-candidates.mjs](../../scripts/frontier/recorded-candidates.mjs)
+- [scripts/frontier/recorded-inventory.synthetic.test.mjs](../../scripts/frontier/recorded-inventory.synthetic.test.mjs)
 - [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
@@ -965,7 +966,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |
 | [packages/frontier-solana/src/conduct.ts](../../packages/frontier-solana/src/conduct.ts) | `validateFees` |
 | [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments`, `decodeRaydiumInstruction` |
-| [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `validateReportProvenance` |
+| [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `validateReportProvenance`, `validateWindowProvenance` |
 | [packages/frontier-wallet/src/gate.ts](../../packages/frontier-wallet/src/gate.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-wallet/src/proof.ts](../../packages/frontier-wallet/src/proof.ts) | `BigInt`, `Buffer.from` |
 | [packages/frontier-wallet/src/session.ts](../../packages/frontier-wallet/src/session.ts) | `Buffer.from`, `JSON.stringify` |

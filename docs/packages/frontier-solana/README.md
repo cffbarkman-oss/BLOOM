@@ -23,3 +23,5 @@ Markers for this package are recorded in the [Frontier TODO registry](../../fron
 ## Tests
 
 Offline tests cover argument decoding, fixed-account plans, recorded devnet parity, conduct measurements and a test-only pause registry. The pause fixtures use an artificial layout. The deployed pause state stays unknown pending G7. Synthetic cases carry `synthetic: true`. Recorded devnet fixtures carry `recorded: true` and `synthetic: false`.
+
+The F11 opening window carries its own immutable simulation provenance. Detached consumers can check it against the expected profile with the internal window validator. Report serialization checks the window and measurement rows both before encoding and after JSON decoding.

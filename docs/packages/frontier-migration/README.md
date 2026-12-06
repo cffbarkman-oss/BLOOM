@@ -19,3 +19,5 @@ Q01 and independent G7 review remain open. Activating F08 or importing the root 
 ## Tests
 
 After the workspace build, run `node --test packages/frontier-migration/dist/test/*.test.js`. M01–M19 use test-profile synthetic facts and receipts. See the [A13b handoff](../../handoff/astra-A13b-f8-coordinator-deny-default.md) for native evidence gaps.
+
+Each observed external, closed or failed synthetic receipt retains a detached post-effect witness, or an explicit null when the witness is missing or mismatched. New admission and graduation hold across worker restarts if any retained prefix lacks that evidence. The test port supplies fixture rights. Independent chain-derived F7 custody and historical rights evidence remains outstanding.

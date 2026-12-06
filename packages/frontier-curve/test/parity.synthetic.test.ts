@@ -19,7 +19,7 @@ test("both candidate paths exercise complete synthetic cohorts, three finishing 
     assert.deepEqual(Object.values(report.perMode), [40, 40, 40]);
     assert.equal(report.verdict, "synthetic-pass");
     if (path === "dbc-damm") assert(report.trades.some(row => row.nativeMinusIdealNumerator < 0n));
-    assert.equal(report.trades.length, path === "dbc-damm" ? 165 : 160);
+    assert.equal(report.trades.length, path === "dbc-damm" ? 166 : 161);
   }
 });
 
@@ -116,4 +116,33 @@ test("an F1 snapshot without the required backing has no comparable delta", asyn
   assert.equal(comparisons[0].engineR.status, "unrepresentable-state");
   assert.equal(comparisons[0].engineI.status, "unrepresentable-state");
   assert.equal(comparisons[0].engineIMinusEngineR, null);
+});
+
+test("both default paths retain the scale-42 ten-base exact-output ceiling witness", async () => {
+  for (const path of paths) {
+    const entries = await generate(path);
+    const report = runSynthetic(path, entries);
+    const witness = report.comparisons.find(row => row.instruction.mode === "exact-out" && row.instruction.target === 10n);
+    assert.ok(witness);
+    assert.equal(runSynthetic(path, entries.filter(row => row.id !== witness.id)).verdict, "synthetic-incomplete");
+    assert.equal(witness.debitAsset, "quote");
+    assert.equal(witness.receiptAsset, "base");
+    assert.equal(witness.adapter.status, "fill");
+    for (const [engine, numerator, denominator] of [
+      [witness.engineR, 51n, 101n], [witness.engineI, 1n, 2n],
+    ] as const) {
+      assert.equal(engine.status, "fill");
+      assert.equal(engine.debit, 3n);
+      assert.equal(engine.receipt, 10n);
+      assert.deepEqual(engine.rounding, { direction: "ceil-debit", sign: "positive", residual: { numerator, denominator } });
+    }
+  }
+});
+
+test("unscanned F2 discovery carries no measured inventory count", () => {
+  for (const path of paths) {
+    const result = assessRecorded(path, []);
+    assert.deepEqual(Reflect.get(result, "discovery"), { status: "not-scanned", count: null });
+    assert.equal(result.verdict, "unqualified");
+  }
 });

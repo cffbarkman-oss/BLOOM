@@ -29,3 +29,5 @@ After the workspace build, run `node --test packages/frontier-curve/dist/test/*.
 Run `node scripts/frontier/f15-calibration.synthetic.mjs` to fit the synthetic A10b training windows and measure held-out error by route and direction. The command also checks S80 candidate manifests. The public paper model remains `reference-naive`.
 
 Use `BARK_LONG_PROPERTIES=1 node --test packages/frontier-curve/dist/test/*.test.js` for the 12,000-case F1 run per policy (2,000 per seed). The [F1 comparison](../../frontier/F1-POLICY-COMPARISON.md) records the synthetic A02 endpoints and per-trade gaps.
+
+In both default F2 cohorts, the ten-base exact-output fixture costs 11 quote units with the venue adapter and 3 under either F1 policy. The signed ceiling residuals are +51/101 and +1/2 quote unit. Recorded discovery reports a count only when every expected program directory has a verified manifest. Partial or absent inventories leave that count null. Native F2 admission remains empty.

@@ -55,6 +55,14 @@ export async function generate(path: Path) {
       }
     }
   }
+  // Scale 42, venue reserves 252/252. Ten base costs ceil(2520/242)
+  // quote. The DBC segment ends at ceil(252 * Q / 242).
+  const pre = { ...opening(42n), threshold: 252n, inventory: 210n };
+  const sqrt = path === "dbc-damm" ? (252n * Q + 241n) / 242n : Q;
+  add(pre, { kind: "trade", side: "buy", mode: "exact-out", cap: 11n, target: 10n }, {
+    ...effect(pre, "fill"), debit: 11n, receipt: 10n,
+    post: { ...pre, base: 242n, quote: 263n, raised: 11n, inventory: 200n, sqrt },
+  }, pre.inventory);
   if (path === "dbc-damm") {
     const sdk = JSON.parse(readFileSync(new URL("../../../test/fixtures/sdk.synthetic.json", import.meta.url), "utf8"));
     if (sdk.synthetic !== true || sdk.profile !== "test" || sdk.source !== "synthetic-sdk-model") throw Error("SDK evidence labels");

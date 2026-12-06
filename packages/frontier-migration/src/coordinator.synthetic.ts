@@ -34,6 +34,10 @@ export interface Receipt extends Label {
   binding: Binding; node: string; reservation: number | null; actor: "local" | "external";
   outcome: "matched" | "proven-no-dispatch" | "unknown" | "finalized-no-success"; occurrence: string; payer: string; costAsset: string; cost: bigint;
 }
+interface PostEffect extends Label {
+  receipt: Receipt;
+  rightsAfter: RightsContract;
+}
 export interface Completion extends Label {
   projection: Projection; initial: readonly [bigint,bigint]; nativeSpot: readonly [bigint,bigint];
   deductions: readonly Leg[]; initialOccurrence: string; finalizedMatched: boolean;
@@ -45,6 +49,7 @@ export interface Ports {
   completion(binding: Binding): Completion | undefined;
   plan(binding: Binding): Plan | "unqualified";
   protected(binding: Binding, node: string): "restricted" | "unqualified";
+  postEffect?(receipt: Receipt): PostEffect | undefined;
   availability(binding: Binding, node: string): "enabled" | "paused" | "unknown";
   destination?: FeeDestinationPort;
 }
@@ -91,7 +96,7 @@ function completed(b: Binding, p: Plan, proof: Completion | undefined) {
 }
 
 type Phase = "reserve" | "sign" | "simulation" | "send" | "observe-external" | "close" | "failure" | "graduate" | "no-dispatch" | "uncertain";
-type Entry = Label & {phase: Phase; node: string; receipt?: Receipt};
+type Entry = Label & {phase: Phase; node: string; receipt?: Receipt; postEffect?: PostEffect | null};
 // One authoritative synthetic launch journal shared by every worker for this launch.
 // Workers cannot import a backup as a new authority or mutate a returned checkpoint.
 export class MigrationJournal {
@@ -139,8 +144,14 @@ export class MigrationJournal {
       if (!isDeepStrictEqual(binding,this.#binding)) return "binding-conflict";
       const revision = this.#entries.length;
       const append = (phase: Phase, node: string, receipt?: Receipt) => {
+        let protection: { postEffect?: PostEffect | null } = {};
+        if (receipt && (phase === "close" || phase === "failure" || phase === "observe-external")) {
+          const proof = ports.postEffect?.(structuredClone(receipt));
+          protection = { postEffect: proof && labelled(proof) && isDeepStrictEqual(proof.receipt,receipt) &&
+            isDeepStrictEqual(proof.rightsAfter,this.#binding.rights) ? proof : null };
+        }
         if (revision !== this.#entries.length) throw Error("journal conflict");
-        this.#entries.push(structuredClone({...label,phase,node,...(receipt ? {receipt} : {})}));
+        this.#entries.push(structuredClone({...label,phase,node,...(receipt ? {receipt} : {}),...protection}));
         cut(phase);
         return phase;
       };
@@ -157,7 +168,7 @@ export class MigrationJournal {
         if (!exactPlan(proposed,fill) || proposed.reserves[0].asset !== binding.mint ||
             (this.#plan && (!isDeepStrictEqual(proposed,this.#plan) || !isDeepStrictEqual(fill,this.#fill))))
           return "plan-conflict";
-        if (ports.protected(binding,target) !== "restricted") return "F7-unqualified";
+        if (this.#entries.some(entry => entry.postEffect === null) || ports.protected(binding,target) !== "restricted") return "F7-unqualified";
         if ((ports.destination ?? nativePorts.destination).assess(binding.rights) !== "synthetic-bound") return "F10-denied";
       };
       if (!node) {
