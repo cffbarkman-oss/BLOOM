@@ -376,3 +376,37 @@ test("a persisted mutation replay may never return a historical private response
   assert.ok(!JSON.stringify(replay.body).includes("Old private synthetic body"));
   check(await h.request("GET", "/social/profiles/synthetic-owner", "owner"), 404, "not_found");
 });
+
+test("social HTTP compliance refuses publication, edit and receipt replay outside test profiles", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const h = fixture(t);
+    check(await h.createProfile("owner"), 200);
+    check(await h.createProfile("follower"), 200);
+    const profileBody = { handle: "owner", displayName: "Synthetic owner", bio: "Synthetic bio", privacy: { visibility: "public" } };
+    const profileWrite = () => h.request("POST", "/social/profile", "owner", profileBody, ["synthetic-public-profile"]);
+    const associationWrite = () => h.request("POST", "/social/profile/wallet", "owner", { walletId: "synthetic-wallet", visible: true }, ["synthetic-association"]);
+    check(await profileWrite(), 200);
+    check(await associationWrite(), 200);
+    const body = { kind: "thesis", link: { kind: "asset", id: "synthetic-asset" }, text: "Synthetic publication", visibility: "public" };
+    const publish = (key: string) => h.request("POST", "/social/posts", "owner", body, [key]);
+    const id = recorded(await publish("synthetic-publish"));
+    const edit = () => h.request("POST", "/social/posts/" + id + "/edit", "owner", { text: "Synthetic edit", visibility: "public" }, ["synthetic-edit"]);
+    check(await edit(), 200);
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    check(await publish("synthetic-publish"), 501, "compliance-pending");
+    check(await publish("synthetic-new-publication"), 501, "compliance-pending");
+    check(await edit(), 501, "compliance-pending");
+    check(await profileWrite(), 501, "compliance-pending");
+    check(await associationWrite(), 501, "compliance-pending");
+    check(await h.request("GET", "/social/profiles/synthetic-owner", "follower"), 501, "compliance-pending");
+    check(await h.request("GET", "/social/posts/" + id, "follower"), 501, "compliance-pending");
+    for (const path of ["/social/feed/home", "/social/feed/asset/synthetic-asset", "/social/feed/profile/synthetic-owner"])
+      check(await h.request("GET", path, "follower"), 501, "compliance-pending");
+    check(await h.request("GET", "/social/profiles/synthetic-owner", "owner"), 200);
+    check(await h.request("GET", "/social/posts/" + id, "owner"), 200);
+    check(await h.request("GET", "/social/posts/" + id + "/history", "owner"), 200);
+  }
+});

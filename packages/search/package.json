@@ -20,9 +20,7 @@
     "@bark/market": "0.1.0",
     "@bark/messaging": "0.1.0",
     "@bark/project": "0.1.0",
-    "@bark/projection": "0.1.0"
-  },
-  "devDependencies": {
+    "@bark/projection": "0.1.0",
     "@bark/compliance": "0.1.0"
   }
 }

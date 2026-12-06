@@ -331,3 +331,38 @@ test("terminal legacy delisting also excludes cross-entity search", () => {
   legacy.delist(f.projectId, "owner-request", "legacy-admin", evidence.observedAt);
   none(t.query(f.mint)); none(t.query("CE"));
 });
+
+test("non-test source refresh and stale audience reads suppress Bark and unknown promotion, retain explicit external facts", () => {
+  const prior = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const t = setup(), finalized = projectionEvent("finalized");
+    t.setProjection(replay(finalized));
+    t.setMetadata({ ...metadata, origin: { status: "observed", evidence, value: { projectId: f.projectId, origin: "bark-launched" } } });
+    t.sources.projectionEvent(finalized);
+    const post = t.social.publish(author, { kind: "ruff", text: "Synthetic promotional spruce", link: { kind: "asset", id: f.mint }, visibility: "public" });
+    t.updateSocial();
+    assert.equal(t.query("CED").total, 2);
+    assert.equal(t.query("spruce").total, 1);
+    for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      none(t.query("CED"));
+      none(t.query("spruce"));
+      t.sources.refreshProject(f.projectId);
+      t.sources.refreshSocial({ kind: "post", id: post.id });
+      none(t.index.search("CED", { viewerId: viewer.principalId, canView: () => true }));
+      none(t.index.search("spruce", { viewerId: viewer.principalId, canView: () => true }));
+      t.setMetadata(metadata); // Unknown is not external or unrestricted.
+      t.sources.refreshProject(f.projectId);
+      none(t.query("CED"));
+      t.setMetadata({ ...metadata, origin: { status: "observed", evidence, value: { projectId: f.projectId, origin: "external" } } });
+      t.sources.refreshProject(f.projectId);
+      assert.equal(t.query("CED").total, 2);
+      t.setMetadata({ ...metadata, origin: { status: "observed", evidence, value: { projectId: f.projectId, origin: "bark-launched" } } });
+      none(t.query("CED"));
+    }
+  } finally {
+    if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prior;
+  }
+});

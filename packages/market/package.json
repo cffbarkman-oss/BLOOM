@@ -21,7 +21,9 @@
     "migrations",
     "sql"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@bark/compliance": "0.1.0"
+  },
   "devDependencies": {
     "@bark/api": "0.1.0",
     "@bark/projection": "0.1.0",

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
+import { requireReconCompliance } from "@bark/compliance";
 import { assertTime, requireRead } from "./moderation.js";
 import { FileCommunityRepository, InMemoryCommunityRepository } from "./repository.js";
 import type { CommunityRepository } from "./repository.js";
@@ -153,5 +154,6 @@ export class SocialConsentService {
  * processing, retention and revocation policy. Even an explicit consent record
  * is insufficient; this package has no publication/reuse effect port. */
 export function promotionalReuseStatus(): { readonly state: "unavailable"; readonly reason: "frontier-pending" } {
+  requireReconCompliance("promotion");
   return { state: "unavailable", reason: "frontier-pending" };
 }

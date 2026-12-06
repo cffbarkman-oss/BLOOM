@@ -33,7 +33,11 @@ if (snapshot) {
   mkdirSync(DIR);
 }
 const preload = snapshot ? [join(ROOT, "scripts/cli-snapshot.synthetic.mjs")] : [];
-const snapshotEnv = snapshot ? { ...process.env, SOLANA_RPC_URL: "", TZ: "UTC", USER: "synthetic" } : process.env;
+// This executable is an offline test harness using only dedicated synthetic
+// fixtures. Its children are not Node test workers, so select the test
+// profile explicitly rather than changing the ordinary process default.
+const snapshotEnv = { ...process.env, BARK_FRONTIER_PROFILE: "test",
+  ...(snapshot ? { SOLANA_RPC_URL: "", TZ: "UTC", USER: "synthetic" } : {}) };
 const MINT = "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump";
 
 const write = (name, content) => {

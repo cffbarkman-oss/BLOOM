@@ -197,3 +197,20 @@ test("R2 moderation preserves reversal without enabling decisions", async () => 
   assert.equal(view.data?.decisions.status, "unavailable");
   assert.equal(view.action, "blocked");
 });
+
+test("R2 community compliance refuses publication and foreign profile reads, not owner reads", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const { binding, viewer, social } = fixture();
+  social.service.upsertProfile(viewer, { handle: "syntheticviewer", displayName: "Synthetic Viewer", bio: "" });
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    const fail = () => assert.fail("restricted read reached an injected community publication source");
+    const candidate = { ...binding, community: { announcements: fail, chat: fail, feed: fail, ownModeration: fail, ownAppeals: fail } };
+    await assert.rejects(() => read(candidate, hubPath), { code: "compliance-pending" });
+    await assert.rejects(() => read(binding, otherPath), { code: "compliance-pending" });
+    assert.equal((await read(binding, ownPath)).screen, "R2-06");
+    assert.equal((await read(binding, modPath)).screen, "R2-07");
+  }
+});

@@ -28,3 +28,18 @@ Counsel and Charlie sign the approved scope before any public commitment. An ind
 | Frontier Sol 74 worker checks create, run/retry, completed-job replay and bundle reads against every runtime inventory key. Adapter export, retention facts, tombstone, purge and pseudonymization recheck their own store scope. | C, F–I | Approved schedules per purpose, trigger, hold authority, outstanding obligations, and proof covering restore and processors. Bind the production composition only after G10. |
 
 All exercised permits come from a loaded synthetic matrix in the test profile. The publication and privacy adapters cover frontier composition. Existing recon services remain separately callable. No public activation is approved.
+
+## S102 direct recon enforcement
+
+The [recon hook inventory](../compliance-hook-sites.md) records listing,
+community and scheduled publication, promotion and gated-room reads,
+search visibility, launch/social notification replay, conditional embed
+preview, and privacy HTTP and worker enforcement. Restricted
+non-test operations refuse with the typed pending result; a synthetic test
+profile is not an approved scope. Historical private metadata, withdrawal
+and factual research retain their separate authorization. Neither a
+listing admission nor an explicit consent instruction is permission to
+publish. The direct recon wiring limitation of A16b is addressed in
+code and tested, not independently qualified. Q05-A through I remain
+unanswered; native delivery, current approved scope, trusted revocation
+and G10 review are not supplied by S102.

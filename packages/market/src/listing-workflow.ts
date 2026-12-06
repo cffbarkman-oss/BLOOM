@@ -1,3 +1,4 @@
+import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
 import type { CanonicalTokenId, Repository, Timestamp, VersionedRecord } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionSubject } from "./admission.js";
@@ -331,6 +332,7 @@ export class ListingWorkflow {
   }
 
   submit(input: ListingRequestInput, actorId: string, at: Timestamp): ListingRequest {
+    requireReconCompliance("listing");
     validateRequestInput(input); actorAt(actorId, at);
     const submitted = structuredClone(input);
     return this.write(rows => {
@@ -342,9 +344,11 @@ export class ListingWorkflow {
     });
   }
   startReview(id: string, actorId: string, at: Timestamp): ListingRequest {
+    requireReconCompliance("listing");
     return this.change(id, "submitted", actorId, at, current => ({ ...current, state: "in-review", review: { actorId, at } }));
   }
   decide(id: string, actorId: string, at: Timestamp): ListingRequest {
+    requireReconCompliance("listing");
     return this.change(id, "in-review", actorId, at, current => {
       if (current.requesterId === actorId) denied();
       const subject = this.currentAsset(current.projectId, current.asset);
@@ -355,10 +359,12 @@ export class ListingWorkflow {
     });
   }
   remove(id: string, reason: DelistReason, actorId: string, at: Timestamp): ListingRequest {
+    requireReconCompliance("listing");
     oneOf(reason, DELIST_REASONS);
     return this.change(id, "admitted", actorId, at, current => ({ ...current, state: "removed", removal: { actorId, at, reason } }));
   }
   appeal(id: string, input: { readonly evidenceRefs: readonly string[] }, actorId: string, at: Timestamp): ListingRequest {
+    requireReconCompliance("listing");
     shape(input, ["evidenceRefs"]); evidenceRefs(input.evidenceRefs); actorAt(actorId, at);
     const refs = structuredClone(input.evidenceRefs);
     return this.write(rows => {
@@ -369,6 +375,7 @@ export class ListingWorkflow {
     });
   }
   decideAppeal(id: string, outcome: ListingAppealOutcome, actorId: string, at: Timestamp): ListingRequest {
+    requireReconCompliance("listing");
     oneOf(outcome, ["upheld", "reconsideration-requested"] as const);
     return this.change(id, "appealed", actorId, at, current => {
       if (!independent(current, actorId) || this.options.independentReviewer(id, actorId) !== true) denied();
@@ -390,6 +397,7 @@ export class ListingWorkflow {
     return this.removalNotice(this.get(id));
   }
   publicNotice(projectId: string): ListingRemovalNotice | null {
+    requireReconCompliance("listing");
     identifier(projectId);
     return this.removalNotice(this.rows().find(row => row.value.projectId === projectId)?.value ?? null);
   }
@@ -413,6 +421,6 @@ export class ListingWorkflow {
     const listing = listingHistory(request);
     const legacy = this.options.legacyListing(projectId, request.asset);
     if (legacy?.record.status === "delisted") return structuredClone({ managed: true, listing: legacy.record.id === projectId ? legacy : null, visible: false });
-    return structuredClone({ managed: true, listing, visible: request.state === "admitted" });
+    return structuredClone({ managed: true, listing, visible: request.state === "admitted" && reconCompliance("publication").state === "allow" });
   }
 }

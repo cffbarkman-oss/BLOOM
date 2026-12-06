@@ -22,7 +22,7 @@ import type { ErrorCode } from "./http.js";
 const codes = [
   "bad_request", "unauthorized", "not_found", "rate_limited", "invalid_cursor",
   "upstream_unavailable", "not_implemented", "mode-mismatch", "identity-mismatch", "secret-fields-forbidden",
-  "frontier-pending", "idempotency-conflict", "reconciliation-required", "internal",
+  "frontier-pending", "compliance-pending", "idempotency-conflict", "reconciliation-required", "internal",
 ] as const satisfies readonly ErrorCode[];
 // A newly added public error code must be accounted for here as well.
 type AssertNever<T extends never> = T;

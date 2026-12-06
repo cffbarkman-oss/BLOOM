@@ -405,3 +405,39 @@ test("messaging rechecks current host binding after body input before effects", 
   check(await pending, 403, "unauthorized");
   assert.deepEqual(check(await h.get("/social/rooms/list", "owner"), 200), []);
 });
+
+test("gated room HTTP compliance refuses eligibility publication and receipt replays, not group reads or withdrawal", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const h = fixture(t, { domain: { ports: { subscription: principalId => ({
+      kind: "subscription-status", principalId, observation: { state: "observed", status: "subscribed", observedAt: NOW, evidenceReference: "synthetic-tier-evidence" },
+    }) } } });
+    await h.profile("owner");
+    await h.profile("member");
+    const input = { kind: "tier-gated", title: "Tier fixture", projectId: "synthetic-project" };
+    const create = () => h.post("/social/rooms/create", "owner", input, ["synthetic-gate-create"]);
+    const id = recorded(await create());
+    const path = roomPath(id);
+    const invite = () => h.post(path + "/memberships/" + principal("member"), "owner", { active: true }, ["synthetic-gate-invite"]);
+    check(await invite(), 200);
+    check(await h.post(path + "/memberships/" + principal("member"), "member", { active: true }), 200);
+    const send = () => h.post(path + "/messages/send", "member", { text: "Synthetic tier content" }, ["synthetic-gated-send"]);
+    const messageId = recorded(await send());
+    const message = path + "/messages/" + messageId;
+    const unrestricted = roomPath(await h.group());
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    check(await create(), 501, "compliance-pending");
+    check(await invite(), 501, "compliance-pending");
+    check(await send(), 501, "compliance-pending");
+    check(await h.post(message + "/edit", "member", { text: "Synthetic revised content" }), 501, "compliance-pending");
+    check(await h.post(message + "/edit", "member", { restoreRevision: 1 }), 501, "compliance-pending");
+    check(await h.post(message + "/deletion", "member", { deleted: false }), 501, "compliance-pending");
+    for (const suffix of ["/eligibility", "/messages", "/events"])
+      check(await h.get(path + suffix, "member"), 501, "compliance-pending");
+    check(await h.post(message + "/deletion", "member", { deleted: true }), 200);
+    check(await h.post(path + "/memberships/" + principal("member"), "member", { active: false }), 200);
+    check(await h.get(unrestricted + "/messages", "owner"), 200);
+  }
+});

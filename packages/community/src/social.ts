@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, paginate } from "@bark/api";
+import { CompliancePendingError, reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
 import { requireRead } from "./moderation.js";
 import { conservativeContentDecision } from "./policy.js";
@@ -345,8 +346,11 @@ export class SocialService {
     if (at < s.lastAt) conflict();
     return { id: "social-event-" + randomUUID(), at };
   }
-  private append(record: SocialRecord): void {
+  private append(record: SocialRecord, publication = false): void {
     replay([...this.repository.all(), record]);
+    // A current policy check must precede the effect even after the journal
+    // adapter has run. A refusal is not an uncertain append acknowledgment.
+    if (publication) requireReconCompliance("publication");
     try { this.repository.append(record); }
     catch (error) {
       // A failed append may have committed (including a privacy revocation).
@@ -387,9 +391,12 @@ export class SocialService {
   upsertProfile(identity: CommunityIdentity, input: ProfileInput): Profile {
     const owner = this.actor(identity), s = this.state();
     const profile = profileData(owner, input, this.hosts, s.profiles.get(owner));
+    // Private owner metadata remains accessible; audience-facing copy has
+    // no approved Q05 channel. Allow withdrawal to private visibility.
+    if (profile.privacy.visibility !== "private") requireReconCompliance("publication");
     if ([...s.profiles.values()].some(other => other.id !== owner && other.handle === profile.handle)) conflict();
     if (!isDeepStrictEqual(profile, s.profiles.get(owner))) {
-      this.append({ ...this.base(s), kind: "profile", profile, originalBio: input.bio });
+      this.append({ ...this.base(s), kind: "profile", profile, originalBio: input.bio }, profile.privacy.visibility !== "private");
     }
     return this.view(this.state(), profile, owner);
   }
@@ -397,25 +404,39 @@ export class SocialService {
   profile(identity: CommunityIdentity, principalId: string): Profile | null {
     const viewer = this.actor(identity); identifier(principalId);
     const s = this.state(), p = s.profiles.get(principalId);
-    return p && this.visible(s, viewer, principalId, p.privacy.visibility) && displayNameAllowed(p.displayName) &&
-      contentAllowed(p.bio, this.hosts) && linksAllowed(p.links, this.hosts) ? this.view(s, p, viewer) : null;
+    if (!p || !this.visible(s, viewer, principalId, p.privacy.visibility) || !displayNameAllowed(p.displayName) ||
+      !contentAllowed(p.bio, this.hosts) || !linksAllowed(p.links, this.hosts)) return null;
+    // Preserve the existing not-found/invisible distinction. A legitimate
+    // owner read is not publication of that owner's copy to a third party.
+    if (viewer !== principalId) requireReconCompliance("publication");
+    const result = this.view(s, p, viewer);
+    if (viewer !== principalId) requireReconCompliance("publication");
+    return result;
   }
 
   /** Listing reads are narrower than direct access (including for the owner).
    * Search rechecks these current grants before returning any cached row. */
   listedProfile(identity: CommunityIdentity, principalId: string): Profile | null {
-    const profile = this.profile(identity, principalId);
-    return profile && this.moderation.isRemovedFromListings?.({ kind: "profile", id: principalId }) !== true
-      ? profile : null;
+    try {
+      const profile = this.profile(identity, principalId);
+      return profile && this.moderation.isRemovedFromListings?.({ kind: "profile", id: principalId }) !== true &&
+        reconCompliance("publication").state === "allow" ? profile : null;
+    } catch (error) {
+      if (error instanceof CompliancePendingError) return null;
+      throw error;
+    }
   }
 
   /** A self-declared display association only. No keys, signing, proof or wallet lookup. */
   setWallet(identity: CommunityIdentity, walletId: string, visible: boolean): void {
     const ownerId = this.actor(identity), s = this.state();
     identifier(walletId); bool(visible);
-    if (!s.profiles.has(ownerId)) denied();
+    const profile = s.profiles.get(ownerId);
+    if (!profile) return denied();
+    const publication = visible && profile.privacy.visibility !== "private";
+    if (publication) requireReconCompliance("publication");
     if (s.wallets.get(directed(ownerId, walletId))?.visible === visible) return;
-    this.append({ ...this.base(s), kind: "wallet", ownerId, walletId, visible });
+    this.append({ ...this.base(s), kind: "wallet", ownerId, walletId, visible }, publication);
   }
 
   follow(identity: CommunityIdentity, targetId: string, enabled: boolean): void {
@@ -474,7 +495,8 @@ export class SocialService {
     const authorId = this.actor(identity), s = this.state(), base = this.base(s);
     if (!s.profiles.has(authorId) || this.moderation.isPostingRestricted?.(authorId) === true) denied();
     const post = postData(authorId, "social-post-" + randomUUID(), input, base.at, this.hosts);
-    this.append({ ...base, kind: "post", post, original: input.text });
+    requireReconCompliance("publication");
+    this.append({ ...base, kind: "post", post, original: input.text }, true);
     return structuredClone(post);
   }
 
@@ -485,20 +507,31 @@ export class SocialService {
     if (!previous || previous.authorId !== authorId || this.moderation.isPostingRestricted?.(authorId) === true) return denied();
     const base = this.base(s);
     const post = editData(previous, input, base.at, this.hosts);
-    this.append({ ...base, kind: "post", post, original: input.text });
+    requireReconCompliance("publication");
+    this.append({ ...base, kind: "post", post, original: input.text }, true);
     return structuredClone(post);
   }
 
   post(identity: CommunityIdentity, postId: string): Post | null {
     const viewer = this.actor(identity); identifier(postId);
     const s = this.state(), post = s.posts.get(postId)?.at(-1);
-    return post && this.postVisible(s, viewer, post) ? this.postView(post) : null;
+    if (!post || !this.postVisible(s, viewer, post)) return null;
+    if (viewer !== post.authorId) requireReconCompliance("publication");
+    const result = this.postView(post);
+    if (viewer !== post.authorId) requireReconCompliance("publication");
+    return result;
   }
 
   listedPost(identity: CommunityIdentity, postId: string): Post | null {
-    const post = this.post(identity, postId);
-    return post && this.moderation.isRemovedFromListings?.({ kind: "post", id: postId }) !== true &&
-      this.moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true ? post : null;
+    try {
+      const post = this.post(identity, postId);
+      return post && this.moderation.isRemovedFromListings?.({ kind: "post", id: postId }) !== true &&
+        this.moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
+        reconCompliance("publication").state === "allow" ? post : null;
+    } catch (error) {
+      if (error instanceof CompliancePendingError) return null;
+      throw error;
+    }
   }
 
   ownHistory(identity: CommunityIdentity, postId: string): readonly Post[] {
@@ -519,13 +552,16 @@ export class SocialService {
     // Stable newest-created order (append ordinal breaks equal timestamps); edits
     // do not reorder old posts. Visibility filtering precedes cursor selection.
     const ordered = [...s.posts.values()].reverse().map(history => history.at(-1)!)
-      .filter(post => (kind === "home" ? follows(s, viewer, post.authorId) :
+      .filter(post => reconCompliance("publication").state === "allow" && (kind === "home" ? follows(s, viewer, post.authorId) :
         kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId) &&
         this.postVisible(s, viewer, post) &&
         this.moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
         this.moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true);
     const page = paginate(ordered, options.limit ?? 50, options.cursor, scope);
-    return { ...page, items: page.items.map(post => this.postView(post)) };
+    const items = page.items.map(post => this.postView(post));
+    // Host projection callbacks cannot restore an earlier permitted view.
+    return reconCompliance("publication").state === "allow" ? { ...page, items } :
+      paginate([], options.limit ?? 50, options.cursor, scope);
   }
 
   /** Trusted host only: independent of visibility, so an appeal can identify its affected author. */

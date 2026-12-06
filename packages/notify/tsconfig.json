@@ -9,6 +9,7 @@
   "references": [
     { "path": "../alerts" },
     { "path": "../community" },
+    { "path": "../compliance" },
     { "path": "../ledger" },
     { "path": "../lifecycle" },
     { "path": "../projection" },

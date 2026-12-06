@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { requireReconCompliance } from "@bark/compliance";
 import { CreatorContent, CreatorContentError } from "./creator-content.js";
 import { ModerationWorkspace } from "./moderation-workspace.js";
 import { conservativeContentDecision } from "./policy.js";
@@ -199,6 +200,7 @@ export class AnnouncementScheduler {
 
   publish(principalId: string, projectId: string, announcementId: string, retryKey: string, input: unknown): AnnouncementSnapshot {
     const { targetId, state } = this.lookup(principalId, projectId, announcementId);
+    requireReconCompliance("publication");
     if (!state) return fail("denied");
     const body = publishInput(input);
     const retry = this.retry(principalId, retryKey, ["publish", targetId, body]);
@@ -208,6 +210,7 @@ export class AnnouncementScheduler {
     // or create another marker even after a subsequent moderation decision.
     if (retry.replay) {
       this.content.assertOwner(principalId, projectId);
+      requireReconCompliance("publication");
       return current;
     }
     const latest = state.revisions[state.revisions.length - 1]!;
@@ -217,6 +220,7 @@ export class AnnouncementScheduler {
     const next: RecordState = { ...state, publication: { version: latest.version, publishedAt: now } };
     // This is a private synthetic marker only. No publishing port exists.
     this.content.assertOwner(principalId, projectId);
+    requireReconCompliance("publication");
     this.records.set(targetId, next);
     this.retries.set(retry.key, retry.fingerprint);
     return structuredClone({ ...current, status: "published-local", publication: next.publication });

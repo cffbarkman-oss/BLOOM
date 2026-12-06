@@ -1,3 +1,4 @@
+import { requireReconCompliance } from "@bark/compliance";
 /** R2 project/community, profile and own moderation reads. Visibility is owned
  * by the existing query services. This adapter accepts no write or bulk audit port. */
 import {
@@ -137,6 +138,7 @@ async function communityView(binding: R2SocialBinding, projectId: string) {
   if (!binding.projectIds.includes(projectId)) throw new R2ReadError("not_found");
   const queries = binding.community;
   if (!queries) throw new R2ReadError("not_implemented");
+  requireReconCompliance("publication");
   const announcements = await panel(() => {
     const page = queries.announcements(binding.viewer, projectId, { limit: LIMIT });
     if (page.items.length > LIMIT) return invalid();
@@ -297,7 +299,10 @@ export async function readSocial(options: R2SocialPorts | undefined, url: URL, m
   if (!bound(binding, credentialId, mode)) throw new R2ReadError("unauthorized");
   switch (path) {
     case "/v1/views/r2/community/:projectId": return communityView(binding, target!);
-    case "/v1/views/r2/profile/:principalId": return profileView(binding, target!);
+    case "/v1/views/r2/profile/:principalId":
+      if (!binding.profileIds.includes(target!) && target !== binding.viewer.principalId) throw new R2ReadError("not_found");
+      if (target !== binding.viewer.principalId) requireReconCompliance("publication");
+      return profileView(binding, target!);
     case "/v1/views/r2/moderation": return moderationView(binding, projectId);
     default: throw new R2ReadError("not_found");
   }

@@ -44,8 +44,8 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/bags](packages/bags) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | @bark/solana |
 | [@bark/chart](packages/chart) | Candles and event markers: the data contract behind every chart surface. | @bark/launch |
 | [@bark/cli](packages/cli) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues |
-| [@bark/community](packages/community) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | @bark/project, @bark/api |
-| [@bark/compliance](packages/compliance) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | none |
+| [@bark/community](packages/community) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | @bark/compliance, @bark/project, @bark/api |
+| [@bark/compliance](packages/compliance) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | @bark/frontier |
 | [@bark/costs](packages/costs) | Monthly operating cost from published provider terms, parameterised by usage. | @bark/embedded |
 | [@bark/curve](packages/curve) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | @bark/frontier |
 | [@bark/embed](packages/embed) | Signed, allowlisted embed parameters for a Bark chart widget. | none |
@@ -74,10 +74,10 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/launch](docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | @bark/frontier |
 | [@bark/ledger](packages/ledger) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | @bark/frontier |
 | [@bark/lifecycle](packages/lifecycle) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | @bark/frontier |
-| [@bark/market](packages/market) | Read-only marketplace discovery, listing, evidence and route preview contracts. | none |
+| [@bark/market](packages/market) | Read-only marketplace discovery, listing, evidence and route preview contracts. | @bark/compliance |
 | [@bark/market-intel](packages/market-intel) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | @bark/solana, @bark/stream |
-| [@bark/messaging](packages/messaging) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | @bark/api, @bark/community, @bark/evidence, @bark/support |
-| [@bark/notify](packages/notify) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | @bark/alerts, @bark/community, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support |
+| [@bark/messaging](packages/messaging) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance |
+| [@bark/notify](packages/notify) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | @bark/alerts, @bark/community, @bark/compliance, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support |
 | [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |
 | [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |
 | [@bark/paper](packages/paper) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | @bark/frontier |
@@ -90,7 +90,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/rewards](docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | none |
 | [@bark/rpc](packages/rpc) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | @bark/solana |
 | [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage |
-| [@bark/search](packages/search) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection |
+| [@bark/search](packages/search) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance |
 | [@bark/series](packages/series) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | none |
 | [@bark/server](packages/server) | HTTP server implementing the @bark/api read routes over the file store. | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance |
 | [@bark/simulate](docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | @bark/solana |
@@ -149,7 +149,7 @@ npm run build
 npm test
 ~~~
 
-All 3921 tests run offline. No API keys, no RPC endpoint, no network.
+All 3955 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

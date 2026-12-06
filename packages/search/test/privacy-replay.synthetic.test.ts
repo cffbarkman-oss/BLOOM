@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { PrivacyRequests } from "@bark/compliance";
-import { FileCommunityRepository, SocialService, type CommunityIdentity, type SocialRecord } from "@bark/community";
+import { FileCommunityRepository, InMemoryCommunityRepository, SocialService, type CommunityIdentity, type SocialRecord } from "@bark/community";
 import { MessagingService, type MessagingRecord } from "@bark/messaging";
 import { FileRepository } from "@bark/project";
 import {
@@ -182,3 +182,53 @@ test("deletion hides stale search and survives source rebuild", t => {
 });
 
 test.todo("TODO(frontier: F14) Q05/Q08 live store erasure and restore of all managed copies");
+
+test("non-test direct search privacy adapter effects refuse before reading or mutating store state", () => {
+  const prior = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    let state: "active" | "tombstoned" = "active", adapterCalls = 0;
+    const privacy: PrivacyVisibility = { synthetic: true, state: () => state };
+    const index = new SearchIndex();
+    const projection = replay();
+    const social = new SocialService(new InMemoryCommunityRepository<SocialRecord>(iso), clock);
+    const messaging = new MessagingService(new InMemoryCommunityRepository<MessagingRecord>(iso), clock, {
+      retentionSeconds: 60, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2,
+      relationship: () => "others", eligibility: () => ({ eligible: true, reason: "eligible" }),
+    });
+    const sources = new SearchSources(index, {
+      synthetic: true, privacy, social, messaging, projection: () => projection, project: () => null,
+      ownerIdentity: () => null, discovery: () => null, canView: () => false,
+    });
+    index.upsert({ synthetic: true, id: fixture.project, kind: "project", title: "Synthetic Research",
+      ticker: null, text: "", address: null, ownerId: fixture.subject, visibility: "public",
+      state: "visible", observedAt: fixture.at, barkLaunched: false, verifiedProject: null });
+    const adapter = sources.privacyStore(
+      () => { adapterCalls++; return { triggerAt: BigInt(clock()), hold: false }; },
+      () => { adapterCalls++; state = "tombstoned"; },
+    );
+    const audience = { viewerId: fixture.subject, canView: () => true };
+    const factual = index.search("Research", audience);
+    assert.equal(factual.total, 1);
+    const operations = [
+      () => adapter.exportRows(fixture.subject),
+      () => adapter.retentionFacts(fixture.subject),
+      () => adapter.tombstone(fixture.subject),
+      () => adapter.purge(fixture.subject),
+      () => adapter.pseudonymize(fixture.subject, "synthetic-receipt"),
+      () => sources.withdrawSubject(fixture.subject),
+      () => index.privacyRows(fixture.subject),
+      () => index.removeOwner(fixture.subject),
+    ];
+    for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      for (const effect of operations) assert.throws(effect, { code: "compliance-pending" });
+      assert.equal(adapterCalls, 0);
+      assert.equal(state, "active");
+      assert.deepEqual(index.search("Research", audience), factual);
+    }
+  } finally {
+    if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prior;
+  }
+});

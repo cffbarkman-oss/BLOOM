@@ -218,3 +218,33 @@ test("moderation reversal and appeal decision notifications require exact associ
 
 test.todo("TODO(frontier: F14): approved source-audience/visibility and notification disclosure policy (Q05/Q02)");
 test.todo("TODO(Q14): approved wallet tracking scope, not inferred from holder/social wallet observations");
+
+test("non-test notification source adapters refuse launch/social publication without denying neutral status observations", () => {
+  const prior = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const audience = projectionAudience(launch, "user-a");
+    const sourceEvent = source(post.id, "user-a");
+    const originalLaunch = projectionNotificationEvent(launch, audience);
+    const originalSocial = socialNotificationEvent(post, sourceEvent);
+    const stage = { ...launch, payload: { type: "stage", stage: "published" } } as const;
+    const stageNotice = projectionNotificationEvent(stage, audience);
+    const supportNotice = supportNotificationEvent(response, caseSnapshot, supportAudience);
+    const claimAudience = { ...source(claimReceipt.id, "user-a"), projectId: claimReceipt.projectId, beneficiaryId: claimReceipt.beneficiaryId };
+    const claimNotice = claimNotificationEvent(claimReceipt, claimAudience);
+    assert.equal(originalLaunch?.kind, "launch");
+    assert.equal(originalSocial?.kind, "social");
+    for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      assert.throws(() => projectionNotificationEvent(launch, audience), { code: "compliance-pending" });
+      assert.throws(() => socialNotificationEvent(post, sourceEvent), { code: "compliance-pending" });
+      assert.throws(() => socialNotificationEvent(follow, source(follow.id, "user-a")), { code: "compliance-pending" });
+      assert.deepEqual(projectionNotificationEvent(stage, audience), stageNotice);
+      assert.deepEqual(supportNotificationEvent(response, caseSnapshot, supportAudience), supportNotice);
+      assert.deepEqual(claimNotificationEvent(claimReceipt, claimAudience), claimNotice);
+    }
+  } finally {
+    if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prior;
+  }
+});

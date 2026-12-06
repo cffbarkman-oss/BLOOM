@@ -281,6 +281,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/community/src/types.ts` | `5bf6008759734ae5-148c475f80402f40-eefc98e768ab7a5e-338c6332ef8582b6` |
 | `nonstore` | `packages/community/test-kit/repository.ts` | `f5d106b78b4b7001-5bb5ebcdb5cb341d-0400a39eef6178c7-7ce286ef405e8e2b` |
 | `nonstore` | `packages/compliance/src/policy.ts` | `2820c8b71a51e127-cbd5b697db8c1cf7-6aaf40bcf49e5a45-77247f0ca7aed2a1` |
+| `nonstore` | `packages/compliance/src/recon.ts` | `182e53fa0eea9504-c6fe7fb90b369476-dcb224a6d98150f5-4b543de75ca07b69` |
 | `privacy-requests` | `packages/compliance/src/privacy-reference.ts` | `4080a4b200ad17ec-90556fb1184a2c1c-b8926a81afa1c9bb-0c0238b1efefa6b4` |
 | `privacy-requests` | `packages/compliance/src/privacy.ts` | `03c429d5fb9a9d8e-403ba57c2f579483-58919c931d6c2bcb-2475973349440b90` |
 | `nonstore` | `packages/curve/src/config.ts` | `4b98950f7bcfda99-fe62ce71aa65ba3b-e41ce36ac478097b-6319629e3982cbf0` |
@@ -382,7 +383,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `market-listings` | `packages/market/src/listing.ts` | `35007cd08faaca6a-089a7b81ce8b12a0-109bcd631b07b723-9090c8731dd15608` |
 | `market-watchlists` | `packages/market/src/routes.ts` | `d9425dcb23d217cb-f1335d2e69680be3-6bc986d1931d2bae-83d9cdb005466144` |
 | `market-search` | `packages/market/src/search.ts` | `0ee2b8daae29f533-ab7b2338df0bc73a-085c4d1545f77068-6aa816b76d2c9b67` |
-| `market-data` | `packages/market/src/service.ts` | `ac9555916ea8fccd-4552ef32cd74aad8-76967a64eeae8e8e-b6d211d682a0604c` |
+| `market-data` | `packages/market/src/service.ts` | `3001f18f117e6dd7-1188985fc7f6d7d3-a10d35cfabe28805-2f371ecf42bff75e` |
 | `market-data` | `packages/market/src/views.ts` | `6e4d520bd309c980-d53bf960450b832b-6ad5fcdcfea61f1c-362c24fdc3fffcb6` |
 | `market-watchlists` | `packages/market/src/watchlist.ts` | `b1b7b24e81ffafdc-5367f961a767c514-e31c735230cf2be3-58e8fa4404dc8a38` |
 | `nonstore` | `packages/market/test-kit/repository.ts` | `b92767b0234a5cf3-5346c25fb3cd0ae0-a4c9506cf3c80037-72fceec4e44de571` |
@@ -473,7 +474,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `market-listings` | `packages/server/src/routes/listing/http.ts` | `4cddd73f2bb9b171-02cef49e6a50f74b-00ff48debebb0114-bad3fd123e2efeaa` |
 | `market-data, market-watchlists` | `packages/server/src/routes/market/http.ts` | `d5fb2e15a0a4ef14-8a58a6483b82cd25-4ead80d728bd2ae0-a3511014b0a9ff61` |
 | `nonstore` | `packages/server/src/routes/moderation/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
-| `notifications` | `packages/server/src/routes/notify/http.ts` | `8e3a4740db6b8fb2-5cc7d67b22ad6973-32cc1f12dc108ade-d2b10740ecdae8b1` |
+| `notifications` | `packages/server/src/routes/notify/http.ts` | `ed2b8b3021e31153-2eb76da714ceb6ce-7d1dd495d74046da-f01b5c4fad3fdca7` |
 | `paper-records` | `packages/server/src/routes/paper/http.ts` | `88ca305e5ad32c53-744c9ffaaebbc00b-d84a0fe134ff85de-a07dbec1b51f9c87` |
 | `privacy-requests` | `packages/server/src/routes/privacy/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `support, market-watchlists` | `packages/server/src/routes/r1/peripheral.ts` | `339fabdd719fd375-6d6887aaf6154391-4b14abb546eadae5-872a333672d48c8f` |
@@ -566,6 +567,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `4d1f25fe2c57fd3f-f0e892da043c9942-5208f940bb329cc5-01c46205e60ed62b` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
 | `nonstore` | `scripts/cli-check.mjs` | `856c87a852bbd87f-156e3540f3d47c33-c8cbf53e04608dcb-3844b2cb9fccadc9` |
+| `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
 | `nonstore` | `scripts/commands-doc.mjs` | `bec41e40e3f675b6-9a8928ebe9757d45-4c4d0a09c8a9bf97-0097b84fe96d4424` |
 | `nonstore` | `scripts/counts.mjs` | `1ca089c62693ccd8-667a626210e3b372-65390f68812c3c7c-6c3f0424b8f322e6` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2186bf2a774ddfb1-83af7454804601a6-f84c7147c0f243a9-5bd82b0a567a8169` |

@@ -22,6 +22,7 @@
     "migrations"
   ],
   "dependencies": {
+    "@bark/compliance": "0.1.0",
     "@bark/project": "0.1.0",
     "@bark/api": "0.1.0"
   },

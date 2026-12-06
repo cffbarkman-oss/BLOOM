@@ -354,6 +354,16 @@
       "command": "node --test --test-reporter=tap scripts/test-reporter-pinned.test.mjs",
       "proves": "synthetic reporter lint regression cases and root Node engine and runner-version metadata satisfy the portability contract",
       "fails": "an unpinned invocation escapes the lint, a pinned invocation is rejected, or the runtime metadata drifts"
+    },
+    {
+      "command": "node scripts/compliance-sites.mjs --check",
+      "proves": "all OpenAPI routes tagged effectful or publication map to explicit recon Q05 hook calls, including the search audience delegate; generated call-site inventory is current",
+      "fails": "unmapped or missing route tag, absent or incorrect mapped hook call, or stale inventory"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/compliance-sites.synthetic.test.mjs",
+      "proves": "fixture route coverage and alias identity are checked, shadowed or misplaced hooks rejected, stale documentation and missing routes rejected",
+      "fails": "a regression in static compliance coverage or check mode"
     }
   ]
 }

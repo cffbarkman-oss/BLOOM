@@ -5,7 +5,7 @@ import {
   type ErrorCode, type NotificationAcknowledgement, type NotificationInboxItem, type NotificationInboxPage, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
-import { NotificationEngine, type InboxItem } from "@bark/notify";
+import { NotificationEngine, notificationCategoryAllows, type InboxItem } from "@bark/notify";
 import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
@@ -106,12 +106,21 @@ export function createNotificationHandler(keys: KeyStore | undefined, options: N
       if (current?.userId !== userId || (write && current.canWrite !== true)) return forbidden();
 
       if (!write) {
-        const items = options.backend.listInbox(userId, Math.floor(currentAt)).map(wireItem);
+        // Retained copy is subject to the current publication guard before
+        // paging and serialization, independent of its earlier visibility.
+        const items = options.backend.listInbox(userId, Math.floor(currentAt))
+          .filter(item => notificationCategoryAllows(item.category)).map(wireItem);
         const page: NotificationInboxPage = { synthetic: true, ...paginate(items, limitText === null ? 50 : Number(limitText), cursor, scope) };
         return reply(200, page);
       }
-      const item = options.backend.ackInbox(userId, match.params.notificationId!, Math.floor(currentAt));
-      if (item === undefined) return error(404, "not_found", "notification not available");
+      // A receipt must not restore or acknowledge a withdrawn publication.
+      // Keep unavailable and refused inbox rows indistinguishable.
+      const id = match.params.notificationId!;
+      const visible = options.backend.listInbox(userId, Math.floor(currentAt))
+        .some(item => item.id === id && notificationCategoryAllows(item.category));
+      if (!visible) return error(404, "not_found", "notification not available");
+      const item = options.backend.ackInbox(userId, id, Math.floor(currentAt));
+      if (item === undefined || !notificationCategoryAllows(item.category)) return error(404, "not_found", "notification not available");
       if (item.acknowledgedAt === null) return reply(500, mapRequestError("internal", requestId).body);
       const result: NotificationAcknowledgement = {
         synthetic: true, acknowledged: true, id: item.id, acknowledgedAt: item.acknowledgedAt,

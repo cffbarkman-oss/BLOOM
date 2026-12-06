@@ -1,3 +1,4 @@
+import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { PrivacyRetentionFacts, PrivacyStorePort } from "@bark/compliance";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
@@ -7,7 +8,7 @@ import type { CanonicalTokenId, Evidence, Project } from "@bark/project";
 import type { LaunchOrigin, ListingWorkflow } from "@bark/market";
 import { assertFixtureEvent, isObservationTime, privacySubjectActive, type FixtureEvent, type Projection, type PrivacyVisibility } from "@bark/projection";
 import type { SearchAudience, SearchDocument } from "./types.js";
-import type { SearchIndex } from "./search.js";
+import { searchDocumentAllows, type SearchIndex } from "./search.js";
 
 export interface ProjectOriginObservation {
   readonly projectId: string;
@@ -128,6 +129,7 @@ export class SearchSources {
    * claimed project/address association. This is an additional filter, never
    * an authorization grant; a host audience still owns viewer/privacy checks. */
   listingAllows(doc: Readonly<SearchDocument>): boolean {
+    if (!searchDocumentAllows(doc)) return false;
     if (!this.ports.workflow) return true;
     if (doc.kind !== "project" && doc.kind !== "token")
       return doc.address === null && doc.associatedProjectId === undefined;
@@ -149,7 +151,9 @@ export class SearchSources {
         (sourceVisibility !== undefined && !visible(sourceVisibility))) return null;
     // Both current source visibility and host permission are independently
     // checked by current reads plus canView; neither can broaden the other.
-    return { state: "visible", visibility: policy.visibility === "public" && sourceVisibility !== undefined ? sourceVisibility : policy.visibility };
+    const visibility = policy.visibility === "public" && sourceVisibility !== undefined ? sourceVisibility : policy.visibility;
+    if (visibility !== "public" && reconCompliance("eligibility-restricted").state !== "allow") return null;
+    return { state: "visible", visibility };
   }
 
   private projectRows(projectId: string): { subject: SearchSubject; doc: SearchDocument }[] {
@@ -176,6 +180,7 @@ export class SearchSources {
     const origin = observed(metadata.origin);
     const verification = observed(metadata.verification);
     const barkLaunched = origin?.projectId === projectId ? flag(origin.origin, "bark-launched", "external") : null;
+    if (barkLaunched !== false && reconCompliance("promotion").state !== "allow") return [];
     const verifiedProject = verification?.projectId === projectId && verification.name === p.identity.name &&
       verification.ticker === p.identity.symbol ? flag(verification.state, "verified", "unverified") : null;
     const rows: { subject: SearchSubject; doc: SearchDocument }[] = [];
@@ -235,6 +240,7 @@ export class SearchSources {
   }
 
   private profileRow(profile: Profile): { subject: SearchSubject; doc: SearchDocument } | null {
+    if (reconCompliance("publication").state !== "allow") return null;
     const subject: SearchSubject = { kind: "profile", id: profile.id, ownerId: profile.id, projectId: null };
     const grant = this.grant(subject, profile.privacy.visibility);
     if (!grant) return null;
@@ -244,6 +250,7 @@ export class SearchSources {
   }
 
   private postRow(post: Post, owner: Profile): { subject: SearchSubject; doc: SearchDocument } | null {
+    if (reconCompliance("publication").state !== "allow") return null;
     const subject: SearchSubject = { kind: "post", id: post.id, ownerId: post.authorId, projectId: post.link.kind === "project" ? post.link.id : null };
     if (owner.id !== post.authorId || !visible(owner.privacy.visibility)) return null;
     // A public post must not make an otherwise private/held author searchable.
@@ -311,6 +318,7 @@ export class SearchSources {
   }
 
   private roomRow(room: Room, owner: Profile): { subject: SearchSubject; doc: SearchDocument } | null {
+    if (reconCompliance("eligibility-restricted").state !== "allow") return null;
     const subject: SearchSubject = { kind: "room", id: room.id, ownerId: room.ownerId, projectId: room.kind === "group" ? null : room.projectId };
     if (owner.id !== room.ownerId || !this.profileRow(owner)) return null;
     // Existing rooms have no public discovery flag. Only an explicit synthetic
@@ -357,13 +365,20 @@ export class SearchSources {
       id: "search",
       synthetic: true,
       exportRows: ownerId => this.index.privacyRows(ownerId),
-      retentionFacts: facts,
+      retentionFacts: ownerId => {
+        requireReconCompliance("privacy");
+        return facts(ownerId);
+      },
       tombstone: ownerId => {
+        requireReconCompliance("privacy");
         appendMarker(ownerId);
         if (this.ports.privacy?.state(ownerId) !== "tombstoned") throw new Error("Unconfirmed privacy marker");
       },
       purge: ownerId => this.withdrawSubject(ownerId),
-      pseudonymize: () => { throw new Error("Search index is not an append-only journal"); },
+      pseudonymize: () => {
+        requireReconCompliance("privacy");
+        throw new Error("Search index is not an append-only journal");
+      },
     };
   }
 
@@ -373,6 +388,7 @@ export class SearchSources {
    * tombstone is allowed to claim physical index withdrawal.
    */
   withdrawSubject(ownerId: string): void {
+    requireReconCompliance("privacy");
     const privacy = this.ports.privacy;
     if (!privacy || privacy.synthetic !== true || privacy.state(ownerId) !== "tombstoned") {
       throw new Error("Current privacy tombstone required");

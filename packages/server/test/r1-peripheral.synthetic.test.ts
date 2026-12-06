@@ -148,3 +148,18 @@ test("R1 support omits unconfigured or mismatched scope without reading any case
   const absent = await readPeripheral(undefined, context, principal, "R1-10");
   assert.deepEqual(absent, result);
 });
+
+test("R1 community compliance refuses an injected publication read before querying", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const { binding } = communityFixture();
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    const fail = () => assert.fail("restricted read reached an injected community publication source");
+    const candidate = { ...binding, queries: { announcements: fail, chat: fail, feed: fail, ownModeration: fail, ownAppeals: fail } };
+    await assert.rejects(() => readPeripheral({ community: () => candidate }, context, principal, "R1-09", projectId),
+      { code: "compliance-pending" });
+    assert.equal((await readPeripheral(undefined, context, principal, "R1-08")).screen, "R1-08");
+  }
+});

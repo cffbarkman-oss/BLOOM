@@ -146,3 +146,37 @@ their prior behavior; no synthetic predicate weakens them.
 No legal content is decided in this prompt. Successful synthetic tests
 are a software check only, not independent security review, production
 readiness, provider qualification or release approval.
+
+## S102 direct recon composition
+
+The [generated hook inventory](compliance-hook-sites.md) lists the direct
+domain calls and OpenAPI effect/publication routes with a mapped guard.
+The shared `reconCompliance` predicate and throwing `requireReconCompliance`
+adapter evaluate absent policy authority via the Sol 60 evaluator. A
+non-test restricted call returns a typed `compliance-pending` denial or
+throws the shared frontier-pending error subtype. HTTP refusal is a 501
+with that exact error code, not proof of ineligibility under law.
+
+An explicit `BARK_FRONTIER_PROFILE=test` or an unprofiled Node test worker
+allows the existing offline synthetic mechanics only. Every explicit
+other profile, including unknown values, and an unprofiled ordinary
+process deny restricted operations. These are trusted process settings,
+not request fields. The test verdict is labelled synthetic and confers
+no release, provider qualification or actual policy permission.
+
+Listing transitions, public notices, catalogue discovery, community/social
+publication and audience views, scheduled publication, gated-room
+content, launch/social notices and conditional embed previews, and privacy
+request execution and disclosure are restricted.
+With no approved classification for audience-facing copy, withholding it
+is safer than inferring that it is nonpromotional. Mixed cross-entity
+search filters restricted documents before ranks and counts; only
+explicit external public research rows with current source visibility
+continue. Owner-only history and status, withdrawal and private control
+metadata, and ordinary factual research retain existing grants. The
+privacy worker checks prior to jobs/replay, adapter calls and export
+bundle publication. This does not implement legal retention policy.
+
+Q05 and independent G10 review remain open. The static gate checks
+the route-to-hook mapping and inventory, not all runtime control-flow
+possibilities, real identity, legal approval, or production readiness.

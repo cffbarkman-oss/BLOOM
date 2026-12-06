@@ -1,3 +1,4 @@
+import { requireReconCompliance } from "@bark/compliance";
 import { createHash } from "node:crypto";
 import { assertFixtureEvent, type FixtureEvent } from "@bark/projection";
 import { LIFECYCLE_EVENT_TYPES, lifecycleEventId, type LoggedLifecycleEvent } from "@bark/lifecycle";
@@ -64,6 +65,10 @@ function event(
       !identity.every(sourceId) ||
       !validId(subjectId) || !validTime(observedAt) || !Array.isArray(audience.recipientIds) ||
       !Array.from(audience.recipientIds).every(validId)) return null;
+  // Source normalization is independently callable. Do not issue even a
+  // synthetic audience-bound promotional observation outside the test lane.
+  if (kind === "launch") requireReconCompliance("promotion");
+  if (kind === "social") requireReconCompliance("publication");
   const recipientIds = [...new Set(audience.recipientIds.filter(allow))].sort();
   if (recipientIds.length === 0) return null;
   // Stable, source-separated occurrence identity. No source body, raw evidence

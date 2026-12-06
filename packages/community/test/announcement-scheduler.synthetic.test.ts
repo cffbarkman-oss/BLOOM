@@ -210,3 +210,24 @@ test("a queued report or neutral label alone is not a safety verdict or publicat
 });
 
 test.todo("TODO(frontier: F14): approved public creator communication, retention and publication review before any external delivery");
+
+test("Q05 scheduled publication refuses new and replayed markers outside test; private draft reads remain", () => {
+  const { scheduler } = setup();
+  scheduler.save(owner, project, announcement, "draft", edit(0, f.now));
+  const publication = scheduler.publish(owner, project, announcement, "publish", { expectedVersion: 1 });
+  const another = "synthetic-another-announcement";
+  const draft = scheduler.save(owner, project, another, "another-draft", edit(0, f.now));
+  const prior = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    for (const profile of ["localnet", "devnet", "production", ""]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      assert.throws(() => scheduler.publish(owner, project, announcement, "publish", { expectedVersion: 1 }), { code: "compliance-pending" });
+      assert.throws(() => scheduler.publish(owner, project, another, "new-publish", { expectedVersion: 1 }), { code: "compliance-pending" });
+      assert.deepEqual(scheduler.read(owner, project, announcement), publication);
+      assert.deepEqual(scheduler.read(owner, project, another), draft);
+    }
+  } finally {
+    if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prior;
+  }
+});

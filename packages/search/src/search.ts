@@ -1,3 +1,4 @@
+import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { PrivacyExportRow } from "@bark/compliance";
 import { privacySubjectActive, type PrivacyVisibility } from "@bark/projection";
 import {
@@ -135,9 +136,26 @@ function intersect(current: Set<string> | null, next: Set<string>): Set<string> 
   return small;
 }
 
+/** Only explicitly observed external origin can be treated as an unrestricted
+ * project/token research row. Unknown origin is not a negative Bark finding;
+ * social copy has no approved publication classification. Room and non-public
+ * scopes require Q05 eligibility review as well. These are denial boundaries,
+ * not an inferred legal taxonomy or a substitute for current host visibility.
+ */
+function searchComplianceCategory(doc: Readonly<SearchDocument>) {
+  if (doc.kind === "room" || doc.visibility !== "public") return "eligibility-restricted";
+  if (doc.kind === "post" || doc.kind === "profile") return "publication";
+  return doc.barkLaunched === false ? "unrestricted" : "promotion";
+}
+
+export function searchDocumentAllows(doc: Readonly<SearchDocument>): boolean {
+  return reconCompliance(searchComplianceCategory(doc)).state === "allow";
+}
+
 function canSearch(doc: Readonly<SearchDocument>, audience: SearchAudience): boolean {
   if (doc.state !== "visible" || doc.visibility === "private" || doc.visibility === "unknown") return false;
   if (doc.visibility !== "public" && audience.viewerId === null) return false;
+  if (!searchDocumentAllows(doc)) return false;
   try { return audience.canView(doc) === true; } catch { return false; }
 }
 
@@ -190,6 +208,9 @@ export class SearchIndex {
     this.remove(doc.kind, doc.id);
     validateDocument(doc);
     if (!this.subjectActive(doc.ownerId) || doc.state !== "visible" || doc.visibility === "private" || doc.visibility === "unknown") return;
+    // A denied replacement has withdrawn its prior index terms, never
+    // persisted/promoted its replacement, and cannot revive them on replay.
+    requireReconCompliance(searchComplianceCategory(doc));
     const snapshot = Object.freeze({
       synthetic: true as const, kind: doc.kind, id: doc.id, title: doc.title, ticker: doc.ticker,
       text: doc.text, address: doc.address, ownerId: doc.ownerId, visibility: doc.visibility,
@@ -220,6 +241,7 @@ export class SearchIndex {
    * Unknown sidecar status is unavailable rather than a known empty index.
    */
   privacyRows(ownerId: string): readonly PrivacyExportRow[] {
+    requireReconCompliance("privacy");
     if (this.#privacy?.synthetic !== true) throw new Error("Privacy sidecar required");
     const state = this.#privacy.state(ownerId);
     if (state === "tombstoned") return [];
@@ -240,6 +262,7 @@ export class SearchIndex {
    * postings together. This is not the authority to decide a deletion.
    */
   removeOwner(ownerId: string): readonly Pick<SearchDocument, "kind" | "id">[] {
+    requireReconCompliance("privacy");
     const removed: Pick<SearchDocument, "kind" | "id">[] = [];
     for (const { doc } of this.#documents.values()) {
       if (doc.ownerId !== ownerId) continue;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { InMemoryRepository } from "@bark/project";
 import { discover, FixtureReplaySource, projectEvents } from "@bark/projection";
-import { ListingWorkflow, MarketSearchStore, MarketService, type ListingRequest, type SearchIndexSnapshot } from "../src/index.js";
+import { ListingWorkflow, MarketSearchIndex, MarketSearchStore, MarketService, type ListingRequest, type SearchIndexSnapshot } from "../src/index.js";
 import { at, event, fixture, originReference, registry, tools } from "./fixtures/service.synthetic.js";
 
 const asset = { chain: "solana-localnet", address: "mint-alpha" } as const;
@@ -102,4 +102,46 @@ test("unavailable listing workflow authority cannot return a prior market snapsh
   assert.throws(() => service.discovery(), /listing store unavailable/);
   assert.throws(() => service.review("alpha", "legacy-admin", at), /listing store unavailable/);
   assert.equal(cache.get()?.search("alpha").total, 1, "cache remains available only for recovery");
+});
+
+test("non-test legacy listing effects and stale market publication refuse Q05, not factual project reads", () => {
+  const prior = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const { listings, projection, inputs } = fixture();
+    listings.review({ projectId: "alpha", origin }, "legacy-admin", at);
+    const cache = new InMemoryRepository<SearchIndexSnapshot>(() => at);
+    const searchStore = new MarketSearchStore(cache, "synthetic-q05-cache");
+    const options = { projection, discover, commitment: "confirmed" as const, tools, listings, inputs, searchStore };
+    const service = new MarketService(options);
+    const project = service.project("alpha");
+    const listing = listings.get("alpha");
+    const cacheVersion = cache.history(searchStore.id).length;
+    const snapshot = searchStore.get()!;
+    const documents = snapshot.snapshot(searchStore.id).documents;
+    assert.equal(service.discovery().total, 1);
+    for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      assert.throws(() => listings.review({ projectId: "alpha", origin }, "legacy-admin", at), { code: "compliance-pending" });
+      assert.throws(() => listings.delist("alpha", "administrative", "legacy-admin", at), { code: "compliance-pending" });
+      assert.throws(() => service.review("alpha", "legacy-admin", at), { code: "compliance-pending" });
+      assert.throws(() => service.delist("alpha", "administrative", "legacy-admin", at), { code: "compliance-pending" });
+      assert.deepEqual(listings.get("alpha"), listing);
+      assert.deepEqual(service.project("alpha"), project);
+      assert.throws(() => service.discovery(), { code: "compliance-pending" });
+      assert.throws(() => service.search(asset.address), { code: "compliance-pending" });
+      assert.throws(() => snapshot.search(""), { code: "compliance-pending" }, "retained local index must not publish stale results");
+      assert.throws(() => new MarketSearchIndex(documents), { code: "compliance-pending" });
+      const current = new MarketService(options);
+      assert.deepEqual(current.project("alpha"), project);
+      assert.throws(() => current.discovery(), { code: "compliance-pending" });
+      assert.throws(() => searchStore.get(), { code: "compliance-pending" });
+      assert.throws(() => snapshot.snapshot(searchStore.id), { code: "compliance-pending" });
+      assert.throws(() => searchStore.rebuild(documents), { code: "compliance-pending" });
+      assert.equal(cache.history(searchStore.id).length, cacheVersion, "refusal did not mutate checkpoint");
+    }
+  } finally {
+    if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prior;
+  }
 });

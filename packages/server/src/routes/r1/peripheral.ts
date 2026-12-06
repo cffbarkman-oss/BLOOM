@@ -1,3 +1,4 @@
+import { requireReconCompliance } from "@bark/compliance";
 /** The R1 peripheral reads are opt-in synthetic host bindings. No session, payment,
  * posting, moderation or support mutation port is available to these routes. */
 import {
@@ -185,6 +186,7 @@ async function communitySnapshot(ports: R1PeripheralPorts | undefined, context: 
   if (!binding || !sameScope(binding, context, principalId) || binding.projectId !== projectId ||
       binding.viewer.principalId !== principalId || !binding.viewer.credential.scopes.includes("read")) return undefined;
   const { queries, viewer } = binding;
+  requireReconCompliance("publication");
   const options = { limit: SNAPSHOT_LIMIT };
   // All five reads are viewer-specific; never query the raw audit log or use an admin view.
   const announcements = queries.announcements(viewer, projectId, options);

@@ -135,6 +135,7 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     if (frontier) responses["501"] = response("Financial effect denied; frontier pending", ref("FrontierPendingResponse"));
     else if (legacyOrder || surface.whenUnconfigured || route.path === "/orders/:requestId")
       responses["501"] = response("Service not implemented or configured", ref("NotImplemented"));
+    if (route.complianceTag) responses["501"] = error("Service not configured or Q05 compliance pending; restricted actions are refused");
     // Existing cache policies from api-launchpad.md, the market/intelligence
     // surface, social.md, social-messaging.md and observability.md. A bounded
     // history window has a conditional policy instead (see its headers above).
@@ -155,6 +156,7 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
       operationId: route.method.toLowerCase() + route.path.split("/").filter(Boolean).map(s => s.replace(/^:/, "by-")
         .split(/[-.]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("")).join(""),
       summary: route.description,
+      ...(route.complianceTag ? { tags: [route.complianceTag] } : {}),
       security: scopes.length ? [requirement] : [],
       "x-required-scopes": scopes,
       "x-rate-limit": route.rateLimit,

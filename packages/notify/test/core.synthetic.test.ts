@@ -284,3 +284,54 @@ test("validation rejects non-synthetic, malformed identities, sparse audience, f
 
 test.todo("TODO(frontier: F14) Q05 approved notification copy, purpose/audience, real data retention and erasure");
 test.todo("TODO(frontier: F14) Q14 wallet tracking stays unavailable until scope and privacy approval");
+
+test("non-test launch and social notification publication refuses new events and replays, hides retained rows before reads", () => {
+  const prior = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const store = new NotificationEngine({ ...config, dedupeWindowSeconds: 0 });
+    const restricted = ["launch", "social"] as const;
+    const status = ["lifecycle", "claims", "support", "moderation"] as const;
+    for (const category of [...restricted, ...status]) {
+      for (const channel of ["in-app", "email"] as const) {
+        store.setPreference("user-a", preference({ category, channel }));
+      }
+      store.ingest(event("synthetic-" + category, { kind: category }), now);
+    }
+    const retained = store.listInbox("user-a", now);
+    const outbox = store.listOutbox(now);
+    assert.equal(retained.length, 6);
+    assert.equal(outbox.length, 6);
+    const statusRows = retained.filter(row => row.category !== "launch" && row.category !== "social");
+    const statusOutbox = outbox.filter(row => row.category !== "launch" && row.category !== "social");
+    for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      assert.deepEqual(store.listInbox("user-a", now).map(row => row.id), statusRows.map(row => row.id));
+      assert.deepEqual(store.listOutbox(now), statusOutbox);
+      for (const category of restricted) {
+        assert.throws(() => store.ingest(event("synthetic-" + category, { kind: category }), now), { code: "compliance-pending", question: "Q05" });
+        assert.throws(() => store.ingest(event("synthetic-new-" + category, { kind: category }), now + 1), { code: "compliance-pending" });
+        assert.equal(store.ackInbox("user-a", retained.find(row => row.category === category)!.id, now), undefined);
+      }
+      for (const row of statusRows) assert.equal(store.ackInbox("user-a", row.id, now)?.acknowledgedAt, now);
+      assert.deepEqual(notificationReleaseStatus(), { state: "unavailable", reason: "frontier-pending" });
+    }
+    // Revocation is not publication; allow withdrawal even when Q05 is pending.
+    store.setPreference("user-a", preference({ category: "social", channel: "email", enabled: false }));
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    assert.equal(store.listInbox("user-a", now).length, 6, "retained synthetic history is not destroyed by policy refusal");
+    assert.equal(store.listOutbox(now).some(row => row.category === "social"), false);
+    assert.equal(store.listInbox("user-a", now).find(row => row.category === "social")?.acknowledgedAt, null);
+    // A denied intake did not advance the clock, dedupe or consume the event identity.
+    store.ingest(event("synthetic-new-launch"), now);
+    assert.equal(store.listInbox("user-a", now).filter(row => row.category === "launch").length, 2);
+
+    process.env.BARK_FRONTIER_PROFILE = "localnet";
+    for (const category of status) store.ingest(event("synthetic-new-" + category, { kind: category }), now);
+    assert.equal(store.listInbox("user-a", now).length, 8, "factual status intake remains unchanged");
+    assert(store.listOutbox(now).every(row => row.state === "disabled"));
+  } finally {
+    if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prior;
+  }
+});

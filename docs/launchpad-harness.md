@@ -17,8 +17,8 @@ From the repository root, with Node >=22.12 <25 (the runner version is pinned in
 npm install
 npm run build
 npm test
-node scripts/launchpad-harness.mjs --config packages/harness/config/harness.synthetic.json
-node scripts/launchpad-harness.mjs --config packages/harness/config/alternate.synthetic.json
+BARK_FRONTIER_PROFILE=test node scripts/launchpad-harness.mjs --config packages/harness/config/harness.synthetic.json
+BARK_FRONTIER_PROFILE=test node scripts/launchpad-harness.mjs --config packages/harness/config/alternate.synthetic.json
 ```
 
 The default config is `packages/harness/config/harness.synthetic.json`. It resolves the existing
@@ -103,10 +103,12 @@ Generate a deterministic export in a dedicated local directory:
 ```sh
 PRIMARY_DIR=$(mktemp -d)
 ALTERNATE_DIR=$(mktemp -d)
-BARK_ENV=simulation BARK_DATA_DIR="$PRIMARY_DIR" node scripts/seed.mjs --config packages/harness/config/harness.synthetic.json
-BARK_ENV=simulation BARK_DATA_DIR="$ALTERNATE_DIR" node scripts/seed.mjs --config packages/harness/config/alternate.synthetic.json
+BARK_FRONTIER_PROFILE=test BARK_ENV=simulation BARK_DATA_DIR="$PRIMARY_DIR" node scripts/seed.mjs --config packages/harness/config/harness.synthetic.json
+BARK_FRONTIER_PROFILE=test BARK_ENV=simulation BARK_DATA_DIR="$ALTERNATE_DIR" node scripts/seed.mjs --config packages/harness/config/alternate.synthetic.json
 ```
 
+S102 requires the explicit test profile for ordinary-process generation and
+verification of these synthetic publication fixtures. It confers no live grant.
 The script defaults to the primary config if `--config` is omitted and requires an explicit
 `BARK_DATA_DIR` (see `.env.example`). It exports `dataset.synthetic.json` only into that
 directory, not into a production database or a network service. `BARK_ENV=production` is refused

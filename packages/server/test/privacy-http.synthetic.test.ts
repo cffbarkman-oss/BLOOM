@@ -263,3 +263,28 @@ test("privacy deletion withdraws old export and records unresolved retained stor
   assert.ok(blocked.body.stores.every(store => store.reason === "deletion-requested"));
 });
 test.todo("TODO(frontier: F14): live privacy routes await Q05 rights and retention approval");
+
+test("privacy HTTP compliance refuses create, worker invocation, replay and export bundle outside test profiles", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const h = setup(t), server = h.create(h.options);
+  const exportId = (await register(server, "export")).body.id;
+  assert.equal((await call<PrivacyRequestDto>(server, "POST", admin + "/" + exportId + "/run", "runner")).body.status, "complete");
+  assert.equal((await call(server, "GET", base + "/" + exportId + "/bundle", "reader")).status, 200);
+  const deleteId = (await register(server, "delete")).body.id;
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    assertError(await register(server, "export"), 501, "compliance-pending");
+    assertError(await register(server, "delete"), 501, "compliance-pending");
+    for (const id of [exportId, deleteId]) {
+      assertError(await call(server, "POST", admin + "/" + id + "/run", "runner"), 501, "compliance-pending");
+      assert.equal((await call(server, "GET", base + "/" + id, "reader")).status, 200);
+      assert.equal((await call(server, "GET", admin + "/" + id, "reviewer")).status, 200);
+    }
+    assertError(await call(server, "GET", base + "/" + exportId + "/bundle", "reader"), 501, "compliance-pending");
+    assert.equal(h.backend.get(owner, deleteId)?.status, "pending");
+    assert.deepEqual(h.effects, []);
+    h.advance(120);
+  }
+});

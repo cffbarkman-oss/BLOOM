@@ -318,3 +318,40 @@ test("Unapproved rank signals have no effect", () => {
 
 test.todo("Q04 and Q05 production identity and discovery policy (F14)");
 test.todo("Q09 production popularity and safety signals (F15)");
+
+test("non-test search blocks promotional and eligibility-restricted indexing and stale ranking/count/suggestions", () => {
+  const prior = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const index = new SearchIndex();
+    const unrestricted = document("external", { title: "Synthetic External", barkLaunched: false });
+    const restricted = [
+      document("bark", { title: "Synthetic Bark", ticker: "BARK", barkLaunched: true }),
+      document("unknown", { title: "Synthetic Unknown", barkLaunched: null }),
+      document("token", { kind: "token", title: "Synthetic Token", barkLaunched: true }),
+      document("post", { kind: "post", title: "Synthetic Post" }),
+      document("room", { kind: "room", title: "Synthetic Room" }),
+      document("profile", { kind: "profile", title: "Synthetic Profile" }),
+      document("gated", { title: "Synthetic Gated", barkLaunched: false, visibility: "followers" }),
+    ];
+    index.upsert(unrestricted);
+    for (const item of restricted) index.upsert(item);
+    assert.equal(index.search("synthetic", audience).total, 1 + restricted.length);
+    const unrestrictedHit = index.search("External", audience);
+    for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      assert.deepEqual(index.search("synthetic", audience), unrestrictedHit, "stale rows cannot influence count, rank or suggestions");
+      for (const item of restricted) {
+        assert.throws(() => index.upsert(item), { code: "compliance-pending", question: "Q05" });
+        assert.throws(() => index.upsert({ ...item, id: item.id + "-new" }), { code: "compliance-pending" });
+      }
+      index.upsert(unrestricted);
+      assert.deepEqual(index.search("External", audience), unrestrictedHit);
+    }
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    assert.equal(index.search("synthetic", audience).total, 1, "denied replacement withdrew old terms");
+  } finally {
+    if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prior;
+  }
+});

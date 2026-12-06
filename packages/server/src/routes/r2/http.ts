@@ -1,3 +1,4 @@
+import { CompliancePendingError } from "@bark/compliance";
 import type { IncomingMessage } from "node:http";
 import { apiError, isExhausted, LAUNCHPAD_MODES, mapRequestError, rateLimitHeaders, R2_DEFAULT_FLAGS,
   WIRE_ROUTES, type ErrorCode, type LaunchpadMode, type R2Flags, type RouteMatch } from "@bark/api";
@@ -77,6 +78,7 @@ export function createR2Handler(keys: KeyStore | undefined, options: R2Options |
         default: throw new R2ReadError("not_found");
       }
     } catch (cause) {
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
       if (cause instanceof R2ReadError) {
         switch (cause.code) {
           case "not_implemented": return error(501, cause.code, "view capability not configured");

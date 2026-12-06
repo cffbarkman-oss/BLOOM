@@ -81,3 +81,47 @@ test("market read input and feature unavailability are explicit",async()=>{
   await assert.rejects(read(ports,"/v1/views/r2/terminal/synthetic-missing"),{code:"not_found"});
   assert.equal(calls.length,0);
 });
+
+test("R2 marketplace compliance refuses unapproved promotional catalogue without changing factual project reads", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const { ports } = setup();
+  const project = await read(ports, intelligence);
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    const fail = () => assert.fail("restricted read reached catalogue port");
+    const injected: R2MarketPorts = {
+      service: { search: fail, discovery: fail, project: ports.service.project.bind(ports.service),
+        holders: ports.service.holders.bind(ports.service), evidence: ports.service.evidence.bind(ports.service),
+        quote: ports.service.quote.bind(ports.service) },
+    };
+    await assert.rejects(() => read(injected, market), { code: "compliance-pending" });
+    await assert.rejects(() => read(injected, market + "?q=SYN"), { code: "compliance-pending" });
+    assert.deepEqual(await read(injected, intelligence), project);
+  }
+});
+
+test("R2 embed compliance refuses approved fixture framing preview before project access outside test", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const { ports } = setup();
+  const { readEmbed } = await import("../src/routes/r2/conditional.js");
+  const origin = "https://synthetic-partner.invalid";
+  let reads = 0;
+  const embed = {
+    bind: () => ({ synthetic: true as const, projectId: id, origin, expiresAt: now + 10 }),
+    projects: { project(projectId: string) { reads++; return ports.service.project(projectId); } },
+  };
+  assert.equal(readEmbed(embed, "demo", "synthetic-credential", id, origin, now).screen, "R2-11");
+  assert.equal(reads, 1);
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    assert.throws(() => readEmbed(embed, "demo", "synthetic-credential", id, "https://other.invalid", now), { code: "unauthorized" });
+    assert.throws(() => readEmbed(embed, "demo", "synthetic-credential", id, origin, now + 10), { code: "unauthorized" });
+    assert.throws(() => readEmbed(embed, "demo", "synthetic-credential", id, origin, now), { code: "compliance-pending" });
+    assert.equal(reads, 1);
+    assert.equal((await read(ports, intelligence)).screen, "R2-03");
+  }
+});

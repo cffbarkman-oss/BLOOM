@@ -75,6 +75,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   paperScope?: "read" | "read+paper-write";
   /** Synthetic privacy requests, no implicit trade or ordinary admin authority. */
   privacyScope?: PrivacyScope;
+  /** Q05 effect/publication boundary, independent of ordinary auth scope. */
+  complianceTag?: "effectful" | "publication";
   /** Path pattern with :params. */
   path: string;
   auth: AuthMode;
@@ -132,7 +134,7 @@ export const R1_ROUTES: RouteDef[] = withRouteLimits([
     description: "read claim record presence and disabled entitlement" },
   { method: "GET", path: "/v1/views/r1/account", auth: "key", r1Scope: "read",
     description: "read bound account context without wallet operations" },
-  { method: "GET", path: "/v1/views/r1/community/:projectId", auth: "key", r1Scope: "read",
+  { method: "GET", path: "/v1/views/r1/community/:projectId", complianceTag: "publication", auth: "key", r1Scope: "read",
     description: "read scoped synthetic project community" },
   { method: "GET", path: "/v1/views/r1/support", auth: "key", r1Scope: "read",
     description: "read synthetic scoped support case history" },
@@ -140,7 +142,7 @@ export const R1_ROUTES: RouteDef[] = withRouteLimits([
 
 /** Release-two views are GET-only; exact host read/admin scopes, no effect routes. */
 export const R2_ROUTES: RouteDef[] = withRouteLimits([
-  { method: "GET", path: "/v1/views/r2/marketplace", auth: "key", r2Scope: "read",
+  { method: "GET", path: "/v1/views/r2/marketplace", complianceTag: "publication", auth: "key", r2Scope: "read",
     description: "read listed marketplace snapshot" },
   { method: "GET", path: "/v1/views/r2/terminal/:projectId", auth: "key", r2Scope: "read",
     description: "read token detail and non-binding route preview" },
@@ -148,9 +150,9 @@ export const R2_ROUTES: RouteDef[] = withRouteLimits([
     description: "read scoped research observations" },
   { method: "GET", path: "/v1/views/r2/watchlist", auth: "key", r2Scope: "read",
     description: "read conditional private watchlists" },
-  { method: "GET", path: "/v1/views/r2/community/:projectId", auth: "key", r2Scope: "read",
+  { method: "GET", path: "/v1/views/r2/community/:projectId", complianceTag: "publication", auth: "key", r2Scope: "read",
     description: "read scoped project community" },
-  { method: "GET", path: "/v1/views/r2/profile/:principalId", auth: "key", r2Scope: "read",
+  { method: "GET", path: "/v1/views/r2/profile/:principalId", complianceTag: "publication", auth: "key", r2Scope: "read",
     description: "read visible synthetic profile and own preferences" },
   { method: "GET", path: "/v1/views/r2/moderation", auth: "key", r2Scope: "read",
     description: "read own moderation and appeal records" },
@@ -160,21 +162,21 @@ export const R2_ROUTES: RouteDef[] = withRouteLimits([
     description: "read disabled paper review and recorded receipts" },
   { method: "GET", path: "/v1/views/r2/listing-ops/:projectId", auth: "key", r2Scope: "admin",
     description: "read administrative listing observations" },
-  { method: "GET", path: "/v1/views/r2/embed/:projectId", auth: "key", r2Scope: "read",
+  { method: "GET", path: "/v1/views/r2/embed/:projectId", complianceTag: "publication", auth: "key", r2Scope: "read",
     description: "read conditional synthetic chart preview" },
 ]);
 
 /** Local synthetic privacy requests; jobs execute only from separately scoped admin paths. */
 export const PRIVACY_ROUTES: RouteDef[] = withRouteLimits([
-  { method: "POST", path: "/v1/privacy/requests", auth: "key", privacyScope: "read+privacy-owner-write",
+  { method: "POST", path: "/v1/privacy/requests", complianceTag: "effectful", auth: "key", privacyScope: "read+privacy-owner-write",
     description: "register own export or deletion request without executing it" },
   { method: "GET", path: "/v1/privacy/requests/:requestId", auth: "key", privacyScope: "read+privacy-owner",
     description: "read own privacy request status" },
-  { method: "GET", path: "/v1/privacy/requests/:requestId/bundle", auth: "key", privacyScope: "read+privacy-owner",
+  { method: "GET", path: "/v1/privacy/requests/:requestId/bundle", complianceTag: "effectful", auth: "key", privacyScope: "read+privacy-owner",
     description: "read own completed unexpired redacted export bundle" },
   { method: "GET", path: "/v1/privacy/admin/requests/:requestId", auth: "key", privacyScope: "admin+privacy-review",
     description: "review privacy request progress without reading export contents" },
-  { method: "POST", path: "/v1/privacy/admin/requests/:requestId/run", auth: "key", privacyScope: "admin+privacy-run",
+  { method: "POST", path: "/v1/privacy/admin/requests/:requestId/run", complianceTag: "effectful", auth: "key", privacyScope: "admin+privacy-run",
     description: "run a registered synthetic privacy job subject to retention policy" },
 ]);
 
@@ -206,9 +208,9 @@ export const PAPER_ROUTES: RouteDef[] = withRouteLimits([
 export const MARKET_ROUTES: RouteDef[] = withRouteLimits([
   { method: "GET", path: MARKET_CANDLE_PATH, auth: "none", marketScope: "public",
     description: "read display-only observed trade candles and 24h statistics" },
-  { method: "GET", path: "/market/discovery", auth: "none", marketScope: "public",
+  { method: "GET", path: "/market/discovery", complianceTag: "publication", auth: "none", marketScope: "public",
     description: "discover listed projects with observation coverage" },
-  { method: "GET", path: "/market/search", auth: "none", marketScope: "public",
+  { method: "GET", path: "/market/search", complianceTag: "publication", auth: "none", marketScope: "public",
     description: "search listed tokens using disclosed data ranking inputs" },
   { method: "GET", path: "/market/projects/:projectId", auth: "none", marketScope: "public",
     description: "read a project page and its listing status" },
@@ -218,9 +220,9 @@ export const MARKET_ROUTES: RouteDef[] = withRouteLimits([
     description: "read evidence and source coverage" },
   { method: "GET", path: "/market/projects/:projectId/quote", auth: "none", marketScope: "public",
     description: "preview a read-only venue route quote" },
-  { method: "POST", path: "/market/projects/:projectId/admission", auth: "key", marketScope: "admin",
+  { method: "POST", path: "/market/projects/:projectId/admission", complianceTag: "effectful", auth: "key", marketScope: "admin",
     idempotencyRequired: true, description: "record the configured listing admission policy decision" },
-  { method: "POST", path: "/market/projects/:projectId/delist", auth: "key", marketScope: "admin",
+  { method: "POST", path: "/market/projects/:projectId/delist", complianceTag: "effectful", auth: "key", marketScope: "admin",
     idempotencyRequired: true, description: "remove a listing while retaining the project and history" },
 ]);
 
@@ -235,11 +237,11 @@ export const INTEL_ROUTES: RouteDef[] = withRouteLimits([
 
 /** Local, explicitly configured social read and authoring routes; no promotion transport. */
 export const SOCIAL_ROUTES: RouteDef[] = withRouteLimits([
-  { method: "GET", path: "/social/profiles/:principalId", auth: "key", socialScope: "read",
+  { method: "GET", path: "/social/profiles/:principalId", complianceTag: "publication", auth: "key", socialScope: "read",
     description: "read a visible profile with per-wallet opt-ins" },
-  { method: "POST", path: "/social/profile", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/profile", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "create or edit own profile" },
-  { method: "POST", path: "/social/profile/wallet", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/profile/wallet", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "set visibility for one own declared wallet association" },
   { method: "GET", path: "/social/relations", auth: "key", socialScope: "read",
     description: "read own follows and friendship requests" },
@@ -249,19 +251,19 @@ export const SOCIAL_ROUTES: RouteDef[] = withRouteLimits([
     idempotencyRequired: true, description: "request, accept or revoke a friendship" },
   { method: "POST", path: "/social/preferences/:principalId", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "set own block or mute preference" },
-  { method: "POST", path: "/social/posts", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/posts", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "publish an authored Ruff or thesis" },
-  { method: "GET", path: "/social/posts/:postId", auth: "key", socialScope: "read",
+  { method: "GET", path: "/social/posts/:postId", complianceTag: "publication", auth: "key", socialScope: "read",
     description: "read the currently visible Ruff or thesis" },
-  { method: "POST", path: "/social/posts/:postId/edit", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/posts/:postId/edit", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "append an authored edit to a post" },
   { method: "GET", path: "/social/posts/:postId/history", auth: "key", socialScope: "read",
     description: "read own append-only post edit history" },
-  { method: "GET", path: "/social/feed/home", auth: "key", socialScope: "read",
+  { method: "GET", path: "/social/feed/home", complianceTag: "publication", auth: "key", socialScope: "read",
     description: "pull the viewer followed feed" },
-  { method: "GET", path: "/social/feed/profile/:principalId", auth: "key", socialScope: "read",
+  { method: "GET", path: "/social/feed/profile/:principalId", complianceTag: "publication", auth: "key", socialScope: "read",
     description: "pull a visible profile feed" },
-  { method: "GET", path: "/social/feed/asset/:assetId", auth: "key", socialScope: "read",
+  { method: "GET", path: "/social/feed/asset/:assetId", complianceTag: "publication", auth: "key", socialScope: "read",
     description: "pull an asset linked post feed" },
   { method: "POST", path: "/social/posts/:postId/consent", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "grant or revoke own per-post promotional reuse consent" },
@@ -285,25 +287,25 @@ export const SOCIAL_ROUTES: RouteDef[] = withRouteLimits([
 
 /** Explicitly configured private messaging routes; no push or transport. */
 export const MESSAGING_ROUTES: RouteDef[] = withRouteLimits([
-  { method: "POST", path: "/social/rooms/create", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/rooms/create", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "create a room with explicit kind and ownership" },
   { method: "GET", path: "/social/rooms/list", auth: "key", socialScope: "read",
     description: "list rooms with a current membership invitation" },
-  { method: "GET", path: "/social/rooms/:roomId/eligibility", auth: "key", socialScope: "read",
+  { method: "GET", path: "/social/rooms/:roomId/eligibility", complianceTag: "publication", auth: "key", socialScope: "read",
     description: "read current room access eligibility" },
   { method: "GET", path: "/social/rooms/:roomId/memberships", auth: "key", socialScope: "read",
     description: "read room membership records within viewer scope" },
-  { method: "POST", path: "/social/rooms/:roomId/memberships/:principalId", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/rooms/:roomId/memberships/:principalId", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "invite, join or leave a room within membership authority" },
-  { method: "GET", path: "/social/rooms/:roomId/messages", auth: "key", socialScope: "read",
+  { method: "GET", path: "/social/rooms/:roomId/messages", complianceTag: "publication", auth: "key", socialScope: "read",
     description: "pull currently eligible room messages" },
-  { method: "POST", path: "/social/rooms/:roomId/messages/send", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/rooms/:roomId/messages/send", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "append a room message" },
-  { method: "POST", path: "/social/rooms/:roomId/messages/:messageId/edit", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/rooms/:roomId/messages/:messageId/edit", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "append an authorized room message edit or revision restoration" },
-  { method: "POST", path: "/social/rooms/:roomId/messages/:messageId/deletion", auth: "key", socialScope: "read+social-write",
+  { method: "POST", path: "/social/rooms/:roomId/messages/:messageId/deletion", complianceTag: "publication", auth: "key", socialScope: "read+social-write",
     idempotencyRequired: true, description: "set reversible room message deletion before retention expiry" },
-  { method: "GET", path: "/social/rooms/:roomId/events", auth: "key", socialScope: "read",
+  { method: "GET", path: "/social/rooms/:roomId/events", complianceTag: "publication", auth: "key", socialScope: "read",
     description: "pull scoped room message event metadata" },
   { method: "GET", path: "/social/dm/conversations", auth: "key", socialScope: "read",
     description: "list viewer's own conversations" },
@@ -367,14 +369,14 @@ export const MESSAGING_ROUTES: RouteDef[] = withRouteLimits([
 
 /** Private synthetic inbox; acknowledgement is idempotent by owned item, not a retry key. */
 export const NOTIFY_ROUTES: RouteDef[] = withRouteLimits([
-  { method: "GET", path: "/notifications/inbox", auth: "key", notifyScope: "read",
+  { method: "GET", path: "/notifications/inbox", complianceTag: "publication", auth: "key", notifyScope: "read",
     description: "read own currently visible notification inbox" },
-  { method: "POST", path: "/notifications/inbox/:notificationId/ack", auth: "key", notifyScope: "read+social-write",
+  { method: "POST", path: "/notifications/inbox/:notificationId/ack", complianceTag: "effectful", auth: "key", notifyScope: "read+social-write",
     description: "acknowledge one own notification idempotently" },
 ]);
 
 export const SEARCH_ROUTES: RouteDef[] = withRouteLimits([
-  { method: "GET", path: "/v1/search", auth: "key", searchScope: "read",
+  { method: "GET", path: "/v1/search", complianceTag: "publication", auth: "key", searchScope: "read",
     description: "search current visible tokens, projects and social content" },
 ]);
 
@@ -422,7 +424,7 @@ export const CREATOR_ROUTES: RouteDef[] = withRouteLimits([
     description: "read own announcement history and scheduling state" },
   { method: "POST", path: "/v1/creator/projects/:projectId/announcements/:announcementId/revisions", auth: "key", creatorScope: "read+creator-write",
     idempotencyRequired: true, description: "record an announcement draft or scheduled edit" },
-  { method: "POST", path: "/v1/creator/projects/:projectId/announcements/:announcementId/publish", auth: "key", creatorScope: "read+creator-write",
+  { method: "POST", path: "/v1/creator/projects/:projectId/announcements/:announcementId/publish", complianceTag: "publication", auth: "key", creatorScope: "read+creator-write",
     idempotencyRequired: true, description: "record a due local announcement publication after moderation checks" },
 ]);
 
@@ -448,19 +450,19 @@ export const LISTING_ROUTES: RouteDef[] = withRouteLimits([
     description: "read the restricted synthetic listing request queue" },
   { method: "GET", path: "/v1/listing/requests/:requestId", auth: "key", listingScope: "admin+listing-principal",
     description: "read an authorized synthetic listing request and its review status" },
-  { method: "POST", path: "/v1/listing/requests", auth: "key", listingScope: "admin+listing-requester",
+  { method: "POST", path: "/v1/listing/requests", complianceTag: "effectful", auth: "key", listingScope: "admin+listing-requester",
     idempotencyRequired: true, description: "submit an asset-specific synthetic listing request" },
-  { method: "POST", path: "/v1/listing/requests/:requestId/review", auth: "key", listingScope: "admin+listing-reviewer",
+  { method: "POST", path: "/v1/listing/requests/:requestId/review", complianceTag: "effectful", auth: "key", listingScope: "admin+listing-reviewer",
     idempotencyRequired: true, description: "record the start of a listing review" },
-  { method: "POST", path: "/v1/listing/requests/:requestId/decide", auth: "key", listingScope: "admin+listing-reviewer",
+  { method: "POST", path: "/v1/listing/requests/:requestId/decide", complianceTag: "effectful", auth: "key", listingScope: "admin+listing-reviewer",
     idempotencyRequired: true, description: "record only the configured admission policy decision" },
-  { method: "POST", path: "/v1/listing/requests/:requestId/remove", auth: "key", listingScope: "admin+listing-reviewer",
+  { method: "POST", path: "/v1/listing/requests/:requestId/remove", complianceTag: "effectful", auth: "key", listingScope: "admin+listing-reviewer",
     idempotencyRequired: true, description: "remove an admitted asset from discovery and record a notice" },
-  { method: "POST", path: "/v1/listing/requests/:requestId/appeal", auth: "key", listingScope: "admin+listing-requester",
+  { method: "POST", path: "/v1/listing/requests/:requestId/appeal", complianceTag: "effectful", auth: "key", listingScope: "admin+listing-requester",
     idempotencyRequired: true, description: "record the opening requester's listing appeal" },
-  { method: "POST", path: "/v1/listing/requests/:requestId/appeal-decision", auth: "key", listingScope: "admin+listing-independent-reviewer",
+  { method: "POST", path: "/v1/listing/requests/:requestId/appeal-decision", complianceTag: "effectful", auth: "key", listingScope: "admin+listing-independent-reviewer",
     idempotencyRequired: true, description: "record an assigned independent review without relisting" },
-  { method: "GET", path: "/v1/listing/projects/:projectId/removal-notice", auth: "none", listingScope: "public-notice",
+  { method: "GET", path: "/v1/listing/projects/:projectId/removal-notice", complianceTag: "publication", auth: "none", listingScope: "public-notice",
     description: "read an explicitly public redacted synthetic removal notice" },
 ]);
 

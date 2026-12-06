@@ -218,3 +218,45 @@ test("notification access rechecks host binding and write grant", async t => {
 
 // TODO(frontier: F14): Q05 policy-approved live inbox audience/retention; no real-purpose capability.
 test.todo("qualified privacy, identity and retention approval for real-purpose notification inbox");
+
+test("notification HTTP compliance withholds stale launch and social items before paging and acknowledgement", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const h = setup(t), server = h.create(h.options);
+  h.backend.setPreference(actorA, { category: "social", channel: "in-app", enabled: true });
+  h.backend.ingest({ synthetic: true, eventId: "synthetic-social-event", kind: "social", subjectId: "synthetic-social-profile",
+    recipientIds: [actorA], observedAt: now }, now);
+  const cached = h.backend.listInbox(actorA, now);
+  const restricted = cached.filter(item => item.category === "launch" || item.category === "social");
+  const claim = cached.find(item => item.category === "claims")!;
+  assert.equal(restricted.length, 2);
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    const filtered = await read(server, "reader", "?limit=1");
+    assert.equal(filtered.status, 200);
+    assert.deepEqual(filtered.body.items.map(item => item.id), [claim.id]);
+    assert.equal(filtered.body.nextCursor, undefined);
+    for (const item of restricted) assertError(await ack(server, "writer", item.id), 404, "not_found");
+    assert.equal((await ack(server, "writer", claim.id)).status, 200);
+    assert.equal((await read(server, "other")).body.items[0]?.category, "support");
+
+    // Transport-owned current filtering is independent of a stale list from
+    // the configured synthetic engine. A restricted ack cannot reach mutation.
+    const currentList = h.backend.listInbox.bind(h.backend);
+    const currentAck = h.backend.ackInbox.bind(h.backend);
+    h.backend.listInbox = (userId, at) => userId === actorA ? cached : currentList(userId, at);
+    h.backend.ackInbox = () => assert.fail("restricted acknowledgement reached backend");
+    try {
+      const result = await read(server, "reader", "?limit=1");
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.body.items.map(item => item.id), [claim.id]);
+      assert.equal(result.body.nextCursor, undefined);
+      for (const item of restricted) assertError(await ack(server, "writer", item.id), 404, "not_found");
+    } finally {
+      h.backend.listInbox = currentList;
+      h.backend.ackInbox = currentAck;
+    }
+    h.advance(60);
+  }
+});

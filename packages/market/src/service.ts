@@ -1,3 +1,4 @@
+import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Evidence, Coverage, EvidenceState } from "@bark/evidence";
 import type { Candle, Interval, Marker } from "@bark/chart";
 import type { CanonicalTokenId, ProjectId, Timestamp } from "@bark/project";
@@ -212,6 +213,9 @@ export class MarketService {
   }
 
   private listed(rows: ReadonlyMap<ProjectId, DiscoveryRow>): DiscoveryRow[] {
+    // A listed discovery result is a publication, not an independent raw
+    // research observation. No listing record or cached copy establishes Q05.
+    if (reconCompliance("promotion").state !== "allow") return [];
     return [...rows.values()].filter(row => this.isListed(row));
   }
 
@@ -223,6 +227,13 @@ export class MarketService {
 
   private updateIndex(rows: ReadonlyMap<ProjectId, DiscoveryRow>): void {
     if (!this.options.searchStore) return;
+    if (reconCompliance("promotion").state !== "allow") {
+      // No publication or persistence in non-test profiles. Discard derived
+      // in-memory authority; a retained checkpoint is not a visibility grant.
+      this.index = undefined;
+      this.indexedIds = new Set();
+      return;
+    }
     this.indexUnavailable = true;
     const listed = this.listed(rows);
     // Do not publish an in-memory index before its local snapshot is acknowledged.
@@ -315,6 +326,7 @@ export class MarketService {
   }
 
   search(query: string, sort?: MarketSort, limit?: number) {
+    requireReconCompliance("promotion");
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
     const listed = this.listed(this.rows);
     // Keep listing state authoritative even if the host updates the injected
@@ -437,6 +449,7 @@ export class MarketService {
   }
 
   review(projectId: ProjectId, actorId: string, at: Timestamp) {
+    requireReconCompliance("listing");
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
     const row = this.rows.get(projectId);
     if (!row) return null;
@@ -447,6 +460,7 @@ export class MarketService {
   }
 
   delist(projectId: ProjectId, reason: DelistReason, actorId: string, at: Timestamp) {
+    requireReconCompliance("listing");
     if (this.indexUnavailable) throw new Error("Market search snapshot unavailable; rebuild required");
     const row = this.rows.get(projectId);
     if (!row) return null;

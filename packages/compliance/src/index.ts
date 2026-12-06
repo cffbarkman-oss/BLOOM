@@ -10,3 +10,5 @@ export type * from "./privacy-inventory.js";
 export { PRIVACY_STORES } from "./privacy-inventory.js";
 export type { SyntheticPrivacyHistoryEntry } from "./privacy-reference.js";
 export { SyntheticPrivacyStore } from "./privacy-reference.js";
+export type { ReconComplianceCategory, ReconComplianceDecision } from "./recon.js";
+export { CompliancePendingError, reconCompliance, requireReconCompliance } from "./recon.js";

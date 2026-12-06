@@ -212,3 +212,32 @@ test("search rebinds after transport reads and hides host diagnostics", async t 
 
 // TODO(frontier: F14): Q05 discovery, real-purpose GET query processing, retention and logging policy.
 test.todo("qualified real-purpose search discovery and query policy");
+
+test("search HTTP compliance filters stale promotional candidates before counts, rankings and suggestions", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const h = setup(t), server = h.create(h.options);
+  h.backend.upsert({ ...h.doc, id: "synthetic-factual-token", kind: "token", barkLaunched: false, verifiedProject: null });
+  assert.equal((await read(server, "reader")).body.total, 3);
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    // Capture the transport intersection independently of SearchIndex's own
+    // guard, which also protects direct callers.
+    let audienceChecked = false;
+    const originalSearch = h.backend.search.bind(h.backend);
+    h.backend.search = (query, audience) => {
+      assert.equal(audience.canView(h.doc), false);
+      audienceChecked = true;
+      return originalSearch(query, audience);
+    };
+    const result = await read(server, "reader");
+    h.backend.search = originalSearch;
+    assert.equal(result.status, 200);
+    assert.equal(audienceChecked, true);
+    assert.equal(result.body.total, 1);
+    assert.deepEqual(result.body.items.map(item => item.subjectId), ["synthetic-factual-token"]);
+    assert.equal(result.body.items[0]?.label, null);
+    assert.equal(result.body.nextCursor, undefined);
+  }
+});

@@ -76,3 +76,33 @@ test("market route inventory exposes no private watchlist or account selector", 
     assert.equal(route.marketScope, route.method === "POST" ? "admin" : "public");
   }
 });
+
+test("legacy market HTTP compliance refuses listing and replay before reservation or read ports", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    const keys = new KeyStore([{ id: adminId, prefix: "bk_synthetic", hash: hashKey(admin), scopes: ["admin"],
+      label: "synthetic fixture", createdAt: now, expiresAt: null }]);
+    const unexpected = () => assert.fail("restricted operation reached a listing or promotional catalogue port");
+    const handler = createMarketHandler(keys, {
+      service: { search: unexpected, discovery: unexpected, review: unexpected, delist: unexpected,
+        project: () => null, holders: () => null, evidence: () => null, quote: async () => null },
+      idempotency: { begin: unexpected, complete: unexpected },
+    }, createRateLimiter(now).consumeRoute);
+    const call = (method: "GET" | "POST", path: string, body?: unknown) => handler(Object.assign(
+      Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]), {
+        synthetic: true, headers: { authorization: "Bearer " + admin }, headersDistinct: { "idempotency-key": ["synthetic-write"] },
+      }) as unknown as IncomingMessage, new URL(path, "http://localhost"), matchRoute(method, path)!, now, "synthetic-request");
+    for (const [method, path, body] of [
+      ["POST", "/market/projects/" + projectId + "/admission", {}],
+      ["POST", "/market/projects/" + projectId + "/delist", { reason: "administrative" }],
+      ["GET", "/market/discovery", undefined], ["GET", "/market/search", undefined],
+    ] as const) {
+      const response = await call(method, path, body);
+      assert.equal(response.status, 501, path);
+      assert.equal((response.body as { error: { code: string } }).error.code, "compliance-pending");
+    }
+    assert.equal((await call("GET", "/market/projects/" + projectId)).status, 404);
+  }
+});

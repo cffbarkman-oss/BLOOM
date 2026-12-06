@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { clampLimit, paginate } from "@bark/api";
+import { reconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
 import type { EventEnvelope } from "@bark/stream";
 import { hasRole, isVisible, replayCommunity, requireRead } from "./moderation.js";
@@ -73,6 +74,7 @@ export class CommunityQueries {
     const prefs = this.preferences.get(identity);
     const excluded = new Set([...prefs.muted, ...prefs.blocked]);
     return [...state.posts.values()].filter(post => post.projectId === projectId &&
+      reconCompliance("publication").state === "allow" &&
       !excluded.has(post.authorId) && isVisible(state, post));
   }
 
@@ -95,6 +97,9 @@ export class CommunityQueries {
     requireRead(identity);
     const records = this.repository.all();
     const state = replayCommunity(records);
+    // Retained invalidation events and ordinal metadata must not disclose
+    // publication activity when the channel has no approved Q05 scope.
+    if (reconCompliance("publication").state !== "allow") return page([], options);
     const visible = new Map(this.visible(identity, projectId, state).map(post => [post.id, post]));
     const events: CommunityEvent[] = [];
     let sequence = 0;

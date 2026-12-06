@@ -1,3 +1,4 @@
+import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import type { IncomingMessage } from "node:http";
 import {
   apiError, isExhausted, mapRequestError, rateLimitHeaders, IDEMPOTENCY_KEY_HEADER,
@@ -273,6 +274,8 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
           return failure();
         }
         if (!options) return unconfigured();
+        // Policy denial precedes reservation and stored receipt lookup.
+        requireReconCompliance("listing");
         // The marketplace namespace differs from all launchpad account namespaces.
         // Store neither the raw API credential nor raw idempotency header.
         const namespace = fingerprint("market:idempotency", principalId, key);
@@ -284,12 +287,14 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
           if (reservation.state === "pending") return uncertain();
           if (reservation.state === "conflict") return error(409, "idempotency-conflict", "key already used for a different request");
           if (reservation.state === "completed") {
+            requireReconCompliance("listing");
             if (![200, 404, 409].includes(reservation.response.status)) throw new Error("invalid stored listing response");
             return reply(reservation.response.status, reservation.response.body);
           }
           let response: MarketResponse;
           try {
             const at = new Date(now * 1000).toISOString();
+            requireReconCompliance("listing");
             const result = reason === undefined
               ? await options.service.review(projectId, principalId, at)
               : await options.service.delist(projectId, reason, principalId, at);
@@ -299,9 +304,11 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
             response = error(409, "bad_request", "listing state conflicts with requested change");
           }
           options.idempotency.complete(namespace, hash, { status: response.status, body: response.body });
+          requireReconCompliance("listing");
           return response;
-        } catch {
+        } catch (cause) {
           uncertainKeys.add(namespace);
+          if (cause instanceof CompliancePendingError) throw cause;
           return uncertain();
         }
       }
@@ -319,8 +326,11 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
         const search = match.route.path === "/market/search";
         const { query, sort, limit } = listingQuery(url, search);
         if (!options) return unconfigured();
-        return reply(200, search ? await options.service.search(query, sort, limit)
-          : await options.service.discovery(sort, limit));
+        requireReconCompliance("promotion");
+        const result = search ? await options.service.search(query, sort, limit)
+          : await options.service.discovery(sort, limit);
+        requireReconCompliance("promotion");
+        return reply(200, result);
       }
       if (projectId === undefined) return badInput();
       if (match.route.path === "/market/projects/:projectId/quote") {
@@ -341,6 +351,7 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
       }
       return result === null ? missing() : reply(200, result);
     } catch (cause) {
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
       if (cause instanceof LaunchpadInputError || (cause instanceof Error && cause.name === "MarketInputError"))
         return failure(cause instanceof LaunchpadInputError ? cause.code : "bad_request");
       // Never echo raw provider data, credentials or input values.

@@ -277,3 +277,39 @@ test("workflow requires explicit synthetic host configuration", () => {
   assertError(() => new ListingWorkflow(repository, { ...options, synthetic: false } as unknown as ListingWorkflowOptions), "invalid");
 });
 test.todo("F14 approved real listing authority, review assignments and evidence/notice retention (Q05/Q07)");
+
+test("non-test listing workflow effects refuse Q05 without mutating retained synthetic history", () => {
+  const prior = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const pending = setup(), submitted = setup(), reviewing = setup(), admitted = setup(), removed = setup(), appealed = setup();
+    submitted.submit();
+    reviewing.submit(); reviewing.startReview();
+    admitted.admit();
+    removed.admit(); removed.remove();
+    appealed.admit(); appealed.remove(); appealed.appeal();
+    const cases = [
+      [pending, pending.submit],
+      [submitted, submitted.startReview],
+      [reviewing, reviewing.decide],
+      [admitted, admitted.remove],
+      [removed, removed.appeal],
+      [appealed, () => appealed.service.decideAppeal(fixture.input.id, "upheld", fixture.independent, at(6))],
+    ] as const;
+    for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      for (const [item, effect] of cases) {
+        const before = item.service.list();
+        assert.throws(effect, { code: "compliance-pending", question: "Q05" });
+        assert.deepEqual(item.service.list(), before, "read-only workflow history is unchanged");
+      }
+      assert.equal(admitted.service.lookup(fixture.input.projectId, fixture.input.asset).visible, false);
+      assert.equal(admitted.service.get(fixture.input.id)?.state, "admitted", "historical admission is not erased");
+      assert.throws(() => removed.service.publicNotice(fixture.input.projectId), { code: "compliance-pending" });
+      assert.equal(removed.service.notice(fixture.input.id)?.reason, "listing-policy", "internal redacted notice retained");
+    }
+  } finally {
+    if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = prior;
+  }
+});

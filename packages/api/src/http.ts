@@ -18,6 +18,7 @@ export type ErrorCode =
   | "identity-mismatch"
   | "secret-fields-forbidden"
   | "frontier-pending"
+  | "compliance-pending"
   | "idempotency-conflict"
   | "reconciliation-required"
   | "internal";

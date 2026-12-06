@@ -6,7 +6,7 @@ import {
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
 import {
-  MAX_QUERY_LENGTH, RANKING_VERSION, SearchIndex, type SearchAudience, type SearchHit, type SearchSources,
+  MAX_QUERY_LENGTH, RANKING_VERSION, SearchIndex, searchDocumentAllows, type SearchAudience, type SearchHit, type SearchSources,
 } from "@bark/search";
 import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
@@ -109,9 +109,12 @@ export function createSearchHandler(keys: KeyStore | undefined, options: SearchO
       // Current listing authority is intersected before ranking, suggestions
       // and counts, even when a host-bound audience has retained stale rows.
       const sources = options.sources;
-      const effectiveAudience: SearchAudience = sources?.listingWorkflow === undefined ? audience : {
+      const effectiveAudience: SearchAudience = {
         viewerId: audience.viewerId,
-        canView: doc => sources.listingAllows(doc) === true && audience.canView(doc) === true,
+        // Current compliance category is checked per candidate before ranking,
+        // not inferred from the query or a previously granted visibility.
+        canView: doc => searchDocumentAllows(doc) &&
+          (sources?.listingWorkflow === undefined || sources.listingAllows(doc) === true) && audience.canView(doc) === true,
       };
       const results = options.backend.search(q, effectiveAudience);
       const page: SearchPage = {

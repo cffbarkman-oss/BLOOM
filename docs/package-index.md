@@ -38,8 +38,8 @@ checks coverage and required sections for both locations.
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
 | [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 270 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
-| [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 154 | @bark/project, @bark/api | - |
-| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 40 | - | - |
+| [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 163 | @bark/compliance, @bark/project, @bark/api | - |
+| [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
 | [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | [@bark/curve](../packages/curve/README.md) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 58 | @bark/frontier | - |
 | [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 21 | - | - |
@@ -68,10 +68,10 @@ checks coverage and required sections for both locations.
 | [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 56 | @bark/frontier | #3, #6, #7, #9 |
 | [@bark/ledger](../packages/ledger/README.md) | Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs. | 62 | @bark/frontier | - |
 | [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 77 | @bark/frontier | - |
-| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 128 | - | - |
+| [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 130 | @bark/compliance | - |
 | [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 101 | @bark/solana, @bark/stream | #5, #16 |
-| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 46 | @bark/api, @bark/community, @bark/evidence, @bark/support | - |
-| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 43 | @bark/alerts, @bark/community, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
+| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 47 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
+| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 45 | @bark/alerts, @bark/community, @bark/compliance, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
 | [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 12 | - | #10 |
 | [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 24 | - | #10 |
 | [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 80 | @bark/frontier | - |
@@ -84,9 +84,9 @@ checks coverage and required sections for both locations.
 | [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |
 | [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
 | [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 80 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
-| [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 33 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection | - |
+| [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 36 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 317 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
+| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 329 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -99,7 +99,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 18 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 68 packages, 3921 tests.
+**Totals:** 68 packages, 3955 tests.
 
 ## Package READMEs
 
@@ -321,8 +321,10 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/privacy-inventory.ts](../packages/compliance/src/privacy-inventory.ts): `PRIVACY_STORES`.
   - Types only from [src/privacy-reference.ts](../packages/compliance/src/privacy-reference.ts): `SyntheticPrivacyHistoryEntry`.
   - From [src/privacy-reference.ts](../packages/compliance/src/privacy-reference.ts): `SyntheticPrivacyStore`.
+  - Types only from [src/recon.ts](../packages/compliance/src/recon.ts): `ReconComplianceCategory`, `ReconComplianceDecision`.
+  - From [src/recon.ts](../packages/compliance/src/recon.ts): `CompliancePendingError`, `reconCompliance`, `requireReconCompliance`.
 
-**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (5 markers).
+**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (7 markers).
 
 ### @bark/costs
 
@@ -855,7 +857,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/messaging` ([src/index.ts](../packages/messaging/src/index.ts))
-  - From [src/gates.ts](../packages/messaging/src/gates.ts): `Eligibility`, `GateConfig`, `GatePorts`, `HolderSnapshotBinding`, `RoomGate`, `evaluateGate`, `validateGateConfig`.
+  - From [src/gates.ts](../packages/messaging/src/gates.ts): `Eligibility`, `GateConfig`, `GatePorts`, `HolderSnapshotBinding`, `RoomGate`, `evaluateGate`, `requireRoomCompliance`, `validateGateConfig`.
   - From `@bark/support`: `assertNoSecrets`.
   - From [src/types.ts](../packages/messaging/src/types.ts): `Conversation`, `Membership`, `MembershipState`, `Message`, `MessageEvent`, `MessageModerationPort`, `MessageRequest`, `MessageScope`, `MessageState`, `MessageTarget`, `MessagingOptions`, `MessagingPageOptions`, `MessagingRecord`, `RequestState`, `Room`, `RoomInput`.
   - From [src/service.ts](../packages/messaging/src/service.ts): `MessagingConflict`, `MessagingDenied`, `MessagingInputError`, `MessagingRateLimited`, `MessagingService`, `messagingPageScope`.
@@ -877,7 +879,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/notify` ([src/index.ts](../packages/notify/src/index.ts))
   - From [src/types.ts](../packages/notify/src/types.ts): `ExternalChannel`, `InboxItem`, `NOTIFICATION_CATEGORIES`, `NOTIFICATION_CHANNELS`, `NotificationCategory`, `NotificationChannel`, `NotificationConfig`, `NotificationEvent`, `NotificationRule`, `OutboxMessage`, `Preference`, `QuietHours`, `WalletActivityAccess`.
   - From [src/preferences.ts](../packages/notify/src/preferences.ts): `nextNotificationTime`, `parseNotificationConfig`, `parsePreference`.
-  - From [src/engine.ts](../packages/notify/src/engine.ts): `NOTIFICATION_RULES`, `NotificationEngine`, `notificationReleaseStatus`.
+  - From [src/engine.ts](../packages/notify/src/engine.ts): `NOTIFICATION_RULES`, `NotificationEngine`, `notificationCategoryAllows`, `notificationReleaseStatus`.
   - From [src/sources.ts](../packages/notify/src/sources.ts): `ClaimAudience`, `ProjectAudience`, `ProjectionAudience`, `SourceAudience`, `SupportAudience`, `claimNotificationEvent`, `lifecycleNotificationEvent`, `moderationNotificationEvent`, `projectionNotificationEvent`, `socialNotificationEvent`, `supportNotificationEvent`.
   - From [src/delivery.ts](../packages/notify/src/delivery.ts): `DeliveryEnvelope`, `DeliveryResult`, `EXTERNAL_DELIVERY`, `EmailAdapter`, `ExternalChannelAdapter`, `PushAdapter`, `WebhookAdapter`, `previewWebhookDestination`.
 
@@ -1118,7 +1120,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/search` ([src/index.ts](../packages/search/src/index.ts))
   - From [src/types.ts](../packages/search/src/types.ts): `SEARCH_KINDS`, `SearchAudience`, `SearchComponents`, `SearchDocument`, `SearchHit`, `SearchKind`, `SearchResponse`, `SearchState`, `SearchVisibility`.
   - From [src/tokenizer.ts](../packages/search/src/tokenizer.ts): `MAX_ADDRESS_LENGTH`, `MAX_ID_LENGTH`, `MAX_QUERY_LENGTH`, `MAX_TEXT_LENGTH`, `MAX_TICKER_LENGTH`, `MAX_TITLE_LENGTH`, `confusableSkeleton`, `foldText`, `tokenize`, `wellFormed`.
-  - From [src/search.ts](../packages/search/src/search.ts): `MAX_SUGGESTIONS`, `RANKING_CONFIG`, `RANKING_VERSION`, `SearchIndex`.
+  - From [src/search.ts](../packages/search/src/search.ts): `MAX_SUGGESTIONS`, `RANKING_CONFIG`, `RANKING_VERSION`, `SearchIndex`, `searchDocumentAllows`.
   - From [src/sources.ts](../packages/search/src/sources.ts): `DiscoveryPermission`, `ProjectOriginObservation`, `ProjectSearchMetadata`, `ProjectVerificationObservation`, `SearchSourcePorts`, `SearchSources`, `SearchSubject`, `projectedTokenSearchId`.
 
 **Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).

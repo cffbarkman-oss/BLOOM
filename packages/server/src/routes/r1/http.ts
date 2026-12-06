@@ -1,3 +1,4 @@
+import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 /** Scoped, synthetic-only read adapter. No write, quote-computation or provider port is accepted. */
 import type { IncomingMessage } from "node:http";
 import {
@@ -108,8 +109,10 @@ export function createR1Handler(keys: KeyStore | undefined, options: R1Options |
       if (path === "/v1/views/r1/support") return view(await readPeripheral(peripheral, context, identity.principalId, "R1-10"));
       const projectId = match.params.projectId;
       if (!projectId) throw new LaunchpadInputError("bad_request", "project is required");
-      if (path === "/v1/views/r1/community/:projectId")
+      if (path === "/v1/views/r1/community/:projectId") {
+        requireReconCompliance("publication");
         return view(await readPeripheral(peripheral, context, identity.principalId, "R1-09", projectId));
+      }
       // R1-04 is a disabled review shell. No quote port or quote terms are read.
       if (path === "/v1/views/r1/quote-review/:projectId") return view(buildQuote(mode, true));
 
@@ -136,6 +139,7 @@ export function createR1Handler(keys: KeyStore | undefined, options: R1Options |
         default: return error(404, "not_found", "view not available");
       }
     } catch (cause) {
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
       if (cause instanceof RecordNotAvailable) return error(404, "not_found", "record not available");
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, { ...(mode === undefined ? {} : { mode }), ...mapped.body });

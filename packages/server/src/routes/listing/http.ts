@@ -1,3 +1,4 @@
+import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import {
@@ -184,6 +185,7 @@ export function createListingHandler(keys: KeyStore | undefined, options: Listin
       if (publicNotice) {
         if (!projectId) return badInput();
         if (configured.canPublishNotice!(projectId) !== true) return missing();
+        requireReconCompliance("publication");
         const row = workspace.publicNotice(projectId);
         if (row === null || row.projectId !== projectId) return missing();
         const dto: ListingRemovalNoticeDto = { synthetic: true, projectId,
@@ -220,7 +222,9 @@ export function createListingHandler(keys: KeyStore | undefined, options: Listin
       } else if (!write) return badInput();
 
       if (retryKey === undefined) return badInput();
+      // The current policy applies to every listing transition, even receipt replay.
       const input = mutationInput(path, body);
+      requireReconCompliance("listing");
       const namespace = fingerprint("listing:idempotency", actor, retryKey);
       const hash = fingerprint(path, target, input);
       // Principal and idempotency key determine a stable creation ID; the
@@ -232,6 +236,7 @@ export function createListingHandler(keys: KeyStore | undefined, options: Listin
         if (reservation.state === "pending") return uncertain();
         if (reservation.state === "conflict") return error(409, "idempotency-conflict", "key already used for a different request");
         if (reservation.state === "completed") {
+          requireReconCompliance("listing");
           const stored = reservation.response;
           // Known domain errors are replayed with fresh redacted error
           // messages, not stored request IDs or private response data.
@@ -251,6 +256,7 @@ export function createListingHandler(keys: KeyStore | undefined, options: Listin
             default: throw new Error("invalid stored listing outcome");
           }
         }
+        requireReconCompliance("listing");
         const at = new Date(currentNow * 1000).toISOString();
         let response: LaunchpadResponse;
         try {
@@ -279,11 +285,13 @@ export function createListingHandler(keys: KeyStore | undefined, options: Listin
         }
         configured.idempotency.complete(namespace, hash, { status: response.status, body: response.body });
         return response;
-      } catch {
+      } catch (cause) {
         uncertainKeys.add(namespace);
+        if (cause instanceof CompliancePendingError) throw cause;
         return uncertain();
       }
     } catch (cause) {
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);
     }

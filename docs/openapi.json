@@ -4175,6 +4175,9 @@
       "get": {
         "operationId": "getMarketDiscovery",
         "summary": "discover listed projects with observation coverage",
+        "tags": [
+          "publication"
+        ],
         "security": [],
         "x-required-scopes": [],
         "x-rate-limit": {
@@ -4331,11 +4334,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -4357,6 +4360,9 @@
       "get": {
         "operationId": "getMarketSearch",
         "summary": "search listed tokens using disclosed data ranking inputs",
+        "tags": [
+          "publication"
+        ],
         "security": [],
         "x-required-scopes": [],
         "x-rate-limit": {
@@ -4522,11 +4528,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -5259,6 +5265,9 @@
       "post": {
         "operationId": "postMarketProjectsByProjectIdAdmission",
         "summary": "record the configured listing admission policy decision",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": []
@@ -5499,11 +5508,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -5525,6 +5534,9 @@
       "post": {
         "operationId": "postMarketProjectsByProjectIdDelist",
         "summary": "remove a listing while retaining the project and history",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": []
@@ -5777,11 +5789,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -6463,6 +6475,9 @@
       "get": {
         "operationId": "getSocialProfilesByPrincipalId",
         "summary": "read a visible profile with per-wallet opt-ins",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -6661,11 +6676,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -6687,6 +6702,9 @@
       "post": {
         "operationId": "postSocialProfile",
         "summary": "create or edit own profile",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -6964,11 +6982,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -6990,6 +7008,9 @@
       "post": {
         "operationId": "postSocialProfileWallet",
         "summary": "set visibility for one own declared wallet association",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -7235,11 +7256,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -8316,6 +8337,9 @@
       "post": {
         "operationId": "postSocialPosts",
         "summary": "publish an authored Ruff or thesis",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -8601,11 +8625,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -8627,6 +8651,9 @@
       "get": {
         "operationId": "getSocialPostsByPostId",
         "summary": "read the currently visible Ruff or thesis",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -8825,11 +8852,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -8851,6 +8878,9 @@
       "post": {
         "operationId": "postSocialPostsByPostIdEdit",
         "summary": "append an authored edit to a post",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -9116,11 +9146,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -9369,6 +9399,9 @@
       "get": {
         "operationId": "getSocialFeedHome",
         "summary": "pull the viewer followed feed",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -9576,11 +9609,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -9602,6 +9635,9 @@
       "get": {
         "operationId": "getSocialFeedProfileByPrincipalId",
         "summary": "pull a visible profile feed",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -9818,11 +9854,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -9844,6 +9880,9 @@
       "get": {
         "operationId": "getSocialFeedAssetByAssetId",
         "summary": "pull an asset linked post feed",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -10060,11 +10099,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -12388,6 +12427,9 @@
       "post": {
         "operationId": "postSocialRoomsCreate",
         "summary": "create a room with explicit kind and ownership",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -12685,11 +12727,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -12928,6 +12970,9 @@
       "get": {
         "operationId": "getSocialRoomsByRoomIdEligibility",
         "summary": "read current room access eligibility",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -13126,11 +13171,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -13379,6 +13424,9 @@
       "post": {
         "operationId": "postSocialRoomsByRoomIdMembershipsByPrincipalId",
         "summary": "invite, join or leave a room within membership authority",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -13638,11 +13686,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -13664,6 +13712,9 @@
       "get": {
         "operationId": "getSocialRoomsByRoomIdMessages",
         "summary": "pull currently eligible room messages",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -13880,11 +13931,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -13906,6 +13957,9 @@
       "post": {
         "operationId": "postSocialRoomsByRoomIdMessagesSend",
         "summary": "append a room message",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -14156,11 +14210,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -14182,6 +14236,9 @@
       "post": {
         "operationId": "postSocialRoomsByRoomIdMessagesByMessageIdEdit",
         "summary": "append an authorized room message edit or revision restoration",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -14458,11 +14515,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -14484,6 +14541,9 @@
       "post": {
         "operationId": "postSocialRoomsByRoomIdMessagesByMessageIdDeletion",
         "summary": "set reversible room message deletion before retention expiry",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -14743,11 +14803,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -14769,6 +14829,9 @@
       "get": {
         "operationId": "getSocialRoomsByRoomIdEvents",
         "summary": "pull scoped room message event metadata",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -14985,11 +15048,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -24424,6 +24487,9 @@
       "get": {
         "operationId": "getV1ViewsR1CommunityByProjectId",
         "summary": "read scoped synthetic project community",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -24636,11 +24702,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -24891,6 +24957,9 @@
       "get": {
         "operationId": "getV1ViewsR2Marketplace",
         "summary": "read listed marketplace snapshot",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": []
@@ -25125,11 +25194,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -25894,6 +25963,9 @@
       "get": {
         "operationId": "getV1ViewsR2CommunityByProjectId",
         "summary": "read scoped project community",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": []
@@ -26104,11 +26176,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -26130,6 +26202,9 @@
       "get": {
         "operationId": "getV1ViewsR2ProfileByPrincipalId",
         "summary": "read visible synthetic profile and own preferences",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": []
@@ -26340,11 +26415,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -27291,6 +27366,9 @@
       "get": {
         "operationId": "getV1ViewsR2EmbedByProjectId",
         "summary": "read conditional synthetic chart preview",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": []
@@ -27495,11 +27573,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -27521,6 +27599,9 @@
       "get": {
         "operationId": "getNotificationsInbox",
         "summary": "read own currently visible notification inbox",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -27728,11 +27809,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -27754,6 +27835,9 @@
       "post": {
         "operationId": "postNotificationsInboxByNotificationIdAck",
         "summary": "acknowledge one own notification idempotently",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -27954,11 +28038,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -27980,6 +28064,9 @@
       "get": {
         "operationId": "getV1Search",
         "summary": "search current visible tokens, projects and social content",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -28254,11 +28341,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -33739,6 +33826,9 @@
       "post": {
         "operationId": "postV1CreatorProjectsByProjectIdAnnouncementsByAnnouncementIdPublish",
         "summary": "record a due local announcement publication after moderation checks",
+        "tags": [
+          "publication"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -34057,11 +34147,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -36488,6 +36578,9 @@
       "post": {
         "operationId": "postV1ListingRequests",
         "summary": "submit an asset-specific synthetic listing request",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": [],
@@ -36786,11 +36879,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -36820,6 +36913,9 @@
       "post": {
         "operationId": "postV1ListingRequestsByRequestIdReview",
         "summary": "record the start of a listing review",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": [],
@@ -37132,11 +37228,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -37166,6 +37262,9 @@
       "post": {
         "operationId": "postV1ListingRequestsByRequestIdDecide",
         "summary": "record only the configured admission policy decision",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": [],
@@ -37478,11 +37577,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -37512,6 +37611,9 @@
       "post": {
         "operationId": "postV1ListingRequestsByRequestIdRemove",
         "summary": "remove an admitted asset from discovery and record a notice",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": [],
@@ -37821,11 +37923,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -37855,6 +37957,9 @@
       "post": {
         "operationId": "postV1ListingRequestsByRequestIdAppeal",
         "summary": "record the opening requester's listing appeal",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": [],
@@ -38164,11 +38269,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -38198,6 +38303,9 @@
       "post": {
         "operationId": "postV1ListingRequestsByRequestIdAppealDecision",
         "summary": "record an assigned independent review without relisting",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": [],
@@ -38507,11 +38615,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -38541,6 +38649,9 @@
       "get": {
         "operationId": "getV1ListingProjectsByProjectIdRemovalNotice",
         "summary": "read an explicitly public redacted synthetic removal notice",
+        "tags": [
+          "publication"
+        ],
         "security": [],
         "x-required-scopes": [],
         "x-rate-limit": {
@@ -38724,11 +38835,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -41971,6 +42082,9 @@
       "post": {
         "operationId": "postV1PrivacyRequests",
         "summary": "register own export or deletion request without executing it",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -42229,11 +42343,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -42555,6 +42669,9 @@
       "get": {
         "operationId": "getV1PrivacyRequestsByRequestIdBundle",
         "summary": "read own completed unexpired redacted export bundle",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-read": [],
@@ -42813,11 +42930,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -43139,6 +43256,9 @@
       "post": {
         "operationId": "postV1PrivacyAdminRequestsByRequestIdRun",
         "summary": "run a registered synthetic privacy job subject to retention policy",
+        "tags": [
+          "effectful"
+        ],
         "security": [
           {
             "bark-admin": [],
@@ -43399,11 +43519,11 @@
             }
           },
           "501": {
-            "description": "Service not implemented or configured",
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplemented"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             },
@@ -43452,6 +43572,7 @@
                   "identity-mismatch",
                   "secret-fields-forbidden",
                   "frontier-pending",
+                  "compliance-pending",
                   "idempotency-conflict",
                   "reconciliation-required",
                   "internal"

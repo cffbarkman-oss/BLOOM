@@ -264,3 +264,33 @@ test("listing HTTP rejects split discovery and search configuration", t => {
 });
 
 test.todo("TODO(frontier: F14) listing workflow requires approved real-purpose identity and public notice policy");
+
+test("listing HTTP compliance refuses submit, transitions, replay and public notice outside test profiles", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const h = setup(t), server = h.create(h.options);
+  const { body: { id } } = await submit(server);
+  assert.ok(id);
+  assert.equal((await mutate(server, "reviewer", id, "review", {})).status, 200);
+  assert.equal((await mutate(server, "reviewer", id, "decide", {})).status, 200);
+  assert.equal((await mutate(server, "reviewer", id, "remove", { reason: "listing-policy" })).status, 200);
+  assert.equal((await mutate(server, "requester", id, "appeal", { evidenceRefs: [] })).status, 200);
+  assert.equal((await mutate(server, "independent", id, "appeal-decision", { outcome: "upheld" })).status, 200);
+  const retained = h.workflow.get(id);
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    for (const retry of ["submit-1", "new-request"]) assertError(await submit(server, "requester", retry), 501, "compliance-pending");
+    for (const [actor, step, body] of [
+      ["reviewer", "review", {}], ["reviewer", "decide", {}], ["reviewer", "remove", { reason: "listing-policy" }],
+      ["requester", "appeal", { evidenceRefs: [] }], ["independent", "appeal-decision", { outcome: "upheld" }],
+    ] as const) {
+      assertError(await mutate(server, actor, id, step, body), 501, "compliance-pending");
+    }
+    assertError(await call(server, "GET", "/projects/" + fixture.projectId + "/removal-notice"), 501, "compliance-pending");
+    assert.equal((await detail(server, "requester", id)).status, 200);
+    assert.equal((await call(server, "GET", "/queue", "reviewer")).status, 200);
+    assert.deepEqual(h.workflow.get(id), retained);
+    h.advance(120); // isolate route budget windows
+  }
+});

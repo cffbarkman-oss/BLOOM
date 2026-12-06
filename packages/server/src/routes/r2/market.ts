@@ -1,3 +1,4 @@
+import { requireReconCompliance } from "@bark/compliance";
 import { buildMarketplace,buildTerminal,buildIntelligence,buildListingOps,boundPreviewRequest,
   type PreviewRequest,type RouteMatch,type R2Mode,type R2Marketplace,type R2Terminal,type R2Intelligence,type R2ListingOps } from "@bark/api";
 import type { MarketService,MarketSort } from "@bark/market";
@@ -37,6 +38,7 @@ export async function readMarket(options:R2MarketPorts|undefined,url:URL,match:R
   if(path==="/v1/views/r2/marketplace"){
     const {q,sort,limit}=catalogQuery(url);
     if(!options) throw new R2ReadError("not_implemented");
+    requireReconCompliance("promotion");
     const source=q===""?options.service.discovery(sort,limit):options.service.search(q,sort,limit);
     if(source.query!==q||source.sort!==(sort??"recency")) throw new Error("Inconsistent catalog snapshot");
     return buildMarketplace(mode,source,limit);

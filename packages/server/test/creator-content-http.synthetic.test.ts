@@ -316,3 +316,29 @@ test("creator rate-limit windows follow the stable principal across credential r
   h.advance(route.rateLimit.windowSeconds);
   assert.equal((await call(server, "GET", contentPath, { actor: "owner" })).status, 200);
 });
+
+test("scheduled publication HTTP compliance refuses both new publish and replay outside test profiles", async t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const h = setup(t), server = h.create(h.options);
+  const save = (path: string) => call(server, "POST", path + "/revisions", { actor: "owner", key: path,
+    body: { expectedVersion: 0, text: "Synthetic publication", publishAt: h.clock() + 1 } });
+  const pendingPath = "/" + project + "/announcements/synthetic-pending";
+  assert.equal((await save(announcementPath)).status, 200);
+  assert.equal((await save(pendingPath)).status, 200);
+  h.advance(1);
+  const publish = (path: string) => call(server, "POST", path + "/publish",
+    { actor: "owner", key: "synthetic-publish-" + path, body: { expectedVersion: 1 } });
+  assert.equal((await publish(announcementPath)).status, 200);
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    assertError(await publish(announcementPath), 501, "compliance-pending");
+    assertError(await publish(pendingPath), 501, "compliance-pending");
+    const pending = await call<ReturnType<AnnouncementScheduler["read"]>>(server, "GET", pendingPath, { actor: "owner" });
+    assert.equal(pending.status, 200);
+    assert.equal(pending.body.publication, null);
+    assert.equal((await call(server, "GET", contentPath, { actor: "owner" })).status, 200);
+    h.advance(120);
+  }
+});

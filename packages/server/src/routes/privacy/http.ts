@@ -4,7 +4,7 @@ import {
   type PrivacyBundleDto, type PrivacyRequestDto, type PrivacyRequestInput, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
-import { PrivacyRequests, type PrivacyRequestRecord } from "@bark/compliance";
+import { CompliancePendingError, requireReconCompliance, PrivacyRequests, type PrivacyRequestRecord } from "@bark/compliance";
 import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
@@ -133,12 +133,14 @@ export function createPrivacyHandler(keys: KeyStore | undefined, options: Privac
       switch (match.route.path) {
         case "/v1/privacy/requests":
           if (input === null || current.role !== "owner") return badInput();
+          requireReconCompliance("privacy");
           return reply(200, wireRequest(backend.create(current.principalId, input.kind, time), undefined, current.principalId));
         case "/v1/privacy/requests/:requestId": {
           const record = backend.get(current.principalId, id!);
           return record === null ? notFound() : reply(200, wireRequest(record, id, current.principalId));
         }
         case "/v1/privacy/requests/:requestId/bundle": {
+          requireReconCompliance("privacy");
           const record = backend.get(current.principalId, id!);
           if (record === null || record.kind !== "export" || record.status !== "complete") return notFound();
           wireRequest(record, id, current.principalId);
@@ -154,6 +156,7 @@ export function createPrivacyHandler(keys: KeyStore | undefined, options: Privac
           return record === null ? notFound() : reply(200, wireRequest(record, id));
         }
         case "/v1/privacy/admin/requests/:requestId/run": {
+          requireReconCompliance("privacy");
           const record = backend.run(id!, time);
           return record === null ? notFound() : reply(200, wireRequest(record, id));
         }
@@ -161,6 +164,7 @@ export function createPrivacyHandler(keys: KeyStore | undefined, options: Privac
       }
     } catch (cause) {
       // Never expose the input, subject, adapter errors or private record details.
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);
     }

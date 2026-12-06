@@ -1,3 +1,4 @@
+import { requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
 import type { ProjectId, Repository, Timestamp } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionPolicy, type AdmissionSubject } from "./admission.js";
@@ -105,6 +106,7 @@ export class ListingService {
   }
 
   review(subject: AdmissionSubject, actorId: string, at: Timestamp): ListingHistory {
+    requireReconCompliance("listing");
     actorAndTime(actorId, at);
     if (typeof subject.projectId !== "string" || !subject.projectId.trim()) throw new TypeError("Missing project id");
     const previous = this.repository.get(subject.projectId);
@@ -122,6 +124,7 @@ export class ListingService {
   }
 
   delist(projectId: ProjectId, reason: DelistReason, actorId: string, at: Timestamp): ListingHistory | null {
+    requireReconCompliance("listing");
     actorAndTime(actorId, at);
     if (!DELIST_REASONS.includes(reason)) throw new TypeError("Invalid delisting reason");
     const previous = this.repository.get(projectId);

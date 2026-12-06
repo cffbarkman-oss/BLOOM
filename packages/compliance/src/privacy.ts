@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { CompliancePendingError, requireReconCompliance } from "./recon.js";
 import { PRIVACY_STORES } from "./privacy-inventory.js";
 import type { PrivacyStoreId, PrivacyStoreDefinition } from "./privacy-inventory.js";
 
@@ -222,6 +223,7 @@ export class PrivacyRequests {
   }
 
   create(subject: string, kind: PrivacyRequestKind, now: bigint): PrivacyRequestRecord {
+    requireReconCompliance("privacy");
     if (!isSubject(subject) || (kind !== "export" && kind !== "delete")) {
       throw new TypeError("invalid privacy request");
     }
@@ -251,6 +253,7 @@ export class PrivacyRequests {
   }
 
   bundle(subject: string, id: string, now: bigint): PrivacyExportBundle | null {
+    requireReconCompliance("privacy");
     if (!isTime(now) || now < this.#lastTime) return null;
     this.#observe(now);
     if (this.get(subject, id)?.kind !== "export") return null;
@@ -259,6 +262,7 @@ export class PrivacyRequests {
 
   /** Trusted worker: no requester-submitted subject, rule, clock or adapter. */
   run(id: string, now: bigint): PrivacyRequestRecord | null {
+    requireReconCompliance("privacy");
     this.#observe(now);
     const record = this.#records.get(id);
     if (!record || record.status === "complete") return record ?? null;
@@ -298,11 +302,14 @@ export class PrivacyRequests {
         stores.push(outcome(def.id, "review-required", "retention-window"));
       } else {
         try {
+          requireReconCompliance("privacy");
           const rows = scopedRows(record.subject, def.id === "privacy-requests"
             ? this.#ownRows(record.subject) : adapter!.exportRows(record.subject));
+          requireReconCompliance("privacy");
           payload.push(Object.freeze({ storeId: def.id, rows }));
           stores.push(outcome(def.id, "exported"));
-        } catch {
+        } catch (error) {
+          if (error instanceof CompliancePendingError) throw error;
           stores.push(outcome(def.id, "unavailable", "adapter-failed"));
         }
       }
@@ -323,6 +330,7 @@ export class PrivacyRequests {
       synthetic: true, schemaVersion: 1, manifest, manifestSha256: sha256(manifest),
       stores: Object.freeze(payload),
     });
+    requireReconCompliance("privacy");
     this.#bundles.set(record.id, bundle);
     return this.#update(record, now, true, stores);
   }
@@ -383,6 +391,7 @@ export class PrivacyRequests {
       }
       let tombstoned = previous?.status === "tombstoned";
       try {
+        requireReconCompliance("privacy");
         const facts = adapter.retentionFacts(record.subject);
         if (facts.hold !== false) {
           stores.push(blocked(facts.hold === true ? "legal-hold" : "hold-unknown"));
@@ -396,6 +405,7 @@ export class PrivacyRequests {
           stores.push(blocked("retention-window"));
           continue;
         }
+        requireReconCompliance("privacy");
         adapter.tombstone(record.subject);
         tombstoned = true;
         // Stale export copies must not survive an approved deletion step.
@@ -406,20 +416,27 @@ export class PrivacyRequests {
           const key = JSON.stringify([record.id, def.id]);
           const ref = this.#retentionRefs.get(key) ?? randomUUID();
           this.#retentionRefs.set(key, ref);
+          requireReconCompliance("privacy");
           adapter.pseudonymize(record.subject, ref);
           stores.push(outcome(def.id, "retained-pseudonymous", "history-required"));
           this.#retentionRefs.delete(key);
         } else {
+          requireReconCompliance("privacy");
           adapter.purge(record.subject);
           stores.push(outcome(def.id, "purged"));
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof CompliancePendingError) {
+          this.#withdrawBundles(record.subject);
+          throw error;
+        }
         // Tombstone may have committed before an adapter failed: never expose
         // stale exports or assert that destruction was completed.
         this.#withdrawBundles(record.subject);
         stores.push(outcome(def.id, tombstoned ? "tombstoned" : "unavailable", "adapter-failed"));
       }
     }
+    requireReconCompliance("privacy");
     return this.#update(record, now, stores.every(
       s => s.status === "purged" || s.status === "retained-pseudonymous"), stores);
   }

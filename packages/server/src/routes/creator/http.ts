@@ -1,3 +1,4 @@
+import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import type { IncomingMessage } from "node:http";
 import { apiError, isExhausted, mapRequestError, rateLimitHeaders, type ErrorCode, type RouteMatch,
   type CreatorDraftVersion, type CreatorMediaRecord, type CreatorLaunchRequest, type CreatorContentSnapshotDto,
@@ -138,10 +139,14 @@ export function createCreatorHandler(keys: KeyStore | undefined, options: Creato
         case "/v1/creator/projects/:projectId/announcements/:announcementId/revisions":
           return reply(200, announcement(announcements.save(owner, projectId, announcementId!, retryKey!, body)));
         case "/v1/creator/projects/:projectId/announcements/:announcementId/publish":
+          // Recheck before the scheduler receives even an idempotent publish.
+          content.assertOwner(owner, projectId);
+          requireReconCompliance("publication");
           return reply(200, announcement(announcements.publish(owner, projectId, announcementId!, retryKey!, body)));
         default: return badInput();
       }
     } catch (cause) {
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
       if (cause instanceof CreatorContentError) {
         if (cause.code === "denied") return forbidden();
         if (cause.code === "invalid") return error(400, "bad_request", "invalid creator content request");

@@ -6,7 +6,7 @@ import {
   conservativeContentDecision, sanitize, validateAllowedHosts, type CommunityIdentity, type CommunityRepository, type MarkupNode,
 } from "@bark/community";
 import { detectSecret } from "@bark/support";
-import type { Eligibility } from "./gates.js";
+import { requireRoomCompliance, type Eligibility } from "./gates.js";
 import type {
   Conversation, Membership, Message, MessageEvent, MessageModerationPort, MessageRequest, MessageScope,
   MessageTarget, MessagingOptions, MessagingPageOptions, MessagingRecord, RequestState, Room, RoomInput,
@@ -401,7 +401,10 @@ export class MessagingService {
     return room;
   }
   private gate(room: Room, identity: CommunityIdentity, at: number): Eligibility {
-    return this.options.eligibility(room, identity, at);
+    requireRoomCompliance(room);
+    const eligibility = this.options.eligibility(room, identity, at);
+    requireRoomCompliance(room);
+    return eligibility;
   }
   private relationship(identity: CommunityIdentity, peerId: string) {
     if (identity.principalId === peerId) return denied();
@@ -463,6 +466,7 @@ export class MessagingService {
     const principal = actor(identity); id(roomId);
     const data = roomInput(input), s = this.state(), at = s.at;
     if (data.kind !== "group" && !hasRole(identity, "creator", data.projectId)) denied();
+    requireRoomCompliance(data);
     if (s.rooms.has(roomId)) conflict();
     const room: Room = { ...data, id: roomId, ownerId: principal, createdAt: at };
     this.append({ ...this.base(at, principal), kind: "room", room });
@@ -476,6 +480,7 @@ export class MessagingService {
     const prior = getMember(s, roomId, principalId);
     let state: Membership["state"];
     if (active) {
+      requireRoomCompliance(room);
       if (by === principalId) {
         if (by !== room.ownerId && prior?.state !== "invited" && prior?.state !== "active") denied();
         if (this.gate(room, identity, at).eligible !== true) denied();

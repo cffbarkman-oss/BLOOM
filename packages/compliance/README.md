@@ -8,6 +8,9 @@ Expose synthetic-only eligibility evaluation, privacy request and retention poli
 
 The [package manifest](package.json) identifies the [public source entry](src/index.ts).
 `loadEligibilityMatrix`, `evaluate`, `reviewRetention`, `PrivacyRequests`, `PrivacyTombstones`, `SyntheticPrivacyStore` and `PRIVACY_STORES` describe eligibility, lifecycle and inventory contracts.
+`reconCompliance` and `requireReconCompliance` with `CompliancePendingError`
+provide the Q05 restricted-publication and privacy refusal boundary. See the
+[generated hook inventory](../../docs/compliance-hook-sites.md).
 
 ## Stability
 

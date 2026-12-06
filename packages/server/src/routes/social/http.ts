@@ -1,3 +1,4 @@
+import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import type { IncomingMessage } from "node:http";
 import {
   apiError, decodeCursor, IDEMPOTENCY_KEY_HEADER, isExhausted, mapRequestError, rateLimitHeaders,
@@ -8,7 +9,7 @@ import {
   socialFeedScope, MODERATION_GROUNDS, SocialBackend, type CommunityIdentity, type RoleGrant,
   type ProfileInput, type SocialPostInput, type SocialEditInput, type Visibility,
 } from "@bark/community";
-import { assertNoSecrets, MessagingBackend, MessagingRateLimited, messagingPageScope, type MessageScope, type RoomInput } from "@bark/messaging";
+import { assertNoSecrets, MessagingBackend, MessagingRateLimited, messagingPageScope, requireRoomCompliance, type MessageScope, type RoomInput } from "@bark/messaging";
 import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore, type StoredResponse } from "../launchpad/idempotency.js";
@@ -199,11 +200,13 @@ function prepareMessagingMutation(backend: MessagingBackend, identity: Community
     case "/social/rooms/create": {
       const input = roomInput(value);
       service.validateRoomInput(input);
+      requireRoomCompliance(input);
       return () => ({ recorded: true, id: service.createRoom(identity, input, recordId).id });
     }
     case "/social/rooms/:roomId/memberships/:principalId": {
       const room = identifier(roomId), member = identifier(principalId);
       const active = boolean(shape(value, ["active"]).active);
+      if (active) requireRoomCompliance(service.room(identity, room));
       return () => { service.setMembership(identity, room, member, active); return ACK; };
     }
     case "/social/dm/conversations/open": {
@@ -223,6 +226,7 @@ function prepareMessagingMutation(backend: MessagingBackend, identity: Community
     case "/social/dm/conversations/:conversationId/messages/send": {
       const scope = messageScope(match), text = messageText(shape(value, ["text"]).text);
       service.validateMessageText(text);
+      if (scope.kind === "room") requireRoomCompliance(service.room(identity, scope.id));
       return () => ({ recorded: true, id: service.send(identity, scope, text, recordId).id });
     }
     case "/social/rooms/:roomId/messages/:messageId/edit":
@@ -232,16 +236,19 @@ function prepareMessagingMutation(backend: MessagingBackend, identity: Community
       if (Object.hasOwn(candidate, "restoreRevision")) {
         const revision = shape(candidate, ["restoreRevision"]).restoreRevision;
         if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 1) return badInput();
+        if (scope.kind === "room") requireRoomCompliance(service.room(identity, scope.id));
         return () => { service.revertEdit(identity, scope, id, revision); return ACK; };
       }
       const text = messageText(shape(candidate, ["text"]).text);
       service.validateMessageText(text);
+      if (scope.kind === "room") requireRoomCompliance(service.room(identity, scope.id));
       return () => { service.edit(identity, scope, id, text); return ACK; };
     }
     case "/social/rooms/:roomId/messages/:messageId/deletion":
     case "/social/dm/conversations/:conversationId/messages/:messageId/deletion": {
       const scope = messageScope(match), id = identifier(messageId);
       const deleted = boolean(shape(value, ["deleted"]).deleted);
+      if (!deleted && scope.kind === "room") requireRoomCompliance(service.room(identity, scope.id));
       return () => { service.setDeleted(identity, scope, id, deleted); return ACK; };
     }
   }
@@ -293,19 +300,27 @@ function messagingQuery(backend: MessagingBackend, identity: CommunityIdentity, 
     case "/social/rooms/:roomId/messages":
     case "/social/dm/conversations/:conversationId/messages": {
       const scope = messageScope(match);
-      return service.messages(identity, scope, messagingPage(url, identity.principalId, scope, "messages"));
+      const input = messagingPage(url, identity.principalId, scope, "messages");
+      if (scope.kind === "room") requireRoomCompliance(service.room(identity, scope.id));
+      return service.messages(identity, scope, input);
     }
     case "/social/rooms/:roomId/events":
     case "/social/dm/conversations/:conversationId/events": {
       const scope = messageScope(match);
-      return service.events(identity, scope, messagingPage(url, identity.principalId, scope, "events"));
+      const input = messagingPage(url, identity.principalId, scope, "events");
+      if (scope.kind === "room") requireRoomCompliance(service.room(identity, scope.id));
+      return service.events(identity, scope, input);
     }
   }
   queryKeys(url, []);
   switch (match.route.path) {
     case "/social/rooms/list": return service.rooms(identity);
     case "/social/rooms/:roomId": return service.room(identity, identifier(roomId));
-    case "/social/rooms/:roomId/eligibility": return service.eligibility(identity, identifier(roomId));
+    case "/social/rooms/:roomId/eligibility": {
+      const id = identifier(roomId);
+      requireRoomCompliance(service.room(identity, id));
+      return service.eligibility(identity, id);
+    }
     case "/social/rooms/:roomId/memberships": return service.memberships(identity, identifier(roomId));
     case "/social/dm/conversations": return service.conversations(identity);
     case "/social/dm/requests": return service.requests(identity);
@@ -330,11 +345,20 @@ function prepareMutation(options: SocialOptions, identity: CommunityIdentity, ma
   switch (match.route.path) {
     case "/social/profile": {
       const body = profileInput(value);
+      // Missing visibility can inherit a published profile. Do not replay a
+      // publication on that ambiguous input without approval.
+      if (body.privacy?.visibility !== "private" &&
+          (body.privacy?.visibility !== undefined ||
+           (service.ownerOf({ kind: "profile", id: identity.principalId }) !== null &&
+            service.profile(identity, identity.principalId)?.privacy.visibility !== "private")))
+        requireReconCompliance("publication");
       return () => { service.upsertProfile(identity, body); return ACK; };
     }
     case "/social/profile/wallet": {
       const body = shape(value, ["walletId", "visible"]);
       const walletId = identifier(body.walletId), visible = boolean(body.visible);
+      if (visible && service.profile(identity, identity.principalId)?.privacy.visibility !== "private")
+        requireReconCompliance("publication");
       return () => { service.setWallet(identity, walletId, visible); return ACK; };
     }
     case "/social/follows/:principalId": {
@@ -352,10 +376,12 @@ function prepareMutation(options: SocialOptions, identity: CommunityIdentity, ma
     }
     case "/social/posts": {
       const body = postInput(value);
+      requireReconCompliance("publication");
       return () => ({ recorded: true, id: service.publish(identity, body).id });
     }
     case "/social/posts/:postId/edit": {
       const id = identifier(postId), body = editInput(value);
+      requireReconCompliance("publication");
       return () => { service.edit(identity, id, body); return ACK; };
     }
     case "/social/posts/:postId/consent": {
@@ -396,21 +422,39 @@ function query(options: SocialOptions, identity: CommunityIdentity, match: Route
   const { principalId, postId, assetId, appealId } = match.params;
   let result: unknown;
   switch (match.route.path) {
-    case "/social/feed/home": return reply(200, service.feed(identity, "home", undefined, feedOptions(url, identity, "home", undefined)));
+    case "/social/feed/home": {
+      const input = feedOptions(url, identity, "home", undefined);
+      requireReconCompliance("publication");
+      return reply(200, service.feed(identity, "home", undefined, input));
+    }
     case "/social/feed/profile/:principalId": {
       const id = identifier(principalId);
-      return reply(200, service.feed(identity, "profile", id, feedOptions(url, identity, "profile", id)));
+      const input = feedOptions(url, identity, "profile", id);
+      requireReconCompliance("publication");
+      return reply(200, service.feed(identity, "profile", id, input));
     }
     case "/social/feed/asset/:assetId": {
       const id = identifier(assetId);
-      return reply(200, service.feed(identity, "asset", id, feedOptions(url, identity, "asset", id)));
+      const input = feedOptions(url, identity, "asset", id);
+      requireReconCompliance("publication");
+      return reply(200, service.feed(identity, "asset", id, input));
     }
   }
   queryKeys(url, []);
   switch (match.route.path) {
-    case "/social/profiles/:principalId": result = service.profile(identity, identifier(principalId)); break;
+    case "/social/profiles/:principalId": {
+      const id = identifier(principalId);
+      result = service.profile(identity, id);
+      if (result !== null && id !== identity.principalId) requireReconCompliance("publication");
+      break;
+    }
     case "/social/relations": result = service.ownRelations(identity); break;
-    case "/social/posts/:postId": result = service.post(identity, identifier(postId)); break;
+    case "/social/posts/:postId": {
+      const id = identifier(postId);
+      result = service.post(identity, id);
+      if (result !== null && service.ownerOf({ kind: "post", id }) !== identity.principalId) requireReconCompliance("publication");
+      break;
+    }
     case "/social/posts/:postId/history": result = service.ownHistory(identity, identifier(postId)); break;
     case "/social/posts/:postId/consents": {
       const id = identifier(postId);
@@ -602,11 +646,13 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
         }
         options.idempotency.complete(namespace, hash, response);
         return response.status === 200 ? reply(200, response.body) : denial(response.status, response.retryAt);
-      } catch {
+      } catch (cause) {
         uncertainKeys.add(namespace);
+        if (cause instanceof CompliancePendingError) throw cause;
         return uncertain();
       }
     } catch (cause) {
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
       if (cause instanceof LaunchpadInputError) return failure(cause.code);
       const status = denied(cause);
       return status === null ? failure() : denial(status, retryTime(cause));

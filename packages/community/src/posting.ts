@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { rollingBudget } from "@bark/api";
+import { requireReconCompliance } from "@bark/compliance";
 import { attribute } from "./attribution.js";
 import type { AttributionInput } from "./attribution.js";
 import { assertTime, canPublish, isRestricted, replayCommunity } from "./moderation.js";
@@ -54,6 +55,9 @@ export class PostingService {
       deny("Invalid post input");
     }
     if (!canPublish(identity, input.kind, input.projectId)) deny("Posting grant required");
+    // No approved Q05 publication scope for either project announcements or
+    // chat. Local posting grants and content policy do not establish it.
+    requireReconCompliance("publication");
     const attribution = attribute(identity, input.projectId, input.source);
     const id = "post-" + createHash("sha256").update(JSON.stringify([identity.principalId, input.projectId, input.idempotencyKey])).digest("hex");
     const state = replayCommunity(this.repository.all());
@@ -66,6 +70,7 @@ export class PostingService {
         deny("Idempotency conflict");
       }
       // Replay is not a new post, does not reset limits or restore visibility.
+      requireReconCompliance("publication");
       return existing.post;
     }
 
@@ -97,6 +102,7 @@ export class PostingService {
     if (!result || !Array.isArray(result.reasons) || !result.reasons.length ||
         !result.reasons.every(reason => typeof reason === "string" && reason.trim())) deny("Content policy unavailable");
     if (result.decision !== "allow") throw new PostingDenied(result.reasons);
+    requireReconCompliance("publication");
     this.repository.append({ id, kind: "post", post, original: input.text });
     return post;
   }

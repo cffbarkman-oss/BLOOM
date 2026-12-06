@@ -325,3 +325,20 @@ against the base of the PR or push, not only the generated file in the checkout.
   cursor encoding limit (including JSON/UTF-8 overhead); identifiers outside
   it fail admission instead of producing an unpageable read model.
 - Contract: 05e204a18b2eb0089ca3ae60e6342b03f52ac2d82490df92665359ed4c98fd6c -> ed52a4e71de340f177f9580d180927c1e7d8063844ba74551dd79395eb096c44
+
+## 0.1.0 — 2026-12-06 (Q05 recon compliance, wave4-102)
+
+- Q05-restricted listing and publication operations, promotional and gated
+  content disclosure, and privacy jobs now refuse in non-test profiles.
+  Ordinary factual research and owner-only status/history retain their
+  existing grants. Mixed search excludes restricted documents before
+  ranking, counts, suggestions or pagination.
+- Adds the typed `compliance-pending` error to the shared error envelope.
+  Tagged effect/publication operations document a 501 response carrying
+  either the existing unconfigured-service error or the Q05 refusal. Clients
+  using closed error enums or the prior 501-specific schema must regenerate;
+  no former error code, route, authorization grant or success field is removed.
+- OpenAPI tags identify the covered Q05 boundaries, not public approval.
+  Offline synthetic test mechanics are unchanged. Counsel-approved scopes and
+  independent G10 review remain required.
+- Contract: ed52a4e71de340f177f9580d180927c1e7d8063844ba74551dd79395eb096c44 -> 3f5b8166828497bfdf359438e7c3cb09d10a088f45f82d5b97f7cb4695d9bdc4

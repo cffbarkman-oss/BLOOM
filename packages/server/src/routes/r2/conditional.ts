@@ -1,3 +1,4 @@
+import { requireReconCompliance } from "@bark/compliance";
 import { buildEmbed, buildWatchlist, conditionalEvidence, recordedDefaultListing, type R2Mode, type R2State,
   type WatchedList, type WatchedProject } from "@bark/api";
 import type { MarketService, PrivateWatchlistStore } from "@bark/market";
@@ -66,7 +67,11 @@ export function readEmbed(ports: R2EmbedPorts | undefined, mode: R2Mode, princip
   let parsed: URL;
   try { parsed = new URL(origin); } catch { throw new R2ReadError("unauthorized"); }
   if (parsed.protocol !== "https:" || parsed.origin !== origin) throw new R2ReadError("unauthorized");
+  // A fixture partner grant does not establish approval for promotional
+  // distribution of the listed project to this channel.
+  requireReconCompliance("promotion");
   const page = ports.projects.project(projectId);
+  requireReconCompliance("promotion");
   if (!page || page.id !== projectId || !recordedDefaultListing(page.listing))
     throw new R2ReadError("not_found");
   const identity = conditionalEvidence(page.address, "market.address", ({ chain, address }) => ({ chain, address }));

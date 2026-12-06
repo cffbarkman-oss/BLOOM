@@ -1,3 +1,4 @@
+import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import { createHash } from "node:crypto";
 import { isNotificationTime, nextNotificationTime, parseNotificationConfig, parsePreference } from "./preferences.js";
 import {
@@ -16,6 +17,19 @@ export const NOTIFICATION_RULES: readonly NotificationRule[] = Object.freeze([
   Object.freeze({ category: "moderation", title: "Moderation update", body: "Moderation status changed.", view: "moderation" } as const),
   Object.freeze({ category: "wallet-activity", title: "Wallet activity", body: "Wallet activity observed.", view: "wallet-tracking" } as const),
 ]);
+
+/** A launch notice or social notice has no approved copy/audience scope.
+ * Other fixed status notifications retain their existing host authorization
+ * checks. This is a denial boundary, not a new audience or approval rule. */
+export function notificationCategoryAllows(category: NotificationCategory): boolean {
+  switch (category) {
+    case "launch": return reconCompliance("promotion").state === "allow";
+    case "social": return reconCompliance("publication").state === "allow";
+    case "lifecycle": case "claims": case "support": case "moderation": case "wallet-activity":
+      return reconCompliance("unrestricted").state === "allow";
+    default: return false;
+  }
+}
 
 function href(rule: NotificationRule, subjectId: string): string {
   switch (rule.view) {
@@ -124,6 +138,10 @@ export class NotificationEngine {
       !event.recipientIds.every(validId) || !isNotificationTime(nowSeconds) || event.observedAt > nowSeconds) {
       throw new Error("Invalid synthetic notification event");
     }
+    // Recheck the category before touching retention, replay or suppression
+    // bookkeeping. A saved preference or an old event id is not approval.
+    if (event.kind === "launch") requireReconCompliance("promotion");
+    if (event.kind === "social") requireReconCompliance("publication");
     // Validate every recipient even for sparse input arrays (Array#every skips holes).
     let recipientIds = [...new Set(event.recipientIds)];
     if (!recipientIds.every(validId)) throw new Error("Invalid synthetic notification audience");
@@ -190,7 +208,8 @@ export class NotificationEngine {
   listInbox(userId: string, nowSeconds: number): readonly InboxItem[] {
     requireId(userId);
     this.prune(nowSeconds);
-    return [...this.#inbox.values()].filter(row => row.userId === userId && row.notBefore <= nowSeconds)
+    return [...this.#inbox.values()].filter(row => row.userId === userId && row.notBefore <= nowSeconds &&
+      notificationCategoryAllows(row.item.category))
       .map(row => row.item).sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
   }
 
@@ -200,7 +219,7 @@ export class NotificationEngine {
     this.prune(nowSeconds);
     if (!/^[0-9a-f]{64}$/.test(id)) return undefined;
     const row = this.#inbox.get(id);
-    if (!row || row.userId !== userId || row.notBefore > nowSeconds) return undefined;
+    if (!row || row.userId !== userId || row.notBefore > nowSeconds || !notificationCategoryAllows(row.item.category)) return undefined;
     if (row.item.acknowledgedAt !== null) return row.item;
     const item = Object.freeze({ ...row.item, acknowledgedAt: nowSeconds });
     this.#inbox.set(id, { ...row, item });
@@ -211,7 +230,7 @@ export class NotificationEngine {
    * immutable disabled intents, including those whose notBefore has arrived. */
   listOutbox(nowSeconds: number): readonly OutboxMessage[] {
     this.prune(nowSeconds);
-    return [...this.#outbox.values()].map(row => row.message)
+    return [...this.#outbox.values()].filter(row => notificationCategoryAllows(row.message.category)).map(row => row.message)
       .sort((a, b) => a.notBefore - b.notBefore || a.id.localeCompare(b.id));
   }
 }

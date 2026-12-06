@@ -471,15 +471,15 @@ Existing commands (run from root of accepted recon checkout after installing the
 
 ```sh
 npm run build && npm test && npm run test:system && npm run typecheck
-node scripts/launchpad-harness.mjs --config packages/harness/config/harness.synthetic.json
-node scripts/launchpad-harness.mjs --config packages/harness/config/alternate.synthetic.json
+BARK_FRONTIER_PROFILE=test node scripts/launchpad-harness.mjs --config packages/harness/config/harness.synthetic.json
+BARK_FRONTIER_PROFILE=test node scripts/launchpad-harness.mjs --config packages/harness/config/alternate.synthetic.json
 PRIMARY_DIR=$(mktemp -d)
 ALTERNATE_DIR=$(mktemp -d)
-BARK_ENV=simulation BARK_DATA_DIR="$PRIMARY_DIR" node scripts/seed.mjs --config packages/harness/config/harness.synthetic.json
+BARK_FRONTIER_PROFILE=test BARK_ENV=simulation BARK_DATA_DIR="$PRIMARY_DIR" node scripts/seed.mjs --config packages/harness/config/harness.synthetic.json
 sha256sum "$PRIMARY_DIR/dataset.synthetic.json"
-BARK_ENV=simulation BARK_DATA_DIR="$PRIMARY_DIR" node scripts/seed.mjs --config packages/harness/config/harness.synthetic.json
+BARK_FRONTIER_PROFILE=test BARK_ENV=simulation BARK_DATA_DIR="$PRIMARY_DIR" node scripts/seed.mjs --config packages/harness/config/harness.synthetic.json
 sha256sum "$PRIMARY_DIR/dataset.synthetic.json"
-BARK_ENV=simulation BARK_DATA_DIR="$ALTERNATE_DIR" node scripts/seed.mjs --config packages/harness/config/alternate.synthetic.json
+BARK_FRONTIER_PROFILE=test BARK_ENV=simulation BARK_DATA_DIR="$ALTERNATE_DIR" node scripts/seed.mjs --config packages/harness/config/alternate.synthetic.json
 sha256sum "$ALTERNATE_DIR/dataset.synthetic.json"
 ```
 

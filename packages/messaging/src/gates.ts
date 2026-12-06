@@ -1,3 +1,4 @@
+import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import { freshness, type Evidence, type HolderDistribution } from "@bark/evidence";
 import { requireRead, type CommunityIdentity, type SubscriptionStatus } from "@bark/community";
 
@@ -43,12 +44,20 @@ export function validateGateConfig(config: GateConfig): void {
   }
 }
 
+/** Classify using the room kind already bound to the trusted local service.
+ * Ordinary group/project grants are not an approved holder or tier rule. */
+export function requireRoomCompliance(gate: RoomGate): void {
+  if (gate.kind === "holder-gated" || gate.kind === "tier-gated")
+    requireReconCompliance("eligibility-restricted");
+}
+
 /** Eligibility is a read-time, content-only decision. No subscription, holder
  * status or room membership can grant moderation or trading authority. */
 export function evaluateGate(gate: RoomGate, identity: CommunityIdentity, now: number,
   config: GateConfig, ports: GatePorts): Eligibility {
   validateGateConfig(config);
   requireRead(identity);
+  requireRoomCompliance(gate);
   if (!Number.isSafeInteger(now) || now < 0) throw new Error("Invalid gate clock");
   if (gate.kind === "group") return yes;
   if (gate.kind === "project") {
@@ -57,6 +66,7 @@ export function evaluateGate(gate: RoomGate, identity: CommunityIdentity, now: n
   try {
     if (gate.kind === "tier-gated") {
       const status = ports.subscription?.(identity.principalId);
+      requireRoomCompliance(gate);
       if (!status || status.kind !== "subscription-status" || status.principalId !== identity.principalId) return no("eligibility-unknown");
       const observation = status.observation;
       if (observation.state !== "observed") return no(observation.state === "unavailable" ? "unavailable" : "eligibility-unknown");
@@ -68,6 +78,7 @@ export function evaluateGate(gate: RoomGate, identity: CommunityIdentity, now: n
     }
     if (gate.kind !== "holder-gated") return no("eligibility-unknown");
     const binding = ports.holders?.(gate.projectId, gate.assetId, identity.principalId);
+    requireRoomCompliance(gate);
     if (!binding || binding.projectId !== gate.projectId || binding.assetId !== gate.assetId ||
         binding.principalId !== identity.principalId || !Array.isArray(binding.ownerIds) ||
         binding.ownerIds.length === 0 || !Array.from(binding.ownerIds).every(validReference)) return no("eligibility-unknown");
@@ -101,7 +112,8 @@ export function evaluateGate(gate: RoomGate, identity: CommunityIdentity, now: n
     if (rows.some(row => row.owner !== null && binding.ownerIds.includes(row.owner) && row.amount > 0n)) return yes;
     if (e.value.truncated || e.coverage.total !== rows.length || rows.some(row => row.owner === null)) return no("eligibility-unknown");
     return no("not-holder");
-  } catch {
+  } catch (cause) {
+    if (cause instanceof CompliancePendingError) throw cause;
     // Source failures cannot be converted into a known zero balance.
     return no("unavailable");
   }

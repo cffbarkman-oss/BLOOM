@@ -521,3 +521,46 @@ test("default conservative messaging admission keeps link and media policy pendi
   const linked = configured.service.send(alice, configuredScope, "[fixture](https://synthetic.example/read)");
   assert.deepEqual(linked.content, [{ kind: "link", text: "fixture", href: "https://synthetic.example/read" }]);
 });
+
+test("gated room compliance denies synthetic holder or tier permission outside test without blocking withdrawal or groups", t => {
+  const priorProfile = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => { if (priorProfile === undefined) delete process.env.BARK_FRONTIER_PROFILE; else process.env.BARK_FRONTIER_PROFILE = priorProfile; });
+  for (const profile of ["devnet", "localnet", "production", "unknown"]) {
+    process.env.BARK_FRONTIER_PROFILE = "test";
+    const { service: s } = setup();
+    const room = s.createRoom(owner, { kind: "holder-gated", projectId: "synthetic-project", assetId: "synthetic-asset", title: "Holder fixture" });
+    const scope = { kind: "room", id: room.id } as const;
+    s.setMembership(owner, room.id, bob.principalId, true);
+    s.setMembership(bob, room.id, bob.principalId, true);
+    const message = s.send(bob, scope, "Synthetic content");
+    s.edit(bob, scope, message.id, "Synthetic revised content");
+    const unrestricted = createGroup(s);
+    const groupMessage = s.send(bob, unrestricted, "Synthetic group note");
+    process.env.BARK_FRONTIER_PROFILE = profile;
+    const pending = { code: "compliance-pending" };
+    assert.throws(() => s.createRoom(owner, { kind: "tier-gated", title: "Tier fixture", projectId: "synthetic-project" }), pending);
+    assert.throws(() => s.setMembership(owner, room.id, carol.principalId, true), pending);
+    assert.throws(() => s.eligibility(bob, room.id), pending);
+    assert.throws(() => s.send(bob, scope, "Synthetic retry"), pending);
+    assert.throws(() => s.edit(bob, scope, message.id, "Synthetic edit"), pending);
+    assert.throws(() => s.revertEdit(bob, scope, message.id, 1), pending);
+    assert.throws(() => s.messages(bob, scope), pending);
+    assert.throws(() => s.events(bob, scope), pending);
+    s.setDeleted(bob, scope, message.id, true);
+    assert.throws(() => s.setDeleted(bob, scope, message.id, false), pending);
+    assert.equal(s.setMembership(bob, room.id, bob.principalId, false).state, "left");
+    assert.equal(s.messages(bob, unrestricted).items[0]?.id, groupMessage.id);
+  }
+  // A host eligibility callback cannot convert an observed fixture into a
+  // permit after the configured profile has changed inside that callback.
+  process.env.BARK_FRONTIER_PROFILE = "test";
+  const h = setup({ eligibility: () => {
+    process.env.BARK_FRONTIER_PROFILE = "devnet";
+    return { eligible: true, reason: "eligible" };
+  } });
+  const room = h.service.createRoom(owner, { kind: "tier-gated", title: "Tier fixture", projectId: "synthetic-project" });
+  h.service.setMembership(owner, room.id, bob.principalId, true);
+  const before = h.repo.all().length;
+  assert.throws(() => h.service.setMembership(bob, room.id, bob.principalId, true), { code: "compliance-pending" });
+  assert.equal(h.repo.all().length, before);
+});

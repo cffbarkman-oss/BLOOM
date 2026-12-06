@@ -1,3 +1,4 @@
+import { requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
 import type { Evidence } from "@bark/evidence";
 import type { CanonicalTokenId, ProjectId, Repository } from "@bark/project";
@@ -145,6 +146,7 @@ export class MarketSearchIndex {
 
   constructor(documents: readonly SearchDocument[]) {
     if (!Array.isArray(documents)) throw new TypeError("Search documents require an array");
+    if (documents.length > 0) requireReconCompliance("promotion");
     const ids = new Set<ProjectId>();
     this.documents = Array.from(documents, ({ id, name, symbol, address, rankingInputs }: SearchDocument) => {
       if (!nonempty(id) || ids.has(id)) throw new TypeError("Invalid or duplicate project id");
@@ -167,6 +169,7 @@ export class MarketSearchIndex {
   }
 
   snapshot(id: string): SearchIndexSnapshot {
+    if (this.documents.length > 0) requireReconCompliance("promotion");
     if (!nonempty(id)) throw new TypeError("Missing search snapshot id");
     return marketCopy({ id, documents: this.documents });
   }
@@ -175,6 +178,9 @@ export class MarketSearchIndex {
     const q = query.trim();
     if (q.length > 128 || !MARKET_SORTS.includes(sort) || !Number.isSafeInteger(limit) || limit < 1 || limit > 200)
       throw new TypeError("Invalid search parameters");
+    // An old listed index in memory is subject to current approval on every
+    // read. Unlike cross-entity factual search, this contract is all publication.
+    requireReconCompliance("promotion");
     const matches = this.documents.flatMap(document => {
       const matched = match(document, q);
       return matched === null ? [] : [{ ...document, match: matched }];
@@ -206,11 +212,13 @@ export class MarketSearchStore {
   }
 
   get(): MarketSearchIndex | null {
+    requireReconCompliance("promotion");
     const previous = this.repository.get(this.id);
     return previous === undefined ? null : this.restore(previous.value);
   }
 
   rebuild(documents: readonly SearchDocument[]): MarketSearchIndex {
+    requireReconCompliance("promotion");
     const index = new MarketSearchIndex(documents);
     const snapshot = index.snapshot(this.id);
     const previous = this.repository.get(this.id);
