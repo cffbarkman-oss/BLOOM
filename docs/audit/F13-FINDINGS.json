@@ -105,7 +105,7 @@
     "partId": "F13-ASTRA-004",
     "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
     "commit": "self",
-    "reviewStatus": "pending independent review"
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-95)"
   },
   {
     "id": "F13-ASTRA-005",
@@ -121,7 +121,7 @@
     "partId": "F13-ASTRA-005",
     "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
     "commit": "self",
-    "reviewStatus": "pending independent review"
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-95)"
   },
   {
     "id": "F13-ASTRA-006",
@@ -137,7 +137,7 @@
     "partId": "F13-ASTRA-006",
     "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
     "commit": "self",
-    "reviewStatus": "pending independent review"
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-95)"
   },
   {
     "id": "F13-ASTRA-007",

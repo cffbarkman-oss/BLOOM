@@ -498,5 +498,95 @@
     "partId": "R3-G7b-006",
     "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
     "commit": null
+  },
+  {
+    "id": "R3-G8-001",
+    "severity": "medium",
+    "title": "F9 independent human-review, exact display and wallet custody qualification incomplete",
+    "files": [
+      "packages/frontier-wallet/src/gate.ts:36",
+      "packages/frontier-wallet/src/gate.ts:94",
+      "packages/frontier-wallet/test/scenario.synthetic.ts:53",
+      "docs/frontier/wallet-signing.md:838"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-001",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G8-002",
+    "severity": "medium",
+    "title": "F9 single fixture reservation does not qualify shared durable authorization and recovery",
+    "files": [
+      "packages/frontier-wallet/src/reservation.ts:11",
+      "packages/frontier-wallet/src/reservation.ts:41",
+      "packages/frontier-wallet/src/gate.ts:29",
+      "docs/frontier/wallet-signing.md:840"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-002",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G8-003",
+    "severity": "medium",
+    "title": "F10 executable settlement and independent authority/funding qualification unavailable",
+    "files": [
+      "packages/frontier-migration/src/destination.ts:23",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:51",
+      "docs/frontier/F10-DESTINATION-CONTRACT.md",
+      "docs/handoff/astra-A14-f10-onchain-settlement.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-003",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G8-004",
+    "severity": "medium",
+    "title": "F11 fixture agreement does not independently attest outcome, coverage or efficacy",
+    "files": [
+      "packages/frontier-solana/src/measurement.ts:43",
+      "packages/frontier-solana/src/measurement.ts:103",
+      "packages/frontier-solana/src/measurement.ts:174",
+      "packages/frontier-solana/src/measurement.ts:191",
+      "docs/frontier/anti-snipe-mev.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-004",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G8-005",
+    "severity": "low",
+    "title": "F11 detached window is outside the full provenance validation matrix",
+    "files": [
+      "packages/frontier-solana/src/measurement.ts:17",
+      "packages/frontier-solana/src/measurement.ts:192",
+      "packages/frontier-solana/src/measurement.ts:224"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-005",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
   }
 ]
