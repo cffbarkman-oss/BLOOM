@@ -2,24 +2,52 @@ import { isReadRecord, ReadTransportError, readJsonRpcResult, SolanaRpc, type Fe
 import { VenueAuthRequiredError } from "./types.js";
 
 /**
- * Helius: managed Solana RPC, DAS asset queries and transaction sending.
- *
- * Verified behaviour on 2026-11-08: https://mainnet.helius-rpc.com/ without a
- * key answers 401 Unauthorized. The adapter wraps a SolanaRpc instance so the
- * whole decoding stack in this repo works unchanged against a Helius endpoint -
- * which is the point: provider boundaries stay in one place.
+ * Helius: managed Solana RPC reads and DAS asset queries. Sender and all
+ * transaction submission paths are outside this adapter's contract.
  *
  * DAS (Digital Asset Standard) is the piece a plain RPC cannot do: fetching
  * token metadata, authorities and ownership in one call instead of an N+1 walk.
  */
 
 export interface HeliusOptions {
+  /** Caller injects the credential from the environment. Never put it in baseUrl. */
   apiKey?: string;
-  /** Override for devnet or a dedicated cluster. */
+  /** Documented HTTPS read root (optional trailing slash); defaults to devnet. */
   baseUrl?: string;
   fetch?: FetchLike;
   /** Explicit opt-in to private DAS provider diagnostics, never logged automatically. */
   debug?: boolean;
+}
+
+const DEVNET_READ_ROOT = "https://devnet.helius-rpc.com";
+const READ_ROOTS = [DEVNET_READ_ROOT, "https://mainnet.helius-rpc.com"];
+
+function readEndpoint(baseUrl: string, apiKey: string): string {
+  // Validate the original spelling, not a normalized URL: even a path or
+  // query that normalizes to the root is not valid configuration. Never echo
+  // the supplied value; it may inadvertently contain credentials.
+  if (!READ_ROOTS.some(root => baseUrl === root || baseUrl === root + "/")) {
+    throw new Error("Helius baseUrl must be a documented HTTPS RPC read root without credentials, query, or path");
+  }
+  const url = new URL(baseUrl);
+  url.searchParams.set("api-key", apiKey);
+  return url.href;
+}
+
+const RPC_READ_METHODS: readonly string[] = [
+  "getSlot", "getAccountInfo", "getMultipleAccounts", "getTransaction",
+  "getSignaturesForAddress", "getProgramAccounts", "getTokenLargestAccounts",
+  "getTokenAccountBalance", "getTokenSupply", "getLatestBlockhash",
+];
+
+/** Keep the shared read helpers/retries but deny unreviewed generic methods. */
+class HeliusReadRpc extends SolanaRpc {
+  override async call<T>(method: string, params: unknown[] = []): Promise<T> {
+    if (!RPC_READ_METHODS.includes(method)) {
+      throw new Error("Helius RPC method is not an admitted read");
+    }
+    return super.call<T>(method, params);
+  }
 }
 
 export interface DasAsset {
@@ -50,16 +78,19 @@ export class HeliusVenue {
 
   constructor(options: HeliusOptions = {}) {
     const apiKey = options.apiKey;
-    if (apiKey === undefined || apiKey.length === 0) {
+    if (apiKey === undefined || apiKey.trim().length === 0) {
       throw new VenueAuthRequiredError(
         "helius",
         "Helius requires an api-key query parameter; unauthenticated requests return 401",
       );
     }
-    this.endpoint = (options.baseUrl ?? "https://mainnet.helius-rpc.com") + "/?api-key=" + apiKey;
-    this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
+    this.endpoint = readEndpoint(options.baseUrl ?? DEVNET_READ_ROOT, apiKey);
+    const transport = options.fetch ?? ((input, init) => fetch(input, init));
+    // Refuse redirects rather than forwarding the credential or POST to an
+    // unreviewed host/path. Applies to both DAS and the shared RPC transport.
+    this.fetchImpl = (input, init) => transport(input, { ...init, redirect: "error" });
     this.debug = options.debug === true;
-    this.rpc = new SolanaRpc({ endpoint: this.endpoint, fetch: this.fetchImpl, debug: this.debug });
+    this.rpc = new HeliusReadRpc({ endpoint: this.endpoint, fetch: this.fetchImpl, debug: this.debug });
   }
 
   private async readDas(method: string, id: string, params: unknown): Promise<{ result: unknown; status: number }> {

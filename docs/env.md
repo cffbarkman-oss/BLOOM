@@ -106,7 +106,7 @@ an empty/healthy result.
 
 | Integration | Code that accepts credentials | Missing-key behaviour |
 | --- | --- | --- |
-| Helius | `packages/venues/src/helius.ts` (`HeliusVenue`, `apiKey`) | Constructor throws `VenueAuthRequiredError`. |
+| Helius | `packages/venues/src/helius.ts` (`HeliusVenue`, `apiKey`); caller injects the environment credential. [Read endpoint configuration](venues/helius.md). | Constructor throws `VenueAuthRequiredError`. |
 | Birdeye | `packages/venues/src/birdeye.ts` (`BirdeyeVenue`, `apiKey`) | Key-gated request throws `VenueAuthRequiredError`. |
 | Fomo | `packages/venues/src/fomo.ts` (`FomoVenue`, `apiKey`) | Key-gated request throws `VenueAuthRequiredError`. |
 | Pump.fun | `packages/venues/src/pumpfun.ts` (`PumpFunVenue`, `apiKey`) | Key-gated request throws `VenueAuthRequiredError`. Reference venue only (Q01 undecided). |

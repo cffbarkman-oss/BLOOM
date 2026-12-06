@@ -73,7 +73,7 @@ test("AUD-122: incompatible DexScreener envelopes are unavailable, not empty obs
   }
 });
 
-const host = "das.example.invalid";
+const host = "devnet.helius-rpc.com";
 const asset = {
   synthetic: true, id: "MINT", interface: "FungibleToken", authorities: [],
   ownership: { frozen: false, delegated: false },
