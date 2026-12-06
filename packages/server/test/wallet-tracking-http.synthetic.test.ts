@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
-import type { ApiError, NotificationInboxPage, WalletActivityPage, WalletTrackingPage, WalletTrackingRecord } from "@bark/api";
+import type { ApiError, NotificationInboxPage, WalletActivityPage, WalletTrackingPage, WalletTrackingRecord, PortfolioSnapshot, PortfolioHistory } from "@bark/api";
 import { KeyStore, hashKey, type Scope } from "@bark/auth";
 import { NotificationEngine } from "@bark/notify";
 import { createVenueRegistry, FixtureReplaySource, type FixtureEvent } from "@bark/projection";
 import { FileEventStore } from "@bark/runner";
-import { WalletTrackingStore, walletActivityNotificationAccess, walletActivityNotificationEvent } from "@bark/wallet-tracking";
+import { PortfolioStore, WalletTrackingStore, walletActivityNotificationAccess, walletActivityNotificationEvent } from "@bark/wallet-tracking";
 import { createServer, type NotificationOptions, type WalletTrackingOptions } from "../src/index.js";
 
 const now = 1_800_000_000;
@@ -348,3 +348,96 @@ test("tracking deletion revokes inbox and ACK access on replay", async t => {
 
 // TODO(frontier: F14): Q05/Q14 approved real-data address tracking, privacy and retention.
 test.todo("approved real-data tracking scope and retention");
+
+test("portfolio routes refuse an unconfigured indicative read model", async t => {
+  const h = setup(t);
+  const server = h.create(h.options);
+  const id = (await track(server, "Portfolio fixture", "portfolio-test-add")).body.id;
+  for (const suffix of ["/portfolio", "/portfolio/history"]) {
+    const path = base + "/" + id + suffix;
+    assertError(await call(server, "GET", path), 401, "unauthorized");
+    assertError(await call(server, "GET", path, "admin"), 403, "unauthorized");
+    assertError(await call(server, "GET", path, "unbound"), 403, "unauthorized");
+    assertError(await call(server, "GET", path, "reader"), 501, "not_implemented");
+  }
+});
+
+test("private portfolio and history are indicative, scoped and generation-bound", async t => {
+  const h = setup(t);
+  const portfolio = new PortfolioStore({ tracking: h.backend, quoteMint: otherAddress, quoteDecimals: 9, staleSeconds: 60 });
+  const record = h.backend.add(user, { address, label: "Indicative fixture" }, now - 100, "portfolio-add")!;
+  const mint = address;
+  const unknownMint = "1".repeat(31) + "4";
+  const common = { synthetic: true as const, chain: "solana-localnet" as const, source: "synthetic-portfolio" };
+  portfolio.observeBalance({ ...common, address, mint, decimals: 6, amountBaseUnits: 9007199254740993123n, observedAt: now - 30 });
+  portfolio.observeBalance({ ...common, address, mint: unknownMint, decimals: "unknown", amountBaseUnits: 7n, observedAt: now - 30 });
+  portfolio.observePrice({ ...common, mint, decimals: 6, quoteMint: otherAddress, quoteDecimals: 9,
+    observedAt: now - 20, numerator: 1_000_000n, denominator: 1n, candleClosed: true });
+  portfolio.recordClose(user, record.id, { ...common, mint, quoteMint: otherAddress, quoteDecimals: 9, closedAt: now - 20 });
+  const server = h.create({ ...h.options, portfolio });
+  const path = base + "/" + record.id + "/portfolio";
+  const snapshot = await call<PortfolioSnapshot>(server, "GET", path, "reader");
+  assert.equal(snapshot.status, 200);
+  assert.equal(snapshot.headers["cache-control"], "no-store");
+  assert.equal(snapshot.headers["referrer-policy"], "no-referrer");
+  assert.equal(snapshot.body.synthetic, true);
+  assert.equal(snapshot.body.indicative, true);
+  assert.equal(snapshot.body.coverage, "partial");
+  assert.equal(snapshot.body.totalValueBaseUnits, "9007199254740993123");
+  assert.equal(snapshot.body.excludedCount, 1);
+  const known = snapshot.body.holdings.find(holding => holding.mint === mint)!;
+  const unknown = snapshot.body.holdings.find(holding => holding.mint === unknownMint)!;
+  assert.equal(known.amountBaseUnits, "9007199254740993123");
+  assert.equal(known.valueBaseUnits, known.amountBaseUnits);
+  assert.equal(known.indicative, true);
+  assert.equal(unknown.price, "unknown");
+  assert.equal(unknown.valueBaseUnits, "unknown");
+  const history = await call<PortfolioHistory>(server, "GET", path + "/history", "reader");
+  assert.equal(history.status, 200);
+  assert.deepEqual(history.body, { synthetic: true, indicative: true,
+    items: [portfolio.history(user, record.id)![0]] });
+  assert.equal(history.body.items[0]!.asOf, now - 20);
+
+  for (const suffix of ["", "/history"]) {
+    const endpoint = path + suffix;
+    assertError(await call(server, "GET", endpoint, "other"), 404, "not_found");
+    assertError(await call(server, "GET", endpoint, "admin"), 403, "unauthorized");
+    assertError(await call(server, "GET", endpoint, "reader", "{}"), 400, "bad_request");
+    for (const query of ["?userId=other", "?limit=1", "?cursor=anything"])
+      assertError(await call(server, "GET", endpoint + query, "reader"), 400, "bad_request");
+    assertError(await call(server, "GET", endpoint, "reader", undefined, { "idempotency-key": ["synthetic-retry"] }), 400, "bad_request");
+    const wrongStore = new PortfolioStore({ tracking: new WalletTrackingStore({ enabled: true }),
+      quoteMint: otherAddress, quoteDecimals: 9, staleSeconds: 60 });
+    assertError(await call(h.create({ ...h.options, portfolio: wrongStore }), "GET", endpoint, "reader"), 501, "not_implemented");
+  }
+
+  assert.equal((await remove(server, record.id)).status, 200);
+  assertError(await call(server, "GET", path, "reader"), 404, "not_found");
+  assertError(await call(server, "GET", path + "/history", "reader"), 404, "not_found");
+  const readded = await track(server, "Replacement fixture", "portfolio-readd");
+  assert.equal(readded.status, 200);
+  assert.notEqual(readded.body.id, record.id);
+  const replacementHistory = await call<PortfolioHistory>(server, "GET", base + "/" + readded.body.id + "/portfolio/history", "reader");
+  assert.deepEqual(replacementHistory.body, { synthetic: true, indicative: true, items: [] });
+  for (const sensitive of [user, address, record.id, "9007199254740993123"]) assert.ok(!h.logs.join("").includes(sensitive));
+});
+
+test("portfolio reads remain denied under explicit non-test profiles", async t => {
+  const h = setup(t);
+  const portfolio = new PortfolioStore({ tracking: h.backend, quoteMint: otherAddress, quoteDecimals: 9, staleSeconds: 60 });
+  const record = h.backend.add(user, { address, label: "Policy fixture" }, now - 100, "portfolio-policy-add")!;
+  const server = h.create({ ...h.options, portfolio });
+  const path = base + "/" + record.id + "/portfolio";
+  const previous = process.env.BARK_FRONTIER_PROFILE;
+  try {
+    for (const profile of ["demo", "devnet", "localnet", "production", "unrecognized"]) {
+      process.env.BARK_FRONTIER_PROFILE = profile;
+      for (const suffix of ["", "/history"])
+        assertError(await call(server, "GET", path + suffix, "reader"), 501, "compliance-pending");
+    }
+  } finally {
+    if (previous === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = previous;
+  }
+  assert.equal((await call(server, "GET", path, "reader")).status, 200);
+});

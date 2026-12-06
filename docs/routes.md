@@ -131,6 +131,8 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | POST | /v1/wallet-tracking/track | key | 20 / 60s | json | none | add or edit own private tracking record |
 | POST | /v1/wallet-tracking/:trackingId/delete | key | 20 / 60s | json | none | delete one own tracking record by generation |
 | GET | /v1/wallet-tracking/:trackingId/activity | key | 120 / 60s | json | none | read observed activity for one own tracked address |
+| GET | /v1/wallet-tracking/:trackingId/portfolio | key | 120 / 60s | json | none | read indicative synthetic holdings for one own tracked address |
+| GET | /v1/wallet-tracking/:trackingId/portfolio/history | key | 120 / 60s | json | none | read indicative synthetic candle-close portfolio snapshots |
 | POST | /v1/moderation/reports | key | 20 / 60s | json | none | submit a private report on an existing target |
 | GET | /v1/moderation/queue | key | 120 / 60s | json | none | read the authorized queue by policy area and severity |
 | GET | /v1/moderation/cases | key | 120 / 60s | json | none | read own affected decisions and appeal status |
@@ -306,6 +308,8 @@ A true idempotency requirement means an Idempotency-Key is required. Evidence ha
 | POST | /v1/wallet-tracking/track | read+social-write | yes | requires-configuration; 501 not_implemented when unconfigured | Private tracking record, no wallet action |
 | POST | /v1/wallet-tracking/:trackingId/delete | read+social-write | no | requires-configuration; 501 not_implemented when unconfigured | Private tracking record deletion acknowledgement |
 | GET | /v1/wallet-tracking/:trackingId/activity | read | no | requires-configuration; 501 not_implemented when unconfigured | Finalized synthetic observations with partial or unknown coverage and unknown gaps |
+| GET | /v1/wallet-tracking/:trackingId/portfolio | read | no | requires-configuration; 501 not_implemented when unconfigured | Indicative synthetic observed holdings; priced subtotal, timestamps, staleness and excluded count; unknown is explicit |
+| GET | /v1/wallet-tracking/:trackingId/portfolio/history | read | no | requires-configuration; 501 not_implemented when unconfigured | Bounded indicative synthetic candle-close holdings snapshots for the current tracking generation |
 | POST | /v1/moderation/reports | read+reporter-write | yes | requires-configuration; 501 not_implemented when unconfigured | {synthetic, id} acknowledgement only; no reporter or evidence identity |
 | GET | /v1/moderation/queue | read+moderation-queue | no | requires-configuration; 501 not_implemented when unconfigured | {synthetic, items: [redacted case], nextCursor?}; staff or assigned independent review, area/severity filters |
 | GET | /v1/moderation/cases | read+moderation-own | no | requires-configuration; 501 not_implemented when unconfigured | {synthetic, items: [redacted case], nextCursor?}; affected principal decisions and appeals only |

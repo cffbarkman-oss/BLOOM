@@ -43,6 +43,7 @@ export const PRIVACY_STORES = [
   { id: "replay-scratch", retentionKey: "retention.replay-scratch.seconds", disposition: "review-required" },
   { id: "product-analytics", retentionKey: "retention.product-analytics.seconds", disposition: "review-required" },
   { id: "telemetry", retentionKey: "retention.telemetry.seconds", disposition: "retain-history" },
+  { id: "wallet-portfolio", retentionKey: "retention.wallet-portfolio.seconds", disposition: "purge" },
   { id: "wallet-tracking", retentionKey: "retention.wallet-tracking.seconds", disposition: "purge" },
   { id: "stream", retentionKey: "retention.stream.seconds", disposition: "purge" },
   { id: "privacy-requests", retentionKey: "retention.privacy-requests.seconds", disposition: "review-required" },

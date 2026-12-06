@@ -17,6 +17,7 @@
   ],
   "dependencies": {
     "@bark/api": "0.1.0",
+    "@bark/compliance": "0.1.0",
     "@bark/notify": "0.1.0",
     "@bark/projection": "0.1.0",
     "@bark/solana": "0.1.0"

@@ -1606,6 +1606,32 @@
       },
       "evidenceShape": "Finalized synthetic observations with partial or unknown coverage and unknown gaps"
     },
+    "/v1/wallet-tracking/:trackingId/portfolio": {
+      "cli": null,
+      "why": "Private indicative holdings require an active owned tracking record and injected synthetic model",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Indicative synthetic observed holdings; priced subtotal, timestamps, staleness and excluded count; unknown is explicit"
+    },
+    "/v1/wallet-tracking/:trackingId/portfolio/history": {
+      "cli": null,
+      "why": "Private history: active owned tracking generation and injected synthetic model required.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Bounded indicative synthetic candle-close holdings snapshots for the current tracking generation"
+    },
     "/v1/moderation/reports": {
       "cli": null,
       "why": "workspace routes use current scoped host binding; CLI verifies local audit only",

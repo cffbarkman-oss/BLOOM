@@ -758,6 +758,26 @@
       "basis": "decision-needed: Q05"
     },
     {
+      "store": "wallet-portfolio",
+      "fields": [
+        "subjectId",
+        "trackingId",
+        "address",
+        "asOf",
+        "coverage",
+        "holdings",
+        "priceObservations",
+        "quoteMint",
+        "quoteDecimals",
+        "indicativeTotal",
+        "excludedCount",
+        "privacyTombstone"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
       "store": "wallet-tracking",
       "fields": [
         "ownerId",

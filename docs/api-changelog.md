@@ -386,3 +386,23 @@ against the base of the PR or push, not only the generated file in the checkout.
   preferences and unavailable source/rule access continue to deny notices.
 - Contract: 9dfa91941e63b9aaa67135d49747d292c5c1c5e6fe74a6bd925698655f7b5069 -> 43427e99a3e79ea792176dc2d3d2332bcdf9add8ca9c0fb48f774bdd348cd2d9
 - Contract: e2ad95283bff2eb99c4a1ec9a1230caa73f3e1fa9a98996f5dff53c8f37dc0d5 -> 43427e99a3e79ea792176dc2d3d2332bcdf9add8ca9c0fb48f774bdd348cd2d9
+
+## 0.1.0 — 2026-12-06 (private indicative portfolio, wave4-119)
+
+- Add read-only `GET /v1/wallet-tracking/{trackingId}/portfolio` and
+  `GET /v1/wallet-tracking/{trackingId}/portfolio/history`. Both require
+  exact read scope, current private tracking membership and an injected
+  synthetic reporting model bound to the same tracking store. No user/price
+  selectors, request bodies, mutation or execution endpoints. Both success
+  shapes (including history snapshots) carry `synthetic: true` and
+  `indicative: true`.
+- Base-unit amounts and rational prices are decimal strings, not JSON numbers.
+  Unknown price, precision or amounts remain explicitly unknown. Historical
+  observations do not establish current holdings or spendable balances.
+  Existing wallet-tracking activity and metadata contracts are unchanged.
+  Regenerate the standalone client for the additive read methods.
+- The cumulative comparison with S117 still includes S118's previously
+  reviewed closed inbox enum/link extension (see the entry above). No
+  further inbox changes in S119; strict inbox consumers from S117 must
+  regenerate for the same market-alert category and internal links.
+- Contract: 9dfa91941e63b9aaa67135d49747d292c5c1c5e6fe74a6bd925698655f7b5069 -> b6dbd9d75d30e7a1a956cde78405161e3e517d0c872ca8ca90d3bd30001edc9f

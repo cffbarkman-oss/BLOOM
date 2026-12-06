@@ -69,3 +69,63 @@ F14/Q05 policy and Q08 durable replay remain open; the bounded synthetic
 store does not claim multi-process or restart guarantees. See
 [frontier registry](frontier-todos.md) and [notification backend](notifications.md).
 Code written and tests passing are not independent review or release approval.
+
+## Indicative portfolio (S119)
+
+A separate, bounded **reporting-only** model can be injected for synthetic
+tests alongside the tracking store. Both current views and candle-close
+snapshots say `synthetic: true` and `indicative: true`. Neither a tracked
+address nor an observed quantity establishes wallet control, transferable
+funds, an accounting balance or a reconciliation result. No quote execution,
+cost basis, P&L, transaction creation or authority is supplied.
+
+The host supplies accepted synthetic balance and transfer observations with
+explicit address/mint, time, amount and provenance. A transfer reveals a
+mint even when its opening amount or coverage is unknown. Missing mint
+precision, opening amount or price evidence is never a fabricated zero.
+Observed holdings are partial, not a complete inventory; zero is meaningful
+only for an explicitly supported observed quantity. No balances are obtained
+from wallet activity actor names. The backend does not fetch chain data.
+
+Prices use one explicitly configured quote mint and precision. A price is an
+exact rational of quote base units per whole token, with source, observation
+time and staleness. Values are non-authoritative display estimates in raw
+quote units, truncated down per holding before summing; no conversion between denominations or inference about fiat
+value is made. Stale observations retain their provenance but are excluded
+from the value subtotal. Missing prices are `"unknown"`. The subtotal
+covers priced holdings only, and `excludedCount` reports the number left out;
+where none can be valued, the subtotal is unknown. Decimal quantities and
+ratios are serialized as strings, not floating-point numbers.
+
+For S70 market candles the host may call `readPortfolioCandleClose` against
+the existing read service with an explicit accepted close watermark,
+mint/quote precision and interval. Only finalized, unambiguous, exact
+observed close ratios for that mint and quote denomination are usable;
+an explicit gap, unsupported denomination or unknown precision supplies
+an unknown price. A missing source is unavailable rather than a fabricated
+close. The candle observation timestamp is the bucket close, not the
+individual trade time. Stage all relevant observed prices for a close before
+recording its snapshot. History stores immutable snapshots by own tracking
+generation on accepted candle closes, not by extrapolation or request time.
+Late or absent observations are not silently backfilled.
+
+| Method/path | Scope and inputs | Result |
+| --- | --- | --- |
+| `GET /v1/wallet-tracking/:trackingId/portfolio` | Exact read scope, host binding, owned tracking generation; no query/body | Current indicative snapshot |
+| `GET /v1/wallet-tracking/:trackingId/portfolio/history` | Same private grant; no query/body | Bounded indicative snapshot list |
+
+Responses are private, no-store and no-referrer, and do not accept another
+subject or raw wallet address as a selector. An unconfigured reporting
+backend is unavailable. An owned tracked address may have no observed
+holdings or no snapshots; this does not mean a complete empty wallet.
+Deleting a tracking generation revokes its portfolio reads. Privacy export
+uses the S74 subject-scoped adapter for actual portfolio history, retaining
+the synthetic and indicative labels on each row. Tombstone precedes purge
+and fences replay; private associations are not inferred from public wallet
+addresses. This process-local adapter does not claim access to other
+wallet-tracking records or downstream export copies.
+
+Q05/Q14 real-purpose privacy and processing are not approved; non-test
+profiles remain fail-closed. Q09 source, precision, coverage, watermark and
+freshness qualification and Q08 durable/restart behavior remain outstanding.
+No production or independent review qualification is implied.

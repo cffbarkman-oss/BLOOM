@@ -1,11 +1,12 @@
 import type { IncomingMessage } from "node:http";
 import {
   apiError, isExhausted, mapRequestError, rateLimitHeaders,
-  type ErrorCode, type RouteMatch, type WalletActivityItem, type WalletActivityPage,
+  type ErrorCode, type RouteMatch, type WalletActivityItem, type WalletActivityPage, type PortfolioHistory, type PortfolioSnapshot,
   type WalletTrackingDeletion, type WalletTrackingInput, type WalletTrackingPage, type WalletTrackingRecord,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
-import { WalletTrackingInputError, WalletTrackingStore, type TrackedWallet, type WalletActivity } from "@bark/wallet-tracking";
+import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
+import { PortfolioStore, WalletTrackingInputError, WalletTrackingStore, type TrackedWallet, type WalletActivity, type PortfolioSnapshot as ObservedPortfolioSnapshot } from "@bark/wallet-tracking";
 import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
@@ -21,6 +22,8 @@ export interface WalletTrackingPrincipalBinding {
 export interface WalletTrackingOptions {
   readonly synthetic: true;
   readonly backend: WalletTrackingStore;
+  /** Optional synthetic reporting model, bound to the very same tracking store. */
+  readonly portfolio?: PortfolioStore;
   readonly bind: (credentialId: string) => WalletTrackingPrincipalBinding | null;
 }
 
@@ -50,6 +53,23 @@ function wireActivity(item: WalletActivity): WalletActivityItem {
     blockTime: item.blockTime, coverage: item.coverage,
     provenance: { eventId: p.eventId, source: p.source, programId: p.programId, chain: p.chain,
       commitment: p.commitment, slot: p.slot, observedAt: p.observedAt },
+  };
+}
+
+function wirePortfolio(snapshot: ObservedPortfolioSnapshot): PortfolioSnapshot {
+  return {
+    synthetic: true, indicative: true, trackingId: snapshot.trackingId, address: snapshot.address, chain: snapshot.chain,
+    asOf: snapshot.asOf, coverage: snapshot.coverage, quoteMint: snapshot.quoteMint, quoteDecimals: snapshot.quoteDecimals,
+    totalValueBaseUnits: snapshot.totalValueBaseUnits, excludedCount: snapshot.excludedCount,
+    holdings: snapshot.holdings.map(holding => ({
+      synthetic: true, indicative: true, mint: holding.mint, decimals: holding.decimals,
+      amountBaseUnits: holding.amountBaseUnits, observedAt: holding.observedAt, source: holding.source,
+      valueBaseUnits: holding.valueBaseUnits,
+      price: holding.price === "unknown" ? "unknown" : {
+        synthetic: true, indicative: true, source: holding.price.source, observedAt: holding.price.observedAt,
+        stale: holding.price.stale, numerator: holding.price.numerator, denominator: holding.price.denominator,
+      },
+    })),
   };
 }
 
@@ -99,6 +119,12 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       const path = match.route.path;
       const track = path === "/v1/wallet-tracking/track";
       const list = path === "/v1/wallet-tracking";
+      const portfolioView = path === "/v1/wallet-tracking/:trackingId/portfolio";
+      const portfolioHistory = path === "/v1/wallet-tracking/:trackingId/portfolio/history";
+      const portfolioRead = portfolioView || portfolioHistory;
+      const portfolio = options.portfolio;
+      if (portfolioRead && (!(portfolio instanceof PortfolioStore) || portfolio.tracking !== options.backend))
+        return error(501, "not_implemented", "synthetic indicative portfolio service is not enabled");
       const trackingId = match.params.trackingId;
       if (!track && !list && !/^[0-9a-f]{64}$/.test(trackingId ?? "")) return badInput();
 
@@ -109,9 +135,9 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       if (!track && keyValues !== undefined) return badInput();
 
       try { decodeURIComponent(url.search); } catch { return badInput(); }
-      if (!write && url.searchParams.getAll("cursor").length > 1)
+      if (!write && !portfolioRead && url.searchParams.getAll("cursor").length > 1)
         throw new LaunchpadInputError("invalid_cursor", "invalid cursor");
-      checkKeys(url, write ? [] : ["limit", "cursor"]);
+      checkKeys(url, write || portfolioRead ? [] : ["limit", "cursor"]);
       const limitText = url.searchParams.get("limit");
       if (limitText !== null && (!/^[1-9][0-9]{0,2}$/.test(limitText) || Number(limitText) > 200)) return badInput();
       const cursor = url.searchParams.get("cursor") ?? undefined;
@@ -143,6 +169,18 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
         const result: WalletTrackingDeletion = { synthetic: true, deleted: true };
         return reply(200, result);
       }
+      if (portfolioRead && portfolio) {
+        // Recheck the deployment gate at the actual read, after the body await.
+        requireReconCompliance("privacy");
+        if (portfolioView) {
+          const snapshot = portfolio.view(userId, trackingId!, Math.floor(currentAt));
+          return snapshot === null ? notFound() : reply(200, wirePortfolio(snapshot));
+        }
+        const snapshots = portfolio.history(userId, trackingId!);
+        if (snapshots === null) return notFound();
+        const result: PortfolioHistory = { synthetic: true, indicative: true, items: snapshots.map(wirePortfolio) };
+        return reply(200, result);
+      }
       const activity = backend.activity(userId, trackingId!, page);
       if (!activity) return notFound();
       const result: WalletActivityPage = {
@@ -154,6 +192,7 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       };
       return reply(200, result);
     } catch (cause) {
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
       if (cause instanceof WalletTrackingInputError) {
         if (cause.code === "conflict") return error(409, "idempotency-conflict", "tracking retry conflict");
         if (cause.code === "not_implemented") return error(501, "not_implemented", "synthetic tracking service is not enabled");

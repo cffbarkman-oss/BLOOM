@@ -148,6 +148,8 @@ const routes: Readonly<Record<string, RateLimit>> = Object.freeze({
   "POST /v1/wallet-tracking/track": window(20, 60),
   "POST /v1/wallet-tracking/:trackingId/delete": window(20, 60),
   "GET /v1/wallet-tracking/:trackingId/activity": window(120, 60),
+  "GET /v1/wallet-tracking/:trackingId/portfolio": window(120, 60),
+  "GET /v1/wallet-tracking/:trackingId/portfolio/history": window(120, 60),
   "POST /v1/moderation/reports": window(20, 60),
   "GET /v1/moderation/queue": window(120, 60),
   "GET /v1/moderation/cases": window(120, 60),

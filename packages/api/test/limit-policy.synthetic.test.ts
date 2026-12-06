@@ -181,6 +181,8 @@ const fixture = {
       "GET /v1/webhooks/subscriptions/:subscriptionId/deliveries",
       "GET /v1/wallet-tracking",
       "GET /v1/wallet-tracking/:trackingId/activity",
+      "GET /v1/wallet-tracking/:trackingId/portfolio",
+      "GET /v1/wallet-tracking/:trackingId/portfolio/history",
       "GET /v1/moderation/queue",
       "GET /v1/moderation/cases",
       "GET /v1/creator/projects/:projectId/content",

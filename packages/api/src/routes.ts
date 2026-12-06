@@ -424,6 +424,10 @@ export const WALLET_TRACKING_ROUTES: RouteDef[] = withRouteLimits([
     description: "delete one own tracking record by generation" },
   { method: "GET", path: "/v1/wallet-tracking/:trackingId/activity", auth: "key", walletTrackingScope: "read",
     description: "read observed activity for one own tracked address" },
+  { method: "GET", path: "/v1/wallet-tracking/:trackingId/portfolio", complianceTag: "publication", auth: "key", walletTrackingScope: "read",
+    description: "read indicative synthetic holdings for one own tracked address" },
+  { method: "GET", path: "/v1/wallet-tracking/:trackingId/portfolio/history", complianceTag: "publication", auth: "key", walletTrackingScope: "read",
+    description: "read indicative synthetic candle-close portfolio snapshots" },
 ]);
 
 /** Separate staff queue and affected-user paths; audit export is local-only. */

@@ -102,7 +102,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/txbuilder](docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | @bark/solana |
 | [@bark/venues](packages/venues) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | @bark/solana, @bark/frontier |
 | [@bark/wallet](docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | @bark/solana |
-| [@bark/wallet-tracking](packages/wallet-tracking) | Private, synthetic wallet observation lists and read-only activity. | @bark/api, @bark/notify, @bark/projection, @bark/solana |
+| [@bark/wallet-tracking](packages/wallet-tracking) | Private, synthetic wallet observation lists and read-only activity. | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana |
 | [@bark/webhooks](packages/webhooks) | Scoped synthetic read-only webhook subscriptions and delivery worker. | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection |
 | [@bark/web](apps/web) | Fixture-only Night Orchard read workspace and accessible presentation components. | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection |
 <!-- packages:end -->
@@ -150,7 +150,7 @@ npm run build
 npm test
 ~~~
 
-All 4159 tests run offline. No API keys, no RPC endpoint, no network.
+All 4180 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

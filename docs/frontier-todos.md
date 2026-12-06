@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**303 markers** (one row per occurrence, in file and line order).
+**306 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -257,7 +257,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/r1/peripheral.ts:215](../packages/server/src/routes/r1/peripheral.ts#L215) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/server/src/routes/r2/http.ts:46](../packages/server/src/routes/r2/http.ts#L46) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/search/http.ts:60](../packages/server/src/routes/search/http.ts#L60) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/server/src/routes/wallet-tracking/http.ts:65](../packages/server/src/routes/wallet-tracking/http.ts#L65) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/wallet-tracking/http.ts:85](../packages/server/src/routes/wallet-tracking/http.ts#L85) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/watchlists/http.ts:81](../packages/server/src/routes/watchlists/http.ts#L81) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/webhooks/http.ts:93](../packages/server/src/routes/webhooks/http.ts#L93) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/launchpad-frontier.test.ts:5](../packages/server/test/launchpad-frontier.test.ts#L5) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
@@ -299,10 +299,13 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/venues/src/http.ts:172](../packages/venues/src/http.ts#L172) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/venues/test/read-contract.synthetic.test.ts:203](../packages/venues/test/read-contract.synthetic.test.ts#L203) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/wallet-tracking/src/alerts.ts:27](../packages/wallet-tracking/src/alerts.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/wallet-tracking/src/store.ts:129](../packages/wallet-tracking/src/store.ts#L129) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/wallet-tracking/src/store.ts:375](../packages/wallet-tracking/src/store.ts#L375) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/wallet-tracking/src/portfolio-privacy.ts:16](../packages/wallet-tracking/src/portfolio-privacy.ts#L16) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/wallet-tracking/src/portfolio.ts:153](../packages/wallet-tracking/src/portfolio.ts#L153) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/wallet-tracking/src/store.ts:131](../packages/wallet-tracking/src/store.ts#L131) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/wallet-tracking/src/store.ts:392](../packages/wallet-tracking/src/store.ts#L392) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/test/alerts.synthetic.test.ts:88](../packages/wallet-tracking/test/alerts.synthetic.test.ts#L88) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/test/core.synthetic.test.ts:315](../packages/wallet-tracking/test/core.synthetic.test.ts#L315) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/wallet-tracking/test/portfolio.synthetic.test.ts:208](../packages/wallet-tracking/test/portfolio.synthetic.test.ts#L208) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/webhooks/src/service.ts:67](../packages/webhooks/src/service.ts#L67) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/webhooks/test/service.synthetic.test.ts:259](../packages/webhooks/test/service.synthetic.test.ts#L259) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [scripts/capture-tx.mjs:277](../scripts/capture-tx.mjs#L277) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |

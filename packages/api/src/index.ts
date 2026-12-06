@@ -34,7 +34,7 @@ export type { WebhookScopeDto, WebhookSubscriptionInput, WebhookSubscriptionDto,
 export type { SearchPage, SearchRankingComponents, SearchResultItem } from "./wire-search.js";
 
 export type { WalletTrackingRecord, WalletTrackingPage, WalletTrackingInput, WalletTrackingDeletion,
-  WalletActivityItem, WalletActivityPage, WalletActivityProvenance, WalletActivityInterval, WalletActivityGap } from "./wire-wallet-tracking.js";
+  WalletActivityItem, WalletActivityPage, WalletActivityProvenance, WalletActivityInterval, WalletActivityGap, PortfolioPrice, PortfolioHolding, PortfolioSnapshot, PortfolioHistory } from "./wire-wallet-tracking.js";
 
 export type { ModerationTargetKind, ModerationReasonCode, ModerationPolicyArea, ModerationSeverity, ModerationDecisionAction, ModerationTargetDto,
   ModerationReportInput, ModerationDecisionInput, ModerationAppealInput, ModerationAppealReviewInput,

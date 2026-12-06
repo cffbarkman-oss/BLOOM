@@ -44,6 +44,8 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `GET /v1/views/r2/embed/{projectId}` | publication | `packages/server/src/routes/r2/conditional.ts#readEmbed` | promotion |
 | `GET /notifications/inbox` | publication | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
 | `POST /notifications/inbox/{notificationId}/ack` | effectful | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
+| `GET /v1/wallet-tracking/{trackingId}/portfolio` | publication | `packages/server/src/routes/wallet-tracking/http.ts#createWalletTrackingHandler` | privacy |
+| `GET /v1/wallet-tracking/{trackingId}/portfolio/history` | publication | `packages/server/src/routes/wallet-tracking/http.ts#createWalletTrackingHandler` | privacy |
 | `GET /v1/alerts/watchlists` | publication | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
 | `GET /v1/alerts/watchlists/{watchlistId}` | publication | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
 | `POST /v1/alerts/watchlists/create` | effectful | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
@@ -211,11 +213,33 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/server/src/routes/social/http.ts:439` | `query` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/social/http.ts:448` | `query` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/social/http.ts:455` | `query` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/wallet-tracking/http.ts:174` | `createWalletTrackingHandler` | `requireReconCompliance` | privacy |
 | `packages/server/src/routes/watchlists/http.ts:83` | `createWatchlistHandler` | `requireReconCompliance` | privacy |
 | `packages/server/src/routes/watchlists/http.ts:105` | `createWatchlistHandler` | `requireReconCompliance` | privacy |
 | `packages/server/src/routes/webhooks/http.ts:95` | `createWebhookHandler` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/webhooks/http.ts:115` | `createWebhookHandler` | `requireReconCompliance` | publication |
 | `packages/support/src/retention-job.ts:80` | `gate` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-candles.ts:59` | `readPortfolioCandleClose` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:25` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:32` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:63` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:66` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:70` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:75` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:80` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:172` | `PortfolioStore` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:187` | `PortfolioStore` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:234` | `PortfolioStore.observeBalance` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:245` | `PortfolioStore.observeTransfer` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:257` | `PortfolioStore.observePrice` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:340` | `PortfolioStore.view` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:351` | `PortfolioStore.recordClose` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:375` | `PortfolioStore.history` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:384` | `PortfolioStore.privacyTrackingIds` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:392` | `PortfolioStore.tombstoneSubject` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:400` | `PortfolioStore.purgeSubject` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/store.ts:208` | `WalletTrackingStore.onRemove` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/store.ts:222` | `WalletTrackingStore.remove` | `requireReconCompliance` | privacy |
 | `packages/webhooks/src/service.ts:93` | `WebhookService` | `requireReconCompliance` | publication |
 | `packages/webhooks/src/service.ts:116` | `WebhookService.#owner` | `requireReconCompliance` | publication |
 | `packages/webhooks/src/service.ts:205` | `WebhookService.enqueueMarketAlert` | `requireReconCompliance` | publication |

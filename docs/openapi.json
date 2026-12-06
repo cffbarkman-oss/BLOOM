@@ -29594,6 +29594,588 @@
         }
       }
     },
+    "/v1/wallet-tracking/{trackingId}/portfolio": {
+      "get": {
+        "operationId": "getV1WalletTrackingByTrackingIdPortfolio",
+        "summary": "read indicative synthetic holdings for one own tracked address",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-wallet-tracking-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "wallet-tracking:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private indicative holdings require an active owned tracking record and injected synthetic model",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Indicative synthetic observed holdings; priced subtotal, timestamps, staleness and excluded count; unknown is explicit"
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "trackingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioSnapshot"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/wallet-tracking/{trackingId}/portfolio/history": {
+      "get": {
+        "operationId": "getV1WalletTrackingByTrackingIdPortfolioHistory",
+        "summary": "read indicative synthetic candle-close portfolio snapshots",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-wallet-tracking-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "wallet-tracking:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private history: active owned tracking generation and injected synthetic model required.",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Bounded indicative synthetic candle-close holdings snapshots for the current tracking generation"
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "trackingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioHistory"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Wallet tracking responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/moderation/reports": {
       "post": {
         "operationId": "postV1ModerationReports",
@@ -109510,6 +110092,247 @@
           "items",
           "total",
           "suggestions"
+        ],
+        "additionalProperties": false
+      },
+      "PortfolioPrice": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "indicative": {
+            "const": true
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          },
+          "observedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402041599
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "numerator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "maxLength": 384
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "synthetic",
+          "indicative",
+          "source",
+          "observedAt",
+          "stale",
+          "numerator",
+          "denominator"
+        ],
+        "additionalProperties": false
+      },
+      "PortfolioHolding": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "indicative": {
+            "const": true
+          },
+          "mint": {
+            "type": "string",
+            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+            "description": "Canonical base58 encoding of exactly 32 public address bytes; no identity or ownership claim."
+          },
+          "decimals": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              {
+                "const": "unknown"
+              }
+            ]
+          },
+          "amountBaseUnits": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Exact nonnegative observed base-unit amount, not a JSON number or an authoritative balance.",
+                "maxLength": 128
+              },
+              {
+                "const": "unknown"
+              }
+            ]
+          },
+          "observedAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402041599
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"
+          },
+          "price": {
+            "oneOf": [
+              {
+                "const": "unknown"
+              },
+              {
+                "$ref": "#/components/schemas/PortfolioPrice"
+              }
+            ]
+          },
+          "valueBaseUnits": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Exact nonnegative observed base-unit amount, not a JSON number or an authoritative balance.",
+                "maxLength": 512
+              },
+              {
+                "const": "unknown"
+              }
+            ]
+          }
+        },
+        "required": [
+          "synthetic",
+          "indicative",
+          "mint",
+          "decimals",
+          "amountBaseUnits",
+          "observedAt",
+          "source",
+          "price",
+          "valueBaseUnits"
+        ],
+        "additionalProperties": false
+      },
+      "PortfolioSnapshot": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "indicative": {
+            "const": true
+          },
+          "trackingId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+            "description": "Canonical base58 encoding of exactly 32 public address bytes; no identity or ownership claim."
+          },
+          "chain": {
+            "type": "string",
+            "enum": [
+              "solana-localnet",
+              "solana-devnet"
+            ]
+          },
+          "asOf": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253402041599
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "partial",
+              "unknown"
+            ]
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioHolding"
+            },
+            "maxItems": 200
+          },
+          "quoteMint": {
+            "type": "string",
+            "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+            "description": "Canonical base58 encoding of exactly 32 public address bytes; no identity or ownership claim."
+          },
+          "quoteDecimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "totalValueBaseUnits": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Exact nonnegative observed base-unit amount, not a JSON number or an authoritative balance.",
+                "maxLength": 515
+              },
+              {
+                "const": "unknown"
+              }
+            ]
+          },
+          "excludedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "synthetic",
+          "indicative",
+          "trackingId",
+          "address",
+          "chain",
+          "asOf",
+          "coverage",
+          "holdings",
+          "quoteMint",
+          "quoteDecimals",
+          "totalValueBaseUnits",
+          "excludedCount"
+        ],
+        "additionalProperties": false
+      },
+      "PortfolioHistory": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "indicative": {
+            "const": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortfolioSnapshot"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "synthetic",
+          "indicative",
+          "items"
         ],
         "additionalProperties": false
       },

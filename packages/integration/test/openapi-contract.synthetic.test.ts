@@ -101,6 +101,8 @@ function trackingCases(local: ReturnType<typeof walletTrackingFixture>): ReadCas
   return [
     { path: "/v1/wallet-tracking", query: { limit: 1 }, token },
     { path: "/v1/wallet-tracking/:trackingId/activity", params: { trackingId: local.record.id }, query: { limit: 1 }, token },
+    { path: "/v1/wallet-tracking/:trackingId/portfolio", params: { trackingId: local.record.id }, token },
+    { path: "/v1/wallet-tracking/:trackingId/portfolio/history", params: { trackingId: local.record.id }, token },
   ];
 }
 function watchlistCases(local: ReturnType<typeof watchlistsFixture>): ReadCase[] {
@@ -503,6 +505,8 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.webhookScope || route.watchlistScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
     ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
+    ["GET", "/v1/wallet-tracking/:trackingId/portfolio", "/v1/wallet-tracking/" + "f".repeat(64) + "/portfolio"],
+    ["GET", "/v1/wallet-tracking/:trackingId/portfolio/history", "/v1/wallet-tracking/" + "f".repeat(64) + "/portfolio/history"],
     ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
     ["POST", "/v1/wallet-tracking/:trackingId/delete", "/v1/wallet-tracking/" + "f".repeat(64) + "/delete"],
     ["POST", "/notifications/inbox/:notificationId/ack", "/notifications/inbox/" + "a".repeat(64) + "/ack"],

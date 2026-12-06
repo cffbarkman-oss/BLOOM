@@ -63,3 +63,57 @@ test("inbox client accepts generic wallet activity only as a closed item", async
   await assert.rejects(badClient.request("GET /notifications/inbox", {}),
     (cause: unknown) => cause instanceof ApiClientError && cause.code === "invalid-response");
 });
+
+const portfolio = {
+  synthetic: true, indicative: true, trackingId: id, address, chain: "solana-localnet",
+  asOf: 5, coverage: "partial", quoteMint: "1".repeat(31) + "2", quoteDecimals: 9,
+  holdings: [{
+    synthetic: true, indicative: true, mint: "1".repeat(31) + "3", decimals: 6,
+    amountBaseUnits: "9007199254740993123", observedAt: 1, source: "synthetic-observation",
+    price: { synthetic: true, indicative: true, observedAt: 2, source: "synthetic-candle", stale: false, numerator: "1000000", denominator: "1" },
+    valueBaseUnits: "9007199254740993123",
+  }, {
+    synthetic: true, indicative: true, mint: "1".repeat(31) + "4", decimals: "unknown",
+    amountBaseUnits: "9007199254740993124", observedAt: 1, source: "synthetic-observation",
+    price: "unknown", valueBaseUnits: "unknown",
+  }],
+  totalValueBaseUnits: "9007199254740993123", excludedCount: 1,
+} as const;
+const portfolioRoute = "GET /v1/wallet-tracking/:trackingId/portfolio";
+const historyRoute = "GET /v1/wallet-tracking/:trackingId/portfolio/history";
+
+test("portfolio reads preserve indicative labels and exact amounts", async () => {
+  const urls: string[] = [];
+  const history = { synthetic: true, indicative: true, items: [portfolio] };
+  const client = new BarkApiClient(origin, async (url, request) => {
+    urls.push(String(url));
+    assert.equal(request?.method, "GET");
+    return json(urls.length === 1 ? portfolio : history);
+  });
+  assert.deepEqual(await client.request(portfolioRoute, { params: { trackingId: id } }), portfolio);
+  assert.deepEqual(await client.request(historyRoute, { params: { trackingId: id } }), history);
+  assert.deepEqual(urls, [origin + "/v1/wallet-tracking/" + id + "/portfolio",
+    origin + "/v1/wallet-tracking/" + id + "/portfolio/history"]);
+  await assert.rejects(client.request(portfolioRoute, { params: { trackingId: id }, query: { userId: "other" } } as never), /invalid client input/);
+  assert.equal(urls.length, 2);
+});
+
+test("portfolio client rejects unlabeled or malformed reporting amounts", async () => {
+  for (const invalid of [
+    { ...portfolio, indicative: false }, { ...portfolio, synthetic: false },
+    { ...portfolio, coverage: "complete" },
+    { ...portfolio, holdings: [{ ...portfolio.holdings[0], amountBaseUnits: 1 }] },
+    { ...portfolio, holdings: [{ ...portfolio.holdings[0], price: null }] },
+    { ...portfolio, holdings: [{ ...portfolio.holdings[0], price: { ...portfolio.holdings[0].price, denominator: "0" } }] },
+    { ...portfolio, holdings: [{ ...portfolio.holdings[1], indicative: false }] },
+    { ...portfolio, totalValueBaseUnits: -1 },
+  ]) {
+    const client = new BarkApiClient(origin, async () => json(invalid));
+    await assert.rejects(client.request(portfolioRoute, { params: { trackingId: id } }),
+      (cause: unknown) => cause instanceof ApiClientError && cause.code === "invalid-response");
+  }
+  const malformedHistory = { synthetic: true, indicative: true, items: [{ ...portfolio, indicative: false }] };
+  const client = new BarkApiClient(origin, async () => json(malformedHistory));
+  await assert.rejects(client.request(historyRoute, { params: { trackingId: id } }),
+    (cause: unknown) => cause instanceof ApiClientError && cause.code === "invalid-response");
+});

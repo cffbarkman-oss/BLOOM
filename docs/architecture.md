@@ -85,7 +85,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/txbuilder](../packages/txbuilder/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/venues](../packages/venues/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/wallet](../packages/wallet/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
-| [@bark/wallet-tracking](../packages/wallet-tracking/package.json) | [@bark/api](../packages/api/package.json), [@bark/notify](../packages/notify/package.json), [@bark/projection](../packages/projection/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/wallet-tracking](../packages/wallet-tracking/package.json) | [@bark/api](../packages/api/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/notify](../packages/notify/package.json), [@bark/projection](../packages/projection/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/web](../apps/web/package.json) | [@bark/api-client](../packages/api-client/package.json), [@bark/community](../packages/community/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/market](../packages/market/package.json), [@bark/paper](../packages/paper/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json) | — | — | — |
 | [@bark/webhooks](../packages/webhooks/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/market](../packages/market/package.json), [@bark/notify](../packages/notify/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json) | — | — | — |
 
@@ -198,7 +198,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ## Testing strategy
 
-The suite is offline and deterministic: **4159 tests, no network**.
+The suite is offline and deterministic: **4180 tests, no network**.
 
 Three tiers:
 

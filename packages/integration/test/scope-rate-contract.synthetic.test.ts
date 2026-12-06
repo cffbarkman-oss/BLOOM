@@ -275,7 +275,7 @@ function setup(t: TestContext) {
       social: { ...social.social, bind: id => id === fixture.credentialId ? socialBinding ?? null : null },
       notifications: { synthetic: true, backend: notifications.backend, bind: id => id === fixture.credentialId ? notifyBinding ?? null : null },
       search: { synthetic: true, backend: search.backend, bind: id => id === fixture.credentialId ? searchBinding ?? null : null },
-      walletTracking: { synthetic: true, backend: tracking.backend, bind: id => id === fixture.credentialId ? trackingBinding ?? null : null },
+      walletTracking: { synthetic: true, backend: tracking.backend, portfolio: tracking.portfolio, bind: id => id === fixture.credentialId ? trackingBinding ?? null : null },
       moderation: moderationOptions(social.social.backend, fixture.credentialId, moderationBinding ?? null),
       creator: creator.options(fixture.credentialId, contentBinding ?? null),
       support: support.options(fixture.credentialId, supportGrant ?? null),
