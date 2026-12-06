@@ -1,5 +1,6 @@
 import { ByteReader, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
+import { describeLayout, type LayoutEvidence } from "./layout.js";
 
 /**
  * Swap events.
@@ -23,8 +24,11 @@ import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
  * gross. The pool's quote reserve falls by gross, not by the user's proceeds.
  */
 
-export interface AmmSellEvent {
-  layout: "sell";
+export type AmmSellEvent = AmmSellEventFields & LayoutEvidence<"sell">;
+
+interface AmmSellEventFields {
+  /** Direction from the event discriminator, independent of layout drift. */
+  side: "sell";
   timestamp: number;
   baseAmountIn: bigint;
   minQuoteAmountOut: bigint;
@@ -62,8 +66,11 @@ export interface AmmSellEvent {
   trailing: Uint8Array;
 }
 
-export interface AmmBuyEvent {
-  layout: "buy";
+export type AmmBuyEvent = AmmBuyEventFields & LayoutEvidence<"buy">;
+
+interface AmmBuyEventFields {
+  /** Direction from the event discriminator, independent of layout drift. */
+  side: "buy";
   timestamp: number;
   baseAmountOut: bigint;
   maxQuoteAmountIn: bigint;
@@ -143,8 +150,8 @@ function readSellEvent(data: Uint8Array): AmmSellEvent {
   }
   const r = new ByteReader(data);
   r.skip(8);
-  const event: AmmSellEvent = {
-    layout: "sell",
+  const event: AmmSellEventFields = {
+    side: "sell",
     timestamp: Number(r.i64()),
     baseAmountIn: r.u64(),
     minQuoteAmountOut: r.u64(),
@@ -189,7 +196,7 @@ function readSellEvent(data: Uint8Array): AmmSellEvent {
   event.creatorFeeUnclaimed = r.u64();
   event.quoteTransferFee = r.u64();
   event.trailing = r.rest();
-  return event;
+  return { ...event, ...describeLayout("sell", event.trailing) };
 }
 
 export function decodeBuyEvent(data: Uint8Array): AmmBuyEvent {
@@ -202,8 +209,8 @@ function readBuyEvent(data: Uint8Array): AmmBuyEvent {
   }
   const r = new ByteReader(data);
   r.skip(8);
-  const event: AmmBuyEvent = {
-    layout: "buy",
+  const event: AmmBuyEventFields = {
+    side: "buy",
     timestamp: Number(r.i64()),
     baseAmountOut: r.u64(),
     maxQuoteAmountIn: r.u64(),
@@ -256,7 +263,7 @@ function readBuyEvent(data: Uint8Array): AmmBuyEvent {
   event.creatorFeeUnclaimed = r.u64();
   event.quoteTransferFee = r.u64();
   event.trailing = r.rest();
-  return event;
+  return { ...event, ...describeLayout("buy", event.trailing) };
 }
 
 /**
@@ -267,7 +274,9 @@ function readBuyEvent(data: Uint8Array): AmmBuyEvent {
  * the BASE side. Any code that assumes "quote is always SOL" is wrong for part
  * of the market.
  */
-export interface AmmCreatePoolEvent {
+export type AmmCreatePoolEvent = AmmCreatePoolEventFields & LayoutEvidence<"create-pool">;
+
+interface AmmCreatePoolEventFields {
   timestamp: number;
   index: number;
   creator: PublicKey;
@@ -305,7 +314,7 @@ function readCreatePoolEvent(data: Uint8Array): AmmCreatePoolEvent {
   }
   const r = new ByteReader(data);
   r.skip(8);
-  const event: AmmCreatePoolEvent = {
+  const event: AmmCreatePoolEventFields = {
     timestamp: Number(r.i64()),
     index: r.u16(),
     creator: new PublicKey(r.bytes(32)),
@@ -333,7 +342,7 @@ function readCreatePoolEvent(data: Uint8Array): AmmCreatePoolEvent {
     trailing: new Uint8Array(0),
   };
   event.trailing = r.rest();
-  return event;
+  return { ...event, ...describeLayout("create-pool", event.trailing) };
 }
 
 export function decodeSwapEvent(data: Uint8Array): AmmSwapEvent | null {

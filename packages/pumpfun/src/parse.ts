@@ -6,6 +6,7 @@ import {
   type Shareholder,
   type TradeEvent,
 } from "./events.js";
+import type { UnknownTail } from "./layout.js";
 
 /**
  * Transaction parsing.
@@ -49,7 +50,10 @@ export interface PumpTrade {
   cashback: bigint;
   buybackFee: bigint;
   shareholders: Shareholder[];
-  layout: "v1" | "v2";
+  layout: "v1" | "v2" | "extended-unknown";
+  prefixLayout?: "v2";
+  unknownTail?: UnknownTail;
+  block0FeeRaw?: Uint8Array;
 }
 
 export interface PumpCreate {
@@ -75,6 +79,9 @@ export interface PumpCreate {
   isCashbackEnabled: boolean;
   isHolderReward: boolean;
   depth: number;
+  layout?: "extended-unknown";
+  prefixLayout?: "known";
+  unknownTail?: UnknownTail;
 }
 
 export interface PumpCompletion {
@@ -86,6 +93,9 @@ export interface PumpCompletion {
   user: PublicKey;
   timestamp: number;
   quoteMint: PublicKey | null;
+  layout?: "extended-unknown";
+  prefixLayout?: "known";
+  unknownTail?: UnknownTail;
 }
 
 export interface ParsedPumpTransaction {
@@ -162,6 +172,10 @@ function toTrade(event: TradeEvent, context: Context): PumpTrade {
     cashback: event.cashback,
     buybackFee: event.buybackFee,
     shareholders: event.shareholders,
+    ...(event.layout === "extended-unknown" ? {
+      prefixLayout: event.prefixLayout, unknownTail: event.unknownTail,
+    } : {}),
+    ...(event.block0FeeRaw === null ? {} : { block0FeeRaw: event.block0FeeRaw }),
   };
 }
 
@@ -190,6 +204,9 @@ export function toCreate(event: CreateEvent, context: Context): PumpCreate {
     isCashbackEnabled: event.isCashbackEnabled,
     isHolderReward: event.isHolderReward,
     depth: event.depth,
+    ...(event.layout === "extended-unknown" ? {
+      layout: event.layout, prefixLayout: event.prefixLayout, unknownTail: event.unknownTail,
+    } : {}),
   };
 }
 
@@ -266,6 +283,9 @@ export function parsePumpTransaction(
         user: decoded.event.user,
         timestamp: decoded.event.timestamp,
         quoteMint: decoded.event.quoteMint,
+        ...(decoded.event.layout === "extended-unknown" ? {
+          layout: decoded.event.layout, prefixLayout: decoded.event.prefixLayout, unknownTail: decoded.event.unknownTail,
+        } : {}),
       });
     }
   };

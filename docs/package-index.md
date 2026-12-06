@@ -1028,7 +1028,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/watch.ts](../packages/pumpfun/src/watch.ts): `LaunchWatcherOptions`, `PumpLaunchWatcher`.
   - From [src/v3.ts](../packages/pumpfun/src/v3.ts): `FeeConfigAccount`, `FeeTier`, `Fees`, `PumpV3Args`, `PumpV3Name`, `V3_INSTRUCTIONS`, `decodeFeeConfig`, `decodeV3Instruction`, `identifyV3Instruction`, `selectFeeTier`.
 
-**Frontier stubs / TODOs:** [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) (2 markers); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
+**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (5 markers); [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) (2 markers); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (1 marker).
 
 ### @bark/pumpswap
 

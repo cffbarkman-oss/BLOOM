@@ -10,6 +10,7 @@
  * and a log line can be truncated, so decoding is per line and failures are counted.
  */
 
+import type { UnknownTail } from "./layout.js";
 import { detectTransactionVersion, programDataLines, type TransactionVersion } from "@bark/solana";
 import { decodeSwapEvent } from "./events.js";
 import { PUMPSWAP_PROGRAM_ID } from "./programs.js";
@@ -27,6 +28,9 @@ export interface PumpswapTrade {
   baseSize: bigint;
   quoteSize: bigint;
   trader: string;
+  /** Present only when the event contains undecoded suffix bytes. */
+  layout?: "extended-unknown";
+  unknownTail?: UnknownTail;
   side: "buy" | "sell";
 }
 
@@ -116,8 +120,8 @@ export function decodePumpswapTransaction(
       continue;
     }
 
-    const baseSize = event.layout === "sell" ? event.baseAmountIn : event.baseAmountOut;
-    const quoteSize = event.layout === "sell" ? event.quoteAmountOut : event.quoteAmountIn;
+    const baseSize = event.side === "sell" ? event.baseAmountIn : event.baseAmountOut;
+    const quoteSize = event.side === "sell" ? event.quoteAmountOut : event.quoteAmountIn;
     if (baseSize <= 0n || quoteSize <= 0n) {
       result.unpriceable += 1;
       continue;
@@ -129,7 +133,8 @@ export function decodePumpswapTransaction(
       baseSize,
       quoteSize,
       trader: event.user.toBase58(),
-      side: event.layout === "sell" ? "sell" : "buy",
+      side: event.side,
+      ...(event.layout === "extended-unknown" ? { layout: event.layout, unknownTail: event.unknownTail } : {}),
     });
   }
 

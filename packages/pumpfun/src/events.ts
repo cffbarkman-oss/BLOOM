@@ -1,5 +1,6 @@
 import { ByteReader, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
+import { describeUnknownTail, type UnknownTail } from "./layout.js";
 
 /**
  * Anchor event decoders.
@@ -108,9 +109,19 @@ export interface Shareholder {
   shareBps: number;
 }
 
+/** A complete known prefix is distinguishable from that prefix plus unknown bytes. */
+type EventLayout<T extends string> =
+  | { layout: T; prefixLayout?: never; unknownTail?: never }
+  | { layout: "extended-unknown"; prefixLayout: T; unknownTail: UnknownTail };
+
+function eventLayout<T extends string>(known: T, trailing: Uint8Array): EventLayout<T> {
+  return trailing.length === 0
+    ? { layout: known }
+    : { layout: "extended-unknown", prefixLayout: known, unknownTail: describeUnknownTail(trailing) };
+}
+
 /** Decoded known fields of the extended trade payload. */
-export interface TradeEventV2 extends TradeEventBase {
-  layout: "v2";
+export type TradeEventV2 = TradeEventBase & EventLayout<"v2"> & {
   feeBasisPoints: number;
   fee: bigint;
   creator: PublicKey;
@@ -139,10 +150,13 @@ export interface TradeEventV2 extends TradeEventBase {
   creatorFeeUnclaimed: bigint;
   /** Null when this field was absent in a historical payload. */
   quoteTransferFee: bigint | null;
-  block0Fee: bigint | null;
+  /** @deprecated No authoritative numeric Block-0 fee observation is available. */
+  block0Fee: null;
+  /** Raw bytes of the reported field, null when absent; no fee interpretation. */
+  block0FeeRaw: Uint8Array | null;
   /** Bytes beyond the known layout, kept for forward compatibility. */
   trailing: Uint8Array;
-}
+};
 
 export type TradeEvent = TradeEventV1 | TradeEventV2;
 
@@ -200,6 +214,14 @@ function readOptionalU64(reader: ByteReader, field: string): bigint | null {
     throw new EventDecodeError("TradeEvent has a partial " + field + " field");
   }
   return reader.u64();
+}
+
+function readOptionalRaw8(reader: ByteReader, field: string): Uint8Array | null {
+  if (reader.remaining === 0) return null;
+  if (reader.remaining < 8) {
+    throw new EventDecodeError("TradeEvent has a partial " + field + " field");
+  }
+  return Uint8Array.from(reader.bytes(8));
 }
 
 /**
@@ -264,9 +286,8 @@ function readTradeEvent(data: Uint8Array): TradeEvent {
   }
 
   const quoteMintBytes = reader.bytes(32);
-  const event: TradeEventV2 = {
+  const event = {
     ...base,
-    layout: "v2",
     feeBasisPoints,
     fee,
     creator,
@@ -292,16 +313,18 @@ function readTradeEvent(data: Uint8Array): TradeEvent {
     holderRewards: reader.u64(),
     creatorFeeUnclaimed: reader.u64(),
     quoteTransferFee: readOptionalU64(reader, "quote_transfer_fee"),
-    block0Fee: readOptionalU64(reader, "block0_fee"),
-    // Buffer.slice can alias caller memory; keep the returned evidence independent.
-    trailing: reader.rest().map((byte) => byte),
+    // TODO(frontier: F3) The reported Block-0 bytes do not establish fee or tax meaning.
+    block0Fee: null,
+    block0FeeRaw: readOptionalRaw8(reader, "block0_fee"),
   };
 
-  return event;
+  // ByteReader.rest copies the remaining bytes, including for Buffer inputs.
+  const trailing = reader.rest();
+  return { ...event, ...eventLayout("v2", trailing), trailing };
 }
 
 /** Emitted once when a curve is created. */
-export interface CreateEvent {
+export type CreateEvent = EventLayout<"known"> & {
   name: string;
   symbol: string;
   uri: string;
@@ -323,17 +346,17 @@ export interface CreateEvent {
   isHolderReward: boolean;
   depth: number;
   trailing: Uint8Array;
-}
+};
 
 /** Emitted when a curve graduates and liquidity migrates. */
-export interface CompleteEvent {
+export type CompleteEvent = EventLayout<"known"> & {
   user: PublicKey;
   mint: PublicKey;
   bondingCurve: PublicKey;
   timestamp: number;
   quoteMint: PublicKey | null;
   trailing: Uint8Array;
-}
+};
 
 export function decodeCreateEvent(data: Uint8Array): CreateEvent {
   return withEventDecodeError(() => readCreateEvent(data));
@@ -366,6 +389,7 @@ function readCreateEvent(data: Uint8Array): CreateEvent {
   const creatorFeeBps = reader.u64();
   const isHolderReward = reader.bool();
   const depth = reader.u8();
+  const trailing = reader.rest();
 
   return {
     name,
@@ -388,7 +412,8 @@ function readCreateEvent(data: Uint8Array): CreateEvent {
     creatorFeeBps,
     isHolderReward,
     depth,
-    trailing: reader.rest(),
+    ...eventLayout("known", trailing),
+    trailing,
   };
 }
 
@@ -407,13 +432,15 @@ function readCompleteEvent(data: Uint8Array): CompleteEvent {
   const bondingCurve = new PublicKey(reader.bytes(32));
   const timestamp = Number(reader.i64());
   const quoteMintBytes = reader.bytes(32);
+  const trailing = reader.rest();
   return {
     user,
     mint,
     bondingCurve,
     timestamp,
     quoteMint: isZero(quoteMintBytes) ? null : new PublicKey(quoteMintBytes),
-    trailing: reader.rest(),
+    ...eventLayout("known", trailing),
+    trailing,
   };
 }
 

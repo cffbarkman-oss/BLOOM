@@ -10,6 +10,7 @@
  * take a dependency on the chart just to describe a point in time.
  */
 
+import type { UnknownTail } from "./layout.js";
 import { programDataLines } from "@bark/solana";
 import { DISCRIMINATORS, matchesDiscriminator, PUMPSWAP_PROGRAM_ID } from "./programs.js";
 import { decodeCreatePoolEvent } from "./events.js";
@@ -24,6 +25,9 @@ export interface GraduationMarker {
   mint: string;
   pool: string;
   initialLiquidity: bigint;
+  /** Present only when the event contains undecoded suffix bytes. */
+  layout?: "extended-unknown";
+  unknownTail?: UnknownTail;
 }
 
 /** Quote assets that mean "the other side is the token". */
@@ -89,6 +93,7 @@ export function decodePumpswapMarkers(
       mint,
       pool: event.pool.toBase58(),
       initialLiquidity: event.initialLiquidity,
+      ...(event.layout === "extended-unknown" ? { layout: event.layout, unknownTail: event.unknownTail } : {}),
     });
   }
   return result;
