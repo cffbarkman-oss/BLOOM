@@ -308,6 +308,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs)
 - [scripts/frontier/f15-calibration.synthetic.mjs](../../scripts/frontier/f15-calibration.synthetic.mjs)
 - [scripts/frontier/f2-parity.synthetic.mjs](../../scripts/frontier/f2-parity.synthetic.mjs)
+- [scripts/frontier/launchlab-observed.mjs](../../scripts/frontier/launchlab-observed.mjs)
 - [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs)
 - [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs)
 - [scripts/frontier/meteora-diff.synthetic.test.mjs](../../scripts/frontier/meteora-diff.synthetic.test.mjs)
@@ -637,6 +638,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `ASSUMPTIONS.md`, `GATES.md`, `assumptions.json`, `decisions.json`, `gates.json` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `INDEX.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/STATUS.md` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `audit/FIX-STATUS.md`, `docs/frontier-todos.md`, `frontier/anti-snipe-mev.md`, `frontier/claims-ledger.md`, `frontier/compliance.md`, `frontier/curve-engine-and-final-fill.md`, `frontier/fees-and-consent.md`, `frontier/liquidity-controller-and-lp-locks.md`, `frontier/meteora-raydium-transactions.md`, `frontier/migration.md`, `frontier/onchain-settlement.md`, `frontier/reconciliation.md`, `frontier/ui.md`, `frontier/wallet-signing.md` |
+| [scripts/frontier/launchlab-observed.mjs](../../scripts/frontier/launchlab-observed.mjs) | `launchlab-accounts.recorded.json` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `funding.synthetic.json`, `genesis.bin` |
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `docs` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `bn.js-5.2.2.tgz`, `package/package.json` |
@@ -777,6 +779,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `https · api.gopluslabs.io`, `https · solana-rpc.publicnode.com` |
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `https · api.devnet.solana.com` |
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `https · api.devnet.solana.com` |
+| [scripts/frontier/launchlab-observed.mjs](../../scripts/frontier/launchlab-observed.mjs) | `https · api.devnet.solana.com` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `http · 127.0.0.1:20781` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `https · api.devnet.solana.com` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `http · fixture.invalid`, `https · api.devnet.solana.com` |
@@ -829,6 +832,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `fetch(target)` |
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `fetch(endpoint)` |
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `fetch((constructed or configured))` |
+| [scripts/frontier/launchlab-observed.mjs](../../scripts/frontier/launchlab-observed.mjs) | `fetch((constructed or configured))` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `fetch((constructed or configured))` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `fetch(endpoint)` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `fetch((constructed or configured))` |
@@ -1176,6 +1180,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/f15-calibration.synthetic.mjs](../../scripts/frontier/f15-calibration.synthetic.mjs) | `JSON.stringify` |
 | [scripts/frontier/f2-parity.synthetic.mjs](../../scripts/frontier/f2-parity.synthetic.mjs) | `JSON.stringify` |
+| [scripts/frontier/launchlab-observed.mjs](../../scripts/frontier/launchlab-observed.mjs) | `.json`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `.json`, `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
