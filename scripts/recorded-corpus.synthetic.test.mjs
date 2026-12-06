@@ -30,6 +30,7 @@ function record(index = 4, slot = "9", status = "succeeded", category = "buy") {
     recorded: true,
     synthetic: false,
     cluster: "devnet",
+    captureProfile: "devnet-read-only",
     signature: syntheticSignature(index),
     slot,
     blockTime: null,
@@ -62,6 +63,7 @@ function record(index = 4, slot = "9", status = "succeeded", category = "buy") {
     schemaVersion: 1,
     recorded: true,
     synthetic: false,
+    captureProfile: "devnet-read-only",
     programId: address,
     fixture,
     status,
@@ -78,7 +80,7 @@ function rehash(value) {
 }
 
 function tempRoot(t) {
-  const root = mkdtempSync(join(tmpdir(), "bark-corpus-synthetic-"));
+  const root = mkdtempSync(join(tmpdir(), "bark-corpus-test.synthetic."));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   return root;
 }
@@ -97,7 +99,7 @@ function writeCorpus(directory, records) {
   for (const value of records) {
     writeJson(join(directory, corpusRecordFilename(value.fixture.signature)), value);
   }
-  writeJson(join(directory, "manifest.json"), makeManifest(address, records));
+  writeJson(join(directory, "manifest.recorded.json"), makeManifest(address, records));
 }
 
 function copiedGate(root) {
@@ -130,8 +132,47 @@ test("manifest is deterministic, lists signatures once and derives exact counts,
   assert.throws(() => makeManifest(address, [one, one]), /duplicate transaction/);
   assert.deepEqual(makeManifest(address, []).slotRange, null);
   assert.equal(makeManifest(address, []).capturedAt, null);
-  assert.match(corpusRecordFilename(one.fixture.signature), /^[0-9a-f]{32}\.json$/);
+  assert.match(corpusRecordFilename(one.fixture.signature), /^[0-9a-f]{32}\.recorded\.json$/);
   assert.notEqual(corpusRecordFilename(one.fixture.signature), corpusRecordFilename(two.fixture.signature));
+});
+
+test("recorded manifest binds the capture profile and deterministic recorded member filenames", () => {
+  const one = record();
+  const manifest = makeManifest(address, [one]);
+  assert.equal(manifest.captureProfile, "devnet-read-only");
+  assert.deepEqual(manifest.transactions, [{
+    signature: one.fixture.signature,
+    filename: corpusRecordFilename(one.fixture.signature),
+    recordSha256: one.recordSha256,
+  }]);
+  assert.match(manifest.transactions[0].filename, /^[0-9a-f]{32}\.recorded\.json$/);
+});
+
+test("manifest-bound intake refuses unmarked legacy files", t => {
+  const directory = programDir(tempRoot(t));
+  const value = record();
+  const filename = sha256(value.fixture.signature).slice(7, 39) + ".json";
+  writeJson(join(directory, filename), value);
+  writeJson(join(directory, "manifest.json"), makeManifest(address, [value]));
+  assert.throws(() => readProgramCorpus(directory, address));
+  assert.throws(() => readProgramCorpus(directory, address, { checkManifest: false }));
+});
+
+test("resume refuses legacy manifest names and missing profiles", t => {
+  const directory = programDir(tempRoot(t));
+  const value = record();
+  writeCorpus(directory, [value]);
+  const currentManifest = join(directory, "manifest.recorded.json");
+  const legacyManifest = join(directory, "manifest.json");
+  writeJson(legacyManifest, makeManifest(address, [value]));
+  rmSync(currentManifest);
+  assert.throws(() => readProgramCorpus(directory, address, { checkManifest: false }), /filename/);
+  rmSync(legacyManifest);
+  writeCorpus(directory, [value]);
+  const old = makeManifest(address, [value]);
+  delete old.captureProfile;
+  writeJson(currentManifest, old);
+  assert.throws(() => readProgramCorpus(directory, address, { checkManifest: false }), /captureProfile/);
 });
 
 test("complete target instruction witnesses bind to outer and inner indices, not unrelated instruction identities", () => {
@@ -164,10 +205,14 @@ test("record validates class, closed field schema, devnet provenance and wrapper
   for (const change of [
     value => { value.recorded = false; },
     value => { value.synthetic = true; },
+    value => { delete value.captureProfile; },
+    value => { value.captureProfile = "mainnet-read-only"; },
+    value => { delete value.fixture.captureProfile; },
+    value => { value.fixture.captureProfile = "mainnet-read-only"; },
     value => { value.classification = "sell"; },
     value => { value.status = "unknown"; },
     value => { value.status = "success"; },
-    value => { value.fixture.cluster = "mainnet-beta"; value.fixture.sourceHost = "api.mainnet-beta.solana.com"; },
+    value => { value.fixture.cluster = "mainnet-beta"; value.fixture.sourceHost = "api.mainnet-beta.solana.com"; value.fixture.captureProfile = "mainnet-read-only"; },
     value => { value.programId = unrelated; },
     value => { value.observations[0].discriminator = "a".repeat(32); },
     value => { value.observations[0].payload = "invented-private-marker"; },
@@ -189,7 +234,7 @@ test("manifest gate diagnoses stale totals, slot range, times, record hashes, or
   const directory = programDir(tempRoot(t));
   const values = [record(4, "9"), record(5, "10", "failed")];
   writeCorpus(directory, values);
-  const path = join(directory, "manifest.json");
+  const path = join(directory, "manifest.recorded.json");
   assert.deepEqual(readProgramCorpus(directory, address).manifest, makeManifest(address, values));
   for (const change of [
     value => { value.counts.buy++; value.counts.failed--; },
@@ -219,7 +264,7 @@ test("interrupted capture may rebuild stale or absent manifests only from comple
   writeJson(join(directory, corpusRecordFilename(values[1].fixture.signature)), values[1]);
   assert.throws(() => readProgramCorpus(directory, address));
   assert.deepEqual(readProgramCorpus(directory, address, { checkManifest: false }).manifest, makeManifest(address, values));
-  const path = join(directory, "manifest.json");
+  const path = join(directory, "manifest.recorded.json");
   const previousPath = join(directory, corpusRecordFilename(values[0].fixture.signature));
   rmSync(previousPath);
   assert.throws(() => readProgramCorpus(directory, address, { checkManifest: false }), /missing or changed/);
@@ -248,7 +293,7 @@ test("gate rejects duplicate raw JSON keys, unknown or suspicious fields, and in
   const directory = programDir(tempRoot(t));
   const values = [record(), record(5, "2")];
   writeCorpus(directory, values);
-  const path = join(directory, "manifest.json");
+  const path = join(directory, "manifest.recorded.json");
   const good = readFileSync(path, "utf8");
   writeFileSync(path, good.replace('"recorded":true', '"recorded":false,"recorded":true'));
   assert.throws(() => readProgramCorpus(directory, address), /JSON|duplicate/);
@@ -260,6 +305,11 @@ test("gate rejects duplicate raw JSON keys, unknown or suspicious fields, and in
     value => { value.note = ["api", "key"].join("_") + "=invented-marker"; },
     value => { value.transactions[0].signature = "g".repeat(64); },
     value => { value.transactions[0].recordSha256 = "sha256:" + "z".repeat(64); },
+    value => { delete value.captureProfile; },
+    value => { value.captureProfile = "mainnet-read-only"; },
+    value => { delete value.transactions[0].filename; },
+    value => { value.transactions[0].filename = "0".repeat(32) + ".recorded.json"; },
+    value => { value.transactions[0].filename = value.transactions[0].filename.replace(".recorded.", "."); },
   ]) {
     const manifest = makeManifest(address, values);
     change(manifest);
@@ -279,7 +329,7 @@ test("corpus directory traversal is candidate/cluster constrained and refuses sy
   const value = record();
   writeCorpus(directory, [value]);
   const path = join(directory, corpusRecordFilename(value.fixture.signature));
-  const misplaced = join(directory, "0".repeat(32) + ".json");
+  const misplaced = join(directory, "0".repeat(32) + ".recorded.json");
   writeJson(misplaced, value);
   assert.throws(() => readProgramCorpus(directory, address), /filename/);
   rmSync(misplaced);
@@ -292,9 +342,9 @@ test("corpus directory traversal is candidate/cluster constrained and refuses sy
   assert.throws(() => readProgramCorpus(directory, address), /nonregular/);
   rmSync(path);
   writeJson(path, value);
-  rmSync(join(directory, "manifest.json"));
+  rmSync(join(directory, "manifest.recorded.json"));
   writeJson(outside, makeManifest(address, [value]));
-  symlinkSync(outside, join(directory, "manifest.json"));
+  symlinkSync(outside, join(directory, "manifest.recorded.json"));
   assert.throws(() => readProgramCorpus(directory, address), /nonregular/);
 });
 
@@ -310,7 +360,7 @@ test("aggregate validator discovers nested devnet corpora and validates explicit
   assert.equal(checked.status, 0, checked.stderr);
   assert.match(checked.stdout, /checked 1 recorded fixture/);
   assert.equal(run(fixturePath).status, 0);
-  assert.equal(run(join(directory, "manifest.json")).status, 0);
+  assert.equal(run(join(directory, "manifest.recorded.json")).status, 0);
   const invalid = join(directory, "surprise.txt");
   writeFileSync(invalid, "invented junk");
   assert.equal(run().status, 1);

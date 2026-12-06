@@ -290,13 +290,13 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/wallet-tracking/src/store.ts:375](../packages/wallet-tracking/src/store.ts#L375) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/test/alerts.synthetic.test.ts:88](../packages/wallet-tracking/test/alerts.synthetic.test.ts#L88) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/test/core.synthetic.test.ts:315](../packages/wallet-tracking/test/core.synthetic.test.ts#L315) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [scripts/capture-tx.mjs:281](../scripts/capture-tx.mjs#L281) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
-| [scripts/capture-tx.synthetic.test.mjs:601](../scripts/capture-tx.synthetic.test.mjs#L601) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
-| [scripts/capture-tx.synthetic.test.mjs:602](../scripts/capture-tx.synthetic.test.mjs#L602) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
-| [scripts/discover-tx.synthetic.test.mjs:335](../scripts/discover-tx.synthetic.test.mjs#L335) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
-| [scripts/discover-tx.synthetic.test.mjs:336](../scripts/discover-tx.synthetic.test.mjs#L336) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
+| [scripts/capture-tx.mjs:277](../scripts/capture-tx.mjs#L277) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [scripts/capture-tx.synthetic.test.mjs:684](../scripts/capture-tx.synthetic.test.mjs#L684) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [scripts/capture-tx.synthetic.test.mjs:685](../scripts/capture-tx.synthetic.test.mjs#L685) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
+| [scripts/discover-tx.synthetic.test.mjs:336](../scripts/discover-tx.synthetic.test.mjs#L336) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [scripts/discover-tx.synthetic.test.mjs:337](../scripts/discover-tx.synthetic.test.mjs#L337) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [scripts/lifecycle-doc.mjs:14](../scripts/lifecycle-doc.mjs#L14) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [scripts/lifecycle-doc.mjs:62](../scripts/lifecycle-doc.mjs#L62) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [scripts/program-drift.mjs:328](../scripts/program-drift.mjs#L328) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
-| [scripts/program-drift.synthetic.test.mjs:527](../scripts/program-drift.synthetic.test.mjs#L527) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
+| [scripts/program-drift.synthetic.test.mjs:540](../scripts/program-drift.synthetic.test.mjs#L540) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [scripts/recorded-tx-check.mjs:94](../scripts/recorded-tx-check.mjs#L94) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |

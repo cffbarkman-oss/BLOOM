@@ -10,6 +10,14 @@ import { DEPENDENCY_FIELDS, dependencyMap, readJson } from "./supply-chain-inven
 const SOURCE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 const PACKAGE = /^(packages|apps)\/([^/]+)(?:\/(.*))?$/;
 const PUBLIC_INDEX = /^(?:src\/index\.(?:ts|js)|dist\/src\/index(?:\.d\.ts|\.js))$/;
+// These exact non-workspace modules are already exercised by recon tests.
+// They have a recon-only import policy of their own (see sourceOwner), and
+// may be directly imported only by tests in their named workspace.
+const RECON_TEST_TOOLS = new Map([
+  ["scripts/eval-holdout.mjs", "packages/eval"],
+  ["scripts/record-rpc.mjs", "packages/projection"],
+  ["scripts/serve-args.mjs", "packages/runner"],
+]);
 
 function owner(path) {
   const match = PACKAGE.exec(path);
@@ -20,6 +28,10 @@ function owner(path) {
     kind: group === "apps" ? "app" : name.startsWith("frontier-") ? "frontier" : "recon",
     rest,
   };
+}
+
+function sourceOwner(path) {
+  return owner(path) ?? (RECON_TEST_TOOLS.has(path) ? { path, kind: "recon", rest: "" } : undefined);
 }
 
 function inside(root, path) {
@@ -71,10 +83,10 @@ function referenceText(node) {
 export function moduleReferences(file, source) {
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const references = [];
-  const record = (specifier, position) => {
+  const record = (specifier, position, moduleRelativeUrl = false) => {
     if (specifier !== undefined) {
       const { line } = ast.getLineAndCharacterOfPosition(position);
-      references.push({ specifier, line: line + 1 });
+      references.push({ specifier, line: line + 1, ...(moduleRelativeUrl ? { moduleRelativeUrl } : {}) });
     }
   };
   const visit = node => {
@@ -86,7 +98,7 @@ export function moduleReferences(file, source) {
       record(literal(node.argument.literal), node.getStart(ast));
     } else if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword
         || ts.isIdentifier(node.expression) && node.expression.text === "require")) {
-      record(referenceText(node.arguments[0]), node.getStart(ast));
+      record(referenceText(node.arguments[0]), node.getStart(ast), literal(node.arguments[0]) === undefined);
     }
     ts.forEachChild(node, visit);
   };
@@ -111,34 +123,48 @@ function packageTarget(specifier, names) {
   return workspace && { ...workspace, rest, bare: specifier === name };
 }
 
-function pathTarget(root, absolute, names) {
+function pathTarget(root, absolute, { names, manifests, pathSet }, explicit = false) {
   const path = inside(root, absolute);
-  if (path === undefined) return undefined;
+  if (path === undefined) return explicit ? { kind: "unclassified" } : undefined;
   // Direct access to a workspace through npm's installed links still has
   // the same package ownership as an import through its declared identity.
   const modules = path.lastIndexOf("node_modules/");
   if (modules === 0 || modules > 0 && path[modules - 1] === "/") {
     const target = packageTarget(path.slice(modules + "node_modules/".length), names);
     if (target) return { ...target, bare: false };
+    // Root external package closure is governed by the dependency/licence
+    // gate. A nested node_modules path still has its containing workspace's
+    // ownership, retaining the existing cross-workspace restriction.
+    if (!owner(path)) return undefined;
   }
-  return owner(path);
+  const workspace = owner(path);
+  if (workspace && manifests.has(workspace.path)) return workspace;
+  if (RECON_TEST_TOOLS.has(path) && pathSet.has(path)) return { kind: "recon-tool", path };
+  return { kind: "unclassified", path };
 }
 
-function directTarget(root, file, specifier, names) {
+function directTarget(root, file, specifier, context) {
   if (specifier.startsWith("file:")) {
-    return pathTarget(root, fileURLToPath(specifier), names);
+    return pathTarget(root, fileURLToPath(specifier), context, true);
   }
   if (/^(?:\.{1,2}(?:\/|$)|\/)/.test(specifier)) {
     // Query/fragment suffixes on ESM paths are not part of their file names.
-    return pathTarget(root, resolve(dirname(resolve(root, file)), specifier.split(/[?#]/, 1)[0]), names);
+    return pathTarget(root, resolve(dirname(resolve(root, file)), specifier.split(/[?#]/, 1)[0]), context, true);
   }
-  return packageTarget(specifier, names) ?? (
-    /^(?:packages|apps)\//.test(specifier) ? owner(specifier) : undefined
+  return packageTarget(specifier, context.names) ?? (
+    /^(?:packages|apps)\//.test(specifier) ? pathTarget(root, resolve(root, specifier), context, true) : undefined
   );
 }
 
 function violation(from, target, publicReconIndexes) {
   if (!target) return undefined;
+  if (target.kind === "unclassified") {
+    return from.kind + " cannot import an unclassified local module";
+  }
+  if (target.kind === "recon-tool") {
+    return from.kind === "recon" && from.path === RECON_TEST_TOOLS.get(target.path) && from.rest.startsWith("test/")
+      ? undefined : "recon test tooling is restricted to owning tests";
+  }
   if (from.kind === "recon" && target.kind !== "recon") {
     return "recon cannot import frontier implementations or apps";
   }
@@ -164,6 +190,7 @@ export function checkFrontierBoundary(root, paths) {
   }
 
   const pathSet = new Set(paths);
+  const context = { names, manifests, pathSet };
   const publicReconIndexes = new Set(
     [...manifests].filter(([path, manifest]) => publicEntry(manifest) && pathSet.has(path + "/src/index.ts"))
       .map(([path]) => path),
@@ -191,7 +218,7 @@ export function checkFrontierBoundary(root, paths) {
 
   const failures = [];
   for (const path of [...new Set(paths)].sort()) {
-    const from = owner(path);
+    const from = sourceOwner(path);
     if (!from || from.kind === "app") continue;
     if (from.rest === "package.json") {
       const manifest = manifests.get(from.path);
@@ -210,13 +237,27 @@ export function checkFrontierBoundary(root, paths) {
     if (!SOURCE.test(path)) continue;
     const absolute = resolve(root, path);
     if (!lstatSync(absolute).isFile()) throw new Error(path + ": expected regular source file");
-    for (const { specifier, line } of moduleReferences(path, readFileSync(absolute, "utf8"))) {
-      const target = directTarget(root, path, specifier, names);
+    for (const { specifier, line, moduleRelativeUrl } of moduleReferences(path, readFileSync(absolute, "utf8"))) {
+      const { options, cache } = optionsFor(dirname(absolute));
+      // A literal URL based on import.meta.url points at the emitted module
+      // in a compiled test. Inspect its actual configured runtime location
+      // rather than losing the repo-local reference at the source path.
+      const sourceRelative = moduleRelativeUrl && /\.[cm]?tsx?$/.test(path) && options.rootDir && options.outDir
+        ? inside(options.rootDir, absolute) : undefined;
+      const importer = sourceRelative !== undefined ? resolve(options.outDir, sourceRelative) : path;
+      let target;
+      if (moduleRelativeUrl) {
+        const url = new URL(specifier, pathToFileURL(resolve(root, importer)));
+        if (url.protocol === "file:") target = pathTarget(root, fileURLToPath(url), context, true);
+      } else {
+        target = directTarget(root, importer, specifier, context);
+      }
       let reason = violation(from, target, publicReconIndexes);
-      if (!reason && !specifier.startsWith("file:")) {
-        const { options, cache } = optionsFor(dirname(absolute));
+      if (!reason && !specifier.startsWith("file:") && !moduleRelativeUrl) {
         const resolved = ts.resolveModuleName(specifier, absolute, options, ts.sys, cache, undefined, ts.ModuleKind.ESNext).resolvedModule;
-        if (resolved) reason = violation(from, pathTarget(root, resolved.resolvedFileName, names), publicReconIndexes);
+        if (resolved) {
+          reason = violation(from, pathTarget(root, resolved.resolvedFileName, context, !resolved.isExternalLibraryImport), publicReconIndexes);
+        }
       }
       if (reason) failures.push(path + ":" + line + ": " + specifier + ": " + reason);
     }

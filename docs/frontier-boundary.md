@@ -16,8 +16,8 @@ contract, not the other way around. See the
 
 | Importing workspace | Allowed target | Forbidden target |
 | --- | --- | --- |
-| Recon (`packages/*` other than `frontier-*`) | Other recon packages, including the `@bark/frontier` interface package | Any frontier implementation or app |
-| Frontier implementation (`packages/frontier-*`) | Recon public index, other implementation packages | Recon private modules, non-index subpaths and tests |
+| Recon (`packages/*` other than `frontier-*`) | Other registered recon packages, including the `@bark/frontier` interface package; explicitly classified test tooling in owning tests | Any frontier implementation, app or unclassified local module |
+| Frontier implementation (`packages/frontier-*`) | Recon public index, other registered implementation packages | Recon private modules, non-index subpaths and tests; unclassified local modules |
 | App (`apps/*`) | Composition of interfaces and implementations | Not independently restricted by this source gate |
 
 A frontier package uses recon's package name, where the manifest's root
@@ -35,6 +35,21 @@ module-relative URL imports and ordinary configured TypeScript module
 resolution. Recon dependencies in manifests (including dev, peer and
 optional fields) are also checked. Failures identify the file and offending
 reference. The scanner does not execute module code.
+
+Recon and frontier targets must have a registered workspace owner; an import or export of
+an unclassified repository-local module is refused at the importing file.
+This includes ordinary TypeScript aliases resolving outside the workspace
+layout, and explicit relative/file paths. Existing recon tests for
+`packages/eval`, `packages/projection` and `packages/runner` respectively
+exercise `scripts/eval-holdout.mjs`, `scripts/record-rpc.mjs` and
+`scripts/serve-args.mjs`. These exact tools are classified as recon-owned
+for import checks, scanned in their own right and directly importable only
+by the named workspace's tests. A directory-wide exemption would not preserve this
+boundary. Literal import.meta.url imports in compiled TypeScript tests are
+checked against the configured emitted module location, so these existing
+test references are checked rather than silently lost during source scanning.
+The dependency and licence gates continue to govern installed non-workspace
+dependencies.
 
 This is a static package-boundary check, not a runtime module sandbox or
 general program analysis. Arbitrary runtime-computed targets are not
@@ -111,11 +126,27 @@ not a glob, directory, or package-wide exemption. For Sol, use
 `{ "prompt": "wave4-NN", "path": "<exact file>", "reason": "<named step>" }`.
 For an Astra recon fix use
 `{ "prompt": "astra-ID", "path": "<exact file>", "auditId": "AUD-NNN" }`.
-A06c and A07c must add rows for their actual touched recon files; a general
+A06c and A07c record rows for their actual touched recon files; a general
 audit assignment is not a blanket package exception. The S84 mutation
-harness reporter exception is already recorded. Each round-3 commit's
-own policy snapshot determines its exceptions; a later record does not
-authorize an earlier edit.
+harness reporter exception is already recorded. The candidate's policy is
+only a declaration, not authority. The checker compares every declaration
+to a separately authorized exact row (including its reason or audit ID),
+and checks each used exception against the independently authorized
+introducing commit or single parent. The pre-S99 runner-accepted snapshot
+`54e95ed11e30a563a6ce60605e7137b3b504d014` supplies the historical rows
+for S84, A06c and A07c, bound to each original accepted commit. Repeating
+their prompt on a later commit cannot reuse that grant.
+
+New exceptions require the runner to supply an independent manifest via
+`BARK_COMMIT_SCOPE_AUTHORIZATION_FILE`. This is an absolute filename
+outside the judged worktree, controlled by the runner (see the
+[runner protocol](runbooks/runner-commit-protocol.md)). With no manifest,
+only the pinned historical grants are available. A candidate declaration,
+a digest approval, and each matching external grant are independent
+requirements; none substitutes for the others. A later record does not
+authorize an earlier edit. Running this gate against candidate-authored
+checker code alone is not an authentication mechanism; the runner must
+control the verifier and the external input.
 
 The [protected inventory](audit/protected-regions.json) now has one
 whole-path seal per frontier package, program crate and app, in addition
@@ -180,7 +211,8 @@ node --test scripts/supply-chain.test.mjs scripts/sbom.test.mjs
 The tests use offline synthetic package trees, commit-parent records and temporary synthetic
 Git repositories; they create no actual frontier implementation and write
 no Git state in this worktree. They cover permitted public imports, prohibited dependency
-directions and internal imports, commit trailer consistency, per-parent scope checks, exact path/audit
+directions and internal imports, unclassified local module refusal and restricted
+test tooling, commit trailer consistency, per-parent scope checks, exact path/audit
 exceptions, commit-bound approvals, runner register restrictions, isolated
 external closure and licence checks. The
 [verification index](verification.md) lists the aggregate gates.

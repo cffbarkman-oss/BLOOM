@@ -10,7 +10,8 @@ import { pathToFileURL } from "node:url";
 import { resolveBaseRef } from "./base-ref.mjs";
 import { regionHashSource, WHOLE_PATHS, requiredWholePaths, parseApprovals, approvalIntroducesDigest } from "./check-protected.mjs";
 import { readGitFile } from "./register-self-row.mjs";
-import { readFileSync } from "node:fs";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, relative, sep } from "node:path";
 import { parseSkipRecord, skipFileForPrompt, validateSkipCommit } from "./skip-record.mjs";
 import { git, nulFields } from "./security-scan-io.mjs";
 
@@ -19,6 +20,14 @@ const REGISTRY = "docs/audit/protected-regions.json";
 const POLICY = "docs/audit/commit-scope.json";
 const APPROVALS = "docs/audit/protected-changes.md";
 const ROUND2 = "d7704ce676d9fd72c921025260ffd8d06cc6ff7c";
+// The runner supplied this already-accepted, pre-S99 history. It is a
+// migration baseline, not permission to reuse a past Prompt trailer.
+const ACCEPTED_SCOPE_SNAPSHOT = "54e95ed11e30a563a6ce60605e7137b3b504d014";
+const ACCEPTED_SCOPE_COMMITS = new Map([
+  ["wave4-84", "a7b56bd7d8917bedad4d462bfa6d8a2c3d3aab73"],
+  ["astra-A06c", "8c9e3e765411e08bcbfdeac284f62ec57d8886f0"],
+  ["astra-A07c", "1229fccc09308cfcc7b3b3f0662c5ff3575e6fb4"],
+]);
 const SOL = /^wave4-\d{2,3}$/;
 const ASTRA = /^astra-[A-Z]\d{2}[a-z]?(?:-\d+)?$/;
 
@@ -97,22 +106,77 @@ function recon(path) {
 
 function policyEntries(policy, ids) {
   if (policy?.version !== 1 || !Array.isArray(policy.allow)) throw new Error("invalid commit scope policy");
-  const result = new Set();
+  const result = new Map();
   for (const row of policy.allow) {
+    if (row === null || typeof row !== "object" || Array.isArray(row)) throw new Error("invalid scope exception row");
     const { prompt, path, auditId, reason } = row;
-    if (!validFile(path)) throw new Error("invalid scope exception path");
+    if (typeof prompt !== "string" || !validFile(path)) throw new Error("invalid scope exception prompt or path");
+    let canonical;
     if (SOL.test(prompt)) {
-      if (typeof reason !== "string" || !reason.trim()) throw new Error("wave4 exception needs reason");
+      if (Object.keys(row).some(key => !["prompt", "path", "reason"].includes(key)) ||
+          typeof reason !== "string" || !reason.trim()) throw new Error("wave4 exception needs exact reason");
+      canonical = JSON.stringify({ prompt, path, reason });
     } else if (ASTRA.test(prompt)) {
-      if (!recon(path) || !/^AUD-\d{3}$/.test(auditId) || !ids.has(auditId)) {
+      if (Object.keys(row).some(key => !["prompt", "path", "auditId"].includes(key)) ||
+          !recon(path) || typeof auditId !== "string" || !/^AUD-\d{3}$/.test(auditId) || (ids !== undefined && !ids.has(auditId))) {
         throw new Error("Astra exception needs a registered audit ID and exact recon file");
       }
+      canonical = JSON.stringify({ prompt, path, auditId });
     } else throw new Error("invalid scope exception prompt");
     const key = prompt + "\0" + path;
     if (result.has(key)) throw new Error("duplicate scope exception");
-    result.add(key);
+    result.set(key, canonical);
   }
   return result;
+}
+
+// Authorization is an input independent of the candidate policy and its
+// digest approvals. Historical grants are bound to the accepted commit;
+// new grants require an exact single parent and the same prompt/path/ID
+// or reason. A grant does not waive the separate protected-digest check.
+export function buildScopeAuthorization({ acceptedPolicy = { version: 1, allow: [] },
+  acceptedCommits = new Map(), external = { version: 1, allow: [] } } = {}) {
+  const result = new Map();
+  for (const [key, row] of policyEntries(acceptedPolicy)) {
+    const commit = acceptedCommits.get(JSON.parse(row).prompt);
+    if (typeof commit !== "string" || !OID.test(commit)) throw new Error("accepted scope exception has no independent commit binding");
+    result.set(key, { row, commit });
+  }
+  if (external?.version !== 1 || !Array.isArray(external.allow) ||
+      Object.keys(external).some(key => !["version", "allow", "synthetic"].includes(key)) ||
+      (Object.hasOwn(external, "synthetic") && external.synthetic !== true)) {
+    throw new Error("invalid independent runner scope manifest");
+  }
+  for (const grant of external.allow) {
+    if (grant === null || typeof grant !== "object" || Array.isArray(grant)) throw new Error("invalid runner scope grant");
+    const { parent, ...policyRow } = grant;
+    if (typeof parent !== "string" || !OID.test(parent)) throw new Error("runner scope grant needs exact parent commit");
+    const [[key, row]] = policyEntries({ version: 1, allow: [policyRow] });
+    if (result.has(key)) throw new Error("duplicate independent runner scope grant");
+    result.set(key, { row, parent });
+  }
+  return result;
+}
+
+export function readExternalScopeAuthorization(root, manifestPath) {
+  // No candidate-relative path, checkout file or symlink into the checkout
+  // may provide runner authority. The runner controls the path and bytes.
+  if (manifestPath === undefined) return { version: 1, allow: [] };
+  try {
+    if (!isAbsolute(manifestPath)) throw new Error();
+    const actual = realpathSync(manifestPath);
+    const fromRoot = relative(realpathSync(root), actual);
+    if (fromRoot === "" || (fromRoot !== ".." && !fromRoot.startsWith(".." + sep) && !isAbsolute(fromRoot))) throw new Error();
+    const stat = lstatSync(actual);
+    if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error();
+    return JSON.parse(readFileSync(actual, "utf8"));
+  } catch {
+    throw new Error("independent runner scope manifest must be readable JSON outside the worktree");
+  }
+}
+
+function independentlyDeclared(entries, authorization) {
+  return [...entries].every(([key, row]) => authorization.get(key)?.row === row);
 }
 
 function astraOutside(path) {
@@ -121,7 +185,7 @@ function astraOutside(path) {
     path.startsWith(".github/workflows/") || !path.includes("/"));
 }
 
-function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip }) {
+function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization }) {
   const { id, parents, prompts } = commit;
   const kind = classify(commit);
   if (!kind) return [id + ": invalid round3 subject/Prompt classification"];
@@ -141,6 +205,9 @@ function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolic
     return [];
   }
   const allowed = policyEntries(readPolicy(id), auditIds(id));
+  if (!independentlyDeclared(allowed, scopeAuthorization)) {
+    return [id + ": scope exception declaration lacks independent runner authorization"];
+  }
   const errors = [];
   for (const parent of parents) {
     const paths = [...new Set(changedPaths(parent, id))];
@@ -148,7 +215,14 @@ function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolic
     const demanded = new Set();
     for (const path of paths) {
       const prefix = id + " (parent " + parent + "): " + path;
-      const exception = allowed.has(prompts[0] + "\0" + path);
+      const key = prompts[0] + "\0" + path;
+      const grant = scopeAuthorization.get(key);
+      const exception = allowed.has(key) && (grant?.commit === id ||
+        (parents.length === 1 && grant?.parent === parent));
+      if (allowed.has(key) && !exception) {
+        errors.push(prefix + ": scope exception not bound to the independently authorized commit or parent");
+        continue;
+      }
       if (kind === "runner") {
         if (!RUNNER_REGISTERS.has(path)) errors.push(prefix + ": runner path is not a generated register");
         continue;
@@ -188,7 +262,7 @@ function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolic
 }
 
 export function checkCommitScope({ commits, registry, changedPaths, readSource, readPolicy,
-  auditIds, protectedApproval, headPaths, validateRunnerSkip }) {
+  auditIds, protectedApproval, headPaths, validateRunnerSkip, scopeAuthorization = new Map() }) {
   const errors = [];
   const byFile = new Map();
   if (registry.version !== 1 || registry.normalization !== "CRLF-to-LF only" ||
@@ -215,7 +289,7 @@ export function checkCommitScope({ commits, registry, changedPaths, readSource, 
     const { id, parents, prompts } = commit;
     if (commit.round3) {
       checked++;
-      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip }));
+      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization }));
       continue;
     }
     if (!prompts.some(prompt => prompt.startsWith("wave3-"))) continue;
@@ -307,6 +381,13 @@ function main() {
     const commits = records.map(commit => ({ ...commit, round3: round3.has(commit.id) }));
     const root = process.cwd();
     const jsonAt = (revision, path) => JSON.parse(readSource(revision, path));
+    const external = readExternalScopeAuthorization(root, process.env.BARK_COMMIT_SCOPE_AUTHORIZATION_FILE);
+    if (external?.synthetic === true) throw new Error("synthetic runner scope manifest is not authorization");
+    const scopeAuthorization = buildScopeAuthorization({
+      acceptedPolicy: jsonAt(ACCEPTED_SCOPE_SNAPSHOT, POLICY),
+      acceptedCommits: ACCEPTED_SCOPE_COMMITS,
+      external,
+    });
     const readPolicy = revision => {
       const blob = readGitFile(root, revision, POLICY);
       // The two earlier S83/S84 commits predate the policy. No future
@@ -318,11 +399,14 @@ function main() {
       return JSON.parse(blob.toString("utf8"));
     };
     const approvalsAt = revision => parseApprovals(readSource(revision, APPROVALS));
-    // Validate prospective policy syntax as well; permission is still
-    // determined by each checked commit's own copy, not this worktree file.
+    // Validate prospective declarations and syntax as well. A candidate's
+    // own policy cannot confer authority, even before its introducing commit.
     if (!opts.has("--head")) {
-      policyEntries(JSON.parse(readFileSync(POLICY, "utf8")),
+      const entries = policyEntries(JSON.parse(readFileSync(POLICY, "utf8")),
         new Set(JSON.parse(readFileSync("docs/audit/findings.json", "utf8")).map(finding => finding.id)));
+      if (!independentlyDeclared(entries, scopeAuthorization)) {
+        throw new Error("prospective scope exception lacks independent runner authorization");
+      }
     }
     // The split does not retire any named selector. Check the exact
     // round-2 entries so silently deleting one cannot expand either role.
@@ -337,7 +421,7 @@ function main() {
       introducesDigest: args => approvalIntroducesDigest({ root, ...args }),
     });
     const { checked, errors } = checkCommitScope({
-      commits, registry, readSource, readPolicy, protectedApproval,
+      commits, registry, readSource, readPolicy, protectedApproval, scopeAuthorization,
       auditIds: revision => new Set(jsonAt(revision, "docs/audit/findings.json").map(finding => finding.id)),
       validateRunnerSkip: (commit, path) => {
         const text = readSource(commit.id, path);

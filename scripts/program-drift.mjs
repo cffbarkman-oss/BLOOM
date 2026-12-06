@@ -334,7 +334,10 @@ async function observe(pin, readAccount, configurationReason) {
 /** Read-only JSON report: no auto-updated pins or automatic runtime/registry changes. */
 export async function runDrift({ env = process.env, fetchImpl = globalThis.fetch,
   manifest = parseUnambiguousJson(readFileSync(new URL("../docs/programs.json", import.meta.url), "utf8"), "invalid-program-manifest"), now = () => new Date() } = {}) {
-  const pins = pinsFrom(manifest).filter(pin => pin.cluster !== "mainnet-beta" || env.BARK_DRIFT_MAINNET_READ === "1");
+  // Separate runner authorization and tool opt-in are both mandatory.
+  // Neither inventory entries nor a configured URL grant permission.
+  const mainnetReadAllowed = env.BARK_MAINNET_READ === "1" && env.BARK_DRIFT_MAINNET_READ === "1";
+  const pins = pinsFrom(manifest).filter(pin => pin.cluster !== "mainnet-beta" || mainnetReadAllowed);
   const readers = new Map();
   let configurationReason;
   if (env.BARK_DRIFT_ENABLED !== "1") configurationReason = "disabled";

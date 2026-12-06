@@ -16,7 +16,7 @@ const programId = "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6";
 const other = encodeBase58(Buffer.alloc(32, 6));
 const payer = encodeBase58(Buffer.alloc(32, 7));
 const sig = byte => encodeBase58(Buffer.alloc(64, byte));
-const rpcUrl = "https://rpc.example.invalid/";
+const rpcUrl = "https://api.devnet.solana.com/";
 const env = { BARK_CAPTURE_ENABLED: "1", BARK_RPC_URL: rpcUrl };
 const capturedAt = "2026-12-05T05:06:07.000Z";
 const instructionDiscriminator = name => createHash("sha256").update("global:" + name).digest().subarray(0, 8);
@@ -135,6 +135,7 @@ test("discovery refuses disabled or missing opt-in, unsuitable endpoint, and inv
   const badEnvs = [
     {}, { ...env, BARK_CAPTURE_ENABLED: "true" }, { ...env, BARK_RPC_URL: "" },
     { ...env, BARK_RPC_URL: "http://rpc.example.invalid" },
+    { ...env, BARK_RPC_URL: "https://rpc.example.invalid/" },
     { ...env, BARK_RPC_URL: "https://invented-user@rpc.example.invalid" },
     { ...env, BARK_RPC_URL: "https://rpc.example.invalid/provider-path" },
     { ...env, BARK_RPC_URL: "https://rpc.example.invalid/?token=invented" },

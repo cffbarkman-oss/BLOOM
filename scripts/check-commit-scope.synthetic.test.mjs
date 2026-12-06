@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval } from "./check-commit-scope.mjs";
+import { mkdtempSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval,
+  buildScopeAuthorization, readExternalScopeAuthorization } from "./check-commit-scope.mjs";
 import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals } from "./check-protected.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
@@ -105,11 +109,19 @@ const policy = { synthetic: true, version: 1, allow: [
   { prompt: "wave4-84", path: solPath, reason: "synthetic reporter change" },
   { prompt: "astra-A06c", path: reconPath, auditId: "AUD-006" },
 ] };
+const namedSolRow = { prompt: "wave4-85", path: implPath, reason: "synthetic named exception" };
+const namedAstraRow = { prompt: "astra-A06c", path: file, auditId: "AUD-006" };
+// A second fixture is the independent authority, not any caller's candidate
+// policy. Existing positive controls retain their exact scope and digest checks.
+const independent = buildScopeAuthorization({
+  acceptedPolicy: { synthetic: true, version: 1, allow: [...policy.allow, namedSolRow, namedAstraRow] },
+  acceptedCommits: new Map([["wave4-84", one], ["wave4-85", one], ["astra-A06c", one]]),
+});
 const next = (prompt, subject = prompt + "(synthetic): test") => ({
   id: one, parents: [base], prompts: [prompt], subject, round3: true,
 });
 function round3({ commits = [next("wave4-85")], paths = [file], allow = policy, changedPaths = () => paths,
-  sources = { [base]: initial, [one]: initial }, approved = false } = {}) {
+  sources = { [base]: initial, [one]: initial }, approved = false, scopeAuthorization = independent } = {}) {
   return checkCommitScope({
     commits, registry,
     changedPaths,
@@ -117,8 +129,91 @@ function round3({ commits = [next("wave4-85")], paths = [file], allow = policy, 
     readPolicy: () => allow,
     auditIds: () => new Set(["AUD-006"]),
     protectedApproval: () => approved,
+    scopeAuthorization,
   });
 }
+
+test("named reporter exception requires independent scope authorization", () => {
+  const result = round3({ commits: [next("wave4-84")], paths: [solPath],
+    approved: true, scopeAuthorization: new Map() });
+  assert.match(result.errors.join("\n"), /independent runner authorization/);
+});
+
+test("historical named reporter grant remains valid only on its accepted commit", () => {
+  const args = { commits: [next("wave4-84")], paths: [solPath], approved: true };
+  assert.deepEqual(round3(args).errors, []);
+  const later = { ...next("wave4-84"), id: two, parents: [one] };
+  assert.ok(round3({ ...args, commits: [later] }).errors.length);
+  assert.ok(round3({ ...args, allow: { ...policy, allow: [
+    { ...policy.allow[0], reason: "different synthetic reason" }, policy.allow[1],
+  ] } }).errors.length);
+});
+
+test("runner grants: exact parent and prompt binding (synthetic Git)", t => {
+  const repo = createSyntheticRepo(t);
+  const parent = repo.commit("synthetic baseline");
+  repo.write(solPath, "// synthetic: true; reporter configuration\n");
+  const report = repo.commit("wave4-84(synthetic): reporter configuration", "Prompt: wave4-84");
+  const candidate = parseCommitRecords(Buffer.from(repo.git("log", "-z", COMMIT_FORMAT, parent + ".." + report)), { subjects: true })[0];
+  const allow = { synthetic: true, version: 1, allow: [policy.allow[0]] };
+  const externallyApproved = grantingParent => buildScopeAuthorization({
+    external: { synthetic: true, version: 1, allow: [{ ...policy.allow[0], parent: grantingParent }] },
+  });
+  const args = {
+    commits: [{ ...candidate, round3: true }], allow, approved: true,
+    changedPaths: (before, after) => repo.git("diff-tree", "--no-commit-id", "--name-only", "-z", "--no-renames", "-r", before, after).split("\0").filter(Boolean),
+  };
+  assert.deepEqual(round3({ ...args, scopeAuthorization: externallyApproved(parent) }).errors, []);
+  assert.match(round3({ ...args, scopeAuthorization: new Map() }).errors.join("\n"), /independent runner authorization/);
+  assert.ok(round3({ ...args, scopeAuthorization: externallyApproved(report) }).errors.length);
+});
+
+test("runner authorization manifest rejects malformed or duplicate scope grants", () => {
+  const row = { ...policy.allow[0], parent: base };
+  for (const invalid of [
+    { version: 2, allow: [row] },
+    { version: 1, allow: [row, row] },
+    { version: 1, allow: [{ ...row, parent: "HEAD" }] },
+    { version: 1, allow: [{ ...row, path: "scripts/*" }] },
+    { version: 1, allow: [{ ...row, unrecognized: true }] },
+  ]) assert.throws(() => buildScopeAuthorization({ external: invalid }));
+  assert.throws(() => buildScopeAuthorization({ acceptedPolicy: policy }));
+});
+
+test("an independent named region grant still requires the exact audit and digest approval", () => {
+  const allow = { ...policy, allow: [...policy.allow, namedAstraRow] };
+  const authority = buildScopeAuthorization({
+    acceptedPolicy: policy,
+    acceptedCommits: new Map([["wave4-84", one], ["astra-A06c", one]]),
+    external: { synthetic: true, version: 1, allow: [{ ...namedAstraRow, parent: base }] },
+  });
+  const args = { commits: [next("astra-A06c")], paths: [file], allow,
+    sources: { [base]: initial, [one]: changed }, approved: true, scopeAuthorization: authority };
+  assert.deepEqual(round3(args).errors, []);
+  assert.ok(round3({ ...args, approved: false }).errors.length);
+  assert.ok(round3({ ...args, scopeAuthorization: buildScopeAuthorization({
+    acceptedPolicy: policy,
+    acceptedCommits: new Map([["wave4-84", one], ["astra-A06c", one]]),
+  }) }).errors.length);
+  assert.ok(round3({ ...args, commits: [{ ...next("astra-A06c"), parents: [base, two] }] }).errors.length);
+});
+
+test("runner manifest must be an external file, with absent input granting nothing", t => {
+  const repo = createSyntheticRepo(t);
+  const dir = mkdtempSync(join(tmpdir(), "bark-runner-scope.synthetic."));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = JSON.stringify({ synthetic: true, version: 1, allow: [] });
+  repo.write("scope.synthetic.json", source);
+  const manifest = join(dir, "scope.synthetic.json");
+  writeFileSync(manifest, source);
+  const link = join(dir, "link.synthetic.json");
+  symlinkSync(join(repo.root, "scope.synthetic.json"), link);
+  assert.deepEqual(readExternalScopeAuthorization(repo.root), { version: 1, allow: [] });
+  assert.deepEqual(readExternalScopeAuthorization(repo.root, manifest), JSON.parse(source));
+  for (const denied of ["scope.synthetic.json", join(repo.root, "scope.synthetic.json"), link, join(dir, "absent.synthetic.json"), dir]) {
+    assert.throws(() => readExternalScopeAuthorization(repo.root, denied), /outside the worktree/);
+  }
+});
 
 test("wave4 scope protects all frontier, program and app paths", () => {
   const paths = [implPath, "programs/new-crate/src/lib.synthetic.rs", "apps/new-app/index.synthetic.ts",
@@ -128,7 +223,7 @@ test("wave4 scope protects all frontier, program and app paths", () => {
 });
 
 test("wave4 exceptions require the exact prompt and path", () => {
-  const allow = { ...policy, allow: [...policy.allow, { prompt: "wave4-85", path: implPath, reason: "synthetic named exception" }] };
+  const allow = { ...policy, allow: [...policy.allow, namedSolRow] };
   assert.deepEqual(round3({ paths: [implPath], allow, approved: true }).errors, []);
   assert.equal(round3({ commits: [next("wave4-86")], paths: [implPath], allow, approved: true }).errors.length, 1);
   assert.equal(round3({ paths: [implPath + ".other"], allow, approved: true }).errors.length, 1);
@@ -153,7 +248,7 @@ test("Astra changes require scoped audit exceptions and approvals", () => {
 
 test("Astra approval cannot be omitted for a changed named region", () => {
   const commits = [next("astra-A06c")];
-  const allow = { ...policy, allow: [...policy.allow, { prompt: "astra-A06c", path: file, auditId: "AUD-006" }] };
+  const allow = { ...policy, allow: [...policy.allow, namedAstraRow] };
   const sources = { [base]: initial, [one]: changed };
   assert.equal(round3({ commits, allow, sources }).errors.length, 1);
   assert.deepEqual(round3({ commits, allow, sources, approved: true }).errors, []);

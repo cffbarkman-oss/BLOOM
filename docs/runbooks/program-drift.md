@@ -33,11 +33,13 @@ configuration does not trigger a fallback or a retry. HTTP authentication
 refusal stops further reads for the entire run rather than requesting a key. Do not run live mode
 as part of the offline verification command.
 
-Mainnet observations require a separate exact
+Mainnet observations require independent runner read permission
+(`BARK_MAINNET_READ=1`), a separate exact
 `BARK_DRIFT_MAINNET_READ=1` opt-in, an explicit
 `BARK_DRIFT_MAINNET_RPC_URL=https://api.mainnet-beta.solana.com/` and
-reviewed mainnet inventory rows. This checkout's runner did not set that
-flag, so mainnet rows were not added; the mainnet branch of the read
+reviewed mainnet inventory rows. Without either permission, mainnet rows
+are excluded before endpoint selection. This round prohibits live mainnet
+reads; no mainnet inventory rows were added; the mainnet branch of the read
 monitor is tested only with synthetic observations. Do not silently use
 a devnet observation to pin mainnet or vice versa. Unavailable devnet
 identities are represented explicitly. A repo-pinned address may be probed on devnet.

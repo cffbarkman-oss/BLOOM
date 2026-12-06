@@ -124,6 +124,7 @@ Code written and tests passing do not establish independent review or production
 | [wave4-96](wave4-96-review-g9-ui-static.md) | 2026-12-06 | `855d5ae` | 3,958 / 3,824 / 134 / 0 | pass-with-limitations — independent static review complete; G9 model verdict fail for full accessibility/disclosure acceptance, seven open findings; all existing UI tests pass and disconnected fixture-only money boundary is supported. A26 original R2 provenance and scenario fixes independently confirmed. No gate passed. |
 | [wave4-97](wave4-97-review-g10-f14.md) | 2026-12-06 | `1cdc2a3` | 3,958 / 3,824 / 134 / 0 | pass-with-limitations — independent source review complete, model verdict fail for universal F14 coverage and approval-boundary qualification; six open findings. Existing wrapped synthetic tests pass and F13-ASTRA-011 original receipt fix independently confirmed. No gate passed. |
 | [wave4-98](wave4-98-review-g11-f15-f16-f17.md) | 2026-12-06 | `e0a9aee` | 3,958 / 3,824 / 134 / 0 | pass-with-limitations — independent model review completed; G11-frontier verdict fail for complete acceptance, with nine open findings; isolated synthetic F15, conservative verdict/fence and F17 replay controls supported. No gate passed. |
+| [wave4-99](wave4-99-fix-r3-recon-findings.md) | 2026-12-06 | pending runner commit | 3,958 / 3,824 / 134 / 0 | pass — local findings remediated; independent review remains pending. |
 | [astra-A01](astra-A01-gates-and-boundary.md) | 2026-12-04 | `ae651ed` | 2,625 / 2,539 / 86 / 0 | pass — Build @bark/frontier-gates: owner-decision and assumption gates, profile and clu |
 | [astra-A02](astra-A02-f1-curve-engine.md) | 2026-12-04 | `2c8f72f` | unknown / unknown / unknown / unknown | STOP Q01/O3. The preferred exact reserves cannot be represented in CurveState. |
 | [astra-A02c](astra-A02c-f1-curve-engine-rework.md) | 2026-12-05 | `d8d99bf` | 3,883 / 3,748 / 135 / 0 | pass-with-limitations — both candidates run in the test profile. The v1 property domain and two v1 exact-policy contract cases cannot represent the design. |
@@ -171,7 +172,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A24](astra-A24-f13-fixes-ledger.md) | 2026-12-06 | `c052942` | 3,951 / 3,817 / 134 / 0 | pass — F13-ASTRA-001 and F13-ASTRA-007 have passing synthetic regressions and await independent review. |
 | [astra-A25](astra-A25-f13-fixes-f11-measurement.md) | 2026-12-06 | `b82ec6b` | unknown / unknown / unknown / unknown | pass — F13-ASTRA-004, 005 and 006 are fixed pending independent review. |
 | [astra-A26](astra-A26-f13-fixes-provenance-ui-compliance.md) | 2026-12-06 | `a21a2e8` | 3,958 / 3,824 / 134 / 0 | pass — F13-ASTRA-009, 010 and 011 are fixed pending independent review. |
-| [astra-A27](astra-A27-review-sol-gates-and-recon-r3.md) | 2026-12-06 | pending runner commit | 3,958 / 3,824 / 134 / 0 | pass-with-limitations — both F13 recon fixes confirmed. Six new Sol findings remain open. Human review and owner decisions remain pending. |
+| [astra-A27](astra-A27-review-sol-gates-and-recon-r3.md) | 2026-12-06 | `54e95ed` | 3,958 / 3,824 / 134 / 0 | pass-with-limitations — both F13 recon fixes confirmed. Six new Sol findings remain open. Human review and owner decisions remain pending. |
 
 ## Skip records
 

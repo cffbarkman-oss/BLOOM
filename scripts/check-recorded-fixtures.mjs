@@ -11,6 +11,7 @@ const schema = JSON.parse(readFileSync(new URL("../docs/fixtures/recorded-tx.v2.
 const corpus = fileURLToPath(new URL("../fixtures/recorded", import.meta.url));
 const clusters = new Set(schema.properties.cluster.enum);
 export const maxFileBytes = 8 * 1024 * 1024;
+export const recordedManifestFilename = "manifest.recorded.json";
 const vocabulary = new Set([
   "$schema", "$id", "$defs", "$ref", "description", "type", "const", "enum",
   "required", "properties", "additionalProperties", "items", "minItems",
@@ -158,17 +159,22 @@ function suspiciousText(value) {
     /(?:^|[^A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{48,}={0,2}(?![A-Za-z0-9+/_-])/u.test(value);
 }
 
+// A cluster label alone is not endpoint identity. Pin the standard public
+// Solana host for each supported capture lane; custom providers are unavailable.
+export function captureSourceHost(cluster) {
+  if (cluster === "devnet") return "api.devnet.solana.com";
+  if (cluster === "mainnet-beta") return "api.mainnet-beta.solana.com";
+  return null;
+}
+
+export function captureProfileFor(cluster) {
+  if (cluster === "devnet") return "devnet-read-only";
+  if (cluster === "mainnet-beta") return "mainnet-read-only";
+  return null;
+}
+
 export function isSourceHost(value, cluster) {
-  if (typeof value !== "string" || value.length > 253 ||
-      !new RegExp(schema.properties.sourceHost.pattern, "u").test(value) ||
-      /^\d+(?:\.\d+)+$/u.test(value) || /\.(?:localhost|local)$/u.test(value) ||
-      suspiciousText(value)) return false;
-  const standardCluster = new Map([
-    ["api.devnet.solana.com", "devnet"],
-    ["api.mainnet-beta.solana.com", "mainnet-beta"],
-    ["api.testnet.solana.com", "testnet"],
-  ]).get(value);
-  return clusters.has(cluster) && (standardCluster === undefined || standardCluster === cluster);
+  return typeof value === "string" && value === captureSourceHost(cluster);
 }
 
 function checkInstructions(rows, path) {
@@ -227,7 +233,8 @@ export function validateRecordedFixture(value) {
       }
     }
   }
-  if (!isSourceHost(value.sourceHost, value.cluster)) reject("$.sourceHost", "invalid declared public host or cluster");
+  if (!isSourceHost(value.sourceHost, value.cluster)) reject("$.sourceHost", "invalid pinned public host or cluster");
+  if (value.captureProfile !== captureProfileFor(value.cluster)) reject("$.captureProfile", "capture profile does not match cluster");
   const timestamp = new Date(value.capturedAt);
   if (!Number.isFinite(timestamp.getTime()) || timestamp.toISOString() !== value.capturedAt) reject("$.capturedAt", "invalid capture time");
 
@@ -235,12 +242,13 @@ export function validateRecordedFixture(value) {
 }
 
 export function recordedFixtureFilename(value) {
-  return value.programId + "-" + value.signature.slice(0, 12) + ".json";
+  return value.programId + "-" + value.signature.slice(0, 12) + ".recorded.json";
 }
 
 export function validateRecordedFixturePath(path, value) {
+  path = resolve(path);
   if (basename(dirname(path)) !== value.cluster || basename(path) !== recordedFixtureFilename(value)) {
-    reject("$", "fixture path must match cluster, primary program and signature prefix");
+    reject("$", "fixture path must match cluster, primary program, signature prefix and recorded marker");
   }
 }
 
@@ -329,7 +337,7 @@ function corpusEntries() {
         continue;
       }
       ordinaryEntry(path, false);
-      if (!name.endsWith(".json") || name.includes(".synthetic.")) reject("$", "unexpected recorded corpus file");
+      if (!name.endsWith(".recorded.json") || name.includes(".synthetic.")) reject("$", "unexpected recorded corpus file");
       files.push({ path });
     }
   }
@@ -337,8 +345,8 @@ function corpusEntries() {
 }
 
 // Explicit nested file checks validate the whole manifest-bound program
-// corpus, not just one detached record. Legacy v2 direct files keep their
-// original path and validation behavior.
+// corpus, not just one detached record. Direct v2 files require the
+// same strict recorded marker and explicit profile as current capture.
 function explicitEntry(path) {
   path = resolve(path);
   const parent = dirname(path);
@@ -363,7 +371,7 @@ async function main(args) {
           // existing isolated test root, which only has the v2 schema).
           const { readProgramCorpus, corpusRecordFilename } = await import("./recorded-corpus.mjs");
           const { records } = readProgramCorpus(path, programId);
-          if (member !== undefined && member !== "manifest.json" &&
+          if (member !== undefined && member !== recordedManifestFilename &&
               !records.some(record => corpusRecordFilename(record.fixture.signature) === member)) {
             reject("$", "unexpected corpus member");
           }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { checkFrontierBoundary, moduleReferences } from "./check-frontier-boundary.mjs";
 
@@ -154,4 +155,63 @@ test("triple-slash file references are relative to the containing source", t => 
   const errors = f.check();
   assert.equal(errors.length, 1);
   assert.match(errors[0], /frontier must import recon through its public index/);
+});
+
+test("recon imports require a classified repository module owner", t => {
+  const f = fixture(t);
+  // Inert modules: only source admission is under test, no module is loaded.
+  f.write("shared/constant.synthetic.ts", "// synthetic: true\nexport const sample = 1;");
+  f.write("packages/unregistered/constant.synthetic.ts", "// synthetic: true\nexport const sample = 1;");
+  f.write("tsconfig.json", JSON.stringify({
+    synthetic: true, compilerOptions: {
+      module: "NodeNext", moduleResolution: "NodeNext", baseUrl: ".",
+      paths: { "shared-constant": ["shared/constant.synthetic.ts"] },
+    },
+  }));
+  f.write(f.recon, [
+    "// synthetic: true",
+    'import "../../../shared/constant.synthetic.js";',
+    'import "shared-constant";',
+    'import "../../unregistered/constant.synthetic.js";',
+    "import " + JSON.stringify(pathToFileURL(join(f.root, "shared/constant.synthetic.ts")).href) + ";",
+  ].join("\n"));
+  const errors = f.check();
+  assert.equal(errors.length, 4);
+  assert.ok(errors.every(error => error.includes("unclassified local module")));
+  assert.ok(errors.every(error => error.startsWith(f.recon + ":")));
+  assert.match(errors.join("\n"), /shared\/constant\.synthetic/);
+});
+
+test("named recon test tooling: owner-only admission and checked imports", t => {
+  const f = fixture(t);
+  const testPath = "packages/runner/test/startup.synthetic.ts";
+  const toolPath = "scripts/serve-args.mjs";
+  f.manifest("packages/runner", "@bark/runner");
+  f.write("packages/runner/tsconfig.json", JSON.stringify({
+    synthetic: true, compilerOptions: {
+      module: "NodeNext", moduleResolution: "NodeNext", rootDir: ".", outDir: "dist",
+    },
+  }));
+  f.write(toolPath, "// synthetic: true\nexport const sample = 1;");
+  f.write(testPath, [
+    "// synthetic: true",
+    'await import(new URL("../../../../scripts/serve-args.mjs", import.meta.url).href);',
+  ].join("\n"));
+  assert.deepEqual(f.check(), []);
+
+  const sourcePath = "packages/runner/src/startup.synthetic.ts";
+  f.write(sourcePath, [
+    "// synthetic: true",
+    'await import(new URL("../../../../scripts/serve-args.mjs", import.meta.url).href);',
+  ].join("\n"));
+  assert.match(f.check().join("\n"), /scripts\/serve-args\.mjs: recon test tooling/);
+  f.write(sourcePath, "// synthetic: true\nexport const sample = 1;");
+
+  // Its own unclassified import is independently refused, even though the
+  // root tooling file is not a package directory member.
+  f.write("shared/constant.synthetic.ts", "// synthetic: true\nexport const sample = 1;");
+  f.write(toolPath, '// synthetic: true\nexport * from "../shared/constant.synthetic.js";');
+  const errors = f.check();
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /^scripts\/serve-args\.mjs:2: .*unclassified local module/);
 });

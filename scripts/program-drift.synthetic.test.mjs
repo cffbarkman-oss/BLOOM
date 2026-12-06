@@ -324,21 +324,34 @@ test("not yet active deployment cannot match", async () => {
   assert.equal(row.pinsMatch, false);
 });
 
-test("mainnet requires exact opt-in and a separate endpoint", async () => {
-  const main = { ...entry, cluster: "mainnet-beta" };
-  const programs = [entry, main];
-  for (const flag of [undefined, "true", "0"]) {
-    const io = stub({ programs, env: { ...enabled, BARK_DRIFT_MAINNET_READ: flag, BARK_DRIFT_MAINNET_RPC_URL: mainnetUrl } });
+test("mainnet requires canonical runner read permission as well as tool opt-in", async () => {
+  const programs = [entry, { ...entry, cluster: "mainnet-beta" }];
+  for (const flag of [undefined, "", "0", "true", " 1 "]) {
+    const io = stub({ programs, env: { ...enabled, BARK_DRIFT_MAINNET_READ: "1",
+      BARK_MAINNET_READ: flag, BARK_RPC_ALLOW_MAINNET: "1", BARK_DRIFT_MAINNET_RPC_URL: mainnetUrl } });
     const result = await runDrift(io.options);
     assert.deepEqual(result.rows.map(row => row.cluster), ["devnet"]);
     assert.equal(io.calls.length, 3);
     assert.ok(io.calls.every(call => call.url === devnetUrl));
   }
-  const missing = stub({ programs, env: { ...enabled, BARK_DRIFT_MAINNET_READ: "1" } });
+});
+
+test("mainnet requires exact opt-in and a separate endpoint", async () => {
+  const main = { ...entry, cluster: "mainnet-beta" };
+  const programs = [entry, main];
+  for (const flag of [undefined, "true", "0"]) {
+    const io = stub({ programs, env: { ...enabled, BARK_MAINNET_READ: "1", BARK_DRIFT_MAINNET_READ: flag, BARK_DRIFT_MAINNET_RPC_URL: mainnetUrl } });
+    const result = await runDrift(io.options);
+    assert.deepEqual(result.rows.map(row => row.cluster), ["devnet"]);
+    assert.equal(io.calls.length, 3);
+    assert.ok(io.calls.every(call => call.url === devnetUrl));
+  }
+  const missing = stub({ programs, env: { ...enabled, BARK_MAINNET_READ: "1", BARK_DRIFT_MAINNET_READ: "1" } });
   const report = await runDrift(missing.options);
   assert.equal(missing.calls.length, 0);
-  assert.ok(report.rows.filter(row => row.cluster === "mainnet-beta").every(row => row.status !== "unchanged"));
-  const both = stub({ programs, env: { ...enabled, BARK_DRIFT_MAINNET_READ: "1", BARK_DRIFT_MAINNET_RPC_URL: mainnetUrl } });
+  assert.deepEqual(report.rows.map(row => row.cluster), ["devnet", "mainnet-beta"]);
+  assert.ok(report.rows.every(row => row.status !== "unchanged"));
+  const both = stub({ programs, env: { ...enabled, BARK_MAINNET_READ: "1", BARK_DRIFT_MAINNET_READ: "1", BARK_DRIFT_MAINNET_RPC_URL: mainnetUrl } });
   const allowed = await runDrift(both.options);
   assert.deepEqual(both.calls.map(call => call.url), [devnetUrl, devnetUrl, devnetUrl, mainnetUrl, mainnetUrl, mainnetUrl]);
   assert.deepEqual(allowed.rows.map(row => row.status), ["unchanged", "unchanged"]);
@@ -382,7 +395,7 @@ test("authentication refusal stops all subsequent reads", async () => {
   for (const status of [401, 403]) {
     const io = stub({
       programs: [entry, second, { ...entry, cluster: "mainnet-beta" }],
-      env: { ...enabled, BARK_DRIFT_MAINNET_READ: "1", BARK_DRIFT_MAINNET_RPC_URL: mainnetUrl },
+      env: { ...enabled, BARK_MAINNET_READ: "1", BARK_DRIFT_MAINNET_READ: "1", BARK_DRIFT_MAINNET_RPC_URL: mainnetUrl },
       response: () => new Response("not available", { status }),
     });
     const report = await runDrift(io.options);

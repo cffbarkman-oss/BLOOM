@@ -7,6 +7,29 @@ its parent as the commit introducing a new change. The former
 
 ## Before the runner commit
 
+Scope exceptions after S99 require an authorization file supplied independently
+by the runner, before applying the candidate change. Keep this file outside
+the candidate's writable worktree and pass its absolute path as
+`BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` to pre- and post-commit checks. The
+file is JSON with `version: 1` and an `allow` array; each grant has the
+same exact `prompt`, `path`, and either `reason` (Sol) or `auditId`
+(Astra) as the candidate declaration, plus `parent`: the full object ID
+of the runner-selected single parent commit. The candidate declaration
+does not include `parent`. The runner supplies only exact prompt-assigned
+files; no wildcard entries, duplicate grants, abbreviated refs, or
+synthetic authorization manifest. Empty/missing input grants no new
+exceptions. Keep the manifest with independent runner verification evidence
+and supply its historic grants on subsequent checks against that range;
+never generate it from candidate approvals. CI needs the same independently
+provisioned manifest when checking new exceptions. The three pre-S99
+historical assignments use the immutable runner-accepted snapshot instead.
+The separately commit-bound protected-region approval remains mandatory;
+neither manifest nor approval alone authorizes a protected edit.
+
+This gate trusts the verifier executable, runner environment and manifest
+provisioning. A verification environment that simply runs untrusted
+candidate tooling must still apply the runner's independent scope control.
+
 1. Write the numbered handoff with its actual prompt identity, explicit
    `Date: YYYY-MM-DD`, verification totals and one recorded disposition.
    For Astra, use `Disposition: <result> — <reason>` and record blockers and

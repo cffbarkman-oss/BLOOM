@@ -14,9 +14,10 @@ not execution, a deployment check, a parity oracle or a qualification run.
 ## Opt-in discovery and resume
 
 Build first. Choose a documented candidate ID from the table below and an
-unauthenticated public devnet HTTPS RPC host. The endpoint must be a host
-root (no provider credentials, user information, nondefault port, query,
-fragment or endpoint path); redirects and credential headers are not
+official unauthenticated public devnet HTTPS RPC root,
+`https://api.devnet.solana.com/` (one optional trailing slash). Custom hosts,
+provider credentials, user information, explicit ports, query, fragment and
+endpoint paths are refused by the shared capture policy; redirects and credential headers are not
 supported. No default RPC URL, fallback provider, wallet, key or transaction
 submission is available.
 
@@ -52,21 +53,26 @@ access is performed by the offline gate or tests.
 ## File layout and gate
 
 Files live under `fixtures/recorded/devnet/<program-id>/`, one wrapper
-per signature and a `manifest.json`. The directory is the *queried*
+per signature and a `manifest.recorded.json`. The directory is the *queried*
 candidate even when the first outer instruction targets a different
 program. Full signature references remain in the records; deterministic
-hashed filenames avoid confusing a signature-prefix collision with a
-completed capture. Each record wraps the validated prompt-58 v2 fixture
+hashed filenames (`<first 32 hex characters of SHA-256(signature)>.recorded.json`)
+avoid confusing a signature-prefix collision with a completed capture. Each record wraps the validated prompt-58 v2 fixture
 with only the target-program instruction positions, eight-byte
 discriminator observations (hex or null), transaction-level status
 and discriminator-based class. Digests bind the record fields for
 offline integrity, not authentication. No instruction arguments, wire
 bytes, RPC error bodies, listing memos or additional balance calculations
-are retained. Existing single-signature v2 captures are unchanged.
+are retained. The nested v2 fixture and wrapper both declare the
+`devnet-read-only` capture profile; the fixture also binds the official
+devnet host. The single-signature capture contract uses the same profile
+and filename-marker rules.
 
 A manifest describes the observed corpus only: recorded/non-synthetic
-markers, devnet candidate, per-class counts, inclusive slot range,
-capture timestamp and member digests. Each record is published exclusively
+markers, devnet cluster/profile and candidate, per-class counts, inclusive slot range,
+capture timestamp and each signature's deterministic recorded filename and member digest.
+The member name is checked against the signature and actual disk entry;
+wrapper and nested fixture integrity checks include the capture profile. Each record is published exclusively
 without overwriting existing files; the derived manifest is replaced
 atomically. If interrupted between record and manifest publication,
 rerun discovery to rebuild from validated existing wrappers. When a prior
@@ -76,6 +82,13 @@ manifest is rejected by the offline gate, not treated as evidence.
 An abnormal process termination can leave a staging directory; inspect
 and remove only the incomplete staging output before resuming. A missing
 corpus does not imply coverage.
+
+Older unmarked file names (including `manifest.json`) and records/manifests
+lacking explicit capture profiles are rejected by both the offline gate
+and resume path. There is no committed legacy corpus; do not infer or add
+a legacy profile by renaming or rehashing files. Keep historical material
+outside the admitted corpus and recapture from the trusted public root
+under the new contract if needed.
 
 ```sh
 node scripts/check-recorded-fixtures.mjs

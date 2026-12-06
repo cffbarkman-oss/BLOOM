@@ -10,41 +10,52 @@ oracle.
 ## Manual capture (off by default)
 
 Build the workspace first (the script uses existing public-identity and
-secret-shape checks). Choose an unauthenticated HTTPS Solana JSON-RPC endpoint
-for the specified cluster and an already-public transaction signature. No
+secret-shape checks). Choose the official unauthenticated public HTTPS Solana
+JSON-RPC root for the specified cluster and an already-public transaction signature. No
 private key, wallet, provider credential, signing capability or transaction
 submission is required or supported. For example, after setting shell
 variables `SIGNATURE`, `PROGRAM_ID` (the first outer instruction's program)
-and `PUBLIC_RPC_URL` to the appropriate public values:
+and `PUBLIC_RPC_URL` to the appropriate public values (for devnet,
+`https://api.devnet.solana.com/`):
 
 ```sh
 npm run build
 mkdir -p /tmp/bark-captures/devnet
 BARK_CAPTURE_ENABLED=1 BARK_RPC_URL="$PUBLIC_RPC_URL" \
   node scripts/capture-tx.mjs --cluster devnet --signature "$SIGNATURE" \
-  --out "/tmp/bark-captures/devnet/${PROGRAM_ID}-${SIGNATURE:0:12}.json"
-node scripts/check-recorded-fixtures.mjs "/tmp/bark-captures/devnet/${PROGRAM_ID}-${SIGNATURE:0:12}.json"
+  --out "/tmp/bark-captures/devnet/${PROGRAM_ID}-${SIGNATURE:0:12}.recorded.json"
+node scripts/check-recorded-fixtures.mjs "/tmp/bark-captures/devnet/${PROGRAM_ID}-${SIGNATURE:0:12}.recorded.json"
 ```
 
-The other allowed cluster label is `mainnet-beta`, for public reads only.
-`BARK_CAPTURE_ENABLED` must be exactly `1`; missing or disabled opt-in,
-missing endpoint, invalid flags, unsupported identity or an unsuitable
-endpoint fail before fetching. Use only public endpoints: URLs containing
-user information, query strings or fragments are rejected, redirects are
-not followed, and the endpoint is never emitted to the fixture or diagnostics.
-Only its hostname is retained; known standard Solana endpoint/cluster mismatches
-are rejected. A provider that requires authentication or
-does not support the required reads is not suitable for this tool.
+The supported cluster labels are `devnet` and `mainnet-beta` for public reads
+only. `BARK_CAPTURE_ENABLED` must be exactly `1`; the canonical runner
+`BARK_MAINNET_READ` permission must also be exactly `1` for a
+mainnet-beta read. Round-3 work remains devnet-only for live observation;
+no mainnet requests were made for S99. An unset, missing or disabled opt-in,
+missing endpoint, invalid flags, unsupported identity or unsuitable
+endpoint fails before fetching.
+
+Capture and discovery use the same exact public-root policy. The only
+accepted devnet root is `https://api.devnet.solana.com/`; the corresponding
+mainnet-beta root is `https://api.mainnet-beta.solana.com/`, and either permits
+one optional trailing slash. Custom hosts, paths (including paths URL
+normalization might remove), ports, user information, query strings and
+fragments are refused. Redirects are not followed and the supplied endpoint
+is never emitted to the fixture or diagnostics. Only its pinned hostname
+is retained. An independent cluster binding would be necessary before
+admitting another provider; a caller's declaration is insufficient.
 
 Only two `getTransaction` queries are made on a successful capture, using
 `jsonParsed` and `base64`, requesting finalized commitment and supporting
 legacy and version 0 transactions. If the transaction is unavailable, a response is
 malformed, the views disagree on checked observations, or a secret-like
 observation is encountered, capture fails rather than creating a misleading
-fixture. The output is validated before writing and published from a staged complete file;
+fixture. The output path must have the declared cluster directory and
+canonical recorded filename; the primary program must match the captured
+observation. It is validated before writing and published from a staged complete file;
 existing files are not overwritten. Capture is never invoked by tests, build, or CI against a live
-endpoint. The cluster is operator-declared; these two calls alone cannot
-independently establish the network genesis or deployment.
+endpoint. The cluster is bound to the pinned public endpoint, but these two
+calls alone cannot independently establish the network genesis or deployment.
 
 ## Version 2 fields
 
@@ -56,7 +67,7 @@ empty witness.
 | Field | Meaning |
 | --- | --- |
 | `schemaVersion`, `recorded`, `synthetic` | Constants `2`, `true`, `false`. Recorded observations are not synthetic predictions. |
-| `cluster`, `signature`, `slot`, `blockTime` | Declared cluster, public transaction reference, checked canonical decimal slot, signed decimal time or null (Unix seconds). |
+| `cluster`, `captureProfile`, `signature`, `slot`, `blockTime` | Cluster and its corresponding explicit read-only capture profile (`devnet-read-only` or `mainnet-read-only`), public transaction reference, checked canonical decimal slot, signed decimal time or null (Unix seconds). |
 | `programId`, `programIds` | First outer instruction program and unique observed instruction program identities, in first-occurrence order (outer, then inner). Not a venue classification. |
 | `preTokenBalances`, `postTokenBalances` | Version 1 row format: account, mint, token program, scale, exact canonical integer-string amount. Account indices are resolved using parsed account keys, including lookup-table keys. Incomplete rows are rejected; no guessed token program or amount. |
 | `providerIntegers` | Null; native provider integer observations or predictions are not produced by this capture. |
@@ -89,17 +100,27 @@ The default gate checks the recorded corpus under `fixtures/recorded/`
 and supports checking individual paths as shown above. Single-signature v2 recorded files belong
 directly under `fixtures/recorded/devnet/` or
 `fixtures/recorded/mainnet-beta/`, named
-`<programId>-<first 12 signature characters>.json`. No synthetic-marker
-filename is accepted for a recorded fixture. An absent/empty corpus is allowed:
+`<programId>-<first 12 signature characters>.recorded.json`. The marker
+remains visible outside the corpus directory. No synthetic-marker or
+unmarked filename is accepted for a recorded fixture. An absent/empty corpus is allowed:
 it proves no capture coverage. The [public devnet discovery corpus](recorded-corpus.md) extends
 this gate with per-candidate subdirectories, classification wrappers and
 manifests. The validator checks the versioned schema,
-cluster/filename, row identity, provenance and digest consistency, and
+cluster/profile/hostname/filename agreement, row identity, provenance and digest consistency, and
 conservative secret-like shapes. It cannot prove the absence of arbitrary
 secrets; minimize and review all observations before committing, including
 public memo/log content, association data and any evidence permissions.
 No raw signed transaction bodies, wallet credentials, secret-bearing RPC URLs,
 or private account association belong in the corpus.
+
+**S99 legacy intake:** The v2 transaction shape and v1 corpus wrapper/manifest
+family are retained, but their admission contracts are stricter. No earlier
+recorded files are committed here. An unmarked basename or missing explicit
+capture profile (including in older same-version artifacts) is not admitted
+by the current offline checker. Preserve any externally retained legacy
+material separately as unqualified; do not rename, fill missing provenance or
+recompute hashes to promote it. Recapture from a permitted pinned endpoint
+under the current contract if fresh observation is required.
 
 Tests use invented RPC replies, never make a network request, and do not
 commit recorded outputs from the stubs. No real public signatures were

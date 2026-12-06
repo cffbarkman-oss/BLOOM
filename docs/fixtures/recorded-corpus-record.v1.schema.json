@@ -1,14 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "recorded-corpus-record.v1.schema.json",
-  "description": "Minimized target-program discriminator observations accompanying an unchanged v2 recorded transaction fixture. Shape and internal consistency, not independent evidence qualification.",
+  "description": "Minimized target-program discriminator observations accompanying a bound-profile v2 recorded transaction fixture. Shape and internal consistency, not independent evidence qualification.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "recorded", "synthetic", "programId", "fixture", "status", "observations", "classification", "recordSha256"],
+  "required": ["schemaVersion", "recorded", "synthetic", "captureProfile", "programId", "fixture", "status", "observations", "classification", "recordSha256"],
   "properties": {
     "schemaVersion": { "type": "integer", "const": 1 },
     "recorded": { "type": "boolean", "const": true },
     "synthetic": { "type": "boolean", "const": false },
+    "captureProfile": { "type": "string", "const": "devnet-read-only" },
     "programId": { "type": "string", "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}(?![\\s\\S])" },
     "fixture": { "$ref": "recorded-tx.v2.schema.json" },
     "status": { "type": "string", "enum": ["succeeded", "failed", "unknown"] },

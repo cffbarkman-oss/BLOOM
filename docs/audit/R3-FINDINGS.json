@@ -1005,10 +1005,10 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-RECON-001",
-    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
-    "commit": null
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#2-gate-hardening",
+    "commit": "self"
   },
   {
     "id": "R3-RECON-002",
@@ -1022,10 +1022,10 @@
     "area": "crosscutting",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-RECON-002",
-    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
-    "commit": null
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#2-gate-hardening",
+    "commit": "self"
   },
   {
     "id": "R3-RECON-003",
@@ -1039,10 +1039,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-RECON-003",
-    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
-    "commit": null
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
+    "commit": "self"
   },
   {
     "id": "R3-RECON-004",
@@ -1056,10 +1056,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-RECON-004",
-    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
-    "commit": null
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
+    "commit": "self"
   },
   {
     "id": "R3-RECON-005",
@@ -1073,10 +1073,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-RECON-005",
-    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
-    "commit": null
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
+    "commit": "self"
   },
   {
     "id": "R3-RECON-006",
@@ -1090,9 +1090,9 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "sol",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-RECON-006",
-    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
-    "commit": null
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
+    "commit": "self"
   }
 ]

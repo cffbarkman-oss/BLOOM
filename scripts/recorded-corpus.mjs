@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import {
-  canonicalJson, isAddress, isSignature, ordinaryEntry, readFixtureJson,
+  canonicalJson, isAddress, isSignature, ordinaryEntry, readFixtureJson, recordedManifestFilename,
   requireOrdinaryAncestors, sha256, validateClosedSchema, validateRecordedFixture,
 } from "./check-recorded-fixtures.mjs";
 import { candidatePrograms, classifyTransaction } from "./devnet-programs.mjs";
@@ -22,7 +22,7 @@ export function corpusRecordFilename(signature) {
   requireCorpus(isSignature(signature), "invalid public transaction signature");
   // Use a deterministic short digest filename rather than a credential-shaped
   // full public signature. The file still binds the full signature.
-  return sha256(signature).slice(7, 39) + ".json";
+  return sha256(signature).slice(7, 39) + ".recorded.json";
 }
 
 export function corpusRecordDigest(record) {
@@ -47,7 +47,8 @@ export function validateCorpusRecord(record, programId) {
   requireProgram(programId);
   validateClosedSchema(record, recordSchema);
   validateRecordedFixture(record.fixture);
-  requireCorpus(record.programId === programId && record.fixture.cluster === "devnet", "wrong program or cluster");
+  requireCorpus(record.programId === programId && record.fixture.cluster === "devnet" &&
+    record.captureProfile === record.fixture.captureProfile, "wrong program, cluster or capture profile");
   const instructions = targetInstructions(record.fixture, programId);
   requireCorpus(record.observations.length === instructions.length, "missing or extraneous target instruction witness");
   for (const [index, { outerIndex, innerIndex, row }] of instructions.entries()) {
@@ -81,12 +82,12 @@ export function manifestFromValidatedRecords(programId, records) {
     if (min === null || value < min) min = value;
     if (max === null || value > max) max = value;
     if (capturedAt === null || record.fixture.capturedAt > capturedAt) capturedAt = record.fixture.capturedAt;
-    transactions.push({ signature, recordSha256: record.recordSha256 });
+    transactions.push({ signature, filename: corpusRecordFilename(signature), recordSha256: record.recordSha256 });
   }
   // ASCII lexicographic, independent of machine locale.
   transactions.sort((a, b) => a.signature < b.signature ? -1 : a.signature > b.signature ? 1 : 0);
   const manifest = {
-    schemaVersion: 1, recorded: true, synthetic: false, cluster: "devnet", programId,
+    schemaVersion: 1, recorded: true, synthetic: false, cluster: "devnet", captureProfile: "devnet-read-only", programId,
     capturedAt, slotRange: min === null ? null : { min: String(min), max: String(max) },
     counts, transactions,
   };
@@ -107,8 +108,11 @@ function validateManifestShape(manifest, programId) {
     requireCorpus(BigInt(manifest.slotRange.min) <= BigInt(manifest.slotRange.max), "invalid manifest slot range");
   }
   let previous = null;
-  for (const { signature } of manifest.transactions) {
+  const filenames = new Set();
+  for (const { signature, filename } of manifest.transactions) {
     requireCorpus(isSignature(signature) && (previous === null || previous < signature), "invalid or duplicate manifest signature");
+    requireCorpus(filename === corpusRecordFilename(signature) && !filenames.has(filename), "invalid or duplicate manifest filename");
+    filenames.add(filename);
     previous = signature;
   }
 }
@@ -134,12 +138,12 @@ export function readProgramCorpus(directory, programId, { checkManifest = true }
   let retainedManifest;
   for (const name of readdirSync(directory).sort()) {
     const path = join(directory, name);
-    if (name === "manifest.json") {
+    if (name === recordedManifestFilename) {
       retainedManifest = readFixtureJson(path);
       validateManifestShape(retainedManifest, programId);
       continue;
     }
-    requireCorpus(/^[0-9a-f]{32}\.json(?![\s\S])/u.test(name), "unexpected program corpus file");
+    requireCorpus(/^[0-9a-f]{32}\.recorded\.json(?![\s\S])/u.test(name), "unexpected program corpus filename");
     const record = readFixtureJson(path);
     validateCorpusRecord(record, programId);
     requireCorpus(corpusRecordFilename(record.fixture.signature) === name, "record filename does not match signature");

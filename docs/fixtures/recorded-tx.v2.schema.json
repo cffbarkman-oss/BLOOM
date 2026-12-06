@@ -9,6 +9,7 @@
     "recorded",
     "synthetic",
     "cluster",
+    "captureProfile",
     "signature",
     "slot",
     "blockTime",
@@ -45,6 +46,13 @@
       "enum": [
         "devnet",
         "mainnet-beta"
+      ]
+    },
+    "captureProfile": {
+      "type": "string",
+      "enum": [
+        "devnet-read-only",
+        "mainnet-read-only"
       ]
     },
     "signature": {

@@ -327,7 +327,7 @@
     },
     {
       "command": "node scripts/check-commit-scope.mjs",
-      "proves": "wave3 commits preserve the historical protections; round-3 commits respect role-specific scope, exact exceptions and commit-bound protected approvals against every parent; runner skip commits add only the matching validated skip record",
+      "proves": "wave3 commits preserve the historical protections; round-3 commits respect role-specific scope, independently authorized exact exceptions and commit-bound protected approvals against every parent; runner skip commits add only the matching validated skip record",
       "fails": "a forbidden path or region edit, mismatched or duplicate prompt trailer, missing approval or audit exception, or unreadable history"
     },
     {

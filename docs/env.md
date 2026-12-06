@@ -11,12 +11,13 @@ may itself contain a credential; never track actual values or put them in logs o
 | Variable | Reader | Unset behaviour |
 | --- | --- | --- |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts` (`parseArgs`, RPC client construction) | `--rpc` overrides it. Commands that need RPC otherwise use the existing public RPC default; provide a localnet/devnet endpoint for development. |
-| `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs`, `RpcEventSource` in `@bark/projection`, `scripts/record-rpc.mjs`, `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs`, `scripts/program-drift.mjs` | The legacy fetcher import throws if it or `BARK_ADDRESS` is missing or empty. The projection adapter refuses a missing/blank/invalid URL at construction; there is no fallback. Constructing or reading its snapshot does not start I/O. Both capture tools require an explicit public HTTPS URL; discovery requires a host root. The drift monitor accepts this explicit devnet URL only when its own devnet URL is unset. |
-| `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs` | Unset/empty/anything other than exact `1`: no capture RPC requests. Even when enabled, a cluster, public HTTPS endpoint and either a public signature (capture) or pinned devnet candidate program and limit (discovery) are required. |
+| `BARK_RPC_URL` | `scripts/fetcher-rpc.mjs`, `RpcEventSource` in `@bark/projection`, `scripts/record-rpc.mjs`, `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs`, `scripts/program-drift.mjs` | The legacy fetcher import throws if it or `BARK_ADDRESS` is missing or empty. The projection adapter refuses a missing/blank/invalid URL at construction; there is no fallback. Constructing or reading its snapshot does not start I/O. Both capture tools require an explicit official public HTTPS cluster root; custom hosts and paths are refused. The drift monitor accepts this explicit devnet URL only when its own devnet URL is unset. |
+| `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs`, `scripts/discover-tx.mjs` | Unset/empty/anything other than exact `1`: no capture RPC requests. Even when enabled, a cluster, pinned public HTTPS root and either a public signature (capture) or pinned devnet candidate program and limit (discovery) are required. |
 | `BARK_DRIFT_ENABLED` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no drift RPC requests. Even when enabled, an explicit permitted cluster URL is required. |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs` | Falls back only to explicit BARK_RPC_URL when unset; only the official public HTTPS devnet root is accepted. |
-| `BARK_DRIFT_MAINNET_READ` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no mainnet-beta drift reads. |
-| `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs` | No implicit mainnet endpoint; mainnet entries also require the separate mainnet read opt-in and the official public HTTPS mainnet-beta root. |
+| `BARK_MAINNET_READ` | `scripts/capture-tx.mjs`, `scripts/program-drift.mjs` | Runner-only read authorization; unset or anything other than exact `1` denies mainnet reads. Leave unset during round 3 (N6 open); no live mainnet use. Separate tool opt-ins and pinned endpoints remain required. |
+| `BARK_DRIFT_MAINNET_READ` | `scripts/program-drift.mjs` | Unset or anything other than exact `1`: no mainnet-beta drift reads. Exact `1` also requires the independent runner permission. |
+| `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs` | No implicit mainnet endpoint; mainnet entries also require both read permissions and the official public HTTPS mainnet-beta root. |
 | `BARK_ADDRESS` | `scripts/fetcher-rpc.mjs`, `scripts/record-rpc.mjs` | Required public observation address, not a private key. The projection adapter itself takes this address as an explicit constructor option. |
 | `BARK_RPC_ALLOW_MAINNET` | `RpcEventSource` | Unset/empty/`0`: only local loopback and the official HTTPS devnet host are accepted. `1` additionally permits explicitly configured non-default HTTPS read hosts, including mainnet; relay domains remain denied. The manual recorder stays localnet/devnet only. |
 | `BARK_RPC_ALLOW_CONFIRMED` | `RpcEventSource` | Unset/empty/`0`: finalized only. `1` permits an explicitly requested `commitment: "confirmed"`; finalized is still the default. |
@@ -29,15 +30,16 @@ may itself contain a credential; never track actual values or put them in logs o
 | `BARK_DATA_DIR` | `scripts/seed.mjs`, CLI `read-cmd.ts` | Seed refuses a missing or empty target. Supply an explicit dedicated synthetic directory under an existing parent; only recognized synthetic data may be replaced. |
 
 The two projection RPC flags are scoped to the new projection adapter, not the older RPC
-consumers. Only the exact value `1` opts in; other nonempty values except
+consumers. They do not authorize capture or drift mainnet reads. Only the exact value `1` opts in; other nonempty values except
 `0` fail validation. See [projection RPC ingestion](projection.md#opt-in-rpc-ingestion)
 for the host policy, per-source rate/retry/deadline config and localnet/devnet
 usage. Do not expose URL paths/query strings or record private provider detail.
 
 The separate [public transaction capture tool](recorded-fixtures.md) allows
-explicitly opted-in devnet or mainnet-beta public reads only. It does not use
-the projection opt-in flags, does not require authentication, and never signs
-or sends transactions. The [devnet discovery corpus](recorded-corpus.md) uses
+explicitly opted-in public reads only with pinned cluster roots. Mainnet-beta
+reads additionally require the canonical runner permission `BARK_MAINNET_READ=1`;
+round-3 live observations remain devnet-only. The tool does not accept authentication,
+and never signs or sends transactions. The [devnet discovery corpus](recorded-corpus.md) uses
 the same opt-in, adds bounded paginated program-address reads, and never
 uses an authenticated endpoint or a fallback URL.
 
@@ -58,6 +60,7 @@ These are supplied by the host/test runner, not application credential configura
 | `PATH` | `scripts/verify-chain.mjs` (child process environment) | Inherited host search path with the validator binary path prepended. |
 | `BARK_BASE_REF` | `scripts/base-ref.mjs`, `scripts/check-commit-scope.mjs` | Explicit Git comparison ref; default `origin/main`. |
 | `BARK_COMMIT_SCOPE_BASE` | `scripts/check-commit-scope.mjs`, CI workflow | Explicit review range base supplied by CI; local fallback is the base ref. |
+| `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs` | Runner-controlled absolute path outside the candidate worktree to an independent exception authorization manifest. Unset grants no new exceptions. |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs` | Optional host event metadata for the compatibility comparison. |
 | `GIT_OPTIONAL_LOCKS` | `scripts/handoff-index.mjs` (child process environment) | Set to 0 for the read-only Git history command. |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs` (child process environment) | Removed from the fixture subprocess environment to isolate its test runner context. |

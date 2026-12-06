@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { decodeBase58 } from "../packages/solana/dist/src/base58.js";
 import { isDeepStrictEqual } from "node:util";
-import { fixtureDigest, isAddress, isSignature, isSourceHost, sha256, validateRecordedFixture } from "./check-recorded-fixtures.mjs";
+import { captureProfileFor, captureSourceHost, fixtureDigest, isAddress, isSignature, sha256, validateRecordedFixture, validateRecordedFixturePath } from "./check-recorded-fixtures.mjs";
 
 class CaptureError extends Error {}
 function requireCapture(condition, message) {
@@ -19,20 +19,15 @@ const opaqueDataPattern = /^[1-9A-HJ-NP-Za-km-z]*(?![\s\S])/u;
 export function endpointFor(cluster, env) {
   requireCapture(env.BARK_CAPTURE_ENABLED === "1", "Set BARK_CAPTURE_ENABLED=1 to enable public transaction capture");
   requireCapture(cluster === "devnet" || cluster === "mainnet-beta", "Declare devnet or mainnet-beta as the cluster");
+  requireCapture(cluster !== "mainnet-beta" || env.BARK_MAINNET_READ === "1",
+    "Mainnet-beta public reads require BARK_MAINNET_READ=1");
+  // Check the exact original string, before URL normalization can discard a
+  // path or authority detail. No custom provider, port, query, or credentials.
+  const root = "https://" + captureSourceHost(cluster);
   const value = env.BARK_RPC_URL;
-  requireCapture(typeof value === "string" && value.length > 0 && !/[\s\\?#]/u.test(value), "Set BARK_RPC_URL to a public HTTPS endpoint without credentials, query or fragment");
-  // Even empty userinfo is forbidden; URL parsing normalizes some of it away.
-  const authority = /^https:\/\/([^/]+)/iu.exec(value)?.[1];
-  requireCapture(authority && !authority.includes("@"), "Set BARK_RPC_URL to a public HTTPS endpoint without credentials");
-  let url;
-  try { url = new URL(value); } catch {
-    throw new CaptureError("Set BARK_RPC_URL to a public HTTPS endpoint");
-  }
-  // Do not inspect local endpoints, send authorization headers or follow redirects.
-  requireCapture(url.protocol === "https:" && !url.username && !url.password && isSourceHost(url.hostname, cluster),
-    "Set BARK_RPC_URL to a public HTTPS endpoint for the declared cluster without credentials");
-  // For custom hosts the cluster is caller-declared, not inferred or network-verified.
-  return url;
+  requireCapture(value === root || value === root + "/",
+    "Set BARK_RPC_URL to the official public HTTPS cluster root without credentials");
+  return new URL(root + "/");
 }
 
 async function getTransaction(url, fetchImpl, signature, encoding, id) {
@@ -267,6 +262,7 @@ async function captureObservation({ cluster, signature, programId }, {
       recorded: true,
       synthetic: false,
       cluster,
+      captureProfile: captureProfileFor(cluster),
       signature,
       slot: slotOf(parsed),
       blockTime: blockTimeOf(parsed),
@@ -332,7 +328,7 @@ export function observationStatus(record) {
   return "failed";
 }
 
-// Preserve the version-2 single-signature API and fixture schema.
+// Preserve the version-2 single-signature API; current admission requires explicit capture profile.
 export async function captureTransaction(input, options) {
   const { fixture } = await captureObservation({ cluster: input.cluster, signature: input.signature }, options);
   return fixture;
@@ -352,9 +348,14 @@ function parseArgs(args) {
     opts.set(arg, value);
   }
   requireCapture(opts.size === 3, "Expected --cluster, --signature and --out exactly once");
-  const out = opts.get("--out");
-  requireCapture(out.endsWith(".json") && !basename(out).includes(".synthetic."), "Output must be a new non-synthetic JSON file");
-  return { cluster: opts.get("--cluster"), signature: opts.get("--signature"), out };
+  const cluster = opts.get("--cluster"), signature = opts.get("--signature"), out = opts.get("--out");
+  requireCapture(captureSourceHost(cluster) !== null && isSignature(signature),
+    "Expected a public transaction signature and supported cluster");
+  const name = basename(out), suffix = "-" + signature.slice(0, 12) + ".recorded.json";
+  requireCapture(out.endsWith(suffix) && name.endsWith(suffix) &&
+    isAddress(name.slice(0, -suffix.length)) && basename(dirname(resolve(out))) === cluster,
+    "Output must use the declared cluster directory and primary-program/signature recorded filename");
+  return { cluster, signature, out };
 }
 
 export async function runCapture(args, opts = {}) {
@@ -369,12 +370,15 @@ export async function runCapture(args, opts = {}) {
     if (error?.code !== "ENOENT") throw new CaptureError("Capture output path unavailable");
   }
   const fixture = await captureTransaction({ cluster, signature }, opts);
+  try { validateRecordedFixturePath(out, fixture); } catch {
+    throw new CaptureError("Output filename does not match the captured fixture");
+  }
   // Stage in the destination filesystem, then publish by an exclusive hard link.
   // The final path is never overwritten or left partially written by a write failure.
   let staging;
   try {
     staging = await mkdtemp(join(dirname(resolve(out)), ".bark-capture-"));
-    const staged = join(staging, "recorded.json");
+    const staged = join(staging, basename(out));
     await writeFile(staged, JSON.stringify(fixture, null, 2) + "\n", { flag: "wx", mode: 0o600 });
     await link(staged, out);
   } catch {

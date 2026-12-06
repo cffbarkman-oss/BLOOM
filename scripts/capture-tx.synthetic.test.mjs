@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { encodeBase58 } from "../packages/solana/dist/src/base58.js";
 import { captureTransaction, runCapture } from "./capture-tx.mjs";
-import { fixtureDigest, isAddress, isSignature, sha256, validateRecordedFixture } from "./check-recorded-fixtures.mjs";
+import { fixtureDigest, isAddress, isSignature, sha256, validateRecordedFixture, recordedFixtureFilename } from "./check-recorded-fixtures.mjs";
 
 // All RPC replies, addresses, and signature-prefix bytes here are invented. No transaction
 // is serialized, signed, sent, or captured from a provider. Files made by exercising
@@ -25,9 +25,9 @@ const mint = address(9);
 const data = "2abc";
 // Only a signature-count prefix and invented bytes; not a serialized transaction.
 const wire = Buffer.concat([Buffer.of(1), signatureBytes, Buffer.of(0, 255)]);
-const sdkHost = "rpc.example.invalid";
+const sdkHost = "api.devnet.solana.com";
 const omittedPath = "path-not-retained";
-const rpcUrl = `https://${sdkHost}/${omittedPath}`;
+const rpcUrl = `https://${sdkHost}/`;
 const env = { BARK_CAPTURE_ENABLED: "1", BARK_RPC_URL: rpcUrl };
 const capturedAt = "2026-12-04T05:06:07.000Z";
 const now = () => new Date(capturedAt);
@@ -130,7 +130,7 @@ function tempDir(t) {
 function fixturePath(root, selectedCluster = cluster) {
   const dir = join(root, selectedCluster);
   mkdirSync(dir, { recursive: true });
-  return join(dir, primary + "-" + signature.slice(0, 12) + ".json");
+  return join(dir, primary + "-" + signature.slice(0, 12) + ".recorded.json");
 }
 function args(out, selectedCluster = cluster) {
   return ["--cluster", selectedCluster, "--signature", signature, "--out", out];
@@ -163,6 +163,7 @@ test("capture binds both getTransaction views, hashes opaque bytes, and preserve
   assert.equal(fixture.recorded, true);
   assert.equal(fixture.synthetic, false);
   assert.equal(fixture.cluster, cluster);
+  assert.equal(fixture.captureProfile, "devnet-read-only");
   assert.equal(fixture.signature, signature);
   assert.equal(fixture.slot, "123456");
   assert.equal(fixture.blockTime, "0");
@@ -220,10 +221,79 @@ test("opaque runtime data and return logs retain digests, not arbitrary payloads
 
 test("explicit mainnet-beta declaration still performs only the two public reads", async () => {
   const { calls, fetchImpl } = stub();
-  const fixture = await captureTransaction({ cluster: "mainnet-beta", signature }, opts(fetchImpl));
+  const env = { BARK_CAPTURE_ENABLED: "1", BARK_RPC_URL: "https://api.mainnet-beta.solana.com", BARK_MAINNET_READ: "1" };
+  const fixture = await captureTransaction({ cluster: "mainnet-beta", signature }, opts(fetchImpl, { env }));
   assert.equal(fixture.cluster, "mainnet-beta");
+  assert.equal(fixture.captureProfile, "mainnet-read-only");
+  assert.ok(calls.every(call => call.url === "https://api.mainnet-beta.solana.com/"));
   assert.deepEqual(calls.map(({ body }) => body.method), ["getTransaction", "getTransaction"]);
   validateRecordedFixture(fixture);
+});
+
+test("capture requires exact canonical read permission before mainnet-beta transport", async () => {
+  const mainnetRoot = "https://api.mainnet-beta.solana.com";
+  let deniedCalls = 0;
+  const deniedFetch = async () => { deniedCalls++; throw new Error("unexpected transport"); };
+  const base = { BARK_CAPTURE_ENABLED: "1", BARK_RPC_URL: mainnetRoot };
+  const denied = [
+    ...[undefined, "", "0", "true", " 1", "1 "].map(BARK_MAINNET_READ => ({ ...base, BARK_MAINNET_READ })),
+    // Projection-specific permission is distinct from runner authorization.
+    { ...base, BARK_RPC_ALLOW_MAINNET: "1" },
+  ];
+  for (const config of denied) {
+    await assert.rejects(() => captureTransaction({ cluster: "mainnet-beta", signature }, opts(deniedFetch, { env: config })));
+  }
+  assert.equal(deniedCalls, 0);
+});
+
+test("capture refuses unbound and non-root endpoints before transport, without logging URL paths", async () => {
+  const inventedPath = "invented-provider-path";
+  let calls = 0;
+  const fetchImpl = async () => { calls++; throw new Error("unexpected transport"); };
+  for (const url of [
+    "https://rpc.example.invalid/",
+    "https://api.devnet.solana.com/" + inventedPath,
+    "https://api.devnet.solana.com/" + inventedPath + "/..",
+    "https://api.devnet.solana.com:443/",
+  ]) {
+    await assert.rejects(() => capture(fetchImpl, { env: { ...env, BARK_RPC_URL: url } }),
+      error => !error.message.includes(inventedPath) && !error.message.includes(url));
+  }
+  assert.equal(calls, 0);
+});
+
+test("capture binds explicit read-only capture profile and cluster to retained fixture digest", async () => {
+  const fixture = await capture(stub().fetchImpl);
+  assert.equal(fixture.captureProfile, "devnet-read-only");
+  for (const change of [
+    value => { delete value.captureProfile; },
+    value => { value.captureProfile = "mainnet-read-only"; },
+    value => { value.captureProfile = "test"; },
+    value => { value.sourceHost = "rpc.example.invalid"; },
+  ]) {
+    const changed = structuredClone(fixture);
+    change(changed);
+    changed.provenance.fixtureSha256 = fixtureDigest(changed);
+    assert.throws(() => validateRecordedFixture(changed));
+  }
+});
+
+test("direct capture and offline intake require a deterministic recorded filename", async t => {
+  const root = tempDir(t);
+  const fixture = await capture(stub().fetchImpl);
+  assert.equal(recordedFixtureFilename(fixture), primary + "-" + signature.slice(0, 12) + ".recorded.json");
+  const directory = join(root, cluster);
+  mkdirSync(directory, { recursive: true });
+  const unmarked = join(directory, primary + "-" + signature.slice(0, 12) + ".json");
+  const wrongMarker = join(directory, primary + "-" + signature.slice(0, 12) + ".synthetic.json");
+  for (const filename of [unmarked, wrongMarker]) {
+    let calls = 0;
+    await assert.rejects(() => runCapture(args(filename), opts(async () => { calls++; throw new Error("unexpected transport"); })));
+    assert.equal(calls, 0);
+    assert.equal(existsSync(filename), false);
+    writeFileSync(filename, JSON.stringify(fixture));
+    assert.equal(runGate(filename).status, 1);
+  }
 });
 
 test("capture refuses without exact opt-in and a public HTTPS endpoint", async () => {
@@ -435,6 +505,17 @@ test("capture writes only a complete validated fixture and cannot clobber a prev
   assert.equal(readFileSync(out, "utf8"), original);
 });
 
+test("capture cannot publish a recorded filename inconsistent with the observed primary program", async t => {
+  const root = tempDir(t);
+  const directory = join(root, cluster);
+  mkdirSync(directory);
+  const wrongProgram = join(directory, secondary + "-" + signature.slice(0, 12) + ".recorded.json");
+  const { calls, fetchImpl } = stub();
+  await assert.rejects(() => runCapture(args(wrongProgram), opts(fetchImpl)), /filename/);
+  assert.equal(calls.length, 2);
+  assert.equal(existsSync(wrongProgram), false);
+});
+
 test("a racing destination file is not overwritten", async (t) => {
   const out = fixturePath(tempDir(t));
   const { calls, fetchImpl } = stub();
@@ -492,6 +573,8 @@ test("offline validator rejects closed-shape, wrong-marker and unknown-cluster f
     (value) => { value.recorded = false; },
     (value) => { value.synthetic = true; },
     (value) => { value.cluster = "testnet"; },
+    (value) => { delete value.captureProfile; },
+    (value) => { value.captureProfile = "mainnet-read-only"; },
     (value) => { delete value.cluster; },
     (value) => { value.slot = "01"; },
     (value) => { value.sourceHost = rpcUrl; },
@@ -540,7 +623,7 @@ test("offline file gate enforces cluster and filename binding, digest and strict
   const fixture = await capture(stub().fetchImpl);
   const correct = fixturePath(root);
   const wrongCluster = fixturePath(root, "mainnet-beta");
-  const wrongName = join(root, cluster, "incorrect.json");
+  const wrongName = join(root, cluster, "incorrect.recorded.json");
   const json = JSON.stringify(fixture);
   for (const path of [correct, wrongCluster, wrongName]) writeFileSync(path, json);
   assert.equal(runGate(correct).status, 0);

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /** Opt-in discovery of already-public devnet transactions; no sends, keys or simulation. */
 import { link, lstat, mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, join, parse, resolve, sep } from "node:path";
+import { basename, dirname, join, parse, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 import { captureTransactionEvidence, endpointFor, observationStatus } from "./capture-tx.mjs";
-import { isSignature, maxFileBytes } from "./check-recorded-fixtures.mjs";
+import { isSignature, maxFileBytes, recordedManifestFilename } from "./check-recorded-fixtures.mjs";
 import { candidatePrograms, classifyTransaction } from "./devnet-programs.mjs";
 import {
   corpusRecordDigest, corpusRecordFilename, manifestFromValidatedRecords, readProgramCorpus, validateCorpusRecord,
@@ -117,7 +117,7 @@ async function publish(path, json, { replace = false } = {}) {
   let staging;
   try {
     staging = await mkdtemp(join(dirname(path), ".bark-discover-"));
-    const staged = join(staging, "observation.json");
+    const staged = join(staging, basename(path));
     await writeFile(staged, json, { mode: 0o600, flag: "wx" });
     if (replace) {
       try {
@@ -149,15 +149,13 @@ export async function runDiscovery(args, {
   try {
     const { cluster, programId, limit, before } = parseArgs(args);
     const endpoint = endpointFor(cluster, env);
-    // Discovery requires a public host root: path-based provider credentials are
-    // not supported, nor are redirects, userinfo, query credentials or fragments.
-    requireDiscovery(endpoint.pathname === "/" && endpoint.port === "", "Discovery requires an unauthenticated public HTTPS host root");
+    // The shared endpoint policy admits only the pinned public devnet root.
     const pacedFetch = rateLimitedFetch(fetchImpl, wait);
     const directory = join(corpusRoot, programId);
     await ensureDirectory(directory);
     const { records, manifest: retainedManifest } = readProgramCorpus(directory, programId, { checkManifest: false });
     const bySignature = new Map(records.map(record => [record.fixture.signature, record]));
-    const manifestPath = join(directory, "manifest.json");
+    const manifestPath = join(directory, recordedManifestFilename);
     let manifest = retainedManifest;
     await publish(manifestPath, serialized(manifest), { replace: true });
 
@@ -175,7 +173,7 @@ export async function runDiscovery(args, {
           const evidence = await captureTransactionEvidence({ cluster, programId, signature: listing.signature },
             { env, fetchImpl: pacedFetch, now });
           const record = {
-            schemaVersion: 1, recorded: true, synthetic: false, programId,
+            schemaVersion: 1, recorded: true, synthetic: false, programId, captureProfile: evidence.fixture.captureProfile,
             ...evidence,
             classification: classifyTransaction(programId, evidence.status, evidence.observations),
           };
