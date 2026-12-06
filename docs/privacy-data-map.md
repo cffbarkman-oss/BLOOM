@@ -186,6 +186,8 @@ writes the deterministic documentation register. Iteration groups, IDs and count
 are transient; it neither opens a runtime record store nor retains user records.
 It is classified as `nonstore`, not an approved privacy adapter.
 
+The A36 process-crash test writes synthetic consent checkpoints, fixture identities, ledger frames and their hashes to an isolated temporary directory. The worker uses the same adapter. Test teardown removes the directory, including staging files left by killed workers.
+
 Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
 
 
@@ -680,6 +682,8 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/frontier-curve/src/engine.ts` | `c12963d167bc7a84-dee6cddb296439bc-51d7fc245dccdc1e-b16e9d412d80501b` |
 | `nonstore` | `packages/frontier-curve/src/policy.ts` | `d1efcc5525faf4d7-167295173a993996-66224e028ad1acd9-1a50d86c08989c18` |
 | `nonstore` | `packages/frontier-curve/src/model.synthetic.ts` | `a82bdfd4b3c72b40-9a7c59e484b2b07f-a28701c19799b586-fc019213ebe5cb9f` |
+| `execution, ledger` | `scripts/frontier/store-durability.synthetic.mjs` | `0bc9e8db5c19ad9c-d2521beb575d2498-87bbc280310362b9-499284b4f81d953a` |
+| `execution, ledger` | `scripts/frontier/store-worker.synthetic.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `scripts/frontier/sdk-quotes.synthetic.mjs` | `08053814e4492351-dc4d04e14f107e75-ca4b693574977c95-35ed35548657353f` |
 | `nonstore` | `scripts/frontier-gates.mjs` | `ab802f6e233b5995-4546fad4f2a1b13e-7950e16502b36d0a-bfff07b2788a32fe` |
 | `nonstore` | `scripts/frontier-ledger-kit.synthetic.mjs` | `1d38c77e237aadb8-a15817b50adc3ede-49e2f8c2d46b3636-81a2fe7e7677b65e` |

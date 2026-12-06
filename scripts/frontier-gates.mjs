@@ -56,7 +56,8 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A32](../handoff/astra-A32-f6-meteora-evidence-pack.md) | None | Offline comparison of recorded Meteora instruction prefixes and account counts. G7 binding open. |\n" +
   "| [A33](../handoff/astra-A33-recorded-corpus-lane.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING, ASSUME-Q09-NO-CALIBRATION-SOURCE | Offline third-party devnet observations. G7 qualification stays open. |\n" +
   "| [A34](../handoff/astra-A34-f7-f8-localnet-integration.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION, ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING | Simulated curve and localnet SPL handoff. G7 remains open. |\n" +
-  "| [A35](../handoff/astra-A35-f7-reproducible-build-authority.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | Sealed localnet deployment rehearsal. G7 and external G8 open. |\n");
+  "| [A35](../handoff/astra-A35-f7-reproducible-build-authority.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | Sealed localnet deployment rehearsal. G7 and external G8 open. |\n" +
+  "| [A36](../handoff/astra-A36-store-multiprocess-crash-harness.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE, ASSUME-SETTLEMENT-OPTION-3 | Synthetic file-journal recovery. G3, G5 and database qualification remain open. |\n");
 const gates = json("gates.json");
 if (gates.length !== 11 || !gates.every((g,i) => g.id === "G" + (i+1) && g.status === "open" &&
   [g.definition,g.signers,g.evidence].every(v => typeof v === "string" && v.trim()))) throw Error("Invalid review gates");
