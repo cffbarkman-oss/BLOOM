@@ -108,10 +108,11 @@ function fillRecords(account: PaperAccount, end: number, fills: readonly PaperFi
     ids.add(fill.id);
     orders.add(fill.orderId);
     previousTime = fill.filledAtMs;
-    // @bark/pnl sorts by seconds then id; preserve fractional seconds and append order for ties.
+    // Preserve fractional seconds and explicit synthetic append order for provisional ties.
     return {
       id: String(index).padStart(16, "0"), wallet: account.id, mint: fill.baseAssetId,
       side: fill.side, baseSize: fill.baseUnits, quoteSize: fill.quoteUnits, at: fill.filledAtMs / 1000,
+      reportSequence: index,
     };
   });
 }

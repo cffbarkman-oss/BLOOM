@@ -1,7 +1,7 @@
 import { SolanaRpc } from "@bark/solana";
 import { existsSync, readFileSync } from "node:fs";
 import { spreadAlert, readSolUsdcChainQuotes, summarizeQuotes } from "@bark/venues";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function commandPrices(args: Args, rpc: SolanaRpc): Promise<void> {
       if (args.target !== "SOL/USDC" && args.target !== "sol/usdc") fail("prices supports SOL/USDC only for now", 2);
@@ -44,7 +44,7 @@ async function commandPrices(args: Args, rpc: SolanaRpc): Promise<void> {
       const summary = summarizeQuotes(quotes);
       const alert: ReturnType<typeof spreadAlert> | null = alertBps > 0 ? spreadAlert(quotes, alertBps, false) : null;
       if (args.json) {
-        process.stdout.write(JSON.stringify({ pair: "SOL/USDC", quotes, ...summary, capturedAt: new Date().toISOString(), alert }, null, 2) + String.fromCharCode(10));
+        process.stdout.write(serializeJson({ pair: "SOL/USDC", quotes, ...summary, capturedAt: new Date().toISOString(), alert }));
       } else {
         for (const quote of quotes) process.stdout.write(quote.venue.padEnd(20) + quote.price.toFixed(4) + "  " + quote.pool + String.fromCharCode(10));
         process.stdout.write("spread " + summary.spreadBps.toFixed(1) + " bps  (low " + summary.low.toFixed(4) + ", high " + summary.high.toFixed(4) + ")" + String.fromCharCode(10));

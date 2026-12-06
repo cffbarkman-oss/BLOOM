@@ -1,7 +1,7 @@
 import { SolanaRpc } from "@bark/solana";
 import { existsSync, readFileSync } from "node:fs";
 import { decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress } from "@bark/venues";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixturePath = "", watchSeconds = 0, iterations = 0): Promise<void> {
   if (address.length === 0) fail("usage: bark-recon launchlab <pool> [--fixture <file>] [--json]", 2);
@@ -46,21 +46,23 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
     return;
   }
   if (json) {
-    process.stdout.write(JSON.stringify({
+    process.stdout.write(serializeJson({
       pool: address,
       status: pool.status,
+      baseMint: pool.baseMint,
+      quoteMint: pool.quoteMint,
       baseDecimals: pool.baseDecimals,
       quoteDecimals: pool.quoteDecimals,
-      virtualBase: pool.virtualBase.toString(),
-      virtualQuote: pool.virtualQuote.toString(),
-      realQuote: progress.realQuote.toString(),
-      targetQuote: progress.targetQuote.toString(),
+      virtualBase: pool.virtualBase,
+      virtualQuote: pool.virtualQuote,
+      realQuote: progress.realQuote,
+      targetQuote: progress.targetQuote,
       progressBps: progress.progressBps,
       progressPpm: progress.progressPpm,
       state,
       eligible: progress.eligible,
       signal: { fire: signal.fire, text: signal.text, reason: signal.reason },
-    }, null, 2) + String.fromCharCode(10));
+    }));
     return;
   }
   process.stdout.write("pool       " + address + String.fromCharCode(10));

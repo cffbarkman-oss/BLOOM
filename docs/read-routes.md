@@ -131,6 +131,7 @@ Realised PnL from the fills the server already indexes, plus the labels it canno
 
 ~~~json
 { "wallet": "...", "fills": 2, "unattributedTrades": 0,
+  "malformedTrades": 0, "unknownCostTrades": 0,
   "positions": [{ "mint": "...", "baseHeld": "0", "realizedPnl": "500", "oversold": false }],
   "realizedPnl": "500",
   "labels": null,
@@ -145,7 +146,16 @@ Two fields exist only to prevent a misreading:
   `missing` entry states that no price source is connected.
 
 `unattributedTrades` counts trades that carried no wallet. A PnL built by ignoring them is a PnL over
-a subset - accurate as far as it goes, and the number says how far.
+a subset, not proof of complete history. `unknownCostTrades` identifies
+the subset of malformed trade observations excluded for unknown or invalid
+amount evidence (including an explicitly unknown quote identity). It is
+not an additional count to sum with `malformedTrades`. Coverage counts
+are conservative over the indexed trade history, not proof of a specific
+wallet's complete inventory. The `missing` list names unknown exact PnL;
+excluded costs never become zero-valued fills. `orderUnknown: true` on a
+position means ambiguous chronology; any numeric FIFO estimate is provisional,
+not established by signature or ID spelling. Legacy cross-denomination wallet
+grouping/valuation remains an unresolved F16 read-model contract.
 
 ---
 

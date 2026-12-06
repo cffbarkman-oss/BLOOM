@@ -355,8 +355,8 @@
     "moneyMoving": false,
     "status": "partial",
     "partId": "DEC-014",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:353",
-    "commit": "Prompt: wave3-47"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:435",
+    "commit": "self"
   },
   {
     "id": "AUD-022",
@@ -556,8 +556,8 @@
     "moneyMoving": false,
     "status": "partial",
     "partId": "INP-010",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:346",
-    "commit": "Prompt: wave3-47"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:436",
+    "commit": "self"
   },
   {
     "id": "AUD-034",
@@ -876,8 +876,8 @@
     "moneyMoving": false,
     "status": "partial",
     "partId": "XCT-002",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:354",
-    "commit": "Prompt: wave3-47"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:437",
+    "commit": "self"
   },
   {
     "id": "AUD-054",
@@ -892,8 +892,8 @@
     "moneyMoving": false,
     "status": "partial",
     "partId": "XCT-003",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:355",
-    "commit": "Prompt: wave3-47"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:438",
+    "commit": "self"
   },
   {
     "id": "AUD-055",
@@ -1056,8 +1056,8 @@
     "moneyMoving": false,
     "status": "partial",
     "partId": "XCT-016",
-    "statusSource": "docs/audit/WAVE2-STATUS.md:356",
-    "commit": "Prompt: wave3-47"
+    "statusSource": "docs/audit/WAVE2-STATUS.md:439",
+    "commit": "self"
   },
   {
     "id": "AUD-065",

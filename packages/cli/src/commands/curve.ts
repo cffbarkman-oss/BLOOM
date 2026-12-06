@@ -1,8 +1,8 @@
-import { SolanaRpc, decodeAccountData } from "@bark/solana";
+import { SolanaRpc, decodeAccountData, quoteDenomination } from "@bark/solana";
 import { decodeBondingCurve, deriveBondingCurveAddress, matchesDiscriminator, DISCRIMINATORS, type BondingCurveAccount } from "@bark/pumpfun";
 import { renderCurve } from "../render.js";
 import { existsSync, readFileSync } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function loadCurve(
   rpc: SolanaRpc,
@@ -52,20 +52,20 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPa
   }
   if (json) {
     process.stdout.write(
-      JSON.stringify(
+      serializeJson(
         {
           address: curve.address.toBase58(),
           layout: curve.layout,
           complete: curve.complete,
-          virtualTokenReserves: curve.virtualTokenReserves.toString(),
-          virtualQuoteReserves: curve.virtualQuoteReserves.toString(),
-          realTokenReserves: curve.realTokenReserves.toString(),
-          realQuoteReserves: curve.realQuoteReserves.toString(),
+          virtualTokenReserves: curve.virtualTokenReserves,
+          virtualQuoteReserves: curve.virtualQuoteReserves,
+          realTokenReserves: curve.realTokenReserves,
+          realQuoteReserves: curve.realQuoteReserves,
+          tokenDenomination: quoteDenomination(undefined),
+          quoteDenomination: quoteDenomination(curve.quoteMint?.toBase58()),
           creator: curve.creator === null ? null : curve.creator.toBase58(),
         },
-        null,
-        2,
-      ) + String.fromCharCode(10),
+      ),
     );
     return;
   }

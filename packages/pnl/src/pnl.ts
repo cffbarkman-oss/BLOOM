@@ -31,6 +31,8 @@ export interface Fill {
   index?: number;
   signature?: string;
   source?: string;
+  /** Explicit reporting-only sequence, e.g. a simulated append order; not on-chain evidence. */
+  reportSequence?: number;
 }
 
 export interface Lot {
@@ -51,7 +53,7 @@ export interface Position {
   averageCost: bigint;
   /** True when a sell exceeded the recorded holdings, which means history is incomplete. */
   oversold: boolean;
-  /** True when fill chronology cannot be established and the FIFO figures are provisional. */
+  /** True means ambiguous order: chronology cannot be established and the FIFO figures are provisional. */
   orderUnknown: boolean;
 }
 
@@ -69,35 +71,49 @@ function compareOrdinal(a: number | undefined, b: number | undefined): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function compareText(a: string | undefined, b: string | undefined): number {
-  const left = typeof a === "string" ? a : "";
-  const right = typeof b === "string" ? b : "";
-  return left < right ? -1 : left > right ? 1 : 0;
+function compareSize(a: bigint, b: bigint): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Missing positions sort last; text keys only make otherwise ambiguous order deterministic. */
+/**
+ * Numeric positions order observations before any provisional tie break. Occurrence ordinals
+ * are authoritative only within a shared transaction and source (checked separately).
+ */
 function compareChainOrder(a: Fill, b: Fill): number {
   return compareOrdinal(a.slot, b.slot)
     || (isOrdinal(a.slot) ? compareOrdinal(a.transactionIndex, b.transactionIndex)
-      || compareText(a.signature, b.signature)
-      || compareText(a.source, b.source)
-      || compareOrdinal(a.index, b.index) : 0)
-    || compareText(a.id, b.id);
+      || compareOrdinal(a.index, b.index) : 0);
+}
+
+/**
+ * Stable display estimate only: unknown-order rows have no FIFO chronology. Never choose a lot
+ * by signature or ID spelling. Preserve an explicitly supplied reporting sequence; otherwise,
+ * use the economic contents solely for reproducibility (buy before sell, then sizes).
+ * The orderUnknown marker remains set even when this fallback gives a determinate estimate.
+ */
+function compareProvisional(a: Fill, b: Fill): number {
+  return compareOrdinal(a.reportSequence, b.reportSequence)
+    || (a.side === b.side ? 0 : a.side === "buy" ? -1 : 1)
+    || compareSize(a.baseSize, b.baseSize)
+    || compareSize(a.quoteSize, b.quoteSize);
 }
 
 function hasKnownOrder(a: Fill, b: Fill): boolean {
   if (!isOrdinal(a.slot) || !isOrdinal(b.slot)) return false;
-  if (a.slot !== b.slot) return true;
+  const bothSignatures = typeof a.signature === "string" && a.signature.length > 0
+    && typeof b.signature === "string" && b.signature.length > 0;
+  const sameSignature = bothSignatures && a.signature === b.signature;
+  if (a.slot !== b.slot) return !sameSignature;
   if (isOrdinal(a.transactionIndex) && isOrdinal(b.transactionIndex)) {
-    if (a.transactionIndex !== b.transactionIndex) return true;
-  } else if (isOrdinal(a.transactionIndex) || isOrdinal(b.transactionIndex)
-    || typeof a.signature !== "string" || a.signature.length === 0) {
+    if (a.transactionIndex !== b.transactionIndex) return !sameSignature;
+    // Equal numeric positions prove transaction identity unless the signatures contradict.
+    if (bothSignatures && !sameSignature) return false;
+  } else if (isOrdinal(a.transactionIndex) || isOrdinal(b.transactionIndex) || !sameSignature) {
     return false;
   }
   // The same transaction can also be identified by its signature if both positions are absent.
   // Occurrence ordinals from different event sources are not comparable.
-  return typeof a.signature === "string" && a.signature.length > 0 && a.signature === b.signature
-    && typeof a.source === "string" && a.source.length > 0 && a.source === b.source
+  return typeof a.source === "string" && a.source.length > 0 && a.source === b.source
     && isOrdinal(a.index) && isOrdinal(b.index) && a.index !== b.index;
 }
 
@@ -117,8 +133,17 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
   if (relevant.some((fill) => fill.side !== "buy" && fill.side !== "sell")) {
     throw new PnlError("fill side must be buy or sell");
   }
+  // A Fill is complete by contract. Event extraction diagnoses and excludes unknown amounts;
+  // direct callers cannot bypass that validation by passing an incomplete object.
+  for (const fill of relevant) {
+    if (typeof fill.baseSize !== "bigint") throw new PnlError("fill " + fill.id + " has an unknown base amount");
+    if (typeof fill.quoteSize !== "bigint") throw new PnlError("fill " + fill.id + " has an unknown quote amount");
+    if (fill.baseSize <= 0n) throw new PnlError("fill " + fill.id + " has a non-positive size");
+    if (fill.quoteSize < 0n) throw new PnlError("fill " + fill.id + " has a negative quote amount");
+    if (fill.quoteMint === "unknown") throw new PnlError("fill " + fill.id + " has an unknown quote denomination");
+  }
   const useSlots = relevant.every((fill) => isOrdinal(fill.slot));
-  relevant.sort((a, b) => (useSlots ? 0 : a.at - b.at) || compareChainOrder(a, b));
+  relevant.sort((a, b) => (useSlots ? 0 : a.at - b.at) || compareChainOrder(a, b) || compareProvisional(a, b));
   let lastKnown: Fill | undefined;
   const orderUnknown = relevant.some((fill, index) => {
     if (isOrdinal(fill.slot)) {
@@ -139,9 +164,6 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
   let oversold = false;
 
   for (const fill of relevant) {
-    if (fill.baseSize <= 0n) throw new PnlError("fill " + fill.id + " has a non-positive size");
-    if (fill.quoteSize < 0n) throw new PnlError("fill " + fill.id + " has a negative quote amount");
-
     if (fill.side === "buy") {
       lots.push({ baseSize: fill.baseSize, quoteCost: fill.quoteSize });
       continue;

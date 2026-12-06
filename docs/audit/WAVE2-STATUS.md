@@ -427,3 +427,13 @@ result was observed, and no remediation status or fix commit is superseded here.
 | AUD-149 | fixed | self | Report malformed event layout and continue decoding subsequent events. |
 | AUD-168 | fixed | self | Only schedule backoff between remaining read attempts. |
 | AUD-183 | partial | self | Authenticate domain, chat, unique issuance and bounded time window. Activation awaits Q02 and external review. |
+
+## S103 non-money audit partials (batch 1)
+
+| ID | Status | Commit | Note |
+| --- | --- | --- | --- |
+| AUD-021 | partial | self | Named index-reader fix: proven native mint and token quote units preserved; an unknown quote retains unpriced activity and no fabricated SOL amount. Legacy history provenance and multi-quote chart/wallet contracts remain F16. |
+| AUD-033 | partial | self | Shared exact base-unit JSON serializer for unprotected CLI commands with explicit unit evidence; protected runQuote serializer migration requires independent scope authorization. |
+| AUD-053 | partial | self | Numeric chain positions precede provisional order; signature and ID spelling cannot choose a FIFO lot; ambiguous estimates are flagged. Denomination-aware wallet grouping and valuation remain F16. |
+| AUD-054 | partial | self | Unknown amounts excluded with an explicit unknownCostTrades count and exact PnL unavailable note; direct incomplete fills refused. Legacy quote denomination grouping remains F16. |
+| AUD-064 | partial | self | Event-time endpoints independent of append and slot order; stable replay ties and explicit contradiction flag, separate quote ranges. Legacy scoped multi-quote chart selection and coverage contract remains F16. |

@@ -45255,6 +45255,10 @@
             "type": "integer",
             "minimum": 0
           },
+          "unknownCostTrades": {
+            "type": "integer",
+            "minimum": 0
+          },
           "positions": {
             "type": "array",
             "items": {
@@ -45524,6 +45528,7 @@
           "fills",
           "unattributedTrades",
           "malformedTrades",
+          "unknownCostTrades",
           "positions",
           "realizedPnl",
           "labels",

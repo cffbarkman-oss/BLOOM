@@ -1,7 +1,7 @@
 import { LiquidityWatch, withLockedLiquidityState } from "@bark/alerts";
 import { measureDexScreenerPairs } from "@bark/venues";
 import { readFileSync } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function commandLiqalert(args: Args): Promise<void> {
     const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
@@ -57,7 +57,7 @@ async function commandLiqalert(args: Args): Promise<void> {
     // An unavailable observation has the same status regardless of rendering.
     if (usd === null) process.exitCode = 1;
     if (args.json) {
-      process.stdout.write(JSON.stringify({ mint, liquidityUsd: usd, alert }, null, 2) + String.fromCharCode(10));
+      process.stdout.write(serializeJson({ mint, liquidityUsd: usd, alert }));
       return;
     }
     if (usd === null) {

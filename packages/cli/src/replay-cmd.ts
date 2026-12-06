@@ -1,3 +1,4 @@
+import { serializeJson } from "./commands/shared.js";
 import type { ReplayOptions } from "./replay.js";
 
 export const REPLAY_USAGE = [
@@ -83,7 +84,7 @@ export async function runReplayCommand(argv: readonly string[]): Promise<number>
 
     const { replay } = await import("./replay.js");
     const report = replay(options);
-    process.stdout.write(JSON.stringify(report, (_key, item) => typeof item === "bigint" ? item.toString() : item, 2) + "\n");
+    process.stdout.write(serializeJson(report));
     return report.status === "match" ? 0 : 1;
   } catch (error) {
     if (error instanceof UsageError) {

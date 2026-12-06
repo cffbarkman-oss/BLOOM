@@ -50,3 +50,29 @@ test("AUD-053: malformed timestamps cannot enter timestamp fallback as chronolog
   assert.deepEqual(fillsFromEvents([event, { ...event, id: "valid", blockTime: 1 }]).fills.map(row => row.id), ["valid"]);
   assert.equal(fillsFromEvents([event]).malformed, 1);
 });
+
+test("AUD-053: same-slot ambiguous estimates do not depend on signature or id text", () => {
+  const cheaper = fill("z:0", 1, { slot: 1, signature: "z", source: "pumpfun", index: 0, quoteSize: 100n });
+  const dearer = fill("a:0", 1, { slot: 1, signature: "a", source: "pumpfun", index: 0, quoteSize: 200n });
+  const sell = fill("sell", 2, { slot: 2, side: "sell", quoteSize: 300n });
+  const first = computePosition([cheaper, dearer, sell], wallet, mint);
+  const renamed = computePosition([
+    { ...cheaper, id: "a:0", signature: "a" },
+    { ...dearer, id: "z:0", signature: "z" },
+    sell,
+  ], wallet, mint);
+  assert.equal(first.orderUnknown, true, "missing transaction positions are ambiguous");
+  assert.deepEqual(renamed, first, "renaming signatures cannot choose the provisional first lot");
+  assert.deepEqual(computePosition([sell, dearer, cheaper], wallet, mint), first);
+});
+
+test("AUD-053: a shared numeric transaction position and event source establish instruction order", () => {
+  const buy = fill("synthetic-buy", 2, { slot: 5, transactionIndex: 1, source: "pumpfun", index: 2 });
+  const sell = fill("synthetic-sell", 1, { slot: 5, transactionIndex: 1, source: "pumpfun", index: 10, side: "sell", quoteSize: 150n });
+  for (const history of [[buy, sell], [sell, buy]]) {
+    const position = computePosition(history, wallet, mint);
+    assert.equal(position.orderUnknown, false);
+    assert.equal(position.oversold, false);
+    assert.equal(position.realizedPnl, 50n);
+  }
+});

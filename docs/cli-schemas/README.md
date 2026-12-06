@@ -26,7 +26,11 @@ arguments, JSON data is one document on stdout. The schemas describe
 only the supplied synthetic read model and harness reports. They do not
 authorize real-data collection (F14), imply production readiness, or
 establish authoritative ledger or lifecycle facts. Amounts in read
-records are exact base-unit strings and an absent mint is null.
+records are exact base-unit strings and an absent mint is null. The
+shared CLI serializer turns bigint values into unscaled, canonical
+decimal strings (including signed values and zero) while retaining
+the command's enclosing denomination metadata. It never guesses a
+mint or precision from an amount; missing provenance remains unknown.
 Harness assertion observations are action-specific JSON objects, not
 monetary facts. Its configuration retains whole-token planning values,
 not a base-unit supply observation. The support case schema describes
@@ -70,4 +74,10 @@ from a new output.
 
 Legacy commands (including the separate project replay/status family)
 predate this read CLI and have their own documented contracts and
-existing regression tests; these schemas do not extend to them.
+existing regression tests; these schemas do not extend to them. The
+read-only legacy JSON formatters use the same serializer while preserving
+their existing unit fields and unknown metadata conventions (chain basis
+now reports returned quote denominations beside the exact amount fields).
+The protected Jupiter V2 `quote` adapter remains a legacy exception:
+it emits exact decimal strings with the existing mint fields, but adoption
+of the shared serializer and reviewed precision context remains F16.

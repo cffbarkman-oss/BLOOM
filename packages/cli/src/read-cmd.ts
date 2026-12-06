@@ -1,4 +1,5 @@
 /** Offline read tools. Legacy CLI and money-moving entrypoints are not imported. */
+import { serializeJson } from "./commands/shared.js";
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import { lstatSync } from "node:fs";
 import { loadHarnessConfig, loadScenarios, openSeedReadModel, ReadDataError, runHarness, type SeedDataset } from "@bark/harness";
@@ -117,7 +118,7 @@ function printTable(rows: Table): void {
   process.stdout.write(sanitized.map(row => row.map((value, i) => value.padEnd(widths[i]!)).join("  ").trimEnd()).join("\n") + "\n");
 }
 function emit(json: boolean, payload: unknown, table: Table, code = 0): number {
-  if (json) process.stdout.write(JSON.stringify(payload, (_, value) => typeof value === "bigint" ? value.toString() : value, 2) + "\n");
+  if (json) process.stdout.write(serializeJson(payload));
   else printTable(table);
   return code;
 }

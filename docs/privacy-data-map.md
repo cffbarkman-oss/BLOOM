@@ -232,7 +232,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `alerts, cli-cache` | `packages/cli/src/alert-replay.ts` | `e3c04322347ca06c-9b2be721751c5e17-4b0810867eacb1d1-76d59fb1733c017f` |
 | `cli-cache` | `packages/cli/src/asset-cache.ts` | `24f0fd249e709a95-47ead27c872fee06-e4dbc5ea01757220-96b2d971f662a3ff` |
 | `cli-cache` | `packages/cli/src/chart-page.ts` | `df579b2a8edac59f-8b3f5264d77668ac-5b977558db03c9d9-3634ec537bf4e7aa` |
-| `alerts, cli-cache` | `packages/cli/src/commands/alerts.ts` | `a111b7ef467fa93b-d0bd39779557288b-85764eec1652e823-d7b023f3754ebf4a` |
+| `alerts, cli-cache` | `packages/cli/src/commands/alerts.ts` | `7069c8827eca1abd-16f05323b6bf752a-61a55c0fd24b5154-d28fa3e2360ffae8` |
 | `cli-cache` | `packages/cli/src/commands/basis.ts` | `285c37f8219edfcf-3a1a096b9227149f-92b2333bf0635aab-d63e5d6b200cae02` |
 | `cli-cache` | `packages/cli/src/commands/believe.ts` | `71e8e8db5c04ca30-5902e85858ff8362-6e01f1a1b9628947-e67d9742e4789650` |
 | `cli-cache` | `packages/cli/src/commands/curve.ts` | `ea568b2cd66d3df6-0979bcc8b572d3ca-57678a8dd0ceabc7-ecd0f374b2d700c6` |

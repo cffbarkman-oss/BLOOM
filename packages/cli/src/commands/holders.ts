@@ -4,7 +4,7 @@ import { analyseConcentration, buildHolderSnapshot } from "@bark/market-intel";
 import { parseHolderSupply, parseLargestHolderRows } from "../holders-data.js";
 import { renderHolders, type HolderCoverage } from "../holders.js";
 import { existsSync, readFileSync } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePath = "", full = false): Promise<void> {
   let supply: ReturnType<typeof parseHolderSupply>;
@@ -62,12 +62,12 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
 
   if (json) {
     process.stdout.write(
-      JSON.stringify(
+      serializeJson(
         {
           mint,
           decimals: supply.decimals,
-          totalSupply: totalSupply.toString(),
-          observedSupply: snapshot.observedSupply.toString(),
+          totalSupply,
+          observedSupply: snapshot.observedSupply,
           ...observation,
           truncated: snapshot.truncated,
           topShares: report.topShares,
@@ -76,9 +76,7 @@ async function runHolders(rpc: SolanaRpc, mint: string, json: boolean, fixturePa
           effectiveHolders: report.effectiveHolders,
           full: complete,
         },
-        null,
-        2,
-      ) + String.fromCharCode(10),
+      ),
     );
     return;
   }

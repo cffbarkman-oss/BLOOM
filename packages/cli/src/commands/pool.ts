@@ -1,7 +1,7 @@
-import { SolanaRpc, decodeAccountData, decodeTokenAccount } from "@bark/solana";
+import { SolanaRpc, decodeAccountData, decodeTokenAccount, quoteDenomination } from "@bark/solana";
 import { decodePool } from "@bark/pumpswap";
 import { renderPool } from "../pool.js";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runPool(rpc: SolanaRpc, target: string, json: boolean): Promise<void> {
   const poolAccount = await rpc.getAccountInfo(target);
@@ -27,15 +27,19 @@ async function runPool(rpc: SolanaRpc, target: string, json: boolean): Promise<v
   };
 
   if (json) {
-    process.stdout.write(JSON.stringify({
+    process.stdout.write(serializeJson({
       pool: pool.address.toBase58(),
       baseMint: pool.baseMint.toBase58(),
       quoteMint: pool.quoteMint.toBase58(),
-      baseReserves: reserves.base.toString(),
-      quoteReserves: reserves.quote.toString(),
-      virtualQuoteReserves: reserves.virtualQuote.toString(),
-      lpSupply: pool.lpSupply.toString(),
-    }, null, 2) + String.fromCharCode(10));
+      baseReserves: reserves.base,
+      quoteReserves: reserves.quote,
+      virtualQuoteReserves: reserves.virtualQuote,
+      lpSupply: pool.lpSupply,
+      baseDecimals: quoteDenomination(pool.baseMint.toBase58()).decimals,
+      quoteDecimals: quoteDenomination(pool.quoteMint.toBase58()).decimals,
+      lpMint: pool.lpMint.toBase58(),
+      lpDecimals: quoteDenomination(pool.lpMint.toBase58()).decimals,
+    }));
     return;
   }
   process.stdout.write(renderPool(pool, reserves, { baseDecimals: 6, quoteDecimals: 9 }) + String.fromCharCode(10));

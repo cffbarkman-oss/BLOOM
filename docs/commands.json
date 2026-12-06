@@ -31,6 +31,7 @@
         "1": "no curve found"
       },
       "example": "bark-recon curve <mint>",
+      "notes": "Reserve bigints are exact base-unit decimal strings. Token and quote denomination metadata preserves decoded mint evidence; missing identity or precision is unknown.",
       "json": {
         "covered": true
       }
@@ -90,6 +91,7 @@
         "2": "usage error"
       },
       "example": "bark-recon launchlab <pool>",
+      "notes": "Reserve and target bigints are exact base-unit strings with the decoded base and quote mints and decimals.",
       "json": {
         "covered": true
       }
@@ -107,6 +109,7 @@
         "2": "usage error"
       },
       "example": "bark-recon moonshot <curve>",
+      "notes": "Supply and inventory are exact base-unit decimal strings with mint and decimals. The raw threshold preserves its currency enum without inventing a mint or precision.",
       "json": {
         "covered": true
       }
@@ -161,6 +164,7 @@
         "1": "no pool"
       },
       "example": "bark-recon pool <pool-address>",
+      "notes": "Reserve and LP supply bigints are exact base-unit decimal strings with decoded base, quote and LP mint fields. Unestablished precision is null.",
       "json": {
         "covered": false,
         "why": "needs an RPC endpoint and a pool address"
@@ -178,6 +182,7 @@
         "1": "quote failed"
       },
       "example": "bark-recon quote <inMint> <outMint> <amount>",
+      "notes": "Protected legacy adapter: exact decimal strings and returned mint fields are retained. Shared serializer and precision-context migration remain an F16 boundary.",
       "json": {
         "covered": false,
         "why": "needs the Jupiter quote API"
@@ -237,7 +242,7 @@
       "json": {
         "covered": true
       },
-      "notes": "Watch records only usable measurements, each paired with its own observed legs. Unmeasured reads are not written as flat spreads and are counted separately from failures."
+      "notes": "Watch records only usable measurements, each paired with its own observed legs. Unmeasured reads are not written as flat spreads and are counted separately from failures. Chain basis JSON serializes inAmount and outAmount as exact raw base-unit strings, alongside quoteDenominations from returned mint evidence (unknown mint or unresolved precision is not guessed)."
     },
     {
       "name": "lag",

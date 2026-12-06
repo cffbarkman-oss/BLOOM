@@ -1,6 +1,6 @@
 import { parseBelieveCoinRecord, renderBelievePage } from "@bark/tokenpage";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function commandBelieve(args: Args): Promise<void> {
     const outIndex = process.argv.indexOf("--out");
@@ -14,8 +14,7 @@ async function commandBelieve(args: Args): Promise<void> {
       fail("believe: " + (error instanceof Error ? error.message : String(error)), 2);
     }
     if (args.json) {
-      const printable = { ...record, totalSupply: record.totalSupply === null ? null : record.totalSupply.toString() };
-      process.stdout.write(JSON.stringify(printable, null, 2) + String.fromCharCode(10));
+      process.stdout.write(serializeJson(record));
       return;
     }
     const html = renderBelievePage(record);

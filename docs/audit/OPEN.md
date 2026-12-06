@@ -20,11 +20,11 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-021 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:353](WAVE2-STATUS.md#L353) | Partial — STOP F16 — CLI imports, reports, alert thresholds and chart copies preserve quote evidence; reject unknown or mixed quote units before legacy single-unit reporting. Per-denomination wallet grouping, legacy provenance and scoped multi-quote chart views remain F16. |
-| AUD-033 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:346](WAVE2-STATUS.md#L346) | Partial — STOP F16 — Existing exact-decimal serializer retained; decoded capture reports token and quote identity/precision evidence without inferring missing metadata. Protected quote adapter remains open. |
-| AUD-053 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:354](WAVE2-STATUS.md#L354) | Partial — STOP F16 — Retain original chronology fix and reject incompatible quote inputs at CLI report boundary; denomination-aware FIFO grouping and valuation remain F16. |
-| AUD-054 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:355](WAVE2-STATUS.md#L355) | Partial — STOP F16 — Fill extraction validates and preserves supplied quote mint/precision, CLI report rejects unknown or incompatible denomination. No invented legacy mint; wallet-side grouping remains F16. |
-| AUD-064 | partial | Prompt: wave3-47 | [WAVE2-STATUS.md:356](WAVE2-STATUS.md#L356) | Partial — STOP F16 — CLI chart summary requires a named compatible series, carries precision evidence, and page last follows observation time. Server/legacy mixed-quote selection and coverage require reviewed contract. |
+| AUD-021 | partial | self | [WAVE2-STATUS.md:435](WAVE2-STATUS.md#L435) | partial — Named index-reader fix: proven native mint and token quote units preserved; an unknown quote retains unpriced activity and no fabricated SOL amount. Legacy history provenance and multi-quote chart/wallet contracts remain F16. |
+| AUD-033 | partial | self | [WAVE2-STATUS.md:436](WAVE2-STATUS.md#L436) | partial — Shared exact base-unit JSON serializer for unprotected CLI commands with explicit unit evidence; protected runQuote serializer migration requires independent scope authorization. |
+| AUD-053 | partial | self | [WAVE2-STATUS.md:437](WAVE2-STATUS.md#L437) | partial — Numeric chain positions precede provisional order; signature and ID spelling cannot choose a FIFO lot; ambiguous estimates are flagged. Denomination-aware wallet grouping and valuation remain F16. |
+| AUD-054 | partial | self | [WAVE2-STATUS.md:438](WAVE2-STATUS.md#L438) | partial — Unknown amounts excluded with an explicit unknownCostTrades count and exact PnL unavailable note; direct incomplete fills refused. Legacy quote denomination grouping remains F16. |
+| AUD-064 | partial | self | [WAVE2-STATUS.md:439](WAVE2-STATUS.md#L439) | partial — Event-time endpoints independent of append and slot order; stable replay ties and explicit contradiction flag, separate quote ranges. Legacy scoped multi-quote chart selection and coverage contract remains F16. |
 
 ### F16
 

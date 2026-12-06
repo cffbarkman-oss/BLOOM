@@ -4,7 +4,7 @@ import { chartQuote, parseHolderConfig, parseRiskConfig, renderCandleSummary, re
 import { renderPageHtml } from "../page-html.js";
 import { buildCandles, renderCandlesSvg } from "@bark/chart";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 import { assertPlainIntegerTokens, parseExactAmount } from "../exact-amount.js";
 
 // Read explicitly supplied file arguments before any document is written.
@@ -125,7 +125,7 @@ async function runPage(mint: string, storePath: string, outPath: string, json: b
   }
   // Do not emit a success result before validation and all requested writes finish.
   if (json) {
-    process.stdout.write(JSON.stringify({ mint, ...facts, chart: summary, rejectedVenuePairs }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(serializeJson({ mint, ...facts, chart: summary, rejectedVenuePairs }));
   } else {
     process.stdout.write(renderPageFacts(facts, mint, storePath) + String.fromCharCode(10) + String.fromCharCode(10));
     if (candles.length > 0) process.stdout.write(renderCandleSummary(summary, mint, storePath) + String.fromCharCode(10));

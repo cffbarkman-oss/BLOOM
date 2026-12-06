@@ -358,3 +358,17 @@ against the base of the PR or push, not only the generated file in the checkout.
   unavailable, partial and stale observations retain their original
   provenance and remain non-authoritative. No wire schema, route, scope,
   financial denial or OpenAPI version changes.
+
+## 0.1.0 — 2026-12-06 (read-only audit partials, wave4-103)
+
+- `GET /wallets/{address}` adds required `unknownCostTrades`, the subset
+  of malformed indexed trade observations whose cost/amount evidence is
+  unknown or invalid. It is not additive to `malformedTrades`. Such
+  observations are excluded from reporting totals and the missing-evidence
+  list discloses that exact PnL is unavailable. Existing amount strings
+  and ambiguity markers retain their types. Clients with closed response
+  schemas should regenerate; no effectful route is changed.
+- Metrics open/last use event time within each known quote series, with
+  stable replay ties and `orderUnknown` when chain and clock evidence
+  conflict. Explicit unknown quote activity does not yield a SOL price.
+- Contract: 3f5b8166828497bfdf359438e7c3cb09d10a088f45f82d5b97f7cb4695d9bdc4 -> e2ad95283bff2eb99c4a1ec9a1230caa73f3e1fa9a98996f5dff53c8f37dc0d5

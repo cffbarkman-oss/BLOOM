@@ -44,10 +44,16 @@
         }
       ]
     },
+    "baseUnitInteger": {
+      "description": "Exact signed base-unit integer serialized as a canonical decimal string; unit identity and precision belong to its enclosing amount record.",
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]*)$"
+    },
     "amount": {
+      "description": "Exact base-unit amount with asset identity and precision; an absent observed mint is null.",
       "type": "object",
       "properties": {
-        "units": {"type": "string", "pattern": "^(0|-?[1-9][0-9]*)$"},
+        "units": {"$ref": "#/$defs/baseUnitInteger"},
         "mint": {"oneOf": [{"type": "string"}, {"const": null}]},
         "decimals": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
         "asset": {"$ref": "#/$defs/asset"}

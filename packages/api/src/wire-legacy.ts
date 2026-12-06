@@ -74,7 +74,7 @@ export const legacySchemas = {
   LegacyTrades: obj({ items: array(ref("LegacyTradeEvent")), ...historyContinuation }, optionalContinuation),
   LegacyLaunches: obj({ launches: array(obj({ mint: str, firstTradeAt: num, lastTradeAt: num, trades: nonnegative,
     creator: nullable(str), sources: array(source) })), total: nonnegative, missing: array(str), nextCursor: str }, ["nextCursor"]),
-  LegacyWallet: obj({ wallet: str, fills: nonnegative, unattributedTrades: nonnegative, malformedTrades: nonnegative,
+  LegacyWallet: obj({ wallet: str, fills: nonnegative, unattributedTrades: nonnegative, malformedTrades: nonnegative, unknownCostTrades: nonnegative,
     positions: array(obj({ mint: str, wallet: str, baseHeld: units, costBasis: units, averageCost: units,
       realizedPnl: decimal, oversold: bool, orderUnknown: bool })),
     realizedPnl: decimal, labels: nullable(obj({ best: nullable(label), conflicts: array(label), stale: bool,

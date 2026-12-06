@@ -9,13 +9,19 @@ function trade(id: string, blockTime: number, price: number, order: Partial<Metr
     price, baseSize: 1n, quoteSize: 1n, quoteMint: NATIVE_SOL_MINT, trader: "synthetic-wallet", side: "buy",
   }, ...order };
 }
-test("AUD-064: complete chain chronology establishes the open and last independently of irregular timestamps", () => {
+test("AUD-064: conflicting complete chain chronology flags event-time endpoints provisional", () => {
   const rows = [trade("buy", 2, 1, { slot: 1, transactionIndex: 2 }), trade("sell", 1, 2, { slot: 1, transactionIndex: 3 })];
   for (const input of [rows, [...rows].reverse()]) {
     const metrics = deriveTokenMetrics(input, mint);
-    assert.deepEqual(metrics.price, { open: 1, last: 2, high: 2, low: 1 });
+    assert.deepEqual(metrics.price, { open: 2, last: 1, high: 2, low: 1 });
     assert.equal(metrics.firstTradeAt, 1);
     assert.equal(metrics.lastTradeAt, 2);
+    assert.equal(metrics.orderUnknown, true);
+  }
+  // With equal event times the known transaction positions remain authoritative tie breakers.
+  for (const input of [rows, [...rows].reverse()]) {
+    const metrics = deriveTokenMetrics(input.map(row => ({ ...row, blockTime: 1 })), mint);
+    assert.deepEqual(metrics.price, { open: 1, last: 2, high: 2, low: 1 });
     assert.equal(metrics.orderUnknown, false);
   }
 });
@@ -59,4 +65,28 @@ test("AUD-065: negative amount or price observations do not enter read-side aggr
   assert.equal(metrics.attributed, 1);
   assert.equal(metrics.volumeQuote, 1n);
   assert.deepEqual(metrics.price, { open: 1, last: 1, high: 1, low: 1 });
+});
+
+test("AUD-064: event time precedes slot order within each quote series", () => {
+  const otherQuote = (row: MetricEvent) => ({
+    ...row, payload: { ...(row.payload as object), quoteMint: "synthetic-quote", quoteDecimals: 6 },
+  });
+  const rows = [
+    trade("sol-later", 30, 3, { slot: 10, transactionIndex: 0 }),
+    otherQuote(trade("token-later", 20, 9, { slot: 11, transactionIndex: 0 })),
+    trade("sol-earlier", 10, 1, { slot: 12, transactionIndex: 0 }),
+    otherQuote(trade("token-earlier", 5, 7, { slot: 13, transactionIndex: 0 })),
+  ];
+  for (const input of [rows, [...rows].reverse(), [rows[2]!, rows[0]!, rows[3]!, rows[1]!]]) {
+    const metrics = deriveTokenMetrics(input, mint);
+    assert.equal(metrics.price, null);
+    assert.equal(metrics.quoteUnavailable, "mixed-denomination");
+    assert.equal(metrics.orderUnknown, true);
+    assert.equal(metrics.firstTradeAt, 5);
+    assert.equal(metrics.lastTradeAt, 30);
+    assert.deepEqual(metrics.byQuote.find(group => group.mint === NATIVE_SOL_MINT)?.price,
+      { open: 1, last: 3, high: 3, low: 1 });
+    assert.deepEqual(metrics.byQuote.find(group => group.mint === "synthetic-quote")?.price,
+      { open: 7, last: 9, high: 9, low: 7 });
+  }
 });

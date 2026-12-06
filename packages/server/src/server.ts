@@ -677,6 +677,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     missing.push("unrealised PnL (no price source)");
     if (positions.some((position) => position.orderUnknown)) missing.push("exact PnL (unknown fill order)");
     if (extraction.malformed > 0) missing.push("exact PnL (malformed trades)");
+    if (extraction.unknownCost > 0) missing.push("exact PnL (unknown trade costs excluded)");
 
     json(
       res,
@@ -687,6 +688,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         // Coverage counts span all skipped indexed trades, conservatively flagging incomplete history.
         unattributedTrades: extraction.missingTrader + extraction.missingSide,
         malformedTrades: extraction.malformed,
+        unknownCostTrades: extraction.unknownCost,
         positions,
         realizedPnl,
         // labels are null only when no store exists; a zero unrealised figure would read as a

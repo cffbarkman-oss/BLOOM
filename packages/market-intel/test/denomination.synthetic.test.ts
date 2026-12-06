@@ -77,3 +77,22 @@ test("property: two named currencies never produce a single raw volume or price 
     },
   ), { seed: 21, numRuns: 100 });
 });
+
+test("AUD-021: unpriced explicit unknown quote is counted and withholds single-quote totals", () => {
+  const unpriced = (row: MetricEvent): MetricEvent => ({
+    ...row, payload: { ...(row.payload as object), price: null },
+  });
+  const known = trade("known", 2, NATIVE_SOL_MINT, 10n, 2);
+  for (const amount of [100n, undefined]) {
+    const unknown = unpriced(trade("unknown", 1, "unknown", amount, 999));
+    const metrics = deriveTokenMetrics([known, unknown], MINT);
+    assert.equal(metrics.trades, 2);
+    assert.equal(metrics.unknownQuoteTrades, 1);
+    assert.equal(metrics.quoteUnavailable, "unknown-denomination");
+    assert.equal(metrics.price, null);
+    assert.equal(metrics.volumeQuote, null);
+    assert.equal(metrics.malformed, 0);
+    assert.equal(metrics.amountIncomplete, amount === undefined ? 1 : 0);
+    assert.deepEqual(metrics.byQuote[0]?.price, { open: 2, last: 2, low: 2, high: 2 });
+  }
+});

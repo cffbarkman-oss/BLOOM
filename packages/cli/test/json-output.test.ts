@@ -103,3 +103,41 @@ test("GoPlus risk JSON preserves exact total supply and unknown supply", () => {
     assert.ok(Array.isArray(output.factors));
   }
 });
+
+test("AUD-033: every unprotected CLI JSON output path uses the shared serializer", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const source = new URL("../../src/", import.meta.url);
+  const commands = readdirSync(new URL("commands/", source), { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith(".ts"))
+    .map(entry => "commands/" + entry.name);
+  const files = [...commands, "project-cmd.ts", "read-cmd.ts", "replay-cmd.ts"];
+  const direct = files.filter(file => /process\.stdout\.write\(\s*JSON\.stringify\(/.test(readFileSync(new URL(file, source), "utf8")));
+  assert.deepEqual(direct, []);
+  const shared = await import("../src/commands/shared.js");
+  const serialize = Reflect.get(shared, "serializeJson");
+  assert.equal(typeof serialize, "function");
+  const payload = {
+    synthetic: true, amount: { units: BigInt(LARGE_AMOUNT), mint: "synthetic-quote", decimals: null },
+    nested: [{ amountLamports: -BigInt(LARGE_AMOUNT) }, { amount: null }, { amount: 0n }],
+  };
+  assert.deepEqual(JSON.parse(serialize(payload)), {
+    synthetic: true, amount: { units: LARGE_AMOUNT, mint: "synthetic-quote", decimals: null },
+    nested: [{ amountLamports: "-" + LARGE_AMOUNT }, { amount: null }, { amount: "0" }],
+  });
+  assert.equal(serialize(payload, 0).split("\n").length, 2);
+});
+
+test("AUD-033: chain basis JSON discloses amount asset evidence and never infers an absent response mint", () => {
+  const inputMint = "So11111111111111111111111111111111111111112";
+  const outputMint = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const read = (mints: object) => runJson(["basis", "SOL/USDC", "--chain"], {
+    "https://api.backpack.exchange/api/v1/ticker": { symbol: "SOL_USDC", lastPrice: "75.5" },
+    "https://lite-api.jup.ag/swap/v1/quote": { inAmount: "1000000000", outAmount: LARGE_AMOUNT, ...mints },
+  });
+  assert.deepEqual(read({ inputMint, outputMint }).quoteDenominations, {
+    inAmount: { mint: inputMint, decimals: 9 }, outAmount: { mint: outputMint, decimals: 6 },
+  });
+  assert.deepEqual(read({}).quoteDenominations, {
+    inAmount: { mint: "unknown", decimals: null }, outAmount: { mint: "unknown", decimals: null },
+  });
+});

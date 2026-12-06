@@ -3,7 +3,7 @@ import { holderShareReport } from "../holders-data.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createEngine, countingChannel, proposeRules, renderDryRun, renderProposals, summarizeDryRun, telegramRequest, discordRequest, webhookRequest, webhookPreviewOrigin, isSolanaAddress, type AlertRule } from "@bark/alerts";
 import { readAlertReplay } from "../alert-replay.js";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runPropose(mint: string, holdersPath: string, labelsPath: string, outPath: string, json: boolean, rpcUrl: string): Promise<void> {
   let holders: Array<{ address: string; shareBps: number }> = [];
@@ -13,8 +13,7 @@ async function runPropose(mint: string, holdersPath: string, labelsPath: string,
     try {
       const { facts, totalSupply, listedSupply, observedSupply, ...coverage } = await holderShareReport(rpc, mint);
       holders = facts;
-      holderObservation = { source: "rpc", ...coverage, totalSupply: totalSupply.toString(),
-        listedSupply: listedSupply.toString(), observedSupply: observedSupply.toString() };
+      holderObservation = { source: "rpc", ...coverage, totalSupply, listedSupply, observedSupply };
     } catch (error) {
       fail("could not read holders for " + mint + ": " + (error instanceof Error ? error.message : String(error)), 1);
     }
@@ -28,7 +27,7 @@ async function runPropose(mint: string, holdersPath: string, labelsPath: string,
     : [];
   const set = proposeRules({ mint, holders, labels });
   if (json) {
-    process.stdout.write(JSON.stringify({ proposals: set.proposals, skipped: set.skipped, holderObservation }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(serializeJson({ proposals: set.proposals, skipped: set.skipped, holderObservation }));
   } else {
     process.stdout.write(renderProposals(set, mint) + String.fromCharCode(10));
     if (holderObservation !== null) {
@@ -42,7 +41,7 @@ async function runPropose(mint: string, holdersPath: string, labelsPath: string,
     }
   }
   if (outPath.length > 0) {
-    writeFileSync(outPath, JSON.stringify(set.proposals.map((proposal) => proposal.rule), null, 1) + String.fromCharCode(10));
+    writeFileSync(outPath, serializeJson(set.proposals.map((proposal) => proposal.rule), 1));
     (json ? process.stderr : process.stdout).write("wrote " + outPath + " (" + set.proposals.length + " rule(s))" + String.fromCharCode(10));
   }
 }
@@ -135,7 +134,7 @@ async function runAlerts(rulesPath: string, storePath: string, json: boolean, pr
     }
   }
   if (json) {
-    process.stdout.write(JSON.stringify({ ...summary, ...replayDiagnostics, previews }, null, 2) + String.fromCharCode(10));
+    process.stdout.write(serializeJson({ ...summary, ...replayDiagnostics, previews }));
     return;
   }
   process.stdout.write(renderDryRun(summary, rulesPath, storePath) + String.fromCharCode(10));

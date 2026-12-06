@@ -1,7 +1,7 @@
 import { SolanaRpc, quoteDenomination } from "@bark/solana";
 import { parsePumpTransaction, reconcileTrade } from "@bark/pumpfun";
 import { renderTransaction } from "../render.js";
-import { type Args, fail, bigintReplacer } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runCapture(rpc: SolanaRpc, signature: string, json: boolean): Promise<void> {
   const transaction = await rpc.getTransaction(signature);
@@ -19,7 +19,7 @@ async function runCapture(rpc: SolanaRpc, signature: string, json: boolean): Pro
       tokenDenomination: quoteDenomination(trade.mint.toBase58()),
       quoteDenomination: quoteDenomination(trade.quoteMint?.toBase58()),
     }));
-    process.stdout.write(JSON.stringify({ parsed: { ...parsed, trades }, settlements }, bigintReplacer, 2) + String.fromCharCode(10));
+    process.stdout.write(serializeJson({ parsed: { ...parsed, trades }, settlements }));
     return;
   }
   process.stdout.write(renderTransaction(parsed, settlements) + String.fromCharCode(10));

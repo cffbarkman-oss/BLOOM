@@ -15,11 +15,11 @@ needs a credential or a running system, partial-human needs a person to label or
 
 | # | Item | Status | Tests | Cited test | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Own the decoder layer | built | 182 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
+| 1 | Own the decoder layer | built | 185 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 167 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 56 | bounds reject the configurations that make a launch unfair | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 71 | an expired blockhash is refused before submission | order lifecycle with pending reconciliation, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |
-| 5 | Concentration, clustering, bundle detection | built | 101 | measures bundled share of total tokens | HHI, top-N, union-find clusters, bundle heuristics |
+| 5 | Concentration, clustering, bundle detection | built | 103 | measures bundled share of total tokens | HHI, top-N, union-find clusters, bundle heuristics |
 | 6 | Decaying fee schedule | built | 56 | a linear schedule starts at the cliff and lands exactly on the floor | fixed, linear and exponential with floor convergence |
 | 7 | Reserved supply with staged release | built | 56 | the final round releases exactly the reserved amount | rounds summing to 10000 bps, floored once |
 | 8 | Milestone-based creator fees | built | 32 | creator fee rises as volume crosses milestones | monotonic rates capped at 10% |
@@ -28,10 +28,10 @@ needs a credential or a running system, partial-human needs a person to label or
 | 11 | Charting on lightweight-charts | partial-code | 31 | candles carry open, high, low, close and volume | data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed |
 | 12 | Referral graph + tiered cashback | built | 32 | referral splits a fee across three levels, exactly | tiers, three-level split with ceiling, dust to platform |
 | 13 | Wallet labels with provenance | partial-code | 43 | an unsourced label is rejected before it reaches the file | provenance, kind-scoped conflicts, staleness, a store, launch and trade-derived sources, and a wallet route that serves them |
-| 14 | Live launch discovery | built | 108 | derives the curve address seen in the launch event | watch command over websocket |
+| 14 | Live launch discovery | built | 111 | derives the curve address seen in the launch event | watch command over websocket |
 | 15 | Graduated-token coverage via PumpSwap | built | 48 | decodes a live buy event | pool model reproduces captured trades to one lamport |
-| 16 | Authenticity: lookalike + signed claims | partial-code | 109 | tampering with any signed field breaks verification | lookalike detector plus creator-signed claims verified against the deployer key |
-| 17 | PnL from balance deltas | partial-deploy | 136 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
+| 16 | Authenticity: lookalike + signed claims | partial-code | 111 | tampering with any signed field breaks verification | lookalike detector plus creator-signed claims verified against the deployer key |
+| 17 | PnL from balance deltas | partial-deploy | 141 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 421 | the envelope has items and a cursor only when more remain | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |
 | 19 | Honeypot detection via sell simulation | partial-deploy | 12 | an unattributed custom error reverts and is not attributed to the token program | request builder and classifier built; live run needs a funded account |
 | 20 | Instrument the four latency gaps | partial-deploy | 55 | each interval is measured between the right pair of moments | span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies |

@@ -26,6 +26,8 @@ function event(overrides: Partial<TradeEventV2> = {}): TradeEventV2 {
     feeAmount: 10n,
     creatorFee: 3n,
     feeBasisPoints: 95,
+    quoteMint: null,
+    quoteAmount: 1_000n,
     ...overrides,
   } as TradeEventV2;
 }

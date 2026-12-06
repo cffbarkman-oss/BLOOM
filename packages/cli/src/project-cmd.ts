@@ -1,3 +1,4 @@
+import { serializeJson } from "./commands/shared.js";
 import { createHash } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -90,7 +91,7 @@ function fixtureSource(path: string): { sourceId: string; source: EventSource<Ev
 }
 
 function output(value: unknown): void {
-  process.stdout.write(JSON.stringify(value, (_key, item) => typeof item === "bigint" ? item.toString() : item, 2) + "\n");
+  process.stdout.write(serializeJson(value));
 }
 
 function rpcProjectionUnavailable(): never {

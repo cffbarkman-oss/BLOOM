@@ -63,6 +63,8 @@ Capture JSON preserves raw bigint decimal strings and adds token and quote denom
 **Exit codes:** 0 decoded · 1 no curve found
 **JSON shape:** checked in the CLI harness
 
+Reserve bigints are exact base-unit decimal strings. Token and quote denomination metadata preserves decoded mint evidence; missing identity or precision is unknown.
+
 ## holders
 
     bark-recon holders <mint>
@@ -92,6 +94,8 @@ Capture JSON preserves raw bigint decimal strings and adds token and quote denom
 **Exit codes:** 0 decoded · 1 no account · 2 usage error
 **JSON shape:** checked in the CLI harness
 
+Reserve and target bigints are exact base-unit strings with the decoded base and quote mints and decimals.
+
 ## moonshot
 
     bark-recon moonshot <curve>
@@ -100,6 +104,8 @@ Capture JSON preserves raw bigint decimal strings and adds token and quote denom
 
 **Exit codes:** 0 decoded · 1 no account · 2 usage error
 **JSON shape:** checked in the CLI harness
+
+Supply and inventory are exact base-unit decimal strings with mint and decimals. The raw threshold preserves its currency enum without inventing a mint or precision.
 
 ## origin
 
@@ -128,6 +134,8 @@ Capture JSON preserves raw bigint decimal strings and adds token and quote denom
 **Exit codes:** 0 decoded · 1 no pool
 **JSON shape:** not checked: needs an RPC endpoint and a pool address
 
+Reserve and LP supply bigints are exact base-unit decimal strings with decoded base, quote and LP mint fields. Unestablished precision is null.
+
 ## quote
 
     bark-recon quote <inMint> <outMint> <amount>
@@ -136,6 +144,8 @@ Capture JSON preserves raw bigint decimal strings and adds token and quote denom
 
 **Exit codes:** 0 quoted · 1 quote failed
 **JSON shape:** not checked: needs the Jupiter quote API
+
+Protected legacy adapter: exact decimal strings and returned mint fields are retained. Shared serializer and precision-context migration remain an F16 boundary.
 
 ## risk
 
@@ -164,7 +174,7 @@ Capture JSON preserves raw bigint decimal strings and adds token and quote denom
 **Exit codes:** 0 measured · 1 fetch failed · 2 usage error
 **JSON shape:** checked in the CLI harness
 
-Watch records only usable measurements, each paired with its own observed legs. Unmeasured reads are not written as flat spreads and are counted separately from failures.
+Watch records only usable measurements, each paired with its own observed legs. Unmeasured reads are not written as flat spreads and are counted separately from failures. Chain basis JSON serializes inAmount and outAmount as exact raw base-unit strings, alongside quoteDenominations from returned mint evidence (unknown mint or unresolved precision is not guessed).
 
 ## lag
 

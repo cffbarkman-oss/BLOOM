@@ -127,6 +127,10 @@ function parseArgs(argv: string[]): Args {
   };
 }
 
+// TODO(frontier: F16) AUD-033: the protected quote adapter below still uses
+// its legacy exact-string formatting. The read-only command modules use
+// serializeJson from commands/shared; quote must join that path only after
+// the protected quote response and denomination contract is reviewed.
 async function runQuote(
   inputMint: string,
   outputMint: string,

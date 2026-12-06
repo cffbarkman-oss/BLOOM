@@ -1,7 +1,7 @@
 import { SolanaRpc } from "@bark/solana";
 import { existsSync, readFileSync } from "node:fs";
 import { decodeMoonshotCurve, moonshotSold } from "@bark/venues";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runMoonshot(rpc: SolanaRpc, address: string, json: boolean, fixturePath = ""): Promise<void> {
   if (address.length === 0) fail("usage: bark-recon moonshot <curve> [--fixture <file>] [--json]", 2);
@@ -24,18 +24,20 @@ async function runMoonshot(rpc: SolanaRpc, address: string, json: boolean, fixtu
   const curve = decodeMoonshotCurve(bytes);
   const sold = moonshotSold(curve);
   if (json) {
-    process.stdout.write(JSON.stringify({
+    process.stdout.write(serializeJson({
       curve: address,
       mint: curve.mint,
       decimals: curve.decimals,
-      totalSupply: curve.totalSupply.toString(),
-      curveAmount: curve.curveAmount.toString(),
+      totalSupply: curve.totalSupply,
+      curveAmount: curve.curveAmount,
       soldBps: sold.soldBps,
       soldPpm: sold.soldPpm,
-      marketcapThreshold: curve.marketcapThreshold.toString(),
+      marketcapThreshold: curve.marketcapThreshold,
+      marketcapCurrency: curve.marketcapCurrency,
+      marketcapDenomination: { mint: "unknown", decimals: null },
       coefB: curve.coefB,
       migrationTarget: curve.migrationTarget,
-    }, null, 2) + String.fromCharCode(10));
+    }));
     return;
   }
   process.stdout.write("curve      " + address + String.fromCharCode(10));

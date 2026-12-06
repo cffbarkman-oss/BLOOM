@@ -518,6 +518,7 @@ test("wallet PnL skips malformed trade amounts and reports incomplete coverage",
     const body = await response.json() as {
       fills: number;
       malformedTrades: number;
+      unknownCostTrades: number;
       unattributedTrades: number;
       realizedPnl: string;
       positions: Array<{ baseHeld: string }>;
@@ -525,10 +526,12 @@ test("wallet PnL skips malformed trade amounts and reports incomplete coverage",
     };
     assert.equal(body.fills, 2);
     assert.equal(body.malformedTrades, 2);
+    assert.equal(body.unknownCostTrades, 2);
     assert.equal(body.unattributedTrades, 0);
     assert.equal(body.realizedPnl, "500");
     assert.equal(body.positions[0]?.baseHeld, "0");
     assert.ok(body.missing.includes("exact PnL (malformed trades)"));
+    assert.ok(body.missing.includes("exact PnL (unknown trade costs excluded)"));
   } finally {
     own.close();
   }

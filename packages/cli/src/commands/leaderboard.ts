@@ -1,6 +1,6 @@
 import { walletLeaderboard } from "@bark/pnl";
 import { existsSync } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 import { readFills } from "./fill-input.js";
 
 async function commandLeaderboard(args: Args): Promise<void> {
@@ -17,7 +17,7 @@ async function commandLeaderboard(args: Args): Promise<void> {
     const { fills, quote } = input;
     const ranks = walletLeaderboard(fills, { limit: top });
     if (args.json) {
-      process.stdout.write(JSON.stringify({ count: ranks.length, quoteMint: quote?.mint ?? null, quoteDecimals: quote?.decimals ?? null, rows: ranks.map((rank) => ({ ...rank, realizedPnl: rank.realizedPnl.toString(), volume: rank.volume.toString() })) }, null, 2) + String.fromCharCode(10));
+      process.stdout.write(serializeJson({ count: ranks.length, quoteMint: quote?.mint ?? null, quoteDecimals: quote?.decimals ?? null, rows: ranks }));
       return;
     }
     if (quote !== null) process.stdout.write("quote mint " + quote.mint + " (precision " + (quote.decimals ?? "unknown") + ")" + String.fromCharCode(10));

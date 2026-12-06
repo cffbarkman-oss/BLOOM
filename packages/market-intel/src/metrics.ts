@@ -11,7 +11,7 @@
 
 import { analyseConcentration, type ConcentrationReport } from "./holders.js";
 import { compareEvents, type EventOrderKey } from "@bark/stream";
-import { denominationKey, quoteDenomination, type Denomination, type Denominated } from "@bark/solana";
+import { denominationKey, quoteDenomination, UNKNOWN_QUOTE_MINT, type Denomination, type Denominated } from "@bark/solana";
 
 /** The parts of an indexed event this module reads. */
 export interface MetricEvent extends Partial<Omit<EventOrderKey, "id" | "kind">> {
@@ -55,7 +55,7 @@ function knownBefore(a: MetricEvent, b: MetricEvent): boolean {
 
 /** Validate the known subsequence as well as equal-time ties: a legacy row may sit between
  * contradictory chain observations in timestamp order. */
-function uncertainOrder(ordered: readonly MetricEvent[], useSlots: boolean): boolean {
+function uncertainOrder(ordered: readonly MetricEvent[]): boolean {
   let lastKnown: MetricEvent | undefined;
   return ordered.some((event, index) => {
     if (isOrdinal(event.slot)) {
@@ -63,13 +63,14 @@ function uncertainOrder(ordered: readonly MetricEvent[], useSlots: boolean): boo
       lastKnown = event;
     }
     const previous = ordered[index - 1];
-    return previous !== undefined && (useSlots || previous.blockTime === event.blockTime)
+    return previous !== undefined && previous.blockTime === event.blockTime
       && !knownBefore(previous, event);
   });
 }
 
 interface UsablePayload {
-  price: number;
+  // Explicitly unpriced, unknown-quote observations still establish activity.
+  price: number | null;
   baseSize?: bigint;
   quoteSize?: bigint;
   quoteMint?: unknown;
@@ -82,7 +83,8 @@ function usablePayload(trade: MetricEvent): UsablePayload | null {
   const payload = trade.payload as Partial<UsablePayload> | undefined | null;
   if (!Number.isFinite(trade.blockTime) || trade.blockTime <= 0
     || typeof payload !== "object" || payload === null
-    || typeof payload.price !== "number" || !Number.isFinite(payload.price) || payload.price < 0
+    || (!(payload.price === null && payload.quoteMint === UNKNOWN_QUOTE_MINT)
+      && (typeof payload.price !== "number" || !Number.isFinite(payload.price) || payload.price < 0))
     || (payload.baseSize !== undefined && (typeof payload.baseSize !== "bigint" || payload.baseSize < 0n))
     || (payload.quoteSize !== undefined && (typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n))
     || (payload.trader !== undefined && (typeof payload.trader !== "string" || payload.trader.length === 0))
@@ -121,7 +123,7 @@ export interface TokenMetrics {
   /** Unusable rows, excluded from the other statistics. */
   malformed: number;
   uniqueTraders: number;
-  /** Earliest/latest observed block times, not necessarily the chain-ordered endpoints. */
+  /** Earliest/latest usable observation times across all quote series. */
   firstTradeAt: number | null;
   lastTradeAt: number | null;
   /** Opening/closing prices are provisional when chronology is ambiguous or contradictory. */
@@ -143,11 +145,11 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     const payload = usablePayload(trade);
     return payload === null ? [] : [{ trade, payload }];
   });
-  // A global choice of sort key keeps the comparator transitive. When legacy rows require
-  // timestamp fallback, detect contradiction rather than invent their relative chain positions.
-  const useSlots = usable.every(({ trade }) => isOrdinal(trade.slot));
-  usable.sort((a, b) => (useSlots ? 0 : a.trade.blockTime - b.trade.blockTime) || compareReplay(a.trade, b.trade));
-  const orderUnknown = uncertainOrder(usable.map(({ trade }) => trade), useSlots);
+  // The read-side range describes event time, as do the observed time extrema.
+  // Chain metadata breaks same-time ties; inconsistent chain/time evidence or
+  // unestablished same-time order makes the displayed endpoints provisional.
+  usable.sort((a, b) => a.trade.blockTime - b.trade.blockTime || compareReplay(a.trade, b.trade));
+  const orderUnknown = uncertainOrder(usable.map(({ trade }) => trade));
   const netByTrader = new Map<string, bigint>();
   const traders = new Set<string>();
   let buys = 0;
@@ -170,7 +172,7 @@ export function deriveTokenMetrics(events: MetricEvent[], mint: string): TokenMe
     if (missingAmount || payload.trader === undefined || payload.side === undefined) unattributed += 1;
     const denomination = quoteDenomination(payload.quoteMint, payload.quoteDecimals);
     const key = denominationKey(denomination);
-    if (key === null) {
+    if (key === null || payload.price === null) {
       // TODO(frontier: F16): Protected CLI/legacy adapters cannot establish the
       // missing unit. Keep the activity count but do not invent monetary evidence.
       unknownQuoteTrades += 1;

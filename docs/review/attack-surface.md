@@ -435,7 +435,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs:20` |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:384` |
 | `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:370` |
-| `BARK_DATA_DIR` | `packages/cli/src/read-cmd.ts:177`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
+| `BARK_DATA_DIR` | `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:30` |
 | `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs:142` |
 | `BARK_DRIFT_ENABLED` | `scripts/program-drift.mjs:343` |
@@ -915,34 +915,28 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/basis.ts](../../packages/cli/src/basis.ts) | `JSON.stringify`, `parsePair`, `parseSeries` |
 | [packages/cli/src/chart-page.ts](../../packages/cli/src/chart-page.ts) | `parseHolderConfig`, `parseRiskConfig`, `parseSnapshotAmount` |
 | [packages/cli/src/commands/alerts.ts](../../packages/cli/src/commands/alerts.ts) | `BigInt`, `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/basis.ts](../../packages/cli/src/commands/basis.ts) | `.json`, `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/believe.ts](../../packages/cli/src/commands/believe.ts) | `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/capture.ts](../../packages/cli/src/commands/capture.ts) | `JSON.stringify` |
-| [packages/cli/src/commands/curve.ts](../../packages/cli/src/commands/curve.ts) | `Buffer.from`, `JSON.parse`, `JSON.stringify` |
+| [packages/cli/src/commands/basis.ts](../../packages/cli/src/commands/basis.ts) | `.json`, `JSON.parse` |
+| [packages/cli/src/commands/believe.ts](../../packages/cli/src/commands/believe.ts) | `JSON.parse` |
+| [packages/cli/src/commands/curve.ts](../../packages/cli/src/commands/curve.ts) | `Buffer.from`, `JSON.parse` |
 | [packages/cli/src/commands/demo.ts](../../packages/cli/src/commands/demo.ts) | `JSON.parse` |
 | [packages/cli/src/commands/fill-input.ts](../../packages/cli/src/commands/fill-input.ts) | `JSON.parse`, `parseFill` |
-| [packages/cli/src/commands/holders.ts](../../packages/cli/src/commands/holders.ts) | `JSON.parse`, `JSON.stringify` |
+| [packages/cli/src/commands/holders.ts](../../packages/cli/src/commands/holders.ts) | `JSON.parse` |
 | [packages/cli/src/commands/label.ts](../../packages/cli/src/commands/label.ts) | `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/launchlab.ts](../../packages/cli/src/commands/launchlab.ts) | `Buffer.from`, `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/leaderboard.ts](../../packages/cli/src/commands/leaderboard.ts) | `JSON.stringify` |
-| [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `.json`, `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/moonshot.ts](../../packages/cli/src/commands/moonshot.ts) | `Buffer.from`, `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/origin.ts](../../packages/cli/src/commands/origin.ts) | `JSON.stringify` |
-| [packages/cli/src/commands/page.ts](../../packages/cli/src/commands/page.ts) | `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/pool.ts](../../packages/cli/src/commands/pool.ts) | `JSON.stringify` |
-| [packages/cli/src/commands/prices.ts](../../packages/cli/src/commands/prices.ts) | `JSON.parse`, `JSON.stringify` |
+| [packages/cli/src/commands/launchlab.ts](../../packages/cli/src/commands/launchlab.ts) | `Buffer.from`, `JSON.parse` |
+| [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `.json`, `JSON.parse` |
+| [packages/cli/src/commands/moonshot.ts](../../packages/cli/src/commands/moonshot.ts) | `Buffer.from`, `JSON.parse` |
+| [packages/cli/src/commands/page.ts](../../packages/cli/src/commands/page.ts) | `JSON.parse` |
+| [packages/cli/src/commands/prices.ts](../../packages/cli/src/commands/prices.ts) | `JSON.parse` |
 | [packages/cli/src/commands/resolve.ts](../../packages/cli/src/commands/resolve.ts) | `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/risk.ts](../../packages/cli/src/commands/risk.ts) | `JSON.stringify` |
-| [packages/cli/src/commands/sentiment.ts](../../packages/cli/src/commands/sentiment.ts) | `JSON.stringify` |
-| [packages/cli/src/commands/watch.ts](../../packages/cli/src/commands/watch.ts) | `JSON.stringify` |
+| [packages/cli/src/commands/shared.ts](../../packages/cli/src/commands/shared.ts) | `JSON.stringify` |
 | [packages/cli/src/exact-amount.ts](../../packages/cli/src/exact-amount.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `parseExactAmount` |
 | [packages/cli/src/format.ts](../../packages/cli/src/format.ts) | `BigInt` |
 | [packages/cli/src/holders-data.ts](../../packages/cli/src/holders-data.ts) | `parseHolderSupply`, `parseLargestHolderRows` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `.json`, `JSON.stringify`, `parseHealth`, `parseLagSeries` |
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `BigInt`, `JSON.stringify`, `parseArgs` |
-| [packages/cli/src/project-cmd.ts](../../packages/cli/src/project-cmd.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `URL`, `json` |
+| [packages/cli/src/project-cmd.ts](../../packages/cli/src/project-cmd.ts) | `BigInt`, `JSON.parse`, `URL`, `json` |
 | [packages/cli/src/read-cmd.ts](../../packages/cli/src/read-cmd.ts) | `JSON.stringify`, `parse` |
-| [packages/cli/src/replay-cmd.ts](../../packages/cli/src/replay-cmd.ts) | `JSON.stringify`, `parse` |
+| [packages/cli/src/replay-cmd.ts](../../packages/cli/src/replay-cmd.ts) | `parse` |
 | [packages/cli/src/replay-journal.ts](../../packages/cli/src/replay-journal.ts) | `.decode`, `BigInt`, `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `json`, `scanReplayJournal`, `text` |
 | [packages/cli/src/replay-models.ts](../../packages/cli/src/replay-models.ts) | `Buffer.from`, `JSON.stringify`, `text` |
 | [packages/cli/src/replay.ts](../../packages/cli/src/replay.ts) | `.decode`, `BigInt`, `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL` |

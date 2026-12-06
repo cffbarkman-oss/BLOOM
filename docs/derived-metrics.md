@@ -7,7 +7,8 @@ indexer already wrote, so **a mint with trades has metrics without registration*
 ~~~text
 GET /tokens/:mint/metrics
 {trades, buys, sells, volumeQuote, attributed, unattributed, malformed, uniqueTraders,
- firstTradeAt, lastTradeAt, price, concentration}
+ firstTradeAt, lastTradeAt, orderUnknown, price, concentration,
+ quoteDenomination, quoteUnavailable, unknownQuoteTrades, byQuote, amountIncomplete}
 ~~~
 
 ---
@@ -24,6 +25,23 @@ a wallet would produce a holder count that looks precise and is fiction - the sa
 unrun risk check reported as "no risks found".
 
 ---
+
+## Price chronology and quote evidence (S103)
+
+Each known quote-denomination series uses the earliest and latest valid event
+times for opening and closing price. Equal-time observations use the shared
+replay key (slot, transaction position and occurrence identity), with a
+deterministic fallback; `orderUnknown: true` discloses unresolved ties or
+contradictions between chain and event time. A timestamp-oriented display
+is not an authoritative reconstruction of chain sequence. Overall
+`firstTradeAt` and `lastTradeAt` cover usable activity across all series.
+
+Unpriced activity explicitly marked with the unknown quote mint is counted
+in `unknownQuoteTrades`. Its raw observed amount, if available, does not
+establish a currency or a price. The compatibility `price` and
+`volumeQuote` fields are null for unknown or mixed quote denominations;
+known series remain separate in `byQuote`. No missing quote or price is
+inferred as SOL or zero.
 
 ## The caveat on concentration
 

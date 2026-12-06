@@ -1,6 +1,6 @@
 import { aggregateSentiment, parseSentimentPosts } from "@bark/market-intel";
 import { existsSync, readFileSync } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function commandSentiment(args: Args): Promise<void> {
     const valueOf = (flag: string): string => { const index = process.argv.indexOf(flag); return index >= 0 ? (process.argv[index + 1] ?? "") : ""; };
@@ -14,7 +14,7 @@ async function commandSentiment(args: Args): Promise<void> {
     const ingested = parseSentimentPosts(readFileSync(args.target, "utf8"));
     const summary = aggregateSentiment(ingested.posts, options);
     if (args.json) {
-      process.stdout.write(JSON.stringify({ summary, skipped: ingested.skipped, duplicates: ingested.duplicates }, null, 2) + String.fromCharCode(10));
+      process.stdout.write(serializeJson({ summary, skipped: ingested.skipped, duplicates: ingested.duplicates }));
       return;
     }
     process.stdout.write("posts " + summary.posts + " from " + summary.authors + " authors; score " + summary.score.toFixed(2) + "; confidence " + summary.confidence.toFixed(2) + "; skipped " + ingested.skipped + ", duplicates " + ingested.duplicates + String.fromCharCode(10));

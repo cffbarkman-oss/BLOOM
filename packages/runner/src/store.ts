@@ -712,7 +712,8 @@ export class FileEventStore {
 
   private chartTrades(rows: readonly EventEnvelope[]): Trade[] {
     return rows.map((event) => {
-      const payload = event.payload as TradePayload;
+      const payload = event.payload as TradePayload | { price: null };
+      if (payload.price === null) throw new Error("trade has an unknown quote price");
       return {
         timestamp: event.blockTime,
         price: payload.price,

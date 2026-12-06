@@ -12,31 +12,49 @@
  */
 
 import type { TradeEvent } from "./events.js";
+import { NATIVE_SOL_MINT, UNKNOWN_QUOTE_MINT, PublicKey } from "@bark/solana";
 
-export interface IndexableTrade {
+interface TradeIdentity {
   mint: string;
-  /** Raw quote units per base unit. */
-  price: number;
   baseSize: bigint;
-  /** Lamports for SOL quotes, raw token units otherwise. */
-  quoteSize: bigint;
-  /** Explicit token quote mint; absent for SOL-quoted curves. */
-  quoteMint?: string;
   trader: string;
   side: "buy" | "sell";
 }
+
+export type IndexableTrade = TradeIdentity & (
+  /** Raw quote units per base unit, with explicit denomination. */
+  { price: number; quoteSize: bigint; quoteMint: string }
+  /** Unknown quote identity is an activity observation, never a price. An
+   * absent amount means the decoder did not supply independently usable evidence. */
+  | { price: null; quoteMint: typeof UNKNOWN_QUOTE_MINT; quoteSize?: bigint }
+);
 
 export class TradeIndexError extends Error {
   public override readonly name = "TradeIndexError";
 }
 
 export function toIndexableTrade(event: TradeEvent): IndexableTrade {
-  const quoteMint = event.layout === "v2" ? event.quoteMint : null;
-  const quoteSize = event.layout === "v2" && quoteMint != null ? event.quoteAmount : event.solAmount;
-  if (event.tokenAmount <= 0n) {
+  if (typeof event.tokenAmount !== "bigint" || event.tokenAmount <= 0n) {
     throw new TradeIndexError("trade moved no tokens; it cannot be priced");
   }
-  if (quoteSize <= 0n) {
+  const identity: TradeIdentity = {
+    mint: event.mint.toBase58(),
+    baseSize: event.tokenAmount,
+    trader: event.user.toBase58(),
+    side: event.isBuy ? "buy" : "sell",
+  };
+  // The decoded historical layout and the explicit v2 zero-mint sentinel
+  // establish native SOL. A missing v2 field is not that sentinel.
+  const quoteMint = event.layout === "v1" || event.quoteMint === null
+    ? NATIVE_SOL_MINT
+    : event.quoteMint instanceof PublicKey ? event.quoteMint.toBase58() : UNKNOWN_QUOTE_MINT;
+  const quoteSize = event.layout === "v1" || event.quoteMint === null
+    ? event.solAmount : event.quoteAmount;
+  if (quoteMint === UNKNOWN_QUOTE_MINT) {
+    return { ...identity, quoteMint, price: null,
+      ...(typeof quoteSize === "bigint" && quoteSize >= 0n ? { quoteSize } : {}) };
+  }
+  if (typeof quoteSize !== "bigint" || quoteSize <= 0n) {
     throw new TradeIndexError("trade moved no quote; it cannot be priced");
   }
   const price = Number(quoteSize) / Number(event.tokenAmount);
@@ -44,12 +62,9 @@ export function toIndexableTrade(event: TradeEvent): IndexableTrade {
     throw new TradeIndexError("trade price is not a finite positive number");
   }
   return {
-    mint: event.mint.toBase58(),
+    ...identity,
     price,
-    baseSize: event.tokenAmount,
     quoteSize,
-    ...(quoteMint != null ? { quoteMint: quoteMint.toBase58() } : {}),
-    trader: event.user.toBase58(),
-    side: event.isBuy ? "buy" : "sell",
+    quoteMint,
   };
 }

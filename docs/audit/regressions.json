@@ -577,6 +577,26 @@
         {
           "file": "packages/pumpfun/dist/test/index-trades.test.js",
           "name": "SOL-quoted v2 and legacy v1 trades retain lamport pricing"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/index-trades.synthetic.test.js",
+          "name": "AUD-021: explicit native quote provenance survives legacy and zero-sentinel v2 indexing"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/index-trades.synthetic.test.js",
+          "name": "AUD-021: an unknown v2 quote mint cannot fall back to a native SOL amount or price"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/index-trades.synthetic.test.js",
+          "name": "AUD-021: an explicit wrapped-native v2 quote also uses its own raw quote amount"
+        },
+        {
+          "file": "packages/integration/dist/test/unknown-quote-indexing.synthetic.test.js",
+          "name": "AUD-021: unknown-quote activity and observed raw amount survive index/store replay without a chart price"
+        },
+        {
+          "file": "packages/market-intel/dist/test/denomination.synthetic.test.js",
+          "name": "AUD-021: unpriced explicit unknown quote is counted and withholds single-quote totals"
         }
       ]
     },
@@ -856,6 +876,14 @@
         {
           "file": "packages/cli/dist/test/json-output.test.js",
           "name": "chain basis JSON preserves exact quote amounts"
+        },
+        {
+          "file": "packages/cli/dist/test/json-output.test.js",
+          "name": "AUD-033: every unprotected CLI JSON output path uses the shared serializer"
+        },
+        {
+          "file": "packages/cli/dist/test/json-output.test.js",
+          "name": "AUD-033: chain basis JSON discloses amount asset evidence and never infers an absent response mint"
         }
       ]
     },
@@ -1255,6 +1283,14 @@
         {
           "file": "packages/server/dist/test/server.test.js",
           "name": "wallet PnL uses indexed same-second order and discloses unresolved fill order"
+        },
+        {
+          "file": "packages/pnl/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-053: same-slot ambiguous estimates do not depend on signature or id text"
+        },
+        {
+          "file": "packages/pnl/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-053: a shared numeric transaction position and event source establish instruction order"
         }
       ]
     },
@@ -1292,6 +1328,18 @@
         {
           "file": "packages/server/dist/test/server.test.js",
           "name": "wallet PnL skips malformed trade amounts and reports incomplete coverage"
+        },
+        {
+          "file": "packages/pnl/dist/test/unknown-cost.synthetic.test.js",
+          "name": "AUD-054: unknown trade amounts have a distinct excluded-cost count, not an invented zero"
+        },
+        {
+          "file": "packages/pnl/dist/test/unknown-cost.synthetic.test.js",
+          "name": "AUD-054: invalid outer trade envelopes are counted without reaching totals"
+        },
+        {
+          "file": "packages/pnl/dist/test/unknown-cost.synthetic.test.js",
+          "name": "AUD-054: direct callers cannot bypass extraction with an absent quote amount"
         }
       ]
     },
@@ -1529,7 +1577,7 @@
         },
         {
           "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
-          "name": "AUD-064: complete chain chronology establishes the open and last independently of irregular timestamps"
+          "name": "AUD-064: conflicting complete chain chronology flags event-time endpoints provisional"
         },
         {
           "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
@@ -1554,6 +1602,10 @@
         {
           "file": "packages/server/dist/test/server.test.js",
           "name": "metrics open and last agree with candles for out-of-order trades"
+        },
+        {
+          "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-064: event time precedes slot order within each quote series"
         }
       ]
     },

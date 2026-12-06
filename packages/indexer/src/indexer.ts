@@ -29,18 +29,21 @@ export interface RpcTransaction {
   } | null;
 }
 
-export interface DecodedTrade {
+interface TradeIdentity {
   mint: string;
   pool?: string;
-  price: number;
   baseSize: bigint;
-  quoteSize: bigint;
-  /** Explicit quote token mint, when supplied by the decoder. */
-  quoteMint?: string;
   /** The wallet that traded, when the program exposes it. */
   trader?: string;
   side?: "buy" | "sell";
 }
+
+/** Observed trades can retain activity when their quote asset is unknown.
+ * Such rows must not supply a price or fabricate a missing amount. */
+export type DecodedTrade = TradeIdentity & (
+  { price: number; quoteSize: bigint; quoteMint?: string }
+  | { price: null; quoteSize?: bigint; quoteMint: "unknown" }
+);
 
 /** Turns one transaction into trades, or null when it carries none this indexer understands. */
 /**
@@ -166,7 +169,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
         payload: {
           price: trade.price,
           baseSize: trade.baseSize,
-          quoteSize: trade.quoteSize,
+          ...(trade.quoteSize === undefined ? {} : { quoteSize: trade.quoteSize }),
           ...(trade.quoteMint === undefined ? {} : { quoteMint: trade.quoteMint }),
           ...(trade.trader === undefined ? {} : { trader: trade.trader }),
           ...(trade.side === undefined ? {} : { side: trade.side }),

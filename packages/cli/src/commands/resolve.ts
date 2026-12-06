@@ -2,7 +2,7 @@ import { BackpackVenue, parseBackpackAssets, resolveToken, resolveWithOverrides 
 import { renderResolution, exitCodeFor } from "../resolve-cmd.js";
 import { describeSource, readAssetCache, writeAssetCache } from "../asset-cache.js";
 import { readFileSync } from "node:fs";
-import { type Args, fail } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runResolve(symbol: string, chain: string, assetsPath: string, json: boolean, cachePath: string, maxAgeSeconds: number): Promise<void> {
   let assets;
@@ -33,7 +33,7 @@ async function runResolve(symbol: string, chain: string, assetsPath: string, jso
     source,
   };
   if (json) {
-    process.stdout.write(JSON.stringify(view, null, 2) + String.fromCharCode(10));
+    process.stdout.write(serializeJson(view));
   } else {
     process.stdout.write(renderResolution(view) + String.fromCharCode(10));
   }

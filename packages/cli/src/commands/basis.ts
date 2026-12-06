@@ -1,3 +1,4 @@
+import { quoteDenomination } from "@bark/solana";
 import { BackpackVenue, JupiterSwapVenue, parseBackpackAssets, resolveToken } from "@bark/venues";
 import { parseDexScreenerPairs, summariseDexVenues } from "@bark/venues";
 import { baseSymbolOf, looksLikeMint, renderVenueSpread } from "../venues-cmd.js";
@@ -5,7 +6,7 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { basisSeriesLine, chainBasis, metricMismatch, parsePair, renderBasis, renderChainBasis, renderSeriesSummary, summarizeBasis, parseSeries, detectGaps, renderSeriesReport, type BasisSample } from "../basis.js";
 import { sampleFor } from "@bark/series";
 import { readSeriesFlags, runNotes } from "../series-cli.js";
-import { type Args, fail, bigintReplacer } from "./shared.js";
+import { type Args, fail, serializeJson } from "./shared.js";
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
@@ -25,7 +26,7 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
       expectedIntervalMs: 5000,
     });
     if (json) {
-      process.stdout.write(JSON.stringify({ summary: summarizeBasis(parsed.samples), gaps: detectGaps(parsed.samples), malformed: parsed.malformed }, null, 2) + String.fromCharCode(10));
+      process.stdout.write(serializeJson({ summary: summarizeBasis(parsed.samples), gaps: detectGaps(parsed.samples), malformed: parsed.malformed }));
       return;
     }
     process.stdout.write(report + String.fromCharCode(10));
@@ -88,7 +89,15 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
       const chainPrice = (Number(quote.outAmount) / 1e6) / (Number(quote.inAmount) / 1e9);
       const compared = chainBasis("SOL_USDC", venuePrice, chainPrice);
       if (json) {
-        process.stdout.write(JSON.stringify({ ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 }, capturedAt: new Date().toISOString() }, bigintReplacer, 2) + String.fromCharCode(10));
+        process.stdout.write(serializeJson({
+          ...compared, quote: { inAmount: quote.inAmount, outAmount: quote.outAmount, slippageBps: 50 },
+          // Quote metadata comes from the returned mint, not the requested pair.
+          quoteDenominations: {
+            inAmount: quoteDenomination(quote.inputMint),
+            outAmount: quoteDenomination(quote.outputMint, quote.outputMint === USDC_MINT ? 6 : undefined),
+          },
+          capturedAt: new Date().toISOString(),
+        }));
         return;
       }
       process.stdout.write(renderChainBasis(compared, { solIn: 1, slippageBps: 50 }, new Date().toISOString()) + String.fromCharCode(10));
@@ -96,7 +105,7 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
     }
     const basis = await venue.basis(parsed.base, parsed.quote);
     if (json) {
-      process.stdout.write(JSON.stringify({ ...basis, capturedAt: new Date().toISOString() }, null, 2) + String.fromCharCode(10));
+      process.stdout.write(serializeJson({ ...basis, capturedAt: new Date().toISOString() }));
       return;
     }
     process.stdout.write(renderBasis(basis, new Date().toISOString()) + String.fromCharCode(10));

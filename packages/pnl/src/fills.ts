@@ -31,6 +31,9 @@ export interface ExtractionResult {
   missingSide: number;
   /** Trades whose payload was not usable, e.g. a non-positive price or missing amounts. */
   malformed: number;
+  /** Trades excluded from totals because their cost/amount evidence was unknown or invalid.
+   * This is a subset of malformed, not an additional trade count. */
+  unknownCost: number;
 }
 
 /**
@@ -45,15 +48,34 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
   let missingTrader = 0;
   let missingSide = 0;
   let malformed = 0;
+  let unknownCost = 0;
 
   for (const event of events) {
+    if (typeof event !== "object" || event === null || typeof event.kind !== "string") {
+      malformed += 1;
+      continue;
+    }
     if (event.kind !== "trade") continue;
-    if (typeof event.payload !== "object" || event.payload === null || event.mint === undefined
+    if (typeof event.payload !== "object" || event.payload === null || Array.isArray(event.payload)) {
+      malformed += 1;
+      unknownCost += 1;
+      continue;
+    }
+    const payload = event.payload as Record<string, unknown>;
+    // Classify missing/invalid amount evidence before other malformed fields: absence is not zero.
+    // An explicitly unknown quote identity likewise cannot enter the legacy single-unit report.
+    if (typeof payload.baseSize !== "bigint" || payload.baseSize <= 0n
+      || typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n
+      || payload.quoteMint === "unknown") {
+      malformed += 1;
+      unknownCost += 1;
+      continue;
+    }
+    if (typeof event.mint !== "string" || event.mint.trim().length === 0
       || !Number.isFinite(event.blockTime) || event.blockTime <= 0) {
       malformed += 1;
       continue;
     }
-    const payload = event.payload as Record<string, unknown>;
     if (typeof payload.price !== "number" || !Number.isFinite(payload.price) || payload.price <= 0) {
       malformed += 1;
       continue;
@@ -64,11 +86,6 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
     }
     if (payload.side !== "buy" && payload.side !== "sell") {
       missingSide += 1;
-      continue;
-    }
-    if (typeof payload.baseSize !== "bigint" || payload.baseSize <= 0n
-      || typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n) {
-      malformed += 1;
       continue;
     }
     // Preserve the supplied evidence, never promote an unlabelled quote to SOL.
@@ -103,5 +120,5 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
     });
   }
 
-  return { fills, missingTrader, missingSide, malformed };
+  return { fills, missingTrader, missingSide, malformed, unknownCost };
 }

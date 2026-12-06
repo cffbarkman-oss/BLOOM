@@ -39,7 +39,8 @@ type MintTrades = {
 const intervals = Object.keys(INTERVAL_SECONDS) as Interval[];
 
 function chartTrade(row: EventEnvelope): Trade {
-  const payload = row.payload as TradePayload;
+  const payload = row.payload as TradePayload | { price: null };
+  if (payload.price === null) throw new Error("trade has an unknown quote price");
   // Retain exact supplied precision/mint evidence (null precision and absent precision are
   // both unknown in the existing candle contract). Malformed denominations are unavailable.
   if ((payload.quoteMint !== undefined && typeof payload.quoteMint !== "string") ||

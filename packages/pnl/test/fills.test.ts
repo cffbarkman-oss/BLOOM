@@ -79,7 +79,7 @@ test("incomplete or invalid trade amounts are counted instead of converted into 
   ];
   for (const amounts of malformedAmounts) {
     const result = fillsFromEvents([event({ payload: { ...attributed, ...amounts } })], WALLET);
-    assert.deepEqual(result, { fills: [], missingTrader: 0, missingSide: 0, malformed: 1 }, String(amounts.baseSize) + " / " + String(amounts.quoteSize));
+    assert.deepEqual(result, { fills: [], missingTrader: 0, missingSide: 0, malformed: 1, unknownCost: 1 }, String(amounts.baseSize) + " / " + String(amounts.quoteSize));
   }
 });
 
@@ -90,6 +90,7 @@ test("null and non-object trade payloads are counted without throwing", () => {
       missingTrader: 0,
       missingSide: 0,
       malformed: 1,
+      unknownCost: 1,
     });
   }
 });
@@ -97,7 +98,7 @@ test("null and non-object trade payloads are counted without throwing", () => {
 test("a null or non-string trader cannot produce an attributed fill", () => {
   for (const trader of [null, 1, {}]) {
     const result = fillsFromEvents([event({ payload: { price: 1, baseSize: 1n, quoteSize: 1n, trader, side: "buy" } })]);
-    assert.deepEqual(result, { fills: [], missingTrader: 1, missingSide: 0, malformed: 0 });
+    assert.deepEqual(result, { fills: [], missingTrader: 1, missingSide: 0, malformed: 0, unknownCost: 0 });
   }
 });
 

@@ -1,6 +1,6 @@
 import { PumpLaunchWatcher } from "@bark/pumpfun";
 import { join } from "node:path";
-import { type Args } from "./shared.js";
+import { type Args, serializeJson } from "./shared.js";
 
 async function runWatch(seconds: number, json: boolean): Promise<void> {
   const launches: string[] = [];
@@ -8,14 +8,14 @@ async function runWatch(seconds: number, json: boolean): Promise<void> {
     onLaunch: (launch) => {
       launches.push(launch.mint.toBase58());
       if (json) {
-        process.stdout.write(JSON.stringify({
+        process.stdout.write(serializeJson({
           signature: launch.signature,
           mint: launch.mint.toBase58(),
           symbol: launch.symbol,
           name: launch.name,
           curve: launch.bondingCurve.toBase58(),
           creator: launch.creator.toBase58(),
-        }) + String.fromCharCode(10));
+        }, 0));
         return;
       }
       process.stdout.write(

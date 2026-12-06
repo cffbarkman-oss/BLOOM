@@ -144,6 +144,7 @@ test("paper append chronology is preserved in fictional report-reader inputs inc
           assert.deepEqual(records.map(record => record.at), times.map(time => time / 1_000));
           assert.equal(new Set(records.map(record => record.id)).size, records.length);
           assert.deepEqual(records.map(record => record.id), [...records.map(record => record.id)].sort());
+          assert.deepEqual(records.map(record => record.reportSequence), times.map((_, index) => index));
           return pnl.portfolio(records, wallet, prices);
         },
         weightedAverageCost(records) {
