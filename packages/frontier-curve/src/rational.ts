@@ -29,3 +29,7 @@ export function ceil(a: Q): bigint {
   const quotient = a.numerator / a.denominator;
   return a.numerator % a.denominator > 0n ? quotient + 1n : quotient;
 }
+
+export function difference(a: Q, b: Q): Q {
+  return rational(a.numerator*b.denominator - b.numerator*a.denominator, a.denominator*b.denominator);
+}

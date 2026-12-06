@@ -1,0 +1,11 @@
+{
+  "policy": "exact-rational",
+  "gate": "G2",
+  "status": "pending external reviewer",
+  "requirements": [
+    {"path": "dbc-damm", "required": "Bind the deployed configuration and interval limits to the integer sqrt-price and liquidity fields. Reconcile executed buys, sells, final fill and net successor deposits including migration deductions."},
+    {"path": "launchlab-cpmm", "required": "Bind virtual reserves to the deployed configuration and verify native integer rounding, final-fill threshold and net successor deposits against coherent execution evidence."},
+    {"scope": "F1 oracle", "required": "Compare against the independently authored wave4-136 oracle after rebase."},
+    {"scope": "G2 review", "required": "Two independent reviewers including a non-GPT reviewer, with qualified named human coverage for fund-moving, authority and recovery boundaries."}
+  ]
+}

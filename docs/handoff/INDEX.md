@@ -201,7 +201,8 @@ Code written and tests passing do not establish independent review or production
 | [astra-A36](astra-A36-store-multiprocess-crash-harness.md) | 2026-12-06 | `4c90368` | unknown / unknown / unknown / unknown | pass-with-limitations — both synthetic crash workloads passed. Independent G3 and G5 review and operational database qualification remain open. |
 | [astra-A37](astra-A37-f9-wallet-localnet-e2e.md) | 2026-12-06 | `812b4da` | unknown / unknown / unknown / unknown | pass-with-limitations — the scripted external wallet exercises scoped signing on a private validator. Q02 and independent G8 qualification remain open. |
 | [astra-A38](astra-A38-ui-api-client-a11y-tooling.md) | 2026-12-06 | `9869a26` | unknown / unknown / unknown / unknown | pass-with-limitations — synthetic contract and browser coverage is implemented. Independent static and human accessibility reviews remain open. |
-| [astra-A41](astra-A41-owner-decisions-record.md) | 2026-12-06 | pending runner commit | 4,222 / 4,083 / 139 / 0 | pass-with-limitations — all 28 answers are recorded. The canonical recon register migration needs a scope grant. |
+| [astra-A41](astra-A41-owner-decisions-record.md) | 2026-12-06 | `676f6a2` | 4,222 / 4,083 / 139 / 0 | pass-with-limitations — all 28 answers are recorded. The canonical recon register migration needs a scope grant. |
+| [astra-A63](astra-A63-f1-select-policy-r.md) | 2026-12-06 | pending runner commit | 4,224 / 4,085 / 139 / 0 | pass-with-limitations — Config A uses R and both synthetic adapters require exact initialization disclosures. Native evidence and independent review remain outstanding. |
 
 ## Skip records
 

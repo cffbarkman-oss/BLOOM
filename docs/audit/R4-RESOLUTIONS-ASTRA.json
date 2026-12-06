@@ -5,5 +5,14 @@
     "disposition": "fixed (decision N9 recorded)",
     "evidence": ["docs/frontier/BLOCKING-QUESTIONS.md", "packages/simulate/test/honeypot.test.ts", "apps/web/test/screens.test.ts", "apps/web/src/app.tsx"],
     "commit": "self"
+  },
+  {
+    "id": "Q01/O3",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "packages/frontier-curve/test/qualification.synthetic.test.ts",
+      "docs/frontier/F1-QUALIFICATION.json"
+    ],
+    "commit": "self"
   }
 ]

@@ -1,6 +1,6 @@
 # F1 reserve policies for Configuration A
 
-All amounts below are synthetic base units in the test profile with zero trade fees. Both policies use the fixed supply of 1,000,000,000,000,000, a sale allocation of 800,000,000,000,000 and a successor allocation of 200,000,000,000,000. The target principal is 25,000,000,000. G2 and Q01/O3 remain open.
+All amounts below are synthetic base units in the test profile with zero trade fees. Both policies use the fixed supply of 1,000,000,000,000,000, a sale allocation of 800,000,000,000,000 and a successor allocation of 200,000,000,000,000. The target principal is 25,000,000,000. Charlie selected R for Config A on 6 December 2026. Both assets use six decimals in this cohort. G2 is pending external reviewer.
 
 | Preferred one-shot buy | ExactRationalPolicy | ConservativeIntegerPolicy |
 | --- | ---: | ---: |
@@ -17,6 +17,19 @@ All amounts below are synthetic base units in the test profile with zero trade f
 For sale S, successor tokens B and quote target R, the exact policy solves x = S²/(S−B) and y = RB/(S−B). The integer policy floors x and ceils y. The former needs a rational state contract for fractional seeds. The latter fits integer reserves and requires disclosure of the endpoint discrepancy. At the unchanged principal target the integer curve leaves 16,001 sale units unsold. Completing the sale consumes three additional buyer quote units. Their ownership remains open.
 
 Both policies settle hypothetical trades in integer units. Each state projects its deviation vector by finishing the remaining sale in one exact-output buy. The cross-product uses the reduced target price denominator and numerator. It measures price parity. The pricing invariant uses the separate reserve product xy. Earlier rounded trades can increase xy and terminal backing under either policy. Neither the one-shot residual nor the spot price bounds cumulative drift. Progress measures the fraction of sale inventory sold. It confers no migration authority.
+
+## Atomic-unit disclosure
+
+The Config A test engine selects exact rational opening reserves. The integer engine remains a comparison strategy. For either adapter path, `venueConfigurations[path](params, disclosed?)` evaluates its opening configuration. The first call returns the computed disclosure with `admitted: false`. Resubmission admits the synthetic initialization only when every field matches a freshly computed record. Invalid field widths throw before admission.
+
+The record includes the path, test profile, synthetic label, configuration (including decimal scales and quote identity), encoded fields, ideal and decoded effective reserves, and three signed differences. Token and quote differences are effective minus ideal in atomic units. For reduced ideal opening price n/d, the price cross-product is d × effective quote − n × effective tokens. Each difference is a reduced bigint numerator over a positive bigint denominator. Actual opening quote backing is zero.
+
+| Synthetic adapter | Integer initialization | Effective reserve reconstruction |
+| --- | --- | --- |
+| LaunchLab virtual constant product | Positive u64 base = floor(x), quote = ceil(y) | The two integer fields are the reserves. At the cohort opening the differences are −2/3 token atom, +2/3 quote atom and +85334 cross-product units. |
+| DBC single interval | For scale H = 2⁶⁴, positive u128 P = floor(H √(y/x)), L = floor(xP) | Effective tokens = L/P and quote = LP/H². The disclosure measures both quantization steps. |
+
+A zero-fee one-shot model graduation has 200 million pool tokens and 25 thousand quote. For each initial debit from 1 to 64 quote atoms, buying and immediately selling the full receipt leaves one quote atom of actual backing. Finishing that history yields four quote atoms above target. Disclosing the opening conversion grants no authority to allocate a surplus or migrate balances. Native venue evidence and independent sign-off are tracked in the [qualification manifest](F1-QUALIFICATION.json).
 
 ## Per-trade differences
 

@@ -247,3 +247,4 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-wallet/ | 53d4dde863aa6621830f1d7057158b7b896f3a795b269555b811098dc7017299 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
 | whole:packages/frontier-localnet/ | 54f60f94bca5a76e7b15c936f21cedc608c27b6757b2aa106b657a2e28cfcc37 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
 | whole:packages/frontier-settlement/ | 418b4f807313137ce89df02bfbaab8dba68f401d25f0cacaece574aa476dc214 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
+| whole:packages/frontier-curve/ | e6efb0f4a9616bf56e8afec1c2b2c4cdb333376fc615bef33f4d55940784537c | self | A63 select R and verify both synthetic venue initialization disclosures | frontier review: pending |

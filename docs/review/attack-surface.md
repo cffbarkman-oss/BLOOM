@@ -1020,6 +1020,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-compliance/src/review.ts](../../packages/frontier-compliance/src/review.ts) | `JSON.stringify` |
 | [packages/frontier-curve/src/corpus.ts](../../packages/frontier-curve/src/corpus.ts) | `validate` |
 | [packages/frontier-curve/src/engine.ts](../../packages/frontier-curve/src/engine.ts) | `BigInt` |
+| [packages/frontier-curve/src/qualification.synthetic.ts](../../packages/frontier-curve/src/qualification.synthetic.ts) | `encodeOpening` |
 | [packages/frontier-fees/src/quote.ts](../../packages/frontier-fees/src/quote.ts) | `BigInt` |
 | [packages/frontier-fees/src/store.ts](../../packages/frontier-fees/src/store.ts) | `BigInt` |
 | [packages/frontier-fees/src/waterfall.ts](../../packages/frontier-fees/src/waterfall.ts) | `validate` |
