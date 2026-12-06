@@ -53,5 +53,93 @@
     "partId": "R3-G2-003",
     "statusSource": "docs/audit/R3-REVIEW-G2.md#findings-and-required-follow-up",
     "commit": null
+  },
+  {
+    "id": "R3-G3-001",
+    "severity": "medium",
+    "title": "Incomplete independent F3 review binding and refusal matrix",
+    "files": [
+      "packages/frontier-fees/src/quote.ts:29",
+      "packages/frontier-fees/src/terms.ts:36",
+      "packages/frontier-fees/test/fixtures.synthetic.ts:35",
+      "packages/frontier-fees/test/store.synthetic.test.ts:68"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-001",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G3-002",
+    "severity": "medium",
+    "title": "Incomplete F3 concurrent history and durable recovery qualification",
+    "files": [
+      "packages/frontier-fees/src/store.ts:135",
+      "packages/frontier-fees/test/store-contract.synthetic.ts:6",
+      "packages/frontier-fees/test/store.synthetic.test.ts:14",
+      "docs/frontier/fees-and-consent.md:755"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-002",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G3-003",
+    "severity": "medium",
+    "title": "F3 SQL reservation template does not express full lifecycle and durable parity",
+    "files": [
+      "packages/frontier-fees/sql/0001_f3_consent.sql:70",
+      "packages/frontier-fees/src/store.ts:188"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-003",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G3-004",
+    "severity": "medium",
+    "title": "Incomplete independent Table A–D witness and qualification coverage",
+    "files": [
+      "packages/frontier-fees/test/waterfall.synthetic.test.ts:9",
+      "packages/frontier-fees/test/vectors.synthetic.ts:1",
+      "packages/frontier-fees/test/fixtures.synthetic.ts:23",
+      "scripts/frontier-fees-kit.synthetic.mjs:9",
+      "docs/frontier/fees-and-consent.md:665"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-004",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G3-005",
+    "severity": "medium",
+    "title": "Table C expense projection omits separately borne withheld output expense",
+    "files": [
+      "packages/frontier-fees/src/outcome.ts:27",
+      "packages/frontier-fees/test/waterfall.synthetic.test.ts:53",
+      "docs/frontier/fees-and-consent.md:722"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-005",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
+    "commit": null
   }
 ]
