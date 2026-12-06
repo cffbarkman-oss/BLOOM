@@ -191,8 +191,14 @@ The A36 process-crash test writes synthetic consent checkpoints, fixture identit
 Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/frontier-*`, `apps/web`, `scripts/frontier*`) were registered mechanically when that work was rebased onto wave 3 (stateful frontier-ledger and frontier-wallet files under the closest existing group, everything else as `nonstore`). That is a tripwire registration, not a store review: the frontier packages' storage and field review remains open under F14-21 / Q05 / Q08 and must be done by a reviewer.
 
 
+S112 adds a standalone static SQL lint as `nonstore`: its collections
+are temporary schema inventories and not retained person-linked data.
+The root migration baseline and runner are deferred; no database or
+durable migration journal is added.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
+| `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
 | `alerts` | `packages/alerts/sql/0001_liquidity_state.sql` | `572e5be4c851e8c4-194d2256f64c98b0-1259525b99e3e38e-213102bf8c778ed5` |
 | `alerts` | `packages/alerts/sql/0002_engine_state.sql` | `445e9d673d7c9bcc-612806002119e8ca-04d80c34427827f9-3331b341a76a8e5d` |
 | `alerts` | `packages/alerts/sql/0003_delivery_log.sql` | `a253015bfdd30774-6199271196b30269-4b6c74cac808a753-ca246cf3f45b8737` |

@@ -19,7 +19,10 @@ reference migration for one repository/record family. Where historical
 `migrations/` SQL exists (project, ledger, community, market), the new
 `sql/` is an alternative reference, **not** an upgrade of or additional
 migration to apply on top of those tables. The historical SQL remains
-unchanged. Use neither in production without Q08 and qualified migrations.
+unchanged. S112 adds standalone candidate lint and reference inventory tests;
+the ordered root baseline and runner are blocked by the change-scope guard.
+See [recon SQL migration conventions](sql-migrations.md). Use no track in
+production without Q08 and qualified migrations.
 
 | Package / store | SQL reference (in package `sql/`) | Mutation and identity contract | Current contract runs |
 | --- | --- | --- | --- |

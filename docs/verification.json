@@ -186,6 +186,11 @@
       "fails": "malformed migration identities, missing primary keys or parity policy/protections, destructive migration statements, nonexact base-unit types, or literal repository mutations of append-only tables"
     },
     {
+      "command": "node --test --test-reporter=tap scripts/sql-migrations-inventory.synthetic.test.mjs scripts/sql-lint.synthetic.test.mjs",
+      "proves": "the package SQL reference inventory contains the pinned paths and tables; synthetic candidates exercise the standalone SQL convention lint",
+      "fails": "missing or unexpected reference paths or tables, or a lint regression"
+    },
+    {
       "command": "node scripts/privacy-data-map.mjs",
       "proves": "storage evidence in workspace source and SQL matches the reviewed data map and synthetic runtime inventory",
       "fails": "missing or stale registration, changed storage surface, or inconsistent retention key or model disposition"

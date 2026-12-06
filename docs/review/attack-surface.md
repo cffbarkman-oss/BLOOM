@@ -409,6 +409,9 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/source-probe.mjs](../../scripts/source-probe.mjs)
 - [scripts/source-rows.mjs](../../scripts/source-rows.mjs)
 - [scripts/sources-check.mjs](../../scripts/sources-check.mjs)
+- [scripts/sql-lint.mjs](../../scripts/sql-lint.mjs)
+- [scripts/sql-lint.synthetic.test.mjs](../../scripts/sql-lint.synthetic.test.mjs)
+- [scripts/sql-migrations-inventory.synthetic.test.mjs](../../scripts/sql-migrations-inventory.synthetic.test.mjs)
 - [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs)
 - [scripts/supply-chain.test.mjs](../../scripts/supply-chain.test.mjs)
 - [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs)
@@ -720,6 +723,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs) | `docs/serve-flags.json`, `docs/serve-flags.md` |
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `events.jsonl` |
 | [scripts/sources-check.mjs](../../scripts/sources-check.mjs) | `docs/research/bark-map.md` |
+| [scripts/sql-lint.mjs](../../scripts/sql-lint.mjs) | `data` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `.package-lock.json`, `package-lock.json`, `package.json` |
 | [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs) | `package.json` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `docs/claims.json`, `docs/unverified.json` |
@@ -1278,6 +1282,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/skip-record.mjs](../../scripts/skip-record.mjs) | `parseSkipRecord`, `sanitize`, `validateSkipCommit` |
 | [scripts/source-probe.mjs](../../scripts/source-probe.mjs) | `URL` |
 | [scripts/source-rows.mjs](../../scripts/source-rows.mjs) | `URL`, `parseSourceRows` |
+| [scripts/sql-lint.mjs](../../scripts/sql-lint.mjs) | `JSON.stringify` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `JSON.parse`, `JSON.stringify`, `scan` |
 | [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs) | `JSON.parse` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `JSON.parse` |
