@@ -109,7 +109,7 @@
   {
     "id": "R3-G3-004",
     "severity": "medium",
-    "title": "Incomplete independent Table A–D witness and qualification coverage",
+    "title": "Incomplete independent Table A\u2013D witness and qualification coverage",
     "files": [
       "packages/frontier-fees/test/waterfall.synthetic.test.ts:9",
       "packages/frontier-fees/test/vectors.synthetic.ts:1",
@@ -212,6 +212,107 @@
     "status": "open",
     "partId": "R3-G4-004",
     "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G5-001",
+    "severity": "medium",
+    "title": "F5 contract-kit leaves twelve accounting and authority witnesses deferred",
+    "files": [
+      "packages/ledger/test-kit/index.ts:169",
+      "scripts/frontier-ledger-kit.synthetic.mjs:73",
+      "docs/frontier/claims-ledger.md:594",
+      "docs/frontier/claims-ledger.md:674",
+      "packages/ledger/test/stubs.test.ts:56"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-001",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G5-002",
+    "severity": "medium",
+    "title": "Incomplete independent F5 conservation, period-edge and full-history qualification",
+    "files": [
+      "packages/frontier-ledger/src/session.ts:205",
+      "packages/frontier-ledger/src/session.ts:238",
+      "packages/frontier-ledger/test/accounting.test.ts:60",
+      "packages/frontier-ledger/test/accounting.test.ts:98",
+      "packages/frontier-ledger/test/oracle.synthetic.test.ts:12",
+      "docs/frontier/claims-ledger.md:630",
+      "docs/frontier/claims-ledger.md:674"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-002",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G5-003",
+    "severity": "medium",
+    "title": "F5 independent state-changing role and qualified evidence matrix incomplete",
+    "files": [
+      "packages/frontier-ledger/src/session.ts:130",
+      "packages/frontier-ledger/src/session.ts:178",
+      "packages/frontier-ledger/src/session.ts:310",
+      "packages/frontier-ledger/src/session.ts:353",
+      "packages/frontier-ledger/test/compliance.synthetic.test.ts:6",
+      "packages/frontier-ledger/test/payment-review.synthetic.test.ts:9",
+      "docs/frontier/claims-ledger.md:594"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-003",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G5-004",
+    "severity": "medium",
+    "title": "F5 snapshot-plus-tail and durable authority recovery contract incomplete",
+    "files": [
+      "packages/frontier-ledger/src/replay.ts:51",
+      "packages/frontier-ledger/src/replay.ts:94",
+      "packages/frontier-ledger/src/replay.ts:124",
+      "packages/frontier-ledger/src/session.ts:423",
+      "packages/frontier-ledger/test/history.synthetic.test.ts:26",
+      "docs/frontier/claims-ledger.md:529"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-004",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G5-005",
+    "severity": "medium",
+    "title": "F5 full scoped-read and F10 delivery qualification absent",
+    "files": [
+      "packages/frontier-ledger/src/delivery.synthetic.ts:10",
+      "packages/frontier-ledger/src/session.ts:364",
+      "scripts/frontier-ledger-kit.synthetic.mjs:60",
+      "packages/ledger/src/status.ts:1",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:309",
+      "docs/frontier/claims-ledger.md:674"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-005",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
     "commit": null
   }
 ]

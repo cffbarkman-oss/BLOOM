@@ -53,7 +53,7 @@
     "partId": "F13-ASTRA-001",
     "statusSource": "docs/handoff/astra-A24-f13-fixes-ledger.md",
     "commit": "self",
-    "reviewStatus": "pending independent review"
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-92)"
   },
   {
     "id": "F13-ASTRA-002",
@@ -154,7 +154,7 @@
     "partId": "F13-ASTRA-007",
     "statusSource": "docs/handoff/astra-A24-f13-fixes-ledger.md",
     "commit": "self",
-    "reviewStatus": "pending independent review"
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-92)"
   },
   {
     "id": "F13-ASTRA-008",
