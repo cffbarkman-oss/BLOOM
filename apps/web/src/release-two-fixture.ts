@@ -1,4 +1,6 @@
 // The loopback host owns the repositories, viewer binding and visibility projection.
+import { fixtureEnvelope } from "./fixture-envelope.synthetic.js";
+import { scenarioObservation } from "./observation.synthetic.js";
 import { listingHistory } from "./listing-history.synthetic.js";
 import { SocialBackend, type CommunityIdentity } from "@bark/community";
 import { createEvidenceBundle, evidence } from "@bark/evidence";
@@ -83,7 +85,7 @@ export function releaseTwoFixture() {
   requireAssumption("ASSUME-Q14-OFF");
   requireAssumption("ASSUME-Q09-NO-CALIBRATION-SOURCE");
   const market = marketFixture(), social = socialFixture(), paper = paperArchive();
-  return async (url:URL):Promise<unknown>=>{
+  const read = async (url:URL):Promise<unknown>=>{
     const params = url.searchParams;
     const allowed = url.pathname.endsWith("/quote") ? ["amount","inputMint","outputMint","network"] :
       url.pathname==="/market/search" ? ["q","sort","limit"] : url.pathname==="/market/discovery" ? ["sort","limit"] : [];
@@ -118,9 +120,19 @@ export function releaseTwoFixture() {
       case "/social/profiles/fixture-author":return social.profile();
       case "/social/moderation":return social.actions();
       case "/social/appeals":return social.appeals();
+      case "/fixtures/stale.synthetic.json":
+      case "/fixtures/partial.synthetic.json": {
+        const {results} = market.search("", "recency", 50);
+        const fresh = {observedAt: seconds, examined: results.length, total: results.length};
+        return scenarioObservation(fresh, url.pathname === "/fixtures/stale.synthetic.json" ? "stale" : "partial");
+      }
       case "/fixtures/paper":return paper;
       case "/fixtures/listing-history.synthetic.json":return listing ?? requireDecision("Q07");
       default:return null;
     }
+  };
+  return async (url: URL) => {
+    const data = await read(url);
+    return data === null ? null : fixtureEnvelope(url, profile, data);
   };
 }

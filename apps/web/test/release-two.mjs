@@ -108,3 +108,35 @@ test("every release-two screen retains disclosures throughout the read-state mat
     }
   }
 });
+
+test("scenario feedback follows the observation and withholds a mislabeled fresh fixture", async t => {
+  const server=fixtureServer();
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const browser=await chromium.launch();
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  const origin="http://127.0.0.1:"+server.address().port;
+  await page.goto(origin+"/#market");
+  async function select(condition) {
+    await page.getByRole("button",{name:"Preview details"}).click();
+    await page.getByLabel("Fixture read condition").selectOption(condition);
+    await page.getByRole("button",{name:"Close",exact:true}).click();
+  }
+  await select("partial");
+  await page.getByRole("status").filter({hasText:"Examined 2 / unknown"}).waitFor();
+  assert.match(await page.locator("header").innerText(),/Demo · Synthetic/);
+  await select("stale");
+  await page.getByRole("status").filter({hasText:"2026-12-02T14:00:00.000Z"}).waitFor();
+  await select("archive");
+  const {fixtureEnvelope} = await import("../dist/src/fixture-envelope.synthetic.js");
+  await page.route("**/fixtures/stale.synthetic.json", async route => {
+    const fresh={observedAt:Date.parse("2026-12-03T14:00:00Z")/1000,examined:2,total:2};
+    const body=await fixtureEnvelope(new URL(route.request().url()),"test",fresh);
+    await route.fulfill({json:body,headers:{"x-bark-synthetic":"true"}});
+  });
+  await select("stale");
+  await page.getByRole("alert").filter({hasText:"Fixture record unavailable"}).waitFor();
+  assert.doesNotMatch(await page.getByRole("main").innerText(),/Its age exceeds|Listed project snapshot/);
+  assert.doesNotMatch(await page.locator("header").innerText(),/Synthetic/);
+});

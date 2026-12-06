@@ -8,7 +8,7 @@ import { Amount, EvidenceChip, InfoDialog, ReadBoundary, ReadTable, Search, Stat
 import { readExamples, ReadStatus, type Example } from "./read-status.js";
 import { ReleaseScreen, titles, type Page } from "./screens.js";
 
-import { isReleaseTwo, PaperBanner, ReleaseTwoScreen } from "./release-two.js";
+import { isReleaseTwo, PaperBanner, ReleaseTwoScreen, ScenarioObservation } from "./release-two.js";
 
 const densities = ["Simple", "Balanced", "Advanced"] as const;
 type Density = typeof densities[number];
@@ -118,7 +118,8 @@ export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
   }
   return <div data-density={density}><a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById("content")?.focus(); }}>Skip to content</a>
     <header><span className="brand"><b aria-hidden="true">✦</b> Bark</span><span>Night Orchard</span>
-      <span className="scope">Simulation · {page==="paper" || page==="practice" ? "Paper" : snapshot?.mode ?? "Demo"} · Synthetic</span></header>
+      <span className="scope">Simulation · {page==="paper" || page==="practice" ? "Paper" : snapshot?.mode ?? "Demo"}{isReleaseTwo(page)
+        ? <span className="r2-synthetic-badge"> · Synthetic</span> : read.status === "ready" && read.data.synthetic && " · Synthetic"}</span></header>
     <div className="layout"><aside><nav aria-label="Workspace"><a href="#register" aria-current={page==="register" ? "page" : undefined}>Project register</a>
       {(["studio","activity","account","support","market"] as const).map(key=><a href={"#"+key} key={key} aria-current={page===key ? "page" : undefined}>{titles[key]}</a>)}
       <a href="#reference" aria-current={page==="reference" ? "page" : undefined}>Read model reference</a></nav>
@@ -139,14 +140,16 @@ export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
         {(page==="paper" || page==="practice") && <PaperBanner/>}
         {offline && <StateBanner state="stale">Offline. Historical synthetic records only. No requests queued.</StateBanner>}
         {page==="terminal" && <p role="note">Non-binding route preview · Simulation only</p>}
-        {page!=="missing" && <ReadStatus example={example} page={page}/>}
+        {isReleaseTwo(page) && (example==="partial" || example==="stale") ?
+          offline ? <ReadStatus example="offline" page={page}/> :
+          <ScenarioObservation key={JSON.stringify([page,example])} page={page} condition={example}/> : page!=="missing" && <ReadStatus example={example} page={page}/>}
         <ReadBoundary key={page}>{!showRecords ? null : page==="missing" ? <p>Screen unavailable.</p> : page==="reference" ? <Reference/> : page!=="register" ? null : read.status==="ready" ? <Register data={read.data} select={selectProject} filters={filters} change={changeFilters}/> :
           <StateBanner state={read.status==="error" ? "error" : "loading"}>Discovery observation {read.status==="error" ? "unavailable." : "requested."}</StateBanner>}</ReadBoundary>
         <ReadBoundary key={JSON.stringify([generation,project])}><ReleaseScreen available={!offline && example==="archive"} page={page==="missing" || (!showRecords && page!=="review") ? "reference" : page} project={project}
           stage={(read.status==="ready" && read.data.evidence.state==="observed" && read.data.evidence.value.items.find(row=>row.id===project)?.facts.stage.value) || "Unknown"}/></ReadBoundary>
         {page==="review" && example==="archive" && !offline && <TransferExample key={generation} port={fixtureConsent}/>}
         {showRecords && page!=="register" && <ScreenWitness key={JSON.stringify([page,generation,project])} page={page} project={project}/>}
-        {isReleaseTwo(page) && showRecords && !offline && example!=="offline" && <ReadBoundary key={JSON.stringify([page,generation,project,example])}>
+        {isReleaseTwo(page) && !offline && example==="archive" && <ReadBoundary key={JSON.stringify([page,generation,project,example])}>
           <ReleaseTwoScreen page={page} project={project} select={selectProject}/></ReadBoundary>}
         <Toast message={notice}/></main></div></div>;
 }

@@ -2,11 +2,13 @@
 import "./r1-devnet-smoke.mjs";
 import assert from "node:assert/strict";
 import { BarkApiClient } from "@bark/api-client";
+import { unwrapFixture } from "../../apps/web/dist/src/fixture-envelope.synthetic.js";
 import { fixtureServer } from "../../apps/web/dist/src/preview.js";
 const server=fixtureServer();
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 try {
-  const client=new BarkApiClient("http://127.0.0.1:"+server.address().port);
+  const client=new BarkApiClient("http://127.0.0.1:"+server.address().port, async (url, init) =>
+    unwrapFixture(await fetch(url, init), new URL(url)));
   const catalog=await client.request("GET /market/discovery",{});
   assert.equal(catalog.state,"observed");
   assert.ok(catalog.results.length>0 && catalog.results.every(row=>row.listing.value?.admission.reason==="bark-origin-observed"));

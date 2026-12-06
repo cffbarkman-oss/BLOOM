@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import fc from "fast-check";
-import { SyntheticTermsReview, retentionReview } from "../src/review.js";
+import { SyntheticTermsReview, checkSyntheticAcceptance, retentionReview } from "../src/review.js";
 
 const fixture = Object.freeze({ synthetic: true, subject: "subject-A",
   terms: Object.freeze({ scope: "simulated-quote-A", hash: "a".repeat(64), version: "V1" }),
@@ -14,7 +14,7 @@ test("consent prerequisite binds the accepted document, version, subject and sco
   const store = new SyntheticTermsReview(() => now);
   const { terms, subject } = fixture;
   assert.throws(() => store.requireBeforeConsent(subject, terms), /terms-acceptance-required/);
-  assert.deepEqual(store.accept(subject, terms, terms), { subject, ...terms, acceptedAt: 100n });
+  assert.deepEqual(store.accept(subject, terms, terms), { synthetic: true, lane: "synthetic", profile: "test", subject, ...terms, acceptedAt: 100n });
   store.requireBeforeConsent(subject, terms);
   assert.throws(() => store.requireBeforeConsent("subject-B", terms), /terms-acceptance-required/);
   for (const change of [{ scope: "simulated-quote-B" }, { version: "V2" }, { hash: "b".repeat(64) }]) {
@@ -70,5 +70,27 @@ test("the public F14 entry refuses activation and fixture review is test-only", 
       assert.notEqual(internal.status, 0);
       assert.match(internal.stderr, /OwnerDecisionPending/);
     }
+  }
+});
+
+test("detached synthetic receipt is immutable and refused by every non-test evaluator", () => {
+  const {subject, terms} = fixture;
+  const receipt = new SyntheticTermsReview(() => 1n).accept(subject, terms, terms);
+  assert.ok(Object.isFrozen(receipt));
+  for (const change of [{profile:"devnet"}, {lane:"recorded"}, {synthetic:false}]) {
+    assert.throws(() => checkSyntheticAcceptance({...receipt, ...change} as typeof receipt, subject, terms, 1n),
+      /terms-acceptance-required/);
+  }
+  const file = new URL("../src/review.js", import.meta.url).href;
+  const wire = JSON.stringify({...receipt, acceptedAt: "1"});
+  const body = `const {checkSyntheticAcceptance} = await import(${JSON.stringify(file)});
+    const receipt = ${wire}; receipt.acceptedAt = BigInt(receipt.acceptedAt);
+    checkSyntheticAcceptance(receipt, receipt.subject, receipt, 1n);`;
+  for (const profile of ["test","devnet","localnet","production"]) {
+    const run = spawnSync(process.execPath, ["--input-type=module","-e",body], {
+      env:{BARK_FRONTIER_PROFILE:profile}, encoding:"utf8"
+    });
+    if (profile === "test") assert.equal(run.status, 0, run.stderr);
+    else { assert.notEqual(run.status, 0); assert.match(run.stderr, /OwnerDecisionPending/); }
   }
 });

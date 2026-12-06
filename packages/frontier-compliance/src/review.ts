@@ -15,6 +15,9 @@ export interface Terms {
 }
 
 export interface Acceptance extends Terms {
+  readonly synthetic: true;
+  readonly lane: "synthetic";
+  readonly profile: "test";
   readonly subject: string;
   readonly acceptedAt: bigint;
 }
@@ -23,6 +26,17 @@ function valid(terms: Terms): boolean {
   return typeof terms.scope === "string" && terms.scope.trim().length > 0
     && typeof terms.version === "string" && terms.version.trim().length > 0
     && typeof terms.hash === "string" && /^[a-f0-9]{64}$/.test(terms.hash);
+}
+
+// Only this module's store supplies a record to the consent prerequisite.
+export function checkSyntheticAcceptance(record: Acceptance | undefined, subject: string, current: Terms, now: bigint, grantedAt?: bigint): void {
+  testProfile();
+  if (!record || record.synthetic !== true || record.profile !== "test" || record.lane !== "synthetic"
+    || !valid(current) || record.subject !== subject || record.scope !== current.scope
+    || record.version !== current.version || record.hash !== current.hash
+    || typeof now !== "bigint" || (grantedAt !== undefined && typeof grantedAt !== "bigint")
+    || typeof record.acceptedAt !== "bigint" || record.acceptedAt < 0n || record.acceptedAt > now
+    || (grantedAt !== undefined && record.acceptedAt > grantedAt)) throw Error("terms-acceptance-required");
 }
 
 export class SyntheticTermsReview {
@@ -39,19 +53,19 @@ export class SyntheticTermsReview {
   }
 
   accept(subject: string, presented: Terms, current: Terms): Acceptance {
+    testProfile();
     if (typeof subject !== "string" || !subject.trim() || !valid(current)
       || presented.scope !== current.scope || presented.version !== current.version
       || presented.hash !== current.hash) throw Error("terms-mismatch");
     const { scope, version, hash } = current;
-    const record = Object.freeze({ subject, scope, version, hash, acceptedAt: this.#now() });
+    const record = Object.freeze({ synthetic: true, lane: "synthetic", profile: "test", subject, scope, version, hash, acceptedAt: this.#now() });
     this.#records.set(JSON.stringify([subject, scope]), record);
     return record;
   }
 
   requireBeforeConsent(subject: string, current: Terms, grantedAt?: bigint): void {
     const record = this.#records.get(JSON.stringify([subject, current.scope]));
-    if (!record || !valid(current) || record.version !== current.version || record.hash !== current.hash
-      || record.acceptedAt > this.#now() || (grantedAt !== undefined && record.acceptedAt > grantedAt)) throw Error("terms-acceptance-required");
+    checkSyntheticAcceptance(record, subject, current, this.#now(), grantedAt);
   }
 }
 

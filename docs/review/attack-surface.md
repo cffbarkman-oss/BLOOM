@@ -827,7 +827,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `fetch((constructed or configured))` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `fetch(endpoint)` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `fetch((constructed or configured))` |
-| [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `listen(0, bind: 127.0.0.1)` |
+| [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `fetch(url)`, `listen(0, bind: 127.0.0.1)` |
 | [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `fetch(endpoint)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `fetch(source)` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `fetch((constructed or configured))` |
@@ -1174,6 +1174,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `.json`, `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `.json`, `JSON.stringify` |
+| [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `URL` |
 | [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/recorded-candidates.mjs](../../scripts/frontier/recorded-candidates.mjs) | `URL` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |

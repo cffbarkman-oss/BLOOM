@@ -66,3 +66,4 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A23c](../handoff/astra-A23c-localnet-harness-rework.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | A12b controller fixture on loopback. Independent G7b infrastructure review remains open. |
 | [A24](../handoff/astra-A24-f13-fixes-ledger.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | Synthetic ledger recovery and provenance in the test profile. G5 open. |
 | [A25](../handoff/astra-A25-f13-fixes-f11-measurement.md) | ASSUME-Q04-NONE | Synthetic F11 measurement only. G8 open. |
+| [A26](../handoff/astra-A26-f13-fixes-provenance-ui-compliance.md) | ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | Synthetic preview and terms receipts. G9 and G10 open. |

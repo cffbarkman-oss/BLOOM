@@ -120,7 +120,14 @@ export class InMemorySerializableStore implements ConsentReservationStore {
     this.#events = structuredClone(snapshot.events);
     this.#highTime = snapshot.highTime;
   }
-  history() {
+  // Keep the emitted history contract stable across changes to imported receipt types.
+  history(): (Reservation | Terminal | Conflict | Quarantine | {
+    profile: "unknown";
+    type: "conflict";
+    operation: string;
+    disputed: Terminal;
+    synthetic?: never;
+  })[] {
     return structuredClone(this.#events.map(event =>
       event.type === "conflict" && event.profile === undefined
         ? { ...event, profile: "unknown" as const }

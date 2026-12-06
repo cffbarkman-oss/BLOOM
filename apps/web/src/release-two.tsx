@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { BarkApiClient, type MarketProject, type MarketSearch, type ResearchCoverage, type ResearchFreshness, type ResearchModelCard } from "@bark/api-client";
+import { unwrapFixture, type FixtureEnvelope } from "./fixture-envelope.synthetic.js";
+import { observationState, type Condition, type ArchiveObservation } from "./observation.synthetic.js";
 import { StateBanner } from "./components.js";
 import type { listingHistory } from "./listing-history.synthetic.js";
 import type { PaperArchive } from "./release-two-fixture.js";
@@ -18,24 +20,28 @@ function Links({pages}:{pages:Screen[]}) {
   return <nav className="related" aria-label="Release two destinations">{pages.map(page=>
     <a key={page} href={"#"+page}>{releaseTwoTitles[page]}</a>)}</nav>;
 }
-async function fixtureFetch(url:RequestInfo|URL, init?:RequestInit) {
-  const response = await fetch(url,{...init,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
-  if (response.ok && response.headers.get("x-bark-synthetic")!=="true") throw Error("Source qualification missing");
-  return response;
-}
-function Read<T>({load,children}:{load:(client:BarkApiClient,signal:AbortSignal)=>Promise<T>;children:(data:T)=>ReactNode}) {
-  const [result,set] = useState<{data:T}|{failed:true}|null>(null);
+type FixtureRead = (url: string | URL, init?: RequestInit) => Promise<Response>;
+function Read<T>({load,children}:{load:(client:BarkApiClient,signal:AbortSignal,read:FixtureRead)=>Promise<T>;children:(data:T)=>ReactNode}) {
+  const [result,set] = useState<{data:T; envelope:FixtureEnvelope}|{failed:true}|null>(null);
   // Callers key this panel by every input to the read. A new binding discards the old result.
   useEffect(()=>{
     const controller = new AbortController();
-    const client = new BarkApiClient(window.location.origin,(url,init)=>fixtureFetch(url,{...init,signal:controller.signal}));
-    load(client,controller.signal).then(data=>{if (!controller.signal.aborted) set({data});},
-      ()=>{if (!controller.signal.aborted) set({failed:true});});
+    let envelope: FixtureEnvelope;
+    const read: FixtureRead = async (input, init) => {
+      const url = new URL(input, window.location.origin);
+      const response = await fetch(url, {...init, signal:controller.signal, cache:"no-store",
+        credentials:"omit", referrerPolicy:"no-referrer", redirect:"error"});
+      return unwrapFixture(response, url, body => { envelope = body; });
+    };
+    const client = new BarkApiClient(window.location.origin,(url,init)=>read(String(url),init));
+    load(client,controller.signal,read).then(data=>{
+      if (!controller.signal.aborted) set(envelope ? {data,envelope} : {failed:true});
+    }, ()=>{if (!controller.signal.aborted) set({failed:true});});
     return ()=>controller.abort();
   },[]);
   if (!result) return <StateBanner state="loading">Reading the selected fixture observation.</StateBanner>;
   if ("failed" in result) return <StateBanner state="error">Fixture record unavailable for this view.</StateBanner>;
-  return <>{children(result.data)}</>;
+  return <div data-fixture-synthetic={result.envelope.synthetic}>{children(result.data)}</div>;
 }
 type Observation = {state:string;source:string|null;observedAt:number|null;method:string;coverage:ResearchCoverage;freshness?:ResearchFreshness;modelCard?:ResearchModelCard|null;value:unknown};
 function Fact({label,item,display}:{label:string;item:Observation;display?:ReactNode}) {
@@ -133,7 +139,7 @@ function Social({page,project}:{page:"social"|"profile"|"moderation";project:str
     <h3>Own appeals</h3><Read load={c=>c.request("GET /social/appeals",{})}>{items=>items.length ? items.map(item=><p key={item.appeal.id}>Appeal {item.state} · {new Date(item.appeal.createdAt*1000).toISOString()}</p>) : <p>No appeals in this reader’s fixture view.</p>}</Read>
     <p>Moderator audit and reviewer decisions require separate grants.</p><a href="#support">Open support inbox</a></section>;
 }
-async function readPaper(signal:AbortSignal):Promise<PaperArchive> {
+async function readPaper(fixtureFetch:FixtureRead, signal:AbortSignal):Promise<PaperArchive> {
   const res=await fixtureFetch("/fixtures/paper",{signal});
   if (!res.ok) throw Error("Archive unavailable");
   const p=await res.json();
@@ -147,7 +153,7 @@ async function readPaper(signal:AbortSignal):Promise<PaperArchive> {
 function Paper({practice}:{practice:boolean}) {
   const [detail,show]=useState(false);
   return <section className="card"><h2>{practice ? "Illustrative simulated order" : "Private reference ledger"}</h2>
-    <Read load={(_,signal)=>readPaper(signal)}>{p=><><p>Paper · Synthetic archive · {p.at} · One recorded example · Freshness not established</p>
+    <Read load={(_,signal,read)=>readPaper(read,signal)}>{p=><><p>Paper · Synthetic archive · {p.at} · One recorded example · Freshness not established</p>
       <p>{p.model} · Model seed {p.seed} · Fixed simulated latency {p.delayMs} ms. Uses the supplied all-in fictional quote. Additional impact, queue and liquidity are unmodelled.</p>
       {practice ? <><h3>Archived buy review</h3><p>Simulated receipt · {p.quantity} base units of {p.asset}, 0 decimals</p>
         <p>All-in simulated debit · {p.allIn} base units of {p.quoteAsset}, 2 decimals</p>
@@ -168,7 +174,7 @@ function Listing() {
     <p id="appeal-policy">policy-pending (Q07). Appeal grounds, assignment and relisting await an owner decision.
       This archive grants read access only.</p>
     <button type="button" disabled aria-describedby="appeal-policy">Submit listing appeal</button>
-    <Read load={async (_, signal) => {
+    <Read load={async (_, signal, fixtureFetch) => {
       const response = await fixtureFetch("/fixtures/listing-history.synthetic.json", {signal});
       if (!response.ok) throw Error("Listing history unavailable");
       const record: ReturnType<typeof listingHistory> = await response.json();
@@ -202,4 +208,18 @@ export function ReleaseTwoScreen({page,project,select}:{page:Screen;project:stri
     case "listing":return <Listing/>;
     case "embed":return <section className="card"><h2>Partner frame access</h2><StateBanner state="blocked">Embed disabled under assumed Q14 off. Partner and framing origin unqualified.</StateBanner></section>;
   }
+}
+
+
+export function ScenarioObservation({page, condition}: {page: Screen; condition: Condition}) {
+  return <Read load={async (_, signal, read) => {
+    const response = await read("/fixtures/"+condition+".synthetic.json", {signal});
+    if (!response.ok) throw Error("Archive unavailable");
+    const observation: ArchiveObservation = await response.json();
+    const state = observationState(observation);
+    if (state !== condition) throw Error("Observation mismatch");
+    return {state, observation};
+  }}>{({state, observation}) => <StateBanner state={state}>{releaseTwoTitles[page]} · Listed project snapshot · {state === "stale"
+    ? <>Archived observation from <time>{new Date(observation.observedAt * 1000).toISOString()}</time>. Its age exceeds the fixture review window.</>
+    : <>Only the displayed fixture records were examined. Total coverage unknown.</>} · Examined {observation.examined} / {observation.total ?? "unknown"}</StateBanner>}</Read>;
 }

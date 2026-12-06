@@ -185,10 +185,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-009",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-009",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
+    "commit": "self",
+    "reviewStatus": "pending independent review"
   },
   {
     "id": "F13-ASTRA-010",
@@ -202,10 +203,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-010",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-010",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
+    "commit": "self",
+    "reviewStatus": "pending independent review"
   },
   {
     "id": "F13-ASTRA-011",
@@ -218,9 +220,10 @@
     ],
     "area": "crosscutting",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-011",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-011",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
+    "commit": "self",
+    "reviewStatus": "pending independent review"
   }
 ]

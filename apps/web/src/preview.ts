@@ -23,9 +23,9 @@ export function fixtureServer() {
       try {
         const data = await readFixture(new URL(req.url ?? "/", "http://127.0.0.1"));
         if (data === null) { res.writeHead(404).end(); return; }
-        const body = JSON.stringify(data, (_,v:unknown)=>typeof v==="bigint" ? v.toString() : v);
+        const body = JSON.stringify(data);
         res.writeHead(200,{"content-type":"application/json","cache-control":"no-store","referrer-policy":"no-referrer",
-          "x-content-type-options":"nosniff","x-bark-synthetic":"true"}).end(body);
+          "x-content-type-options":"nosniff","x-bark-synthetic":String(data.synthetic)}).end(body);
       } catch { res.writeHead(400).end(); }
       return;
     }
