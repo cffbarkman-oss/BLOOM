@@ -62,6 +62,8 @@ These are supplied by the host/test runner, not application credential configura
 | `BARK_BASE_REF` | `scripts/base-ref.mjs`, `scripts/check-commit-scope.mjs` | Explicit Git comparison ref; default `origin/main`. |
 | `BARK_COMMIT_SCOPE_BASE` | `scripts/check-commit-scope.mjs`, CI workflow | Explicit review range base supplied by CI; local fallback is the base ref. |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs` | Runner-controlled absolute path outside the candidate worktree to an independent exception authorization manifest. Unset grants no new exceptions. |
+| `BARK_PERF_RUN` | `scripts/perf-budgets.mjs`, CI workflow | Exact `1` runs the offline synthetic read benchmark; unset or any other value only checks the recorded budgets. Breaches are advisory unless enforcement is opted in. |
+| `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs` | Exact `1` runs the benchmark and fails on measured breaches; unset or any other value never fails on timing or RSS alone. Malformed evidence and execution errors always fail. |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs` | Optional host event metadata for the compatibility comparison. |
 | `GIT_OPTIONAL_LOCKS` | `scripts/handoff-index.mjs` (child process environment) | Set to 0 for the read-only Git history command. |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs` (child process environment) | Removed from the fixture subprocess environment to isolate its test runner context. |

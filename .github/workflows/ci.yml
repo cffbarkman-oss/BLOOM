@@ -42,8 +42,16 @@ jobs:
       - run: npm test
       - run: npm run test:system
       - run: node scripts/e2e.mjs
-      # Includes supply-chain checks and local SBOM generation; upload nothing.
+      # Includes supply-chain checks, local SBOM generation, and advisory synthetic perf measurement.
       - run: npm run check
         env:
+          BARK_PERF_RUN: "1"
           # On main pushes origin/main can already be HEAD. Check the pushed range.
           BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # Only the synthetic benchmark report is uploaded; no SBOM, logs or workspace files.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-budgets-node-${{ matrix.node }}
+          path: dist/perf-budgets-report.synthetic.json
+          if-no-files-found: warn

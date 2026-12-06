@@ -33,6 +33,8 @@ export const GATES = [
   ["recorded fixtures", ["node", "scripts/check-recorded-fixtures.mjs"]],
   ["recorded fixture selftests", ["node", "--test", "--test-reporter=tap", "scripts/capture-tx.synthetic.test.mjs", "scripts/discover-tx.synthetic.test.mjs", "scripts/devnet-programs.synthetic.test.mjs", "scripts/recorded-corpus.synthetic.test.mjs"]],
   ["program drift selftests", ["node", "--test", "--test-reporter=tap", "scripts/program-drift.synthetic.test.mjs"]],
+  ["perf-budgets selftests", ["node", "--test", "--test-reporter=tap", "scripts/perf-budgets.synthetic.test.mjs", "scripts/bench-api.synthetic.test.mjs"]],
+  ["perf-budgets", ["node", "scripts/perf-budgets.mjs", "--check"]],
   ["claims", ["node", "scripts/claims.mjs", "--check"]],
   ["index", ["node", "scripts/index.mjs", "--check"]],
   ["package READMEs", ["node", "scripts/package-readmes.mjs"]],
@@ -108,6 +110,8 @@ function main() {
     if (run.status === 0) {
       results.push({ name, ok: true, ms });
       process.stdout.write("ok   " + name + " (" + ms + "ms)" + String.fromCharCode(10));
+      // Advisory measurements must remain visible on a successful gate exit.
+      if (name === "perf-budgets") process.stdout.write(run.stdout ?? "");
       continue;
     }
     results.push({ name, ok: false, ms });

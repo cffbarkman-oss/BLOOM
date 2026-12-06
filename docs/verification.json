@@ -374,6 +374,16 @@
       "command": "node --test --test-reporter=tap scripts/compliance-sites.synthetic.test.mjs",
       "proves": "fixture route coverage and alias identity are checked, shadowed or misplaced hooks rejected, stale documentation and missing routes rejected",
       "fails": "a regression in static compliance coverage or check mode"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/perf-budgets.synthetic.test.mjs scripts/bench-api.synthetic.test.mjs",
+      "proves": "synthetic workload dispatch, calibration, coverage, comparison and report-only versus enforced behavior are checked offline without timing thresholds",
+      "fails": "a calibration, measurement validation, comparison or opt-in behavior regression"
+    },
+    {
+      "command": "node scripts/perf-budgets.mjs --check",
+      "proves": "three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; CI also measures the inventory and writes the advisory report artifact",
+      "fails": "invalid calibration or benchmark execution, or an over-budget measurement with explicit BARK_PERF_ENFORCE=1 only"
     }
   ]
 }

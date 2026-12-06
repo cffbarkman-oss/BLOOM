@@ -34,6 +34,18 @@ export interface AppendResult {
   duplicates: number;
 }
 
+/** Non-monetary facts for the legacy discovery routes, derived from the accepted view. */
+export interface TradeObservationSummary {
+  mint: string;
+  trades: number;
+  firstTradeAt: number;
+  lastTradeAt: number;
+  /** Legacy search starts its latest-time comparison at zero, independently of launches. */
+  searchLastTradeAt: number;
+  creator: string | null;
+  sources: string[];
+}
+
 export interface EventStoreTelemetry {
   logger?: Logger;
   metrics?: ObservabilityMetrics;
@@ -126,6 +138,8 @@ function eventView() {
     readHistory: new HistoryReadIndex(),
     // Retain append-order buckets; query sorting also supports historical backfill.
     tradesByMint: new Map<string, EventEnvelope[]>(),
+    // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
+    observationSummaries: undefined as TradeObservationSummary[] | undefined,
     malformedRows: 0,
     malformedExtent: false,
     problemSlots: new Set<number>(),
@@ -376,11 +390,21 @@ export class FileEventStore {
       return;
     }
     // The objects are private; updating an indexed occurrence in place also updates its
-    // position metadata in the mint bucket. If replay supplies a previously unknown mint,
-    // the event becomes indexable for the first time.
-    const hadMint = previous.mint !== undefined;
+    // position metadata in the mint bucket. Replay may supply a previously absent mint
+    // or kind. A stable suffix can also replace a prior malformed typed observation
+    // that parse() did not use as merge evidence; maintain bucket membership in either case.
+    const previousMint = previous.kind === "trade" ? previous.mint : undefined;
     Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
-    if (!hadMint) this.index(previous, view);
+    const nextMint = previous.kind === "trade" ? previous.mint : undefined;
+    if (previousMint !== nextMint) {
+      const bucket = previousMint === undefined ? undefined : view.tradesByMint.get(previousMint);
+      if (bucket !== undefined) {
+        const index = bucket.indexOf(previous);
+        if (index >= 0) bucket.splice(index, 1);
+        if (bucket.length === 0) view.tradesByMint.delete(previousMint!);
+      }
+      this.index(previous, view);
+    }
   }
 
   private malformed(value: unknown, view: EventView): void {
@@ -436,6 +460,9 @@ export class FileEventStore {
 
   private publishIndexed(events: readonly EventEnvelope[]): void {
     const affectedMints = new Set<string>();
+    // Replacement/recovery create a fresh EventView. An accepted suffix or acknowledged
+    // append invalidates this view's cached summary before mutating any indexed row.
+    if (events.length > 0) this.view.observationSummaries = undefined;
     for (const event of events) {
       const valid = envelope(event);
       if (!valid) this.malformed(event, this.view);
@@ -659,6 +686,51 @@ export class FileEventStore {
    */
   snapshot(): readonly EventEnvelope[] {
     return this.all();
+  }
+
+  /** Detached trade observations for one mint, in index order, not a chronology claim.
+   * Keep incomplete/malformed payloads just as the full snapshot does: consumers own
+   * evidence validation and ordering. Avoid copying unrelated mints' events. */
+  tradeSnapshotFor(mint: string): EventEnvelope[] {
+    this.refresh();
+    return structuredClone(this.view.tradesByMint.get(mint) ?? []);
+  }
+
+  /** Detached discovery facts from one observed journal view. Build once on first read
+   * after an accepted change (including replay enrichment); repeated requests copy only
+   * the per-mint summaries. Replay can enrich an older launch, so the original append
+   * positions, not replay-time order, still determine the last known creator per mint.
+   * As with snapshot(), a rejected refresh returns the retained facts, not a new view. */
+  tradeObservationSummaries(): TradeObservationSummary[] {
+    this.refresh();
+    if (this.view.observationSummaries === undefined) {
+      type Draft = Omit<TradeObservationSummary, "sources"> & { sources: Set<string> };
+      const byMint = new Map<string, Draft>();
+      const creators = new Map<string, string>();
+      for (const event of this.view.events) {
+        if (event.mint === undefined) continue;
+        if (event.kind === "trade") {
+          let draft = byMint.get(event.mint);
+          if (draft === undefined) {
+            draft = { mint: event.mint, trades: 0, firstTradeAt: event.blockTime,
+              lastTradeAt: event.blockTime, searchLastTradeAt: 0, creator: null, sources: new Set<string>() };
+            byMint.set(event.mint, draft);
+          }
+          draft.trades++;
+          draft.sources.add(event.source);
+          if (event.blockTime < draft.firstTradeAt) draft.firstTradeAt = event.blockTime;
+          if (event.blockTime > draft.lastTradeAt) draft.lastTradeAt = event.blockTime;
+          if (event.blockTime > draft.searchLastTradeAt) draft.searchLastTradeAt = event.blockTime;
+        } else if (event.kind === "launch") {
+          const payload = event.payload as { creator?: string } | undefined;
+          if (payload?.creator !== undefined) creators.set(event.mint, payload.creator);
+        }
+      }
+      this.view.observationSummaries = [...byMint.values()].map(draft => ({
+        ...draft, creator: creators.get(draft.mint) ?? null, sources: [...draft.sources],
+      }));
+    }
+    return structuredClone(this.view.observationSummaries);
   }
 
   /** Bounded read-only history windows over indexed positions, not complete snapshots. */

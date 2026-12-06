@@ -1,0 +1,282 @@
+#!/usr/bin/env node
+/** Offline, synthetic-only sequential load against the real @bark/server handlers.
+ * No sockets, provider configuration or effect ports. Each full-run size uses a separate
+ * process so its resourceUsage high-water mark does not include larger/smaller stores.
+ */
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { EventEmitter } from "node:events";
+import { closeSync, mkdtempSync, openSync, rmSync, writeFileSync } from "node:fs";
+import { Session } from "node:inspector/promises";
+import { cpus, platform, arch, release, totalmem, tmpdir } from "node:os";
+import { join } from "node:path";
+import { performance } from "node:perf_hooks";
+import { Readable } from "node:stream";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { getHeapStatistics } from "node:v8";
+import { KeyStore, issueKey } from "@bark/auth";
+import { FileEventStore } from "@bark/runner";
+import { createServer } from "@bark/server";
+import { createObservabilityMetrics } from "@bark/telemetry";
+
+export const BENCH_SIZES = Object.freeze([1_000, 100_000, 1_000_000]);
+export const BENCH_SAMPLES = Object.freeze({ 1000: 100, 100000: 100, 1000000: 20 });
+export const BENCH_WARMUPS = 3;
+const MINTS = 100;
+const MINT = "synthetic-mint-0";
+const TRADER = "synthetic-wallet-0";
+const START_SECONDS = 1_700_000_000;
+const logger = Object.freeze({ log() {} });
+
+/** Fictional launch+trade distribution, 100 mints, 91 traders. Prices/amounts are
+ * recorded constants (no quote, fee, fill or settlement computation). Slot order
+ * and time are independent of the wall clock and size; all prefixes are identical.
+ */
+export function seedEvent(i) {
+  const mint = "synthetic-mint-" + i % MINTS;
+  const kind = i < MINTS ? "launch" : "trade";
+  const signature = "synthetic-event-" + i;
+  return {
+    synthetic: true, id: signature + ":bark:" + kind + ":0", kind, source: "bark",
+    slot: i + 1, transactionIndex: 0, index: 0,
+    blockTime: START_SECONDS + Math.floor(i / 10), signature, mint,
+    payload: kind === "launch"
+      ? { synthetic: true, creator: "synthetic-creator", label: "Synthetic launch" }
+      : { synthetic: true, baseSize: "1", quoteSize: "2", price: 2,
+          quoteMint: "synthetic-quote", quoteDecimals: 6,
+          trader: "synthetic-wallet-" + i % 91, side: i % 2 === 0 ? "buy" : "sell" },
+  };
+}
+
+function writeSeed(path, count) {
+  // Write bounded chunks, not one million retained strings, then reopen via the
+  // ordinary file-backed store to exercise its actual in-memory read indexes.
+  const fd = openSync(path, "wx", 0o600);
+  try {
+    let chunk = "";
+    for (let i = 0; i < count; i++) {
+      chunk += JSON.stringify(seedEvent(i)) + "\n";
+      if ((i + 1) % 1024 === 0) { writeFileSync(fd, chunk); chunk = ""; }
+    }
+    if (chunk.length > 0) writeFileSync(fd, chunk);
+  } finally { closeSync(fd); }
+}
+
+export function percentile(values, fraction) {
+  if (values.length === 0 || !values.every(value => Number.isFinite(value) && value >= 0) ||
+      !(fraction > 0 && fraction <= 1)) throw new Error("Invalid percentile input");
+  return [...values].sort((a, b) => a - b)[Math.ceil(values.length * fraction) - 1];
+}
+
+// These are event-backed legacy read routes. Other routes use separately injected
+// repositories; treating their small fixed fixture as million-event load would
+// misrepresent their scaling. No transaction or provider routes are benchmarked.
+const routeSpecs = [
+  { route: "/health", url: "/health", verify: (body, count) => body.events === count && body.history?.finality === "unverified" },
+  { route: "/trades", url: "/trades?mint=" + MINT + "&limit=50", verify: body => body.items?.length > 0 &&
+    body.items.every(row => row.synthetic === true && row.mint === MINT && row.kind === "trade") },
+  { route: "/tokens/:mint/candles", url: "/tokens/" + MINT + "/candles?interval=1m&limit=50",
+    verify: body => body.mint === MINT && body.candles?.length > 0 },
+  { route: "/launches", url: "/launches?limit=50", verify: body => body.total === MINTS &&
+    body.launches?.length === 50 && body.launches.every(row => row.mint.startsWith("synthetic-mint-") && row.trades > 0) },
+  { route: "/tokens/search", url: "/tokens/search?q=synthetic-mint&limit=20", verify: body => body.total === MINTS &&
+    body.results?.length === 20 && body.results.every(row => row.mint.startsWith("synthetic-mint-") && row.trades > 0) },
+  { route: "/tokens/:mint/metrics", url: "/tokens/" + MINT + "/metrics", verify: (body, count) =>
+    body.mint === MINT && body.trades === Math.ceil(count / MINTS) - 1 },
+  { route: "/tokens/:mint/markers", url: "/tokens/" + MINT + "/markers?limit=50", verify: body =>
+    body.mint === MINT && body.markers?.length === 1 && body.markers[0].label === "Synthetic launch" },
+  { route: "/tokens/:mint/chart.svg", url: "/tokens/" + MINT + "/chart.svg?limit=50",
+    mime: "image/svg+xml", verify: body => body.includes("<svg") },
+  { route: "/tokens/:mint", url: "/tokens/" + MINT + "?limit=50", verify: body =>
+    body.page?.identity?.mint === MINT && body.page.candles?.length > 0 },
+  { route: "/tokens/:mint/page", url: "/tokens/" + MINT + "/page?limit=50", mime: "text/html",
+    verify: body => /^<!doctype html>/i.test(body) && body.includes(MINT) && body.includes("<svg") },
+  { route: "/wallets/:address", url: "/wallets/" + TRADER, authenticated: true, verify: body =>
+    body.wallet === TRADER && body.fills > 0 && Array.isArray(body.positions) && body.labels === null },
+];
+export const BENCH_ROUTES = Object.freeze(routeSpecs.map(spec => spec.route));
+
+function registration() {
+  return {
+    synthetic: true,
+    identity: { mint: MINT, chain: "solana", symbol: "SYN", name: "Synthetic", decimals: 6 },
+    // Fixed fictional registration fields, not economic results or estimates.
+    cost: { platformFeeBps: 0, priorityLamports: 0n, rentLamports: 0n, totalLamports: 0n },
+    concentration: { holders: 1, top10Bps: 0, hhi: 0 },
+    flow: { lateBuyerNetLamports: 0n, earlyBuyerNetLamports: 0n, topClusterVolumeBps: 0 },
+    launch: { targetLamports: 1n, raisedLamports: 0n, reservedReleasedBps: 0 },
+    authenticity: { verified: false, warnings: ["Synthetic registration; not qualified evidence"] },
+  };
+}
+
+/** Only the HTTP transport is substituted: emit the server's actual request listener
+ * and collect status, headers and serialized body. Completion includes handlers'
+ * finish/close hooks. The synthetic envelope labels even responses whose wire
+ * schema does not contain a synthetic field (the real DTO stays untouched).
+ */
+function invoke(server, url, authorization) {
+  return new Promise((resolve, reject) => {
+    const req = Object.assign(Readable.from([]), {
+      method: "GET", url, headers: { "x-bark-synthetic": "true", ...(authorization ? { authorization } : {}) },
+    });
+    const headers = { "x-bark-synthetic": "true" };
+    const res = Object.assign(new EventEmitter(), {
+      statusCode: 200, headersSent: false,
+      setHeader(name, value) { headers[name.toLowerCase()] = String(value); return res; },
+      writeHead(code, message, values) {
+        this.statusCode = code;
+        for (const [name, value] of Object.entries(typeof message === "string" ? values ?? {} : message ?? {}))
+          this.setHeader(name, value);
+        this.headersSent = true;
+        return res;
+      },
+      end(body) {
+        if (!this.headersSent) this.writeHead(this.statusCode);
+        this.emit("finish");
+        this.emit("close");
+        resolve({ synthetic: true, status: this.statusCode, headers, body });
+      },
+      destroy() { this.emit("close"); reject(new Error("Synthetic response aborted")); },
+    });
+    try {
+      if (!server.emit("request", req, res)) reject(new Error("No request listener"));
+    } catch (error) { reject(error); }
+  });
+}
+
+function verifyResponse(spec, result, count) {
+  // Do not accept a quick error, missing record, rate-limited path, or empty
+  // result as an improvement to a real data workload. Never print a body.
+  assert.equal(result.status, 200, spec.route + " did not return 200");
+  assert.equal(result.synthetic, true);
+  assert.equal(result.headers["x-bark-synthetic"], "true");
+  assert.equal(result.headers["content-type"]?.split(";")[0], spec.mime ?? "application/json");
+  assert.equal(typeof result.body, "string");
+  const body = spec.mime === undefined ? JSON.parse(result.body) : result.body;
+  assert.ok(spec.verify(body, count), spec.route + " did not return measured synthetic data");
+}
+
+export async function runSize(count, { samples = BENCH_SAMPLES[count], warmups = BENCH_WARMUPS,
+  route, profile } = {}) {
+  assert.ok(BENCH_SIZES.includes(count));
+  assert.ok(Number.isSafeInteger(samples) && samples >= 1 && samples <= 1000);
+  assert.ok(Number.isSafeInteger(warmups) && warmups >= 0 && warmups <= 100);
+  assert.ok(route === undefined || BENCH_ROUTES.includes(route));
+  assert.ok(profile === undefined || route !== undefined, "Profile one named route");
+  const dir = mkdtempSync(join(tmpdir(), "bark-api-perf-"));
+  try {
+    const path = join(dir, "events.synthetic.jsonl");
+    const setupStart = performance.now();
+    writeSeed(path, count);
+    const seedMs = performance.now() - setupStart;
+    const openStart = performance.now();
+    const observability = createObservabilityMetrics();
+    const store = new FileEventStore(path, { logger, metrics: observability });
+    const storeOpenMs = performance.now() - openStart;
+    assert.equal(store.healthObservation().events, count, "Unexpected loaded event count");
+    // Generate a disposable read-only API credential in memory for the legacy
+    // wallet read handler. It is not a wallet/signing key and is never stored,
+    // printed, forwarded or accepted outside this unbound synthetic server.
+    let now = START_SECONDS + Math.floor(count / 10) + 120;
+    const issued = issueKey({ scopes: ["read"], label: "synthetic read benchmark", now });
+    const keys = new KeyStore([issued.record]);
+    const server = createServer({
+      store, keys, logger, observability, pages: new Map([[MINT, registration()]]), now: () => now,
+    });
+    assert.equal(server.listening, false);
+    const routes = [];
+    for (const spec of routeSpecs.filter(spec => route === undefined || spec.route === route)) {
+      const execute = async () => {
+        // One fresh quota window per request using the injected clock. Real quota
+        // handling remains installed; no request is timed waiting for a window.
+        now += 60;
+        const started = performance.now();
+        const response = await invoke(server, spec.url, spec.authenticated ? "Bearer " + issued.key : undefined);
+        const elapsed = performance.now() - started;
+        verifyResponse(spec, response, count);
+        return elapsed;
+      };
+      for (let i = 0; i < warmups; i++) await execute();
+      const times = [];
+      let session;
+      try {
+        if (profile !== undefined) {
+          session = new Session();
+          session.connect();
+          await session.post("Profiler.enable");
+          await session.post("Profiler.start");
+        }
+        for (let i = 0; i < samples; i++) times.push(await execute());
+        if (session) {
+          const capture = await session.post("Profiler.stop");
+          writeFileSync(profile, JSON.stringify(capture.profile));
+        }
+      } finally { session?.disconnect(); }
+      routes.push({ synthetic: true, route: spec.route, samples,
+        p50Ms: percentile(times, 0.5), p95Ms: percentile(times, 0.95), p99Ms: percentile(times, 0.99) });
+    }
+    return { synthetic: true, events: count, warmups, seedMs, storeOpenMs,
+      // Node exposes process maximum resident set size in KiB, including native
+      // and transient setup allocations; unlike an event-loop sampler, it also
+      // observes synchronous spikes during the actual handler execution.
+      peakRssBytes: process.resourceUsage().maxRSS * 1024, routes };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+export function machine() {
+  return { node: process.version, platform: platform(), arch: arch(), release: release(),
+    cpu: cpus()[0]?.model ?? "unknown", logicalCpus: cpus().length, totalMemoryBytes: totalmem(),
+    heapLimitBytes: getHeapStatistics().heap_size_limit };
+}
+
+function parseArgs(argv) {
+  const options = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const flag = argv[i], raw = argv[i + 1];
+    const name = flag.slice(2);
+    if (!["--output", "--size", "--samples", "--route", "--profile"].includes(flag) ||
+        raw === undefined || raw.length === 0 || Object.hasOwn(options, name))
+      throw new Error("Usage: node scripts/bench-api.mjs [--output FILE] [--size 1000|100000|1000000 [--samples N] [--route PATH [--profile FILE]]]");
+    if (flag === "--size" || flag === "--samples") {
+      if (!/^[1-9][0-9]*$/.test(raw)) throw new Error("Expected a positive integer");
+      options[name] = Number(raw);
+    } else options[name] = raw;
+  }
+  if (options.size !== undefined && !BENCH_SIZES.includes(options.size)) throw new Error("Unknown benchmark size");
+  if (options.size === undefined && (options.samples !== undefined || options.route !== undefined || options.profile !== undefined))
+    throw new Error("Size required for diagnostic overrides");
+  if (options.profile !== undefined && options.route === undefined) throw new Error("Profile requires a single named route");
+  return options;
+}
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  const startedAt = new Date().toISOString();
+  let sizes;
+  let host = machine();
+  if (options.size !== undefined) {
+    sizes = [await runSize(options.size, options)];
+  } else {
+    sizes = [];
+    for (const size of BENCH_SIZES) {
+      const child = spawnSync(process.execPath, ["--max-old-space-size=4096", fileURLToPath(import.meta.url), "--size", String(size)], {
+        encoding: "utf8", maxBuffer: 1024 * 1024, timeout: 600_000,
+        // Do not read or forward the user's environment: all inputs are from
+        // this deterministic synthetic seed; the child needs no provider config.
+        env: { BARK_FRONTIER_PROFILE: "test" },
+      });
+      if (child.status !== 0) throw new Error("Synthetic benchmark size " + size + " failed: " + (child.error?.code ?? child.signal ?? child.status));
+      const report = JSON.parse(child.stdout);
+      sizes.push(report.sizes[0]);
+      host = report.machine;
+    }
+  }
+  const report = { schemaVersion: 1, synthetic: true, startedAt, machine: host, sizes };
+  const json = JSON.stringify(report, null, 2) + "\n";
+  if (options.output === undefined) process.stdout.write(json);
+  else writeFileSync(options.output, json);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
+}

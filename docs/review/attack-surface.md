@@ -261,6 +261,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/audit-status.test.mjs](../../scripts/audit-status.test.mjs)
 - [scripts/backfill-demo.mjs](../../scripts/backfill-demo.mjs)
 - [scripts/base-ref.mjs](../../scripts/base-ref.mjs)
+- [scripts/bench-api.mjs](../../scripts/bench-api.mjs)
+- [scripts/bench-api.synthetic.test.mjs](../../scripts/bench-api.synthetic.test.mjs)
 - [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs)
 - [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs)
 - [scripts/calibration.mjs](../../scripts/calibration.mjs)
@@ -358,6 +360,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/package-readmes.synthetic.test.mjs](../../scripts/package-readmes.synthetic.test.mjs)
 - [scripts/package-sections.mjs](../../scripts/package-sections.mjs)
 - [scripts/package-sections.test.mjs](../../scripts/package-sections.test.mjs)
+- [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs)
+- [scripts/perf-budgets.synthetic.test.mjs](../../scripts/perf-budgets.synthetic.test.mjs)
 - [scripts/plan-check.mjs](../../scripts/plan-check.mjs)
 - [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs)
 - [scripts/privacy-data-map.synthetic.test.mjs](../../scripts/privacy-data-map.synthetic.test.mjs)
@@ -420,7 +424,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (55)
+## Environment variable names (57)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -467,6 +471,8 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:14`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
 | `BARK_MAINNET_READ` | `scripts/capture-tx.mjs:22`, `scripts/program-drift.mjs:339` |
 | `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:334`, `packages/integration/test/openapi-contract.synthetic.test.ts:335`, `packages/integration/test/openapi-contract.synthetic.test.ts:339`, `packages/integration/test/openapi-contract.synthetic.test.ts:340`, `packages/integration/test/openapi-contract.synthetic.test.ts:936`, `packages/integration/test/openapi-contract.synthetic.test.ts:937`, `packages/integration/test/openapi-contract.synthetic.test.ts:958`, `packages/integration/test/openapi-contract.synthetic.test.ts:959`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:64`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:65`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:68`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/server/src/server.ts:244`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
+| `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:128` |
+| `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:129` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
 | `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
@@ -532,6 +538,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/audit-sample.mjs](../../scripts/audit-sample.mjs) | `mkdirSync(outDir)`, `writeFileSync(keyPath)`, `writeFileSync(sheetPath)` |
 | [scripts/audit-status.mjs](../../scripts/audit-status.mjs) | `writeFileSync(join(root, path))` |
 | [scripts/backfill-demo.mjs](../../scripts/backfill-demo.mjs) | `fsyncSync(fd)`, `mkdtempSync(join(parent, ".bark-backfill-"))`, `openSync(parent, flags: "r")`, `renameSync(temp, statePath)`, `rmSync(tempDir)`, `writeFileSync(temp)` |
+| [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `mkdtempSync(join(tmpdir(), "bark-api-perf-"))`, `openSync(path, flags: "wx")`, `rmSync(dir)`, `writeFileSync(fd)`, `writeFileSync(options.output)`, `writeFileSync(profile)` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `mkdtempSync(joinPath(tmpdir(), "bark-dryrun-"))`, `writeFileSync(labelsPath)`, `writeFileSync(storePath)` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `writeFileSync(goldenPath)`, `writeFileSync(join(ROOT, "docs/calibration-synthetic.md"))` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `link(staged, out)`, `mkdtemp(join(dirname(resolve(out)), ".bark-capture-"))`, `rm(staging)`, `writeFile(staged)` |
@@ -559,6 +566,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/lifecycle-doc.mjs](../../scripts/lifecycle-doc.mjs) | `writeFileSync(path)` |
 | [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs) | `writeFileSync(jsonOut)` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `writeFileSync(artifacts[0][0])` |
+| [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `mkdirSync(new URL("../dist/", import.meta.url))`, `writeFileSync(REPORT_URL)` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `writeFileSync(path)` |
 | [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs) | `writeFileSync(target)` |
 | [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs) | `copyFileSync(source, target)` |
@@ -635,6 +643,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/audit-sample.mjs](../../scripts/audit-sample.mjs) | `labels.jsonl` |
 | [scripts/audit-status.mjs](../../scripts/audit-status.mjs) | `docs/audit/FIX-STATUS.md`, `docs/audit/OPEN.md`, `docs/audit/WAVE2-STATUS.md`, `docs/audit/findings.json` |
 | [scripts/backfill-demo.mjs](../../scripts/backfill-demo.mjs) | `state.json` |
+| [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `events.synthetic.jsonl` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `events.synthetic.jsonl`, `labels.synthetic.jsonl` |
 | [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs) | `docs/blockers.json`, `docs/unverified.json` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `docs/calibration-golden.json`, `docs/calibration-synthetic.md` |
@@ -676,6 +685,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/migrations-check.mjs](../../scripts/migrations-check.mjs) | `_lowercase_slug.sql`, `packages/alerts/sql/0001_liquidity_state.sql`, `packages/alerts/sql/0002_engine_state.sql`, `packages/alerts/sql/0003_delivery_log.sql`, `packages/community/sql/0001_community_journal.sql`, `packages/community/sql/0002_preferences.sql`, `packages/community/sql/0003_social_domain.sql`, `packages/community/sql/0004_social_moderation.sql`, `packages/community/sql/0005_social_consent.sql`, `packages/evidence/sql/0001_evidence_snapshot.sql`, `packages/ledger/sql/0001_ledger_records.sql`, `packages/lifecycle/sql/0001_lifecycle_log.sql`, `packages/market/sql/0001_listing.sql`, `packages/market/sql/0002_search.sql`, `packages/market/sql/0003_private_watchlists.sql`, `packages/market/sql/0004_legacy_watchlists.sql`, `packages/messaging/sql/0001_messaging_domain.sql`, `packages/messaging/sql/0002_messaging_moderation.sql`, `packages/paper/sql/0001_paper_receipts.sql`, `packages/project/sql/0001_project.sql`, `packages/projection/sql/0001_projection_checkpoints.sql`, `packages/server/sql/0001_launchpad_idempotency.sql`, `packages/support/sql/0001_case_journal.sql` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `docs/api-changelog.md`, `docs/openapi.json`, `docs/surfaces.json`, `packages/api/package.json` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `docs/audit/protected-regions.json`, `package.json` |
+| [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `../dist/perf-budgets-report.synthetic.json`, `../docs/perf-budgets.json` |
 | [scripts/plan-check.mjs](../../scripts/plan-check.mjs) | `docs/research/bark-map.md` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `docs/privacy-data-map.md` |
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `../docs/programs.json` |
@@ -848,6 +858,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/solana/src/ws.ts](../../packages/solana/src/ws.ts) | `WebSocket(url)` |
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `fetch(input)`, `fetchImpl(this.endpoint)` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `fetch(input)`, `fetchImpl(url)` |
+| [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `createServer((handler/options))` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `fetchImpl(url.href)` |
 | [scripts/dev-server.mjs](../../scripts/dev-server.mjs) | `createServer((handler/options))`, `listen(port)` |
 | [scripts/discover-tx.mjs](../../scripts/discover-tx.mjs) | `fetchImpl((constructed or configured))`, `fetchImpl(endpoint.href)` |
@@ -1171,6 +1182,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/audit-sample.mjs](../../scripts/audit-sample.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/audit-status.mjs](../../scripts/audit-status.mjs) | `JSON.parse`, `JSON.stringify`, `validateAuditCommit`, `validateSelfAuditRow` |
 | [scripts/backfill-demo.mjs](../../scripts/backfill-demo.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `JSON.parse`, `JSON.stringify`, `parseArgs` |
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `JSON.stringify` |
 | [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs) | `JSON.parse` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `JSON.parse`, `JSON.stringify` |
@@ -1230,6 +1242,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/openapi-compat.mjs](../../scripts/openapi-compat.mjs) | `JSON.stringify` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `JSON.parse` |
+| [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `BigInt`, `JSON.parse`, `JSON.stringify`, `URL`, `text`, `validateBudgets`, `validateMachine`, `validateReport` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
 | [scripts/program-drift.mjs](../../scripts/program-drift.mjs) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseIdlAccount`, `parseProgram`, `parseProgramData`, `parseUnambiguousJson`, `validatePin` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `JSON.parse` |

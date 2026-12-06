@@ -63,8 +63,18 @@ if (!/^ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}node: \[22, 24\]\n 
 }
 // The commit-scope range must include the commits introduced by CI, even
 // when origin/main has already advanced to the pushed HEAD.
-if (!/^ {6}- run: npm run check\n {8}env:\n(?: {10}#[^\n]*\n)* {10}BARK_COMMIT_SCOPE_BASE: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.event\.before \}\}$/m.test(workflowSource)) {
-  problems.push("CI commit scope must use the event base SHA on the aggregate step");
+if (!/^ {6}- run: npm run check\n {8}env:\n {10}BARK_PERF_RUN: "1"\n {10}BARK_COMMIT_SCOPE_BASE: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.event\.before \}\}$/m.test(structure)) {
+  problems.push("CI aggregate requires event base SHA and BARK_PERF_RUN=1");
+}
+// Timing noise never fails CI. Bind the upload to the single synthetic report,
+// with different artifact names for each matrix leg. Do not upload other files.
+const perfArtifact = [
+  "      - uses: actions/upload-artifact@v4", "        if: always()", "        with:",
+  "          name: perf-budgets-node-${{ matrix.node }}", "          path: dist/perf-budgets-report.synthetic.json",
+  "          if-no-files-found: warn",
+].join(NL) + NL;
+if (!structure.endsWith(perfArtifact) || (structure.match(/^ {6}- uses: actions\/upload-artifact@/gm) ?? []).length !== 1 || /BARK_PERF_ENFORCE/.test(structure)) {
+  problems.push("CI must upload only the per-matrix synthetic performance report and must not enforce timing thresholds");
 }
 const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 if (manifest.scripts.check !== "node scripts/check-all.mjs") {
@@ -114,7 +124,7 @@ const rows = commands.map((command) => {
 });
 
 const out = ["# What a green build proves", "",
-  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. Each Node 22 and Node 24 matrix leg explicitly fetches main, checks out the event commit with full history, checks the lockfile before installation, then runs install, build, typecheck, workspace tests, system tests, offline e2e and npm run check. The aggregate command is expanded below, including its deliberate repetitions of workspace and system tests. Regenerate with node scripts/verify-index.mjs.", "",
+  "Generated from .github/workflows/ci.yml, scripts/check-all.mjs and docs/verification.json. Each Node 22 and Node 24 matrix leg explicitly fetches main, checks out the event commit with full history, checks the lockfile before installation, then runs install, build, typecheck, workspace tests, system tests, offline e2e and npm run check. The aggregate command is expanded below, including its deliberate repetitions of workspace and system tests. CI opts into advisory synthetic performance measurement and uploads only its per-Node report. Regenerate with node scripts/verify-index.mjs.", "",
   "A passing build does not mean everything works. It means these " + rows.length + " command checks completed per matrix leg; docs/unverified.json names the five things that remain unverified.", "",
   "| # | Command | Proves | Fails when |", "| --- | --- | --- | --- |"];
 rows.forEach((row, index) => {

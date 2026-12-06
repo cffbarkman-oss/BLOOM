@@ -717,49 +717,10 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       return;
     }
 
-    interface Draft {
-      mint: string;
-      firstTradeAt: number;
-      lastTradeAt: number;
-      trades: number;
-      creator: string | null;
-      sources: Set<string>;
-    }
-    const byMint = new Map<string, Draft>();
-    // creators first: a launch event can arrive before the first trade, and a single pass would
-    // drop it because the draft did not exist yet
-    const creators = new Map<string, string>();
-
-    for (const event of store.snapshot()) {
-      if (event.mint === undefined) continue;
-      if (event.kind === "trade") {
-        const draft = byMint.get(event.mint) ?? {
-          mint: event.mint,
-          firstTradeAt: event.blockTime,
-          lastTradeAt: event.blockTime,
-          trades: 0,
-          creator: null,
-          sources: new Set<string>(),
-        };
-        draft.trades += 1;
-        draft.sources.add(event.source);
-        if (event.blockTime < draft.firstTradeAt) draft.firstTradeAt = event.blockTime;
-        if (event.blockTime > draft.lastTradeAt) draft.lastTradeAt = event.blockTime;
-        byMint.set(event.mint, draft);
-        continue;
-      }
-      if (event.kind === "launch") {
-        // a launch event is the only place a creator can come from; the trade stream has none
-        const payload = event.payload as { creator?: string } | undefined;
-        if (payload?.creator !== undefined) creators.set(event.mint, payload.creator);
-      }
-    }
-    for (const [mint, creator] of creators) {
-      const draft = byMint.get(mint);
-      if (draft !== undefined) draft.creator = creator;
-    }
-
-    const ordered = [...byMint.values()]
+    // The store retains discovery summaries for the current accepted event view.
+    // Refresh and replay invalidation are owned by the store, not the HTTP process.
+    const summaries = store.tradeObservationSummaries();
+    const ordered = summaries
       .sort((a, b) => b.firstTradeAt - a.firstTradeAt || (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0))
       .map(draft => ({ id: draft.mint, draft }));
     const { items, nextCursor } = paginate(ordered, limitParam, cursor, path);
@@ -778,7 +739,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       200,
       {
         launches,
-        total: byMint.size,
+        total: summaries.length,
         ...(nextCursor === undefined ? {} : { nextCursor }),
         // named rather than omitted: a null creator means no launch event is indexed, not "no creator"
         missing: launches.some((launch) => launch.creator === null) ? ["creator (no launch event indexed)"] : [],
@@ -795,26 +756,20 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
     // search over what is indexed: a mint with trades. Identity is not in the event stream, so a
     // result names the mint and its activity rather than inventing a symbol nobody stored.
-    const counts = new Map<string, { trades: number; lastTradeAt: number }>();
-    for (const event of store.snapshot()) {
-      if (event.kind !== "trade" || event.mint === undefined) continue;
-      const entry = counts.get(event.mint) ?? { trades: 0, lastTradeAt: 0 };
-      entry.trades += 1;
-      if (event.blockTime > entry.lastTradeAt) entry.lastTradeAt = event.blockTime;
-      counts.set(event.mint, entry);
-    }
-    const results = [...counts.entries()]
-      .filter(([mint]) => query.length === 0 || mint.includes(query))
-      .map(([mint, entry]) => ({ mint, ...entry }))
+    const summaries = store.tradeObservationSummaries();
+    const results = summaries
+      .filter(({ mint }) => query.length === 0 || mint.includes(query))
+      .map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }))
       .sort((a, b) => b.trades - a.trades || a.mint.localeCompare(b.mint))
       .slice(0, limit);
-    json(res, 200, { query, results, total: counts.size }, headers);
+    json(res, 200, { query, results, total: summaries.length }, headers);
     return;
   }
 
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
-    json(res, 200, deriveTokenMetrics([...store.snapshot()], params.mint ?? ""), headers);
+    const mint = params.mint ?? "";
+    json(res, 200, deriveTokenMetrics(store.tradeSnapshotFor(mint), mint), headers);
     return;
   }
 

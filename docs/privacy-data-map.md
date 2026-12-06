@@ -454,7 +454,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `runner-events` | `packages/runner/src/market.ts` | `cf7e81f72e74cd7b-b550e478e7ccf849-55e5fc01b8565a70-842a940f64c50954` |
 | `runner-events` | `packages/runner/src/runner.ts` | `aec9bf116ba7faf7-d4a32414fd1a99fb-6fc49c2f01c694f6-e2117e54a21489c0` |
 | `runner-events` | `packages/runner/src/scheduler.ts` | `2591de4226ef43f8-c66112570112ac5f-71e7ace37a607b5b-b76dc31d900ee68a` |
-| `runner-events` | `packages/runner/src/store.ts` | `c27cbfa256ef1a76-4007179416899029-a09caaf45eceb47d-11a3b63a7437df7f` |
+| `runner-events` | `packages/runner/src/store.ts` | `3cc976b5732f2fe8-c306bd5e4e7da729-63ebc6c32cf2cb74-19fe6fbc6d330be4` |
 | `search` | `packages/search/src/search.ts` | `a27c8f25e44780d3-c8dbc9f550cedc79-a171ced8a3e6eaca-c85afbbb1f095a68` |
 | `search` | `packages/search/src/sources.ts` | `d525178ff00b6bce-decd4f6b584939b2-e4db03407d606c48-b1f8f7a65e8b2107` |
 | `search` | `packages/search/src/tokenizer.ts` | `e1bdc9bd5f257615-814bc930da2fdd38-d6562ef86ba0b227-778acb81140cb654` |
@@ -485,7 +485,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `social-domain, messaging-domain, server-idempotency` | `packages/server/src/routes/social/http.ts` | `d1a43f12f83c2ffd-fde395dc330cb5cd-fcd7a3a65b0a2ae9-aca27ccfac0aedd4` |
 | `nonstore` | `packages/server/src/routes/support/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `nonstore` | `packages/server/src/routes/wallet-tracking/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
-| `telemetry, api-quota` | `packages/server/src/server.ts` | `11f2564f3224fbcb-7d05facf081b1642-10ffdecc862b4299-95a61df9c3e6300f` |
+| `telemetry, api-quota` | `packages/server/src/server.ts` | `6a06a6d94897fb9d-750a41bda8982909-e70e8a043ccb8905-15f59d3a75204f2c` |
 | `nonstore` | `packages/server/src/shutdown.ts` | `a7a5b0a0382838be-632990e61347c85a-088399484501f39f-1f9af4c86cd2b8cd` |
 | `nonstore` | `packages/server/test-kit/repository.ts` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `packages/solana/src/base58.ts` | `1e0930a3dce76c7f-0230f8ef0b560676-e8e2970d0b680406-d5c7f8b2ffcc7930` |
@@ -557,6 +557,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `eval-cache` | `scripts/audit-sample.mjs` | `2133fac7ce3ca8c9-6e147ef7f8eef3f3-8ef747e151372ef8-53d4a70f08c1fe4f` |
 | `nonstore` | `scripts/audit-status.mjs` | `f3c208b9cad605ae-614a9debb3430ea5-a0be8b09e8be2312-bb7531cc8ede022e` |
 | `stream, cli-cache` | `scripts/backfill-demo.mjs` | `63dc578125141745-12c6b915211a8e31-230531e19370c42a-15a091c8726e2c78` |
+| `nonstore` | `scripts/bench-api.mjs` | `76aeeb25dd603a9c-5b210fc91c275c75-d9d9016d12324138-f1d4f4cc11a2b39c` |
 | `eval-cache` | `scripts/benchmark-dryrun.mjs` | `137fe9cd4cf1f7a4-fd63b316662e6bd7-09de09b199e8fd63-a7072c049fff78bf` |
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |
@@ -601,6 +602,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/openapi.mjs` | `20bf1a55acf6724a-4f748a798a34c495-44a0771f40c88539-ff072a41ef639816` |
 | `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
 | `nonstore` | `scripts/package-sections.mjs` | `5c77cdad7421ebc0-265623ee15ac9b25-e99a602c9ab5ef9f-cfd0b432e0928c5c` |
+| `nonstore` | `scripts/perf-budgets.mjs` | `9281683634cae212-fbe0c4b03ed398da-2658dd8058b1b4b6-6da03b0ea484acd4` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |
 | `nonstore` | `scripts/program-drift.mjs` | `f51df520c7d860a4-aa1e52745722d1e1-11ca7e2d9470317a-739a072fe1069bdb` |
 | `nonstore` | `scripts/project-docs.mjs` | `55fe99227dc1b342-1a3125d17fd49cc8-53a708dbb981e05d-f832d566caff8439` |

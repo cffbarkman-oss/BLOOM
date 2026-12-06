@@ -86,7 +86,7 @@ checks coverage and required sections for both locations.
 | [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 81 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 36 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 329 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
+| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 334 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 52 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -99,7 +99,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 68 packages, 3996 tests.
+**Totals:** 68 packages, 4001 tests.
 
 ## Package READMEs
 
@@ -1105,7 +1105,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/runner` ([src/index.ts](../packages/runner/src/index.ts))
-  - From [src/store.ts](../packages/runner/src/store.ts): `AppendResult`, `CandleHistoryPage`, `DecodeFailure`, `EventStoreTelemetry`, `FileEventStore`, `HistoryGap`, `HistoryGapReason`, `HistoryPage`, `HistoryStatus`, `MAX_HISTORY_ITEMS`, `UnknownInterval`.
+  - From [src/store.ts](../packages/runner/src/store.ts): `AppendResult`, `CandleHistoryPage`, `DecodeFailure`, `EventStoreTelemetry`, `FileEventStore`, `HistoryGap`, `HistoryGapReason`, `HistoryPage`, `HistoryStatus`, `MAX_HISTORY_ITEMS`, `TradeObservationSummary`, `UnknownInterval`.
   - From [src/runner.ts](../packages/runner/src/runner.ts): `FetchHistoryGap`, `HistoryBatch`, `PageInputs`, `RunOptions`, `RunResult`, `decodeAttemptLimit`, `fetchEvidence`, `pageFromHistory`, `pageFromStore`, `prepareRun`, `runOnce`, `unknownFetchGap`.
   - From [src/scheduler.ts](../packages/runner/src/scheduler.ts): `SchedulerBatch`, `SchedulerHandle`, `SchedulerOptions`, `SchedulerStatus`, `startScheduler`.
   - From [src/market.ts](../packages/runner/src/market.ts): `MarketSnapshot`, `marketFromStore`.

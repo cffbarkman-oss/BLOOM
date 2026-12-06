@@ -149,9 +149,11 @@ npm run build
 npm test
 ~~~
 
-All 3996 tests run offline. No API keys, no RPC endpoint, no network.
+All 4001 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
+
+See [offline read API performance budgets](docs/performance.md) for the explicit synthetic benchmark, calibration and advisory/enforcing gate modes.
 
 Then, against a live endpoint:
 

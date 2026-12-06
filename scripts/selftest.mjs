@@ -611,6 +611,18 @@ mutation("CI commit-scope event range missing", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace(/^ *BARK_COMMIT_SCOPE_BASE:.*\n/m, ""),
 }, null, "verify-index.mjs --check", "missing CI commit-scope base fails");
+mutation("CI advisory performance measurement missing", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace(/^ *BARK_PERF_RUN:.*\n/m, ""),
+}, null, "verify-index.mjs --check", "CI must explicitly opt in to advisory measurement");
+mutation("CI enforces timing noise", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace('BARK_PERF_RUN: "1"', 'BARK_PERF_ENFORCE: "1"'),
+}, null, "verify-index.mjs --check", "CI must keep timing comparison advisory");
+mutation("CI synthetic report upload path broadened", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("path: dist/perf-budgets-report.synthetic.json", "path: dist/"),
+}, null, "verify-index.mjs --check", "CI must upload only the synthetic benchmark report");
 mutation("local gate missing from CI verification index", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('  ["map", ["node", "scripts/map-check.mjs"]],\n', ""),

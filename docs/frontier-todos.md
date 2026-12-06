@@ -233,7 +233,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/quote/test/stubs.test.ts:111](../packages/quote/test/stubs.test.ts#L111) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/test/stubs.test.ts:112](../packages/quote/test/stubs.test.ts#L112) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/quote/test/stubs.test.ts:113](../packages/quote/test/stubs.test.ts#L113) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
-| [packages/runner/src/store.ts:643](../packages/runner/src/store.ts#L643) | [F17: Disposition of AUD-016 scope violation](handoff/wave2-14-integrate-wave1-and-audit.md#f17-kept-for-frontier-review) | unassigned |
+| [packages/runner/src/store.ts:670](../packages/runner/src/store.ts#L670) | [F17: Disposition of AUD-016 scope violation](handoff/wave2-14-integrate-wave1-and-audit.md#f17-kept-for-frontier-review) | unassigned |
 | [packages/runner/test/replay-store.synthetic.test.ts:47](../packages/runner/test/replay-store.synthetic.test.ts#L47) | [F17: Disposition of AUD-016 scope violation](handoff/wave2-14-integrate-wave1-and-audit.md#f17-kept-for-frontier-review) | unassigned |
 | [packages/search/src/search.ts:12](../packages/search/src/search.ts#L12) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/search/src/sources.ts:54](../packages/search/src/sources.ts#L54) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
