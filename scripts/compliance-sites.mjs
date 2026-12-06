@@ -54,6 +54,10 @@ export const ROUTE_REQUIREMENTS = [
   ["GET", "/v1/views/r2/embed/{projectId}", "publication", site("r2/conditional.ts", "readEmbed", "promotion")],
   ["GET", "/notifications/inbox", "publication", notification],
   ["POST", "/notifications/inbox/{notificationId}/ack", "effectful", notification],
+  ...["/v1/alerts/watchlists", "/v1/alerts/watchlists/{watchlistId}"].map(path =>
+    ["GET", path, "publication", site("watchlists/http.ts", "createWatchlistHandler", "privacy")]),
+  ...["/v1/alerts/watchlists/create", "/v1/alerts/watchlists/{watchlistId}/update", "/v1/alerts/watchlists/{watchlistId}/delete"].map(path =>
+    ["POST", path, "effectful", site("watchlists/http.ts", "createWatchlistHandler", "privacy")]),
   ...["/v1/webhooks/subscriptions", "/v1/webhooks/subscriptions/{subscriptionId}", "/v1/webhooks/subscriptions/{subscriptionId}/deliveries"].map(path =>
     ["GET", path, "publication", site("webhooks/http.ts", "createWebhookHandler", "publication")]),
   ...["/v1/webhooks/subscriptions/create", "/v1/webhooks/subscriptions/{subscriptionId}/update", "/v1/webhooks/subscriptions/{subscriptionId}/delete"].map(path =>

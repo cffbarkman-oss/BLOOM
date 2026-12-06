@@ -68,7 +68,8 @@ function example(schema: Schema): unknown {
       }
       if (schema.pattern === "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$") return "00000000-0000-4000-8000-000000000000";
       if (schema.pattern === "^[0-9a-f]{64}$") return "a".repeat(64);
-      if (schema.pattern?.startsWith("^/v1/views/") || schema.pattern?.startsWith("^/v1/(wallet-tracking|views/")) return "/v1/views/r1/project/synthetic-project";
+      if (schema.pattern?.startsWith("^/v1/views/") || schema.pattern?.startsWith("^/v1/(wallet-tracking|views/") ||
+          schema.pattern?.startsWith("^/(?:v1/(?:wallet-tracking|views/")) return "/v1/views/r1/project/synthetic-project";
       if (schema.pattern === "^[1-9A-HJ-NP-Za-km-z]{32,44}$") return "1".repeat(32);
       // Support exports and routing reports contain concrete UTC instants and
       // canonical language labels. Keep every nested example nonempty.

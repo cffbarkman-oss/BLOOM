@@ -27,6 +27,7 @@ import { readIntel, type IntelOptions } from "./routes/intel/read.js";
 import { createSocialHandler, type SocialOptions } from "./routes/social/http.js";
 import { createSearchHandler, type SearchOptions } from "./routes/search/http.js";
 import { createNotificationHandler, type NotificationOptions } from "./routes/notify/http.js";
+import { createWatchlistHandler, type WatchlistOptions } from "./routes/watchlists/http.js";
 import { createWebhookHandler, type WebhookOptions } from "./routes/webhooks/http.js";
 import { createModerationHandler, type ModerationOptions } from "./routes/moderation/http.js";
 import { createCreatorHandler, type CreatorOptions } from "./routes/creator/http.js";
@@ -82,6 +83,8 @@ export interface ServerOptions {
   notifications?: NotificationOptions;
   /** Default-off synthetic webhook subscription and logs; no delivery worker is started. */
   webhooks?: WebhookOptions;
+  /** Default-off synthetic private watchlists and rules. No source or sender is enabled. */
+  watchlists?: WatchlistOptions;
   /** Explicit synthetic-only search service and current host audience binding. */
   search?: SearchOptions;
   /** Default-off synthetic private address tracking; no wallet capability. */
@@ -294,6 +297,7 @@ export function createServer(options: ServerOptions): Server {
   const privacy = createPrivacyHandler(options.keys, options.privacy, limiter.consumeRoute, now);
   const walletTracking = createWalletTrackingHandler(options.keys, options.walletTracking, limiter.consumeRoute, now);
   const notifications = createNotificationHandler(options.keys, options.notifications, limiter.consumeRoute, now);
+  const watchlists = createWatchlistHandler(options.keys, options.watchlists, limiter.consumeRoute, now);
   const webhooks = createWebhookHandler(options.keys, options.webhooks, limiter.consumeRoute, now);
 
   let inFlight = 0;
@@ -547,6 +551,13 @@ export function createServer(options: ServerOptions): Server {
 
       if (match?.route.searchScope !== undefined) {
         void search(req, url, match, at, requestId).then((response) => {
+          reply(response);
+        }).catch(() => fail());
+        return;
+      }
+
+      if (match?.route.watchlistScope !== undefined) {
+        void watchlists(req, url, match, at, requestId).then((response) => {
           reply(response);
         }).catch(() => fail());
         return;

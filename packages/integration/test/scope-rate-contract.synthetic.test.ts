@@ -10,7 +10,7 @@ import { ROUTES, matchRoute, type ApiError, type LaunchpadScope, type RouteDef }
 import { schemaProblems, type Schema } from "@bark/api-client";
 import { hashKey, KeyStore, type Scope } from "@bark/auth";
 import { FileEventStore } from "@bark/runner";
-import { createServer, KeyIdentityProvider, type KeyBinding, type ServerOptions, type SocialPrincipalBinding, type NotificationPrincipalBinding, type WebhookPrincipalBinding, type ModerationPrincipalBinding, type CreatorPrincipalBinding, type SupportPrincipalBinding, type PrivacyPrincipalBinding } from "@bark/server";
+import { createServer, KeyIdentityProvider, type KeyBinding, type ServerOptions, type SocialPrincipalBinding, type NotificationPrincipalBinding, type WebhookPrincipalBinding, type WatchlistPrincipalBinding, type ModerationPrincipalBinding, type CreatorPrincipalBinding, type SupportPrincipalBinding, type PrivacyPrincipalBinding } from "@bark/server";
 import { createFixture, now, projectId, token } from "./fixtures/launchpad.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
@@ -24,6 +24,7 @@ import { creatorFixture, creatorBinding, syntheticCreatorProject, syntheticCreat
 import { moderationOptions, staffBinding, reviewBinding, ordinaryBinding } from "./fixtures/moderation-contract.synthetic.js";
 import { searchFixture } from "./fixtures/search-contract.synthetic.js";
 import { notificationFixture } from "./fixtures/notifications-contract.synthetic.js";
+import { watchlistsFixture } from "./fixtures/watchlists-contract.synthetic.js";
 import { webhooksFixture } from "./fixtures/webhooks-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 
@@ -78,6 +79,7 @@ interface RequestCase {
   socialBinding?: SocialPrincipalBinding;
   notifyBinding?: NotificationPrincipalBinding;
   webhookBinding?: WebhookPrincipalBinding;
+  watchlistBinding?: WatchlistPrincipalBinding;
   searchBinding?: SearchAudience;
   trackingBinding?: { userId: string; canWrite: boolean };
   moderationBinding?: ModerationPrincipalBinding;
@@ -143,6 +145,7 @@ function setup(t: TestContext) {
   const social = socialFixture(clock);
   const notifications = notificationFixture(now);
   const webhooks = webhooksFixture();
+  const watchlists = watchlistsFixture();
   const search = searchFixture(now);
   const tracking = walletTrackingFixture(now);
   const creator = creatorFixture(clock, social.social.backend.workspace);
@@ -197,6 +200,13 @@ function setup(t: TestContext) {
       const info: ReadCase = { path: route.path, query: { q: "Aurora" } };
       return { target: target(route, info), allowedStatus: 200, searchBinding: search.binding };
     }
+    if (route.watchlistScope !== undefined) {
+      const deleting = route.path.endsWith("/delete");
+      const missingId = "00000000-0000-4000-8000-000000000000";
+      const info: ReadCase = { path: route.path, params: { watchlistId: deleting ? missingId : watchlists.id } };
+      return { target: target(route, info), allowedStatus: deleting ? 404 : route.method === "POST" ? 400 : 200,
+        watchlistBinding: watchlists.binding };
+    }
     if (route.webhookScope !== undefined) {
       const deleting = route.path.endsWith("/delete");
       const missingId = "00000000-0000-4000-8000-000000000000";
@@ -246,11 +256,12 @@ function setup(t: TestContext) {
     };
   }
   function create(scopes: Scope[], binding?: KeyBinding | null, socialBinding?: SocialPrincipalBinding | null,
-    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null, paperGrant?: PaperBinding | null, privacyGrant?: PrivacyPrincipalBinding | null, webhookGrant?: WebhookPrincipalBinding | null) {
+    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null, paperGrant?: PaperBinding | null, privacyGrant?: PrivacyPrincipalBinding | null, webhookGrant?: WebhookPrincipalBinding | null, watchlistGrant?: WatchlistPrincipalBinding | null) {
     const keys = new KeyStore([{
       id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
       scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
     }]);
+    if (watchlistGrant !== undefined) return serverFor({ store, now: clock, keys, watchlists: watchlists.options(fixture.credentialId, watchlistGrant) });
     if (webhookGrant !== undefined) return serverFor({ store, now: clock, keys, webhooks: webhooks.options(fixture.credentialId, webhookGrant) });
     if (privacyGrant !== undefined) return serverFor({ store, now: clock, keys, privacy: privacy.options(fixture.credentialId, privacyGrant) });
     if (paperGrant !== undefined) return serverFor({ store, now: clock, keys, paperRecords: paper.options(fixture.credentialId, paperGrant) });
@@ -277,7 +288,7 @@ function setup(t: TestContext) {
 }
 
 function requiresNoStore(route: RouteDef, status: number): boolean {
-  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.requiredScope ||
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.requiredScope ||
       (route.path === "/health" && status === 200));
 }
 
@@ -339,6 +350,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
         ...(route.method === "POST" ? ["moderation:write"] : [])]
       : route.walletTrackingScope !== undefined ? ["read", "wallet-tracking:principal", ...(route.walletTrackingScope === "read+social-write" ? ["social:write"] : [])]
       : route.searchScope !== undefined ? ["read", "search:principal"]
+      : route.watchlistScope !== undefined ? ["read", "watchlist:principal", ...(route.watchlistScope === "read+watchlist-write" ? ["watchlist:write"] : [])]
       : route.webhookScope !== undefined ? ["read", "webhook:principal", ...(route.webhookScope === "read+webhook-write" ? ["webhook:write"] : [])]
       : route.notifyScope !== undefined ? ["read", "notification:principal", ...(route.notifyScope === "read+social-write" ? ["social:write"] : [])]
       : route.socialScope !== undefined ? ["read", "social:principal", ...(route.socialScope === "read+social-write" ? ["social:write"] : [])]
@@ -360,7 +372,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
 
 test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
   const h = setup(t);
-  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.webhookScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined && route.paperScope === undefined && route.privacyScope === undefined);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.webhookScope === undefined && route.watchlistScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined && route.paperScope === undefined && route.privacyScope === undefined);
   for (const route of routes) {
     const request = h.requestFor(route);
     const required = legacyRequired(route);
@@ -470,6 +482,25 @@ test("every webhook route requires read, current owner and a separate webhook wr
       const binding = grant === "unbound" ? null : { ...request.webhookBinding, canWrite: grant === "write" };
       const permitted = scopes.includes("read") && binding !== null &&
         (route.webhookScope !== "read+webhook-write" || binding.canWrite);
+      const context = label(route) + " " + JSON.stringify({ scopes, grant });
+      assertResponse(await call(create(scopes, binding), route, request, true), route,
+        permitted ? request.allowedStatus : 403, context);
+    }
+  }
+});
+
+test("every watchlist route requires read, current owner and a separate watchlist write grant", async t => {
+  const h = setup(t);
+  const create = (scopes: Scope[], grant: WatchlistPrincipalBinding | null) =>
+    h.create(scopes, null, null, null, null, null, null, null, null, undefined, undefined, undefined, undefined, grant);
+  for (const route of ROUTES.filter(route => route.watchlistScope !== undefined)) {
+    const request = h.requestFor(route);
+    assert.ok(request.watchlistBinding);
+    assertResponse(await call(create([], null), route, request, false), route, 401, label(route));
+    for (const scopes of subsets(legacyScopes)) for (const grant of ["unbound", "read-only", "write"] as const) {
+      const binding = grant === "unbound" ? null : { ...request.watchlistBinding, canWrite: grant === "write" };
+      const permitted = scopes.includes("read") && binding !== null &&
+        (route.watchlistScope !== "read+watchlist-write" || binding.canWrite);
       const context = label(route) + " " + JSON.stringify({ scopes, grant });
       assertResponse(await call(create(scopes, binding), route, request, true), route,
         permitted ? request.allowedStatus : 403, context);
@@ -645,7 +676,7 @@ test("every route's declared window admits its budget, returns typed 429 at exha
       const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
       const server = h.create(scopes, h.binding([...launchpadScopes]),
         request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding, request.webhookBinding);
+        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding, request.webhookBinding, request.watchlistBinding);
       const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
       const context = label(route) + (authenticated ? " authorized" : " anonymous");
       for (let i = 0; i < max; i++) {

@@ -34,6 +34,7 @@
     { "path": "../search" },
     { "path": "../wallet-tracking" },
     { "path": "../compliance" },
-    { "path": "../webhooks" }
+    { "path": "../webhooks" },
+    { "path": "../alerts" }
   ]
 }

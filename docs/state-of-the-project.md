@@ -16,7 +16,7 @@ surface with authentication, and an evaluation harness.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,160 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 33 targets. The code is **69 packages and 4122 tests**, all offline, including explicitly
+coverage audit of all 33 targets. The code is **69 packages and 4159 tests**, all offline, including explicitly
 pending TODO tests. The test runner reports actual pass, TODO and failure counts. Pump.fun is a reference venue only;
 the product decision Q01 remains undecided. The
 [frontier designs](frontier/README.md) are constraints, not approval to implement financial effects.
@@ -33,7 +33,7 @@ These are limited-scope fixture, historical observation and offline composition 
 | A real RPC transaction decodes end to end | pump.fun and PumpSwap log parsing, truncation-tolerant |
 | One mint's history survives graduation | a curve trade and an AMM trade form one continuous candle series |
 | The graduation boundary is derived, not guessed | create-pool event to marker, tested on a real capture |
-| The read path composes | 154 legacy routes; 9 launchpad scaffold routes, 9 marketplace/listing routes, and 3 intelligence read routes against local fakes (financial effects denied); `scripts/e2e.mjs`, 19 steps, offline |
+| The read path composes | 159 legacy routes; 9 launchpad scaffold routes, 9 marketplace/listing routes, and 3 intelligence read routes against local fakes (financial effects denied); `scripts/e2e.mjs`, 19 steps, offline |
 | The partial detector matrix reproduces offline | committed signal cache and `docs/evidence/matrix-172.json`; scored against rule-based labels, not human ground truth |
 | The pipeline is operable | scheduler with backoff, health with lag, key-gated metrics, graceful shutdown |
 | Authentication is real | hashed keys, scopes, per-key windows, strict bearer parsing |
@@ -142,8 +142,8 @@ tracks the unresolved implementation boundaries and their source/test sites.
 ~~~text
 npm run typecheck            # all 69 package projects
 npm run build                # compile the workspace
-npm test                     # 4122 tests; actual pass/TODO/failure counts in the runner summary
-npm run test:system          # the seams, 82 tests (included in npm test)
+npm test                     # 4159 tests; actual pass/TODO/failure counts in the runner summary
+npm run test:system          # the seams, 85 tests (included in npm test)
 node scripts/e2e.mjs         # 19 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
 node scripts/index.mjs --check  # package index and README table are current

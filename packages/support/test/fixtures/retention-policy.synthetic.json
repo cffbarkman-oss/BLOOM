@@ -424,6 +424,23 @@
       "basis": "decision-needed: Q05"
     },
     {
+      "store": "market-alert-watchlists",
+      "fields": [
+        "ownerId",
+        "watchlistId",
+        "assets",
+        "rules",
+        "seriesIdentity",
+        "observedValues",
+        "cooldown",
+        "fireOccurrences",
+        "privacyTombstone"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
       "store": "market-watchlists",
       "fields": [
         "accountId",

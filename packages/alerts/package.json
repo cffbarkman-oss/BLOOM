@@ -20,5 +20,7 @@
     "dist",
     "sql"
   ],
-  "dependencies": {}
+  "dependencies": {
+    "@bark/compliance": "0.1.0"
+  }
 }

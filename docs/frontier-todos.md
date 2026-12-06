@@ -9,10 +9,12 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**300 markers** (one row per occurrence, in file and line order).
+**303 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
+| [packages/alerts/src/market-alerts.ts:268](../packages/alerts/src/market-alerts.ts#L268) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/alerts/test/market-alerts.synthetic.test.ts:239](../packages/alerts/test/market-alerts.synthetic.test.ts#L239) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/api-client/src/index.ts:52](../packages/api-client/src/index.ts#L52) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/api-client/src/index.ts:53](../packages/api-client/src/index.ts#L53) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/api-client/src/index.ts:54](../packages/api-client/src/index.ts#L54) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
@@ -192,10 +194,10 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/messaging/src/backend.ts:91](../packages/messaging/src/backend.ts#L91) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/messaging/test/backend.synthetic.test.ts:159](../packages/messaging/test/backend.synthetic.test.ts#L159) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/src/delivery.ts:7](../packages/notify/src/delivery.ts#L7) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/notify/src/engine.ts:238](../packages/notify/src/engine.ts#L238) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/src/engine.ts:317](../packages/notify/src/engine.ts#L317) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/src/sources.ts:14](../packages/notify/src/sources.ts#L14) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/notify/test/core.synthetic.test.ts:285](../packages/notify/test/core.synthetic.test.ts#L285) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/test/core.synthetic.test.ts:286](../packages/notify/test/core.synthetic.test.ts#L286) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/notify/test/core.synthetic.test.ts:287](../packages/notify/test/core.synthetic.test.ts#L287) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/test/delivery.synthetic.test.ts:27](../packages/notify/test/delivery.synthetic.test.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/test/sources.synthetic.test.ts:219](../packages/notify/test/sources.synthetic.test.ts#L219) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/paper/src/record-reporting.ts:163](../packages/paper/src/record-reporting.ts#L163) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -256,6 +258,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/r2/http.ts:46](../packages/server/src/routes/r2/http.ts#L46) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/search/http.ts:60](../packages/server/src/routes/search/http.ts#L60) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/wallet-tracking/http.ts:65](../packages/server/src/routes/wallet-tracking/http.ts#L65) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/watchlists/http.ts:81](../packages/server/src/routes/watchlists/http.ts#L81) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/webhooks/http.ts:93](../packages/server/src/routes/webhooks/http.ts#L93) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/launchpad-frontier.test.ts:5](../packages/server/test/launchpad-frontier.test.ts#L5) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:6](../packages/server/test/launchpad-frontier.test.ts#L6) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
@@ -300,7 +303,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/wallet-tracking/src/store.ts:375](../packages/wallet-tracking/src/store.ts#L375) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/test/alerts.synthetic.test.ts:88](../packages/wallet-tracking/test/alerts.synthetic.test.ts#L88) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/test/core.synthetic.test.ts:315](../packages/wallet-tracking/test/core.synthetic.test.ts#L315) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/webhooks/src/service.ts:62](../packages/webhooks/src/service.ts#L62) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/webhooks/src/service.ts:67](../packages/webhooks/src/service.ts#L67) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/webhooks/test/service.synthetic.test.ts:259](../packages/webhooks/test/service.synthetic.test.ts#L259) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [scripts/capture-tx.mjs:277](../scripts/capture-tx.mjs#L277) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
 | [scripts/capture-tx.synthetic.test.mjs:684](../scripts/capture-tx.synthetic.test.mjs#L684) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |

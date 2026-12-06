@@ -10,6 +10,7 @@ import { r1Schemas, r1Wire } from "./views/r1/wire.js";
 import { r2Schemas, r2Wire } from "./views/r2/wire.js";
 import { searchSchemas, searchWire } from "./wire-search.js";
 import { notifySchemas, notifyWire } from "./wire-notify.js";
+import { watchlistSchemas, watchlistWire } from "./wire-watchlists.js";
 import { webhookSchemas, webhookWire } from "./wire-webhooks.js";
 import { walletTrackingSchemas, walletTrackingWire } from "./wire-wallet-tracking.js";
 import { moderationSchemas, moderationWire } from "./wire-moderation.js";
@@ -50,7 +51,8 @@ export const WIRE_SCHEMAS: Readonly<Record<string, WireSchema>> = {
   ...paperRecordSchemas,
   ...privacySchemas,
   ...webhookSchemas,
+  ...watchlistSchemas,
 };
 export const WIRE_ROUTES: Readonly<Record<string, WireRoute>> = {
-  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...candleWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...webhookWire, ...searchWire, ...walletTrackingWire, ...moderationWire, ...creatorWire, ...supportWire, ...listingWire, ...paperRecordWire, ...privacyWire,
+  ...legacyWire, ...launchpadWire, ...marketIntelWire, ...candleWire, ...socialWire, ...r1Wire, ...r2Wire, ...notifyWire, ...webhookWire, ...watchlistWire, ...searchWire, ...walletTrackingWire, ...moderationWire, ...creatorWire, ...supportWire, ...listingWire, ...paperRecordWire, ...privacyWire,
 };

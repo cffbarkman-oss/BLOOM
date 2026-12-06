@@ -45308,6 +45308,1473 @@
           }
         }
       }
+    },
+    "/v1/alerts/watchlists": {
+      "get": {
+        "operationId": "getV1AlertsWatchlists",
+        "summary": "list own synthetic market watchlists and observation rules",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-watchlist-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "watchlist:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Own synthetic watchlists and rule metadata only."
+        },
+        "x-client": "read-draft",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketWatchlistList"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/alerts/watchlists/create": {
+      "post": {
+        "operationId": "postV1AlertsWatchlistsCreate",
+        "summary": "create own synthetic market watchlist and observation rules",
+        "tags": [
+          "effectful"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-watchlist-principal": [],
+            "bark-watchlist-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "watchlist:principal",
+          "watchlist:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+          "method": "POST",
+          "scope": "read+watchlist-write",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "New private synthetic watchlist and server-assigned rule identifiers."
+        },
+        "x-client": "excluded",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketWatchlistInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketWatchlist"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/alerts/watchlists/{watchlistId}": {
+      "get": {
+        "operationId": "getV1AlertsWatchlistsByWatchlistId",
+        "summary": "read own synthetic market watchlist and observation rules",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-watchlist-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "watchlist:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Own synthetic watchlist and rule metadata only."
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "watchlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketWatchlist"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/alerts/watchlists/{watchlistId}/update": {
+      "post": {
+        "operationId": "postV1AlertsWatchlistsByWatchlistIdUpdate",
+        "summary": "replace own synthetic market watchlist and observation rules",
+        "tags": [
+          "effectful"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-watchlist-principal": [],
+            "bark-watchlist-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "watchlist:principal",
+          "watchlist:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+          "method": "POST",
+          "scope": "read+watchlist-write",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Replaced private synthetic rules with new identifiers."
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "watchlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketWatchlistInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketWatchlist"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/alerts/watchlists/{watchlistId}/delete": {
+      "post": {
+        "operationId": "postV1AlertsWatchlistsByWatchlistIdDelete",
+        "summary": "delete own synthetic market watchlist and observation rules",
+        "tags": [
+          "effectful"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-watchlist-principal": [],
+            "bark-watchlist-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "watchlist:principal",
+          "watchlist:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+          "method": "POST",
+          "scope": "read+watchlist-write",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Synthetic deletion receipt with own watchlist identifier."
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "watchlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketWatchlistDeleted"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Watchlist responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -107804,7 +109271,8 @@
               "social",
               "support",
               "moderation",
-              "wallet-activity"
+              "wallet-activity",
+              "market-alert"
             ]
           },
           "title": {
@@ -107815,7 +109283,7 @@
           },
           "href": {
             "type": "string",
-            "pattern": "^/v1/(wallet-tracking|views/(r1/((project|lifecycle|claims)/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*|support)|r2/(moderation|profile/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*)))$"
+            "pattern": "^/(?:v1/(?:wallet-tracking|views/(?:r1/(?:(?:project|lifecycle|claims)/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*|support)|r2/(?:moderation|profile/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*))|market/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*/candles\\?chain=[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*&interval=(?:1s|1m|5m|15m|1h|4h|1d)&commitment=(?:confirmed|finalized)&from=[0-9]+&to=[0-9]+)|market/projects/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A)*(?:/holders)?)$"
           },
           "createdAt": {
             "type": "integer",
@@ -112829,6 +114297,658 @@
           "items"
         ],
         "additionalProperties": false
+      },
+      "MarketAlertAsset": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$(?![\\s\\S])"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$(?![\\s\\S])"
+          }
+        },
+        "required": [
+          "chain",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "MarketAlertCondition": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "above",
+                  "below"
+                ]
+              },
+              "threshold": {
+                "type": "string",
+                "maxLength": 159,
+                "pattern": "^(0|[1-9][0-9]{0,127})(\\.[0-9]{1,30})?$(?![\\s\\S])",
+                "description": "Exact observed reading (or percent magnitude), never an execution price."
+              }
+            },
+            "required": [
+              "kind",
+              "threshold"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "percent-change"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "increase",
+                  "decrease"
+                ]
+              },
+              "threshold": {
+                "type": "string",
+                "maxLength": 159,
+                "pattern": "^(?=.*[1-9])(0|[1-9][0-9]{0,127})(\\.[0-9]{1,30})?$(?![\\s\\S])",
+                "description": "Exact observed reading (or percent magnitude), never an execution price."
+              },
+              "windowSeconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000,
+                "description": "Must be a positive multiple of intervalSeconds, at most 1000 buckets."
+              }
+            },
+            "required": [
+              "kind",
+              "direction",
+              "threshold",
+              "windowSeconds"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "stale"
+              },
+              "staleSeconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2592000
+              }
+            },
+            "required": [
+              "kind",
+              "staleSeconds"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MarketAlertRuleInput": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/MarketAlertAsset"
+              },
+              "intervalSeconds": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  60,
+                  300,
+                  900,
+                  3600,
+                  14400,
+                  86400
+                ]
+              },
+              "cooldownSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2592000
+              },
+              "condition": {
+                "$ref": "#/components/schemas/MarketAlertCondition"
+              },
+              "metric": {
+                "const": "price"
+              },
+              "sourceId": {
+                "type": "string",
+                "enum": [
+                  "market-candles-confirmed",
+                  "market-candles-finalized"
+                ]
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^quote:(?!unknown-per-base-unit$)[A-Za-z0-9][A-Za-z0-9:._-]*-per-base-unit$(?![\\s\\S])"
+              }
+            },
+            "required": [
+              "asset",
+              "intervalSeconds",
+              "cooldownSeconds",
+              "condition",
+              "metric",
+              "sourceId",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/MarketAlertAsset"
+              },
+              "intervalSeconds": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  60,
+                  300,
+                  900,
+                  3600,
+                  14400,
+                  86400
+                ]
+              },
+              "cooldownSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2592000
+              },
+              "condition": {
+                "$ref": "#/components/schemas/MarketAlertCondition"
+              },
+              "metric": {
+                "const": "volume"
+              },
+              "sourceId": {
+                "type": "string",
+                "enum": [
+                  "market-candles-confirmed",
+                  "market-candles-finalized"
+                ]
+              },
+              "unit": {
+                "const": "base-units"
+              }
+            },
+            "required": [
+              "asset",
+              "intervalSeconds",
+              "cooldownSeconds",
+              "condition",
+              "metric",
+              "sourceId",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/MarketAlertAsset"
+              },
+              "intervalSeconds": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  60,
+                  300,
+                  900,
+                  3600,
+                  14400,
+                  86400
+                ]
+              },
+              "cooldownSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2592000
+              },
+              "condition": {
+                "$ref": "#/components/schemas/MarketAlertCondition"
+              },
+              "metric": {
+                "const": "holders"
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^market-holders:[A-Za-z0-9][A-Za-z0-9:._-]*$(?![\\s\\S])"
+              },
+              "unit": {
+                "const": "holders"
+              }
+            },
+            "required": [
+              "asset",
+              "intervalSeconds",
+              "cooldownSeconds",
+              "condition",
+              "metric",
+              "sourceId",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/MarketAlertAsset"
+              },
+              "intervalSeconds": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  60,
+                  300,
+                  900,
+                  3600,
+                  14400,
+                  86400
+                ]
+              },
+              "cooldownSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2592000
+              },
+              "condition": {
+                "$ref": "#/components/schemas/MarketAlertCondition"
+              },
+              "metric": {
+                "const": "liquidity"
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^market-liquidity:[A-Za-z0-9][A-Za-z0-9:._-]*$(?![\\s\\S])"
+              },
+              "unit": {
+                "const": "usd-observed"
+              }
+            },
+            "required": [
+              "asset",
+              "intervalSeconds",
+              "cooldownSeconds",
+              "condition",
+              "metric",
+              "sourceId",
+              "unit"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MarketAlertRule": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/MarketAlertAsset"
+              },
+              "intervalSeconds": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  60,
+                  300,
+                  900,
+                  3600,
+                  14400,
+                  86400
+                ]
+              },
+              "cooldownSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2592000
+              },
+              "condition": {
+                "$ref": "#/components/schemas/MarketAlertCondition"
+              },
+              "metric": {
+                "const": "price"
+              },
+              "sourceId": {
+                "type": "string",
+                "enum": [
+                  "market-candles-confirmed",
+                  "market-candles-finalized"
+                ]
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^quote:(?!unknown-per-base-unit$)[A-Za-z0-9][A-Za-z0-9:._-]*-per-base-unit$(?![\\s\\S])"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 36,
+                "maxLength": 36,
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            },
+            "required": [
+              "asset",
+              "intervalSeconds",
+              "cooldownSeconds",
+              "condition",
+              "metric",
+              "sourceId",
+              "unit",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/MarketAlertAsset"
+              },
+              "intervalSeconds": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  60,
+                  300,
+                  900,
+                  3600,
+                  14400,
+                  86400
+                ]
+              },
+              "cooldownSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2592000
+              },
+              "condition": {
+                "$ref": "#/components/schemas/MarketAlertCondition"
+              },
+              "metric": {
+                "const": "volume"
+              },
+              "sourceId": {
+                "type": "string",
+                "enum": [
+                  "market-candles-confirmed",
+                  "market-candles-finalized"
+                ]
+              },
+              "unit": {
+                "const": "base-units"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 36,
+                "maxLength": 36,
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            },
+            "required": [
+              "asset",
+              "intervalSeconds",
+              "cooldownSeconds",
+              "condition",
+              "metric",
+              "sourceId",
+              "unit",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/MarketAlertAsset"
+              },
+              "intervalSeconds": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  60,
+                  300,
+                  900,
+                  3600,
+                  14400,
+                  86400
+                ]
+              },
+              "cooldownSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2592000
+              },
+              "condition": {
+                "$ref": "#/components/schemas/MarketAlertCondition"
+              },
+              "metric": {
+                "const": "holders"
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^market-holders:[A-Za-z0-9][A-Za-z0-9:._-]*$(?![\\s\\S])"
+              },
+              "unit": {
+                "const": "holders"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 36,
+                "maxLength": 36,
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            },
+            "required": [
+              "asset",
+              "intervalSeconds",
+              "cooldownSeconds",
+              "condition",
+              "metric",
+              "sourceId",
+              "unit",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/MarketAlertAsset"
+              },
+              "intervalSeconds": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  60,
+                  300,
+                  900,
+                  3600,
+                  14400,
+                  86400
+                ]
+              },
+              "cooldownSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2592000
+              },
+              "condition": {
+                "$ref": "#/components/schemas/MarketAlertCondition"
+              },
+              "metric": {
+                "const": "liquidity"
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^market-liquidity:[A-Za-z0-9][A-Za-z0-9:._-]*$(?![\\s\\S])"
+              },
+              "unit": {
+                "const": "usd-observed"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 36,
+                "maxLength": 36,
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            },
+            "required": [
+              "asset",
+              "intervalSeconds",
+              "cooldownSeconds",
+              "condition",
+              "metric",
+              "sourceId",
+              "unit",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "MarketWatchlistInput": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketAlertAsset"
+            },
+            "maxItems": 50,
+            "description": "Distinct chain/address pairs."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketAlertRuleInput"
+            },
+            "maxItems": 50,
+            "description": "Rules must name an asset in this watchlist."
+          }
+        },
+        "required": [
+          "assets",
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "MarketWatchlist": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketAlertAsset"
+            },
+            "maxItems": 50,
+            "description": "Distinct chain/address pairs."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketAlertRule"
+            },
+            "maxItems": 50,
+            "description": "Rules must name an asset in this watchlist."
+          }
+        },
+        "required": [
+          "synthetic",
+          "id",
+          "assets",
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "MarketWatchlistList": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketWatchlist"
+            }
+          }
+        },
+        "required": [
+          "synthetic",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "MarketWatchlistDeleted": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "deleted": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "synthetic",
+          "deleted",
+          "id"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -113021,6 +115141,16 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Host verifies webhook:write authority."
+      },
+      "bark-watchlist-principal": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies watchlist:principal authority."
+      },
+      "bark-watchlist-write": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies watchlist:write authority."
       }
     }
   }

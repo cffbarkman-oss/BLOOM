@@ -61,6 +61,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   notifyScope?: SocialScope;
   /** Private webhook metadata, distinct from social writes or trading. */
   webhookScope?: "read" | "read+webhook-write";
+  /** Private watchlist/rule metadata, never an execution or trading grant. */
+  watchlistScope?: "read" | "read+watchlist-write";
   /** Synthetic search requires a current host-bound read principal. */
   searchScope?: "read";
   /** Conditional synthetic tracking with a private principal and explicit metadata-write grant. */
@@ -393,6 +395,20 @@ export const WEBHOOK_ROUTES: RouteDef[] = withRouteLimits([
     description: "read own synthetic webhook delivery attempt log" },
 ]);
 
+/** Private synthetic watchlists and observation rules; no market input or dispatch on HTTP. */
+export const WATCHLIST_ROUTES: RouteDef[] = withRouteLimits([
+  { method: "GET", path: "/v1/alerts/watchlists", complianceTag: "publication", auth: "key", watchlistScope: "read",
+    description: "list own synthetic market watchlists and observation rules" },
+  { method: "POST", path: "/v1/alerts/watchlists/create", complianceTag: "effectful", auth: "key", watchlistScope: "read+watchlist-write",
+    description: "create own synthetic market watchlist and observation rules" },
+  { method: "GET", path: "/v1/alerts/watchlists/:watchlistId", complianceTag: "publication", auth: "key", watchlistScope: "read",
+    description: "read own synthetic market watchlist and observation rules" },
+  { method: "POST", path: "/v1/alerts/watchlists/:watchlistId/update", complianceTag: "effectful", auth: "key", watchlistScope: "read+watchlist-write",
+    description: "replace own synthetic market watchlist and observation rules" },
+  { method: "POST", path: "/v1/alerts/watchlists/:watchlistId/delete", complianceTag: "effectful", auth: "key", watchlistScope: "read+watchlist-write",
+    description: "delete own synthetic market watchlist and observation rules" },
+]);
+
 export const SEARCH_ROUTES: RouteDef[] = withRouteLimits([
   { method: "GET", path: "/v1/search", complianceTag: "publication", auth: "key", searchScope: "read",
     description: "search current visible tokens, projects and social content" },
@@ -592,6 +608,7 @@ export const ROUTES: RouteDef[] = [
   ...PAPER_ROUTES,
   ...PRIVACY_ROUTES,
   ...WEBHOOK_ROUTES,
+  ...WATCHLIST_ROUTES,
 ];
 
 export interface RouteMatch {

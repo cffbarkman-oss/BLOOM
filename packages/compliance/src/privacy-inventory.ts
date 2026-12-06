@@ -26,6 +26,7 @@ export const PRIVACY_STORES = [
   { id: "lifecycle", retentionKey: "retention.lifecycle.seconds", disposition: "retain-history" },
   { id: "market-listings", retentionKey: "retention.market-listings.seconds", disposition: "retain-history" },
   { id: "market-search", retentionKey: "retention.market-search.seconds", disposition: "purge" },
+  { id: "market-alert-watchlists", retentionKey: "retention.market-alert-watchlists.seconds", disposition: "purge" },
   { id: "market-watchlists", retentionKey: "retention.market-watchlists.seconds", disposition: "purge" },
   { id: "market-data", retentionKey: "retention.market-data.seconds", disposition: "review-required" },
   { id: "messaging-domain", retentionKey: "retention.messaging-domain.seconds", disposition: "purge" },

@@ -5,5 +5,14 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "test-kit/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "test-kit/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../compliance"
+    }
+  ]
 }

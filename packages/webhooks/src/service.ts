@@ -1,5 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { requireReconCompliance } from "@bark/compliance";
+import type { MarketAlertFire } from "@bark/alerts";
+import { NotificationEngine } from "@bark/notify";
 import { WEBHOOK_SCOPES, type DeliveryLog, type SubscriptionInput, type WebhookEvent, type WebhookScope, type WebhookSubscription } from "./types.js";
 import { signWebhook, validWebhookTime } from "./signatures.js";
 import { createWebhookTransport, validateWebhookUrl, type WebhookTransport } from "./transport.js";
@@ -27,6 +29,9 @@ export interface WebhookServiceOptions {
   /** Trusted synthetic current view permission, called on enqueue and attempt.
    * Missing, false, or throwing means denied. Not an HTTP input or consent policy. */
   readonly allows?: (ownerId: string, event: WebhookEvent) => boolean;
+  /** Explicit S118 binding. The notification engine must have admitted the
+   * same private firing to an immediate, opted-in webhook occurrence. */
+  readonly marketAlerts?: NotificationEngine;
   /** Explicit host-only simulation transport. With neither this nor syntheticLocal,
    * no network transport is installed. */
   readonly transport?: WebhookTransport;
@@ -70,6 +75,7 @@ export class WebhookService {
   readonly #derivationKey: Buffer;
   readonly #syntheticLocal: boolean;
   readonly #allows: WebhookServiceOptions["allows"];
+  readonly #marketAlerts: NotificationEngine | undefined;
   readonly #transport: WebhookTransport | undefined;
   readonly #random: () => number;
   readonly #maxAttempts: number;
@@ -89,6 +95,7 @@ export class WebhookService {
     need(options.transport === undefined || typeof options.transport === "function");
     need(options.allows === undefined || typeof options.allows === "function");
     need(options.random === undefined || typeof options.random === "function");
+    need(options.marketAlerts === undefined || options.marketAlerts instanceof NotificationEngine);
     this.#maxAttempts = bounded(options.maxAttempts ?? 5, 1, 10);
     this.#baseDelay = bounded(options.baseDelaySeconds ?? 10, 2, 3600);
     this.#maxDelay = bounded(options.maxDelaySeconds ?? 300, this.#baseDelay, 86400);
@@ -97,6 +104,7 @@ export class WebhookService {
     this.#maxBatch = bounded(options.maxBatch ?? 100, 1, 1000);
     this.#syntheticLocal = options.syntheticLocal === true;
     this.#allows = options.allows;
+    this.#marketAlerts = options.marketAlerts;
     this.#transport = options.transport ?? (this.#syntheticLocal ? createWebhookTransport({ syntheticLocal: true }) : undefined);
     this.#random = options.random ?? Math.random;
     this.#derivationKey = randomBytes(32);
@@ -158,19 +166,49 @@ export class WebhookService {
   }
   logs(ownerId: string, id: string): DeliveryLog[] | null {
     if (this.#find(ownerId, id) === undefined) return null;
-    return [...this.#deliveries.values()].filter(delivery => delivery.subscriptionId === id)
+    if (!this.#checkingPermission) this.#pruneMarketDeliveries();
+    return [...this.#deliveries.values()].filter(delivery => delivery.subscriptionId === id &&
+      (delivery.event.marketAlert !== true || this.#marketCurrent(ownerId, delivery.event) !== null))
       .flatMap(delivery => delivery.logs.map(log => ({ ...log }))).sort((a, b) => a.at - b.at);
   }
   #time(now: number): void {
     need(validWebhookTime(now) && now >= this.#lastTime && now <= Number.MAX_SAFE_INTEGER - this.#maxDelay);
     this.#lastTime = now;
   }
-  #permitted(ownerId: string, event: WebhookEvent): boolean {
+  #marketCurrent(ownerId: string, event: WebhookEvent): MarketAlertFire | null {
+    return this.#marketAlerts?.marketAlertOccurrence(ownerId, event.subjectId, event.observedAt, event.id) ?? null;
+  }
+  // Removed/replaced/tombstoned rules and evicted occurrences cannot ever
+  // reappear under their original IDs. Discard their queued copy and history.
+  // An already in-flight effect cannot be undone.
+  #pruneMarketDeliveries(): void {
+    for (const [id, delivery] of this.#deliveries) {
+      if (delivery.event.marketAlert === true && this.#activeSubscription !== delivery.subscriptionId &&
+          !this.#marketCurrent(delivery.event.recipientIds[0]!, delivery.event)) this.#deliveries.delete(id);
+    }
+  }
+  #marketEligible(ownerId: string, event: WebhookEvent, now: number): MarketAlertFire | null {
+    return this.#marketAlerts?.marketWebhookOccurrence(ownerId, event.subjectId, event.observedAt, event.id, now) ?? null;
+  }
+  #permitted(ownerId: string, event: WebhookEvent, now: number): boolean {
     if (this.#checkingPermission) return false;
     this.#checkingPermission = true;
-    try { return event.recipientIds.includes(ownerId) && this.#allows?.(ownerId, event) === true; }
-    catch { return false; }
+    try {
+      return event.recipientIds.includes(ownerId) && this.#allows?.(ownerId, event) === true &&
+        (event.marketAlert !== true || this.#marketEligible(ownerId, event, now) !== null);
+    } catch { return false; }
     finally { this.#checkingPermission = false; }
+  }
+  /** Host adapter for the actual S118 firing. No externally provided audience,
+   * source URL, copy or financial data is used to build the envelope. */
+  enqueueMarketAlert(fire: MarketAlertFire, now: number): number {
+    requireReconCompliance("publication");
+    if (fire?.synthetic !== true) return 0;
+    const current = this.#marketAlerts?.marketAlertOccurrence(fire.ownerId, fire.ruleId, fire.observedAt, fire.eventId);
+    if (!current || current.watchlistId !== fire.watchlistId || current.sourceHref !== fire.sourceHref ||
+      current.message !== fire.message) return 0;
+    return this.enqueue({ synthetic: true, id: current.eventId, kind: "alert.fired", subjectId: current.ruleId,
+      observedAt: current.observedAt, recipientIds: [current.ownerId], marketAlert: true }, now);
   }
   /** Trusted host only. Copy a minimal closed payload; never carry an arbitrary
    * source object or a recipient list in the wire body. Fan-out is admitted
@@ -181,19 +219,27 @@ export class WebhookService {
     need(event?.synthetic === true && validId(event.id) && validScope(event.kind) && validId(event.subjectId) &&
       validWebhookTime(event.observedAt) && event.observedAt <= now && Array.isArray(event.recipientIds) &&
       event.recipientIds.length > 0 && event.recipientIds.length <= 1000 && Array.from(event.recipientIds).every(validId));
+    // Keep the S118 occurrence namespace disjoint from legacy source events.
+    const marked = event.marketAlert === true;
+    need((event.marketAlert === undefined || marked) && marked === event.id.startsWith("market-alert:"));
+    if (marked) need(event.kind === "alert.fired" && /^market-alert:[0-9a-f]{64}$/.test(event.id) && event.recipientIds.length === 1);
     this.#time(now);
+    this.#pruneMarketDeliveries();
     const pending: DeliveryRow[] = [];
     for (const row of this.#subscriptions.values()) {
       const { subscription, ownerId, version } = row;
       if (!subscription.scopes.includes(event.kind) || !event.recipientIds.includes(ownerId)) continue;
       const scoped: WebhookEvent = Object.freeze({ synthetic: true, id: event.id, kind: event.kind, subjectId: event.subjectId,
-        observedAt: event.observedAt, recipientIds: Object.freeze([ownerId]) });
+        observedAt: event.observedAt, recipientIds: Object.freeze([ownerId]), ...(marked ? { marketAlert: true as const } : {}) });
       const id = hash(JSON.stringify([subscription.id, scoped.id])).toString("hex");
+      const market = marked ? this.#marketCurrent(ownerId, scoped) : null;
+      if (marked && !market) continue;
       const body = JSON.stringify({ synthetic: true, deliveryId: id, eventId: scoped.id, kind: scoped.kind,
-        subjectId: scoped.subjectId, observedAt: scoped.observedAt });
+        subjectId: scoped.subjectId, observedAt: scoped.observedAt,
+        ...(market ? { message: market.message, sourceHref: market.sourceHref } : {}) });
       const previous = this.#deliveries.get(id);
       if (previous !== undefined) { need(previous.body === body); continue; }
-      const allowed = this.#permitted(ownerId, scoped);
+      const allowed = this.#permitted(ownerId, scoped, now);
       requireReconCompliance("publication");
       if (!allowed) continue;
       pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, due: now });
@@ -222,6 +268,7 @@ export class WebhookService {
     requireReconCompliance("publication");
     if (this.#running || this.#checkingPermission) return 0;
     this.#time(now);
+    this.#pruneMarketDeliveries();
     if (!this.#transport) return 0;
     this.#running = true;
     let attempted = 0, processed = 0;
@@ -234,7 +281,7 @@ export class WebhookService {
         processed++;
         const row = this.#subscriptions.get(delivery.subscriptionId);
         const allowed = row !== undefined && row.version === delivery.version &&
-          row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event);
+          row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event, now);
         // The trusted permission callback is synchronous but must not enable a
         // transport after the host profile changes during the access check.
         requireReconCompliance("publication");

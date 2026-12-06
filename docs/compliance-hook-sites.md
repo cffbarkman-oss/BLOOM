@@ -44,6 +44,11 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `GET /v1/views/r2/embed/{projectId}` | publication | `packages/server/src/routes/r2/conditional.ts#readEmbed` | promotion |
 | `GET /notifications/inbox` | publication | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
 | `POST /notifications/inbox/{notificationId}/ack` | effectful | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
+| `GET /v1/alerts/watchlists` | publication | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
+| `GET /v1/alerts/watchlists/{watchlistId}` | publication | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
+| `POST /v1/alerts/watchlists/create` | effectful | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
+| `POST /v1/alerts/watchlists/{watchlistId}/update` | effectful | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
+| `POST /v1/alerts/watchlists/{watchlistId}/delete` | effectful | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
 | `GET /v1/webhooks/subscriptions` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
 | `GET /v1/webhooks/subscriptions/{subscriptionId}` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
 | `GET /v1/webhooks/subscriptions/{subscriptionId}/deliveries` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
@@ -66,6 +71,19 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 
 | Source | Scope | Hook | Category |
 | --- | --- | --- | --- |
+| `packages/alerts/src/market-alerts.ts:282` | `MarketAlertService` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:290` | `MarketAlertService.#ownerLists` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:324` | `MarketAlertService.create` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:341` | `MarketAlertService.update` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:360` | `MarketAlertService.hasRule` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:365` | `MarketAlertService.getOccurrence` | `requireReconCompliance` | publication |
+| `packages/alerts/src/market-alerts.ts:374` | `MarketAlertService.allowsFire` | `requireReconCompliance` | publication |
+| `packages/alerts/src/market-alerts.ts:382` | `MarketAlertService.#clock` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:383` | `MarketAlertService.#clock` | `requireReconCompliance` | publication |
+| `packages/alerts/src/market-alerts.ts:481` | `MarketAlertService.privacyPort` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:511` | `MarketAlertService.privacyPort` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:515` | `MarketAlertService.privacyPort` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:521` | `MarketAlertService.privacyPort` | `requireReconCompliance` | privacy |
 | `packages/cli/src/backup.ts:65` | `gate` | `requireReconCompliance` | privacy |
 | `packages/community/src/announcement-scheduler.ts:203` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/announcement-scheduler.ts:213` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
@@ -115,21 +133,26 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/market/src/search.ts:183` | `MarketSearchIndex.search` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts:215` | `MarketSearchStore.get` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts:221` | `MarketSearchStore.rebuild` | `requireReconCompliance` | promotion |
-| `packages/market/src/service.ts:218` | `MarketService.listed` | `reconCompliance` | promotion |
-| `packages/market/src/service.ts:230` | `MarketService.updateIndex` | `reconCompliance` | promotion |
-| `packages/market/src/service.ts:329` | `MarketService.search` | `requireReconCompliance` | promotion |
-| `packages/market/src/service.ts:452` | `MarketService.review` | `requireReconCompliance` | listing |
-| `packages/market/src/service.ts:463` | `MarketService.delist` | `requireReconCompliance` | listing |
+| `packages/market/src/service.ts:220` | `MarketService.listed` | `reconCompliance` | promotion |
+| `packages/market/src/service.ts:232` | `MarketService.updateIndex` | `reconCompliance` | promotion |
+| `packages/market/src/service.ts:331` | `MarketService.search` | `requireReconCompliance` | promotion |
+| `packages/market/src/service.ts:384` | `MarketService.alertObservation` | `requireReconCompliance` | publication |
+| `packages/market/src/service.ts:491` | `MarketService.review` | `requireReconCompliance` | listing |
+| `packages/market/src/service.ts:502` | `MarketService.delist` | `requireReconCompliance` | listing |
 | `packages/messaging/src/gates.ts:51` | `requireRoomCompliance` | `requireReconCompliance` | eligibility-restricted |
 | `packages/messaging/src/service.ts:404` | `MessagingService.gate` | `requireRoomCompliance` | (delegated) |
 | `packages/messaging/src/service.ts:406` | `MessagingService.gate` | `requireRoomCompliance` | (delegated) |
 | `packages/messaging/src/service.ts:469` | `MessagingService.createRoom` | `requireRoomCompliance` | (delegated) |
 | `packages/messaging/src/service.ts:483` | `MessagingService.setMembership` | `requireRoomCompliance` | (delegated) |
-| `packages/notify/src/engine.ts:26` | `notificationCategoryAllows` | `reconCompliance` | promotion |
-| `packages/notify/src/engine.ts:27` | `notificationCategoryAllows` | `reconCompliance` | publication |
-| `packages/notify/src/engine.ts:29` | `notificationCategoryAllows` | `reconCompliance` | unrestricted |
-| `packages/notify/src/engine.ts:143` | `NotificationEngine.ingest` | `requireReconCompliance` | promotion |
-| `packages/notify/src/engine.ts:144` | `NotificationEngine.ingest` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:28` | `notificationCategoryAllows` | `reconCompliance` | promotion |
+| `packages/notify/src/engine.ts:29` | `notificationCategoryAllows` | `reconCompliance` | publication |
+| `packages/notify/src/engine.ts:31` | `notificationCategoryAllows` | `reconCompliance` | unrestricted |
+| `packages/notify/src/engine.ts:101` | `NotificationEngine.marketAlertOccurrence` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:107` | `NotificationEngine.ingestMarketAlert` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:119` | `NotificationEngine.marketWebhookOccurrence` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:137` | `NotificationEngine.setPreference` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:201` | `NotificationEngine.ingest` | `requireReconCompliance` | promotion |
+| `packages/notify/src/engine.ts:202` | `NotificationEngine.ingest` | `requireReconCompliance` | publication |
 | `packages/notify/src/sources.ts:70` | `event` | `requireReconCompliance` | promotion |
 | `packages/notify/src/sources.ts:71` | `event` | `requireReconCompliance` | publication |
 | `packages/search/src/search.ts:152` | `searchDocumentAllows` | `reconCompliance` | (computed) |
@@ -188,16 +211,19 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/server/src/routes/social/http.ts:439` | `query` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/social/http.ts:448` | `query` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/social/http.ts:455` | `query` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/watchlists/http.ts:83` | `createWatchlistHandler` | `requireReconCompliance` | privacy |
+| `packages/server/src/routes/watchlists/http.ts:105` | `createWatchlistHandler` | `requireReconCompliance` | privacy |
 | `packages/server/src/routes/webhooks/http.ts:95` | `createWebhookHandler` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/webhooks/http.ts:115` | `createWebhookHandler` | `requireReconCompliance` | publication |
 | `packages/support/src/retention-job.ts:80` | `gate` | `requireReconCompliance` | privacy |
-| `packages/webhooks/src/service.ts:87` | `WebhookService` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:108` | `WebhookService.#owner` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:179` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:197` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:222` | `WebhookService.runDue` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:233` | `WebhookService.runDue` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:240` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:93` | `WebhookService` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:116` | `WebhookService.#owner` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:205` | `WebhookService.enqueueMarketAlert` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:217` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:243` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:268` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:280` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:287` | `WebhookService.runDue` | `requireReconCompliance` | publication |
 | `packages/webhooks/src/sources.ts:36` | `authorizedEvent` | `requireReconCompliance` | publication |
 | `packages/webhooks/src/sources.ts:77` | `listingStatusWebhookEvent` | `requireReconCompliance` | listing |
 | `packages/webhooks/src/transport.ts:119` | `resolveWebhookTarget` | `requireReconCompliance` | publication |

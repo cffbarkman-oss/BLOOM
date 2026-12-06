@@ -372,3 +372,17 @@ against the base of the PR or push, not only the generated file in the checkout.
   stable replay ties and `orderUnknown` when chain and clock evidence
   conflict. Explicit unknown quote activity does not yield a SOL price.
 - Contract: 3f5b8166828497bfdf359438e7c3cb09d10a088f45f82d5b97f7cb4695d9bdc4 -> e2ad95283bff2eb99c4a1ec9a1230caa73f3e1fa9a98996f5dff53c8f37dc0d5
+
+## 0.1.0 — 2026-12-06 (observed market watchlists, wave4-118)
+
+- Five authenticated synthetic watchlist management routes add owner-scoped
+  observation rule CRUD. Writes use the separate watchlist write grant and are
+  not forwarded by the standalone read client.
+- `GET /notifications/inbox` now also admits the opt-in `market-alert`
+  category with canonical internal market candle or project/holders source
+  links. All existing categories and link shapes are retained. This response
+  extension changes a closed enum and link pattern; strict consumers must
+  regenerate types/validators before opting into this category. Missing
+  preferences and unavailable source/rule access continue to deny notices.
+- Contract: 9dfa91941e63b9aaa67135d49747d292c5c1c5e6fe74a6bd925698655f7b5069 -> 43427e99a3e79ea792176dc2d3d2332bcdf9add8ca9c0fb48f774bdd348cd2d9
+- Contract: e2ad95283bff2eb99c4a1ec9a1230caa73f3e1fa9a98996f5dff53c8f37dc0d5 -> 43427e99a3e79ea792176dc2d3d2332bcdf9add8ca9c0fb48f774bdd348cd2d9

@@ -1,5 +1,6 @@
 import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import { createHash } from "node:crypto";
+import { MarketAlertService, type MarketAlertFire } from "@bark/alerts";
 import { isNotificationTime, nextNotificationTime, parseNotificationConfig, parsePreference } from "./preferences.js";
 import {
   NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type InboxItem, type NotificationCategory, type NotificationChannel,
@@ -16,6 +17,7 @@ export const NOTIFICATION_RULES: readonly NotificationRule[] = Object.freeze([
   Object.freeze({ category: "support", title: "Support update", body: "Support case status changed.", view: "support" } as const),
   Object.freeze({ category: "moderation", title: "Moderation update", body: "Moderation status changed.", view: "moderation" } as const),
   Object.freeze({ category: "wallet-activity", title: "Wallet activity", body: "Wallet activity observed.", view: "wallet-tracking" } as const),
+  Object.freeze({ category: "market-alert", title: "Observed market alert", body: "Observed market-data rule status.", view: "market-source" } as const),
 ]);
 
 /** A launch notice or social notice has no approved copy/audience scope.
@@ -24,7 +26,7 @@ export const NOTIFICATION_RULES: readonly NotificationRule[] = Object.freeze([
 export function notificationCategoryAllows(category: NotificationCategory): boolean {
   switch (category) {
     case "launch": return reconCompliance("promotion").state === "allow";
-    case "social": return reconCompliance("publication").state === "allow";
+    case "social": case "market-alert": return reconCompliance("publication").state === "allow";
     case "lifecycle": case "claims": case "support": case "moderation": case "wallet-activity":
       return reconCompliance("unrestricted").state === "allow";
     default: return false;
@@ -51,11 +53,14 @@ function requireId(id: unknown): asserts id is string {
   if (!validId(id)) throw new Error("Invalid notification identifier");
 }
 interface EventIdentity { readonly category: NotificationCategory; readonly subjectId: string; readonly observedAt: number; readonly expiresAt: number }
+interface CurrentOccurrence { readonly subjectId: string; readonly observedAt: number; readonly eventId: string }
 interface PrivateInboxRow {
   readonly userId: string; readonly item: InboxItem; readonly notBefore: number; readonly expiresAt: number;
-  readonly wallet?: { readonly subjectId: string; readonly observedAt: number; readonly eventId: string };
+  readonly wallet?: CurrentOccurrence;
+  readonly market?: CurrentOccurrence;
 }
-interface PrivateOutboxRow { readonly message: OutboxMessage; readonly expiresAt: number }
+interface PrivateOutboxRow { readonly message: OutboxMessage; readonly expiresAt: number; readonly market?: CurrentOccurrence }
+interface MarketWebhookReceipt extends CurrentOccurrence { readonly synthetic: true; readonly userId: string; readonly expiresAt: number }
 
 /** A bounded, single-process synthetic store. No network, worker, durable or
  * production release hooks. Host bindings, source audience authorization and
@@ -64,6 +69,10 @@ interface PrivateOutboxRow { readonly message: OutboxMessage; readonly expiresAt
 export class NotificationEngine {
   readonly #config: NotificationConfig;
   readonly #walletAccess: WalletActivityAccess["allows"] | undefined;
+  readonly #marketAlerts: MarketAlertService | undefined;
+  // This is a separate synthetic admission receipt for S117, NOT a dispatch
+  // of the permanently disabled notification outbox.
+  readonly #marketWebhooks = new Map<string, MarketWebhookReceipt>();
   readonly #preferences = new Map<string, Preference>();
   readonly #eventIdentities = new Map<string, EventIdentity>();
   readonly #seen = new Map<string, number>();
@@ -72,12 +81,13 @@ export class NotificationEngine {
   readonly #outbox = new Map<string, PrivateOutboxRow>();
   #lastTime = 0;
 
-  constructor(config: NotificationConfig, walletAccess?: WalletActivityAccess) {
+  constructor(config: NotificationConfig, walletAccess?: WalletActivityAccess, marketAlerts?: MarketAlertService) {
     this.#config = parseNotificationConfig(config);
     // TODO(Q14): default off independently of saved user preferences. Only a
     // trusted synthetic host binding can enable any local wallet notice.
     this.#walletAccess = walletAccess?.synthetic === true && walletAccess.enabled === true &&
       typeof walletAccess.allows === "function" ? walletAccess.allows : undefined;
+    this.#marketAlerts = marketAlerts instanceof MarketAlertService ? marketAlerts : undefined;
   }
 
   #allowsWallet(userId: string, subjectId: string, observedAt: number, eventId: string): boolean {
@@ -85,16 +95,53 @@ export class NotificationEngine {
     catch { return false; }
   }
 
+  /** Resolve copy and link only from the current retained firing, never from
+   * an unqualified event, arbitrary URL or recipient-supplied payload. */
+  marketAlertOccurrence(userId: string, ruleId: string, observedAt: number, eventId: string): MarketAlertFire | null {
+    requireReconCompliance("publication");
+    try { return this.#marketAlerts?.getOccurrence(userId, ruleId, observedAt, eventId) ?? null; }
+    catch { return null; }
+  }
+
+  ingestMarketAlert(fire: MarketAlertFire, nowSeconds: number): void {
+    requireReconCompliance("publication");
+    if (fire?.synthetic !== true || !this.#marketAlerts?.allowsFire(fire)) return;
+    this.ingest({ synthetic: true, kind: "market-alert", eventId: fire.eventId, subjectId: fire.ruleId,
+      observedAt: fire.observedAt, recipientIds: [fire.ownerId] }, nowSeconds);
+  }
+
+  /** Only an admitted occurrence, a current owner/rule, and a currently
+   * eligible immediate webhook preference can authorize one S117 attempt.
+   * Initial quiet/digest suppression is permanent; a later quiet period
+   * cancels a queued attempt rather than bypassing the user's preference. */
+  marketWebhookOccurrence(userId: string, ruleId: string, observedAt: number, eventId: string,
+    nowSeconds: number): MarketAlertFire | null {
+    requireReconCompliance("publication");
+    if (!isNotificationTime(nowSeconds) || nowSeconds < observedAt) return null;
+    // The calling host supplies a single monotonic clock for both stores.
+    this.prune(nowSeconds);
+    const receipt = this.#marketWebhooks.get(key(userId, eventId));
+    if (!receipt || receipt.subjectId !== ruleId || receipt.observedAt !== observedAt) return null;
+    const preference = this.#preferences.get(key(userId, "market-alert", "webhook"));
+    if (!preference?.enabled || preference.digest === "daily" || nextNotificationTime(preference, nowSeconds) !== nowSeconds) return null;
+    return this.marketAlertOccurrence(userId, ruleId, observedAt, eventId);
+  }
+
   /** Missing preference is not permission. Revocation cancels pending in-app
    * rows and all external intents; already visible history remains until expiry.
-   * Quiet-hour/digest edits affect future events only. */
+   * Quiet-hour/digest edits affect future notification rows only. S118
+   * webhook attempts also check the current preference. */
   setPreference(userId: string, preference: Preference): void {
     requireId(userId);
     const checked = parsePreference(preference);
+    if (checked.category === "market-alert") requireReconCompliance("publication");
     const preferenceKey = key(userId, checked.category, checked.channel);
     if (!this.#preferences.has(preferenceKey) && this.#preferences.size >= this.#config.maxEntries) this.#capacity();
     this.#preferences.set(preferenceKey, checked);
     if (!checked.enabled) {
+      if (checked.category === "market-alert" && checked.channel === "webhook") {
+        for (const [id, row] of this.#marketWebhooks) if (row.userId === userId) this.#marketWebhooks.delete(id);
+      }
       if (checked.channel === "in-app") {
         for (const [id, row] of this.#inbox) {
           if (row.userId === userId && row.item.category === checked.category && row.notBefore > this.#lastTime) this.#inbox.delete(id);
@@ -121,11 +168,21 @@ export class NotificationEngine {
     // Recheck current tracking membership, even for already visible history.
     // A deleted record cannot retain an inbox item through a saved cursor,
     // an acknowledgement or a different incarnation of the same address.
+    const marketAllowed = notificationCategoryAllows("market-alert");
+    const currentMarket = (userId: string, occurrence: CurrentOccurrence): boolean =>
+      this.marketAlertOccurrence(userId, occurrence.subjectId, occurrence.observedAt, occurrence.eventId) !== null;
     for (const [id, row] of this.#inbox) {
       if (row.expiresAt <= nowSeconds || (row.wallet !== undefined &&
-        !this.#allowsWallet(row.userId, row.wallet.subjectId, row.wallet.observedAt, row.wallet.eventId))) this.#inbox.delete(id);
+        !this.#allowsWallet(row.userId, row.wallet.subjectId, row.wallet.observedAt, row.wallet.eventId)) ||
+        (marketAllowed && row.market !== undefined && !currentMarket(row.userId, row.market))) this.#inbox.delete(id);
     }
-    for (const [id, row] of this.#outbox) if (row.expiresAt <= nowSeconds) this.#outbox.delete(id);
+    for (const [id, row] of this.#outbox) {
+      if (row.expiresAt <= nowSeconds || (marketAllowed && row.market !== undefined &&
+        !currentMarket(row.message.userId, row.market))) this.#outbox.delete(id);
+    }
+    for (const [id, row] of this.#marketWebhooks) {
+      if (row.expiresAt <= nowSeconds || (marketAllowed && !currentMarket(row.userId, row))) this.#marketWebhooks.delete(id);
+    }
   }
 
   /** Replay identity is event/user, including opted-out and window-suppressed
@@ -133,7 +190,8 @@ export class NotificationEngine {
    * distinct users, categories and enabled channels cannot mute each other. */
   ingest(event: NotificationEvent, nowSeconds: number): void {
     if (!event || event.synthetic !== true || !validId(event.eventId) || !validId(event.subjectId) ||
-      !NOTIFICATION_CATEGORIES.some(category => category === event.kind) || !isNotificationTime(event.observedAt) ||
+      !NOTIFICATION_CATEGORIES.some(category => category === event.kind) ||
+      (event.eventId.startsWith("market-alert:") && event.kind !== "market-alert") || !isNotificationTime(event.observedAt) ||
       !Array.isArray(event.recipientIds) || event.recipientIds.length > this.#config.maxEntries ||
       !event.recipientIds.every(validId) || !isNotificationTime(nowSeconds) || event.observedAt > nowSeconds) {
       throw new Error("Invalid synthetic notification event");
@@ -141,13 +199,22 @@ export class NotificationEngine {
     // Recheck the category before touching retention, replay or suppression
     // bookkeeping. A saved preference or an old event id is not approval.
     if (event.kind === "launch") requireReconCompliance("promotion");
-    if (event.kind === "social") requireReconCompliance("publication");
+    if (event.kind === "social" || event.kind === "market-alert") requireReconCompliance("publication");
     // Validate every recipient even for sparse input arrays (Array#every skips holes).
     let recipientIds = [...new Set(event.recipientIds)];
     if (!recipientIds.every(validId)) throw new Error("Invalid synthetic notification audience");
     this.prune(nowSeconds);
     if (event.kind === "wallet-activity") {
       recipientIds = recipientIds.filter(userId => this.#allowsWallet(userId, event.subjectId, event.observedAt, event.eventId));
+    }
+    const marketFires = new Map<string, MarketAlertFire>();
+    if (event.kind === "market-alert") {
+      recipientIds = recipientIds.filter(userId => {
+        const fire = this.marketAlertOccurrence(userId, event.subjectId, event.observedAt, event.eventId);
+        if (!fire) return false;
+        marketFires.set(userId, fire);
+        return true;
+      });
     }
     const expiresAt = event.observedAt + this.#config.retentionSeconds;
     if (expiresAt <= nowSeconds || recipientIds.length === 0) return;
@@ -161,11 +228,14 @@ export class NotificationEngine {
     const dedupeUpdates = new Map<string, number>();
     const inbox: PrivateInboxRow[] = [];
     const outbox: PrivateOutboxRow[] = [];
+    const marketWebhooks: MarketWebhookReceipt[] = [];
     const scheduleCache = new Map<string, number>();
     for (const userId of recipientIds) {
       const eventKey = key(userId, event.eventId);
       if (this.#seen.has(eventKey)) continue;
       pairs.push(eventKey);
+      const market = marketFires.get(userId);
+      const occurrence: CurrentOccurrence = { subjectId: event.subjectId, observedAt: event.observedAt, eventId: event.eventId };
       for (const channel of NOTIFICATION_CHANNELS) {
         // Wallet tracking creates only local in-app notices. Even disabled
         // external intents would unnecessarily retain a tracking association.
@@ -182,13 +252,21 @@ export class NotificationEngine {
           scheduleCache.set(scheduleKey, notBefore);
         }
         if (notBefore >= expiresAt) continue;
+        // Never convert the disabled webhook outbox into a sender. Only a
+        // separately admitted immediate market occurrence can enter S117.
+        if (market && channel === "webhook") {
+          if (preference.digest === "daily" || notBefore !== nowSeconds) continue;
+          marketWebhooks.push({ synthetic: true, ...occurrence, userId, expiresAt });
+          if (this.#config.dedupeWindowSeconds > 0) dedupeUpdates.set(suppressionKey, nowSeconds + this.#config.dedupeWindowSeconds);
+          continue;
+        }
         const common = { synthetic: true as const, id: idFor(userId, event.eventId, channel), category: rule.category,
-          title: rule.title, body: rule.body, href: link, createdAt: nowSeconds };
+          title: rule.title, body: market?.message ?? rule.body, href: market?.sourceHref ?? link, createdAt: nowSeconds };
         if (channel === "in-app") {
           inbox.push({ userId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt,
-            ...(event.kind === "wallet-activity" ? { wallet: { subjectId: event.subjectId, observedAt: event.observedAt, eventId: event.eventId } } : {}) });
+            ...(event.kind === "wallet-activity" ? { wallet: occurrence } : {}), ...(market ? { market: occurrence } : {}) });
         } else {
-          outbox.push({ message: Object.freeze({ ...common, userId, channel, notBefore, state: "disabled" }), expiresAt });
+          outbox.push({ message: Object.freeze({ ...common, userId, channel, notBefore, state: "disabled" }), expiresAt, ...(market ? { market: occurrence } : {}) });
         }
         if (this.#config.dedupeWindowSeconds > 0) dedupeUpdates.set(suppressionKey, nowSeconds + this.#config.dedupeWindowSeconds);
       }
@@ -197,12 +275,13 @@ export class NotificationEngine {
     const maximum = this.#config.maxEntries;
     if (this.#eventIdentities.size + (existing ? 0 : 1) > maximum || this.#seen.size + pairs.length > maximum ||
       this.#dedupe.size + dedupeUpdates.size > maximum || this.#inbox.size + inbox.length > maximum ||
-      this.#outbox.size + outbox.length > maximum) this.#capacity();
+      this.#outbox.size + outbox.length > maximum || this.#marketWebhooks.size + marketWebhooks.length > maximum) this.#capacity();
     if (!existing) this.#eventIdentities.set(event.eventId, { category: event.kind, subjectId: event.subjectId, observedAt: event.observedAt, expiresAt });
     for (const pair of pairs) this.#seen.set(pair, expiresAt);
     for (const [id, expiry] of dedupeUpdates) this.#dedupe.set(id, expiry);
     for (const row of inbox) this.#inbox.set(row.item.id, row);
     for (const row of outbox) this.#outbox.set(row.message.id, row);
+    for (const row of marketWebhooks) this.#marketWebhooks.set(key(row.userId, row.eventId), row);
   }
 
   listInbox(userId: string, nowSeconds: number): readonly InboxItem[] {
