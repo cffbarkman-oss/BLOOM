@@ -79,7 +79,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/simulate](../packages/simulate/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/solana](../packages/solana/package.json) | — | — | — | — |
 | [@bark/stream](../packages/stream/package.json) | [@bark/chart](../packages/chart/package.json) | — | — | — |
-| [@bark/support](../packages/support/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/project](../packages/project/package.json) | — | — | [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/quote](../packages/quote/package.json) |
+| [@bark/support](../packages/support/package.json) | [@bark/compliance](../packages/compliance/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/project](../packages/project/package.json) | — | — | [@bark/community](../packages/community/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/quote](../packages/quote/package.json) |
 | [@bark/telemetry](../packages/telemetry/package.json) | [@bark/api](../packages/api/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
 | [@bark/tokenpage](../packages/tokenpage/package.json) | [@bark/chart](../packages/chart/package.json) | — | — | — |
 | [@bark/txbuilder](../packages/txbuilder/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
@@ -197,7 +197,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ## Testing strategy
 
-The suite is offline and deterministic: **4017 tests, no network**.
+The suite is offline and deterministic: **4035 tests, no network**.
 
 Three tiers:
 

@@ -1,0 +1,801 @@
+{
+  "synthetic": true,
+  "version": 1,
+  "policies": [
+    {
+      "store": "alerts",
+      "fields": [
+        "ruleId",
+        "walletSource",
+        "walletAddress",
+        "watchlistId",
+        "tokenFilters",
+        "mintFilters",
+        "channelSettings",
+        "destinationSettings",
+        "seenKeys",
+        "fireTimes",
+        "observedAmounts",
+        "deliveryPayload",
+        "deliveryStatus"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "api-quota",
+      "fields": [
+        "principal",
+        "quotaSubject",
+        "route",
+        "bucketTimestamps",
+        "tokenUnits",
+        "denialEvidence",
+        "retryEvidence",
+        "transportData"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "auth-keys",
+      "fields": [
+        "keyId",
+        "label",
+        "scopes",
+        "prefix",
+        "credentialHash",
+        "createdAt",
+        "expiresAt",
+        "identityBinding"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "auth-bindings",
+      "fields": [
+        "chatId",
+        "challengeNonce",
+        "expiry",
+        "boundWallet",
+        "proof",
+        "linkage"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "cli-cache",
+      "fields": [
+        "walletId",
+        "accountId",
+        "creatorId",
+        "address",
+        "labels",
+        "text",
+        "tradeIds",
+        "holdingIds",
+        "observationIds",
+        "timestamps",
+        "providerResponses",
+        "generatedExports"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "community-content",
+      "fields": [
+        "postId",
+        "authorId",
+        "projectId",
+        "content",
+        "markup",
+        "claimedHandle",
+        "attribution",
+        "timestamps",
+        "revisions",
+        "moderatorId",
+        "actorId",
+        "reviewerId",
+        "appellantId",
+        "caseId",
+        "reasons"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "community-preferences",
+      "fields": [
+        "ownerId",
+        "targetId",
+        "muteState",
+        "blockState",
+        "revision",
+        "timestamp"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "creator-content",
+      "fields": [
+        "ownerId",
+        "draftName",
+        "ticker",
+        "description",
+        "links",
+        "mediaIds",
+        "metadataHash",
+        "mime",
+        "size",
+        "projectId",
+        "version",
+        "timestamp",
+        "launchRequest",
+        "retryFingerprint"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "social-domain",
+      "fields": [
+        "profileId",
+        "handle",
+        "displayName",
+        "bio",
+        "links",
+        "privacy",
+        "walletAssociation",
+        "walletVisibility",
+        "follows",
+        "friendships",
+        "requests",
+        "blocks",
+        "subjectIds",
+        "timestamps",
+        "postId",
+        "authorId",
+        "content",
+        "evidence",
+        "revision",
+        "visibility",
+        "threadLinks",
+        "assetLinks",
+        "ownerHistory"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "social-moderation",
+      "fields": [
+        "actorId",
+        "profileId",
+        "postId",
+        "authorId",
+        "actionReason",
+        "labels",
+        "appeal",
+        "appellantId",
+        "reviewerId",
+        "timestamps"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "social-consent",
+      "fields": [
+        "authorId",
+        "postId",
+        "revision",
+        "purpose",
+        "grant",
+        "revoke",
+        "sequence",
+        "createdAt"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "moderation-workspace",
+      "fields": [
+        "reporterId",
+        "affectedId",
+        "ownerId",
+        "reviewerId",
+        "appellantId",
+        "actorId",
+        "actorRole",
+        "targetId",
+        "evidenceRefs",
+        "reason",
+        "policyTimes",
+        "slaTimes",
+        "sequence",
+        "auditHashes"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "evidence",
+      "fields": [
+        "walletAssociation",
+        "address",
+        "creatorAssociation",
+        "developerHistory",
+        "tokenId",
+        "transactionId",
+        "evidenceId",
+        "holderPositions",
+        "coverage",
+        "labels",
+        "confidence",
+        "providerLinkage",
+        "timestamps"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "eval-cache",
+      "fields": [
+        "walletFeatures",
+        "labels",
+        "observationTimes",
+        "tradeIds",
+        "tokenIds",
+        "scores",
+        "source",
+        "provenance"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "execution",
+      "fields": [
+        "orderId",
+        "clientId",
+        "accountId",
+        "chatId",
+        "walletId",
+        "intent",
+        "tradeDetails",
+        "amounts",
+        "quote",
+        "reconciliation",
+        "settlement",
+        "confirmation",
+        "signatures",
+        "retries",
+        "timestamp"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "indexer",
+      "fields": [
+        "traderAddress",
+        "creatorAddress",
+        "walletAddress",
+        "accountAddress",
+        "transactionSignature",
+        "slot",
+        "prices",
+        "amounts",
+        "swaps",
+        "provenance",
+        "decodeFailureIds"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "labels",
+      "fields": [
+        "address",
+        "label",
+        "kind",
+        "source",
+        "reviewerId",
+        "confidence",
+        "evidenceSignature",
+        "evidenceLink",
+        "observationTime"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "launch-claims",
+      "fields": [
+        "claimantId",
+        "walletId",
+        "accountId",
+        "beneficiaryId",
+        "mint",
+        "entitlement",
+        "amount",
+        "signature",
+        "receipt",
+        "claimTime",
+        "status"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "ledger",
+      "fields": [
+        "debitAccount",
+        "creditAccount",
+        "beneficiaryId",
+        "beneficiaryInstruction",
+        "destinationRef",
+        "evidenceId",
+        "idempotencyId",
+        "claimId",
+        "receiptId",
+        "assets",
+        "amounts",
+        "timestamp"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "lifecycle",
+      "fields": [
+        "actorId",
+        "projectId",
+        "creatorId",
+        "authorityRef",
+        "positionRef",
+        "evidenceId",
+        "evidenceSources",
+        "receipt",
+        "signature",
+        "observedEvents",
+        "timestamp"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "market-listings",
+      "fields": [
+        "applicantId",
+        "requesterId",
+        "actorId",
+        "reviewerId",
+        "appealId",
+        "reasons",
+        "evidenceRefs",
+        "projectId",
+        "assetId",
+        "submitTime",
+        "reviewTime",
+        "delistTime"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "market-search",
+      "fields": [
+        "projectId",
+        "tokenName",
+        "tokenSymbol",
+        "tokenAddress",
+        "rankingInputs",
+        "creatorHistory"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "market-watchlists",
+      "fields": [
+        "accountId",
+        "mode",
+        "events",
+        "watchlistId",
+        "savedProjectIds",
+        "legacyOwnerId",
+        "legacyWatchId",
+        "revisions",
+        "retryRefs"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "market-data",
+      "fields": [
+        "traderRef",
+        "creatorRef",
+        "walletRef",
+        "liquidity",
+        "holdings",
+        "tradeProvenance",
+        "asset",
+        "time",
+        "candles"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "messaging-domain",
+      "fields": [
+        "roomId",
+        "roomOwner",
+        "title",
+        "gate",
+        "memberships",
+        "principalIds",
+        "dmParticipantIds",
+        "requestSender",
+        "requestRecipient",
+        "messageId",
+        "authorId",
+        "content",
+        "editHistory",
+        "messageState",
+        "expiry",
+        "timestamp",
+        "cursor"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "messaging-moderation",
+      "fields": [
+        "reportId",
+        "actorId",
+        "reporterId",
+        "ownerId",
+        "reviewerId",
+        "messageId",
+        "revision",
+        "roomId",
+        "decision",
+        "appeal",
+        "reasons",
+        "timestamps",
+        "evidence"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "notifications",
+      "fields": [
+        "recipientId",
+        "userId",
+        "category",
+        "channel",
+        "preference",
+        "timeZone",
+        "quietTimes",
+        "digestTimes",
+        "eventId",
+        "subjectId",
+        "acknowledgement",
+        "href",
+        "title",
+        "body",
+        "walletScope",
+        "deliverySchedule"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "paper",
+      "fields": [
+        "creatorId",
+        "accountId",
+        "resetLineage",
+        "orderId",
+        "fillId",
+        "receiptId",
+        "requestedAmount",
+        "filledAmount",
+        "asset",
+        "quote",
+        "timestamp",
+        "performanceDisclosure"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "paper-records",
+      "fields": [
+        "accountId",
+        "creatorId",
+        "lineage",
+        "quoteRequest",
+        "orderRef",
+        "fillRef",
+        "reasons",
+        "status",
+        "transitionTimestamps",
+        "positions",
+        "history",
+        "performance",
+        "archiveScope",
+        "competitionScope"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "project",
+      "fields": [
+        "creatorId",
+        "displayName",
+        "walletAssociation",
+        "accountId",
+        "mode",
+        "events",
+        "projectContent",
+        "metadata",
+        "ownership",
+        "balances",
+        "orderRef",
+        "fillRef",
+        "obligationRef",
+        "receiptRef",
+        "authorityAddress",
+        "controllerAddress",
+        "evidence",
+        "revisions"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "projection",
+      "fields": [
+        "creatorId",
+        "walletId",
+        "holderId",
+        "accountId",
+        "balances",
+        "events",
+        "evidence",
+        "signatures",
+        "sourceRefs",
+        "quarantinedPayload"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "runner-events",
+      "fields": [
+        "eventId",
+        "transactionSignature",
+        "traderId",
+        "walletId",
+        "creatorId",
+        "mint",
+        "amount",
+        "timestamp",
+        "status",
+        "sourceCoverage",
+        "conflicts",
+        "sidecars"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "search",
+      "fields": [
+        "profileId",
+        "postId",
+        "roomId",
+        "ownerId",
+        "title",
+        "ticker",
+        "text",
+        "address",
+        "visibility",
+        "state",
+        "timestamps",
+        "ownership",
+        "lookupTerms"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "server-idempotency",
+      "fields": [
+        "namespace",
+        "fingerprint",
+        "responseDto",
+        "retryMetadata",
+        "references"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "support",
+      "fields": [
+        "caseId",
+        "subjectId",
+        "requesterId",
+        "staffId",
+        "reviewerId",
+        "actorId",
+        "privateText",
+        "summary",
+        "reasons",
+        "evidenceRefs",
+        "correctionRefs",
+        "compensationRefs",
+        "reconciliationRefs",
+        "paymentRefs",
+        "notifications",
+        "attachments",
+        "status",
+        "versions",
+        "timestamps"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "replay-scratch",
+      "fields": [
+        "projectId",
+        "recipientId",
+        "occurrenceRefs",
+        "slotRefs",
+        "metadata",
+        "decodedObservations",
+        "quarantinedObservations",
+        "hashes",
+        "gapEvidence"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "product-analytics",
+      "fields": [
+        "subjectRefs",
+        "pseudonyms",
+        "utcHour",
+        "eventVocabulary"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "telemetry",
+      "fields": [
+        "requestId",
+        "walletPseudonym",
+        "component",
+        "route",
+        "status",
+        "timing",
+        "error",
+        "count",
+        "operation"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "wallet-tracking",
+      "fields": [
+        "ownerId",
+        "trackedAddress",
+        "label",
+        "visibility",
+        "trackingId",
+        "timestamp",
+        "requestKeys",
+        "fingerprints",
+        "walletActivity",
+        "projectId",
+        "eventId",
+        "pseudonymousAddress",
+        "observationTimes"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "stream",
+      "fields": [
+        "transactionSignature",
+        "walletId",
+        "creatorId",
+        "traderId",
+        "address",
+        "amount",
+        "slot",
+        "timestamp",
+        "occurrence",
+        "unresolvedGaps"
+      ],
+      "periodSeconds": 2592000,
+      "retain": "placeholder",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "privacy-requests",
+      "fields": [
+        "requesterId",
+        "subjectId",
+        "requestId",
+        "timestamp",
+        "bundle",
+        "bundleHash",
+        "purgeOutcome",
+        "reason",
+        "pseudonym",
+        "tombstoneLink"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    }
+  ]
+}

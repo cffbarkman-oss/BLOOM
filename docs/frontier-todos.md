@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**292 markers** (one row per occurrence, in file and line order).
+**295 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -277,6 +277,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/support/src/payments.ts:15](../packages/support/src/payments.ts#L15) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/src/payments.ts:18](../packages/support/src/payments.ts#L18) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/src/payments.ts:25](../packages/support/src/payments.ts#L25) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
+| [packages/support/src/retention-job.ts:78](../packages/support/src/retention-job.ts#L78) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/support/test/export.synthetic.test.ts:133](../packages/support/test/export.synthetic.test.ts#L133) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/support/test/export.synthetic.test.ts:134](../packages/support/test/export.synthetic.test.ts#L134) | [F10: Settlement Option 3, on-chain parts](frontier/onchain-settlement.md) | Q01, Q03 |
 | [packages/support/test/export.synthetic.test.ts:135](../packages/support/test/export.synthetic.test.ts#L135) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
@@ -284,6 +285,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/support/test/payments.test.ts:41](../packages/support/test/payments.test.ts#L41) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:42](../packages/support/test/payments.test.ts#L42) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/support/test/payments.test.ts:43](../packages/support/test/payments.test.ts#L43) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
+| [packages/support/test/retention-job.synthetic.test.ts:236](../packages/support/test/retention-job.synthetic.test.ts#L236) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/support/test/sla-report.synthetic.test.ts:75](../packages/support/test/sla-report.synthetic.test.ts#L75) | [F10: Settlement Option 3, on-chain parts](frontier/onchain-settlement.md) | Q01, Q03 |
 | [packages/support/test/sla-report.synthetic.test.ts:76](../packages/support/test/sla-report.synthetic.test.ts#L76) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06 |
 | [packages/telemetry/src/product-analytics.ts:67](../packages/telemetry/src/product-analytics.ts#L67) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -305,3 +307,4 @@ This inventory of open limitations is not implementation, review or release appr
 | [scripts/program-drift.mjs:328](../scripts/program-drift.mjs#L328) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [scripts/program-drift.synthetic.test.mjs:540](../scripts/program-drift.synthetic.test.mjs#L540) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [scripts/recorded-tx-check.mjs:94](../scripts/recorded-tx-check.mjs#L94) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
+| [scripts/retention-purge.synthetic.mjs:8](../scripts/retention-purge.synthetic.mjs#L8) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |

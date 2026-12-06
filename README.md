@@ -96,7 +96,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/simulate](docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | @bark/solana |
 | [@bark/solana](packages/solana) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | none |
 | [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |
-| [@bark/support](packages/support) | Offline support cases, append-only history, evidence references and response targets. | @bark/project, @bark/frontier |
+| [@bark/support](packages/support) | Offline support cases, append-only history, evidence references and response targets. | @bark/project, @bark/frontier, @bark/compliance |
 | [@bark/telemetry](packages/telemetry) | Order timing, redacted structured logs, and bounded in-process operational metrics. | @bark/api, @bark/support |
 | [@bark/tokenpage](packages/tokenpage) | The token page view-model: one typed object every surface renders. | @bark/chart |
 | [@bark/txbuilder](docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | @bark/solana |
@@ -149,7 +149,7 @@ npm run build
 npm test
 ~~~
 
-All 4017 tests run offline. No API keys, no RPC endpoint, no network.
+All 4035 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

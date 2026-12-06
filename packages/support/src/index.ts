@@ -10,3 +10,5 @@ export * from "./sla-report.js";
 export * from "./attachments.js";
 export * from "./export.js";
 export * from "./workspace.js";
+export * from "./retention-policy.js";
+export * from "./retention-job.js";

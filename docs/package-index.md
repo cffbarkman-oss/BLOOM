@@ -90,7 +90,7 @@ checks coverage and required sections for both locations.
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 52 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
-| [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 98 | @bark/project, @bark/frontier | - |
+| [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 116 | @bark/project, @bark/frontier, @bark/compliance | - |
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 56 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 52 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
@@ -99,7 +99,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 68 packages, 4017 tests.
+**Totals:** 68 packages, 4035 tests.
 
 ## Package READMEs
 
@@ -1261,10 +1261,12 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/attachments.ts](../packages/support/src/attachments.ts): `ATTACHMENT_TYPES`, `AttachmentInputError`, `AttachmentMetadata`, `AttachmentMimeType`, `MAX_ATTACHMENT_BYTES`, `describeAttachment`, `snapshotAttachmentMetadata`.
   - From [src/export.ts](../packages/support/src/export.ts): `CaseExport`, `ExportPrincipal`, `MAX_EXPORT_ATTACHMENTS`, `MAX_EXPORT_ENTRIES`, `RetentionReport`, `SupportExportError`, `SupportRetentionPolicy`, `exportCase`, `requestCaseDeletion`, `retentionReport`.
   - From [src/workspace.ts](../packages/support/src/workspace.ts): `AttachedMetadata`, `SupportPrincipal`, `SupportQueues`, `SupportWorkspace`, `SupportWorkspaceConfig`, `SupportWorkspaceError`.
+  - From [src/retention-policy.ts](../packages/support/src/retention-policy.ts): `RetentionConfig`, `RetentionPolicy`, `loadRetentionPolicies`, `parseRetentionPolicies`.
+  - From [src/retention-job.ts](../packages/support/src/retention-job.ts): `RetentionCascadeCounts`, `RetentionMode`, `RetentionRun`, `RetentionScalar`, `RetentionStoreResult`, `SyntheticRetentionExport`, `SyntheticRetentionRecord`, `SyntheticRetentionWorkspace`.
 - `@bark/support/test-kit` ([test-kit/index.ts](../packages/support/test-kit/index.ts))
   - Declared: `SyntheticEntry`, `caseJournalContract`, `caseRepositoryContract`, `repositoryClock`.
 
-**Frontier stubs / TODOs:** [F10: Settlement Option 3, on-chain parts](frontier/onchain-settlement.md) (3 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (11 markers).
+**Frontier stubs / TODOs:** [F10: Settlement Option 3, on-chain parts](frontier/onchain-settlement.md) (3 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (11 markers).
 
 ### @bark/telemetry
 

@@ -216,7 +216,30 @@ export function checkInventory(candidates, { groups, reviewed }, runtime) {
   return issues;
 }
 
-function main() {
+/** Compare the independently reviewed store groups with a schema-validated config. */
+export function checkRetentionCoverage(groups, config) {
+  const issues = [];
+  const seen = new Set();
+  for (const policy of config.policies) {
+    if (seen.has(policy.store)) {
+      issues.push("duplicate retention policy: " + policy.store);
+      continue;
+    }
+    seen.add(policy.store);
+    const group = groups.get(policy.store);
+    if (!group) {
+      issues.push("unknown retention store: " + policy.store);
+    } else if (group.disposition !== "purge" && policy.retain !== "decision-needed") {
+      issues.push("retention placeholder forbidden: " + policy.store);
+    }
+  }
+  for (const id of groups.keys()) {
+    if (!seen.has(id)) issues.push("missing retention policy: " + id);
+  }
+  return issues;
+}
+
+async function main() {
   const root = resolve(process.cwd());
   const candidates = readCandidates(root);
   if (process.argv[2] === "--candidates") {
@@ -226,11 +249,20 @@ function main() {
   if (process.argv.length !== 2) throw new Error("Usage: node scripts/privacy-data-map.mjs [--candidates]");
   const docs = parseInventory(readFileSync(join(root, "docs/privacy-data-map.md"), "utf8"));
   const runtime = parseRuntimeInventory(readFileSync(join(root, "packages/compliance/src/privacy-inventory.ts"), "utf8"));
-  const issues = checkInventory(candidates, docs, runtime);
+  // Use the same strict parser as the offline job; a separate schema here
+  // could approve a config the job refuses. The --candidates maintenance mode
+  // remains usable before compilation and never loads the fixture. This
+  // checks synthetic coverage only, not an operational retention config.
+  const { loadRetentionPolicies } = await import("../packages/support/dist/src/retention-policy.js");
+  const retention = loadRetentionPolicies(join(root, "packages/support/test/fixtures/retention-policy.synthetic.json"));
+  const issues = [
+    ...checkInventory(candidates, docs, runtime),
+    ...checkRetentionCoverage(docs.groups, retention),
+  ];
   for (const issue of issues) console.error(issue);
   if (issues.length) process.exitCode = 1;
-  else console.log("privacy data map: " + docs.groups.size + " groups, " + candidates.size + " reviewed storage evidence files");
+  else console.log("privacy data map: " + docs.groups.size + " groups, " + candidates.size + " reviewed storage evidence files, " + retention.policies.length + " synthetic fixture policies or explicit Q05 deferrals");
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { main(); } catch (error) { console.error("privacy data map: " + error.message); process.exitCode = 1; }
+  try { await main(); } catch (error) { console.error("privacy data map: " + error.message); process.exitCode = 1; }
 }

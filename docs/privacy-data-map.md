@@ -18,7 +18,11 @@ subject linkage in trusted data, not by guessing from a public address,
 name, token ID, credential ID or a client's supplied subject. Each
 retention config key is in seconds and has **no default duration**:
 configure a fictional duration only for the synthetic model; validate
-and enforce it with a trusted clock. Existing runtime TTLs, moderation
+and enforce it with a trusted clock. S113 supplies explicit synthetic
+[policy fixture rows](../packages/support/test/fixtures/retention-policy.synthetic.json)
+with placeholder periods or Q05 decision-needed deferrals, not runtime
+or legal defaults. The proposed `config/retention.json` remains absent
+pending a separately scoped Sol prompt. Existing runtime TTLs, moderation
 hides, append-only replay semantics and quota windows are *not* legal
 retention decisions. The proposed keys do not automatically change
 existing domain retention policies.
@@ -143,8 +147,11 @@ F14-08/Q05-H, F14-27 and F14-30:
 schema storage evidence in workspace packages, applications and
 operational scripts, including new untracked source files. The gate
 checks the exact declared inventory groups/dispositions/config keys
-against the compiled-model source declaration, and the reviewed
-evidence footprints below. The footprint is a SHA-256 over sorted
+against the compiled-model source declaration, the schema-validated
+S113 synthetic retention fixture (every group must have a fixture policy
+or explicit Q05 deferral), and the reviewed evidence footprints below.
+The gate does not validate an operational policy configuration. The
+footprint is a SHA-256 over sorted
 syntax-derived storage signals (not a hash of any personal record);
 it deliberately uses separated hex groups. It covers named store
 types/construction/calls, instance fields, collection allocations,
@@ -717,6 +724,9 @@ durable migration journal is added.
 | `nonstore` | `packages/frontier-curve/src/calibration.synthetic.ts` | `8f3fb9183e7a11ba-522d3fccab81cc49-9d4907127137928d-5d35629f245d1cd6` |
 | `support` | `packages/frontier-ledger/src/payment-review.synthetic.ts` | `7a34c598e8a2e0d8-a6a950abc5da1ad7-dacc00b9e02ce712-77f9b6e448e0a5ca` |
 | `evidence` | `packages/frontier-solana/src/pause.synthetic.ts` | `36dd37bf95e7b3f4-2387aec998c96699-0e4dbf509b681f62-2d301b3c2f76ca5f` |
+| `privacy-requests, search, notifications, cli-cache` | `packages/support/src/retention-job.ts` | `c9048ce02e12c1f5-d6bd8eaafc29a435-26821ae585919854-6060bc9c7bc28787` |
+| `nonstore` | `packages/support/src/retention-policy.ts` | `d426e66a3936c189-e329446115067f5b-0da1a34bb41d49cd-d5ba25e977601e30` |
+| `privacy-requests` | `scripts/retention-purge.synthetic.mjs` | `efe65f8563c830ff-2d1807423b1e9e19-d5efce97c8473841-c2c229233d125391` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.
 
@@ -739,3 +749,13 @@ A20b constructs one test-profile synthetic listing case in memory at preview sta
 A30 stores synthetic return-control IDs and scroll offsets in a page-local map cleared on scope invalidation. Browser history receives a numeric lookup key. R2 fixture envelopes, profile labels, read errors and retry counters live in the mounted panel. The existing display-density preference remains the only localStorage value.
 
 A14c retains the synthetic comparison contract in the local test port until the fixture releases it. Its temporary set checks collection identifiers for duplicates.
+
+S113 adds an isolated synthetic retention reference workspace for policy
+coverage, exclusive-record expiry, count-only job audits, withdrawal from
+its primary/search/notification/cache/export views, and in-memory replay
+fencing. Its synthetic source records, copied payloads, tombstones, bundle
+IDs, and counts belong to the privacy-requests model; the derived views
+also represent search, notifications and cli-cache. The fixed CLI fixture
+and explicitly selected policy fixture have no operational store bindings.
+Actual configuration, store instance coverage, durable withdrawal and legal authority remain
+open; see the [retention runbook](runbooks/retention.md).

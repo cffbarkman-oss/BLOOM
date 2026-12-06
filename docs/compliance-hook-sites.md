@@ -181,3 +181,4 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/server/src/routes/social/http.ts:439` | `query` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/social/http.ts:448` | `query` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/social/http.ts:455` | `query` | `requireReconCompliance` | publication |
+| `packages/support/src/retention-job.ts:80` | `gate` | `requireReconCompliance` | privacy |

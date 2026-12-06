@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkInventory, parseInventory, parseRuntimeInventory, storageSignals } from "./privacy-data-map.mjs";
+import { checkInventory, checkRetentionCoverage, parseInventory, parseRuntimeInventory, storageSignals } from "./privacy-data-map.mjs";
 
 test("storage review detects an added collection and field", () => {
   const path = "packages/example/src/index.ts";
@@ -50,4 +50,50 @@ test("map gate requires actual registered group and retention key", () => {
   const runtime = parseRuntimeInventory(fixtureRuntime.replace("review-required", "purge"));
   assert.deepEqual(checkInventory(new Map([[fixturePath, fingerprint]]), parseInventory(fixtureDocs), runtime),
     ["runtime/document store mismatch: example"]);
+});
+
+// Coverage checking deliberately uses the documented groups, independently of
+// the policy config. Deciding to defer a store still requires an explicit row.
+const purgeGroup = "| `removable` | `retention.removable.seconds` | purge | synthetic store | synthetic subject | TODO(Q05) |";
+const historyGroup = "| `history` | `retention.history.seconds` | retain-history | synthetic journal | synthetic subject | TODO(Q05) |";
+const coverageGroups = parseInventory([
+  fixtureDocs, purgeGroup, historyGroup,
+  fixtureEvidence.replace("`example`", "`removable, history`").replace(fixturePath, "packages/example/src/journal.ts"),
+].join("\n")).groups;
+
+function policy(store, retain = "decision-needed") {
+  return {
+    store, fields: ["syntheticSubject"], basis: "decision-needed: Q05",
+    retain, periodSeconds: retain === "placeholder" ? 90 * 86400 : null,
+  };
+}
+function config(policies) {
+  return { synthetic: true, version: 1, policies };
+}
+
+test("retention coverage accepts explicit Q05 deferrals and a removable placeholder", () => {
+  assert.deepEqual(checkRetentionCoverage(coverageGroups, config([
+    policy("example"), policy("removable", "placeholder"), policy("history"),
+  ])), []);
+  assert.deepEqual(checkRetentionCoverage(coverageGroups, config([
+    policy("example"), policy("removable"), policy("history"),
+  ])), []);
+});
+
+test("retention coverage rejects missing and stale store policies", () => {
+  assert.deepEqual(checkRetentionCoverage(coverageGroups, config([
+    policy("removable"), policy("history"), policy("stale"),
+  ])), ["unknown retention store: stale", "missing retention policy: example"]);
+});
+
+test("retention coverage rejects duplicate policies", () => {
+  assert.deepEqual(checkRetentionCoverage(coverageGroups, config([
+    policy("example"), policy("removable"), policy("history"), policy("history"),
+  ])), ["duplicate retention policy: history"]);
+});
+
+test("retention coverage refuses purge placeholders for history or unknown treatment", () => {
+  assert.deepEqual(checkRetentionCoverage(coverageGroups, config([
+    policy("example", "placeholder"), policy("history", "placeholder"), policy("removable"),
+  ])), ["retention placeholder forbidden: example", "retention placeholder forbidden: history"]);
 });

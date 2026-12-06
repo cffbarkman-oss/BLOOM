@@ -1,0 +1,59 @@
+{
+  "synthetic": true,
+  "now": 5184000,
+  "coveredStores": [
+    "social-domain"
+  ],
+  "records": [
+    {
+      "synthetic": true,
+      "id": "synthetic-fictional-old",
+      "store": "social-domain",
+      "triggerAt": 0,
+      "hold": false,
+      "fields": {
+        "content": "fictional-old-content"
+      },
+      "scope": "exclusive"
+    },
+    {
+      "synthetic": true,
+      "id": "synthetic-fictional-fresh",
+      "store": "social-domain",
+      "triggerAt": 5184000,
+      "hold": false,
+      "fields": {
+        "content": "fictional-fresh-content"
+      },
+      "scope": "exclusive"
+    },
+    {
+      "synthetic": true,
+      "id": "synthetic-fictional-held",
+      "store": "social-domain",
+      "triggerAt": 0,
+      "hold": true,
+      "fields": {
+        "content": "fictional-held-content"
+      },
+      "scope": "exclusive"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "synthetic-fictional-mixed-bundle",
+      "recordIds": [
+        "synthetic-fictional-old",
+        "synthetic-fictional-fresh"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "synthetic-fictional-fresh-bundle",
+      "recordIds": [
+        "synthetic-fictional-fresh"
+      ],
+      "synthetic": true
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 ## Purpose
 
 Record support cases, routing and SLA observations, attachment metadata and restricted exports. See [support.md](../../docs/support.md).
+See also the [synthetic retention runbook](../../docs/runbooks/retention.md).
 
 ## Public API
 
