@@ -54,9 +54,29 @@ export interface FixturePlanEvidence {
   readonly feeCeiling: FixturePlanEvidence["scheduledFee"];
   readonly observedLane: "exclusive-relay" | "rpc" | "fanout" | null;
 }
+export class InvalidFeeEvidence extends TypeError {
+  constructor(readonly field: string) {
+    super("Invalid hypothetical fee evidence: " + field);
+    this.name = "InvalidFeeEvidence";
+  }
+}
+function validateFees(evidence: FixturePlanEvidence) {
+  const fee = evidence.scheduledFee;
+  const cap = evidence.feeCeiling;
+  const maxUnits = 0xffffffffffffffffn;
+  if (fee != null) {
+    if (typeof fee.units !== "bigint" || fee.units < 0n || fee.units > maxUnits) throw new InvalidFeeEvidence("scheduledFee.units");
+    if (typeof fee.decimals !== "bigint" || fee.decimals < 0n || fee.decimals > 255n) throw new InvalidFeeEvidence("scheduledFee.decimals");
+  }
+  if (cap != null) {
+    if (typeof cap.units !== "bigint" || cap.units < 0n || cap.units > maxUnits) throw new InvalidFeeEvidence("feeCeiling.units");
+    if (typeof cap.decimals !== "bigint" || cap.decimals < 0n || cap.decimals > 255n) throw new InvalidFeeEvidence("feeCeiling.decimals");
+  }
+}
 export function replayPrerequisite(control: Control, evidence?: FixturePlanEvidence) {
   requireAssumption("ASSUME-Q04-NONE");
   if (evidence?.synthetic !== true) return "unknown";
+  validateFees(evidence);
   let matched: boolean;
   switch (control) {
     case "scheduled-opening":
@@ -70,8 +90,7 @@ export function replayPrerequisite(control: Control, evidence?: FixturePlanEvide
     case "native-fee-decay": {
       const fee = evidence.scheduledFee;
       const cap = evidence.feeCeiling;
-      if (!fee || !cap || !fee.mint || fee.mint !== cap.mint || fee.decimals !== cap.decimals ||
-          fee.units < 0n || cap.units < 0n || fee.decimals < 0n || fee.decimals > 255n) return "unknown";
+      if (!fee || !cap || !fee.mint || fee.mint !== cap.mint || fee.decimals !== cap.decimals) return "unknown";
       matched = fee.units <= cap.units;
       break;
     }

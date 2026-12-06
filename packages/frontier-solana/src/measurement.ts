@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { FixtureEvent } from "@bark/projection";
 import { requireAssumption } from "@bark/frontier-gates/decisions";
+import type { Profile } from "@bark/frontier-gates/profile";
 import { controls, replayPrerequisite, type FixturePlanEvidence, type Control } from "./conduct.js";
 
 // Inputs are detached, scope-specific observations. Only the synthetic oracle can
@@ -34,11 +35,25 @@ function fraction(numerator: bigint, denominator: bigint) {
   return { numerator: numerator / a, denominator: denominator / a };
 }
 
-function opening(window: Window, records: readonly RecordedTrade[]) {
+type Location = { slot: number; transactionIndex: number | null };
+type PositionIssue =
+  | { kind: "unmatched-position"; signature: string; slot: number; transactionIndex: number | null }
+  | { kind: "unmatched-intent"; intent: string; signature: string | null };
+
+function opening(window: Window, records: readonly RecordedTrade[], intents: readonly Intent[]) {
   if (window.startSlot < 0n || window.endSlot <= window.startSlot || window.topK < 1n ||
       window.decimals < 0n || window.decimals > 255n || window.chain !== "synthetic") throw Error("Invalid opening window");
   let complete = window.complete === true;
-  const positions = new Map<string, string>();
+  const positions = new Map<string, Set<string>>();
+  const bySignature = new Map<string, Map<string, Location>>();
+  const claimants = new Map<string, Intent[]>();
+  for (const intent of intents) {
+    if (intent.finalizedSignature) {
+      const owners = claimants.get(intent.finalizedSignature) ?? [];
+      owners.push(intent);
+      claimants.set(intent.finalizedSignature, owners);
+    }
+  }
   const seen = new Map<string, string>();
   const acquired = new Map<string, bigint>();
   const ordered: { slot: number; tx: number | undefined; index: number; side: string; authority: string }[] = [];
@@ -53,28 +68,51 @@ function opening(window: Window, records: readonly RecordedTrade[]) {
     const side = e.payload.side;
     const value = JSON.stringify([e.slot, e.transactionIndex, e.commitment, evidenceStatus, side, receipt?.authority,
       receipt?.mint, receipt?.spendableUnits.toString(), e.payload.baseSize.toString(), e.payload.quoteSize.toString()]);
+    const inWindow = BigInt(e.slot) >= window.startSlot && BigInt(e.slot) < window.endSlot;
+    if (inWindow && e.commitment === "finalized") {
+      const tx = Number.isSafeInteger(e.transactionIndex) && e.transactionIndex! >= 0 ? e.transactionIndex! : null;
+      const position = JSON.stringify([e.slot, tx]);
+      const signatures = positions.get(position) ?? new Set<string>();
+      signatures.add(e.signature);
+      positions.set(position, signatures);
+      const locations = bySignature.get(e.signature) ?? new Map<string, Location>();
+      locations.set(position, { slot: e.slot, transactionIndex: tx });
+      bySignature.set(e.signature, locations);
+      if (locations.size > 1 || (tx !== null && signatures.size > 1)) complete = false;
+    }
     if (seen.has(key)) {
       if (seen.get(key) !== value) complete = false;
       continue;
     }
     seen.set(key, value);
-    if (BigInt(e.slot) < window.startSlot || BigInt(e.slot) >= window.endSlot) continue;
+    if (!inWindow) continue;
     if (evidenceStatus !== "reconciled" || e.commitment !== "finalized" || (side !== "buy" && side !== "sell") || !receipt?.authority || receipt.mint !== e.mint || typeof receipt.spendableUnits !== "bigint" || receipt.spendableUnits < 0n) {
       complete = false;
       continue;
-    }
-    if (e.transactionIndex !== undefined) {
-      const position = JSON.stringify([e.slot, e.transactionIndex]);
-      const previous = positions.get(position);
-      if (previous !== undefined && previous !== e.signature) complete = false;
-      positions.set(position, e.signature);
     }
     if (side === "buy" && receipt.spendableUnits > 0n) {
       acquired.set(receipt.authority, (acquired.get(receipt.authority) ?? 0n) + receipt.spendableUnits);
     }
     ordered.push({ slot: e.slot, tx: e.transactionIndex, index: e.index, side, authority: receipt.authority });
   }
-  if (!complete) return { status: "unknown", totalUnits: null, hhi: null, topShare: null, patternWindows: null };
+  const issues: PositionIssue[] = [];
+  const matched = new Set<string>();
+  for (const [signature, locations] of [...bySignature].sort(([a], [b]) => a.localeCompare(b))) {
+    const owners = claimants.get(signature) ?? [];
+    for (const [position, location] of [...locations].sort(([a], [b]) => a.localeCompare(b))) {
+      if (location.transactionIndex !== null && locations.size === 1 && positions.get(position)?.size === 1 && owners.length === 1) {
+        matched.add(owners[0].id);
+      } else {
+        issues.push({ kind: "unmatched-position", signature, ...location });
+      }
+    }
+  }
+  for (const intent of intents) {
+    if ((intent.finalizedSignature !== undefined || ["full", "partial", "failed"].includes(intent.outcome)) && !matched.has(intent.id)) {
+      issues.push({ kind: "unmatched-intent", intent: intent.id, signature: intent.finalizedSignature ?? null });
+    }
+  }
+  if (!complete) return { issues, metrics: { status: "unknown", totalUnits: null, hhi: null, topShare: null, patternWindows: null } };
   const weights = [...acquired.values()].sort((a, b) => a > b ? -1 : a < b ? 1 : 0);
   const total = weights.reduce((sum, units) => sum + units, 0n);
   const squares = weights.reduce((sum, units) => sum + units * units, 0n);
@@ -90,8 +128,8 @@ function opening(window: Window, records: readonly RecordedTrade[]) {
     if (first && first.authority === last.authority && first.authority !== middle.authority &&
         first.side === middle.side && first.side !== last.side) patterns++;
   }
-  return { status: "observed", totalUnits: total, topShare: fraction(largest, total), hhi: fraction(squares, total * total),
-    patternWindows: knownOrder ? patterns : null };
+  return { issues, metrics: { status: "observed", totalUnits: total, topShare: fraction(largest, total), hhi: fraction(squares, total * total),
+    patternWindows: knownOrder ? patterns : null } };
 }
 
 // Eligibility is fixed before assignment. Submitted and outcome belong to
@@ -101,6 +139,8 @@ type Outcome = typeof outcomes[number];
 type PairedObservation = { readonly outcome: Outcome; readonly submitted: boolean | null };
 export interface Intent {
   readonly id: string;
+  // Legacy finalized outcomes without a signature remain in their cohort as unmatched.
+  readonly finalizedSignature?: string;
   readonly eligible: boolean | null;
   readonly submitted: boolean | null;
   readonly outcome: Outcome;
@@ -116,26 +156,26 @@ function validOutcome(value: PairedObservation) {
   if (["denied", "held"].includes(value.outcome)) return value.submitted === false;
   return true;
 }
-function cohort(intents: readonly Intent[], candidate?: Control) {
+function cohort(intents: readonly Intent[], provenance: Provenance, candidate?: Control) {
   const counts = Object.fromEntries(outcomes.map(outcome => [outcome, 0n])) as Record<Outcome, bigint>;
   for (const row of intents) counts[candidate ? row.paired[candidate]?.outcome ?? "unresolved" : row.outcome]++;
   const assigned = BigInt(intents.length);
-  return { intents: assigned, counts, availability: fraction(counts.full, assigned) };
+  return { provenance, intents: assigned, counts, availability: fraction(counts.full, assigned) };
 }
-function cohorts(rows: readonly Intent[], candidate?: Control) {
+function cohorts(rows: readonly Intent[], provenance: Provenance, candidate?: Control) {
   return {
-    assigned: cohort(rows, candidate),
-    preAdmissionEligible: cohort(rows.filter(row => row.eligible === true), candidate),
+    assigned: cohort(rows, provenance, candidate),
+    preAdmissionEligible: cohort(rows.filter(row => row.eligible === true), provenance, candidate),
     eligibleSubmitted: cohort(rows.filter(row => row.eligible === true &&
-      (candidate ? row.paired[candidate]?.submitted : row.submitted) === true), candidate),
-    unknownEligibility: cohort(rows.filter(row => row.eligible === null), candidate),
+      (candidate ? row.paired[candidate]?.submitted : row.submitted) === true), provenance, candidate),
+    unknownEligibility: cohort(rows.filter(row => row.eligible === null), provenance, candidate),
   };
 }
 export function researchReport(window: Window, trades: readonly RecordedTrade[], assignments: readonly Intent[]) {
   const assumption = requireAssumption("ASSUME-Q04-NONE");
   const distinct = new Map<string, Intent>();
   for (const row of assignments) {
-    if (!row.id || ![true, false, null].includes(row.eligible) || !validOutcome(row) ||
+    if (!row.id || (row.finalizedSignature !== undefined && (typeof row.finalizedSignature !== "string" || !row.finalizedSignature || row.submitted !== true)) || ![true, false, null].includes(row.eligible) || !validOutcome(row) ||
         (row.attempts !== null && (typeof row.attempts !== "bigint" || row.attempts < 0n || (row.submitted && row.attempts === 0n))) ||
         Object.values(row.paired).some(value => !value || !validOutcome(value))) throw Error("Invalid intent evidence");
     const prior = distinct.get(row.id);
@@ -144,18 +184,61 @@ export function researchReport(window: Window, trades: readonly RecordedTrade[],
     } else distinct.set(row.id, row);
   }
   const rows = [...distinct.values()].sort((a, b) => a.id < b.id ? -1 : 1);
-  return {
-    schemaVersion: 1n, synthetic: true, environment: "simulation", baselineLane: "rpc", assumption: assumption.id, status: assumption.status, window,
-    opening: opening(window, trades),
-    baseline: { ...cohorts(rows),
-      attemptsPerIntent: rows.map(r => ({ intent: r.id, attempts: r.attempts })) },
-    comparisons: controls.map(candidate => ({ candidate, ...cohorts(rows, candidate),
-      pairs: rows.map(r => ({ intent: r.id, baseline: r.outcome, prerequisite: replayPrerequisite(candidate, r.plan), candidate: r.paired[candidate]?.outcome ?? "unresolved" })) })),
+  const { metrics, issues } = opening(window, trades, rows);
+  const provenance = simulationProvenance(assumption.profile);
+  return freezeReport({
+    ...provenance,
+    verdict: issues.length || metrics.status !== "observed" ? "incomplete" : "clean", issues: issues.map(issue => ({ ...issue, provenance })),
+    schemaVersion: 2n, baselineLane: "rpc", assumption: assumption.id, status: assumption.status, window: { ...window },
+    opening: { ...metrics, provenance },
+    baseline: { provenance, ...cohorts(rows, provenance),
+      attemptsPerIntent: rows.map(r => ({ provenance, intent: r.id, attempts: r.attempts })) },
+    comparisons: controls.map(candidate => ({ provenance, candidate, ...cohorts(rows, provenance, candidate),
+      pairs: rows.map(r => ({ provenance, intent: r.id, baseline: r.outcome, prerequisite: replayPrerequisite(candidate, r.plan), candidate: r.paired[candidate]?.outcome ?? "unresolved" })) })),
     devnet: { status: "unavailable", reason: "No qualified F6 execution receipts or paired observations." },
     limitations: [
       "Opening shares describe positive buy receipts per acquiring address. Common control of addresses is unknown.",
       "Ordered triples are sandwich-pattern interpretations. Intent, causal harm and field precision remain unknown.",
       "Candidate outcomes replay scripted fixture pairs. Native fees, admission, relay delivery and efficacy remain unmeasured.",
     ],
-  };
+  } as const);
+}
+
+// Version of the offline projection/receipt adapter used by opening().
+const adapterVersions = Object.freeze({ "synthetic-opening": "1" });
+function simulationProvenance(profile: Profile) {
+  return { synthetic: true, environment: "simulation", profile, cluster: "synthetic",
+    genesisHash: null, adapterVersions, lane: "rpc" } as const;
+}
+type Provenance = ReturnType<typeof simulationProvenance>;
+
+function freezeReport<T>(value: T): T {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) freezeReport(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+type Report = ReturnType<typeof researchReport>;
+export function validateReportProvenance(report: Report): void {
+  if (report?.synthetic !== true || report.environment !== "simulation" ||
+      !["test", "localnet", "devnet"].includes(report.profile) || report.cluster !== "synthetic" ||
+      report.genesisHash !== null || !isDeepStrictEqual(report.adapterVersions, adapterVersions) ||
+      report.lane !== "rpc" || report.baselineLane !== report.lane || report.devnet?.status !== "unavailable") {
+    throw new TypeError("Invalid F11 report provenance");
+  }
+  const expected = simulationProvenance(report.profile);
+  const groups = [report.baseline, ...report.comparisons];
+  const evidence = [report.opening, ...report.issues, ...report.baseline.attemptsPerIntent,
+    ...report.comparisons.flatMap(comparison => comparison.pairs),
+    ...groups.flatMap(group => [group, group.assigned, group.preAdmissionEligible, group.eligibleSubmitted, group.unknownEligibility])];
+  if (!evidence.every(row => isDeepStrictEqual(row.provenance, expected))) throw new TypeError("Invalid F11 evidence provenance");
+}
+
+export function serializeReport(report: Report): string {
+  validateReportProvenance(report);
+  const json = JSON.stringify(report, (_, value) => typeof value === "bigint" ? value.toString() : value, 2);
+  validateReportProvenance(JSON.parse(json));
+  return json;
 }

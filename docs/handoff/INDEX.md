@@ -158,7 +158,8 @@ Code written and tests passing do not establish independent review or production
 | [astra-A22](astra-A22-synthetic-e2e-composition.md) | 2026-12-05 | `4498789` | 3,860 / 3,725 / 135 / 0 | pass-with-limitations — both synthetic candidate paths reach a synthetic claim. A02b and independent G4 review are outstanding. |
 | [astra-A22c](astra-A22c-e2e-engine-reintegration.md) | 2026-12-05 | `60d420d` | unknown / unknown / unknown / unknown | pass — all A22 scenarios run under both F1 policies and the A10b adapter. F13-ASTRA-002 has a passing runtime regression. |
 | [astra-A23c](astra-A23c-localnet-harness-rework.md) | 2026-12-05 | `b2a8890` | 3,871 / 3,736 / 135 / 0 | pass — cached Agave ran the synthetic localnet lifecycle and the A12b controller corpus. |
-| [astra-A24](astra-A24-f13-fixes-ledger.md) | 2026-12-06 | pending runner commit | 3,951 / 3,817 / 134 / 0 | pass — F13-ASTRA-001 and F13-ASTRA-007 have passing synthetic regressions and await independent review. |
+| [astra-A24](astra-A24-f13-fixes-ledger.md) | 2026-12-06 | `c052942` | 3,951 / 3,817 / 134 / 0 | pass — F13-ASTRA-001 and F13-ASTRA-007 have passing synthetic regressions and await independent review. |
+| [astra-A25](astra-A25-f13-fixes-f11-measurement.md) | 2026-12-06 | pending runner commit | unknown / unknown / unknown / unknown | pass — F13-ASTRA-004, 005 and 006 are fixed pending independent review. |
 
 ## Skip records
 

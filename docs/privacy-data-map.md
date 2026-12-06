@@ -666,7 +666,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `ledger` | `packages/frontier-ledger/src/replay.ts` | `3d8e9b1673cdb85a-33a6a19887f37b69-8abc483050293db3-eade61cb33311936` |
 | `ledger` | `packages/frontier-ledger/src/session.ts` | `0dd2334f1abe649c-58f2fc988b64a87c-5380cff66317eefe-6a5bee893999c905` |
 | `nonstore` | `packages/frontier-solana/src/instruction-data.ts` | `9ad5b29549c4f966-63238e90e8e65d34-fe2432d99528d9f8-ff2cd1654d58e51c` |
-| `nonstore` | `packages/frontier-solana/src/measurement.ts` | `fae500e6845bec7e-0b014acea07fa8b0-65ceec9631665e32-40f14e3405612ded` |
+| `nonstore` | `packages/frontier-solana/src/measurement.ts` | `c8619d766614bf1e-292c001a29199dc8-9a83cccd5f32c30e-63ea309f1d4de807` |
 | `execution` | `packages/frontier-wallet/src/reservation.ts` | `f482ad9b649fa0ec-6cd5867e26d590b3-9ff0e68e84893e46-ba47a2b32914d6f2` |
 | `execution` | `packages/frontier-wallet/src/session.ts` | `2c45e8efe1e8b03c-ef291859c8294f00-4b956a5516d933f3-29b1fe6d47f28b84` |
 | `nonstore` | `packages/frontier-curve/src/corpus.ts` | `a5a137f037133621-1095f224e03040d2-42191f131310cc50-63f21f240a9f8824` |

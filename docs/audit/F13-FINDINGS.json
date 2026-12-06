@@ -100,10 +100,11 @@
     ],
     "area": "decoders",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-004",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-004",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
+    "commit": "self",
+    "reviewStatus": "pending independent review"
   },
   {
     "id": "F13-ASTRA-005",
@@ -115,10 +116,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-005",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-005",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
+    "commit": "self",
+    "reviewStatus": "pending independent review"
   },
   {
     "id": "F13-ASTRA-006",
@@ -130,10 +132,11 @@
     ],
     "area": "surface",
     "moneyMoving": false,
-    "status": "open",
+    "status": "fixed",
     "partId": "F13-ASTRA-006",
-    "statusSource": "docs/audit/F13-REVIEW-ASTRA.md#f13-astra-006",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
+    "commit": "self",
+    "reviewStatus": "pending independent review"
   },
   {
     "id": "F13-ASTRA-007",

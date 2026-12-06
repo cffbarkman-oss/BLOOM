@@ -962,8 +962,9 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-reconcile/src/journal.synthetic.ts](../../packages/frontier-reconcile/src/journal.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
 | [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |
+| [packages/frontier-solana/src/conduct.ts](../../packages/frontier-solana/src/conduct.ts) | `validateFees` |
 | [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments`, `decodeRaydiumInstruction` |
-| [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.stringify` |
+| [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `validateReportProvenance` |
 | [packages/frontier-wallet/src/gate.ts](../../packages/frontier-wallet/src/gate.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-wallet/src/proof.ts](../../packages/frontier-wallet/src/proof.ts) | `BigInt`, `Buffer.from` |
 | [packages/frontier-wallet/src/session.ts](../../packages/frontier-wallet/src/session.ts) | `Buffer.from`, `JSON.stringify` |
@@ -1161,7 +1162,6 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/fetcher-demo.mjs](../../scripts/fetcher-demo.mjs) | `decode` |
 | [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `decode` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `JSON.parse`, `JSON.stringify`, `URL`, `scanSource`, `validateSourceApprovals` |
-| [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs) | `JSON.stringify` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `JSON.parse`, `json` |
 | [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs) | `JSON.stringify` |
 | [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |

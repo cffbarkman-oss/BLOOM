@@ -29,7 +29,9 @@ test("each F11 option leaves F6 argument inspection unchanged while off and reje
 
 test("V8 exact buy-flow distribution and ordered-pattern counts survive permutation and duplicate delivery", () => {
   const expected = researchReport(window, trades, intents);
-  assert.deepEqual(expected.opening, { status: "observed", totalUnits: 10n, hhi: { numerator: 19n, denominator: 50n },
+  assert.deepEqual(expected.opening, { provenance: { synthetic: true, environment: "simulation",
+    profile: "test", cluster: "synthetic", genesisHash: null, adapterVersions: { "synthetic-opening": "1" }, lane: "rpc" },
+    status: "observed", totalUnits: 10n, hhi: { numerator: 19n, denominator: 50n },
     topShare: { numerator: 4n, denominator: 5n }, patternWindows: 1n });
   for (const seed of [20261203, 1, 42, 314159, 2147483647]) {
     fc.assert(fc.property(fc.shuffledSubarray(trades, { minLength: trades.length }), events =>
