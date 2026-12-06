@@ -385,5 +385,118 @@
     "partId": "R3-G7a-004",
     "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
     "commit": null
+  },
+  {
+    "id": "R3-G7b-001",
+    "severity": "medium",
+    "title": "Controller runtime failure atomicity and integer/authority boundary coverage incomplete",
+    "files": [
+      "programs/bark-liquidity-controller/controller.localnet.c:80",
+      "programs/bark-liquidity-controller/controller.localnet.c:90",
+      "programs/bark-liquidity-controller/controller.localnet.c:98",
+      "programs/bark-liquidity-controller/properties.synthetic.c:84",
+      "packages/frontier-liquidity/test/controller.localnet.mjs:48"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-001",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-002",
+    "severity": "medium",
+    "title": "F7 fixture history and fee lot do not establish native principal or earned-fee qualification",
+    "files": [
+      "programs/bark-liquidity-controller/controller.localnet.c:80",
+      "packages/frontier-liquidity/src/controller.synthetic.ts:36",
+      "packages/frontier-liquidity/src/controller.synthetic.ts:88",
+      "docs/frontier/F7-AUDIT-PACKET.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-002",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-003",
+    "severity": "medium",
+    "title": "Localnet initial program path confinement does not attest session-wide program provenance",
+    "files": [
+      "packages/frontier-localnet/src/harness.localnet.ts:45",
+      "packages/frontier-localnet/src/harness.localnet.ts:104",
+      "packages/frontier-localnet/src/harness.localnet.ts:140",
+      "packages/frontier-localnet/src/selection.ts:6",
+      "programs/bark-liquidity-controller/build.localnet.sh:3"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-003",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-004",
+    "severity": "medium",
+    "title": "F8 durable chain-derived migration recovery and consumer deduplication not demonstrated",
+    "files": [
+      "packages/frontier-migration/src/coordinator.synthetic.ts:104",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:140",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:179",
+      "packages/frontier-migration/test/fixture.synthetic.ts:31",
+      "docs/frontier/migration.md:675"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-004",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-005",
+    "severity": "medium",
+    "title": "F8 per-prefix post-effect protection proof not bound to retained receipt history",
+    "files": [
+      "packages/frontier-migration/src/coordinator.synthetic.ts:33",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:47",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:160",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:211",
+      "packages/frontier-liquidity/src/controller.synthetic.ts:89"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-005",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-006",
+    "severity": "medium",
+    "title": "Validator infrastructure ephemeral key retention differs from application signer closure",
+    "files": [
+      "packages/frontier-gates/src/keys.ts:65",
+      "packages/frontier-localnet/src/harness.localnet.ts:79",
+      "packages/frontier-localnet/src/harness.localnet.ts:89",
+      "packages/frontier-localnet/src/harness.localnet.ts:124",
+      "docs/frontier/LOCALNET.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-006",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
   }
 ]
