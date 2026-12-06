@@ -178,7 +178,8 @@ Code written and tests passing do not establish independent review or production
 | [astra-A28](astra-A28-fix-r3-findings-f1-f5.md) | 2026-12-06 | `97ed2ee` | 3,968 / 3,834 / 134 / 0 | pass-with-limitations — synthetic curve and fee corrections await independent review. Store, reference-model, contract and integration evidence remains outstanding. |
 | [astra-A29](astra-A29-fix-r3-findings-f2-f11.md) | 2026-12-06 | `3a1c4ce` | 3,975 / 3,841 / 134 / 0 | pass-with-limitations — Synthetic F2 reporting, F8 receipt history, F11 window provenance and localnet rollback addressed. Native evidence, durable recovery and independent reviews remain open. |
 | [astra-A30](astra-A30-fix-r3-findings-ui-f14-f16.md) | 2026-12-06 | `59a7f8d` | 3,979 / 3,845 / 134 / 0 | pass-with-limitations — Fixture repairs and terminology updates. Recon integration, empirical qualification and independent reviews remain open. |
-| [astra-A31](astra-A31-f6-launchlab-observed-roles.md) | 2026-12-06 | pending runner commit | 3,979 / 3,845 / 134 / 0 | pass-with-limitations — replayed all 36 positions in one recorded buy and one recorded sell. The corpus falls below the three-per-direction threshold for steps 2 and 3. |
+| [astra-A31](astra-A31-f6-launchlab-observed-roles.md) | 2026-12-06 | `81d14fc` | 3,979 / 3,845 / 134 / 0 | pass-with-limitations — replayed all 36 positions in one recorded buy and one recorded sell. The corpus falls below the three-per-direction threshold for steps 2 and 3. |
+| [astra-A32](astra-A32-f6-meteora-evidence-pack.md) | 2026-12-06 | pending runner commit | 3,979 / 3,845 / 134 / 0 | pass-with-limitations — compared all 711 recorded target instructions. The research brief and independent ABI sign-off are outstanding. |
 
 ## Skip records
 
