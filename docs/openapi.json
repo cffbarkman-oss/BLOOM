@@ -42660,6 +42660,582 @@
         }
       }
     },
+    "/v1/paper/leaderboard": {
+      "get": {
+        "operationId": "getV1PaperLeaderboard",
+        "summary": "read opt-in simulated paper activity ranks (synthetic test only)",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-ranking-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "ranking:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 60
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Synthetic reporting requires a current host-bound principal and paper competition remains unapproved",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "evidenceShape": "opted-in simulated paper activity rankings and period",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "all-time"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperLeaderboardDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/creators/rankings": {
+      "get": {
+        "operationId": "getV1CreatorsRankings",
+        "summary": "read observed creator project ranks (synthetic test only)",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-ranking-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "ranking:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 60
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Synthetic observed public facts only; requires a current host-bound principal",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "evidenceShape": "creator rankings from observed public projects with coverage or unavailable",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          }
+        },
+        "x-client": "read-draft",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorRankingsDto"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Ranking responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/privacy/requests": {
       "post": {
         "operationId": "postV1PrivacyRequests",
@@ -114669,6 +115245,225 @@
         ],
         "additionalProperties": false
       },
+      "PaperLeaderboardRowDto": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "simulated": {
+            "const": true
+          },
+          "handle": {
+            "type": "string",
+            "pattern": "^paper-trader-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$(?![\\s\\S])"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "completedTrades": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "synthetic",
+          "simulated",
+          "handle",
+          "rank",
+          "completedTrades"
+        ],
+        "additionalProperties": false
+      },
+      "PaperLeaderboardDto": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "simulated": {
+            "const": true
+          },
+          "mode": {
+            "const": "paper"
+          },
+          "simulator": {
+            "const": "reference-naive"
+          },
+          "statement": {
+            "const": "Simulated results only; not live or verified performance."
+          },
+          "metric": {
+            "const": "distinct-completed-paper-trades"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "all-time"
+            ]
+          },
+          "startsAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "endsAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "minimumTrades": {
+            "const": 3
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaperLeaderboardRowDto"
+            }
+          }
+        },
+        "required": [
+          "synthetic",
+          "simulated",
+          "mode",
+          "simulator",
+          "statement",
+          "metric",
+          "period",
+          "startsAtMs",
+          "endsAtMs",
+          "minimumTrades",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "CreatorRankingRowDto": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "observed": {
+            "const": true
+          },
+          "creatorPublicId": {
+            "type": "string",
+            "pattern": "^creator:public:[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$(?![\\s\\S])"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "projectsLaunched": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "holderGrowth": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "moderationStatus": {
+            "const": "no-active-restriction"
+          }
+        },
+        "required": [
+          "synthetic",
+          "observed",
+          "creatorPublicId",
+          "rank",
+          "projectsLaunched",
+          "holderGrowth",
+          "moderationStatus"
+        ],
+        "additionalProperties": false
+      },
+      "CreatorRankingsDto": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "synthetic": {
+                "const": true
+              },
+              "observed": {
+                "const": true
+              },
+              "status": {
+                "const": "ranked"
+              },
+              "startsAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "endsAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CreatorRankingRowDto"
+                }
+              }
+            },
+            "required": [
+              "synthetic",
+              "observed",
+              "status",
+              "startsAtMs",
+              "endsAtMs",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "synthetic": {
+                "const": true
+              },
+              "observed": {
+                "const": true
+              },
+              "status": {
+                "const": "unavailable"
+              },
+              "startsAtMs": {
+                "const": null
+              },
+              "endsAtMs": {
+                "const": null
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CreatorRankingRowDto"
+                },
+                "maxItems": 0
+              }
+            },
+            "required": [
+              "synthetic",
+              "observed",
+              "status",
+              "startsAtMs",
+              "endsAtMs",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
       "PrivacyRequestInput": {
         "type": "object",
         "properties": {
@@ -115929,6 +116724,11 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Host verifies paper:write authority."
+      },
+      "bark-ranking-principal": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies ranking:principal authority."
       },
       "bark-privacy-principal": {
         "type": "http",

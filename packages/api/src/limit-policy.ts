@@ -56,6 +56,8 @@ const routes: Readonly<Record<string, RateLimit>> = Object.freeze({
   "GET /v1/paper/accounts/:accountId/export": window(20, 60),
   "GET /v1/paper/accounts/:accountId/performance": window(60, 60),
   "GET /v1/paper/accounts/:accountId/rules": window(120, 60),
+  "GET /v1/paper/leaderboard": window(60, 60),
+  "GET /v1/creators/rankings": window(60, 60),
   "GET /v1/market/:asset/candles": window(60, 60),
   "GET /market/discovery": window(60, 60),
   "GET /market/search": window(60, 60),

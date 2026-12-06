@@ -77,6 +77,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   listingScope?: ListingScope;
   /** Private synthetic paper records only; never implies trade authority. */
   paperScope?: "read" | "read+paper-write";
+  /** Synthetic ranking read requires a current host-bound principal. */
+  rankingScope?: "read";
   /** Synthetic privacy requests, no implicit trade or ordinary admin authority. */
   privacyScope?: PrivacyScope;
   /** Q05 effect/publication boundary, independent of ordinary auth scope. */
@@ -206,6 +208,14 @@ export const PAPER_ROUTES: RouteDef[] = withRouteLimits([
     description: "read supplied reporting-only reference paper performance" },
   { method: "GET", path: "/v1/paper/accounts/:accountId/rules", auth: "key", paperScope: "read",
     description: "read unavailable competitions and leaderboards disclosure" },
+]);
+
+/** Default-off synthetic, reporting-only ranking reads; not competition authority. */
+export const RANKING_ROUTES: RouteDef[] = withRouteLimits([
+  { method: "GET", path: "/v1/paper/leaderboard", complianceTag: "publication", auth: "key", rankingScope: "read",
+    description: "read opt-in simulated paper activity ranks (synthetic test only)" },
+  { method: "GET", path: "/v1/creators/rankings", complianceTag: "publication", auth: "key", rankingScope: "read",
+    description: "read observed creator project ranks (synthetic test only)" },
 ]);
 
 /** Discovery, display analytics and quote previews; no order, custody or transaction endpoints. */
@@ -610,6 +620,7 @@ export const ROUTES: RouteDef[] = [
   ...SUPPORT_ROUTES,
   ...LISTING_ROUTES,
   ...PAPER_ROUTES,
+  ...RANKING_ROUTES,
   ...PRIVACY_ROUTES,
   ...WEBHOOK_ROUTES,
   ...WATCHLIST_ROUTES,

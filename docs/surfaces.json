@@ -2139,6 +2139,32 @@
         "code": "not_implemented"
       }
     },
+    "/v1/paper/leaderboard": {
+      "cli": null,
+      "why": "Synthetic reporting requires a current host-bound principal and paper competition remains unapproved",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "opted-in simulated paper activity rankings and period",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/creators/rankings": {
+      "cli": null,
+      "why": "Synthetic observed public facts only; requires a current host-bound principal",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "creator rankings from observed public projects with coverage or unavailable",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
     "/v1/privacy/requests": {
       "cli": null,
       "why": "Private host-bound rights requests do not have a CLI counterpart",

@@ -46,11 +46,11 @@ for (const path of Object.keys(surfaces)) {
 
 // The newer surfaces carry policies beyond auth mode. Check the declared metadata against
 // the compiled API contract, not just the existence of a CLI mapping.
-const scopedRoutes = ROUTES.filter((route) => route.webhookScope !== undefined || route.watchlistScope !== undefined || route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined || route.supportScope !== undefined || route.listingScope !== undefined || route.paperScope !== undefined || route.privacyScope !== undefined || route.marketScope !== undefined || /^\/(launchpad|market|intel|social|notifications|v1\/views\/r[12])\//.test(route.path));
+const scopedRoutes = ROUTES.filter((route) => route.webhookScope !== undefined || route.watchlistScope !== undefined || route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined || route.supportScope !== undefined || route.listingScope !== undefined || route.paperScope !== undefined || route.rankingScope !== undefined || route.privacyScope !== undefined || route.marketScope !== undefined || /^\/(launchpad|market|intel|social|notifications|v1\/views\/r[12])\//.test(route.path));
 for (const route of scopedRoutes) {
   const entry = surfaces[route.path];
   if (entry === undefined) continue; // reported above
-  const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.socialScope ?? route.r1Scope ?? route.r2Scope ?? route.notifyScope ?? route.webhookScope ?? route.watchlistScope ?? route.searchScope ?? route.walletTrackingScope ?? route.moderationScope ?? route.creatorScope ?? route.supportScope ?? route.listingScope ?? route.paperScope ?? route.privacyScope;
+  const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.socialScope ?? route.r1Scope ?? route.r2Scope ?? route.notifyScope ?? route.webhookScope ?? route.watchlistScope ?? route.searchScope ?? route.walletTrackingScope ?? route.moderationScope ?? route.creatorScope ?? route.supportScope ?? route.listingScope ?? route.paperScope ?? route.rankingScope ?? route.privacyScope;
   if (entry.method !== route.method) problems.push(route.path + " has a method that disagrees with the route table");
   if (scope === undefined || entry.scope !== scope) problems.push(route.path + " has a scope that disagrees with the route table");
   if (entry.idempotencyRequired !== (route.idempotencyRequired === true)) {
@@ -58,7 +58,7 @@ for (const route of scopedRoutes) {
   }
   // The launchpad table labels the fail-closed frontier stubs. Market routes instead have
   // metadata-only handlers that return a different 501 when their injected service is absent.
-  const requiresConfiguration = route.marketScope !== undefined || route.path.startsWith("/market/") || route.path.startsWith("/intel/") || route.path.startsWith("/social/") || route.r1Scope !== undefined || route.r2Scope !== undefined || route.notifyScope !== undefined || route.webhookScope !== undefined || route.watchlistScope !== undefined || route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined || route.supportScope !== undefined || route.listingScope !== undefined || route.paperScope !== undefined || route.privacyScope !== undefined;
+  const requiresConfiguration = route.marketScope !== undefined || route.path.startsWith("/market/") || route.path.startsWith("/intel/") || route.path.startsWith("/social/") || route.r1Scope !== undefined || route.r2Scope !== undefined || route.notifyScope !== undefined || route.webhookScope !== undefined || route.watchlistScope !== undefined || route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined || route.supportScope !== undefined || route.listingScope !== undefined || route.paperScope !== undefined || route.rankingScope !== undefined || route.privacyScope !== undefined;
   const status = requiresConfiguration ? "requires-configuration"
     : route.description.endsWith("(frontier pending)") ? "frontier-pending" : "scaffold";
   if (entry.status !== status) problems.push(route.path + " has an incorrect implementation status; expected " + status);

@@ -8,3 +8,4 @@ export * from "./performance.js";
 export * from "./rank.js";
 export * from "./records.js";
 export * from "./record-reporting.js";
+export * from "./leaderboard.js";

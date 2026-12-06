@@ -40,7 +40,8 @@
     "@bark/wallet-tracking": "0.1.0",
     "@bark/compliance": "0.1.0",
     "@bark/webhooks": "0.1.0",
-    "@bark/alerts": "0.1.0"
+    "@bark/alerts": "0.1.0",
+    "@bark/paper": "0.1.0"
   },
   "devDependencies": {
     "@bark/project": "0.1.0",
@@ -49,7 +50,6 @@
     "@bark/ledger": "0.1.0",
     "@bark/quote": "0.1.0",
     "@bark/market": "0.1.0",
-    "@bark/paper": "0.1.0",
     "@bark/evidence": "0.1.0"
   }
 }

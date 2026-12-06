@@ -406,3 +406,14 @@ against the base of the PR or push, not only the generated file in the checkout.
   further inbox changes in S119; strict inbox consumers from S117 must
   regenerate for the same market-alert category and internal links.
 - Contract: 9dfa91941e63b9aaa67135d49747d292c5c1c5e6fe74a6bd925698655f7b5069 -> b6dbd9d75d30e7a1a956cde78405161e3e517d0c872ca8ca90d3bd30001edc9f
+
+## 0.1.0 — 2026-12-07 (S120 synthetic rankings)
+
+- Add two default-off GET contracts: /v1/paper/leaderboard?period=day|week|all-time
+  and /v1/creators/rankings. Both need exact read scope and a host-bound
+  ranking principal, with no-store/no-referrer. Regenerate clients to use
+  these new operations. Every data envelope and row is labelled synthetic;
+  paper also carries simulated, and creator also carries observed. No
+  public production publication, competitor eligibility, prizes, monetary
+  metrics or write operation. Existing unavailable paper-rules contract is
+  unchanged. See [rankings](rankings.md).

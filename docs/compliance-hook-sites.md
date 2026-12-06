@@ -44,6 +44,8 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `GET /v1/views/r2/embed/{projectId}` | publication | `packages/server/src/routes/r2/conditional.ts#readEmbed` | promotion |
 | `GET /notifications/inbox` | publication | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
 | `POST /notifications/inbox/{notificationId}/ack` | effectful | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
+| `GET /v1/paper/leaderboard` | publication | `packages/server/src/routes/rankings/http.ts#createRankingHandler` | publication |
+| `GET /v1/creators/rankings` | publication | `packages/server/src/routes/rankings/http.ts#createRankingHandler` | publication |
 | `GET /v1/wallet-tracking/{trackingId}/portfolio` | publication | `packages/server/src/routes/wallet-tracking/http.ts#createWalletTrackingHandler` | privacy |
 | `GET /v1/wallet-tracking/{trackingId}/portfolio/history` | publication | `packages/server/src/routes/wallet-tracking/http.ts#createWalletTrackingHandler` | privacy |
 | `GET /v1/alerts/watchlists` | publication | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
@@ -90,6 +92,7 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/community/src/announcement-scheduler.ts:203` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/announcement-scheduler.ts:213` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/announcement-scheduler.ts:223` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
+| `packages/community/src/creator-rankings.ts:220` | `creatorRankings` | `requireReconCompliance` | publication |
 | `packages/community/src/posting.ts:60` | `PostingService.post` | `requireReconCompliance` | publication |
 | `packages/community/src/posting.ts:73` | `PostingService.post` | `requireReconCompliance` | publication |
 | `packages/community/src/posting.ts:105` | `PostingService.post` | `requireReconCompliance` | publication |
@@ -194,6 +197,7 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/server/src/routes/r2/market.ts:41` | `readMarket` | `requireReconCompliance` | promotion |
 | `packages/server/src/routes/r2/social.ts:141` | `communityView` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/r2/social.ts:304` | `readSocial` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/rankings/http.ts:142` | `createRankingHandler` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/search/http.ts:116` | `createSearchHandler` | `searchDocumentAllows` | (delegated) |
 | `packages/server/src/routes/social/http.ts:203` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
 | `packages/server/src/routes/social/http.ts:209` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |

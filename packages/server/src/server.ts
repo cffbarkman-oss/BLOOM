@@ -31,6 +31,7 @@ import { createWatchlistHandler, type WatchlistOptions } from "./routes/watchlis
 import { createWebhookHandler, type WebhookOptions } from "./routes/webhooks/http.js";
 import { createModerationHandler, type ModerationOptions } from "./routes/moderation/http.js";
 import { createCreatorHandler, type CreatorOptions } from "./routes/creator/http.js";
+import { createRankingHandler, type RankingOptions } from "./routes/rankings/http.js";
 import { createPaperHandler, type PaperRecordsOptions } from "./routes/paper/http.js";
 import { createListingHandler, type ListingWorkflowOptions } from "./routes/listing/http.js";
 import { createSupportHandler, type SupportOptions } from "./routes/support/http.js";
@@ -97,6 +98,8 @@ export interface ServerOptions {
   support?: SupportOptions;
   /** Default-off synthetic listing workflow with explicit roles and publication grants. */
   listing?: ListingWorkflowOptions;
+  /** Default-off synthetic reporting-only ranking reads. */
+  rankings?: RankingOptions;
   /** Default-off synthetic paper records; no HTTP quote or fill capability. */
   paperRecords?: PaperRecordsOptions;
   /** Default-off synthetic private rights requests; no live store or policy inferred. */
@@ -275,6 +278,7 @@ export function createServer(options: ServerOptions): Server {
        (options.search?.synthetic === true && (options.search.sources?.listingWorkflow !== options.listing.workflow ||
         typeof options.search.sources?.listingAllows !== "function"))))
     throw new Error("Listing operations and market/search routes must share a workflow");
+  const rankings = createRankingHandler(options.keys, options.rankings, limiter.consumeRoute, now);
   const paper = createPaperHandler(options.keys, options.paperRecords, limiter.consumeRoute, now);
   const listing = createListingHandler(options.keys, options.listing, limiter.consumeRoute, now);
   const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
@@ -502,6 +506,13 @@ export function createServer(options: ServerOptions): Server {
       // but consume the same route windows and process-wide ceiling as the legacy routes.
       if (match?.route.privacyScope !== undefined) {
         void privacy(req, url, match, at, requestId).then((response) => {
+          reply(response);
+        }).catch(() => fail());
+        return;
+      }
+
+      if (match?.route.rankingScope !== undefined) {
+        void rankings(req, url, match, at, requestId).then((response) => {
           reply(response);
         }).catch(() => fail());
         return;

@@ -172,6 +172,8 @@ The CLI column is the counterpart a local operator has, or none with a reason in
 | GET | /v1/paper/accounts/:accountId/export | key | 20 / 60s | json | none | export own paper records as exact JSON or CSV content |
 | GET | /v1/paper/accounts/:accountId/performance | key | 60 / 60s | json | none | read supplied reporting-only reference paper performance |
 | GET | /v1/paper/accounts/:accountId/rules | key | 120 / 60s | json | none | read unavailable competitions and leaderboards disclosure |
+| GET | /v1/paper/leaderboard | key | 60 / 60s | json | none | read opt-in simulated paper activity ranks (synthetic test only) |
+| GET | /v1/creators/rankings | key | 60 / 60s | json | none | read observed creator project ranks (synthetic test only) |
 | POST | /v1/privacy/requests | key | 20 / 60s | json | none | register own export or deletion request without executing it |
 | GET | /v1/privacy/requests/:requestId | key | 120 / 60s | json | none | read own privacy request status |
 | GET | /v1/privacy/requests/:requestId/bundle | key | 20 / 60s | json | none | read own completed unexpired redacted export bundle |
@@ -349,6 +351,8 @@ A true idempotency requirement means an Idempotency-Key is required. Evidence ha
 | GET | /v1/paper/accounts/:accountId/export | read | no | requires-configuration; 501 not_implemented when unconfigured | disclosed JSON or CSV export with exact decimal amounts |
 | GET | /v1/paper/accounts/:accountId/performance | read | no | requires-configuration; 501 not_implemented when unconfigured | reporting-only observed paper performance or unavailable observation |
 | GET | /v1/paper/accounts/:accountId/rules | read | no | requires-configuration; 501 not_implemented when unconfigured | unavailable competition and leaderboard policy |
+| GET | /v1/paper/leaderboard | read | no | requires-configuration; 501 not_implemented when unconfigured | opted-in simulated paper activity rankings and period |
+| GET | /v1/creators/rankings | read | no | requires-configuration; 501 not_implemented when unconfigured | creator rankings from observed public projects with coverage or unavailable |
 | POST | /v1/privacy/requests | read+privacy-owner-write | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic request metadata only; coalesces active requests |
 | GET | /v1/privacy/requests/:requestId | read+privacy-owner | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic own request status and per-store retention disposition |
 | GET | /v1/privacy/requests/:requestId/bundle | read+privacy-owner | no | requires-configuration; 501 not_implemented when unconfigured | Synthetic own completed unexpired export; SHA-256 manifest and store payloads |

@@ -33,6 +33,7 @@ export const PRIVACY_STORES = [
   { id: "messaging-moderation", retentionKey: "retention.messaging-moderation.seconds", disposition: "retain-history" },
   { id: "notifications", retentionKey: "retention.notifications.seconds", disposition: "purge" },
   { id: "paper", retentionKey: "retention.paper.seconds", disposition: "retain-history" },
+  { id: "paper-ranking-visibility", retentionKey: "retention.paper-ranking-visibility.seconds", disposition: "review-required" },
   { id: "paper-records", retentionKey: "retention.paper-records.seconds", disposition: "retain-history" },
   { id: "project", retentionKey: "retention.project.seconds", disposition: "retain-history" },
   { id: "projection", retentionKey: "retention.projection.seconds", disposition: "purge" },

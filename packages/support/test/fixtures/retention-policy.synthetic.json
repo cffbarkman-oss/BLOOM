@@ -565,6 +565,17 @@
       "basis": "decision-needed: Q05"
     },
     {
+      "store": "paper-ranking-visibility",
+      "fields": [
+        "creatorId",
+        "visibility",
+        "pseudonym"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
       "store": "paper-records",
       "fields": [
         "accountId",

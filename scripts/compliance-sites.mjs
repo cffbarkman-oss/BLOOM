@@ -54,6 +54,8 @@ export const ROUTE_REQUIREMENTS = [
   ["GET", "/v1/views/r2/embed/{projectId}", "publication", site("r2/conditional.ts", "readEmbed", "promotion")],
   ["GET", "/notifications/inbox", "publication", notification],
   ["POST", "/notifications/inbox/{notificationId}/ack", "effectful", notification],
+  ...["/v1/paper/leaderboard", "/v1/creators/rankings"].map(path =>
+    ["GET", path, "publication", site("rankings/http.ts", "createRankingHandler", "publication")]),
   ...["/v1/wallet-tracking/{trackingId}/portfolio", "/v1/wallet-tracking/{trackingId}/portfolio/history"].map(path =>
     ["GET", path, "publication", site("wallet-tracking/http.ts", "createWalletTrackingHandler", "privacy")]),
   ...["/v1/alerts/watchlists", "/v1/alerts/watchlists/{watchlistId}"].map(path =>

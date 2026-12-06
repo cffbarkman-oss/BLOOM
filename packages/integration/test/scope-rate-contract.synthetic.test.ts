@@ -16,6 +16,7 @@ import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { type SearchAudience } from "@bark/search";
 import { privacyFixture, privacyOwnerBinding, privacyReviewBinding } from "./fixtures/privacy-contract.synthetic.js";
+import { rankingFixture, rankingCases } from "./fixtures/rankings-contract.synthetic.js";
 import { paperRecordsFixture, paperBinding, type PaperBinding } from "./fixtures/paper-records-contract.synthetic.js";
 import { walletTrackingFixture } from "./fixtures/wallet-tracking-contract.synthetic.js";
 import { listingFixture, listingBinding, listingRequesterBinding, listingAppealBinding, syntheticListingRequest, syntheticListingProject, type ListingBinding } from "./fixtures/listing-contract.synthetic.js";
@@ -88,6 +89,7 @@ interface RequestCase {
   listingBinding?: ListingBinding;
   paperBinding?: PaperBinding;
   privacyBinding?: PrivacyPrincipalBinding;
+  rankingBinding?: string;
 }
 /** Exercise the real request event with the same fixed local request each time.
  * No listeners, sockets, provider calls, signing, or effect-capable adapters. */
@@ -152,6 +154,7 @@ function setup(t: TestContext) {
   const support = supportFixture(clock);
   const listing = listingFixture(clock);
   const paper = paperRecordsFixture(now);
+  const rankings = rankingFixture();
   const privacy = privacyFixture(now);
   const launchpad = createFixture();
   const launchpadIdentity = launchpad.launchpad.identity.authenticate("Bearer " + token, now);
@@ -164,6 +167,11 @@ function setup(t: TestContext) {
       // repeatedly solely exercises admin authorization and the rate window.
       return { target: target(route, info), allowedStatus: route.path === "/v1/privacy/requests" ? 400 : 200,
         privacyBinding: route.privacyScope.startsWith("admin+") ? privacyReviewBinding : privacyOwnerBinding };
+    }
+    if (route.rankingScope !== undefined) {
+      const info = rankingCases.find(value => value.path === route.path);
+      assert.ok(info);
+      return { target: target(route, info), allowedStatus: 200, rankingBinding: "synthetic-ranking-reader" };
     }
     if (route.paperScope !== undefined) {
       const info: ReadCase = { path: route.path,
@@ -256,11 +264,12 @@ function setup(t: TestContext) {
     };
   }
   function create(scopes: Scope[], binding?: KeyBinding | null, socialBinding?: SocialPrincipalBinding | null,
-    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null, paperGrant?: PaperBinding | null, privacyGrant?: PrivacyPrincipalBinding | null, webhookGrant?: WebhookPrincipalBinding | null, watchlistGrant?: WatchlistPrincipalBinding | null) {
+    notifyBinding?: NotificationPrincipalBinding | null, searchBinding?: SearchAudience | null, trackingBinding?: RequestCase["trackingBinding"] | null, moderationBinding?: ModerationPrincipalBinding | null, contentBinding?: CreatorPrincipalBinding | null, supportGrant?: SupportPrincipalBinding | null, listingGrant?: ListingBinding | null, paperGrant?: PaperBinding | null, privacyGrant?: PrivacyPrincipalBinding | null, webhookGrant?: WebhookPrincipalBinding | null, watchlistGrant?: WatchlistPrincipalBinding | null, rankingGrant?: string | null) {
     const keys = new KeyStore([{
       id: fixture.credentialId, prefix: "bk_synthetic", hash: hashKey(fixture.credential),
       scopes, label: "synthetic policy fixture", createdAt: now, expiresAt: null,
     }]);
+    if (rankingGrant !== undefined) return serverFor({ store, now: clock, keys, rankings: rankings.options(fixture.credentialId, rankingGrant) });
     if (watchlistGrant !== undefined) return serverFor({ store, now: clock, keys, watchlists: watchlists.options(fixture.credentialId, watchlistGrant) });
     if (webhookGrant !== undefined) return serverFor({ store, now: clock, keys, webhooks: webhooks.options(fixture.credentialId, webhookGrant) });
     if (privacyGrant !== undefined) return serverFor({ store, now: clock, keys, privacy: privacy.options(fixture.credentialId, privacyGrant) });
@@ -288,7 +297,7 @@ function setup(t: TestContext) {
 }
 
 function requiresNoStore(route: RouteDef, status: number): boolean {
-  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.requiredScope ||
+  return Boolean(route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.rankingScope || route.requiredScope ||
       (route.path === "/health" && status === 200));
 }
 
@@ -332,6 +341,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
       : route.privacyScope !== undefined ? route.privacyScope.startsWith("admin+")
         ? ["admin", "privacy:principal", "privacy:review", ...(route.privacyScope === "admin+privacy-run" ? ["privacy:run"] : [])]
         : ["read", "privacy:principal", "privacy:owner", ...(route.privacyScope === "read+privacy-owner-write" ? ["privacy:write"] : [])]
+      : route.rankingScope !== undefined ? ["read", "ranking:principal"]
       : route.paperScope !== undefined ? ["read", "paper:principal", ...(route.paperScope === "read+paper-write" ? ["paper:write"] : [])]
       : route.listingScope !== undefined ? route.listingScope === "public-notice" ? [] : ["admin", "listing:principal",
         ...(route.listingScope === "admin+listing-reviewer" ? ["listing:reviewer"] : []),
@@ -372,7 +382,7 @@ test("OpenAPI route policy: exact scopes, budgets and cache declarations", () =>
 
 test("each legacy, marketplace and intelligence route enforces exact key scope membership", async t => {
   const h = setup(t);
-  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.webhookScope === undefined && route.watchlistScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined && route.paperScope === undefined && route.privacyScope === undefined);
+  const routes = ROUTES.filter(route => route.launchpadScope === undefined && route.socialScope === undefined && route.r1Scope === undefined && route.r2Scope === undefined && route.notifyScope === undefined && route.webhookScope === undefined && route.watchlistScope === undefined && route.searchScope === undefined && route.walletTrackingScope === undefined && route.moderationScope === undefined && route.creatorScope === undefined && route.supportScope === undefined && route.listingScope === undefined && route.paperScope === undefined && route.privacyScope === undefined && route.rankingScope === undefined);
   for (const route of routes) {
     const request = h.requestFor(route);
     const required = legacyRequired(route);
@@ -663,6 +673,23 @@ test("privacy routes require exact scope and distinct owner and reviewer grants"
   }
 });
 
+test("synthetic ranking routes require exact read scope and a current bound principal", async t => {
+  const h = setup(t);
+  for (const route of ROUTES.filter(route => route.rankingScope !== undefined)) {
+    const request = h.requestFor(route);
+    const create = (scopes: Scope[], grant: string | null) =>
+      h.create(scopes, null, null, null, null, null, null, null, null, undefined, undefined, undefined, undefined, undefined, grant);
+    assertResponse(await call(create([], null), route, request, false), route, 401, label(route));
+    for (const scopes of subsets(legacyScopes)) {
+      for (const grant of [null, request.rankingBinding!] as const) {
+        const allowed = scopes.includes("read") && grant !== null;
+        assertResponse(await call(create(scopes, grant), route, request, true), route,
+          allowed ? request.allowedStatus : 403, label(route) + " " + JSON.stringify({ scopes, grant }));
+      }
+    }
+  }
+});
+
 test("every route's declared window admits its budget, returns typed 429 at exhaustion, and resets on time", async t => {
   for (const route of ROUTES) {
     // Each independent server has the same frozen local clock. Exercise a single
@@ -676,7 +703,7 @@ test("every route's declared window admits its budget, returns typed 429 at exha
       const scopes: Scope[] = route.moderationScope === "read+appeal-review" ? ["read"] : [...legacyScopes];
       const server = h.create(scopes, h.binding([...launchpadScopes]),
         request.socialBinding ? { ...request.socialBinding, canWrite: true } : null,
-        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding, request.webhookBinding, request.watchlistBinding);
+        request.notifyBinding ?? null, request.searchBinding ?? null, request.trackingBinding ?? null, request.moderationBinding ?? null, request.creatorBinding ?? null, request.supportBinding ?? null, request.listingBinding, request.paperBinding, request.privacyBinding, request.webhookBinding, request.watchlistBinding, request.rankingBinding);
       const expected = !authenticated && route.auth === "key" ? 401 : request.allowedStatus;
       const context = label(route) + (authenticated ? " authorized" : " anonymous");
       for (let i = 0; i < max; i++) {

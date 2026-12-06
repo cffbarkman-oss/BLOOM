@@ -96,6 +96,8 @@ const fixture = {
       "GET /v1/views/r2/terminal/:projectId",
       "GET /v1/views/r2/embed/:projectId",
       "GET /v1/paper/accounts/:accountId/performance",
+      "GET /v1/paper/leaderboard",
+      "GET /v1/creators/rankings",
       "GET /v1/market/:asset/candles",
       "GET /market/discovery",
       "GET /market/search",

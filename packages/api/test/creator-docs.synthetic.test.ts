@@ -31,10 +31,18 @@ test("creator routes are separate synthetic private authoring contracts with clo
   }
   assert.equal(matchRoute("POST", "/v1/creator/projects/%FF/drafts")?.invalidParams, true);
   for (const name of Object.keys(WIRE_SCHEMAS).filter(name => name.startsWith("Creator"))) {
-    assert.equal(WIRE_SCHEMAS[name]?.additionalProperties, false, name);
-    const fields = WIRE_SCHEMAS[name]!.properties!;
-    for (const forbidden of ["ownerId", "principalId", "curve", "fee", "fixedSupply", "supply", "allocation",
-      "transaction", "privateKey", "seedPhrase", "bytes", "mediaData"]) assert.ok(!Object.hasOwn(fields, forbidden), name);
+    const schema = WIRE_SCHEMAS[name]!;
+    // The new creator ranking response discriminates observed rows from
+    // unavailable data. Each alternative is independently closed; all
+    // existing creator DTOs still require closure on the object itself.
+    if (name === "CreatorRankingsDto") assert.equal(schema.oneOf?.length, 2);
+    const branches = name === "CreatorRankingsDto" ? schema.oneOf! : [schema];
+    for (const branch of branches) {
+      assert.equal(branch.additionalProperties, false, name);
+      const fields = branch.properties!;
+      for (const forbidden of ["ownerId", "principalId", "curve", "fee", "fixedSupply", "supply", "allocation",
+        "transaction", "privateKey", "seedPhrase", "bytes", "mediaData"]) assert.ok(!Object.hasOwn(fields, forbidden), name);
+    }
   }
   assert.equal(WIRE_SCHEMAS.CreatorLaunchRequest?.properties?.status?.const, "frontier-pending (F6/F8/F9)");
 });

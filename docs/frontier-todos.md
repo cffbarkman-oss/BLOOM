@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**306 markers** (one row per occurrence, in file and line order).
+**311 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -80,6 +80,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/community/src/creator-content.ts:504](../packages/community/src/creator-content.ts#L504) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [packages/community/src/creator-content.ts:505](../packages/community/src/creator-content.ts#L505) | [F8: Migration and graduation execution](frontier/migration.md) | Q01 |
 | [packages/community/src/creator-content.ts:506](../packages/community/src/creator-content.ts#L506) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/community/src/creator-rankings.ts:217](../packages/community/src/creator-rankings.ts#L217) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/moderation-workspace.ts:203](../packages/community/src/moderation-workspace.ts#L203) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/moderation-workspace.ts:415](../packages/community/src/moderation-workspace.ts#L415) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/social-consent.ts:153](../packages/community/src/social-consent.ts#L153) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -87,6 +88,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/community/test/creator-content.synthetic.test.ts:292](../packages/community/test/creator-content.synthetic.test.ts#L292) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |
 | [packages/community/test/creator-content.synthetic.test.ts:293](../packages/community/test/creator-content.synthetic.test.ts#L293) | [F8: Migration and graduation execution](frontier/migration.md) | Q01 |
 | [packages/community/test/creator-content.synthetic.test.ts:294](../packages/community/test/creator-content.synthetic.test.ts#L294) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/community/test/creator-rankings.synthetic.test.ts:198](../packages/community/test/creator-rankings.synthetic.test.ts#L198) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/moderation-workspace.synthetic.test.ts:295](../packages/community/test/moderation-workspace.synthetic.test.ts#L295) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/moderation-workspace.synthetic.test.ts:297](../packages/community/test/moderation-workspace.synthetic.test.ts#L297) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/test/social-consent.synthetic.test.ts:124](../packages/community/test/social-consent.synthetic.test.ts#L124) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -200,10 +202,12 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/notify/test/core.synthetic.test.ts:287](../packages/notify/test/core.synthetic.test.ts#L287) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/test/delivery.synthetic.test.ts:27](../packages/notify/test/delivery.synthetic.test.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/notify/test/sources.synthetic.test.ts:219](../packages/notify/test/sources.synthetic.test.ts#L219) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/paper/src/leaderboard-access.ts:8](../packages/paper/src/leaderboard-access.ts#L8) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/paper/src/record-reporting.ts:163](../packages/paper/src/record-reporting.ts#L163) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
-| [packages/paper/src/records.ts:231](../packages/paper/src/records.ts#L231) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
+| [packages/paper/src/records.ts:278](../packages/paper/src/records.ts#L278) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/simulator.ts:84](../packages/paper/src/simulator.ts#L84) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/src/simulator.ts:102](../packages/paper/src/simulator.ts#L102) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
+| [packages/paper/test/leaderboard.synthetic.test.ts:212](../packages/paper/test/leaderboard.synthetic.test.ts#L212) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/paper/test/record-reporting.synthetic.test.ts:255](../packages/paper/test/record-reporting.synthetic.test.ts#L255) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/paper/test/records.synthetic.test.ts:116](../packages/paper/test/records.synthetic.test.ts#L116) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
 | [packages/paper/test/simulator.test.ts:81](../packages/paper/test/simulator.test.ts#L81) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q09 |
@@ -256,6 +260,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/r1/http.ts:74](../packages/server/src/routes/r1/http.ts#L74) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/r1/peripheral.ts:215](../packages/server/src/routes/r1/peripheral.ts#L215) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q06, Q09 |
 | [packages/server/src/routes/r2/http.ts:46](../packages/server/src/routes/r2/http.ts#L46) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/rankings/http.ts:140](../packages/server/src/routes/rankings/http.ts#L140) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/search/http.ts:60](../packages/server/src/routes/search/http.ts#L60) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/wallet-tracking/http.ts:85](../packages/server/src/routes/wallet-tracking/http.ts#L85) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/watchlists/http.ts:81](../packages/server/src/routes/watchlists/http.ts#L81) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
