@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BarkApiClient, type MarketProject, type MarketSearch, type ResearchCoverage, type ResearchFreshness, type ResearchModelCard } from "@bark/api-client";
 import { unwrapFixture, type FixtureEnvelope } from "./fixture-envelope.synthetic.js";
-import { observationState, type Condition, type ArchiveObservation } from "./observation.synthetic.js";
+import { observationAge, observationState, type Condition, type ArchiveObservation } from "./observation.synthetic.js";
 import { StateBanner } from "./components.js";
 import type { listingHistory } from "./listing-history.synthetic.js";
 import type { PaperArchive } from "./release-two-fixture.js";
@@ -21,27 +21,41 @@ function Links({pages}:{pages:Screen[]}) {
     <a key={page} href={"#"+page}>{releaseTwoTitles[page]}</a>)}</nav>;
 }
 type FixtureRead = (url: string | URL, init?: RequestInit) => Promise<Response>;
+
+function CompactLabel({text}:{text:string}) {
+  return <span className="mobile-label" aria-hidden="true">{text}</span>;
+}
 function Read<T>({load,children}:{load:(client:BarkApiClient,signal:AbortSignal,read:FixtureRead)=>Promise<T>;children:(data:T)=>ReactNode}) {
-  const [result,set] = useState<{data:T; envelope:FixtureEnvelope}|{failed:true}|null>(null);
+  const [attempt,retry] = useState(0);
+  const [result,set] = useState<{data:T; envelope:FixtureEnvelope}|{failed:string}|null>(null);
   // Callers key this panel by every input to the read. A new binding discards the old result.
   useEffect(()=>{
     const controller = new AbortController();
     let envelope: FixtureEnvelope;
+    let failure = "Response validation failed.";
     const read: FixtureRead = async (input, init) => {
       const url = new URL(input, window.location.origin);
+      failure = "Source unavailable.";
       const response = await fetch(url, {...init, signal:controller.signal, cache:"no-store",
         credentials:"omit", referrerPolicy:"no-referrer", redirect:"error"});
+      if (!response.ok) {
+        failure = response.status === 429 ? "Request limit reached." : response.status === 404
+          ? "Selected record missing." : "Source unavailable.";
+        throw Error(failure);
+      }
+      failure = "Response validation failed.";
       return unwrapFixture(response, url, body => { envelope = body; });
     };
     const client = new BarkApiClient(window.location.origin,(url,init)=>read(String(url),init));
     load(client,controller.signal,read).then(data=>{
-      if (!controller.signal.aborted) set(envelope ? {data,envelope} : {failed:true});
-    }, ()=>{if (!controller.signal.aborted) set({failed:true});});
+      if (!controller.signal.aborted) set(envelope ? {data,envelope} : {failed:"Source qualification missing."});
+    }, ()=>{if (!controller.signal.aborted) set({failed:failure});});
     return ()=>controller.abort();
-  },[]);
-  if (!result) return <StateBanner state="loading">Reading the selected fixture observation.</StateBanner>;
-  if ("failed" in result) return <StateBanner state="error">Fixture record unavailable for this view.</StateBanner>;
-  return <div data-fixture-synthetic={result.envelope.synthetic}>{children(result.data)}</div>;
+  },[attempt]);
+  if (!result) return <StateBanner state="loading">Reading the selected fixture observation. Source qualification pending.</StateBanner>;
+  if ("failed" in result) return <StateBanner state="error">Fixture record unavailable for this view. {result.failed} No qualified observation.
+    <button onClick={()=>{set(null);retry(n=>n+1);}}>Retry fixture read</button></StateBanner>;
+  return <div data-fixture-synthetic={result.envelope.synthetic}><p>Simulation · Synthetic fixture · Execution profile · {result.envelope.profile}</p>{children(result.data)}</div>;
 }
 type Observation = {state:string;source:string|null;observedAt:number|null;method:string;coverage:ResearchCoverage;freshness?:ResearchFreshness;modelCard?:ResearchModelCard|null;value:unknown};
 function Fact({label,item,display}:{label:string;item:Observation;display?:ReactNode}) {
@@ -55,18 +69,20 @@ function Fact({label,item,display}:{label:string;item:Observation;display?:React
       `Freshness: ${item.freshness.state} · Age: ${item.freshness.ageSeconds ?? "unknown"} seconds` : "Freshness not established"}</small></dd></div>;
 }
 function Market({select}:{select:(id:string)=>void}) {
+  const field = useRef<HTMLInputElement>(null);
   const [query,edit] = useState(""), [sort,order] = useState<MarketSearch["sort"]>("recency");
   const [search,apply] = useState({q:"",sort}), [invalid,fail] = useState(false);
   return <section className="card"><h2>Listed project snapshot</h2><p>Assumed admission requires observed Bark launch origin. Listing describes catalog status only.</p>
-    <form onSubmit={e=>{e.preventDefault();const bad=query.trim().length>128 || /[\u0000-\u001f\u007f]/.test(query);fail(bad);if (!bad) apply({q:query.trim(),sort});}}>
-      <label>Public token search<input type="search" value={query} onChange={e=>edit(e.target.value)}/></label>
+    <form onSubmit={e=>{e.preventDefault();const bad=query.trim().length>128 || /[\u0000-\u001f\u007f]/.test(query);fail(bad);if (bad) field.current?.focus(); else apply({q:query.trim(),sort});}}>
+      <label>Public token search<input ref={field} type="search" value={query} aria-invalid={invalid} aria-describedby={invalid ? "catalog-error" : undefined} onChange={e=>{edit(e.target.value);fail(false);}}/></label>
       <label>Order by<select value={sort} onChange={e=>order(e.target.value as MarketSearch["sort"])}>
         <option value="recency">Last activity</option><option value="volume">Reported volume</option>
         <option value="holders">Observed holders</option><option value="graduationProgress">Graduation progress</option></select></label>
-      {invalid && <p role="alert">Use up to 128 characters without control characters.</p>}<button>Search catalog</button>
+      {invalid && <p role="alert" id="catalog-error">Public token search · Use up to 128 characters without control characters.</p>}<button>Search catalog</button>
       <button type="button" onClick={()=>{edit("");order("recency");apply({q:"",sort:"recency"});fail(false);}}>Reset search</button></form>
     <Read key={JSON.stringify(search)} load={c=>search.q ? c.request("GET /market/search",{query:search}) : c.request("GET /market/discovery",{query:{sort:search.sort}})}>
-      {data=>data.state!=="observed" ? <StateBanner state="partial">Catalog observations {data.state}.</StateBanner> : <>
+      {data=>data.state!=="observed" ? <StateBanner state={data.state === "unavailable" ? "error" : "partial"}>Catalog observations {data.state}. Examined {data.coverage.examined ?? "unknown"} / {data.coverage.total ?? "unknown"} · Freshness unknown.</StateBanner> : <>
+        <p>Catalog coverage · Examined {data.coverage.examined ?? "unknown"} / {data.coverage.total ?? "unknown"} · Freshness unknown.</p>
         <p role="status">{data.results.length} matches displayed · snapshot limit 50 · unknown ranking inputs last</p>
         {!data.results.length && <p>No listed matches in this snapshot.</p>}
         {data.results.map(row=><article key={row.id}><h3><a href="#terminal" onClick={()=>select(row.id)}>{row.name.value ?? row.id} · {row.address.value?.address ?? "Address unknown"}</a></h3>
@@ -75,13 +91,14 @@ function Market({select}:{select:(id:string)=>void}) {
     <Links pages={["watchlist","social","paper","listing","embed"]}/></section>;
 }
 function Preview({project}:{project:MarketProject}) {
+  const field = useRef<HTMLInputElement>(null);
   const [amount,edit] = useState(""),[request,set] = useState(""),[invalid,fail] = useState(false);
   const mint=project.address.value?.address;
   return <section><h2>Non-binding route preview</h2><p>Simulation · Read-only venue observation. Prices and costs may change.</p>
     {!mint || project.listing.value?.status!=="listed" ? <p>Route unavailable for this project.</p> : <>
-      <form onSubmit={e=>{e.preventDefault();const valid=/^[1-9][0-9]{0,127}$/.test(amount);fail(!valid);set(valid ? amount : "");}}>
-        <label>Input base units · fixture-credit · 0 decimals<input inputMode="numeric" value={amount} onChange={e=>{edit(e.target.value);set("");fail(false);}}/></label>
-        <p>Output · {mint} · synthetic token · 0 decimals</p>{invalid && <p role="alert">Enter 1 to 128 digits starting with a nonzero digit.</p>}
+      <form onSubmit={e=>{e.preventDefault();const valid=/^[1-9][0-9]{0,127}$/.test(amount);fail(!valid);if (!valid) field.current?.focus();set(valid ? amount : "");}}>
+        <label>Input base units · fixture-credit · 0 decimals<input ref={field} aria-invalid={invalid} aria-describedby={invalid ? "preview-error" : undefined} inputMode="numeric" value={amount} onChange={e=>{edit(e.target.value);set("");fail(false);}}/></label>
+        <p>Output · {mint} · synthetic token · 0 decimals</p>{invalid && <p role="alert" id="preview-error">Input base units · Enter 1 to 128 digits starting with a nonzero digit.</p>}
         <button>Preview route</button></form>{request && <Read key={request} load={async c=>{
           const query={amount:request,inputMint:"fixture-credit",outputMint:mint,network:"simulation"} as const;
           const result=await c.request("GET /market/projects/:projectId/quote",{params:{projectId:project.id},query});
@@ -104,8 +121,8 @@ function Project({id}:{id:string}) {
       <Fact label="Trade history" item={p.history} display={p.history.value?.length===0 ? "No recorded trades in this series" : undefined}/></dl>
     {p.chart.value && <table><caption>One-minute indicative candles · {p.address.value?.address} / fixture-credit · Synthetic</caption>
       <thead><tr>{["UTC","Open / high / low / close","Base volume (0 decimals)","Quote volume (0 decimals)"].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
-      <tbody>{p.chart.value.candles.map(row=><tr key={row.time}><th scope="row">{new Date(row.time*1000).toISOString()}</th>
-        <td>{[row.open,row.high,row.low,row.close].join(" / ")}</td><td>{row.volumeBase} {p.address.value?.address}</td><td>{row.volumeQuote} {row.quoteMint}</td></tr>)}</tbody></table>}
+      <tbody>{p.chart.value.candles.map(row=><tr key={row.time}><th scope="row"><CompactLabel text="UTC"/>{new Date(row.time*1000).toISOString()}</th>
+        <td><CompactLabel text="Open / high / low / close"/>{[row.open,row.high,row.low,row.close].join(" / ")}</td><td><CompactLabel text="Base volume (0 decimals)"/>{row.volumeBase} {p.address.value?.address}</td><td><CompactLabel text="Quote volume (0 decimals)"/>{row.volumeQuote} {row.quoteMint}</td></tr>)}</tbody></table>}
     <Preview project={p}/><Links pages={["intelligence","social","paper","listing","market"]}/></section>}</Read>;
 }
 function Intelligence({id}:{id:string}) {
@@ -192,7 +209,7 @@ function Listing() {
         <thead><tr><th scope="col">Record</th><th scope="col">UTC</th></tr></thead>
         <tbody>{[[`Admission ${record.decision}`,record.decidedAt],["Appeal filed",record.appealedAt],
           [`Independent review · ${record.outcome}`,record.reviewedAt]].map(([event,at]) =>
-            <tr key={event}><th scope="row">{event}</th><td><time dateTime={at}>{at}</time></td></tr>)}</tbody>
+            <tr key={event}><th scope="row"><CompactLabel text="Record"/>{event}</th><td><CompactLabel text="UTC"/><time dateTime={at}>{at}</time></td></tr>)}</tbody>
       </table></>}</Read>
     <Links pages={["market"]}/><a href="#support">Open support inbox</a></section>;
 }
@@ -217,9 +234,10 @@ export function ScenarioObservation({page, condition}: {page: Screen; condition:
     if (!response.ok) throw Error("Archive unavailable");
     const observation: ArchiveObservation = await response.json();
     const state = observationState(observation);
-    if (state !== condition) throw Error("Observation mismatch");
+    const partial = observation.total === null || observation.examined < observation.total;
+    if (state === "archive" || (condition === "stale" ? state !== "stale" : !partial)) throw Error("Observation mismatch");
     return {state, observation};
-  }}>{({state, observation}) => <StateBanner state={state}>{releaseTwoTitles[page]} · Listed project snapshot · {state === "stale"
+  }}>{({state, observation}) => <StateBanner state={state}>{releaseTwoTitles[page]} · Catalog-only scenario · Listed project snapshot · {state === "stale"
     ? <>Archived observation from <time>{new Date(observation.observedAt * 1000).toISOString()}</time>. Its age exceeds the fixture review window.</>
-    : <>Only the displayed fixture records were examined. Total coverage unknown.</>} · Examined {observation.examined} / {observation.total ?? "unknown"}</StateBanner>}</Read>;
+    : <>Only the displayed fixture records were examined.</>} · Age {observationAge(observation)} seconds · Coverage {observation.total === null || observation.examined < observation.total ? "partial" : "complete"} · Examined {observation.examined} / {observation.total ?? "unknown"}</StateBanner>}</Read>;
 }

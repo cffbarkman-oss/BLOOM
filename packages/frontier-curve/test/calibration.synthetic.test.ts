@@ -5,7 +5,7 @@ import type { Sample } from "../src/calibration.synthetic.js";
 
 function sample(at: number, receipt: bigint | null): Sample {
   return { synthetic: true, profile: "test", lane: "synthetic", path: "dbc-damm",
-    side: "buy", id: String(at), at, target: 9n, receipt };
+    side: "buy", outputMint: "base", outputDecimals: 0, id: String(at), at, target: 9n, receipt };
 }
 test("training excludes boundary and future rows; held-out bound uses floored base units", () => {
   const rows = [sample(0, 9n), sample(1, 0n), sample(2, 8n), sample(3, 1n)];
@@ -37,5 +37,12 @@ test("the three internal F15 modules deny non-test profiles at import", async ()
         file.href], { env: { BARK_FRONTIER_PROFILE: profile }, encoding: "utf8" });
       assert.equal(child.status, 0, child.stderr);
     }
+  }
+});
+
+test("calibration refuses mixed output denomination and precision", () => {
+  const row = { ...sample(0, 3n), outputMint: "base", outputDecimals: 0 };
+  for (const mismatch of [{ outputMint: "quote" }, { outputDecimals: 1 }]) {
+    assert.throws(() => calibrate("dbc-damm", "buy", [row, { ...row, id: "other", ...mismatch }], 2));
   }
 });

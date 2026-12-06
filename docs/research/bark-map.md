@@ -2341,7 +2341,7 @@ traffic or on-chain data, and **?** means not observable from public sources - n
 | PnL | ? | V | ? | V | ? | - | - | ? | partial (fills, portfolio, ranked leaderboard, card, incomplete flag) |
 | Holder graph / clusters | ? | V (trader scan) | V (profiles) | V | - | - | - | - | BUILT (full sets, Token-2022) |
 | Token risk factors | V | ? | ? | V | ? | - | - | ? | BUILT (authority null result) |
-| Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT (milli-bps) |
+| Referral or cashback | ? | V | ? | - | V | - | - | - | BUILT (centi-bps) |
 | Public API | V | ? | ? | V | ? | - | V | V | partial (HTTP server) |
 | Mobile app | V | ? | ? | ? | ? | ? | V | V | not built |
 | Telegram surface | V | ? | V | ? | V | - | - | - | partial (payloads, parser, binding, confirmation, limiter, flow) |
@@ -2372,7 +2372,7 @@ including Token-2022 extension accounts; token risk records that mint and freeze
 fresh launches rather than a discriminator. Evidence: docs/recon/liquidity-drop-alert.md,
 docs/recon/holders-full-scan.md, docs/recon/benchmark-200.md and docs/recon/scoring-pace.md.
 
-**Bark's column was first refreshed in round 47.** Market execution, copy trading and alerts moved from observations to built planning/alert layers; public API and the Telegram surface are partial and say which part; referral now records milli-bps precision. Two rows were added - chain-native venue pricing and stream health - because Bark built them and no competitor's public sources answer the question, which is why their cells are questions rather than dashes. The evidence sits in docs/recon/onchain-venue-price.md, docs/recon/chain-price-comparison.md, docs/recon/venue-spread-alert.md, docs/recon/maestro-copytrade.md, docs/recon/alert-delivery-channels.md and docs/recon/stream-benchmark.md.
+**Bark's column was first refreshed in round 47.** Market execution, copy trading and alerts moved from observations to built planning/alert layers; public API and the Telegram surface are partial and say which part; referral now records centi-bps precision. Two rows were added - chain-native venue pricing and stream health - because Bark built them and no competitor's public sources answer the question, which is why their cells are questions rather than dashes. The evidence sits in docs/recon/onchain-venue-price.md, docs/recon/chain-price-comparison.md, docs/recon/venue-spread-alert.md, docs/recon/maestro-copytrade.md, docs/recon/alert-delivery-channels.md and docs/recon/stream-benchmark.md.
 
 ### What the table says that three separate ones did not
 
@@ -2464,7 +2464,7 @@ way the ledger does: by **who can unblock it**.
 | data | stream, chart, indexer, runner, server, api | event contract, candles, reference indexer, file store, HTTP read routes, route table |
 | surface | tokenpage, embed, wallet, cli | view-model, signed embed, capability checks, commands |
 
-Verified by: **3915 unit tests**, a **76-test system suite**, an **19-step e2e**, live decoding of
+Verified by: **3919 unit tests**, a **76-test system suite**, an **19-step e2e**, live decoding of
 mainnet transactions, and a launch executed on a local validator with four on-chain assertions.
 
 ### Now, part 1 - the five things a credential or a machine unblocks

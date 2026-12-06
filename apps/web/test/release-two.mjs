@@ -140,3 +140,41 @@ test("scenario feedback follows the observation and withholds a mislabeled fresh
   assert.doesNotMatch(await page.getByRole("main").innerText(),/Its age exceeds|Listed project snapshot/);
   assert.doesNotMatch(await page.locator("header").innerText(),/Synthetic/);
 });
+
+test("compact catalog reads expose scope, header context and field errors", async t => {
+  const server = fixtureServer();
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:320,height:800}});
+  const origin = "http://127.0.0.1:" + server.address().port;
+  let reads = 0;
+  await page.route("**/market/discovery?*", route => {
+    reads++;
+    return reads === 1 ? route.fulfill({status:429}) : route.continue();
+  });
+  await page.goto(origin + "/#market");
+  await page.getByRole("alert").filter({hasText:"Request limit reached."}).waitFor();
+  assert.equal(await page.locator("[data-fixture-synthetic]").count(), 0);
+  await page.getByRole("button",{name:"Retry fixture read"}).click();
+  await page.getByText(/matches displayed/).waitFor();
+  assert.match(await page.getByRole("main").innerText(), /Synthetic fixture · Execution profile · test/);
+  assert.match(await page.getByRole("main").innerText(), /Catalog coverage · Examined/);
+  const search = page.getByLabel("Public token search");
+  await search.fill("x".repeat(129));
+  await page.getByRole("button",{name:"Search catalog"}).click();
+  assert.equal(await search.getAttribute("aria-invalid"), "true");
+  assert.equal(await search.evaluate(el=>el===document.activeElement && !!document.getElementById(el.getAttribute("aria-describedby"))), true);
+  assert.equal(reads, 2);
+  await page.getByRole("link",{name:/Copper Finch · fixture-FIN/}).click();
+  const amount = page.getByLabel(/Input base units/);
+  await amount.fill("0");
+  await page.getByRole("button",{name:"Preview route"}).click();
+  assert.equal(await amount.getAttribute("aria-invalid"), "true");
+  assert.equal(await amount.evaluate(el=>el===document.activeElement && !!document.getElementById(el.getAttribute("aria-describedby"))), true);
+  assert.equal(await page.title(), "Market project · Bark");
+  const cells = page.locator("tbody tr").first().locator("th,td");
+  assert.equal(await cells.count(),4);
+  for (const cell of await cells.all()) assert.ok(await cell.locator(".mobile-label").isVisible());
+});

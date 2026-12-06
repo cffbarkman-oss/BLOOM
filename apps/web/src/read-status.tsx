@@ -34,5 +34,5 @@ export function ReadStatus({example,page}:{example:Example;page:Page}) {
   const snapshot = readerSnapshot(example);
   if (snapshot) return <StateBanner state="blocked">{titles[page]} · {snapshot.mode} · Synthetic · Test profile · {snapshot.reason}</StateBanner>;
   const [state,message] = observations[example as keyof typeof observations];
-  return <StateBanner state={state}>{titles[page]} · {message}</StateBanner>;
+  return <StateBanner state={state}>{titles[page]} · Illustrative read condition · {message}</StateBanner>;
 }

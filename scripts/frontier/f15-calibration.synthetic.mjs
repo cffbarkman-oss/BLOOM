@@ -17,6 +17,7 @@ for (const path of ["dbc-damm", "launchlab-cpmm"]) {
     const samples = entries.flatMap((row, at) => {
       if (row.instruction.kind !== "trade" || row.instruction.side !== side) return [];
       return [{ id: row.id, profile: row.profile, synthetic: row.synthetic, lane: row.lane, path, side, at,
+        outputMint: row.instruction.side === "buy" ? "base" : "quote", outputDecimals: 0,
         target: row.instruction.target > 0n ? row.instruction.target : null, receipt: row.observed.receipt }];
     });
     cohorts.push(calibrate(path, side, samples, 360));

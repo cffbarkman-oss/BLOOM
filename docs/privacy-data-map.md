@@ -632,14 +632,14 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/verify-index.mjs` | `a84b50557fbeddba-74e057c5a36dee42-30dd8c7f753db5e8-543941fd1093c4c5` |
 | `nonstore` | `scripts/verify-meteora-idls.mjs` | `fb12fdcdc0ecf300-9f712d2aca9f336d-d384639c4fdd03a5-e19bfd6c7a4fe06e` |
 | `cli-cache` | `scripts/watchlist.mjs` | `6e2eaa087fdf4cf6-78913b028de49907-5e1c8f31dca3b039-e31c97a1395849f2` |
-| `nonstore` | `apps/web/src/app.tsx` | `27dfdeff574381f7-3aaeb61e32e88a6e-f5ff82d9ae4b7f52-4cb66542d4ccdb6f` |
+| `nonstore` | `apps/web/src/app.tsx` | `781cbd054c8983f3-4d4f0860b076fbce-b3488378088cb743-902d574bc968aaba` |
 | `nonstore` | `apps/web/src/case-trail.tsx` | `cb9b4bb89f624849-69d4b60ac8bf9100-587170fd44b68d69-9410832634d41215` |
 | `nonstore` | `apps/web/src/components.tsx` | `4eb0abf3bc8a4e2f-000c35d2e6d111df-6eff3dbe549c7201-8f49013337f12264` |
 | `nonstore` | `apps/web/src/lifecycle.tsx` | `221ec408c380c909-1ef919899835dcaf-e7ebeb675e69a076-356c61289e021088` |
 | `nonstore` | `apps/web/src/observation.synthetic.ts` | `32527ff18920776b-c6ee859ccbcba289-7060c536a12410f1-f394d1c2d763d07b` |
 | `nonstore` | `apps/web/src/preview.ts` | `a7b838d89a2e3b4f-1cf47de5c733700b-2786c004adb94795-815971843fd66883` |
 | `nonstore` | `apps/web/src/release-two-fixture.ts` | `53195cb494010e29-c9ea636a8f5da149-592f4c0fa3ea14e0-5ef9e8e2cdb85c77` |
-| `nonstore` | `apps/web/src/release-two.tsx` | `56c714c2739d154c-d3e216bb58b0f2f2-44ac4ebd039db41f-670c5e84f22bd32c` |
+| `nonstore` | `apps/web/src/release-two.tsx` | `b1eebdc4ab45e21f-6088ff0efb97166c-af60e2ac388740ef-d02bbd1576717a39` |
 | `nonstore` | `apps/web/src/screen-witness.synthetic.tsx` | `fde3dfb0cc4c70c2-1a5031d7e1e4dbd3-6e24129c977a5455-2aae75019135671e` |
 | `nonstore` | `apps/web/src/transfer-review.synthetic.tsx` | `bdb2ff1d49174622-01f712cd574ec79e-e07b0fdc3624fcef-a409a37db359304d` |
 | `nonstore` | `apps/web/src/screens.tsx` | `c55e5343bd4bdba5-46e6501feaea2b87-27fa9e7c7cebcec0-40da4a3126489650` |
@@ -705,3 +705,5 @@ store. Its synthetic grants, balances and journal last for one test. Execution
 storage and retention review stays open.
 
 A20b constructs one test-profile synthetic listing case in memory at preview startup. Only the decision, appeal and review times, outcomes and asset identity reach the archive reader. Market-listing visibility and retention review remain open.
+
+A30 stores synthetic return-control IDs and scroll offsets in a page-local map cleared on scope invalidation. Browser history receives a numeric lookup key. R2 fixture envelopes, profile labels, read errors and retry counters live in the mounted panel. The existing display-density preference remains the only localStorage value.

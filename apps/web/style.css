@@ -16,7 +16,7 @@ a {color:var(--accent)}
 header,.title,.card-head {display:flex;align-items:center;gap:var(--gap);flex-wrap:wrap}
 header {border-bottom:1px solid var(--outline);padding:1rem 4vw;color:var(--muted)}
 .brand {font:2rem var(--display);color:var(--text)} .brand b {color:var(--accent)}
-.r2-synthetic-badge {display:none}
+.r2-synthetic-badge, [data-density]:has(main [data-fixture-synthetic="true"]) .r2-no-observation {display:none}
 [data-density]:has(main [data-fixture-synthetic="true"]) .r2-synthetic-badge {display:inline}
 .scope {margin-inline-start:auto;color:var(--accent)}
 .layout {display:grid;grid-template-columns:minmax(12rem,17rem) minmax(0,1fr);max-width:96rem;margin:auto}

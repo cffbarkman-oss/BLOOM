@@ -35,7 +35,7 @@ Trojan; that claim is not supported by the cited findings and is not repeated he
 | Trojan element | Bark status | Where |
 | --- | --- | --- |
 | Multi-level referral arithmetic | **built** - three tiers modeled | @bark/rewards |
-| Rank/cashback ladder | **built** - milli-bps tiers | @bark/rewards |
+| Rank/cashback ladder | **built** - centi-bps tiers | @bark/rewards |
 | Telegram command surface | **partial** - payload builders only | @bark/alerts |
 | Five-layer referral | not built - three is the modeled depth | - |
 | Custody | **deliberately not built** | - |

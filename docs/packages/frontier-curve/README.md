@@ -31,3 +31,5 @@ Run `node scripts/frontier/f15-calibration.synthetic.mjs` to fit the synthetic A
 Use `BARK_LONG_PROPERTIES=1 node --test packages/frontier-curve/dist/test/*.test.js` for the 12,000-case F1 run per policy (2,000 per seed). The [F1 comparison](../../frontier/F1-POLICY-COMPARISON.md) records the synthetic A02 endpoints and per-trade gaps.
 
 In both default F2 cohorts, the ten-base exact-output fixture costs 11 quote units with the venue adapter and 3 under either F1 policy. The signed ceiling residuals are +51/101 and +1/2 quote unit. Recorded discovery reports a count only when every expected program directory has a verified manifest. Partial or absent inventories leave that count null. Native F2 admission remains empty.
+
+F15's test-only calibration separates buy receipts in synthetic base units from sell receipts in synthetic quote units. Each cohort checks the output asset and its zero-decimal fixture precision before fitting. Coverage and error statistics describe only the generated samples. Empirical calibration needs independently matched historical quotes, state and outcomes.

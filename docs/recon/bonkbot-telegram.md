@@ -40,7 +40,7 @@ attributed on chain.
 
 | BONKbot element | Bark status | Where |
 | --- | --- | --- |
-| Tiered cashback in milli-bps | **built** | @bark/rewards |
+| Tiered cashback in centi-bps | **built** | @bark/rewards |
 | Multi-level referral arithmetic | **built** | @bark/rewards |
 | Fee shown before signing | **built** | @bark/txbuilder, page |
 | One-tap pre-computed order | **partial** | orderentry, txbuilder |

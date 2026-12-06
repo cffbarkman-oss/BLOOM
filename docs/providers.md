@@ -41,14 +41,14 @@ Verified shape of a live order (1,000,000 lamports SOL to BONK):
 | signatureFeeLamports | 5,000 | network fee |
 | prioritizationFeeLamports | 185 | priority fee |
 | rentFeeLamports | 2,976,880 | ATA rent the taker must cover |
-| totalLamportCost | 2,982,065 | **the number a balance check must use** |
+| totalLamportCost | 2,982,065 | network, priority and rent fee subtotal |
 | transaction | base64, unsigned | ready to sign; this library never holds a key |
 | lastValidBlockHeight | 445,065,477 | **the expiry** |
 
 Three things the adapter deliberately exposes because trading UIs usually hide them:
 
-1. **Total cost, not just the swap amount.** `totalLamportCost` is signature + priority + rent.
-   A wallet check against `inAmount` alone fails on exactly the accounts that need funding.
+1. **Fee subtotal and wallet funding.** `totalLamportCost` is signature + priority + rent.
+   Required native funding depends on the fee payers and the native input principal (maximum input for ExactOut). Missing fees, payers, mode or bounds can leave the requirement unknown.
 2. **Expiry is a block height.** `isExpired(order, currentHeight)` is the correct test; a wall
    clock cannot know when the quote dies. "Failed" trades are usually expired orders.
 3. **Execute is not settlement.** `execute()` returns a status and a signature. The report says

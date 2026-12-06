@@ -58,6 +58,7 @@ test("release-one fixture journeys preserve identity, correction, disclosure and
   assert.equal(await page.getByRole("button",{name:/authorize|approve|confirm/i}).count(),0);
   await link("Correct buy intent");
   assert.equal(await page.getByLabel("Requested base units").inputValue(),"300");
+  assert.equal(await page.locator(":focus").getAttribute("id"),"trade-units");
   await page.getByLabel("Side").selectOption("Sell");
   await page.getByRole("button",{name:"Inspect trade disclosures"}).click();
   await link("Correct sell intent");
@@ -65,6 +66,10 @@ test("release-one fixture journeys preserve identity, correction, disclosure and
   await link("Lifecycle and migration"); await screen("Lifecycle and migration");
   await page.getByText("Copper Finch",{exact:true}).waitFor();
   await page.getByText("Recorded state · awaiting-reconciliation").waitFor();
+  await page.goBack();
+  await page.waitForFunction(()=>document.activeElement?.id==="related-lifecycle");
+  await page.keyboard.press("Enter");
+  await screen("Lifecycle and migration");
   await page.getByLabel("Archived lifecycle step").selectOption({label:"migrating"});
   await page.getByText("Confirmation · confirmed · Finality · Unknown").waitFor();
   await link("Curve terminal"); await link("Claims ledger"); await screen("Claims ledger");

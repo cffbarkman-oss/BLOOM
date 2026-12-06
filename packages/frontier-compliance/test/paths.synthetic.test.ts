@@ -62,3 +62,27 @@ test("privacy jobs bind every Sol 74 retention key and recheck before adapter di
   assert.throws(() => worker.create(fixture.actor, "export", 101n), /matrix-unapproved/);
   assert.throws(() => worker.bundle(fixture.actor, job.id, 101n), /matrix-unapproved/);
 });
+
+test("revoked privacy status is withheld from both requester and orchestration reads", () => {
+  const grant = matrixFixture(...PRIVACY_STORES.map(def => `privacy-export-${def.id}` as const));
+  let live = true;
+  const retention = { "retention.alerts.seconds": 10n };
+  const phases = new Set<string>();
+  const worker = privacyWorker({ synthetic: true, retention, adapters: [] }, (hook, request) => {
+    const scope = request as {duration:bigint | string; operation:string; subject:string};
+    assert.equal(scope.subject, fixture.actor);
+    if (hook === "privacy-export-alerts") {
+      assert.equal(scope.duration, 10n);
+      phases.add(scope.operation);
+    }
+    return live ? grant(hook, request) : undefined;
+  });
+  retention["retention.alerts.seconds"] = 20n;
+  const job = worker.create(fixture.actor, "export", 101n);
+  assert.equal(worker.get(fixture.actor, job.id)?.id, job.id);
+  assert.equal(worker.getAdmin(job.id)?.id, job.id);
+  assert.deepEqual([...phases], ["create","status","admin-status"]);
+  live = false;
+  assert.throws(() => worker.get(fixture.actor, job.id), /matrix-unapproved/);
+  assert.throws(() => worker.getAdmin(job.id), /matrix-unapproved/);
+});

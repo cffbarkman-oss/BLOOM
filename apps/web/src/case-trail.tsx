@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const sample = {
   synthetic: true,
@@ -21,18 +21,24 @@ export function CaseTrail({initialSubject="Receipt",available=true}:{initialSubj
   const [record, save] = useState<{synthetic:true; subject:Subject}|null>(null);
   const [corrected, correct] = useState(false);
   const [escalated, escalate] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const category = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (draft) category.current?.focus();
+    else if (detail === "local") heading.current?.focus();
+  }, [draft, detail, corrected, escalated]);
   return <section className="card"><h2>Fixture cases</h2>
     <p>Case intake and replies unavailable. Do not enter any password, private key, seed phrase or recovery secret.</p>
     <button aria-expanded={detail==="sample"} onClick={()=>select(detail==="sample" ? null : "sample")}>View receipt inquiry</button>
     {record ? <button onClick={()=>select("local")}>View local case</button> :
       <button onClick={()=>compose(true)}>Prepare fixture case</button>}
     {draft && <form onSubmit={e=>{e.preventDefault();save({synthetic:true,subject});compose(false);select("local");}}>
-      <label>Case category<select value={subject} onChange={e=>choose(e.target.value as Subject)}>
+      <label>Case category<select ref={category} value={subject} onChange={e=>choose(e.target.value as Subject)}>
         {Object.keys(subjects).map(value=><option key={value}>{value}</option>)}</select></label>
       <p>Case summary · {subjects[subject]}</p><p>Financial impact unknown. Linked evidence unqualified.</p>
       <button disabled={!available}>Record local example</button></form>}
-    {detail==="local" && record && <section><h2>{record.subject} · Local case</h2>
-      <p>{subjects[record.subject]}</p><ol><li>Requester recorded this synthetic example for this visit.</li>
+    {detail==="local" && record && <section><h2 ref={heading} tabIndex={-1}>{record.subject} · Local case</h2>
+      <p>{subjects[record.subject]}</p><ol aria-live="polite"><li>Requester recorded this synthetic example for this visit.</li>
       {corrected && <li>Requester corrected the synthetic record. The original entry is retained.</li>}
       {escalated && <li>Requester asked for independent assessment. Assignment unknown.</li>}</ol>
       <button disabled={!available || corrected || escalated} onClick={()=>correct(true)}>Append fixture correction</button>

@@ -15,12 +15,14 @@ export function scenarioObservation(fresh: ArchiveObservation, condition: Condit
     : {...fresh, total: null});
 }
 
+export function observationAge(value: ArchiveObservation): number { return reviewTime - value.observedAt; }
+
 export function observationState(value: ArchiveObservation): Condition | "archive" {
   if (!Number.isSafeInteger(value.observedAt) || value.observedAt < 0 || value.observedAt > reviewTime ||
       !Number.isSafeInteger(value.examined) || value.examined < 0 ||
       (value.total !== null && (!Number.isSafeInteger(value.total) || value.total < value.examined))) {
     throw Error("Invalid observation");
   }
-  if (reviewTime - value.observedAt > windowSeconds) return "stale";
+  if (observationAge(value) > windowSeconds) return "stale";
   return value.total === null || value.total > value.examined ? "partial" : "archive";
 }

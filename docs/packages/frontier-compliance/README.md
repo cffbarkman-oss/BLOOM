@@ -23,3 +23,5 @@ Markers for this package are recorded in the [Frontier TODO registry](../../fron
 ## Tests
 
 2 test files under `packages/frontier-compliance/test`, run by `npm test`. Fixtures are synthetic and carry `"synthetic": true`.
+
+The synthetic privacy worker rechecks requester status, administrative status and processing against the current matrix source. Each store check includes the operation and the duration captured from the worker's retention configuration. Q05 schedule approval, direct HTTP integration and durable revocation and disposal evidence remain open.

@@ -3,10 +3,11 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ReleaseScreen, type Page } from "../src/screens.js";
+import { discoveryFixture } from "../src/data.js";
 import { readExamples, ReadStatus, type Example } from "../src/read-status.js";
 
 function render(page:Page,project:string|null=null) {
-  return renderToStaticMarkup(createElement(ReleaseScreen,{page,project,stage:"Draft"}));
+  return renderToStaticMarkup(createElement(ReleaseScreen,{page,project}));
 }
 test("a missing in-memory project binding reveals no scoped record", () => {
   for (const page of ["project","lifecycle","claims","community"] as const) {
@@ -41,6 +42,30 @@ test("claim, recovery and case inspection never expose payout or credential inpu
     assert.ok(html.includes(expected));
     assert.doesNotMatch(html,/<input|type="password"|<textarea/);
   }
-  const offline=renderToStaticMarkup(createElement(ReleaseScreen,{page:"claims",project:"Copper Finch",stage:"migrating",available:false}));
+  const offline=renderToStaticMarkup(createElement(ReleaseScreen,{page:"claims",project:"Copper Finch",available:false}));
   assert.match(offline,/<button disabled="">Inspect claim disclosures/);
+});
+
+test("creation, curve and claims disclose loss and liquidity risk before inspection", () => {
+  for (const [page, control] of [["studio","Template"],["project","Requested base units"],["claims","Inspect claim disclosures"]] as const) {
+    const html = render(page, "Copper Finch");
+    assert.ok(html.includes(control));
+    const before = html.slice(0, html.indexOf(control));
+    assert.match(before, /lose funds/);
+    assert.match(before, /liquidity/i);
+    assert.match(before, /fees.*unknown/i);
+  }
+});
+
+test("an unobserved project cannot inherit archive provenance", () => {
+  const html = render("project", "unobserved");
+  assert.doesNotMatch(html, /Orchard fixture archive|2026-12-03 14:00 UTC, confirmed/);
+  assert.match(html, /Source unknown/);
+  const original = discoveryFixture.evidence.value.items[0];
+  const observation = {...original, commitment:"fixture-commitment", facts:{...original.facts,
+    stage:{...original.facts.stage, source:"Scoped fixture", coverage:"truncated" as const, observedAt:"2026-12-01T10:01:00Z"}}};
+  const observed = renderToStaticMarkup(createElement(ReleaseScreen,{page:"project",project:original.id,observation}));
+  for (const metadata of ["Scoped fixture","truncated stage coverage","fixture-commitment","2026-12-01T10:01:00Z"]) {
+    assert.ok(observed.includes(metadata), metadata);
+  }
 });

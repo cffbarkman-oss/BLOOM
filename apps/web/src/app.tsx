@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { LaunchpadDiscovery } from "@bark/api-client";
 import { TransferExample, type FixtureConsent } from "./transfer-review.synthetic.js";
 import { ScreenWitness, readerSnapshot } from "./screen-witness.synthetic.js";
@@ -42,7 +42,7 @@ function Register({data, select, filters, change}: {data: LaunchpadDiscovery; se
       <label>Sort<select value={filters.sort} onChange={e=>update("sort",e.target.value)}><option>Archive order</option><option>Project identity</option></select></label>
       <button onClick={()=>change(initialFilters)}>Reset filters</button></details>
     {filters.commitment!=="confirmed" ? <StateBanner state="partial">No finalized discovery snapshot available.</StateBanner> : rows.length ? <ReadTable caption="Recorded project identities and observations" headings={["Project identity", "Recorded stage", "Commitment"]}>
-      {rows.map(row => <tr key={row.id}><th scope="row"><a href="#project" onClick={()=>select(row.id)}>{row.id}</a></th>
+      {rows.map(row => <tr key={row.id}><th scope="row"><a id={"project-link-"+row.id} href="#project" onClick={()=>select(row.id)}>{row.id}</a></th>
         <td><span className="mobile-label" aria-hidden="true">Recorded stage</span>{row.facts.stage.state === "observed" ? <><EvidenceChip>{row.facts.stage.value}</EvidenceChip>
           <small>{row.facts.stage.source} · {row.facts.stage.observedAt}</small></> : row.facts.stage.state}</td>
         <td><span className="mobile-label" aria-hidden="true">Commitment</span>{row.commitment}<details><summary>Evidence</summary><dl>
@@ -89,6 +89,19 @@ export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
   const [offline, setOffline] = useState(!navigator.onLine);
   const [notice, announce] = useState("");
   const [read, setRead] = useState<ReadResult>({status:"loading"});
+  const previous = useRef(page);
+  const returns = useRef(new Map<number, {id:string; scroll:number}>());
+  const nextReturn = useRef(0);
+  useLayoutEffect(() => {
+    document.title = (page === "missing" ? "Record not available" : titles[page]) + " · Bark";
+    if (previous.current === page) return;
+    previous.current = page;
+    const saved = returns.current.get(history.state?.barkReturn);
+    const anchor = saved
+      ? document.getElementById(saved.id) : null;
+    (anchor ?? document.getElementById("route-title"))?.focus();
+    if (anchor && saved) window.scrollTo(0, saved.scroll);
+  }, [page]);
   useEffect(() => {
     let current = true;
     readDiscovery().then(data => { if (current) setRead({status:"ready", data}); },
@@ -99,8 +112,8 @@ export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
       const next = route();
       if (paperMode(previousPage)!==paperMode(next)) rebind(n=>n+1);
       previousPage=next;
-      navigate(next); document.getElementById("content")?.focus(); };
-    const clearVisit = () => { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); };
+      navigate(next); };
+    const clearVisit = () => { returns.current.clear(); selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); };
     const restored = (event:PageTransitionEvent) => { if (event.persisted) clearVisit(); };
     const network = () => {setOffline(!navigator.onLine); clearVisit();};
     const visibility = () => { if (document.visibilityState==="hidden") clearVisit(); };
@@ -116,10 +129,19 @@ export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
     try { localStorage.setItem("bark.preview.density", next); announce(next + " density saved."); }
     catch { announce(next + " density applied for this visit."); }
   }
-  return <div data-density={density}><a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById("content")?.focus(); }}>Skip to content</a>
+  const selected = read.status === "ready" && read.data.evidence.state === "observed"
+    ? read.data.evidence.value.items.find(row => row.id === project) : undefined;
+  return <div data-density={density} onClickCapture={event => {
+    const trigger = (event.target as Element).closest("a,button");
+    if (trigger?.id) {
+      const key = history.state?.barkReturn ?? ++nextReturn.current;
+      returns.current.set(key, {id:trigger.id, scroll:window.scrollY});
+      history.replaceState({...history.state, barkReturn:key}, "");
+    }
+  }}><a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById("content")?.focus(); }}>Skip to content</a>
     <header><span className="brand"><b aria-hidden="true">✦</b> Bark</span><span>Night Orchard</span>
       <span className="scope">Simulation · {page==="paper" || page==="practice" ? "Paper" : snapshot?.mode ?? "Demo"}{isReleaseTwo(page)
-        ? <span className="r2-synthetic-badge"> · Synthetic</span> : read.status === "ready" && read.data.synthetic && " · Synthetic"}</span></header>
+        ? <><span className="r2-synthetic-badge"> · Synthetic</span><span className="r2-no-observation"> · No qualified observation</span></> : read.status === "ready" && read.data.synthetic && " · Synthetic"}</span></header>
     <div className="layout"><aside><nav aria-label="Workspace"><a href="#register" aria-current={page==="register" ? "page" : undefined}>Project register</a>
       {(["studio","activity","account","support","market"] as const).map(key=><a href={"#"+key} key={key} aria-current={page===key ? "page" : undefined}>{titles[key]}</a>)}
       <a href="#reference" aria-current={page==="reference" ? "page" : undefined}>Read model reference</a></nav>
@@ -127,16 +149,17 @@ export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
         This preview uses local fixtures. Financial actions are blocked.</p><label>Fixture read condition<select value={example} onChange={event=>{
           const next = event.target.value as Example;
           chooseExample(next);
+          returns.current.clear();
           if (readerSnapshot(next) || ["denied","expired","mismatch"].includes(next)) { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); }
         }}>{Object.entries(readExamples).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label>{page==="register" && showRecords && <ScreenWitness page={page} project={project}/>}</InfoDialog></aside>
       <main id="content" tabIndex={-1}><div className="title"><div><p className="kicker">Night Orchard / Workspace</p>
-        <h1>{page==="missing" ? "Record not available" : titles[page]}</h1></div>
+        <h1 id="route-title" tabIndex={-1}>{page==="missing" ? "Record not available" : titles[page]}</h1></div>
         <label>Display density<select disabled={page==="project" || page==="studio" || page==="terminal"} value={density} onChange={e => apply(e.target.value as Density)}>
           {densities.map(d => <option key={d}>{d}</option>)}</select></label></div>
         <section className="disclosures" aria-label="Workspace disclosures">{page!=="register" && page!=="reference" &&
           <><div><h2>Identity</h2><p>{showRecords && ["project","lifecycle","claims","community"].includes(page) ? project ?? "No project binding" : "No verified binding"}</p></div>
           <div><h2>Authority</h2><p>Unverified · No spending grant</p></div></>}<div><h2>Access</h2><p>Read only · Disconnected</p></div>
-          <div><h2>Warnings</h2><p>Synthetic observations</p></div><div><h2>Fees</h2><p><Amount value={{status:"frontier-pending",item:"F3"}}/></p></div></section>
+          <div><h2>Warnings</h2><p>{isReleaseTwo(page) ? "Synthetic observations only · See each read for source qualification." : "Synthetic observations"}</p></div><div><h2>Fees</h2><p><Amount value={{status:"frontier-pending",item:"F3"}}/></p></div></section>
         {(page==="paper" || page==="practice") && <PaperBanner/>}
         {offline && <StateBanner state="stale">Offline. Historical synthetic records only. No requests queued.</StateBanner>}
         {page==="terminal" && <p role="note">Non-binding route preview · Simulation only</p>}
@@ -146,7 +169,7 @@ export function App({fixtureConsent}: {fixtureConsent?: FixtureConsent} = {}) {
         <ReadBoundary key={page}>{!showRecords ? null : page==="missing" ? <p>Screen unavailable.</p> : page==="reference" ? <Reference/> : page!=="register" ? null : read.status==="ready" ? <Register data={read.data} select={selectProject} filters={filters} change={changeFilters}/> :
           <StateBanner state={read.status==="error" ? "error" : "loading"}>Discovery observation {read.status==="error" ? "unavailable." : "requested."}</StateBanner>}</ReadBoundary>
         <ReadBoundary key={JSON.stringify([generation,project])}><ReleaseScreen available={!offline && example==="archive"} page={page==="missing" || (!showRecords && page!=="review") ? "reference" : page} project={project}
-          stage={(read.status==="ready" && read.data.evidence.state==="observed" && read.data.evidence.value.items.find(row=>row.id===project)?.facts.stage.value) || "Unknown"}/></ReadBoundary>
+          observation={selected}/></ReadBoundary>
         {page==="review" && example==="archive" && !offline && <TransferExample key={generation} port={fixtureConsent}/>}
         {showRecords && page!=="register" && <ScreenWitness key={JSON.stringify([page,generation,project])} page={page} project={project}/>}
         {isReleaseTwo(page) && !offline && example==="archive" && <ReadBoundary key={JSON.stringify([page,generation,project,example])}>

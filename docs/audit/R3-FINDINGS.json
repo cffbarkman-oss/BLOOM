@@ -604,10 +604,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-G9-001",
-    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
+    "commit": "self"
   },
   {
     "id": "R3-G9-002",
@@ -623,10 +623,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-G9-002",
-    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
+    "commit": "self"
   },
   {
     "id": "R3-G9-003",
@@ -642,10 +642,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-G9-003",
-    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
+    "commit": "self"
   },
   {
     "id": "R3-G9-004",
@@ -662,10 +662,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-G9-004",
-    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
+    "commit": "self"
   },
   {
     "id": "R3-G9-005",
@@ -681,10 +681,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-G9-005",
-    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
+    "commit": "self"
   },
   {
     "id": "R3-G9-006",
@@ -699,10 +699,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-G9-006",
-    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
+    "commit": "self"
   },
   {
     "id": "R3-G9-007",
@@ -718,10 +718,10 @@
     "area": "surface",
     "moneyMoving": false,
     "owner": "astra",
-    "status": "open",
+    "status": "fixed (pending independent review)",
     "partId": "R3-G9-007",
-    "statusSource": "docs/audit/R3-REVIEW-G9.md#findings-and-required-follow-up",
-    "commit": null
+    "statusSource": "docs/handoff/astra-A30-fix-r3-findings-ui-f14-f16.md#implementation-and-regressions",
+    "commit": "self"
   },
   {
     "id": "R3-G10-001",
