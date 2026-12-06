@@ -328,6 +328,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier/store-durability.synthetic.test.mjs](../../scripts/frontier/store-durability.synthetic.test.mjs)
 - [scripts/frontier/store-worker.synthetic.mjs](../../scripts/frontier/store-worker.synthetic.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
+- [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs)
+- [scripts/gen-api-client.synthetic.test.mjs](../../scripts/gen-api-client.synthetic.test.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
 - [scripts/handoff-index.test.mjs](../../scripts/handoff-index.test.mjs)
 - [scripts/index.mjs](../../scripts/index.mjs)
@@ -459,7 +461,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:14`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
 | `BARK_MAINNET_READ` | `scripts/capture-tx.mjs:22`, `scripts/program-drift.mjs:339` |
-| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:333`, `packages/integration/test/openapi-contract.synthetic.test.ts:334`, `packages/integration/test/openapi-contract.synthetic.test.ts:338`, `packages/integration/test/openapi-contract.synthetic.test.ts:339`, `packages/integration/test/openapi-contract.synthetic.test.ts:935`, `packages/integration/test/openapi-contract.synthetic.test.ts:936`, `packages/integration/test/openapi-contract.synthetic.test.ts:957`, `packages/integration/test/openapi-contract.synthetic.test.ts:958`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:64`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:65`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:68`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/server/src/server.ts:244`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
+| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:334`, `packages/integration/test/openapi-contract.synthetic.test.ts:335`, `packages/integration/test/openapi-contract.synthetic.test.ts:339`, `packages/integration/test/openapi-contract.synthetic.test.ts:340`, `packages/integration/test/openapi-contract.synthetic.test.ts:936`, `packages/integration/test/openapi-contract.synthetic.test.ts:937`, `packages/integration/test/openapi-contract.synthetic.test.ts:958`, `packages/integration/test/openapi-contract.synthetic.test.ts:959`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:64`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:65`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:68`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/server/src/server.ts:244`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
 | `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
@@ -468,7 +470,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:147`, `packages/wallet-tracking/src/store.ts:25` |
 | `E2E_RPC_URL` | `scripts/e2e.mjs:381` |
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs:134` |
-| `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:284`, `scripts/openapi.mjs:285` |
+| `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:208`, `scripts/openapi.mjs:209` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
 | `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
@@ -544,13 +546,14 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `mkdtempSync(join(tmpdir(), "bark-f9-validator-"))`, `rmSync(dir)`, `writeFileSync(funding)` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `mkdirSync(output)`, `mkdtempSync(join(output, ".meteora-"))`, `renameSync(join(staging, "report"), destination)`, `rmSync(staging)`, `writeFileSync(join(staging, "report"))` |
 | [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `link(tmp, framePath(dir, seq))`, `open(tmp, flags: "wx")`, `unlink(tmp)` |
+| [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `writeFileSync(clientPath)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `appendFileSync(file)` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `writeFileSync(file)` |
 | [scripts/lifecycle-doc.mjs](../../scripts/lifecycle-doc.mjs) | `writeFileSync(path)` |
 | [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs) | `writeFileSync(jsonOut)` |
-| [scripts/openapi.mjs](../../scripts/openapi.mjs) | `writeFileSync(path)` |
+| [scripts/openapi.mjs](../../scripts/openapi.mjs) | `writeFileSync(artifacts[0][0])` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `writeFileSync(path)` |
 | [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs) | `writeFileSync(target)` |
 | [scripts/recon-decisions.mjs](../../scripts/recon-decisions.mjs) | `copyFileSync(source, target)` |
@@ -653,6 +656,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `funding.synthetic.json`, `genesis.bin` |
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `docs` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `bn.js-5.2.2.tgz`, `package/package.json` |
+| [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `docs/openapi.json` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `labels.jsonl` |
@@ -883,6 +887,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `.text`, `JSON.stringify`, `URL` |
 | [packages/alerts/src/telegram-commands.ts](../../packages/alerts/src/telegram-commands.ts) | `BigInt`, `parseTelegramCommand` |
+| [packages/api-client/src/amount.ts](../../packages/api-client/src/amount.ts) | `BigInt`, `parseBaseUnits` |
 | [packages/api-client/src/index.ts](../../packages/api-client/src/index.ts) | `.json`, `.text`, `JSON.stringify`, `URL` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `JSON.parse`, `JSON.stringify`, `validateSerializedKey` |
 | [packages/api/src/pagination.ts](../../packages/api/src/pagination.ts) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeCursor`, `encodeCursor` |
@@ -1204,6 +1209,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/recorded-candidates.mjs](../../scripts/frontier/recorded-candidates.mjs) | `URL` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode` |
+| [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |

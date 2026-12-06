@@ -7,12 +7,12 @@ import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
 import type { Server } from "node:http";
 import fc from "fast-check";
-import { ROUTES, R2_ROUTES, matchRoute, type PaperRecordMutationDto } from "@bark/api";
+import { ROUTES, R2_ROUTES, matchRoute, type PaperRecordMutationDto, type PaperViewSnapshotSource } from "@bark/api";
 import { hashKey, KeyStore } from "@bark/auth";
-import { ApiClientError, BarkApiClient, schemaProblems, type FetchTransport, type Inputs, type Operation, type Schema } from "@bark/api-client";
+import { ApiClientError, BarkApiClient, schemaProblems, type ApiError, type FetchTransport, type Inputs, type Operation, type Outputs, type Schema } from "@bark/api-client";
 import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
-import { createFixture, draft, token, projectId, bigUnits, now } from "./fixtures/launchpad.synthetic.js";
+import { createFixture, draft, token, projectId, bigUnits, now, at } from "./fixtures/launchpad.synthetic.js";
 import { privacyFixture, privacyOwnerBinding, privacyReviewBinding } from "./fixtures/privacy-contract.synthetic.js";
 import { paperRecordsFixture } from "./fixtures/paper-records-contract.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
@@ -25,8 +25,9 @@ import { notificationFixture } from "./fixtures/notifications-contract.synthetic
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
-import { CommunityQueries, InMemoryCommunityRepository, ModerationWorkspace, PreferenceStore, SocialBackend, type CommunityIdentity, type RoleGrant } from "@bark/community";
+import { CommunityQueries, InMemoryCommunityRepository, ModerationWorkspace, PostingService, PreferenceStore, SocialBackend, type CommunityIdentity, type CommunityRecord, type RoleGrant } from "@bark/community";
 import { PrivateWatchlistStore } from "@bark/market";
+import { inMemoryCaseRepository } from "@bark/support";
 
 interface OperationDocument {
   operationId: string;
@@ -1104,4 +1105,373 @@ test("privacy mutations match OpenAPI and keep requester and reviewer authority 
   assert.equal(completed.status, "complete");
   assert.equal(completed.id, created.id);
   assert.ok(!Object.hasOwn(completed, "subject"));
+});
+
+// Each closure's return type is checked against the specific generated operation,
+// not the union Outputs[Operation] or a handwritten fixture DTO.
+type ViewOperation = Extract<Operation, `GET /v1/views/${string}`>;
+const absentProject = "synthetic-absent-project";
+const syntheticPaperReceipt = "paper:receipt:synthetic-view-order";
+const paperQuery = { mode: "paper" } as const;
+const projectParams = { projectId };
+const marketParams = { projectId: marketProject };
+const missingParams = { projectId: absentProject };
+function viewCase<K extends ViewOperation>(
+  operation: K, screen: Outputs[NoInfer<K>]["screen"],
+  read: (client: BarkApiClient, sparse: boolean) => Promise<Outputs[NoInfer<K>]>,
+  sparseStatus: 200 | 404,
+  verify: (value: Outputs[NoInfer<K>], sparse: boolean) => void,
+) {
+  return {
+    operation, path: operation.slice(4), screen, read, sparseStatus,
+    async validate(client: BarkApiClient, sparse: boolean) {
+      const value = await read(client, sparse);
+      assert.equal(value.screen, screen);
+      assert.equal(value.synthetic, true);
+      assert.equal(value.mode, screen === "R2-11" ? "demo" : "paper");
+      assert.equal(value.action, "blocked");
+      assert.equal(value.freshness, value.state === "stale" ? "stale" : "not-established");
+      verify(value, sparse);
+      return value;
+    },
+  };
+}
+
+const readModels = [
+  viewCase("GET /v1/views/r1/discovery", "R1-01", (c, sparse) =>
+    c.getV1ViewsR1Discovery({ query: { ...paperQuery, commitment: sparse ? "finalized" : "confirmed", ...(sparse ? { group: ["graduated"] } : {}) } }), 200, (v, sparse) => {
+    const evidence = v.data?.projects.evidence;
+    assert.ok(evidence?.state === "observed");
+    assert.equal(v.data?.commitment, sparse ? "finalized" : "confirmed");
+    assert.equal(evidence.source, "synthetic-system-fixture");
+    assert.equal(evidence.observedAt, at);
+    // A genuinely returned empty list still has unknown completeness.
+    assert.equal(evidence.coverage, "unknown");
+    assert.equal(evidence.value.items.length, sparse ? 0 : 1);
+    assert.equal(v.state, sparse ? "empty" : "partial");
+  }),
+  viewCase("GET /v1/views/r1/studio/:projectId", "R1-02", (c, sparse) =>
+    c.getV1ViewsR1StudioByProjectId({ params: sparse ? missingParams : projectParams, query: paperQuery }), 404, v => {
+    const evidence = v.data.draft.evidence;
+    assert.ok(evidence.state === "observed");
+    assert.equal(evidence.value.id, projectId);
+    assert.equal(evidence.source, "synthetic-system-fixture");
+    assert.equal(evidence.observedAt, at);
+    assert.equal(evidence.coverage, "unknown");
+    assert.deepEqual(evidence.value.supply.fixedSupply, { status: "frontier-pending", item: "F1" });
+  }),
+  viewCase("GET /v1/views/r1/project/:projectId", "R1-03", (c, sparse) =>
+    c.getV1ViewsR1ProjectByProjectId({ params: sparse ? missingParams : projectParams, query: paperQuery }), 404, v => {
+    assert.equal(v.data.draft.evidence.state, "observed");
+    assert.equal(v.data.lifecycle.evidence.state, "observed");
+    assert.deepEqual(v.data.disclosures.regions, ["identity", "warnings", "authority", "fees"]);
+    assert.equal(v.data.disclosures.fees.status, "frontier-pending");
+  }),
+  viewCase("GET /v1/views/r1/quote-review/:projectId", "R1-04", (c, sparse) =>
+    c.getV1ViewsR1QuoteReviewByProjectId({ params: sparse ? missingParams : projectParams, query: paperQuery }), 200, v => {
+    assert.equal(v.state, "frontier-pending");
+    assert.deepEqual(v.data?.quoteId, { status: "frontier-pending", item: "F3" });
+  }),
+  viewCase("GET /v1/views/r1/activity/:projectId", "R1-05", c =>
+    c.getV1ViewsR1ActivityByProjectId({ params: projectParams, query: paperQuery }), 200, (v, sparse) => {
+    const evidence = v.data?.receipts.evidence;
+    assert.ok(evidence?.state === "observed");
+    assert.equal(evidence.value.items.length, sparse ? 0 : 1);
+    assert.equal(evidence.source, "synthetic-system-fixture");
+    assert.equal(evidence.observedAt, at);
+    assert.equal(evidence.coverage, "unknown");
+    assert.equal(v.state, sparse ? "empty" : "partial");
+    if (!sparse) assert.equal(evidence.value.items[0]?.amount.status, "frontier-pending");
+  }),
+  viewCase("GET /v1/views/r1/lifecycle/:projectId", "R1-06", (c, sparse) =>
+    c.getV1ViewsR1LifecycleByProjectId({ params: sparse ? missingParams : projectParams, query: paperQuery }), 200, (v, sparse) => {
+    const evidence = v.data?.lifecycle.evidence;
+    assert.ok(evidence);
+    if (sparse) assert.deepEqual(evidence, { state: "unknown", value: null, source: null, observedAt: null, coverage: "unknown" });
+    else {
+      assert.ok(evidence.state === "observed");
+      assert.equal(evidence.value.step.actualStage.state, "observed");
+      assert.equal(evidence.value.step.actualStage.observedAt, at);
+      assert.equal(evidence.value.step.finality.state, "unknown");
+      assert.equal(evidence.value.step.finality.value, null);
+    }
+  }),
+  viewCase("GET /v1/views/r1/claims/:projectId", "R1-07", c =>
+    c.getV1ViewsR1ClaimsByProjectId({ params: projectParams, query: paperQuery }), 200, (v, sparse) => {
+    assert.equal(v.state, "frontier-pending");
+    const evidence = v.data?.receipts.evidence;
+    assert.ok(evidence?.state === "observed");
+    assert.equal(evidence.value.items.length, sparse ? 0 : 1);
+    if (sparse) assert.equal(v.data?.claimStatus.evidence.state, "unknown");
+    assert.equal(v.data?.claimable.status, "frontier-pending");
+  }),
+  viewCase("GET /v1/views/r1/account", "R1-08", c => c.getV1ViewsR1Account({ query: paperQuery }), 200, v => {
+    assert.equal(v.state, "frontier-pending");
+    assert.equal(v.data?.browserSession.status, "unavailable");
+    assert.equal(v.data?.balances.status, "frontier-pending");
+  }),
+  viewCase("GET /v1/views/r1/community/:projectId", "R1-09", c =>
+    c.getV1ViewsR1CommunityByProjectId({ params: projectParams, query: paperQuery }), 200, (v, sparse) => {
+    const evidence = v.data?.snapshot.evidence;
+    assert.ok(evidence?.state === "observed");
+    assert.equal(evidence.observedAt, at);
+    assert.equal(evidence.coverage, "observed");
+    assert.equal(evidence.value.announcements.length, sparse ? 0 : 1);
+    assert.equal(v.state, sparse ? "empty" : "partial");
+  }),
+  viewCase("GET /v1/views/r1/support", "R1-10", c => c.getV1ViewsR1Support({ query: paperQuery }), 200, (v, sparse) => {
+    const evidence = v.data?.snapshot.evidence;
+    assert.ok(evidence?.state === "observed");
+    assert.equal(evidence.source, "support.synthetic-journal");
+    assert.equal(evidence.observedAt, at);
+    assert.equal(evidence.coverage, "observed");
+    assert.equal(evidence.value.items.length, sparse ? 0 : 1);
+    assert.equal(v.state, sparse ? "empty" : "partial");
+  }),
+  viewCase("GET /v1/views/r2/marketplace", "R2-01", (c, sparse) =>
+    c.getV1ViewsR2Marketplace({ query: { ...paperQuery, ...(sparse ? { q: "synthetic-nonexistent-catalog-item" } : {}) } }), 200, (v, sparse) => {
+    assert.ok(v.data);
+    assert.equal(v.data.sourceState, "observed");
+    assert.equal(v.data.results.length, sparse ? 0 : 1);
+    if (sparse) assert.equal(v.state, "empty");
+    else {
+      const name = v.data.results[0]?.name;
+      assert.equal(name?.source, "synthetic-contract-market");
+      assert.equal(name?.observedAt, now - 10);
+      assert.deepEqual(name?.coverage, { examined: 1, total: null });
+    }
+  }),
+  viewCase("GET /v1/views/r2/terminal/:projectId", "R2-02", (c, sparse) =>
+    c.getV1ViewsR2TerminalByProjectId({ params: sparse ? missingParams : marketParams, query: paperQuery }), 404, v => {
+    assert.equal(v.data?.project.id, marketProject);
+    assert.equal(v.data?.preview.state, "not-requested");
+  }),
+  viewCase("GET /v1/views/r2/intelligence/:projectId", "R2-03", (c, sparse) =>
+    c.getV1ViewsR2IntelligenceByProjectId({ params: sparse ? missingParams : marketParams, query: paperQuery }), 404, v => {
+    assert.equal(v.data?.projectId, marketProject);
+    assert.equal(v.data?.address.state, "observed");
+  }),
+  viewCase("GET /v1/views/r2/watchlist", "R2-04", c => c.getV1ViewsR2Watchlist({ query: paperQuery }), 200, (v, sparse) => {
+    assert.ok(v.data?.lists);
+    assert.equal(v.data.lists.length, sparse ? 0 : 1);
+    if (sparse) assert.equal(v.state, "empty");
+    else assert.equal(v.data.lists[0]?.projects[0]?.name.observedAt, String(now - 10));
+    assert.equal(v.data.delivery.status, "frontier-pending");
+  }),
+  viewCase("GET /v1/views/r2/community/:projectId", "R2-05", c =>
+    c.getV1ViewsR2CommunityByProjectId({ params: projectParams, query: paperQuery }), 200, (v, sparse) => {
+    const evidence = v.data?.announcements;
+    assert.ok(evidence?.state === "observed");
+    assert.equal(evidence.source, "community.synthetic-query");
+    assert.equal(evidence.observedAt, String(now));
+    assert.equal(evidence.value.length, sparse ? 0 : 1);
+    assert.equal(v.state, sparse ? "empty" : "partial");
+  }),
+  viewCase("GET /v1/views/r2/profile/:principalId", "R2-06", c =>
+    c.getV1ViewsR2ProfileByPrincipalId({ params: { principalId: "synthetic-r2-viewer" }, query: paperQuery }), 200, (v, sparse) => {
+    const evidence = v.data?.identity;
+    assert.ok(evidence);
+    if (sparse) {
+      assert.equal(evidence.state, "unavailable");
+      assert.equal(evidence.value, null);
+      assert.equal(evidence.observedAt, null);
+      assert.equal(v.state, "partial");
+    } else {
+      assert.ok(evidence.state === "observed");
+      assert.equal(evidence.source, "social.synthetic-profile");
+      assert.equal(evidence.observedAt, String(now));
+    }
+  }),
+  viewCase("GET /v1/views/r2/moderation", "R2-07", c => c.getV1ViewsR2Moderation({ query: paperQuery }), 200, v => {
+    assert.equal(v.state, "empty");
+    assert.equal(v.data?.audience, "affected-only");
+    assert.equal(v.data?.social.state, "observed");
+  }),
+  viewCase("GET /v1/views/r2/paper/account", "R2-08", c => c.getV1ViewsR2PaperAccount({ query: paperQuery }), 200, (v, sparse) => {
+    assert.equal(v.data.accountStatus, sparse ? "not-created" : "active");
+    assert.equal(v.data.simulated, true);
+    assert.equal(v.data.verification, "not-verified");
+    if (sparse) {
+      assert.equal(v.state, "empty");
+      assert.equal(v.data.balance.status, "unknown");
+    } else {
+      const orders = v.data.orders;
+      assert.ok(orders.status === "observed");
+      assert.equal(orders.value.rows[0]?.baseUnits, bigUnits.toString());
+      assert.equal(orders.value.coverage, "complete");
+    }
+  }),
+  viewCase("GET /v1/views/r2/paper/trade", "R2-09", (c, sparse) =>
+    c.getV1ViewsR2PaperTrade({ query: { ...paperQuery, ...(sparse ? {} : { receiptId: syntheticPaperReceipt }) } }), 200, (v, sparse) => {
+    assert.equal(v.state, "frontier-pending");
+    assert.equal(v.data.simulate.status, "frontier-pending");
+    if (sparse) {
+      assert.equal(v.data.accountStatus, "not-created");
+      assert.equal(v.data.receipt.status, "unknown");
+    } else {
+      const receipt = v.data.receipt;
+      assert.ok(receipt.status === "observed" && receipt.value.kind === "order-recorded");
+      assert.equal(receipt.value.order.baseUnits, bigUnits.toString());
+    }
+  }),
+  viewCase("GET /v1/views/r2/listing-ops/:projectId", "R2-10", (c, sparse) =>
+    c.getV1ViewsR2ListingOpsByProjectId({ params: sparse ? missingParams : marketParams, query: paperQuery }), 404, v => {
+    assert.equal(v.data?.projectId, marketProject);
+    assert.equal(v.state, "blocked");
+  }),
+  viewCase("GET /v1/views/r2/embed/:projectId", "R2-11", (c, sparse) =>
+    c.getV1ViewsR2EmbedByProjectId({ params: sparse ? missingParams : marketParams, query: { mode: "demo" } }), 404, v => {
+    assert.equal(v.data?.distribution.status, "frontier-pending");
+    assert.equal(v.data?.publicRelease, "not-approved");
+    const chart = v.data?.observations?.chart;
+    assert.ok(chart?.state === "observed");
+    assert.equal(chart.source, "synthetic-contract-market");
+    assert.equal(chart.observedAt, String(now - 10));
+  }),
+];
+
+// Scripted, immutable local paper observations. No fill/quote/settlement or
+// performance computation is part of this contract fixture.
+function paperReadSnapshot() {
+  const result = {
+    synthetic: true, mode: "paper", disclosure: {
+      simulated: true, verification: "not-verified", model: "reference-naive",
+      latencyModel: { kind: "seeded-fixed", delayMs: 1 }, impactModel: "quote-only-no-additional-impact",
+      seed: 1, statement: "Simulated results only; not live or verified performance.",
+    },
+  } as const;
+  const accountId = "paper:account:synthetic-read-model";
+  const binding = { accountId, creatorId: "synthetic-paper-reader" };
+  const account = { ...result, id: accountId, creatorId: binding.creatorId, openedAtMs: 10,
+    resetFrom: null, quoteAsset: "paper-usd-cent" } as const;
+  const order = { ...result, id: "paper:order:synthetic-view-order", accountId, createdAtMs: 11, side: "buy",
+    baseAssetId: "synthetic-paper-asset", quoteRequestId: "synthetic-paper-request", baseUnits: bigUnits } as const;
+  const snapshot = {
+    ...result, account, status: "active",
+    balance: { ...result, accountId, quoteAsset: "paper-usd-cent", quoteUnits: 123n, baseBalances: [] },
+    orders: [order], fills: [],
+    receipts: [
+      { ...result, id: "paper:receipt:synthetic-view-opening", accountId, atMs: 10, kind: "founding-allocation", account, quoteUnits: 123n },
+      { ...result, id: syntheticPaperReceipt, accountId, atMs: 11, kind: "order-recorded", order },
+    ],
+  } as const;
+  const snapshots = new Map<string, PaperViewSnapshotSource>([[accountId, snapshot]]);
+  return { binding, snapshots };
+}
+
+async function readModelServer(t: TestContext, sparse: boolean, configured = true) {
+  const store = storeFor(t);
+  const launchpad = createFixture();
+  const market = marketFixture(fixture.clock);
+  const social = socialFixture(fixture.clock);
+  const r1 = r1Fixture(launchpad, social.keys);
+  const r2 = r2Fixture(market, social);
+  const repo = new InMemoryCommunityRepository<CommunityRecord>(() => at);
+  const queries = new CommunityQueries(repo, PreferenceStore.memory(() => at));
+  const support = inMemoryCaseRepository(() => at);
+  const localViewer = (id: string, principalId = id): CommunityIdentity => ({
+    credential: { id, scopes: ["read"] }, principalId, roles: [], chatProjects: [projectId],
+  });
+  const scopedSupport = "synthetic-view-support";
+  if (!sparse) {
+    new PostingService(repo, fixture.clock).post({
+      ...localViewer("synthetic-view-creator"), roles: [{ role: "creator", projectId }],
+    }, { kind: "announcement", projectId, idempotencyKey: "synthetic-view-announcement", text: "Synthetic fixture statement", source: { origin: "bark" } });
+    support.append({ synthetic: true, id: "synthetic-view-open", caseId: scopedSupport, actorId: "synthetic-system-key",
+      role: "requester", at, type: "opened", category: "account", subjectId: "synthetic-view-subject",
+      summary: "Synthetic account issue", financialImpact: "unknown", references: [] }, 0);
+    social.social.backend.service.upsertProfile(localViewer("synthetic-system-key", "synthetic-r2-viewer"),
+      { handle: "synthetic_reader", displayName: "Synthetic reader", bio: "Local test data", privacy: { visibility: "private" } });
+    launchpad.appendReceiptFixture();
+  }
+  const paper = paperReadSnapshot();
+  const server = serverFor({ store, now: fixture.clock, keys: social.keys, launchpad: launchpad.launchpad,
+    ...(configured ? {
+      r1: { ...r1, peripheral: {
+        community(context, principalId, id) {
+          return { ...context, synthetic: true, principalId, projectId: id, observedAt: at, viewer: localViewer(principalId), queries };
+        },
+        support(context, principalId) {
+          return { ...context, synthetic: true, principalId, observedAt: at, caseIds: sparse ? [] : [scopedSupport], repository: support };
+        },
+      } },
+      r2: { ...r2, social: { async bind(id, mode) {
+        const binding = await r2.social!.bind(id, mode);
+        return binding && { ...binding, community: queries };
+      } }, ...(sparse ? {
+        watchlist: { ...r2.watchlist!, store: PrivateWatchlistStore.memory(() => at) },
+        embed: { ...r2.embed!, bind(id: string) {
+          const grant = r2.embed!.bind(id);
+          return grant && { ...grant, projectId: absentProject };
+        } },
+      } : { paper: { bind: (id: string) => id === "synthetic-system-key" ? paper.binding : null,
+        snapshot: (id: string) => paper.snapshots.get(id) ?? null } }) },
+    } : {}),
+  });
+  // Only create the synthetic draft metadata; no effect route is called.
+  await new BarkApiClient(origin, transport(server, token)).request("POST /launchpad/projects",
+    { body: draft.body, query: paperQuery, idempotencyKey: "synthetic-read-model-draft" });
+  return server;
+}
+
+async function typedViewResponse(
+  server: Server, value: typeof readModels[number], sparse: boolean,
+  expectedStatus: number, expectedCode?: ApiError["error"]["code"],
+  authenticated = true,
+) {
+  const credential = !authenticated ? undefined : value.screen === "R2-10" ? r2AdminToken : token;
+  const fetch = transport(server, credential);
+  let raw: Response | undefined;
+  let calls = 0;
+  const client = new BarkApiClient(origin, async (input, init) => {
+    calls++;
+    const headers = new Headers(init?.headers);
+    if (value.screen === "R2-11") headers.set("origin", r2Origin);
+    const response = await fetch(input, { ...init, headers });
+    raw = response.clone();
+    return response;
+  });
+  if (expectedStatus === 200) {
+    const result = await value.validate(client, sparse);
+    assert.ok(raw, value.operation + " reached the actual HTTP route");
+    assert.deepEqual(result, await checkResponse("GET", value.path, raw, 200));
+  } else {
+    let caught: ApiClientError | undefined;
+    await assert.rejects(value.read(client, sparse), error => {
+      assert.ok(error instanceof ApiClientError);
+      assert.equal(error.status, expectedStatus, value.operation);
+      assert.equal(error.code, expectedCode, value.operation);
+      caught = error;
+      return true;
+    });
+    assert.ok(raw, value.operation + " reached the actual HTTP route");
+    const body = await checkResponse("GET", value.path, raw, expectedStatus) as ApiError;
+    assert.equal(body.error.code, caught?.code);
+    assert.equal(body.error.requestId, caught?.requestId);
+    assert.equal(caught?.requestId, raw.headers.get("x-request-id"));
+  }
+  assert.equal(calls, 1, value.operation + " must make only one request");
+}
+
+test("generated named R1 and R2 client operations cover every real read-model route with typed provenance", async t => {
+  assert.deepEqual(readModels.map(value => value.operation).sort(), ROUTES.filter(route => route.r1Scope || route.r2Scope)
+    .map(route => route.method + " " + route.path).sort());
+  const server = await readModelServer(t, false);
+  for (const value of readModels) await typedViewResponse(server, value, false, 200);
+});
+
+test("generated read-model client preserves empty observations, unknown evidence and scoped absence", async t => {
+  const server = await readModelServer(t, true);
+  for (const value of readModels) await typedViewResponse(server, value, true, value.sparseStatus,
+    value.sparseStatus === 404 ? "not_found" : undefined);
+});
+
+test("every generated read-model client operation validates actual unauthorized and unconfigured route errors", async t => {
+  // Different server instances avoid mixing unauthenticated quota with bound requests.
+  const configured = await readModelServer(t, false);
+  const unconfigured = await readModelServer(t, false, false);
+  for (const value of readModels) {
+    await typedViewResponse(configured, value, false, 401, "unauthorized", false);
+    await typedViewResponse(unconfigured, value, false, 501, "not_implemented");
+  }
 });

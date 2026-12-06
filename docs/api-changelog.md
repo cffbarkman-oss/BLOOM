@@ -342,3 +342,19 @@ against the base of the PR or push, not only the generated file in the checkout.
   Offline synthetic test mechanics are unchanged. Counsel-approved scopes and
   independent G10 review remain required.
 - Contract: ed52a4e71de340f177f9580d180927c1e7d8063844ba74551dd79395eb096c44 -> 3f5b8166828497bfdf359438e7c3cb09d10a088f45f82d5b97f7cb4695d9bdc4
+
+## 0.1.0 — 2026-12-06 (generated typed read client, wave4-105)
+
+- Add operationId-named methods and corresponding request/response aliases
+  for the declared read operations (including all R1 and R2 view-model
+  routes). Existing `client.request(methodAndRoute, input)` calls remain
+  supported. Named methods delegate to the same input validation, transport
+  and declared response validation; no new effect or write method is exposed.
+- Generate client source directly from `docs/openapi.json` with
+  `node scripts/gen-api-client.mjs --write`; the offline
+  `api-client-drift` gate checks exact generated output independently of the
+  existing server contract and compatibility gate.
+- Add read-state, error, cursor and exact base-unit parsing helpers. Unknown,
+  unavailable, partial and stale observations retain their original
+  provenance and remain non-authoritative. No wire schema, route, scope,
+  financial denial or OpenAPI version changes.

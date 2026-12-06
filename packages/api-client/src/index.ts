@@ -1,13 +1,18 @@
-import { contracts, schemas, type ApiError, type Inputs, type Operation, type Outputs } from "./generated.js";
+import { contracts, schemas, ReadApiMethods, type ApiError, type Inputs, type Operation, type Outputs } from "./generated.js";
 import { schemaProblems } from "./schema.js";
+import { apiErrorKind, type ApiErrorKind } from "./read-model.js";
 
 export type * from "./generated.js";
+export { readOperationIds } from "./generated.js";
 export { schemaProblems, type Schema } from "./schema.js";
+export * from "./amount.js";
+export * from "./read-model.js";
 
 export type FetchTransport = typeof fetch;
 
 export class ApiClientError extends Error {
   override readonly name = "ApiClientError";
+  get kind(): ApiErrorKind { return apiErrorKind(this.code); }
   constructor(
     readonly status: number,
     readonly code: ApiError["error"]["code"] | "invalid-response" | "transport-failure",
@@ -21,11 +26,12 @@ export class ApiClientError extends Error {
 /** The caller's injected fetch transport supplies any HTTP authentication outside
  * this client; neither constructor nor operations take credentials or signing material.
  * There are no implicit retries, financial effects, or general-purpose write methods. */
-export class BarkApiClient {
+export class BarkApiClient extends ReadApiMethods {
   readonly #base: URL;
   readonly #fetch: FetchTransport;
 
   constructor(base: string | URL, transport: FetchTransport = globalThis.fetch) {
+    super();
     this.#base = new URL(base);
     if ((this.#base.protocol !== "http:" && this.#base.protocol !== "https:") ||
         this.#base.username || this.#base.password || this.#base.search || this.#base.hash ||
@@ -34,7 +40,7 @@ export class BarkApiClient {
     this.#fetch = transport;
   }
 
-  async request<K extends Operation>(operation: K, input: Inputs[NoInfer<K>]): Promise<Outputs[K]> {
+  override async request<K extends Operation>(operation: K, input: Inputs[NoInfer<K>]): Promise<Outputs[K]> {
     if (!Object.hasOwn(contracts, operation)) throw new TypeError("operation is not available in the read/draft client");
     const contract = contracts[operation];
     if (schemaProblems(contract.input, input, schemas).length) throw new TypeError("invalid client input");

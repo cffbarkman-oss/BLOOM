@@ -68,6 +68,8 @@ export const GATES = [
   ["review attack surface", ["node", "scripts/review-surface.mjs", "--check"]],
   ["routes doc", ["node", "scripts/routes-doc.mjs", "--check"]],
   ["OpenAPI contract", ["node", "scripts/openapi.mjs", "--check"]],
+  ["api-client-drift", ["node", "scripts/gen-api-client.mjs", "--check"]],
+  ["api-client-drift selftests", ["node", "--test", "--test-reporter=tap", "scripts/gen-api-client.synthetic.test.mjs"]],
   ["plan", ["node", "scripts/plan-check.mjs"]],
   ["blockers", ["node", "scripts/blockers-check.mjs"]],
   ["sources", ["node", "scripts/sources-check.mjs", "--offline"]],

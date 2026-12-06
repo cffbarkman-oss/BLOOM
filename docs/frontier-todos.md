@@ -13,9 +13,9 @@ This inventory of open limitations is not implementation, review or release appr
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
-| [packages/api-client/src/index.ts:46](../packages/api-client/src/index.ts#L46) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
-| [packages/api-client/src/index.ts:47](../packages/api-client/src/index.ts#L47) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
-| [packages/api-client/src/index.ts:48](../packages/api-client/src/index.ts#L48) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
+| [packages/api-client/src/index.ts:52](../packages/api-client/src/index.ts#L52) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
+| [packages/api-client/src/index.ts:53](../packages/api-client/src/index.ts#L53) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
+| [packages/api-client/src/index.ts:54](../packages/api-client/src/index.ts#L54) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/api/src/views/r1/account.ts:15](../packages/api/src/views/r1/account.ts#L15) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/api/src/views/r1/account.ts:22](../packages/api/src/views/r1/account.ts#L22) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/api/src/views/r1/claims.ts:8](../packages/api/src/views/r1/claims.ts#L8) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |

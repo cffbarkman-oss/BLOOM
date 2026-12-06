@@ -206,6 +206,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `alerts` | `packages/alerts/src/seen-set.ts` | `2d2ad70ea714ba18-8a8beabbeed14f0d-7b49b12bc79a55a8-76a23eedf5a7b1cd` |
 | `nonstore` | `packages/alerts/test-kit/repository.ts` | `822ecd2351fcb9bb-aa7cf2500d752845-7bc076a379fad804-e07f58a49576b899` |
 | `nonstore` | `packages/api-client/src/index.ts` | `d72caecf6b69e7b2-9a4537f4e9d6a3db-d0adca1ef1c54483-20fe7679cf449249` |
+| `nonstore` | `packages/api-client/src/read-model.ts` | `cc1d447ba005409e-88e67c0e617d81c2-7fd968bdee065ddd-96e7da9be2d400c7` |
 | `nonstore` | `packages/api-client/src/schema.ts` | `096143adcd907e34-6ec3d15f278a2ece-6341abd6874e7191-b9635d21f1f171eb` |
 | `nonstore` | `packages/api/src/http.ts` | `17dd956a827e51ca-f1d6ce877ab18f4c-3473c24aa6d5da7e-5d1d3183b0749228` |
 | `api-quota` | `packages/api/src/limits.ts` | `f5dc23f524a46118-d86a896b210537ae-991f030a0569f39d-1aaf985ce9045a15` |
@@ -579,6 +580,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/frontier-status.mjs` | `8daa1d17742bd1c2-04bc42d96d87b6b7-ccaca6683a9f9759-8225d87001f084e6` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
+| `nonstore` | `scripts/gen-api-client.mjs` | `b3818a338265934b-11c0c90b77fe8077-5ffd34ae5793d9c2-dab242865c274271` |
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
@@ -593,7 +595,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/meteora-offsets.mjs` | `a787f967c12c3dba-b307d99e4eec7617-b4653f46a56d36b6-1e3a63907a0f396d` |
 | `nonstore` | `scripts/migrations-check.mjs` | `5574256495b7cf8d-5a9b3e6696b64442-1846659db407c54a-8d49da85dba281f7` |
 | `nonstore` | `scripts/openapi-compat.mjs` | `e2460d7b59a9f726-59f105640190642e-c5c4a4f2263ad5ec-9a5d4f018a4d34bb` |
-| `nonstore` | `scripts/openapi.mjs` | `165fcc6bd3fa1797-8aec583a2ee6f496-542ff130e2f62f57-37a446ad7b02f0fb` |
+| `nonstore` | `scripts/openapi.mjs` | `20bf1a55acf6724a-4f748a798a34c495-44a0771f40c88539-ff072a41ef639816` |
 | `nonstore` | `scripts/package-readmes.mjs` | `b63f8b8fbb34b5ed-fbb33e74ab868762-aef19d893356db6d-8cda4e681836205f` |
 | `nonstore` | `scripts/package-sections.mjs` | `5c77cdad7421ebc0-265623ee15ac9b25-e99a602c9ab5ef9f-cfd0b432e0928c5c` |
 | `nonstore` | `scripts/plan-check.mjs` | `b09162b373540fc6-f854bb9061a569e0-2eb94fce3501424d-d25c62f684173924` |

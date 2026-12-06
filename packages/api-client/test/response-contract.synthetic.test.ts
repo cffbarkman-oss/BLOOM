@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ApiClientError, BarkApiClient, schemaProblems, type ApiError, type Inputs, type Operation, type Schema } from "../src/index.js";
+import {
+  ApiClientError, BarkApiClient, readOperationIds, schemaProblems,
+  type ApiError, type Inputs, type Operation, type Outputs, type ReadOperation, type Schema,
+  type GetV1ViewsR1DiscoveryRequest, type GetV1ViewsR1DiscoveryResponse,
+} from "../src/index.js";
 import { contracts } from "../src/generated.js";
 
 interface ResponseDocument {
@@ -9,6 +13,7 @@ interface ResponseDocument {
   readonly headers?: Record<string, { readonly required: boolean; readonly schema: Schema }>;
 }
 interface OperationDocument {
+  readonly operationId: string;
   readonly "x-client": "read-draft" | "frontier-pending" | "excluded";
   readonly parameters: readonly { readonly in: string; readonly name: string; readonly schema: Schema; readonly required: boolean }[];
   readonly requestBody?: { readonly required: boolean; readonly content: Record<string, { readonly schema: Schema }> };
@@ -221,4 +226,66 @@ test("every excluded operation is unavailable and each local frontier denial is 
     }
   }
   assert.equal(calls, 0);
+});
+
+test("every generated named GET wrapper forwards the documented typed read and no writes", async () => {
+  const gets = operations.filter(op => op.method === "GET");
+  assert.deepEqual(Object.keys(readOperationIds).sort(), gets.map(op => op.name).sort());
+  assert.deepEqual(Object.values(readOperationIds).sort(), gets.map(op => op.definition.operationId).sort());
+  for (const op of gets) {
+    const route = op.name as ReadOperation;
+    const args = inputFor(op.definition) as Inputs[ReadOperation];
+    const params = (args as { params?: Record<string, string> }).params ?? {};
+    const query = (args as { query?: Record<string, string | number | readonly string[]> }).query ?? {};
+    const concrete = op.path.replace(/\{([^}]+)\}/g, (_match, key: string) => encodeURIComponent(params[key]!));
+    const ok = Object.entries(op.definition.responses).find(([code]) => /^2/.test(code))!;
+    const [mime, content] = Object.entries(ok[1].content)[0]!;
+    const body = wireBody(Number(ok[0]), content.schema);
+    let calls = 0;
+    const client = new BarkApiClient(fixture.origin, async (input, init) => {
+      calls++;
+      const url = new URL(input as URL);
+      assert.equal(url.origin, fixture.origin, route);
+      assert.equal(url.pathname, concrete, route);
+      const expected = new URLSearchParams();
+      for (const [name, value] of Object.entries(query)) {
+        if (Array.isArray(value)) for (const element of value) expected.append(name, element);
+        else expected.set(name, String(value));
+      }
+      assert.equal(url.searchParams.toString(), expected.toString(), route);
+      assert.equal(init?.method, "GET", route);
+      assert.equal(init?.body, undefined, route);
+      return new Response(mime === "application/json" ? JSON.stringify(body) : String(body), {
+        status: Number(ok[0]), headers: responseHeaders(ok[1], mime),
+      });
+    });
+    const name = readOperationIds[route];
+    assert.equal(name, op.definition.operationId);
+    const wrapper = client[name] as (input: Inputs[ReadOperation]) => Promise<Outputs[ReadOperation]>;
+    assert.equal(typeof wrapper, "function", route);
+    assert.deepEqual(await wrapper.call(client, args), body, route);
+    assert.equal(calls, 1, route);
+  }
+});
+
+test("named methods preserve required input and discriminated read model output at compile time", async () => {
+  const client = new BarkApiClient(fixture.origin, async () => { throw new Error("unexpected synthetic transport"); });
+  if (false) {
+    const input: GetV1ViewsR1DiscoveryRequest = { query: { mode: "paper", commitment: "confirmed" } };
+    const page: GetV1ViewsR1DiscoveryResponse = await client.getV1ViewsR1Discovery(input);
+    const screen: "R1-01" = page.screen;
+    void screen;
+    // @ts-expect-error required mode query group
+    await client.getV1ViewsR1Discovery();
+    // @ts-expect-error no generic or unknown query fields
+    await client.getV1ViewsR1Discovery({ query: { mode: "paper", commitment: "confirmed", custom: true } });
+    // @ts-expect-error a typed read is not a payment instruction
+    await client.postOrders({});
+    // @ts-expect-error no params omitted for required path parameter
+    await client.getV1ViewsR1StudioByProjectId({ query: { mode: "paper" } });
+    // @ts-expect-error exact screen literal, not an unrelated read model
+    const otherScreen: "R2-01" = page.screen;
+    void otherScreen;
+    await client.getHealth();
+  }
 });

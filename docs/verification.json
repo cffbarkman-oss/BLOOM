@@ -281,6 +281,16 @@
       "fails": "missing or stale generated contract, undocumented route, or unacknowledged breaking change, or a missing configured base ref"
     },
     {
+      "command": "node scripts/gen-api-client.mjs --check",
+      "proves": "the standalone client source exactly matches deterministic generation from the checked-in OpenAPI document",
+      "fails": "missing or stale client output, including a missing typed read method"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/gen-api-client.synthetic.test.mjs",
+      "proves": "offline generation covers the declared read operation methods and refuses drift",
+      "fails": "a generated method or drift-check regression"
+    },
+    {
       "command": "node scripts/plan-check.mjs",
       "proves": "every build-plan item marked done cites a path that exists",
       "fails": "a done item with no path, or a path that has been renamed or removed"
