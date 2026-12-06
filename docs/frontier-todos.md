@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**297 markers** (one row per occurrence, in file and line order).
+**300 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -256,6 +256,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/r2/http.ts:46](../packages/server/src/routes/r2/http.ts#L46) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/search/http.ts:60](../packages/server/src/routes/search/http.ts#L60) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/wallet-tracking/http.ts:65](../packages/server/src/routes/wallet-tracking/http.ts#L65) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/webhooks/http.ts:93](../packages/server/src/routes/webhooks/http.ts#L93) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/launchpad-frontier.test.ts:5](../packages/server/test/launchpad-frontier.test.ts#L5) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:6](../packages/server/test/launchpad-frontier.test.ts#L6) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:7](../packages/server/test/launchpad-frontier.test.ts#L7) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
@@ -299,6 +300,8 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/wallet-tracking/src/store.ts:375](../packages/wallet-tracking/src/store.ts#L375) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/test/alerts.synthetic.test.ts:88](../packages/wallet-tracking/test/alerts.synthetic.test.ts#L88) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/wallet-tracking/test/core.synthetic.test.ts:315](../packages/wallet-tracking/test/core.synthetic.test.ts#L315) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/webhooks/src/service.ts:62](../packages/webhooks/src/service.ts#L62) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/webhooks/test/service.synthetic.test.ts:259](../packages/webhooks/test/service.synthetic.test.ts#L259) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [scripts/capture-tx.mjs:277](../scripts/capture-tx.mjs#L277) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
 | [scripts/capture-tx.synthetic.test.mjs:684](../scripts/capture-tx.synthetic.test.mjs#L684) | [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) | Q01 |
 | [scripts/capture-tx.synthetic.test.mjs:685](../scripts/capture-tx.synthetic.test.mjs#L685) | [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) | Q01 |

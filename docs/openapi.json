@@ -43548,6 +43548,1766 @@
           }
         }
       }
+    },
+    "/v1/webhooks/subscriptions": {
+      "get": {
+        "operationId": "getV1WebhooksSubscriptions",
+        "summary": "list own synthetic webhook subscriptions",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-webhook-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "webhook:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Read host-bound owner metadata only; no delivery secrets."
+        },
+        "x-client": "read-draft",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSubscriptionList"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/subscriptions/create": {
+      "post": {
+        "operationId": "postV1WebhooksSubscriptionsCreate",
+        "summary": "create an own synthetic webhook subscription and reveal its secret once",
+        "tags": [
+          "effectful"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-webhook-principal": [],
+            "bark-webhook-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "webhook:principal",
+          "webhook:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+          "method": "POST",
+          "scope": "read+webhook-write",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Synthetic subscription and one-time generated signing secret. No dispatch."
+        },
+        "x-client": "excluded",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookSubscriptionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookCreated"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/subscriptions/{subscriptionId}": {
+      "get": {
+        "operationId": "getV1WebhooksSubscriptionsBySubscriptionId",
+        "summary": "read own synthetic webhook subscription metadata",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-webhook-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "webhook:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Current owner-scoped subscription metadata, no secret or verifier."
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSubscription"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/subscriptions/{subscriptionId}/update": {
+      "post": {
+        "operationId": "postV1WebhooksSubscriptionsBySubscriptionIdUpdate",
+        "summary": "replace own synthetic webhook destination and event scopes",
+        "tags": [
+          "effectful"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-webhook-principal": [],
+            "bark-webhook-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "webhook:principal",
+          "webhook:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+          "method": "POST",
+          "scope": "read+webhook-write",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Replace current owner-scoped destination and permitted scopes."
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookSubscriptionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSubscription"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/subscriptions/{subscriptionId}/delete": {
+      "post": {
+        "operationId": "postV1WebhooksSubscriptionsBySubscriptionIdDelete",
+        "summary": "delete own synthetic webhook subscription",
+        "tags": [
+          "effectful"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-webhook-principal": [],
+            "bark-webhook-write": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "webhook:principal",
+          "webhook:write"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 20
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+          "method": "POST",
+          "scope": "read+webhook-write",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Synthetic owned-subscription removal receipt only."
+        },
+        "x-client": "excluded",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeleted"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/subscriptions/{subscriptionId}/deliveries": {
+      "get": {
+        "operationId": "getV1WebhooksSubscriptionsBySubscriptionIdDeliveries",
+        "summary": "read own synthetic webhook delivery attempt log",
+        "tags": [
+          "publication"
+        ],
+        "security": [
+          {
+            "bark-read": [],
+            "bark-webhook-principal": []
+          }
+        ],
+        "x-required-scopes": [
+          "read",
+          "webhook:principal"
+        ],
+        "x-rate-limit": {
+          "windowSeconds": 60,
+          "max": 120
+        },
+        "x-surface": {
+          "cli": null,
+          "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+          "method": "GET",
+          "scope": "read",
+          "idempotencyRequired": false,
+          "status": "requires-configuration",
+          "whenUnconfigured": {
+            "status": 501,
+            "code": "not_implemented"
+          },
+          "evidenceShape": "Current owner-scoped delivery attempt statuses, no payload or receiver content."
+        },
+        "x-client": "read-draft",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryLogs"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "401": {
+            "description": "Credential missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "Bearer"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "403": {
+            "description": "Required grant missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found or route disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "description": "Delay in whole seconds before trying again; the refusing budget determines the delay."
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          },
+          "501": {
+            "description": "Service not configured or Q05 compliance pending; restricted actions are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "Do not store this response."
+              },
+              "Referrer-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                },
+                "description": "Webhook responses suppress referrer data."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -110856,6 +112616,219 @@
           "stores"
         ],
         "additionalProperties": false
+      },
+      "WebhookSubscriptionInput": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "HTTPS endpoint, no user info or fragment. HTTP loopback only in an explicitly configured synthetic test host."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "project.observed",
+                "listing.status.changed",
+                "alert.fired"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "description": "One to three distinct event scopes."
+          }
+        },
+        "required": [
+          "url",
+          "scopes"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookSubscription": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "HTTPS endpoint, no user info or fragment. HTTP loopback only in an explicitly configured synthetic test host."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "project.observed",
+                "listing.status.changed",
+                "alert.fired"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "description": "One to three distinct event scopes."
+          }
+        },
+        "required": [
+          "synthetic",
+          "id",
+          "url",
+          "scopes"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookCreated": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/WebhookSubscription"
+          },
+          "secret": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "One-time signing secret; never returned by any other operation."
+          }
+        },
+        "required": [
+          "synthetic",
+          "subscription",
+          "secret"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookSubscriptionList": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookSubscription"
+            }
+          }
+        },
+        "required": [
+          "synthetic",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookDeleted": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "deleted": {
+            "const": true
+          },
+          "id": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "synthetic",
+          "deleted",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookDeliveryLog": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "deliveryId": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "project.observed",
+              "listing.status.changed",
+              "alert.fired"
+            ]
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Recorded attempt ordinal."
+          },
+          "at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "delivered",
+              "retry",
+              "dead-letter",
+              "cancelled"
+            ]
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          }
+        },
+        "required": [
+          "synthetic",
+          "deliveryId",
+          "eventId",
+          "kind",
+          "attempt",
+          "at",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookDeliveryLogs": {
+        "type": "object",
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookDeliveryLog"
+            }
+          }
+        },
+        "required": [
+          "synthetic",
+          "items"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -111038,6 +113011,16 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Host verifies privacy:run authority."
+      },
+      "bark-webhook-principal": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies webhook:principal authority."
+      },
+      "bark-webhook-write": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Host verifies webhook:write authority."
       }
     }
   }

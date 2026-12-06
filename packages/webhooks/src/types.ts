@@ -1,0 +1,29 @@
+export const WEBHOOK_SCOPES = Object.freeze(["project.observed", "listing.status.changed", "alert.fired"] as const);
+export type WebhookScope = typeof WEBHOOK_SCOPES[number];
+
+/** Only trusted, explicitly authorized synthetic source adapters may supply these. */
+export interface WebhookEvent {
+  readonly synthetic: true;
+  readonly id: string;
+  readonly kind: WebhookScope;
+  readonly subjectId: string;
+  readonly observedAt: number;
+  readonly recipientIds: readonly string[];
+}
+export interface WebhookSubscription {
+  readonly synthetic: true;
+  readonly id: string;
+  readonly url: string;
+  readonly scopes: readonly WebhookScope[];
+}
+export interface SubscriptionInput { readonly url: string; readonly scopes: readonly WebhookScope[] }
+export interface DeliveryLog {
+  readonly synthetic: true;
+  readonly deliveryId: string;
+  readonly eventId: string;
+  readonly kind: WebhookScope;
+  readonly attempt: number;
+  readonly at: number;
+  readonly outcome: "delivered" | "retry" | "dead-letter" | "cancelled";
+  readonly status?: number;
+}

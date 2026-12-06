@@ -25,6 +25,7 @@ export type { R2PaperPorts } from "./routes/r2/paper.js";
 export type { R2WatchlistPorts, R2EmbedPorts } from "./routes/r2/conditional.js";
 
 export type { NotificationOptions, NotificationPrincipalBinding } from "./routes/notify/http.js";
+export type { WebhookOptions, WebhookPrincipalBinding } from "./routes/webhooks/http.js";
 
 export type { SearchOptions } from "./routes/search/http.js";
 

@@ -38,7 +38,8 @@
     "@bark/notify": "0.1.0",
     "@bark/search": "0.1.0",
     "@bark/wallet-tracking": "0.1.0",
-    "@bark/compliance": "0.1.0"
+    "@bark/compliance": "0.1.0",
+    "@bark/webhooks": "0.1.0"
   },
   "devDependencies": {
     "@bark/project": "0.1.0",

@@ -1,0 +1,176 @@
+# Outbound webhooks (synthetic reference)
+
+`@bark/webhooks` provides owner-scoped management and an explicit worker tick
+for read-only event notices. The HTTP host must explicitly bind a synthetic
+backend and the authenticated read credential to a principal with a separate
+webhook write grant. HTTP cannot submit events or invoke the worker. No app,
+chain, trading, wallet, money-event or order action is wired to this service.
+The existing `@bark/notify` external delivery intents remain disabled.
+Non-test profiles refuse through the existing F14 publication compliance gate.
+
+## Subscription and delivery contract
+
+Endpoints (all under `/v1/webhooks/subscriptions`; see the generated
+[OpenAPI contract](openapi.json)):
+
+| Method | Suffix | Operation |
+| --- | --- | --- |
+| GET | (none) | List own subscriptions |
+| POST | `/create` | Create; return signing secret once |
+| GET | `/:subscriptionId` | Read own subscription |
+| POST | `/:subscriptionId/update` | Replace destination and scopes |
+| POST | `/:subscriptionId/delete` | Delete own subscription and its local queue/logs |
+| GET | `/:subscriptionId/deliveries` | List own delivery attempt logs |
+
+Create/update accepts exactly `url` and a nonempty array of distinct scopes.
+The only scopes are `project.observed`, `listing.status.changed`, `alert.fired`.
+Create is a separate operation each time, not a returned-secret replay operation;
+HTTP management rejects query parameters and `Idempotency-Key` request headers.
+The delivery idempotency protocol described below is independent of this.
+An unknown or other-principal subscription is not available. Create/update/delete
+require the trusted webhook write grant in addition to a valid read credential.
+There is no administrator bypass or HTTP event-ingress route. Responses are
+non-cacheable; a creation response must be received/stored securely by the owner.
+Do not put credentials, personal data or bearer tokens in destination URLs or
+logs. There is no recovery or retrieval of the signing secret. If it is lost or
+its custody changes, delete the subscription and create a new one. Updating a
+URL retains the same secret; only update within the same receiver trust domain.
+In-flight update/delete is refused until the outstanding request settles; an
+already sent notification cannot be recalled. Pending envelopes from older
+subscription versions are cancelled rather than redirected to the new destination.
+
+A synthetic process instance generates a private random derivation key in
+memory. HMAC-SHA256 of a domain-separated subscription UUID yields a distinct
+43-character unpadded base64url signing secret. The subscription row retains
+only its SHA-256 digest; the signer re-derives and checks it before an attempt.
+The digest is not itself the signing key. The derivation key, digest, raw secret,
+request signatures and response content never appear in listing/log responses.
+Nothing is persisted to disk, and there is no key configured in the repository.
+A qualified durable signer/secret lifecycle is a separate design obligation.
+
+## Trusted event sources
+
+Use the exported adapters, not arbitrary caller-supplied payloads:
+
+- `projectObservedWebhookEvent`: existing finalized synthetic launch notification
+  projection; does not mistake trades, generic lifecycle stages, migrations or
+  wallet observations for new project discovery.
+- `listingStatusWebhookEvent`: actual synthetic listing workflow's retained
+  decision or removal occurrence; not a mere submission, review start or appeal.
+  This is a neutral status-record change signal, not asserted availability or
+  completion of a financial effect. A consumer reads the current listing status
+  through its separately authorized read API.
+- `alertFiredWebhookEvent`: known, non-duplicate fired rule outcome from the
+  alert engine with trusted synthetic source binding and original event time;
+  not a suppressed alert or a raw trade event.
+
+The host supplies an exact source audience and a **current** view-access port.
+`WebhookService.enqueue(event, now)` fans out only to subscriptions whose
+owner is in the source audience, whose scope matches and for whom current
+access is explicitly allowed. Missing, false or throwing access means refusal.
+Each attempt rechecks authorization and the current test profile; revocation
+cancels pending attempts and an unavailable profile refuses work.
+No amounts, raw alert content, receiver credentials, user lists, support data,
+claim facts, trade or wallet instructions enter the delivered body. There is no
+automatic live source binding; legacy listing/history or discovery observations
+without explicit occurrence/audience provenance do not enqueue notices.
+
+Every envelope (and every public subscription, source event and attempt log)
+uses `synthetic: true`. Example illustrative payload fields (not qualification
+evidence):
+
+```json
+{"synthetic":true,"deliveryId":"synthetic-delivery-id","eventId":"synthetic-event-id","kind":"project.observed","subjectId":"synthetic-project-id","observedAt":10}
+```
+
+## Signature and receiver obligations
+
+The JSON body is stable across attempts. Three headers define the wire protocol:
+
+- `Idempotency-Key`: deterministic delivery identifier, the hash of subscription
+  ID plus source event ID. The identical identifier is inside the signed body.
+- `X-Bark-Timestamp`: decimal integer Unix seconds at the worker attempt tick.
+- `X-Bark-Signature`: `v1=` followed by the lowercase hexadecimal HMAC-SHA256
+  of UTF-8 `timestamp + "." + exactBody`, keyed by the shown-once **text** secret
+  (do not decode that string to bytes).
+
+`verifyWebhookSignature` checks syntax, time (no future timestamps and at most
+300 seconds old, inclusive), and constant-time MAC equality over the exact
+unparsed body. Verify it **before** parsing or acting. Check the synthetic marker
+and intended event schema, check header/body identity agreement, and atomically
+record/deduplicate the authenticated body `deliveryId` before acknowledging or
+applying a read-model refresh. A replay inside the time window is otherwise
+indistinguishable from a legitimate retry; a timestamp alone is not once-only
+processing. Keep the receiver's dedupe history for the retry/retention horizon
+under its approved policy. The receiver must not act on transaction or trading
+instructions from a webhook. A valid signature attests the synthetic sender
+secret, not the truth or qualification of any market observation.
+
+## Worker, retries and logs
+
+The host explicitly calls `runDue(now)` with trusted simulated Unix seconds.
+No timer or background worker is started. The default instance has no installed
+transport; tests can inject an offline transport or opt into the built-in
+literal-loopback mode. A single tick claims a bounded batch (default 100),
+serially attempts due rows and returns the attempted-send count, not successes.
+Use a consistent tick time in the simulation. Concurrent ticks do not start a
+second attempt. Dedupe keys persist for the lifetime of the subscription;
+conflicting bodies for the same occurrence are refused. Updates invalidate old
+queued versions rather than re-deliver them. A deleted subscription has no
+remaining delivery records. A new subscription is a new dedupe namespace.
+
+Only a complete 2xx response counts as delivered. A failure, non-2xx or unknown
+transport result retries with equal jitter: for attempt `n`, compute the capped
+exponential delay `min(maxDelay, baseDelay * 2^(n-1))`; choose an integer between
+its rounded-up half and the cap, inclusive. Defaults are five attempts, ten
+seconds base, and 300 seconds cap. The final unsuccessful attempt is logged as
+`dead-letter`; it is not automatically replayed. A revoked/stale envelope is
+`cancelled`. Each log contains the event/delivery ID, kind, attempt ordinal,
+synthetic flag, tick timestamp, outcome and only a known numeric HTTP status
+(no URL, remote error text, body, secret or signature). No status means unknown,
+not status zero. A cancellation before any transmission records attempt zero.
+Retries are at-least-once deliveries, not exactly-once network effects.
+
+The in-memory prototype has hard capacity limits for subscriptions and retained
+occurrences, an atomic capacity check on fan-out, and bounded attempts/batch.
+It refuses overflow rather than evicting dedupe history or partially fanning
+out. There is no durable queue, persistence, cross-process claim, automatic
+retention policy or recovery after process restart. Logs are private and only
+cover actual attempt/cancellation records, not delivery acknowledgements from
+other systems. Time windows and caps are test mechanics, not owner-approved
+operational service or retention policy.
+
+## Destination protection
+
+Outside the explicit test exception, only HTTPS destination syntax is admitted.
+URL validation rejects ambiguous URL forms, credentials, fragments, special
+hostnames and non-public literal addresses. Before a send the transport resolves
+the hostname, checks **all** returned addresses for permitted public unicast
+(IPv4 and IPv6, excluding private, loopback, link-local, metadata and other
+special-use/transition ranges), copies the checked result and dials its checked
+numeric address directly. TLS verification and HTTP Host retain the original
+host; redirects and connection reuse are disabled. A fresh check happens at each
+attempt; no unchecked second DNS lookup is used for connection. Requests,
+responses, header sizes and overall duration are bounded. Transport errors have
+fixed redacted codes and response content is discarded. This does not qualify
+host firewalls, routing, address translation, DNS or external egress deployment.
+
+For the local receiver test lane only, explicitly configure `syntheticLocal: true`
+and a literal HTTP loopback destination. This transport refuses external DNS
+and public connections. The separate HTTPS transport implementation is tested
+with pure address classification and injected resolution only, not with an
+external request. The publication compliance gate is checked before resolution
+and connection. The worker is not bound to any running production service.
+
+## Run the offline tests
+
+```sh
+npm run build && node --test packages/webhooks/dist/test/*.test.js
+```
+
+The suite includes a local synthetic receiver, HMAC/timestamp verification,
+retry/redrive identity, permission and capacity refusal, source and IP policy
+checks. The standard system suite exercises authenticated HTTP management and
+OpenAPI contracts. No external network, funds, keypair or chain operations are
+needed. No synthetic test qualifies production release or the owner decisions
+Q05 (disclosure, destination and retention) and Q08 (durable store and replay).

@@ -33,6 +33,7 @@
     { "path": "../notify" },
     { "path": "../search" },
     { "path": "../wallet-tracking" },
-    { "path": "../compliance" }
+    { "path": "../compliance" },
+    { "path": "../webhooks" }
   ]
 }

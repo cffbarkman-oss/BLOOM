@@ -1398,6 +1398,84 @@
       },
       "evidenceShape": "{synthetic: true, acknowledged: true, id, acknowledgedAt}; idempotent by own notification ID"
     },
+    "/v1/webhooks/subscriptions": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Read host-bound owner metadata only; no delivery secrets."
+    },
+    "/v1/webhooks/subscriptions/create": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+webhook-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic subscription and one-time generated signing secret. No dispatch."
+    },
+    "/v1/webhooks/subscriptions/:subscriptionId": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Current owner-scoped subscription metadata, no secret or verifier."
+    },
+    "/v1/webhooks/subscriptions/:subscriptionId/update": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+webhook-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Replace current owner-scoped destination and permitted scopes."
+    },
+    "/v1/webhooks/subscriptions/:subscriptionId/delete": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+webhook-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic owned-subscription removal receipt only."
+    },
+    "/v1/webhooks/subscriptions/:subscriptionId/deliveries": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Current owner-scoped delivery attempt statuses, no payload or receiver content."
+    },
     "/v1/search": {
       "cli": null,
       "why": "Synthetic viewer-scoped search requires a trusted host binding.",

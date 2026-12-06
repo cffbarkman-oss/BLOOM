@@ -54,6 +54,10 @@ export const ROUTE_REQUIREMENTS = [
   ["GET", "/v1/views/r2/embed/{projectId}", "publication", site("r2/conditional.ts", "readEmbed", "promotion")],
   ["GET", "/notifications/inbox", "publication", notification],
   ["POST", "/notifications/inbox/{notificationId}/ack", "effectful", notification],
+  ...["/v1/webhooks/subscriptions", "/v1/webhooks/subscriptions/{subscriptionId}", "/v1/webhooks/subscriptions/{subscriptionId}/deliveries"].map(path =>
+    ["GET", path, "publication", site("webhooks/http.ts", "createWebhookHandler", "publication")]),
+  ...["/v1/webhooks/subscriptions/create", "/v1/webhooks/subscriptions/{subscriptionId}/update", "/v1/webhooks/subscriptions/{subscriptionId}/delete"].map(path =>
+    ["POST", path, "effectful", site("webhooks/http.ts", "createWebhookHandler", "publication")]),
   ["GET", "/v1/views/r2/community/{projectId}", "publication", site("r2/social.ts", "communityView", "publication")],
   ["GET", "/v1/views/r2/profile/{principalId}", "publication", site("r2/social.ts", "readSocial", "publication")],
   ...["/social/rooms/create", "/social/rooms/:roomId/memberships/:principalId", "/social/rooms/:roomId/messages/send",

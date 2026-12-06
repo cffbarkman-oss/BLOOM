@@ -44,6 +44,12 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `GET /v1/views/r2/embed/{projectId}` | publication | `packages/server/src/routes/r2/conditional.ts#readEmbed` | promotion |
 | `GET /notifications/inbox` | publication | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
 | `POST /notifications/inbox/{notificationId}/ack` | effectful | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
+| `GET /v1/webhooks/subscriptions` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
+| `GET /v1/webhooks/subscriptions/{subscriptionId}` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
+| `GET /v1/webhooks/subscriptions/{subscriptionId}/deliveries` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
+| `POST /v1/webhooks/subscriptions/create` | effectful | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
+| `POST /v1/webhooks/subscriptions/{subscriptionId}/update` | effectful | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
+| `POST /v1/webhooks/subscriptions/{subscriptionId}/delete` | effectful | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
 | `GET /v1/views/r2/community/{projectId}` | publication | `packages/server/src/routes/r2/social.ts#communityView` | publication |
 | `GET /v1/views/r2/profile/{principalId}` | publication | `packages/server/src/routes/r2/social.ts#readSocial` | publication |
 | `POST /social/rooms/create` | publication | `packages/server/src/routes/social/http.ts#prepareMessagingMutation`; `packages/messaging/src/gates.ts#requireRoomCompliance` | (delegated) |
@@ -182,4 +188,18 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/server/src/routes/social/http.ts:439` | `query` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/social/http.ts:448` | `query` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/social/http.ts:455` | `query` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/webhooks/http.ts:95` | `createWebhookHandler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/webhooks/http.ts:115` | `createWebhookHandler` | `requireReconCompliance` | publication |
 | `packages/support/src/retention-job.ts:80` | `gate` | `requireReconCompliance` | privacy |
+| `packages/webhooks/src/service.ts:87` | `WebhookService` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:108` | `WebhookService.#owner` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:179` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:197` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:222` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:233` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:240` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/sources.ts:36` | `authorizedEvent` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/sources.ts:77` | `listingStatusWebhookEvent` | `requireReconCompliance` | listing |
+| `packages/webhooks/src/transport.ts:119` | `resolveWebhookTarget` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/transport.ts:247` | `createWebhookTransport` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/transport.ts:269` | `createWebhookTransport` | `requireReconCompliance` | publication |

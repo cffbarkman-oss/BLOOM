@@ -77,6 +77,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/venues` | @bark/venues | 0.1.0 | MIT | `node_modules/@bark/venues` |
 | `packages/wallet` | @bark/wallet | 0.1.0 | MIT | `node_modules/@bark/wallet` |
 | `packages/wallet-tracking` | @bark/wallet-tracking | 0.1.0 | MIT | `node_modules/@bark/wallet-tracking` |
+| `packages/webhooks` | @bark/webhooks | 0.1.0 | MIT | `node_modules/@bark/webhooks` |
 | `apps/web` | @bark/web | 0.1.0 | MIT | `node_modules/@bark/web` |
 | `node_modules/@types/node` | @types/node | 22.20.5 | MIT | `node_modules/@types/node` |
 | `node_modules/@types/react` | @types/react | 19.2.14 | MIT | `node_modules/@types/react` |

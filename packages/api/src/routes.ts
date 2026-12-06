@@ -59,6 +59,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   socialScope?: SocialScope;
   /** Explicitly configured private notifications; same read/write grant semantics as social. */
   notifyScope?: SocialScope;
+  /** Private webhook metadata, distinct from social writes or trading. */
+  webhookScope?: "read" | "read+webhook-write";
   /** Synthetic search requires a current host-bound read principal. */
   searchScope?: "read";
   /** Conditional synthetic tracking with a private principal and explicit metadata-write grant. */
@@ -375,6 +377,22 @@ export const NOTIFY_ROUTES: RouteDef[] = withRouteLimits([
     description: "acknowledge one own notification idempotently" },
 ]);
 
+/** Private synthetic subscriptions; creation alone never sends an event. */
+export const WEBHOOK_ROUTES: RouteDef[] = withRouteLimits([
+  { method: "GET", path: "/v1/webhooks/subscriptions", complianceTag: "publication", auth: "key", webhookScope: "read",
+    description: "list own synthetic webhook subscriptions" },
+  { method: "POST", path: "/v1/webhooks/subscriptions/create", complianceTag: "effectful", auth: "key", webhookScope: "read+webhook-write",
+    description: "create an own synthetic webhook subscription and reveal its secret once" },
+  { method: "GET", path: "/v1/webhooks/subscriptions/:subscriptionId", complianceTag: "publication", auth: "key", webhookScope: "read",
+    description: "read own synthetic webhook subscription metadata" },
+  { method: "POST", path: "/v1/webhooks/subscriptions/:subscriptionId/update", complianceTag: "effectful", auth: "key", webhookScope: "read+webhook-write",
+    description: "replace own synthetic webhook destination and event scopes" },
+  { method: "POST", path: "/v1/webhooks/subscriptions/:subscriptionId/delete", complianceTag: "effectful", auth: "key", webhookScope: "read+webhook-write",
+    description: "delete own synthetic webhook subscription" },
+  { method: "GET", path: "/v1/webhooks/subscriptions/:subscriptionId/deliveries", complianceTag: "publication", auth: "key", webhookScope: "read",
+    description: "read own synthetic webhook delivery attempt log" },
+]);
+
 export const SEARCH_ROUTES: RouteDef[] = withRouteLimits([
   { method: "GET", path: "/v1/search", complianceTag: "publication", auth: "key", searchScope: "read",
     description: "search current visible tokens, projects and social content" },
@@ -573,6 +591,7 @@ export const ROUTES: RouteDef[] = [
   ...LISTING_ROUTES,
   ...PAPER_ROUTES,
   ...PRIVACY_ROUTES,
+  ...WEBHOOK_ROUTES,
 ];
 
 export interface RouteMatch {

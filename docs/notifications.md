@@ -24,7 +24,9 @@ webhook preview boundary, not legacy network senders.
   Deep links do not confer any permission in the destination view.
 - All three external channel adapters (email, push, webhook) are contracts only.
   A queued message is not a send, receipt or proof of user delivery. There is
-  no worker making HTTP calls and no third-party SDK or credentials.
+  no worker making HTTP calls in this backend and no third-party SDK or credentials.
+  The separate [synthetic outbound webhook model](webhooks.md) handles only
+  explicitly bound read-only event notices; it never consumes disabled intents.
 - The in-app inbox is account-scoped through an explicit trusted host binding.
   Reading and acknowledging items does not grant trading or social publishing
   authority. No inbox or outbox data should enter shared caches or logs.

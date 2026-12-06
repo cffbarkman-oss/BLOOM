@@ -1,0 +1,280 @@
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { requireReconCompliance } from "@bark/compliance";
+import { WEBHOOK_SCOPES, type DeliveryLog, type SubscriptionInput, type WebhookEvent, type WebhookScope, type WebhookSubscription } from "./types.js";
+import { signWebhook, validWebhookTime } from "./signatures.js";
+import { createWebhookTransport, validateWebhookUrl, type WebhookTransport } from "./transport.js";
+
+export class WebhookInputError extends Error {
+  constructor() { super("Invalid webhook input or capacity unavailable"); this.name = "WebhookInputError"; }
+}
+
+const validId = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value);
+const validScope = (value: unknown): value is WebhookScope => WEBHOOK_SCOPES.includes(value as WebhookScope);
+const hash = (value: string): Buffer => createHash("sha256").update(value, "utf8").digest();
+function need(value: unknown): asserts value { if (!value) throw new WebhookInputError(); }
+function bounded(value: number, min: number, max: number): number {
+  need(Number.isSafeInteger(value) && value >= min && value <= max);
+  return value;
+}
+function clone(subscription: WebhookSubscription): WebhookSubscription {
+  return { ...subscription, scopes: [...subscription.scopes] };
+}
+
+export interface WebhookServiceOptions {
+  readonly synthetic: true;
+  /** Explicit host-only loopback simulation permission, never an HTTP input. */
+  readonly syntheticLocal?: boolean;
+  /** Trusted synthetic current view permission, called on enqueue and attempt.
+   * Missing, false, or throwing means denied. Not an HTTP input or consent policy. */
+  readonly allows?: (ownerId: string, event: WebhookEvent) => boolean;
+  /** Explicit host-only simulation transport. With neither this nor syntheticLocal,
+   * no network transport is installed. */
+  readonly transport?: WebhookTransport;
+  readonly maxAttempts?: number;
+  readonly baseDelaySeconds?: number;
+  readonly maxDelaySeconds?: number;
+  readonly maxSubscriptions?: number;
+  readonly maxDeliveries?: number;
+  readonly maxBatch?: number;
+  /** Deterministic test clock jitter input in [0,1); default uses Math.random. */
+  readonly random?: () => number;
+}
+interface SubscriptionRow {
+  readonly ownerId: string;
+  readonly subscription: WebhookSubscription;
+  readonly secretHash: Buffer;
+  readonly version: number;
+}
+interface DeliveryRow {
+  readonly id: string;
+  readonly subscriptionId: string;
+  readonly version: number;
+  readonly event: WebhookEvent;
+  readonly body: string;
+  readonly logs: DeliveryLog[];
+  attempts: number;
+  due: number | null;
+}
+
+/** Bounded, in-memory synthetic reference. No production sender, persistent
+ * secret store, scheduler, durable lease, or multi-process claim. In particular,
+ * restart loses all records (including dedupe state).
+ * TODO(frontier: F14) Q05/Q08: approved audience, delivery, retention, replay
+ * and durable storage policy and independent qualification before any release. */
+export class WebhookService {
+  readonly #subscriptions = new Map<string, SubscriptionRow>();
+  readonly #deliveries = new Map<string, DeliveryRow>();
+  // An ephemeral per-instance derivation key is held only in private process
+  // memory. Subscription rows store ONLY a non-reversible digest of their
+  // shown-once signing secret. Digest alone cannot produce a signature.
+  readonly #derivationKey: Buffer;
+  readonly #syntheticLocal: boolean;
+  readonly #allows: WebhookServiceOptions["allows"];
+  readonly #transport: WebhookTransport | undefined;
+  readonly #random: () => number;
+  readonly #maxAttempts: number;
+  readonly #baseDelay: number;
+  readonly #maxDelay: number;
+  readonly #maxSubscriptions: number;
+  readonly #maxDeliveries: number;
+  readonly #maxBatch: number;
+  #lastTime = 0;
+  #running = false;
+  #checkingPermission = false;
+  #activeSubscription: string | undefined;
+
+  constructor(options: WebhookServiceOptions) {
+    requireReconCompliance("publication");
+    need(options?.synthetic === true && (options.syntheticLocal === undefined || typeof options.syntheticLocal === "boolean"));
+    need(options.transport === undefined || typeof options.transport === "function");
+    need(options.allows === undefined || typeof options.allows === "function");
+    need(options.random === undefined || typeof options.random === "function");
+    this.#maxAttempts = bounded(options.maxAttempts ?? 5, 1, 10);
+    this.#baseDelay = bounded(options.baseDelaySeconds ?? 10, 2, 3600);
+    this.#maxDelay = bounded(options.maxDelaySeconds ?? 300, this.#baseDelay, 86400);
+    this.#maxSubscriptions = bounded(options.maxSubscriptions ?? 100, 1, 1000);
+    this.#maxDeliveries = bounded(options.maxDeliveries ?? 1000, 1, 10000);
+    this.#maxBatch = bounded(options.maxBatch ?? 100, 1, 1000);
+    this.#syntheticLocal = options.syntheticLocal === true;
+    this.#allows = options.allows;
+    this.#transport = options.transport ?? (this.#syntheticLocal ? createWebhookTransport({ syntheticLocal: true }) : undefined);
+    this.#random = options.random ?? Math.random;
+    this.#derivationKey = randomBytes(32);
+  }
+
+  #secret(id: string): string {
+    return createHmac("sha256", this.#derivationKey).update("bark-webhook-v1:").update(id).digest("base64url");
+  }
+  #owner(ownerId: string): void { requireReconCompliance("publication"); need(validId(ownerId)); }
+  #find(ownerId: string, id: string): SubscriptionRow | undefined {
+    this.#owner(ownerId); need(validId(id));
+    const row = this.#subscriptions.get(id);
+    return row?.ownerId === ownerId ? row : undefined;
+  }
+  #input(input: SubscriptionInput): SubscriptionInput {
+    need(input && typeof input.url === "string" && input.url.length <= 2048 && Array.isArray(input.scopes));
+    const scopes = Array.from(input.scopes);
+    need(scopes.length > 0 && scopes.length <= WEBHOOK_SCOPES.length && scopes.every(validScope) && new Set(scopes).size === scopes.length);
+    try {
+      const url = validateWebhookUrl(input.url, this.#syntheticLocal);
+      return { url: url.href, scopes };
+    } catch { throw new WebhookInputError(); }
+  }
+  create(ownerId: string, input: SubscriptionInput): { subscription: WebhookSubscription; secret: string } {
+    this.#owner(ownerId);
+    need(!this.#checkingPermission);
+    const normalized = this.#input(input);
+    need(this.#subscriptions.size < this.#maxSubscriptions);
+    const id = randomUUID();
+    need(!this.#subscriptions.has(id));
+    const secret = this.#secret(id);
+    const subscription: WebhookSubscription = { synthetic: true, id, ...normalized };
+    this.#subscriptions.set(id, { ownerId, subscription, secretHash: hash(secret), version: 0 });
+    return { subscription: clone(subscription), secret };
+  }
+  list(ownerId: string): WebhookSubscription[] {
+    this.#owner(ownerId);
+    return [...this.#subscriptions.values()].filter(row => row.ownerId === ownerId).map(row => clone(row.subscription));
+  }
+  get(ownerId: string, id: string): WebhookSubscription | null {
+    const row = this.#find(ownerId, id);
+    return row === undefined ? null : clone(row.subscription);
+  }
+  update(ownerId: string, id: string, input: SubscriptionInput): WebhookSubscription | null {
+    const row = this.#find(ownerId, id);
+    if (row === undefined) return null;
+    need(!this.#checkingPermission && this.#activeSubscription !== id && row.version < Number.MAX_SAFE_INTEGER);
+    const subscription: WebhookSubscription = { synthetic: true, id, ...this.#input(input) };
+    // Old queues cannot silently deliver to a new URL or after revocation.
+    this.#subscriptions.set(id, { ...row, subscription, version: row.version + 1 });
+    return clone(subscription);
+  }
+  delete(ownerId: string, id: string): boolean {
+    const row = this.#find(ownerId, id);
+    if (row === undefined) return false;
+    need(!this.#checkingPermission && this.#activeSubscription !== id);
+    for (const [key, delivery] of this.#deliveries) if (delivery.subscriptionId === id) this.#deliveries.delete(key);
+    return this.#subscriptions.delete(id);
+  }
+  logs(ownerId: string, id: string): DeliveryLog[] | null {
+    if (this.#find(ownerId, id) === undefined) return null;
+    return [...this.#deliveries.values()].filter(delivery => delivery.subscriptionId === id)
+      .flatMap(delivery => delivery.logs.map(log => ({ ...log }))).sort((a, b) => a.at - b.at);
+  }
+  #time(now: number): void {
+    need(validWebhookTime(now) && now >= this.#lastTime && now <= Number.MAX_SAFE_INTEGER - this.#maxDelay);
+    this.#lastTime = now;
+  }
+  #permitted(ownerId: string, event: WebhookEvent): boolean {
+    if (this.#checkingPermission) return false;
+    this.#checkingPermission = true;
+    try { return event.recipientIds.includes(ownerId) && this.#allows?.(ownerId, event) === true; }
+    catch { return false; }
+    finally { this.#checkingPermission = false; }
+  }
+  /** Trusted host only. Copy a minimal closed payload; never carry an arbitrary
+   * source object or a recipient list in the wire body. Fan-out is admitted
+   * atomically with respect to capacity and conflicting occurrence identities. */
+  enqueue(event: WebhookEvent, now: number): number {
+    requireReconCompliance("publication");
+    need(!this.#checkingPermission);
+    need(event?.synthetic === true && validId(event.id) && validScope(event.kind) && validId(event.subjectId) &&
+      validWebhookTime(event.observedAt) && event.observedAt <= now && Array.isArray(event.recipientIds) &&
+      event.recipientIds.length > 0 && event.recipientIds.length <= 1000 && Array.from(event.recipientIds).every(validId));
+    this.#time(now);
+    const pending: DeliveryRow[] = [];
+    for (const row of this.#subscriptions.values()) {
+      const { subscription, ownerId, version } = row;
+      if (!subscription.scopes.includes(event.kind) || !event.recipientIds.includes(ownerId)) continue;
+      const scoped: WebhookEvent = Object.freeze({ synthetic: true, id: event.id, kind: event.kind, subjectId: event.subjectId,
+        observedAt: event.observedAt, recipientIds: Object.freeze([ownerId]) });
+      const id = hash(JSON.stringify([subscription.id, scoped.id])).toString("hex");
+      const body = JSON.stringify({ synthetic: true, deliveryId: id, eventId: scoped.id, kind: scoped.kind,
+        subjectId: scoped.subjectId, observedAt: scoped.observedAt });
+      const previous = this.#deliveries.get(id);
+      if (previous !== undefined) { need(previous.body === body); continue; }
+      const allowed = this.#permitted(ownerId, scoped);
+      requireReconCompliance("publication");
+      if (!allowed) continue;
+      pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, due: now });
+    }
+    need(pending.length + this.#deliveries.size <= this.#maxDeliveries);
+    for (const delivery of pending) this.#deliveries.set(delivery.id, delivery);
+    return pending.length;
+  }
+  #delay(attempt: number): number {
+    const cap = Math.min(this.#maxDelay, this.#baseDelay * 2 ** (attempt - 1));
+    const floor = Math.ceil(cap / 2);
+    // Equal jitter across [ceil(cap/2), cap], never a zero interval. Invalid
+    // injected randomness falls back to the full cap, not an immediate retry.
+    let draw: number;
+    try { draw = this.#random(); } catch { return cap; }
+    return Number.isFinite(draw) && draw >= 0 && draw < 1 ? floor + Math.floor(draw * (cap - floor + 1)) : cap;
+  }
+  #log(delivery: DeliveryRow, at: number, outcome: DeliveryLog["outcome"], status?: number): void {
+    delivery.logs.push({ synthetic: true, deliveryId: delivery.id, eventId: delivery.event.id, kind: delivery.event.kind,
+      at, attempt: delivery.attempts, outcome, ...(status === undefined ? {} : { status }) });
+  }
+  /** One bounded worker tick. Returns the number of attempted sends, not a
+   * success count. In-flight effects cannot be undone: host must synchronize
+   * audience changes at its boundary. No auto timers or live worker installed. */
+  async runDue(now: number): Promise<number> {
+    requireReconCompliance("publication");
+    if (this.#running || this.#checkingPermission) return 0;
+    this.#time(now);
+    if (!this.#transport) return 0;
+    this.#running = true;
+    let attempted = 0, processed = 0;
+    try {
+      // Snapshot membership, so queue writes during a tick wait until next tick.
+      for (const delivery of [...this.#deliveries.values()]) {
+        if (processed >= this.#maxBatch) break;
+        if (!this.#deliveries.has(delivery.id) || delivery.due === null || delivery.due > now) continue;
+        requireReconCompliance("publication");
+        processed++;
+        const row = this.#subscriptions.get(delivery.subscriptionId);
+        const allowed = row !== undefined && row.version === delivery.version &&
+          row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event);
+        // The trusted permission callback is synchronous but must not enable a
+        // transport after the host profile changes during the access check.
+        requireReconCompliance("publication");
+        if (!allowed) {
+          delivery.due = null;
+          this.#log(delivery, now, "cancelled");
+          continue;
+        }
+        const secret = this.#secret(row.subscription.id);
+        if (!timingSafeEqual(hash(secret), row.secretHash)) {
+          delivery.due = null;
+          this.#log(delivery, now, "cancelled");
+          continue;
+        }
+        // Recheck synchronously immediately before the attempt; freeze the
+        // subscription against destination/identifier mutation until it settles.
+        this.#activeSubscription = delivery.subscriptionId;
+        delivery.attempts++;
+        attempted++;
+        let status: number | undefined;
+        try {
+          const result = await this.#transport({ url: row.subscription.url, body: delivery.body, headers: {
+            "content-type": "application/json", "idempotency-key": delivery.id,
+            "x-bark-timestamp": String(now), "x-bark-signature": signWebhook(secret, delivery.body, now),
+          } });
+          if (Number.isInteger(result) && result >= 100 && result <= 599) status = result;
+        } catch { /* A transport error is an unknown result, never success. */ }
+        finally { this.#activeSubscription = undefined; }
+        if (status !== undefined && status >= 200 && status < 300) {
+          delivery.due = null;
+          this.#log(delivery, now, "delivered", status);
+        } else if (delivery.attempts >= this.#maxAttempts) {
+          delivery.due = null;
+          this.#log(delivery, now, "dead-letter", status);
+        } else {
+          delivery.due = now + this.#delay(delivery.attempts);
+          this.#log(delivery, now, "retry", status);
+        }
+      }
+      return attempted;
+    } finally { this.#running = false; }
+  }
+}

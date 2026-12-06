@@ -201,6 +201,9 @@
     },
     {
       "path": "./packages/frontier-settlement"
+    },
+    {
+      "path": "./packages/webhooks"
     }
   ]
 }

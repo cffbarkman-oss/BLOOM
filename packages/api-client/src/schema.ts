@@ -6,6 +6,9 @@ export interface Schema {
   readonly properties?: Readonly<Record<string, Schema>>;
   readonly required?: readonly string[];
   readonly additionalProperties?: boolean | Schema;
+  readonly minItems?: number;
+  readonly maxItems?: number;
+  readonly uniqueItems?: boolean;
   readonly items?: Schema;
   readonly oneOf?: readonly Schema[];
   readonly anyOf?: readonly Schema[];
@@ -18,7 +21,7 @@ export interface Schema {
   readonly maximum?: number;
   readonly description?: string;
 }
-const keywords = new Set(["type", "$ref", "properties", "required", "additionalProperties", "items", "oneOf", "anyOf",
+const keywords = new Set(["type", "$ref", "properties", "required", "additionalProperties", "items", "minItems", "maxItems", "uniqueItems", "oneOf", "anyOf",
   "enum", "const", "pattern", "minLength", "maxLength", "minimum", "maximum", "description"]);
 const plain = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" &&
   (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null) &&
@@ -64,6 +67,17 @@ export function schemaProblems(schema: Schema, value: unknown, schemas: Readonly
         const descriptor = Object.getOwnPropertyDescriptor(value, key);
         if (keys[index] !== key || !descriptor?.enumerable || !Object.hasOwn(descriptor, "value"))
           return problem("expected dense array");
+      }
+      if (schema.minItems !== undefined && value.length < schema.minItems) return problem("array too short");
+      if (schema.maxItems !== undefined && value.length > schema.maxItems) return problem("array too long");
+      // The current unique-array vocabulary is limited to JSON primitive
+      // values. A future structured unique-array schema fails closed until
+      // structural equality is implemented, rather than comparing references.
+      if (schema.uniqueItems === true) {
+        if (value.some(item => item !== null && typeof item !== "string" &&
+            typeof item !== "boolean" && !(typeof item === "number" && Number.isFinite(item))))
+          return problem("unsupported unique array item");
+        if (new Set(value).size !== value.length) return problem("array entries must be unique");
       }
       return schema.items ? value.flatMap((item, index) => schemaProblems(schema.items!, item, schemas, path + "[" + index + "]")) : [];
     case "string":

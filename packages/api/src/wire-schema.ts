@@ -6,6 +6,9 @@ export interface WireSchema {
   readonly properties?: Readonly<Record<string, WireSchema>>;
   readonly required?: readonly string[];
   readonly additionalProperties?: boolean | WireSchema;
+  readonly minItems?: number;
+  readonly maxItems?: number;
+  readonly uniqueItems?: boolean;
   readonly items?: WireSchema;
   readonly oneOf?: readonly WireSchema[];
   readonly anyOf?: readonly WireSchema[];
