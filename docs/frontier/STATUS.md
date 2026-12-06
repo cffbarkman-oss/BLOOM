@@ -79,6 +79,7 @@ and hash. Pending rows do not waive validation of the actual trailers once commi
 | [astra-A24](../handoff/astra-A24-f13-fixes-ledger.md) | pass | G5 | `c052942a8813e43b4e99f6252d0eb5c321dd33e3` | pass — F13-ASTRA-001 and F13-ASTRA-007 have passing synthetic regressions and await independent review. | none recorded | none recorded | Applicable: ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3; Invoked: ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-SETTLEMENT-OPTION-3 | unknown |
 | [astra-A25](../handoff/astra-A25-f13-fixes-f11-measurement.md) | pass | G8 (F11 measurement only) | `b82ec6b2d1e3a26256b8a7f37e851fa1b75c033c` | pass — F13-ASTRA-004, 005 and 006 are fixed pending independent review. | none recorded | none recorded | Applicable: ASSUME-Q04-NONE; Invoked: ASSUME-Q04-NONE | unknown |
 | [astra-A26](../handoff/astra-A26-f13-fixes-provenance-ui-compliance.md) | pass | G9 + G10 (provenance only) | `a21a2e8f3e24ab390dc231410cbc3bffaebf240e` | pass — F13-ASTRA-009, 010 and 011 are fixed pending independent review. | none recorded | none recorded | Applicable: ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL; Invoked: ASSUME-Q07-BARK-LAUNCHED-ONLY, ASSUME-Q14-OFF, ASSUME-Q09-NO-CALIBRATION-SOURCE, ASSUME-Q13-NIGHT-ORCHARD-DARK, ASSUME-Q05-DENY-EFFECTFUL | unknown |
+| [astra-A27](../handoff/astra-A27-review-sol-gates-and-recon-r3.md) | unknown | G6 + G11 (recon part) | pending runner commit | pass-with-limitations — both F13 recon fixes confirmed. Six new Sol findings remain open. Human review and owner decisions remain pending. | R3-RECON-001 requires runner-authorized scope evidence independent of the candidate revision.; R3-RECON-002 requires transitive local-module boundary coverage and an independent negative regression.; R3-RECON-003 requires capture permission and devnet cluster binding with pre-transport refusal evidence.; R3-RECON-004 requires a shared public-root URL rule with a zero-call direct capture regression.; R3-RECON-005 requires the canonical runner flag at drift admission and an offline dual-cluster regression.; R3-RECON-006 requires recorded basename enforcement and compatible corpus intake evidence.; Human G6 review, Charlie's assumption confirmation and Charlie's G11 release decision require signed review records. | N1 What evidence permits replacement of an order with unresolved chain status?; Q03 Which recipient fee basis and rounding rules does Charlie authorize? | Invoked: none | unknown |
 
 ## Skip runs
 
@@ -101,7 +102,7 @@ not all questions referenced by designs or assumptions. No mapped item does not 
 | --- | --- |
 | Q01 | astra-A02; astra-A09b; astra-A12b; astra-A21b-1 |
 | Q02 | astra-A07b; astra-A07c |
-| Q03 | astra-A03b; astra-A05b; astra-A07; astra-A07b; astra-A07c; astra-A21b-1 |
+| Q03 | astra-A03b; astra-A05b; astra-A07; astra-A07b; astra-A07c; astra-A21b-1; astra-A27 |
 | Q04 | none recorded |
 | Q05 | astra-A16; astra-A16b; astra-A21b-1 |
 | Q06 | astra-A17b |
@@ -116,7 +117,7 @@ not all questions referenced by designs or assumptions. No mapped item does not 
 | Q15 | none recorded |
 | Q16 | none recorded |
 | Q17 | none recorded |
-| N1 | astra-A06c; astra-A07c |
+| N1 | astra-A06c; astra-A07c; astra-A27 |
 | N2 | astra-A12b |
 | N3 | astra-A09b |
 | N4 | astra-A12b |

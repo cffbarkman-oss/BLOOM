@@ -992,5 +992,107 @@
     "partId": "R3-G11-009",
     "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
     "commit": null
+  },
+  {
+    "id": "R3-RECON-001",
+    "severity": "high",
+    "title": "Scope exceptions rely on the candidate commit for their authority",
+    "files": [
+      "scripts/check-commit-scope.mjs:98",
+      "scripts/check-commit-scope.mjs:144",
+      "scripts/check-commit-scope.mjs:310"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "open",
+    "partId": "R3-RECON-001",
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
+    "commit": null
+  },
+  {
+    "id": "R3-RECON-002",
+    "severity": "medium",
+    "title": "The boundary scan does not follow every local re-export reachable from recon",
+    "files": [
+      "scripts/check-frontier-boundary.mjs:14",
+      "scripts/check-frontier-boundary.mjs:140",
+      "scripts/check-frontier-boundary.mjs:195"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "open",
+    "partId": "R3-RECON-002",
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
+    "commit": null
+  },
+  {
+    "id": "R3-RECON-003",
+    "severity": "medium",
+    "title": "Capture does not establish runner authorization for the requested cluster",
+    "files": [
+      "scripts/capture-tx.mjs:19",
+      "scripts/check-recorded-fixtures.mjs:161",
+      "scripts/discover-tx.mjs:151"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "open",
+    "partId": "R3-RECON-003",
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
+    "commit": null
+  },
+  {
+    "id": "R3-RECON-004",
+    "severity": "medium",
+    "title": "Direct capture accepts credential-bearing URL paths",
+    "files": [
+      "scripts/capture-tx.mjs:23",
+      "scripts/capture-tx.mjs:39",
+      "scripts/discover-tx.mjs:154"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "open",
+    "partId": "R3-RECON-004",
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
+    "commit": null
+  },
+  {
+    "id": "R3-RECON-005",
+    "severity": "medium",
+    "title": "Drift uses a tool-specific mainnet flag without the runner permission",
+    "files": [
+      "scripts/program-drift.mjs:141",
+      "scripts/program-drift.mjs:337",
+      "scripts/program-drift.synthetic.test.mjs:327"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "open",
+    "partId": "R3-RECON-005",
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
+    "commit": null
+  },
+  {
+    "id": "R3-RECON-006",
+    "severity": "low",
+    "title": "Recorded fixture provenance is missing from detached filenames",
+    "files": [
+      "scripts/recorded-corpus.mjs:21",
+      "scripts/recorded-corpus.mjs:142",
+      "scripts/capture-tx.mjs:356"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "open",
+    "partId": "R3-RECON-006",
+    "statusSource": "docs/audit/R3-REVIEW-RECON.md#open-findings",
+    "commit": null
   }
 ]

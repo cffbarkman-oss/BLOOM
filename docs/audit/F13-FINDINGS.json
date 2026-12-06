@@ -13,7 +13,7 @@
     "area": "surface",
     "moneyMoving": false,
     "status": "fixed",
-    "reviewStatus": "pending independent review",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; astra-A27)",
     "partId": "F13-RECON-001",
     "statusSource": "docs/handoff/wave4-88-f13-recon-fixes.md",
     "commit": "self"
@@ -31,7 +31,7 @@
     "area": "surface",
     "moneyMoving": false,
     "status": "fixed",
-    "reviewStatus": "pending independent review",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; astra-A27)",
     "partId": "F13-RECON-002",
     "statusSource": "docs/handoff/wave4-88-f13-recon-fixes.md",
     "commit": "self"
