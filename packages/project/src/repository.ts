@@ -162,7 +162,8 @@ function checkEnvelopeTokens(line: string): void {
   }
 }
 
-function decodeRecord<T extends { readonly id: string }>(line: string): VersionedRecord<T> {
+/** Decode one persisted revision using the repository codec; no file or network access. */
+export function decodeFileRepositoryRecord<T extends { readonly id: string }>(line: string): VersionedRecord<T> {
   const raw: unknown = JSON.parse(line);
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new Error("Invalid revision envelope");
   const keys = ["id", "version", "revisionId", "recordedAt", "value"];
@@ -251,7 +252,7 @@ export class FileRepository<T extends { readonly id: string }> extends InMemoryR
     if (!content.endsWith("\n")) throw new Error("Incomplete repository log");
     for (const [i, line] of content.slice(0, -1).split("\n").entries()) {
       try {
-        this.replay(decodeRecord<T>(line));
+        this.replay(decodeFileRepositoryRecord<T>(line));
       } catch (error) {
         throw new Error(`Invalid repository log at line ${i + 1}`, { cause: error });
       }

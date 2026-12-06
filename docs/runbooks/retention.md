@@ -107,3 +107,15 @@ this reference and no proof extends beyond its modeled copies.
   rules, approved scope/redaction and evidence requirements. Obtain
   independently reviewed adapters and storage qualification before
   activation. No code or green test supplies that approval.
+
+## Synthetic checkpoint restoration (S114)
+
+The [backup and restore runbook](backup-restore.md) describes a detached
+local synthetic snapshot drill. Restoring a member does not change its
+original trigger or grant authority to delete it. Load the restored
+fixture into the synthetic reference workspace and run the next job
+with the current test clock: eligible expired rows are purged, while
+held and decision-needed rows stay retained. The snapshot itself is
+not rewritten or securely erased by the model. Current durable
+withdrawals, recovery fencing before publication, approved backup
+retention and media disposal remain unresolved under Q05/Q08/Q09.

@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Expose operator and research commands for recorded market inspection, evidence views, local project/data tooling and dry-run journal replay.
+Expose operator and research commands for recorded market inspection, evidence views, local project/data tooling, dry-run journal replay and offline synthetic checkpoint recovery.
 
 ## Public API
 
 The [package manifest](package.json) identifies the [public source entry](src/entry.ts).
-The manifest declares both `bark` and `bark-recon` binaries at [dist/src/entry.js](src/entry.ts). The documented command/flag contract is the public surface, not the internal command modules. At the workspace root use `npm run recon -- --help` for local help, and consult the command reference.
+The manifest declares both `bark` and `bark-recon` binaries at [dist/src/entry.js](src/entry.ts). The documented command/flag contract is the public surface, not the internal command modules. At the workspace root use `npm run recon -- --help` for local help, and consult the command reference. Backups use the isolated `bark backup create|verify|restore` commands with an explicit test profile and checkpoint ID; see the recovery runbook.
 
 ## Stability
 
@@ -24,7 +24,7 @@ sites and blocker questions, and the [frontier design index](../../docs/frontier
 
 ## Tests
 
-Offline flag/amount parsing, output and page contracts, exact denomination, replay validation/isolation and recovery.
+Offline flag/amount parsing, output and page contracts, exact denomination, replay validation/isolation, checkpoint integrity and recovery.
 
 From the repository root, with the locked development dependencies installed:
 
@@ -38,4 +38,5 @@ node --test packages/cli/dist/test/*.test.js
 - [commands](../../docs/commands.md)
 - [cli check](../../docs/cli-check.md)
 - [runbooks/replay](../../docs/runbooks/replay.md)
+- [runbooks/backup-restore](../../docs/runbooks/backup-restore.md)
 - [frontier boundary](../../docs/frontier-boundary.md)

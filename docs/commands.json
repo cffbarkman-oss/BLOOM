@@ -476,6 +476,33 @@
       }
     },
     {
+      "name": "backup",
+      "subcommands": [
+        "create",
+        "verify",
+        "restore"
+      ],
+      "summary": "Create, verify and restore a bounded offline synthetic journal and file-store checkpoint",
+      "flags": [
+        "--quiescent",
+        "--source <dir>",
+        "--backup <dir>",
+        "--target <empty-dir>",
+        "--checkpoint <id>"
+      ],
+      "exits": {
+        "0": "checkpoint operation completed",
+        "1": "integrity refusal, owner decision pending, or I/O error",
+        "2": "usage error"
+      },
+      "example": "BARK_FRONTIER_PROFILE=test bark-recon backup create --quiescent --source <dir> --backup <dir> --checkpoint <id>",
+      "examples": [
+        "BARK_FRONTIER_PROFILE=test bark-recon backup verify --backup <dir> --checkpoint <id>",
+        "BARK_FRONTIER_PROFILE=test bark-recon backup restore --backup <dir> --target <empty-dir> --checkpoint <id>"
+      ],
+      "notes": "Use a stopped synthetic source with a complete checkpoint descriptor, retain the checkpoint ID separately, and supply it for every operation. The create command requires explicit quiescence; no live writer or external store is coordinated. Verify does not write. Restore verifies first and accepts only an empty destination. Reports are fixed JSON success records; errors emit fixed diagnostics without paths or record contents. No network or money path; all other profiles are refused. See the [backup and restore runbook](runbooks/backup-restore.md)."
+    },
+    {
       "name": "replay",
       "summary": "Rebuild a synthetic journal window into scratch and report consistency against a read-only live snapshot",
       "flags": [

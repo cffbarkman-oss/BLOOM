@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**295 markers** (one row per occurrence, in file and line order).
+**297 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -60,12 +60,14 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/bags/idl/README.md:62](../packages/bags/idl/README.md#L62) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/src/index.ts:134](../packages/bags/src/index.ts#L134) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
 | [packages/bags/test/idl-offsets.test.ts:65](../packages/bags/test/idl-offsets.test.ts#L65) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
+| [packages/cli/src/backup.ts:63](../packages/cli/src/backup.ts#L63) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/cli/src/chart-page.ts:21](../packages/cli/src/chart-page.ts#L21) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/src/commands/fill-input.ts:62](../packages/cli/src/commands/fill-input.ts#L62) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/src/main.ts:130](../packages/cli/src/main.ts#L130) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/src/project-cmd.ts:98](../packages/cli/src/project-cmd.ts#L98) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/cli/src/replay-cmd.ts:78](../packages/cli/src/replay-cmd.ts#L78) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/cli/src/replay-models.ts:178](../packages/cli/src/replay-models.ts#L178) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/cli/test/backup.synthetic.test.ts:252](../packages/cli/test/backup.synthetic.test.ts#L252) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/cli/test/denomination.synthetic.test.ts:62](../packages/cli/test/denomination.synthetic.test.ts#L62) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/denomination.synthetic.test.ts:70](../packages/cli/test/denomination.synthetic.test.ts#L70) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/cli/test/denomination.synthetic.test.ts:71](../packages/cli/test/denomination.synthetic.test.ts#L71) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |

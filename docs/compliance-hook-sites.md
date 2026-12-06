@@ -60,6 +60,7 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 
 | Source | Scope | Hook | Category |
 | --- | --- | --- | --- |
+| `packages/cli/src/backup.ts:65` | `gate` | `requireReconCompliance` | privacy |
 | `packages/community/src/announcement-scheduler.ts:203` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/announcement-scheduler.ts:213` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/announcement-scheduler.ts:223` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |

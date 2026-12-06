@@ -37,7 +37,7 @@ checks coverage and required sections for both locations.
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
-| [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 275 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
+| [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 294 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 163 | @bark/compliance, @bark/project, @bark/api | - |
 | [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
 | [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
@@ -99,7 +99,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 68 packages, 4035 tests.
+**Totals:** 68 packages, 4054 tests.
 
 ## Package READMEs
 
@@ -267,7 +267,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - Executable `bark` ([src/entry.ts](../packages/cli/src/entry.ts)); see the [command reference](commands.md).
 - Executable `bark-recon` ([src/entry.ts](../packages/cli/src/entry.ts)); see the [command reference](commands.md).
 
-**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (6 markers).
+**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (4 markers); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (6 markers).
 
 ### @bark/community
 
@@ -967,7 +967,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/project` ([src/index.ts](../packages/project/src/index.ts))
   - From [src/types.ts](../packages/project/src/types.ts): `Account`, `AccountId`, `AccountReference`, `Amount`, `AssetIdentity`, `AuthorityDisclosure`, `Balance`, `BeneficiaryInstruction`, `CanonicalTokenId`, `Chain`, `Creator`, `CreatorId`, `CurvePath`, `CurveStateReference`, `DemoAccount`, `DirectPoolPath`, `EventAccount`, `Evidence`, `EvidenceReference`, `FeeDisclosure`, `FeeSheet`, `Fill`, `IdentityDisclosure`, `LPControl`, `LaunchPath`, `LayoutSettings`, `LiveAccount`, `Mode`, `Obligation`, `OptionalSection`, `Order`, `PaperAccount`, `PoolId`, `Project`, `ProjectConfiguration`, `ProjectId`, `ProviderBinding`, `QuoteAsset`, `QuoteReference`, `Receipt`, `ReceiptReference`, `RequiredDisclosure`, `RequiredDisclosures`, `SupplyConfiguration`, `TeamSchedule`, `TeamVestingPolicy`, `TemplateVersion`, `Timestamp`, `WalletAssociation`.
   - From [src/validate.ts](../packages/project/src/validate.ts): `ValidationIssue`, `quickPreset`, `validateProjectConfig`, `walletVisibility`.
-  - From [src/repository.ts](../packages/project/src/repository.ts): `FileRepository`, `InMemoryRepository`, `Repository`, `VersionConflictError`, `VersionedRecord`.
+  - From [src/repository.ts](../packages/project/src/repository.ts): `FileRepository`, `InMemoryRepository`, `Repository`, `VersionConflictError`, `VersionedRecord`, `decodeFileRepositoryRecord`.
 - `@bark/project/test-kit` ([test-kit/index.ts](../packages/project/test-kit/index.ts))
   - Declared: `ProjectRepositoryAdapter`, `SyntheticRepositoryRecord`, `projectRepositoryContract`.
 

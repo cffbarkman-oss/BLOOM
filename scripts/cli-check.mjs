@@ -156,6 +156,8 @@ const cases = [
   { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
   { name: "help includes the read-only project usage", args: ["--help"], code: 0, contains: "project-index --source fixtures|rpc" },
   { name: "help includes journal replay usage", args: ["--help"], code: 0, contains: "replay --from <slot> --to <slot>" },
+  { name: "help includes synthetic checkpoint backup usage", args: ["--help"], code: 0, contains: "backup create --quiescent" },
+  { name: "backup verify requires an expected checkpoint", args: ["backup", "verify", "--backup", join(DIR, "absent-backup")], code: 2, contains: "Required backup options are missing" },
   { name: "replay produces a report with an absent baseline", args: ["replay", "--from", "1", "--to", "1", "--target", "projection", "--dry-run", "--journal", replayJournal, "--live-dir", replayAbsent, "--source-id", "synthetic-source", "--scratch-parent", replayScratch, "--json"], code: 1, jsonKeys: ["version", "synthetic", "dryRun", "target", "from", "to", "sourceId", "scratchDir", "status", "journal", "pipelineProblems", "pipelineBackfill", "rebuiltCount", "liveCount", "partitions", "issues", "networkReads", "coverage", "liveModified"] },
   { name: "an unknown command with no target is a usage error", args: ["nonsense"], code: 2 },
   { name: "a malformed pair is refused", args: ["basis", "SOLUSDC"], code: 2, contains: "a pair looks like" },
@@ -244,7 +246,7 @@ const cases = [
 if (snapshot) {
   const names = JSON.parse(readFileSync(join(ROOT, "docs/commands.json"), "utf8")).commands.map(command => command.name);
   const isolated = new Set(["project-index", "project-status", "project", "discovery", "evidence",
-    "ledger", "support", "harness", "seed", "frontier", "moderation", "replay"]);
+    "ledger", "support", "harness", "seed", "frontier", "moderation", "replay", "backup"]);
   cases.push(...names.map(name => ({ name: name + " --help", args: [name, "--help"],
     code: isolated.has(name) ? 0 : 2 })));
   const rpc = ["--rpc", "https://rpc.synthetic.invalid"];

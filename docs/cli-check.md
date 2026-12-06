@@ -118,3 +118,12 @@ a different shape of work; that is the remaining gap rather than a missing flag.
 Unrecognized flags used to be ignored, so a typo quietly used a default - the same failure serve had
 with --store. The guard is deliberately part of the CLI rather than the harness: the harness cannot
 see stderr, and a rule enforced only in tests is a rule users do not have.
+
+---
+
+## Synthetic backup commands
+
+The harness also checks the backup help and a refusal when the expected checkpoint ID
+is absent. The CLI tests independently exercise create, verify and restore
+through the executable, with exact JSON success records, typed refusals, strict
+flags and explicit test-profile gating. See the [operator runbook](runbooks/backup-restore.md).

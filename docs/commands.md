@@ -32,6 +32,7 @@ script cannot trust.
 | resolve | Symbol to chain and contract, with the policy and its reasons |
 | project-index | Replay marked synthetic project observations into a checkpointed read-only model, with explicit coverage and decoder quarantine; RPC projection is unavailable pending F4/Q09 |
 | project-status | Read synthetic project discovery rows and Evidence coverage without network or storage writes; use the same data directory and registry as replay |
+| backup | Create, verify and restore a bounded offline synthetic journal and file-store checkpoint |
 | replay | Rebuild a synthetic journal window into scratch and report consistency against a read-only live snapshot |
 | project | List or show supplied synthetic projects, requested supply and distinct unknown actual stage/finality |
 | discovery | List synthetic projects grouped by canned stage labels, never confirmed or finalized status |
@@ -295,6 +296,18 @@ Uses the same exact base-unit JSON Lines and quote denomination validation as le
 
 **Exit codes:** 0 project observations found · 1 status unknown or store unavailable · 2 malformed arguments or unreadable registry
 **JSON shape:** checked in the CLI harness
+
+## backup
+
+    BARK_FRONTIER_PROFILE=test bark-recon backup create --quiescent --source <dir> --backup <dir> --checkpoint <id>
+    BARK_FRONTIER_PROFILE=test bark-recon backup verify --backup <dir> --checkpoint <id>
+    BARK_FRONTIER_PROFILE=test bark-recon backup restore --backup <dir> --target <empty-dir> --checkpoint <id>
+
+**Flags:** --quiescent · --source <dir> · --backup <dir> · --target <empty-dir> · --checkpoint <id>
+
+**Exit codes:** 0 checkpoint operation completed · 1 integrity refusal, owner decision pending, or I/O error · 2 usage error
+
+Use a stopped synthetic source with a complete checkpoint descriptor, retain the checkpoint ID separately, and supply it for every operation. The create command requires explicit quiescence; no live writer or external store is coordinated. Verify does not write. Restore verifies first and accepts only an empty destination. Reports are fixed JSON success records; errors emit fixed diagnostics without paths or record contents. No network or money path; all other profiles are refused. See the [backup and restore runbook](runbooks/backup-restore.md).
 
 ## replay
 

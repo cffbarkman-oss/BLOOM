@@ -3,7 +3,7 @@
  * The command reference, generated from the CLI's own usage text.
  *
  * The README described an earlier shape of the project, and no check could notice. This reads the
- * commands out of the legacy main.ts and the isolated read-only usage blocks, describes each
+ * commands out of the legacy main.ts and the isolated command usage blocks, describes each
  * from docs/commands.json, and fails when
  * either list has something the other does not.
  *
@@ -19,6 +19,7 @@ const mainPath = join(ROOT, "packages/cli/src/main.ts");
 const projectPath = join(ROOT, "packages/cli/src/project-cmd.ts");
 const readPath = join(ROOT, "packages/cli/src/read-cmd.ts");
 const replayPath = join(ROOT, "packages/cli/src/replay-cmd.ts");
+const backupPath = join(ROOT, "packages/cli/src/backup-cmd.ts");
 const entryPath = join(ROOT, "packages/cli/src/entry.ts");
 const metaPath = join(ROOT, "docs/commands.json");
 const targetPath = join(ROOT, "docs/commands.md");
@@ -41,12 +42,14 @@ const readSource = readFileSync(readPath, "utf8");
 const readUsage = usageCommands(readSource, "READ_USAGE");
 const replaySource = readFileSync(replayPath, "utf8");
 const replayUsage = usageCommands(replaySource, "REPLAY_USAGE");
-const usage = [...usageCommands(mainSource, "USAGE"), ...projectUsage, ...readUsage, ...replayUsage];
+const backupSource = readFileSync(backupPath, "utf8");
+const backupUsage = usageCommands(backupSource, "BACKUP_USAGE");
+const usage = [...usageCommands(mainSource, "USAGE"), ...projectUsage, ...readUsage, ...replayUsage, ...backupUsage];
 const meta = JSON.parse(readFileSync(metaPath, "utf8"));
 const problems = [];
 const entrySource = readFileSync(entryPath, "utf8");
-for (const name of [...projectUsage, ...readUsage, ...replayUsage]) {
-  if (!entrySource.includes('command === "' + name + '"')) problems.push("read-only command is not dispatched by CLI entry: " + name);
+for (const name of [...projectUsage, ...readUsage, ...replayUsage, ...backupUsage]) {
+  if (!entrySource.includes('command === "' + name + '"')) problems.push("isolated command is not dispatched by CLI entry: " + name);
 }
 for (const name of usage.filter((name, i) => usage.indexOf(name) !== i)) problems.push("duplicate CLI usage command: " + name);
 const described = new Map(meta.commands.map((command) => [command.name, command]));
@@ -108,17 +111,48 @@ function checkGuard(name, guardedSource, sources) {
   for (const flag of guarded) if (!used.has(flag)) problems.push(name + " guard knows " + flag + " but no source uses it");
 }
 const replayModules = new Set(["replay-cmd.ts", "replay.ts", "replay-journal.ts", "replay-models.ts"]);
+const backupModules = new Set(["backup-cmd.ts", "backup.ts"]);
 const legacySources = readdirSync(join(ROOT, "packages/cli/src"), { recursive: true })
-  .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts" && !replayModules.has(name))
+  .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts" && !replayModules.has(name) && !backupModules.has(name))
   .map(name => readFileSync(join(ROOT, "packages/cli/src", name), "utf8"));
 checkGuard("main.ts", mainSource, legacySources);
 checkGuard("project-cmd.ts", projectSource, [projectSource, entrySource]);
 checkGuard("replay-cmd.ts", replaySource, [replaySource]);
+checkGuard("backup-cmd.ts", backupSource, [backupSource]);
 const replayUsageFlags = /"  bark-recon replay ([^"]+)"/.exec(replaySource)?.[1].match(/--[a-z-]+/g) ?? [];
 const replayGuardFlags = /const known = new Set\(\[([^\]]+)\]\)/.exec(replaySource)?.[1].match(/--[a-z-]+/g) ?? [];
 const replayDocFlags = described.get("replay")?.flags.flatMap(flag => flag.match(/--[a-z-]+/g) ?? []) ?? [];
 if (JSON.stringify(replayUsageFlags.sort()) !== JSON.stringify(replayGuardFlags.sort()) ||
     JSON.stringify(replayUsageFlags) !== JSON.stringify(replayDocFlags.sort())) problems.push("replay parser/usage/docs flag mismatch");
+// Backup has its own strict required-flag map for each operation. Compare
+// its exact subcommand sets and individual required flags with help and docs.
+const backupLines = [...backupSource.matchAll(/"  bark-recon backup ([a-z]+)([^"]*)"/g)];
+const backupRequired = /const requiredByOperation = \{([^}]+)\} as const;/.exec(backupSource)?.[1] ?? "";
+const backupRows = [...backupRequired.matchAll(/^  ([a-z]+): \[([^\]]+)\],$/gm)];
+const backupFlags = text => text.match(/--[a-z-]+/g) ?? [];
+const sorted = values => JSON.stringify([...values].sort());
+const distinctSorted = values => sorted(new Set(values));
+if (backupLines.length !== backupRows.length ||
+    new Set(backupLines.map(row => row[1])).size !== backupLines.length ||
+    new Set(backupRows.map(row => row[1])).size !== backupRows.length ||
+    sorted(backupLines.map(row => row[1])) !== sorted(backupRows.map(row => row[1]))) {
+  problems.push("backup parser/usage operations mismatch");
+}
+for (const [, operation, usageFlags] of backupLines) {
+  const match = backupRows.find(row => row[1] === operation);
+  if (sorted(backupFlags(usageFlags)) !== sorted(backupFlags(match?.[2] ?? ""))) {
+    problems.push("backup parser/usage flags mismatch for " + operation);
+  }
+}
+const backupDoc = described.get("backup");
+const backupGuard = /const known = new Set\(\[([^\]]+)\]\)/.exec(backupSource)?.[1] ?? "";
+const backupUnion = distinctSorted(backupLines.flatMap(row => backupFlags(row[2])));
+if (sorted(backupDoc?.subcommands ?? []) !== sorted(backupLines.map(row => row[1])) ||
+    backupUnion !== sorted(backupFlags(backupGuard)) ||
+    backupUnion !== sorted((backupDoc?.flags ?? []).flatMap(backupFlags)) ||
+    sorted(Object.keys(backupDoc?.exits ?? {})) !== sorted(["0", "1", "2"])) {
+  problems.push("backup parser/usage/docs contract mismatch");
+}
 // The new command-specific node:util parser has an explicit allowlist per
 // subcommand. Match its schemas to usage, docs, and each JSON harness case.
 const readLines = [...readSource.matchAll(/"  bark-recon ([a-z]+) ([a-z]+)([^"]*)"/g)];

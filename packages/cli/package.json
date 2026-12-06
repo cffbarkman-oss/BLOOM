@@ -17,6 +17,7 @@
     "@bark/api": "0.1.0",
     "@bark/chart": "0.1.0",
     "@bark/community": "0.1.0",
+    "@bark/compliance": "0.1.0",
     "@bark/eval": "0.1.0",
     "@bark/frontier": "0.1.0",
     "@bark/harness": "0.1.0",
@@ -32,6 +33,7 @@
     "@bark/series": "0.1.0",
     "@bark/solana": "0.1.0",
     "@bark/stream": "0.1.0",
+    "@bark/support": "0.1.0",
     "@bark/tokenpage": "0.1.0",
     "@bark/venues": "0.1.0"
   }

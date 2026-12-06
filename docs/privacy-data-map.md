@@ -253,6 +253,8 @@ durable migration journal is added.
 | `cli-cache` | `packages/cli/src/commands/fill-input.ts` | `e879d99f16cfc942-3e62bd4be43c091c-e085264125f71e0b-1f61b8f714112fb9` |
 | `cli-cache` | `packages/cli/src/commands/holders.ts` | `d728ef4ee24733ca-bba690794c3df01f-d0f02072730e4e58-42cdcde2b7b54641` |
 | `labels, cli-cache` | `packages/cli/src/commands/label.ts` | `8740af8e6d471dec-cd17268ceee8ef1e-c76148afa559f014-903dbb2a623f7ac3` |
+| `nonstore` | `packages/cli/src/backup-cmd.ts` | `8b644c47bec6d93c-6274d6df99b5d4d2-971c011643f68f20-f93736cdfdd4e42f` |
+| `cli-cache, project, runner-events, privacy-requests` | `packages/cli/src/backup.ts` | `e2070bb51b57c31e-ded0cd8ec29072a4-7e31d46ca2f5ddd2-5100e6b988a783eb` |
 | `cli-cache` | `packages/cli/src/commands/lag.ts` | `8e4329a97a9dbf31-441da75d790a3548-ce345d61c4b67888-a8b5bb89c736aa5e` |
 | `cli-cache` | `packages/cli/src/commands/launchlab.ts` | `fc3a85a1b7ae35b9-145a5b314800ce7a-970e97cae2dd17e0-9d92fd471517998e` |
 | `alerts, cli-cache` | `packages/cli/src/commands/liqalert.ts` | `b1f98d0d89f468a8-aacfb85216044e9a-1e80cd2dc7eb8794-5a0caf13d0ec3340` |
@@ -581,9 +583,9 @@ durable migration journal is added.
 | `nonstore` | `scripts/check-protected.mjs` | `d1c8bf6d243974fa-6ac8fc518e2c9c75-8963d76db296c708-89aab8458e0e930c` |
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `4d1f25fe2c57fd3f-f0e892da043c9942-5208f940bb329cc5-01c46205e60ed62b` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
-| `nonstore` | `scripts/cli-check.mjs` | `856c87a852bbd87f-156e3540f3d47c33-c8cbf53e04608dcb-3844b2cb9fccadc9` |
+| `nonstore` | `scripts/cli-check.mjs` | `492796031209ceb9-e3c576e7a2bda7ec-66b495a70f652a77-4999d2bbc30ce91d` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
-| `nonstore` | `scripts/commands-doc.mjs` | `bec41e40e3f675b6-9a8928ebe9757d45-4c4d0a09c8a9bf97-0097b84fe96d4424` |
+| `nonstore` | `scripts/commands-doc.mjs` | `bfdb98997bc7341b-32e3b53cb25665c5-a95d65c0b6fae56e-893379efe53a4107` |
 | `nonstore` | `scripts/counts.mjs` | `1ca089c62693ccd8-667a626210e3b372-65390f68812c3c7c-6c3f0424b8f322e6` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2186bf2a774ddfb1-83af7454804601a6-f84c7147c0f243a9-5bd82b0a567a8169` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
@@ -759,3 +761,14 @@ also represent search, notifications and cli-cache. The fixed CLI fixture
 and explicitly selected policy fixture have no operational store bindings.
 Actual configuration, store instance coverage, durable withdrawal and legal authority remain
 open; see the [retention runbook](runbooks/retention.md).
+
+S114 adds test-profile detached checkpoint copying through the CLI. Its
+manifest and checkpoint descriptor contain the synthetic checkpoint ID,
+member names, versions and byte integrity facts. Member data is copied
+unchanged, including original trigger/time values; the supported native
+journal and repository and synthetic JSON exports cover runner-events,
+project, cli-cache and the privacy-requests reference. The CLI parser's
+argument map is not a domain store. Backup retention, access, durable
+withdrawals, complete operational store coverage and release after
+restore remain unresolved; the snapshot itself is not purged by the
+S113 reference. See [backup and restore](runbooks/backup-restore.md).
