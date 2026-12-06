@@ -472,7 +472,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs:43` |
-| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:125`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:135`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72`, `scripts/cli-check.mjs:36` |
 | `TZ` | `scripts/cli-check.mjs:36` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |

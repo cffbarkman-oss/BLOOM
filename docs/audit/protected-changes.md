@@ -224,3 +224,6 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-migration/ | 9cef71b790a490c9522c862c065b56ccc8a8ee70b365cb8664d9bb45e332b840 | self | A34 single-intent F8 and sealed F7 localnet handoff, restart and denial evidence | frontier review: pending |
 | whole:programs/bark-liquidity-controller/ | 16d15c15a2b9ed8f4da95ed93dc30404004deaa735cc36a73e0d810664443813 | self | A35 pin build inputs and exact localnet ELF | frontier review: pending |
 | whole:packages/frontier-liquidity/ | 1519694c53ec955a625bb38efff32a7f70838254367dde2c23da45d1c3ba8c1c | self | A35 sealed localnet deployment rehearsal and executable verification | frontier review: pending |
+| whole:packages/frontier-wallet/ | ed6b1f38e988f818ae33bf886454fb899797ac904a6baf89f2be7a91533e641f | self | A37 scoped localnet receipt rehearsal | frontier review: pending |
+| whole:packages/frontier-localnet/ | c5b615f32e664c8c43e57ac703abf1670d99d495ad716a1d923d2bb75e71d8d4 | self | A37 scoped localnet receipt rehearsal | frontier review: pending |
+| whole:programs/bark-wallet-receipt/ | 7450e6466825eee1b20122b2de60e77f77f1144ef86f5bdb66293f592564a265 | self | A37 scoped localnet receipt rehearsal | frontier review: pending |

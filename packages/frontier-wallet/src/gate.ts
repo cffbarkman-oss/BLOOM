@@ -3,7 +3,7 @@ import { profile } from "@bark/frontier-gates/profile";
 import { requireCluster, type GenesisProvider } from "@bark/frontier-gates/cluster";
 import { digest, publicBytes } from "./proof.js";
 import { WalletSession, qualificationOnly, type SessionScope, type Chain } from "./session.js";
-import { devnetGenesis, exactReturn, fixtureBlockhash, inspectUnsigned, type Version } from "./transaction.js";
+import { devnetGenesis, exactReturn, fixtureBlockhash, inspectReceiptTransfer, inspectUnsigned, localReceiptProgram, type Version } from "./transaction.js";
 
 type Stage = "handoff" | "verified" | "simulation" | "dispatch";
 export interface ConsumedConsent extends SessionScope {
@@ -39,6 +39,16 @@ export function binding(c: ConsumedConsent): string {
     c.sessionId, c.principal, c.address, c.chain, c.genesis, c.recentHashHex, c.issuedAt, c.expiresAt, c.lastValidHeight.toString(),
     c.recipient, c.asset, c.decimals, c.maxDebit.toString(), c.minReceipt.toString(), c.fee.toString(),
   ]));
+}
+
+// These are the exact fields shown by the localnet approval stub. All amounts
+// are decimal base-unit strings so the displayed summary can be hashed directly.
+export function receiptReview(c: ConsumedConsent, amount: bigint) {
+  return Object.freeze({ synthetic: true, profile: "test", cluster: "localnet", chain: c.chain,
+    genesis: c.genesis, attempt: c.attempt, sessionId: c.sessionId, payer: c.address,
+    recipient: c.recipient, operation: c.operation, amountLamports: amount.toString(),
+    feeLamports: c.fee.toString(), receiptProgram: localReceiptProgram, receiptOpcode: 1,
+    recentHashHex: c.recentHashHex, lastValidHeight: c.lastValidHeight.toString(), messageDigest: c.messageDigest });
 }
 
 export interface Account {
@@ -88,11 +98,15 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
   if (c.chain !== chain || (local && profile !== "test") || c.genesis !== (local?.genesisPin ?? devnetGenesis)
       || !/^[0-9a-f]{64}$/.test(c.recentHashHex) || (!local && c.recentHashHex !== fixtureBlockhash))
     throw Error("Candidate network unavailable");
-  const plan = inspectUnsigned(unsigned, c.address, c.recentHashHex);
+  const receiptTransfer = chain === "solana:localnet" && profile === "test" && c.operation === "transfer-with-localnet-receipt";
+  const inspect = receiptTransfer ? inspectReceiptTransfer : inspectUnsigned;
+  const plan = inspect(unsigned, c.address, c.recentHashHex);
   const feature = wallet.features["solana:signTransaction"];
   const hex = /^[0-9a-f]{64}$/;
-  if (c.synthetic !== true || !c.consentId || !c.attempt || c.operation !== "transfer" || !hex.test(c.quoteHash)
+  if (c.synthetic !== true || !c.consentId || !c.attempt || (!receiptTransfer && c.operation !== "transfer") || !hex.test(c.quoteHash)
       || !hex.test(c.reviewHash) || c.messageDigest !== digest(plan.message)
+      || (receiptTransfer && (c.reviewHash !== digest(JSON.stringify(receiptReview(c, plan.amount)))
+        || c.minReceipt !== plan.amount || c.maxDebit !== plan.amount + c.fee))
       || c.asset !== "SOL" || c.decimals !== 9 || c.recipient !== plan.recipient
       || typeof c.minReceipt !== "bigint" || typeof c.maxDebit !== "bigint" || typeof c.fee !== "bigint"
       || c.maxDebit > (1n << 64n) - 1n || c.fee < 0n || c.minReceipt <= 0n || plan.amount < c.minReceipt || plan.amount + c.fee > c.maxDebit)

@@ -40,22 +40,25 @@ export function token(pubkey: string, mint: string, owner: string, balance: bigi
   data[108] = 1;
   return {address: pubkey, owner: tokenProgram, data};
 }
-interface Fixture { accounts?: Account[]; controller?: {program: string; authority: string} }
+interface Fixture { walletReceipt?: true; accounts?: Account[]; controller?: {program: string; authority: string} }
 const digest = (file: string) => createHash("sha256").update(readFileSync(file)).digest();
-// Only an ELF freshly linked from the repository controller may reach either loader flag.
+const receiptDir = fileURLToPath(new URL("../../../../programs/bark-wallet-receipt/", import.meta.url));
+// Each loader flag accepts only its own freshly built repository ELF.
 export function checkProgramArgs(args: string[], built?: string) {
   for (const [i, arg] of args.entries()) {
     if (arg !== "--bpf-program" && arg !== "--upgradeable-program") continue;
     const file = args[i+2];
     if (!built || file !== built || realpathSync(file) !== file ||
-        !/^run-[^/]+\/controller\.localnet\.so$/.test(relative(join(programDir, "dist"), file))) throw Error("Program outside controller build output");
+        !(arg === "--upgradeable-program"
+          ? /^run-[^/]+\/controller\.localnet\.so$/.test(relative(join(programDir, "dist"), file))
+          : /^run-[^/]+\/receipt\.localnet\.so$/.test(relative(join(receiptDir, "dist"), file)))) throw Error("Program outside controller build output");
   }
 }
 export interface LocalEvidence {
   synthetic: true; cluster: "localnet"; profile: "test"; genesis: string; validatorVersion: string; validatorSha256: string;
 }
 const commitment = {commitment: "confirmed"} as const;
-const methods = ["getGenesisHash", "getHealth", "getSlot", "getLatestBlockhash", "simulateTransaction",
+const methods = ["getGenesisHash", "getHealth", "getSlot", "getBlockHeight", "getFeeForMessage", "isBlockhashValid", "getLatestBlockhash", "simulateTransaction",
   "sendTransaction", "getTransaction", "getSignatureStatuses", "getAccountInfo", "getMultipleAccounts", "requestAirdrop"] as const;
 type Method = typeof methods[number];
 interface Session {
@@ -101,14 +104,21 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       "--gossip-port", String(port+3), "--faucet-port", String(port+4), "--dynamic-port-range",
       (port+10)+"-"+(port+80), "--mint", encodeBase58(randomBytes(32))];
     let elf: string | undefined;
-    if (fixture.controller) {
-      const out = join(programDir, "dist");
+    if (fixture.controller && fixture.walletReceipt) throw Error("Select one fixture program");
+    if (fixture.controller || fixture.walletReceipt) {
+      const source = fixture.controller ? programDir : receiptDir;
+      const out = join(source, "dist");
       mkdirSync(out, {recursive:true});
       if (realpathSync(out) !== out) throw Error("Controller build directory redirected");
       build = mkdtempSync(join(out, "run-"));
-      execFileSync("bash", [join(programDir, "build.localnet.sh"), build]);
-      elf = join(build, "controller.localnet.so");
-      args.push("--upgradeable-program", address(fixture.controller.program), elf, address(fixture.controller.authority));
+      execFileSync("bash", [join(source, "build.localnet.sh"), build]);
+      if (fixture.controller) {
+        elf = join(build, "controller.localnet.so");
+        args.push("--upgradeable-program", address(fixture.controller.program), elf, address(fixture.controller.authority));
+      } else {
+        elf = join(build, "receipt.localnet.so");
+        args.push("--bpf-program", encodeBase58(digest(elf)), elf);
+      }
     }
     for (const a of fixture.accounts ?? []) {
       const allowed = a.owner === tokenProgram && [82,165].includes(a.data.length) ||
