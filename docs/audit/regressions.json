@@ -1715,6 +1715,30 @@
         {
           "file": "packages/market-intel/dist/test/full-holders.test.js",
           "name": "AUD-069: a holder scan requires program ownership and initialized account metadata"
+        },
+        {
+          "file": "packages/cli/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: LaunchLab and Moonshot CLI accept program-owned accounts with reported base58 encoding"
+        },
+        {
+          "file": "packages/cli/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: CLI inspects direct and derived program-owned bonding curves"
+        },
+        {
+          "file": "packages/cli/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: CLI inspects a program-owned pool with its initialized legacy and extended vaults"
+        },
+        {
+          "file": "packages/solana/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: account boundary returns bytes of a supported program-owned data record"
+        },
+        {
+          "file": "packages/solana/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: absent provenance and unsupported layout are rejected before field decoding"
+        },
+        {
+          "file": "packages/venues/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: venue account reads honor supported program-owned layouts and reported encoding"
         }
       ]
     },
@@ -1737,6 +1761,10 @@
         {
           "file": "packages/solana/dist/test/ws.test.js",
           "name": "AUD-071: subscription reporting follows the requested lifecycle"
+        },
+        {
+          "file": "packages/solana/dist/test/ws.test.js",
+          "name": "AUD-071: reconnect scheduling follows active subscription intent"
         }
       ]
     },
@@ -2259,6 +2287,14 @@
         {
           "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
           "name": "AUD-125/113: DAS HTTP failure is a typed shared diagnostic rather than an empty observation"
+        },
+        {
+          "file": "packages/solana/dist/test/read-transport-error.synthetic.test.js",
+          "name": "AUD-113: shared error metadata contains only host and bounded body summary"
+        },
+        {
+          "file": "packages/venues/dist/test/http.test.js",
+          "name": "AUD-113: HTTP diagnostic metadata is bounded and host-only"
         }
       ]
     },

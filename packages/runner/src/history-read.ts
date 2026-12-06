@@ -1,9 +1,8 @@
 /** Read-only indexes for the legacy HTTP history paths. Build from accepted journal rows
  * on load/refresh and maintain on acknowledged append, not on each history request. */
 import { bucketStart, buildCandles, INTERVAL_SECONDS, isInterval, type Candle, type Interval, type Trade } from "@bark/chart";
-import { canonicalEventId, compareEvents, type EventEnvelope, type TradePayload } from "@bark/stream";
+import { canonicalEventId, compareEvents, transactionPosition, type EventEnvelope, type TradePayload } from "@bark/stream";
 import { PageIdentityMismatch } from "@bark/tokenpage";
-import { isSlot } from "./history.js";
 
 /** Maximum number of indexed rows/candles copied and composed for one history request. */
 export const MAX_HISTORY_ITEMS = 500;
@@ -141,7 +140,7 @@ export class HistoryReadIndex {
   /** Track mint-wide evidence without scanning older windows at request time. Maintain
    * per-interval replay-ordered buckets; only dirty buckets need candle recomputation. */
   private adjustTrade(data: MintTrades, event: EventEnvelope, delta: 1 | -1, modify: (rows: EventEnvelope[]) => void): void {
-    if (!isSlot(event.transactionIndex)) data.orderingUncertain += delta;
+    if (transactionPosition(event) === "unknown-position") data.orderingUncertain += delta;
     if ("chain" in event && event.chain !== undefined && event.chain !== "solana") data.subjectMismatch += delta;
     let trade: Trade;
     try {

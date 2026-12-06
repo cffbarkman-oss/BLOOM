@@ -44,6 +44,8 @@ test("AUD-016/017 legacy replay enriches ordering metadata durably and retains d
   }
 });
 
+test.todo("TODO(frontier: F17) AUD-016: independent keeper admission requires established chronology, denomination and freshness");
+
 test("AUD-018 finalized replay at a different slot records a conflict without rewriting old history", t => {
   const file = path(t);
   const provisional = event("synthetic-provisional", 100);

@@ -37,7 +37,7 @@ checks coverage and required sections for both locations.
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
-| [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 272 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
+| [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 275 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/tokenpage, @bark/venues | - |
 | [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 163 | @bark/compliance, @bark/project, @bark/api | - |
 | [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
 | [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
@@ -62,7 +62,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 17 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 17 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |
 | [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
-| [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 15 | @bark/stream | #24 |
+| [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 16 | @bark/stream | #24 |
 | [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 80 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
 | [@bark/launch](../docs/packages/launch/README.md) | Launch configuration, decaying fee schedules and exact fee splitting for a bonding-curve launchpad. | 56 | @bark/frontier | #3, #6, #7, #9 |
@@ -82,24 +82,24 @@ checks coverage and required sections for both locations.
 | [@bark/pumpswap](../packages/pumpswap/README.md) | PumpSwap AMM: pool and swap decoding plus constant-product pricing for post-graduation pump tokens. | 48 | @bark/solana | #1, #15 |
 | [@bark/quote](../packages/quote/README.md) | Quote, disclosure and consent contracts, structural checks and fail-closed frontier stubs. | 89 | @bark/frontier | - |
 | [@bark/rewards](../docs/packages/rewards/README.md) | Cashback tiers, multi-level referral splits and milestone creator fees. | 32 | - | #8, #12 |
-| [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 37 | @bark/solana | - |
-| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 80 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
+| [@bark/rpc](../packages/rpc/README.md) | A minimal Solana JSON-RPC client: signatures and transactions, in the shapes the indexer reads. | 40 | @bark/solana | - |
+| [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 81 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 36 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
 | [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 329 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance | #18, #24 |
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |
-| [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 48 | - | - |
+| [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 52 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
 | [@bark/support](../packages/support/README.md) | Offline support cases, append-only history, evidence references and response targets. | 98 | @bark/project, @bark/frontier | - |
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 56 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 52 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 168 | @bark/solana, @bark/frontier | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 170 | @bark/solana, @bark/frontier | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 68 packages, 3982 tests.
+**Totals:** 68 packages, 3996 tests.
 
 ## Package READMEs
 
@@ -1110,7 +1110,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/scheduler.ts](../packages/runner/src/scheduler.ts): `SchedulerBatch`, `SchedulerHandle`, `SchedulerOptions`, `SchedulerStatus`, `startScheduler`.
   - From [src/market.ts](../packages/runner/src/market.ts): `MarketSnapshot`, `marketFromStore`.
 
-**Frontier stubs / TODOs:** No direct registered markers.
+**Frontier stubs / TODOs:** [F17: Disposition of AUD-016 scope violation](handoff/wave2-14-integrate-wave1-and-audit.md#f17-kept-for-frontier-review) (2 markers).
 
 ### @bark/search
 
@@ -1204,7 +1204,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/solana` ([src/index.ts](../packages/solana/src/index.ts))
-  - From [src/account-data.ts](../packages/solana/src/account-data.ts): `decodeAccountData`.
+  - From [src/account-data.ts](../packages/solana/src/account-data.ts): `ProgramAccountDataContract`, `decodeAccountData`, `readProgramAccountData`.
   - From [src/base58.ts](../packages/solana/src/base58.ts): `Base58Error`, `decodeBase58`, `encodeBase58`, `isBase58`.
   - From [src/bytes.ts](../packages/solana/src/bytes.ts): `ByteReader`, `bytesEqual`, `concatBytes`, `fromHex`, `toHex`, `utf8`.
   - From [src/ed25519.ts](../packages/solana/src/ed25519.ts): `isOnCurve`.
@@ -1213,7 +1213,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/program-data.ts](../packages/solana/src/program-data.ts): `ProgramDataLine`, `programDataLines`.
   - From [src/tx-version.ts](../packages/solana/src/tx-version.ts): `TransactionVersion`, `VersionDetection`, `detectTransactionVersion`, `isSupportedVersion`.
   - From [src/rpc.ts](../packages/solana/src/rpc.ts): `FetchLike`, `RpcError`, `RpcTransportError`, `SolanaRpc`, `SolanaRpcOptions`.
-  - From [src/read-transport-error.ts](../packages/solana/src/read-transport-error.ts): `ReadFailureKind`, `ReadTransportError`, `isReadRecord`, `readJsonRpcResult`.
+  - From [src/read-transport-error.ts](../packages/solana/src/read-transport-error.ts): `ProviderBodySummary`, `ReadFailureKind`, `ReadTransportError`, `isReadRecord`, `readJsonRpcResult`, `safeEndpointHost`, `summarizeProviderBody`.
   - From [src/token-account.ts](../packages/solana/src/token-account.ts): `TOKEN_ACCOUNT_MIN_LENGTH`, `TokenAccountDecodeError`, `TokenAccountInfo`, `decodeTokenAccount`.
   - From [src/types.ts](../packages/solana/src/types.ts): `RpcAccountInfo`, `RpcAccountKey`, `RpcBlockhash`, `RpcContext`, `RpcInnerInstructionGroup`, `RpcInstruction`, `RpcLoadedAddresses`, `RpcMessage`, `RpcSignatureInfo`, `RpcTokenAmount`, `RpcTokenBalance`, `RpcTokenLargestAccount`, `RpcTokenSupply`, `RpcTransaction`, `RpcTransactionMeta`, `RpcValueResponse`.
   - From [src/units.ts](../packages/solana/src/units.ts): `AmountError`, `BPS_DENOMINATOR`, `FormatAmountOptions`, `LAMPORTS_PER_SOL`, `RoundingMode`, `applyBps`, `assertSafeLamports`, `formatAmount`, `lamportsToSol`, `mulDivCeil`, `mulDivFloor`, `parseAmount`, `ratio`, `solToLamports`, `toNumber`.
@@ -1231,7 +1231,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/stream` ([src/index.ts](../packages/stream/src/index.ts))
-  - From [src/events.ts](../packages/stream/src/events.ts): `EventEnvelope`, `EventError`, `EventErrorCode`, `EventKind`, `EventOrderKey`, `EventSource`, `assertEvents`, `canonicalEventId`, `compareEvents`, `dedupe`, `eventId`, `orderEvents`, `slotGaps`, `validateEvent`.
+  - From [src/events.ts](../packages/stream/src/events.ts): `EventEnvelope`, `EventError`, `EventErrorCode`, `EventKind`, `EventOrderKey`, `EventSource`, `assertEvents`, `canonicalEventId`, `compareEvents`, `dedupe`, `eventId`, `orderEvents`, `slotGaps`, `transactionPosition`, `validateEvent`.
   - From [src/trades.ts](../packages/stream/src/trades.ts): `TradePayload`, `tradeFromEvent`, `tradesFromEvents`.
   - From [src/benchmark.ts](../packages/stream/src/benchmark.ts): `ArrivalSample`, `StreamBenchmark`, `ThroughputMeter`, `summarizeStream`.
   - From [src/backfill.ts](../packages/stream/src/backfill.ts): `BackfillBatch`, `BackfillMerge`, `BackfillOptions`, `EventEnvelopeLike`, `ReplayConflict`, `ReplayConflictError`, `SlotRange`, `mergeBackfill`, `mergeBackfillWithConflicts`, `missingSlotCount`, `planBackfill`.

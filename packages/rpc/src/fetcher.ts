@@ -222,6 +222,9 @@ export async function getTransaction(
   return {
     signature: options.signature,
     slot: result.slot,
+    // Some providers supply an explicit full-block index on the transaction
+    // response. Never infer it from an account key, log or address-window index.
+    ...(isSlot(result.transactionIndex) ? { transactionIndex: result.transactionIndex } : {}),
     blockTime: result.blockTime,
     transaction: { message: { accountKeys } },
     meta: meta === null ? null : {
@@ -508,7 +511,14 @@ export function createRpcFetcher(options: RpcFetcherOptions): RpcFetcher {
         if (positions === undefined) continue;
         for (const transaction of group) {
           const index = positions.get(transaction.signature);
-          if (index !== undefined) transaction.transactionIndex = index;
+          // A missing or contradictory signature position in an available block
+          // is not independent confirmation of a provider's transaction index.
+          if (index === undefined
+              || (transaction.transactionIndex !== undefined && transaction.transactionIndex !== index)) {
+            delete transaction.transactionIndex;
+          } else {
+            transaction.transactionIndex = index;
+          }
         }
       }
     } finally {

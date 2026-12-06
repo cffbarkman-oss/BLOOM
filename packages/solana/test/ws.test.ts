@@ -166,4 +166,41 @@ test("AUD-071: subscription reporting follows the requested lifecycle", () => {
   }
 });
 
+test("AUD-071: reconnect scheduling follows active subscription intent", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const sockets: FakeSocket[] = [];
+  const attempts: number[] = [];
+  const subscriber = new LogsSubscriber(["program-a"], {
+    url: "wss://example.invalid",
+    socketFactory: () => {
+      const socket = new FakeSocket();
+      sockets.push(socket);
+      return socket;
+    },
+    reconnectBaseMs: 10,
+    onReconnect: (attempt) => attempts.push(attempt),
+  });
+  subscriber.connect();
+  sockets[0]!.open();
+  sockets[0]!.drop();
+  t.mock.timers.tick(10);
+  assert.equal(sockets.length, 2);
+  sockets[1]!.open();
+  assert.equal(JSON.parse(sockets[1]!.sent[0]!).method, "logsSubscribe");
+  sockets[1]!.drop();
+  subscriber.unsubscribe();
+  t.mock.timers.tick(100);
+  assert.equal(sockets.length, 2, "canceling intent also cancels a scheduled reconnect");
+  assert.equal(subscriber.isSubscribed, false);
+  assert.deepEqual(attempts, [1, 2]);
+  subscriber.connect();
+  sockets[2]!.open();
+  subscriber.unsubscribe();
+  sockets[2]!.drop();
+  t.mock.timers.tick(100);
+  assert.equal(sockets.length, 3, "an inactive subscription does not start another reconnect");
+  assert.deepEqual(attempts, [1, 2]);
+  subscriber.close();
+});
+
 test.todo("TODO(frontier: F16) AUD-071: correlate subscription acknowledgements with pending operation IDs and isolate retired sockets in protected message handling");

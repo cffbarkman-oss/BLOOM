@@ -1,6 +1,6 @@
-import type { SolanaRpc } from "@bark/solana";
-import { decodeRaydiumAmmV4 } from "./raydium-amm.js";
-import { decodeOrcaWhirlpool } from "./orca-whirlpool.js";
+import { readProgramAccountData, type SolanaRpc } from "@bark/solana";
+import { decodeRaydiumAmmV4, RAYDIUM_AMM_V4_PROGRAM_ID, AMM_V4_ACCOUNT_SIZE } from "./raydium-amm.js";
+import { decodeOrcaWhirlpool, ORCA_WHIRLPOOL_PROGRAM_ID, WHIRLPOOL_ACCOUNT_SIZE, WHIRLPOOL_DISCRIMINATOR } from "./orca-whirlpool.js";
 
 /**
  * A venue price read from chain reserves, not from an aggregator.
@@ -49,7 +49,10 @@ export function priceFromReserves(baseReserve: bigint, quoteReserve: bigint, bas
 export async function raydiumAmmSpotPrice(rpc: SolanaRpc, poolAddress: string): Promise<RaydiumSpotPrice> {
   const account = await rpc.getAccountInfo(poolAddress);
   if (account === null) throw new Error("no account at " + poolAddress);
-  const bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+  // AMM v4 has no discriminator; the program and fixed packed size disambiguate its layout.
+  const bytes = readProgramAccountData(account, {
+    program: RAYDIUM_AMM_V4_PROGRAM_ID, name: "Raydium AMM v4 pool", size: AMM_V4_ACCOUNT_SIZE,
+  });
   const pool = decodeRaydiumAmmV4(bytes);
   const [baseBalance, quoteBalance] = await Promise.all([
     rpc.getTokenAccountBalance(pool.coinVault),
@@ -88,7 +91,10 @@ export function clmmPriceFromSqrtPrice(sqrtPriceX64: bigint, baseDecimals: numbe
 export async function orcaWhirlpoolSpotPrice(rpc: SolanaRpc, poolAddress: string): Promise<OrcaSpotPrice> {
   const account = await rpc.getAccountInfo(poolAddress);
   if (account === null) throw new Error("no account at " + poolAddress);
-  const bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+  const bytes = readProgramAccountData(account, {
+    program: ORCA_WHIRLPOOL_PROGRAM_ID, name: "Orca Whirlpool", size: WHIRLPOOL_ACCOUNT_SIZE,
+    discriminator: WHIRLPOOL_DISCRIMINATOR,
+  });
   const pool = decodeOrcaWhirlpool(bytes);
   const [baseBalance, quoteBalance] = await Promise.all([
     rpc.getTokenAccountBalance(pool.tokenVaultA),

@@ -492,11 +492,11 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/solana/src/bytes.ts` | `ec5243b920b2fd09-e21ab579861fb7df-3b116965af0fd8b9-ceb4b79fca47d055` |
 | `nonstore` | `packages/solana/src/pda.ts` | `d7fe10f64f06ce42-fe2697aad4e841b6-f7493caaa893a970-566bdb37b10c61ae` |
 | `nonstore` | `packages/solana/src/public-key.ts` | `b0c82373dbc746a3-2748118364bdbde2-ba6d3c5d87dff626-e50b1f2395a1fd01` |
-| `nonstore` | `packages/solana/src/read-transport-error.ts` | `5758c1f374ab2b64-ac3a16f94f52098e-6bde5b5524f77a92-9df8ab794ee9108e` |
+| `nonstore` | `packages/solana/src/read-transport-error.ts` | `4af5c3d9c1bdfda6-63b3e7881add8f33-661232a7149bc2fc-97a33944fdc702a1` |
 | `nonstore` | `packages/solana/src/rpc.ts` | `106b0328a1ddca4a-7c464a77344ab6d2-9d6cf4ae9e8632ba-f69514c1deb47378` |
 | `nonstore` | `packages/solana/src/token-account.ts` | `9f92738e3df421fe-08190c12fc53f58f-47633661243b33e7-1d30406d70648292` |
 | `nonstore` | `packages/solana/src/units.ts` | `36e0e1a33bab445c-a815895d254b588a-15d52752e71e4bfd-951c64731cda707c` |
-| `stream` | `packages/solana/src/ws.ts` | `3d0247440391e813-ef8f2504efdb10d6-3ed8a6112c74aeb1-5c22d998084a257f` |
+| `stream` | `packages/solana/src/ws.ts` | `006137572c892614-ca56377836815396-290ac47b63d837fb-a80dc5fdbd28d02e` |
 | `stream` | `packages/stream/src/backfill-progress.ts` | `78b38bb43ec90e8a-aa9602c46eb1b8f5-a86875379d797310-a9429c5b33ef9498` |
 | `stream` | `packages/stream/src/backfill-run.ts` | `4173213a8264359f-2c8c41375d9dbfcb-23e68af6b2a648bd-f94f8919713a6428` |
 | `stream` | `packages/stream/src/backfill.ts` | `c12398658a1d4a93-b9ffd3eb53458b15-98b02dadd72c8547-f2a19513464f832b` |
@@ -533,7 +533,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `packages/venues/src/fomo.ts` | `c175a6f11b60ac1d-926df0fb25abaf5b-530ebea764188e8a-0e3977fe2c1dbd30` |
 | `nonstore` | `packages/venues/src/goplus.ts` | `9aff5ddffac31f7a-b52f34f30169a268-a83eaebdac97805d-f82bece3c00408a0` |
 | `nonstore` | `packages/venues/src/helius.ts` | `830be1caa2e7179e-0c152fc97c1ad1b7-5f4072b30a86b71d-f711f81ef558bb41` |
-| `market-data` | `packages/venues/src/http.ts` | `068b32063cff4bb4-798072ce2decc081-475c11104694da31-cba3f8a1902d9dc5` |
+| `market-data` | `packages/venues/src/http.ts` | `f018f99b49307ce0-fc613cedd1c00a5c-aa91d7c1df39609f-5e6e884e9218acc3` |
 | `execution` | `packages/venues/src/jupiter-swap-v2.ts` | `e625cfb6993910cf-cc8fb5b8e837ee47-1aadbc777b09fb27-ddfd1947bb1593d2` |
 | `nonstore` | `packages/venues/src/jupiter-swap.ts` | `6522cea8fc30fda0-15fc27d94f7cbf90-9c4ac8c9f48bf906-fc3821620e075dad` |
 | `nonstore` | `packages/venues/src/jupiter.ts` | `3943ba132ef0ab08-aeb766c07ec04456-24737475d0f2ef48-fdc18bf0dda3bc46` |

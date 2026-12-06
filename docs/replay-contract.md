@@ -31,7 +31,10 @@ snapshots across concurrent backfill/enrichment.
 Order uses slot, actual transaction position when known, then deterministic
 signature/ordinal/identity fallback. Missing positions sort after known
 positions; this is not proof of chain chronology. Readers must distinguish
-ordering uncertainty from measured history.
+ordering uncertainty from measured history. `transactionPosition` reports
+`unknown-position` for absent or invalid position evidence (represented by
+the omitted `transactionIndex` field on the existing wire); the local
+occurrence ordinal never supplies the missing position.
 
 ## Finality and coverage
 

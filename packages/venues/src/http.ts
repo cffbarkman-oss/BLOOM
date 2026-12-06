@@ -1,4 +1,4 @@
-import { ReadTransportError, type FetchLike } from "@bark/solana";
+import { ReadTransportError, safeEndpointHost, summarizeProviderBody, type FetchLike, type ProviderBodySummary } from "@bark/solana";
 
 export interface JsonClientOptions {
   baseUrl: string;
@@ -13,12 +13,18 @@ export interface JsonClientOptions {
 export class HttpError extends Error {
   public override readonly name = "HttpError";
   public readonly status: number;
-  public readonly body: string;
+  public readonly host: string | null;
+  public readonly body: ProviderBodySummary;
 
   constructor(message: string, status: number, body: string) {
-    super(message);
+    // The legacy client supplies "HTTP <status> from <endpoint>".
+    // Never retain the supplied message or copy an unrecognized message.
+    const prefix = "HTTP " + status + " from ";
+    const host = message.startsWith(prefix) ? safeEndpointHost(message.slice(prefix.length)) : null;
+    super("HTTP " + status + " from " + (host ?? "unknown"));
     this.status = status;
-    this.body = body;
+    this.host = host;
+    this.body = summarizeProviderBody(body) ?? "[redacted provider body]";
   }
 }
 
@@ -172,6 +178,7 @@ export class ReadJsonHttpClient {
       // For other failures the legacy client doesn't expose a response status.
       throw new ReadTransportError(status === null ? "transport failure" : "HTTP failure", this.baseUrl, {
         code: status ?? 0, status, debug: this.debug, detail,
+        bodySummary: detail instanceof HttpError ? detail.body : null,
       });
     }
   }

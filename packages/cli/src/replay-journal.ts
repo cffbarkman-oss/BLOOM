@@ -3,7 +3,7 @@ import { constants, closeSync, fstatSync, lstatSync, openSync, readSync, type Bi
 import { basename } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { assertFixtureMetadata, type FixtureObservation, type Commitment } from "@bark/projection";
-import { canonicalEventId, compareEvents, mergeReplayOccurrence, planBackfill,
+import { canonicalEventId, compareEvents, mergeReplayOccurrence, planBackfill, transactionPosition,
   type BackfillBatch, type EventEnvelope, type EventSource, type ReplayConflict, type SlotRange } from "@bark/stream";
 import type { HistoryGap } from "@bark/runner";
 
@@ -390,7 +390,7 @@ export function scanReplayJournal(path: string, from: number, to: number): Repla
     unknownExtent: counts.malformed > 0 || partitions.length === 0 ||
       sidecars.some(s => s.status === "unavailable" || s.malformed > 0 || s.evidence.some(g => g.slot === null)),
     sourceHash: createHash("sha256").update(bytes).digest("hex"),
-    orderingUncertain: events.some(event => event.transactionIndex === undefined),
+    orderingUncertain: events.some(event => transactionPosition(event) === "unknown-position"),
     coverage: "unknown",
   };
 }

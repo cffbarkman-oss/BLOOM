@@ -437,3 +437,13 @@ result was observed, and no remediation status or fix commit is superseded here.
 | AUD-053 | partial | self | Numeric chain positions precede provisional order; signature and ID spelling cannot choose a FIFO lot; ambiguous estimates are flagged. Denomination-aware wallet grouping and valuation remain F16. |
 | AUD-054 | partial | self | Unknown amounts excluded with an explicit unknownCostTrades count and exact PnL unavailable note; direct incomplete fills refused. Legacy quote denomination grouping remains F16. |
 | AUD-064 | partial | self | Event-time endpoints independent of append and slot order; stable replay ties and explicit contradiction flag, separate quote ranges. Legacy scoped multi-quote chart selection and coverage contract remains F16. |
+
+## S104 non-money audit partials (batch 2)
+
+| ID | Status | Commit | Note |
+| --- | --- | --- | --- |
+| AUD-016 | frontier | self | Recon read path retains valid explicit transaction metadata when the block lookup is unavailable and clears contradictory metadata; unknown-position remains distinct from the local ordinal and reports carry ordering uncertainty. F17 protected keeper adapter retained without qualification. |
+| AUD-068 | partial | Prompt: wave3-46 | S104 reverified existing invocation-attributed parser, decoder and marker contracts. PumpLaunchWatcher.handle remains protected and its F16 attribution test is still TODO. |
+| AUD-069 | fixed | self | RPC account envelope owner, executable state, supported discriminator/size and token-vault mint/type/state checks on CLI and cited venue readers; raw offline fixture paths remain layout-only diagnostics, not qualified owner evidence. |
+| AUD-071 | partial | self | Reconnect timers are active-intent-only and canceled on unsubscribe or explicit reconnect; prior cancellation and acknowledgement regression remains green. Protected message/open request correlation and retired-socket isolation remain F16. |
+| AUD-113 | partial | self | Shared public transport errors retain host/status/code and a bounded fully redacted body summary; HttpError message/body sanitized at construction. Protected raw client non-HTTP exceptions, WebSocket error callbacks and transaction-adjacent reporting remain F16; explicit private debug contract is not public evidence. |

@@ -10,7 +10,7 @@
  * the data is not.
  */
 
-import { dedupe, eventId, orderEvents, type EventEnvelope, type EventSource } from "@bark/stream";
+import { dedupe, eventId, orderEvents, transactionPosition, type EventEnvelope, type EventSource } from "@bark/stream";
 
 /** The subset of an RPC getTransaction result this indexer needs. */
 export interface RpcTransaction {
@@ -152,14 +152,14 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
       continue;
     }
 
-    const transactionIndex = tx.transactionIndex;
+    const transactionIndex = transactionPosition(tx);
     trades.forEach((trade, index) => {
       events.push({
         id: eventId(tx.signature, index, options.source, "trade"),
         kind: "trade",
         source: options.source,
         slot: tx.slot,
-        ...(transactionIndex !== undefined && Number.isSafeInteger(transactionIndex) && transactionIndex >= 0
+        ...(transactionIndex !== "unknown-position"
           ? { transactionIndex } : {}),
         index,
         blockTime: tx.blockTime as number,

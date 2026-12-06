@@ -31,7 +31,7 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
 | AUD-006 | partial | self | [WAVE2-STATUS.md:385](WAVE2-STATUS.md#L385) | partial — Missing status remains pollable and replacement stays disabled pending N1. |
-| AUD-016 | frontier | d008e1b | [WAVE2-STATUS.md:135](WAVE2-STATUS.md#L135) | Read-path residual addressed; F17 KEEP unchanged — Compatible backfill/store enrichment and conflict evidence, bounded optional metadata, chart and health ordering-uncertainty reports; stream property tests, RPC timeout and store reopen tests. No keeper adapter changes. |
+| AUD-016 | frontier | self | [WAVE2-STATUS.md:445](WAVE2-STATUS.md#L445) | frontier — Recon read path retains valid explicit transaction metadata when the block lookup is unavailable and clears contradictory metadata; unknown-position remains distinct from the local ordinal and reports carry ordering uncertainty. F17 protected keeper adapter retained without qualification. |
 | AUD-029 | frontier | — | [WAVE2-STATUS.md:375](WAVE2-STATUS.md#L375) | frontier — File binding mutations publish after rename. The failed-write synthetic regression passes. Independent G8 review and durable multi-writer controls remain open. |
 | AUD-041 | partial | self | [WAVE2-STATUS.md:390](WAVE2-STATUS.md#L390) | partial — Q14 refuses copy-trade configuration and planning in all profiles. |
 | AUD-042 | partial | self | [WAVE2-STATUS.md:391](WAVE2-STATUS.md#L391) | partial — Q14 refuses sniper configuration, multi-buy and migration planning. |
@@ -41,21 +41,15 @@ See [frontier TODOs](../frontier-todos.md) and [fix review](2026-12-FIX-REVIEW.m
 | AUD-049 | partial | self | [WAVE2-STATUS.md:412](WAVE2-STATUS.md#L412) | partial — A single write attempt returns unknown on transport ambiguity. F4 retains exposure. Replacement policy awaits N1. |
 | AUD-050 | partial | self | [WAVE2-STATUS.md:413](WAVE2-STATUS.md#L413) | partial — Explicit test profile characterizes the existing split. All other profiles refuse pending Q03. |
 
-## low (8)
-
-### Prompt 45
-
-| ID | Status | Commit | Source row | Disposition |
-| --- | --- | --- | --- | --- |
-| AUD-069 | partial | Prompt: wave3-45 | [WAVE2-STATUS.md:305](WAVE2-STATUS.md#L305) | Partial — Full-holder scan checks program ownership, nonexecutable state, supported token-account type, initialized/frozen state and requested mint before aggregation. Non-holder curve, pool and venue-price caller validation remains open outside the assigned holder scope. |
+## low (7)
 
 ### Prompt 46
 
 | ID | Status | Commit | Source row | Disposition |
 | --- | --- | --- | --- | --- |
-| AUD-068 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:325](WAVE2-STATUS.md#L325) | Partial — STOP F16 — Pumpfun/PumpSwap log parsers, detailed decoders and migration markers require expected-program invocation context; the protected PumpLaunchWatcher remains open. |
-| AUD-071 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:327](WAVE2-STATUS.md#L327) | Partial — STOP F16 — Local cancellation cannot become subscribed again on a late acknowledgement; protected message/open methods still require pending-request correlation and socket isolation. |
-| AUD-113 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:328](WAVE2-STATUS.md#L328) | Partial — STOP F16 — Shared sanitized read errors for venue market-data adapters; raw protected HTTP client and transaction-adjacent quote/reporting paths remain open. |
+| AUD-068 | partial | Prompt: wave3-46 | [WAVE2-STATUS.md:446](WAVE2-STATUS.md#L446) | partial — S104 reverified existing invocation-attributed parser, decoder and marker contracts. PumpLaunchWatcher.handle remains protected and its F16 attribution test is still TODO. |
+| AUD-071 | partial | self | [WAVE2-STATUS.md:448](WAVE2-STATUS.md#L448) | partial — Reconnect timers are active-intent-only and canceled on unsubscribe or explicit reconnect; prior cancellation and acknowledgement regression remains green. Protected message/open request correlation and retired-socket isolation remain F16. |
+| AUD-113 | partial | self | [WAVE2-STATUS.md:449](WAVE2-STATUS.md#L449) | partial — Shared public transport errors retain host/status/code and a bounded fully redacted body summary; HttpError message/body sanitized at construction. Protected raw client non-HTTP exceptions, WebSocket error callbacks and transaction-adjacent reporting remain F16; explicit private debug contract is not public evidence. |
 
 ### F16
 

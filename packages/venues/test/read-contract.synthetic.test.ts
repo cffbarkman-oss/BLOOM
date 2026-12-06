@@ -183,6 +183,7 @@ test("AUD-113: read boundary preserves retry status and explicit debug access", 
     assert.ok(error instanceof ReadTransportError);
     assert.deepEqual(error.toJSON(), { code: 503, status: 503, host: "market.example.invalid" });
     assert.equal(error.message, "HTTP failure (code=503, status=503, host=market.example.invalid)");
+    assert.equal(error.providerBody, "[redacted provider body]");
     assert.ok(error.debugDetail() instanceof Error);
     assert.equal(error.cause, undefined);
     return true;

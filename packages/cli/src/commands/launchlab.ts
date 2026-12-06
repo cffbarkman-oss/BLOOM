@@ -1,12 +1,21 @@
-import { SolanaRpc } from "@bark/solana";
+import { SolanaRpc, readProgramAccountData } from "@bark/solana";
 import { existsSync, readFileSync } from "node:fs";
-import { decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress } from "@bark/venues";
+import { decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, RAYDIUM_LAUNCHLAB_PROGRAM_ID,
+  LAUNCHLAB_POOL_SIZE, LAUNCHLAB_POOL_DISCRIMINATOR } from "@bark/venues";
 import { type Args, fail, serializeJson } from "./shared.js";
+
+const launchLabPoolContract = {
+  program: RAYDIUM_LAUNCHLAB_PROGRAM_ID,
+  name: "LaunchLab pool",
+  size: LAUNCHLAB_POOL_SIZE,
+  discriminator: LAUNCHLAB_POOL_DISCRIMINATOR,
+};
 
 async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixturePath = "", watchSeconds = 0, iterations = 0): Promise<void> {
   if (address.length === 0) fail("usage: bark-recon launchlab <pool> [--fixture <file>] [--json]", 2);
   let bytes: Uint8Array;
   if (fixturePath.length > 0) {
+    // Offline layout inspection only: this raw fixture format does not establish program ownership.
     if (!existsSync(fixturePath)) fail("launchlab: no such fixture: " + fixturePath, 2);
     try {
       const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { dataBase64?: string };
@@ -19,7 +28,7 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
   } else {
     const account = await rpc.getAccountInfo(address);
     if (account === null) fail("no account at " + address, 1);
-    bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+    bytes = readProgramAccountData(account, launchLabPoolContract);
   }
   let pool = decodeRaydiumLaunchPool(bytes);
   let progress = launchProgress(pool);
@@ -34,7 +43,7 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
       if (fixturePath.length === 0) {
         const fresh = await rpc.getAccountInfo(address);
         if (fresh === null) fail("no account at " + address, 1);
-        pool = decodeRaydiumLaunchPool(new Uint8Array(Buffer.from(fresh.data[0], "base64")));
+        pool = decodeRaydiumLaunchPool(readProgramAccountData(fresh, launchLabPoolContract));
       }
       progress = launchProgress(pool);
       state = graduationState(progress);

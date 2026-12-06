@@ -68,6 +68,7 @@ export class LogsSubscriber {
   private subscriptionId: number | null = null;
   private wantsSubscription = false;
   private closed = false;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly mentions: string[];
 
   constructor(mentions: string[], options: LogsSubscriberOptions) {
@@ -87,6 +88,7 @@ export class LogsSubscriber {
   }
 
   connect(): void {
+    this.cancelReconnect();
     this.closed = false;
     this.wantsSubscription = true;
     this.subscriptionId = null;
@@ -126,11 +128,26 @@ export class LogsSubscriber {
   }
 
   private scheduleReconnect(attempt: number): void {
+    if (this.closed || !this.wantsSubscription || this.reconnectTimer !== null) {
+      return;
+    }
     const base = this.options.reconnectBaseMs ?? 500;
     const max = this.options.reconnectMaxMs ?? 30_000;
     const delay = Math.min(base * 2 ** (attempt - 1), max);
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      if (!this.closed && this.wantsSubscription) {
+        this.open(attempt);
+      }
+    }, delay);
     this.options.onReconnect?.(attempt);
-    setTimeout(() => this.open(attempt), delay);
+  }
+
+  private cancelReconnect(): void {
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
   }
 
   private subscribe(): void {
@@ -190,6 +207,7 @@ export class LogsSubscriber {
   unsubscribe(): void {
     const subscriptionId = this.isSubscribed ? this.subscriptionId : null;
     this.wantsSubscription = false;
+    this.cancelReconnect();
     this.subscriptionId = null;
     if (subscriptionId !== null && this.socket !== null) {
       const id = this.nextId;

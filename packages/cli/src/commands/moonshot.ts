@@ -1,12 +1,13 @@
-import { SolanaRpc } from "@bark/solana";
+import { SolanaRpc, readProgramAccountData } from "@bark/solana";
 import { existsSync, readFileSync } from "node:fs";
-import { decodeMoonshotCurve, moonshotSold } from "@bark/venues";
+import { decodeMoonshotCurve, moonshotSold, MOONSHOT_PROGRAM_ID, MOONSHOT_CURVE_SIZE, MOONSHOT_CURVE_DISCRIMINATOR } from "@bark/venues";
 import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runMoonshot(rpc: SolanaRpc, address: string, json: boolean, fixturePath = ""): Promise<void> {
   if (address.length === 0) fail("usage: bark-recon moonshot <curve> [--fixture <file>] [--json]", 2);
   let bytes: Uint8Array;
   if (fixturePath.length > 0) {
+    // Offline layout inspection only: this raw fixture format does not establish program ownership.
     if (!existsSync(fixturePath)) fail("moonshot: no such fixture: " + fixturePath, 2);
     try {
       const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { dataBase64?: string };
@@ -19,7 +20,10 @@ async function runMoonshot(rpc: SolanaRpc, address: string, json: boolean, fixtu
   } else {
     const account = await rpc.getAccountInfo(address);
     if (account === null) fail("no account at " + address, 1);
-    bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
+    bytes = readProgramAccountData(account, {
+      program: MOONSHOT_PROGRAM_ID, name: "Moonshot curve", size: MOONSHOT_CURVE_SIZE,
+      discriminator: MOONSHOT_CURVE_DISCRIMINATOR,
+    });
   }
   const curve = decodeMoonshotCurve(bytes);
   const sold = moonshotSold(curve);

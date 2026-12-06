@@ -164,6 +164,13 @@ export function dedupe(events: EventEnvelope[]): EventEnvelope[] {
 /** Ordering metadata, also accepted from lightweight backfill records. */
 export type EventOrderKey = EventIdentity & Pick<EventEnvelope, "slot" | "transactionIndex">;
 
+/** A missing or malformed transaction index supplies no block-position evidence.
+ * The occurrence index is local to its transaction and must never stand in for it.
+ * On the legacy wire, unknown-position is represented by an absent transactionIndex. */
+export function transactionPosition(event: { transactionIndex?: number }): number | "unknown-position" {
+  return isOrdinal(event.transactionIndex) ? event.transactionIndex : "unknown-position";
+}
+
 function occurrenceKey(event: EventOrderKey): { signature: string; index: number } {
   if (event.signature !== undefined && isOrdinal(event.index)) {
     return { signature: event.signature, index: event.index };
@@ -192,9 +199,13 @@ function compareText(a: string, b: string): number {
  */
 export function compareEvents(a: EventOrderKey, b: EventOrderKey): number {
   if (a.slot !== b.slot) return a.slot - b.slot;
-  const aPosition = isOrdinal(a.transactionIndex) ? a.transactionIndex : Infinity;
-  const bPosition = isOrdinal(b.transactionIndex) ? b.transactionIndex : Infinity;
-  if (aPosition !== bPosition) return aPosition < bPosition ? -1 : 1;
+  const aPosition = transactionPosition(a);
+  const bPosition = transactionPosition(b);
+  if (aPosition !== bPosition) {
+    if (aPosition === "unknown-position") return 1;
+    if (bPosition === "unknown-position") return -1;
+    return aPosition < bPosition ? -1 : 1;
+  }
   const aOccurrence = occurrenceKey(a);
   const bOccurrence = occurrenceKey(b);
   return compareText(aOccurrence.signature, bOccurrence.signature)

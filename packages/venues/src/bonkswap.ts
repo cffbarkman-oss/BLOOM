@@ -1,4 +1,4 @@
-import { encodeBase58 } from "@bark/solana";
+import { encodeBase58, readProgramAccountData } from "@bark/solana";
 import type { SolanaRpc } from "@bark/solana";
 
 /**
@@ -86,7 +86,10 @@ export function bonkswapReserveRatio(pool: Pick<BonkswapPool, "tokenXReserve" | 
 export async function bonkswapSpotPrice(rpc: SolanaRpc, poolAddress: string): Promise<{ price: number; xReserve: bigint; yReserve: bigint }> {
   const account = await rpc.getAccountInfo(poolAddress);
   if (account === null) throw new Error("no account at " + poolAddress);
-  const pool = decodeBonkswapPool(new Uint8Array(Buffer.from(account.data[0], "base64")));
+  const pool = decodeBonkswapPool(readProgramAccountData(account, {
+    program: BONKSWAP_PROGRAM_ID, name: "BonkSwap pool", size: BONKSWAP_POOL_SIZE,
+    discriminator: BONKSWAP_POOL_DISCRIMINATOR,
+  }));
   const [x, y] = await Promise.all([
     rpc.getTokenAccountBalance(pool.poolXAccount),
     rpc.getTokenAccountBalance(pool.poolYAccount),

@@ -1,14 +1,38 @@
-import { SolanaRpc, decodeAccountData, decodeTokenAccount, quoteDenomination } from "@bark/solana";
-import { decodePool } from "@bark/pumpswap";
+import { SolanaRpc, readProgramAccountData, decodeTokenAccount, isTokenProgram, TOKEN_2022_PROGRAM,
+  TOKEN_ACCOUNT_MIN_LENGTH, quoteDenomination, type RpcAccountInfo, type PublicKey } from "@bark/solana";
+import { decodePool, DISCRIMINATORS, PUMPSWAP_PROGRAM_ID, POOL_DECODED_LENGTH } from "@bark/pumpswap";
 import { renderPool } from "../pool.js";
 import { type Args, fail, serializeJson } from "./shared.js";
+
+function readPoolVault(address: PublicKey, account: RpcAccountInfo, mint: PublicKey) {
+  if (!isTokenProgram(account.owner)) throw new Error("pool vault: expected a token program account");
+  const token2022 = TOKEN_2022_PROGRAM.equals(account.owner);
+  const data = readProgramAccountData(account, {
+    program: account.owner,
+    name: "pool vault",
+    size: length => length === TOKEN_ACCOUNT_MIN_LENGTH ||
+      (token2022 && length > TOKEN_ACCOUNT_MIN_LENGTH && length !== 355),
+  });
+  // An extended account must have Token-2022 Account type, not Mint, and both
+  // base/extended layouts must have an initialized or frozen state.
+  if ((data.length > TOKEN_ACCOUNT_MIN_LENGTH && data[TOKEN_ACCOUNT_MIN_LENGTH] !== 2) ||
+      (data[108] !== 1 && data[108] !== 2)) {
+    throw new Error("pool vault: unsupported token account data");
+  }
+  const token = decodeTokenAccount(address, data);
+  if (!token.mint.equals(mint)) throw new Error("pool vault: token mint mismatch");
+  return token;
+}
 
 async function runPool(rpc: SolanaRpc, target: string, json: boolean): Promise<void> {
   const poolAccount = await rpc.getAccountInfo(target);
   if (poolAccount === null) {
     fail("no account at " + target, 1);
   }
-  const pool = decodePool(target, decodeAccountData(poolAccount));
+  const pool = decodePool(target, readProgramAccountData(poolAccount, {
+    program: PUMPSWAP_PROGRAM_ID.toBase58(), name: "PumpSwap pool",
+    discriminator: DISCRIMINATORS.pool, size: length => length >= POOL_DECODED_LENGTH,
+  }));
 
   const [baseAccount, quoteAccount] = await Promise.all([
     rpc.getAccountInfo(pool.poolBaseTokenAccount.toBase58()),
@@ -17,8 +41,8 @@ async function runPool(rpc: SolanaRpc, target: string, json: boolean): Promise<v
   if (baseAccount === null || quoteAccount === null) {
     fail("pool token accounts are missing", 1);
   }
-  const base = decodeTokenAccount(pool.poolBaseTokenAccount.toBase58(), decodeAccountData(baseAccount));
-  const quote = decodeTokenAccount(pool.poolQuoteTokenAccount.toBase58(), decodeAccountData(quoteAccount));
+  const base = readPoolVault(pool.poolBaseTokenAccount, baseAccount, pool.baseMint);
+  const quote = readPoolVault(pool.poolQuoteTokenAccount, quoteAccount, pool.quoteMint);
 
   const reserves = {
     base: base.amount,

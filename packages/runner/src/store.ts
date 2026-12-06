@@ -18,7 +18,7 @@ import { appendFileSync, closeSync, constants, fstatSync, mkdirSync, openSync, r
 import { dirname } from "node:path";
 import { createHash, type Hash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { canonicalEventId, compareEvents, mergeReplayOccurrence, validateEvent, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
+import { canonicalEventId, compareEvents, mergeReplayOccurrence, transactionPosition, validateEvent, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
 import type { Interval, Trade } from "@bark/chart";
 import { HistoryReadIndex, type CandleHistoryPage, type HistoryPage } from "./history-read.js";
 export { MAX_HISTORY_ITEMS } from "./history-read.js";
@@ -635,14 +635,16 @@ export class FileEventStore {
       status: "unknown", finality: "unverified",
       unknownIntervals: unknownIntervals(slots), unknownExtent, malformedRows,
       conflicts: conflicts.size, quarantined: quarantined.size,
-      orderingUncertain: this.view.events.some(event => !isSlot(event.transactionIndex)),
+      orderingUncertain: this.view.events.some(event => transactionPosition(event) === "unknown-position"),
     };
   }
 
-  /** Mint-local indication of uncertain ordering among observed trades (not completeness). */
+  /** Mint-local indication of uncertain ordering among observed trades (not completeness).
+   * TODO(frontier: F17) The protected keeper-facing adapter still requires independent
+   * acceptance of chronology, denomination and freshness; this diagnostic is not execution evidence. */
   orderingUncertainFor(mint: string): boolean {
     this.refresh();
-    return this.view.tradesByMint.get(mint)?.some(event => !isSlot(event.transactionIndex)) ?? false;
+    return this.view.tradesByMint.get(mint)?.some(event => transactionPosition(event) === "unknown-position") ?? false;
   }
 
   all(): EventEnvelope[] {

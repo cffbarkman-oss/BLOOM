@@ -67,14 +67,24 @@ responsibility. An expiry tombstone eviction or later successful fetch does not 
 
 For each distinct fetched slot, the poll also makes one best-effort `getBlock` request for
 signatures only. A signature's position in that full block becomes `transactionIndex`; its position
-in the address window does not. If the block or signature is unavailable, the position remains
-unknown. The indexer uses this metadata to order events, independently of delivery order.
+in the address window does not. A valid explicit zero-based transaction index on the transaction
+response is also retained when the block lookup is unavailable. If an available block contradicts
+that index or omits the signature, the position is unknown rather than guessed. The indexer
+uses this metadata to order events, independently of delivery order; absent or invalid position
+evidence is `unknown-position` and any fallback order is provisional.
 Optional block and version-sample work shares one `metadataTimeoutMs` deadline per poll (default
 2,000ms, starting with the first optional request). Expiry aborts that work and leaves missing
 positions/versions unknown; the ready transactions can still be returned if an asynchronous provider
 ignores cancellation. The deadline does not preempt synchronous JavaScript or bound the required
 signature-list and JSON transaction reads. Outer cancellation still rejects the poll without marking
 transactions as delivered.
+
+Public transport diagnostics retain typed status/code and endpoint host, never endpoint paths,
+query strings, fragments or user information. The bounded provider-body diagnostic is entirely
+redacted: arbitrary provider prose is not assumed free of private data. An unavailable body
+is not an empty observed response. Explicit debug access to private read diagnostics is a
+separate opt-in; it is not a public reporting contract. Protected legacy transport and
+WebSocket receive/open paths still require F16 review.
 
 A complete backfill needs `before` pagination and a cursor that survives restarts. That is deployment
 work, and the mnemonic for this repository applies: **a limitation stated is a limitation, a limitation

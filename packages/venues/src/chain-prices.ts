@@ -1,7 +1,7 @@
-import type { SolanaRpc } from "@bark/solana";
+import { readProgramAccountData, type SolanaRpc } from "@bark/solana";
 import { clmmPriceFromSqrtPrice, dlmmPriceFromActiveId, raydiumAmmSpotPrice, type VenueSpotPrice } from "./onchain-price.js";
-import { decodeMeteoraLbPair } from "./meteora-dlmm.js";
-import { decodeRaydiumClmmPool } from "./raydium-clmm.js";
+import { decodeMeteoraLbPair, METEORA_DLMM_PROGRAM_ID, LB_PAIR_SIZE, LB_PAIR_DISCRIMINATOR } from "./meteora-dlmm.js";
+import { decodeRaydiumClmmPool, RAYDIUM_CLMM_PROGRAM_ID, CLMM_POOL_SIZE, CLMM_POOL_DISCRIMINATOR } from "./raydium-clmm.js";
 
 /**
  * The same pair, priced on several venues from chain state.
@@ -51,8 +51,11 @@ export async function readSolUsdcChainQuotes(rpc: SolanaRpc): Promise<ChainQuote
     }
     const account = await rpc.getAccountInfo(pool);
     if (account === null) throw new Error("no account at " + pool);
-    const bytes = new Uint8Array(Buffer.from(account.data[0], "base64"));
     if (venue === "raydium-clmm") {
+      const bytes = readProgramAccountData(account, {
+        program: RAYDIUM_CLMM_PROGRAM_ID, name: "Raydium CLMM pool", size: CLMM_POOL_SIZE,
+        discriminator: CLMM_POOL_DISCRIMINATOR,
+      });
       const state = decodeRaydiumClmmPool(bytes);
       return { venue, pool, price: clmmPriceFromSqrtPrice(state.sqrtPriceX64, state.mintDecimals0, state.mintDecimals1) };
     }
@@ -61,7 +64,10 @@ export async function readSolUsdcChainQuotes(rpc: SolanaRpc): Promise<ChainQuote
       const spot = await orcaWhirlpoolSpotPrice(rpc, pool);
       return { venue, pool, price: spot.price };
     }
-    const pair = decodeMeteoraLbPair(bytes);
+    const pair = decodeMeteoraLbPair(readProgramAccountData(account, {
+      program: METEORA_DLMM_PROGRAM_ID, name: "Meteora DLMM pair", size: LB_PAIR_SIZE,
+      discriminator: LB_PAIR_DISCRIMINATOR,
+    }));
     return { venue, pool, price: dlmmPriceFromActiveId(pair.activeId, pair.binStep, 9, 6) };
   };
   return Promise.all(SOL_USDC_VENUES.map((entry) => read(entry.venue, entry.pool)));

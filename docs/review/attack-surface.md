@@ -1144,9 +1144,8 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/txbuilder/src/launch-plan.ts](../../packages/txbuilder/src/launch-plan.ts) | `BigInt` |
 | [packages/txbuilder/src/signer.ts](../../packages/txbuilder/src/signer.ts) | `Buffer.from` |
 | [packages/venues/src/backpack.ts](../../packages/venues/src/backpack.ts) | `parseBackpackAssets`, `parseBackpackMarkets`, `parseBackpackTicker` |
-| [packages/venues/src/bonkswap.ts](../../packages/venues/src/bonkswap.ts) | `BigInt`, `Buffer.from`, `decodeBonkswapPool` |
+| [packages/venues/src/bonkswap.ts](../../packages/venues/src/bonkswap.ts) | `BigInt`, `decodeBonkswapPool` |
 | [packages/venues/src/boop.ts](../../packages/venues/src/boop.ts) | `BigInt`, `decodeBoopBondingCurve` |
-| [packages/venues/src/chain-prices.ts](../../packages/venues/src/chain-prices.ts) | `Buffer.from` |
 | [packages/venues/src/dexscreener-pairs.ts](../../packages/venues/src/dexscreener-pairs.ts) | `parseDexScreenerPairs` |
 | [packages/venues/src/goplus.ts](../../packages/venues/src/goplus.ts) | `BigInt`, `normalizeAuthority`, `parseHolderCount`, `parseTotalSupply` |
 | [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `.text`, `JSON.parse`, `JSON.stringify` |
@@ -1155,7 +1154,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/jupiter-swap.ts](../../packages/venues/src/jupiter-swap.ts) | `BigInt`, `parseQuote` |
 | [packages/venues/src/meteora-dlmm.ts](../../packages/venues/src/meteora-dlmm.ts) | `BigInt`, `decodeMeteoraLbPair` |
 | [packages/venues/src/moonshot.ts](../../packages/venues/src/moonshot.ts) | `BigInt`, `decodeMoonshotCurve` |
-| [packages/venues/src/onchain-price.ts](../../packages/venues/src/onchain-price.ts) | `BigInt`, `Buffer.from` |
+| [packages/venues/src/onchain-price.ts](../../packages/venues/src/onchain-price.ts) | `BigInt` |
 | [packages/venues/src/orca-whirlpool.ts](../../packages/venues/src/orca-whirlpool.ts) | `BigInt`, `decodeOrcaWhirlpool` |
 | [packages/venues/src/pair-identity.ts](../../packages/venues/src/pair-identity.ts) | `validateDexPairIdentity`, `validateVenuePairIdentity` |
 | [packages/venues/src/pyth.ts](../../packages/venues/src/pyth.ts) | `parsePrice` |
