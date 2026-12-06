@@ -1,0 +1,49 @@
+{
+  "synthetic": true,
+  "cluster": "localnet",
+  "profile": "test",
+  "productionSelection": null,
+  "rehearsedModel": "immutable",
+  "edgeColumns": ["actor", "capability", "target", "condition"],
+  "sharedControllerEdges": [
+    ["build operator", "supplies compiler, linker and source", "candidate ELF", "tool and output pins must match"],
+    ["validator operator", "chooses runtime, built-ins and genesis accounts; can reset ledger", "entire synthetic bank", "fresh ledger identity required after reset"],
+    ["system program and account creator", "allocate, fund and assign previously unused accounts", "state and token accounts", "before program or token initialization"],
+    ["bootstrap payer", "signs loader SetAuthority(None)", "controller ProgramData", "before any value admission"],
+    ["loader-v3", "enforces executable link, upgrades and seal", "controller code", "runtime rules and ProgramData authority"],
+    ["controller program", "writes state and invokes legacy SPL Token with PDA signature", "state, custody PDA", "sealed loader link checked on every instruction"],
+    ["state signer", "authorizes full admission, initial synthetic fee cap and equivalent-vault replacement", "state and source position", "signature and instruction constraints"],
+    ["permissionless caller", "requests capped fee transfer to stored intake", "controller program", "positive quantity within remaining allowance"],
+    ["custody PDA", "authorizes transfers under controller code", "position vault and fee reserve", "separate mints; full protected successor or fixed intake only"],
+    ["intake PDA", "owns received tokens", "fixed fee intake", "no release instruction in this ELF"],
+    ["legacy SPL Token program", "updates mints, balances and account authority fields", "mint and token accounts", "validator-bundled program; owner, delegate and instruction checks"],
+    ["mint and freeze authorities", "issue or freeze tokens", "principal and fee mints", "both absent at admission"],
+    ["delegate or separate close authority", "spend or close", "custody, reserve and intake accounts", "absent at admission; PDA owners remain subject to SPL owner powers"],
+    ["external token holders", "credit accounts with unsolicited matching tokens", "custody, reserve and intake balances", "cannot raise fee cap or reduce principal floor"]
+  ],
+  "candidateCodeEdges": {
+    "immutable": [
+      ["bootstrap authority", "can upgrade, close or transfer loader authority", "controller ProgramData", "before seal only; admission denied"],
+      ["sealed ProgramData", "has no upgrade or close signer", "controller ELF", "verified authority option None; changes require a separate deployment"]
+    ],
+    "timelocked-upgrade": [
+      ["proposer or governing quorum", "queues code or governance change", "timelock queue", "policy and roles unselected"],
+      ["canceller or veto quorum", "prevents execution", "pending proposal", "if configured"],
+      ["executor", "triggers matured proposal", "timelock program", "delay and queue rules"],
+      ["timelock program", "signs via authority PDA", "loader upgrade, close or transfer", "after delay; can replace principal policy"],
+      ["timelock config admin, emergency role or governance program upgrader", "can alter timing, roles or execution code", "timelock program and queue", "must enumerate all actual bypass and upgrade paths"]
+    ],
+    "multisig": [
+      ["member keys", "approve instructions", "multisig proposal", "membership and threshold unselected"],
+      ["multisig quorum", "authorizes execution or membership and threshold changes", "multisig program and vault PDA", "governance rules"],
+      ["multisig vault PDA", "authorizes upgrade, close or authority transfer", "controller ProgramData", "quorum-approved loader instruction"],
+      ["multisig config, recovery or program upgrade authority", "can alter signer policy or executable", "multisig program and vault PDA", "trace recursively to immutable code or named principals"]
+    ],
+    "provider-native-lock": [
+      ["provider program, its upgrade and config authorities", "define lock, unlock, fee and replacement semantics", "native position and fee rights", "alternative to controller; requires qualified native deployment"],
+      ["position owner, delegate, mint, freeze and close authorities", "can change custody or redemption rights when present", "position NFT and underlying claims", "trace both assets and all successors from creation"]
+    ]
+  },
+  "composition": "A timelocked multisig composes the multisig quorum with the timelock proposer. Audit both control planes and any alternate direct authority.",
+  "unresolved": ["Actual provider, governance and runtime identities, recursive authority closure and independent observations", "N4 and Q01", "Sol G7 packet review and external G8 signature"]
+}

@@ -222,3 +222,5 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-curve/ | e5af2d7208c4047a1dd39c9e666a689c3d1c4cb98b282e18d87db73d9354f310 | self | A33 bind third-party S80 candidate provenance before offline parity assessment | frontier review: pending |
 | whole:packages/frontier-localnet/ | f95ba11d9e756856148ada80dce38e410aae95d428aafe7cf08b49b31569a3dd | self | A34 guarded finalized transaction read for the localnet F8 receipt | frontier review: pending |
 | whole:packages/frontier-migration/ | 9cef71b790a490c9522c862c065b56ccc8a8ee70b365cb8664d9bb45e332b840 | self | A34 single-intent F8 and sealed F7 localnet handoff, restart and denial evidence | frontier review: pending |
+| whole:programs/bark-liquidity-controller/ | 16d15c15a2b9ed8f4da95ed93dc30404004deaa735cc36a73e0d810664443813 | self | A35 pin build inputs and exact localnet ELF | frontier review: pending |
+| whole:packages/frontier-liquidity/ | 1519694c53ec955a625bb38efff32a7f70838254367dde2c23da45d1c3ba8c1c | self | A35 sealed localnet deployment rehearsal and executable verification | frontier review: pending |

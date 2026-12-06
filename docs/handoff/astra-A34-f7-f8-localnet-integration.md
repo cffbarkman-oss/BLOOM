@@ -3,7 +3,7 @@
 Date: 2026-12-06
 
 Disposition: pass-with-limitations — the single-intent synthetic localnet scenario exercises controller custody and coordinator recovery. Native venue evidence, durable relay recovery and independent review remain open.
-Gate: G7 (localnet only, independent G7b re-review pending)
+Gate: G7 (localnet only)
 Assumptions-invoked: ASSUME-Q01-CANDIDATE-A-PROTECTION, ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING
 
 | Previous limitation | A34 handling |

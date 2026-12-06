@@ -31,6 +31,25 @@ function pda(program: string, ...seeds: Uint8Array[]) {
   return findProgramAddress(seeds, new PublicKey(program));
 }
 
+function accountData(accounts: readonly Account[], address: string, owner: string, executable = false) {
+  const rows = accounts.filter(a => a.address === address);
+  check(rows.length === 1 && rows[0].owner === owner && rows[0].executable === executable);
+  return Buffer.from(rows[0].data);
+}
+
+// Agave's loader-v3 ProgramData reserves 45 bytes even when authority is None.
+export function verifySealedProgram(binding: Labels & { program: string; binaryHash: string }, accounts: readonly Account[]) {
+  labels(binding);
+  const programData = pda(loader, decodeBase58(binding.program)).address.toString();
+  const executable = accountData(accounts, binding.program, loader, true);
+  const pd = accountData(accounts, programData, loader);
+  check(executable.length === 36 && executable.readUInt32LE() === 2 && keyAt(executable, 4) === programData &&
+    pd.length > 45 && pd.readUInt32LE() === 3 && pd[12] === 0);
+  const deployedSha256 = hash(pd.subarray(45));
+  check(deployedSha256 === binding.binaryHash);
+  return deployedSha256;
+}
+
 // The isolated run supplies an independent expected checkpoint for each admitted
 // effect. Each account set is one bank read. Coverage is scoped to an SPL fixture.
 export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], prefixes: readonly Prefix[]) {
@@ -54,14 +73,8 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
       (i === 0 || prefix.slot >= prefixes[i-1].slot) && prefix.index === i && step.claimed >= previousClaim && step.claimed <= b.accrued);
     if (i > 0 && step.position !== expected[i-1].position) retired.add(expected[i-1].position);
     retired.delete(step.position);
-    function account(address: string, owner: string, executable=false) {
-      const rows = prefix.accounts.filter(a => a.address === address);
-      check(rows.length === 1 && rows[0].owner === owner && rows[0].executable === executable);
-      return Buffer.from(rows[0].data);
-    }
-    const executable = account(b.program,loader,true), pd = account(programData,loader);
-    check(executable.length === 36 && executable.readUInt32LE() === 2 && keyAt(executable,4) === programData &&
-      pd.length > 45 && pd.readUInt32LE() === 3 && pd[12] === 0 && hash(pd.subarray(45)) === b.binaryHash);
+    verifySealedProgram(b, prefix.accounts);
+    const account = (address: string, owner: string) => accountData(prefix.accounts, address, owner);
     const state = account(b.state,b.program);
     check(state.length === 224 && state.readBigUInt64LE() === 1n && state.readBigUInt64LE(8) === b.accrued-step.claimed &&
       state.readBigUInt64LE(16) === b.principal && state[216] === custody.bump &&

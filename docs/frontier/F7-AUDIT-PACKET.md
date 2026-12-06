@@ -67,3 +67,29 @@ The double-migration check covers replay from the original vault. F7 still permi
 The test profile labels the bonding stage `simulated-curve`. The fixture issues its own LP claims and funds its own deposits. It has no third-party venue, native AMM pricing, earned fee stream, or devnet execution. No G7 or G8 qualification follows from these amounts. Sol's independent G7b re-review, external F7 audit and the owner's N4 decision remain outstanding.
 
 After building, run `BARK_LOCALNET=1 npm run test:localnet` to replay on a fresh genesis. The opt-in driver accepts `--record` to emit a full transaction-signature artifact in a fresh temporary directory under `fixtures/localnet/` and refresh the in-tree summary. The summary retains each transaction slot and the SHA-256 of its decoded 64-byte signature. Both artifacts contain only public observations.
+
+## A35 · Reproduce and attest the immutable localnet controller
+
+**Packet status.** The two clean builds and the finalized localnet ProgramData payload all yielded SHA-256 `167d25210bcfa3b6cba387c3b1906b6b544cc0e7c86a8833eb773f605b8622e4` (7,144 bytes). This is the ELF used in A12b and A34. The rehearsal installed only this repo-built controller, sealed it before any state admission, and disposed of the validator. Its record binds the two hashes to the program address, derived ProgramData address, genesis, slot and validator digest. [Localnet deployment record](F7-DEPLOYMENT.localnet.json)
+
+| Packet checklist | Artifact or acceptance condition |
+| --- | --- |
+| Source and ABI | Freestanding C implements initialize, claim_fees and replace_successor using the legacy loader ABI and legacy SPL Token CPI. Source SHA-256 `6bebecdecedbb6c509e38a3a89dbfbdaef015df3e6f24c71fc221664ffdecd97`. Linker script SHA-256 `ecede121034bba51ac9e8120bf5b263310b9d4426831d56b938c65eaad8ea81a`. No generated IDL or linked SDK. [Controller inputs and build recipe](../../programs/bark-liquidity-controller/) |
+| Build inputs | Anza platform-tools v1.57, Linux x86_64. Clang SHA-256 `6672ea42140527104c230c995992edf7147308a370ae3e52163821896d9b8c1a`, ld.lld SHA-256 `e54c88f3021702b13527e4b255e0e299420ebe11d17ece99a338a5d789ef18ed`. The build verifies executable bytes including alternate installation locations, disables implicit clang configuration, fixes locale, epoch, SBF target, CPU, optimization and link flags, and checks the output pin. The pins identify the observed tools on this host. Independent release provenance and the host runtime remain review inputs. |
+| Invariants | After the seal, each admitted unit stays in PDA custody through every committed prefix. Failed claims and replacements roll back. Fee transfers use a distinct mint, fixed intake and decreasing allowance. The state signer may select an equivalent successor. The A12b argument above lists the SPL and runtime assumptions. |
+| Authority closure | Machine-readable directed edges cover genesis, loader and application state, absent mint/freeze/delegate/close powers, immutable, timelock and multisig alternatives, and the provider-native alternative. Candidate overlays describe possible governance. The current controller refuses admission under either live upgrade model. Production identities, thresholds, delay, recovery powers and upstream program authorities require owner input and independent verification. [Authority graph](F7-AUTHORITY-GRAPH.localnet.json) |
+| Deployment identity | A single finalized bank read must return both loader-owned accounts with the expected executable flags and loader state tags. The program must link to the derived ProgramData PDA, the authority option must be absent, and SHA-256 over every byte from offset 45 to EOF must equal the built ELF. Trailing allocation bytes also enter the hash. [Verifier](../../packages/frontier-liquidity/src/controller.synthetic.ts) |
+| Limits and sign-off | The fixture funds its own payouts. It proves mechanics only. G7 still needs Sol's independent packet review. External G8 requires audit of exact binary, deployment procedure and transitive authority graph, with actual upstream deployments and rights independently identified. Q01/N4 remain open. No devnet transaction evidence is available. |
+
+From the repo root, use Node 22 and the cached Linux toolchain. The build check runs without a validator. The standalone rehearsal uses a fresh loopback ledger, verifies its genesis independently of the RPC, and signs only the one local loader seal with an in-memory bootstrap signer. Agave 2.3.13's genesis authority argument `none` yielded a present option containing a zero public key in testing. The rehearsal explicitly finalizes the seal and checks the option tag. It accepts only the literal target `localnet`.
+
+```sh
+bash programs/bark-liquidity-controller/build.localnet.sh --check
+npm ci && npm run build
+export BARK_VALIDATOR_BIN="$HOME/.cache/bark-agave/2.3.13/solana-release/bin/solana-test-validator"
+BARK_FRONTIER_PROFILE=test BARK_LOCALNET=1 node packages/frontier-liquidity/test/deploy-dry-run.localnet.mjs localnet
+node --test packages/frontier-liquidity/dist/test/*.test.js
+BARK_FRONTIER_PROFILE=test BARK_LOCALNET=1 npm run test:localnet
+```
+
+On digest, linkage, authority, cluster or finality failure, discard the ledger and withhold admission. A sealed binary has no in-place rollback. For this rehearsal a fresh genesis is the recovery procedure. A successor in a value-bearing system would require a separately audited path preserving all existing claims. Any change to source, binary, tool pins, deployment or authority graph reopens review.
