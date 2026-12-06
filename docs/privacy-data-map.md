@@ -572,6 +572,9 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/commands-doc.mjs` | `bec41e40e3f675b6-9a8928ebe9757d45-4c4d0a09c8a9bf97-0097b84fe96d4424` |
 | `nonstore` | `scripts/counts.mjs` | `1ca089c62693ccd8-667a626210e3b372-65390f68812c3c7c-6c3f0424b8f322e6` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2186bf2a774ddfb1-83af7454804601a6-f84c7147c0f243a9-5bd82b0a567a8169` |
+| `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
+| `nonstore` | `scripts/dev-server-r2.mjs` | `9102aba3cfece55d-e74d8f10554dcf46-dcd429f99ef86ff9-659413f0d56a41f2` |
+| `nonstore` | `scripts/dev-server.mjs` | `b65639bd815f9482-b71d55b57c316cb8-fbf4797c30b455ee-e7ef012b004d7132` |
 | `stream, cli-cache` | `scripts/discover-tx.mjs` | `7ee0aca6e66743ec-f20c02ec30a6605d-5b1afc956377d5be-88ca218dc0eaadf5` |
 | `nonstore` | `scripts/e2e.mjs` | `ff3c690a1e30c120-0309856e380c851f-4333bf29aa7b7fb3-1449d16a57472343` |
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |

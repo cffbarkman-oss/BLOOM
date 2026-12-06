@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "host": "127.0.0.1:4174",
+      "reason": "loopback-only synthetic contract dev server; local examples are not external research sources",
+      "namedIn": "docs/dev-server.md"
+    },
+    {
+      "host": "synthetic-partner.invalid",
+      "reason": "fictional HTTPS Origin header value for the embed read grant; never a network destination",
+      "namedIn": "docs/dev-server.md"
+    },
+    {
       "host": "127.0.0.1:8080",
       "reason": "local server examples in docs/commands.md and docs/cli-lag.md",
       "namedIn": "docs/cli-lag.md"
