@@ -314,5 +314,76 @@
     "partId": "R3-G5-005",
     "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
     "commit": null
+  },
+  {
+    "id": "R3-G7a-001",
+    "severity": "medium",
+    "title": "Meteora recorded structural observations do not establish action-specific deployed ABI binding",
+    "files": [
+      "scripts/frontier/meteora-diff.mjs:73",
+      "scripts/frontier/meteora-probe.mjs:55",
+      "docs/frontier/F6-METEORA-IDL-DIFF.md:140"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7a-001",
+    "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7a-002",
+    "severity": "medium",
+    "title": "Raydium fixed-prefix evidence does not establish full account and deployment qualification",
+    "files": [
+      "packages/frontier-solana/src/instruction-data.ts:80",
+      "packages/frontier-solana/src/instruction-data.ts:113",
+      "packages/frontier-solana/test/parity.test.ts:9",
+      "docs/frontier/DEPENDENCIES.md:34"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7a-002",
+    "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7a-003",
+    "severity": "medium",
+    "title": "F2 default cohort lacks nonzero ceiling witnesses and full boundary coverage",
+    "files": [
+      "packages/frontier-curve/test/fixtures/corpus.synthetic.ts:26",
+      "packages/frontier-curve/test/parity.synthetic.test.ts:85",
+      "packages/frontier-curve/src/parity.synthetic.ts:65",
+      "docs/frontier/curve-engine-and-final-fill.md:355"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7a-003",
+    "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7a-004",
+    "severity": "medium",
+    "title": "F2 recorded discovery inventory unscanned and native case admission incomplete",
+    "files": [
+      "scripts/frontier/f2-parity.synthetic.mjs:8",
+      "scripts/frontier/recorded-candidates.mjs:6",
+      "packages/frontier-curve/src/corpus.ts:33",
+      "docs/frontier/curve-engine-and-final-fill.md:403"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7a-004",
+    "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
+    "commit": null
   }
 ]

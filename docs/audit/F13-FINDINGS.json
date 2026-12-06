@@ -86,7 +86,8 @@
     "status": "fixed",
     "partId": "F13-ASTRA-003",
     "statusSource": "docs/handoff/astra-A10c-f2-engine-reintegration.md",
-    "commit": "self"
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-93)"
   },
   {
     "id": "F13-ASTRA-004",
