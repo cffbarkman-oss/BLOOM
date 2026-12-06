@@ -81,6 +81,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `node_modules/@types/node` | @types/node | 22.20.5 | MIT | `node_modules/@types/node` |
 | `node_modules/@types/react` | @types/react | 19.2.14 | MIT | `node_modules/@types/react` |
 | `node_modules/@types/react-dom` | @types/react-dom | 19.2.3 | MIT | `node_modules/@types/react-dom` |
+| `node_modules/accessibility-checker-engine` | accessibility-checker-engine | 4.0.35 | Apache-2.0 | `node_modules/accessibility-checker-engine` |
 | `node_modules/csstype` | csstype | 3.2.4 | MIT | `node_modules/csstype` |
 | `node_modules/esbuild-wasm` | esbuild-wasm | 0.28.2 | MIT | `node_modules/esbuild-wasm` |
 | `node_modules/fast-check` | fast-check | 4.11.0 | MIT | `node_modules/fast-check` |

@@ -1,5 +1,5 @@
 import { StateBanner, type ReadState } from "./components.js";
-import { titles, type Page } from "./screens.js";
+import { titles, type Page } from "./screen-titles.js";
 import { readerSnapshot, type readerSnapshots } from "./screen-witness.synthetic.js";
 
 // Reviewers can inject a read failure without changing the environment or account mode.

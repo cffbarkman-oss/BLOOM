@@ -99,3 +99,17 @@ No arithmetic of monetary fields is performed.
 | `observations.chart` | Selected market chart interval and last up to 50 stored OHLC observations, exact checked seconds and indicative continuous prices; no inferred candle, qualified volume, fee, flow or marker data. Coverage is partial even for captured data; unknown chart is not an empty window. |
 | `distribution,publicRelease` | F14 pending / not-approved. Synthetic demo only, exact read credential, trusted host grant, matching origin and unexpired finite clock required before any chart access. Invalid/unconfigured requests return neutral errors. No frame/origin transport approval, signing or third-party distribution. |
 | feature flag | `r2.flags.embed` defaults false (TODO Q14), 501 when off. No fallback to legacy public chart endpoints. |
+
+## Web preview
+
+The 11 R2 screens use generated GET methods on the local
+contract host. Marketplace and watchlist links bind the selected project.
+Paper views retain their paper label and recorded units. The standalone
+preview supplies no approved partner origin, so the embed read is refused.
+The API contract test separately exercises the explicitly synthetic partner.
+Chromium checks each rendered state with IBM Equal Access. Keyboard tests exercise the pending controls. Independent G9 and assistive-technology reviews remain open.
+
+The paper account links each returned ledger receipt to a scoped paper
+trade read. Its ID stays in memory. R2-10 supplies the current listing
+and the status of the appeal capability. The contract does not supply
+the historical listing decisions and appeal timestamps in the older archive.

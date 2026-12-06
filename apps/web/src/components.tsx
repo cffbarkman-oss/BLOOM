@@ -1,5 +1,5 @@
 import { Component, useId, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
-import { amountText, type DisplayAmount } from "./data.js";
+import { amountText, type DisplayAmount } from "./amount.js";
 
 export function Button({children, onClick}: {children: ReactNode; onClick: () => void}) {
   return <button type="button" onClick={onClick}>{children}</button>;

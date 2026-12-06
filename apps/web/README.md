@@ -1,7 +1,22 @@
 # Bark web preview
 
-This private workspace displays synthetic R1 and R2 fixtures. Launch, trade and claim inspections are read-only. Their screens disclose loss, liquidity, unknown fees and eligibility before the inspection controls.
+Build with `npm run build` at the repository root, then run
+`BARK_FRONTIER_PROFILE=test npm run preview -w @bark/web`. The loopback
+preview serves Night Orchard and a private instance of the contract dev
+server. All release-one and release-two reads are synthetic. Money actions
+remain blocked. The preview has no signer or transaction transport.
 
-R1 project metadata follows the selected discovery observation. The read-condition selector also offers explicitly labelled illustrative states. Each successful R2 read displays the execution profile from its verified fixture envelope. Catalog scenarios show their observation age against a frozen fixture clock and report coverage separately. Errors withhold the record and offer an explicit fixture read retry.
+Select a project in discovery or the marketplace to inspect scoped views.
+Preview details offers synthetic read conditions. The archive, empty,
+partial, stale and source-unavailable selections read the corresponding dev
+server scenarios. Open `/?scenario=compliance-pending` to exercise the
+contract host's restricted publication reads. Other illustrative conditions
+withhold the record. Request identity, exact payload digest, scenario and
+test profile are verified before display.
 
-Build with `npm run build` at the repository root. Run the keyboard, compact layout and snapshot checks with `BARK_FRONTIER_PROFILE=test npm run test:browser -w @bark/web` using the pinned Playwright Chromium installation. G9 still requires independent assistive-technology and risk-comprehension review.
+Run `BARK_FRONTIER_PROFILE=test npm run test:browser -w @bark/web` with the
+pinned Playwright Chromium installation. The existing archived fixture
+journeys retain their fixed inputs for visual and interaction regression.
+The contract suite uses the preview entry point and the local IBM Equal
+Access engine. Independent G9 assistive-technology and risk-comprehension
+review remains open.

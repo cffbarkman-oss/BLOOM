@@ -59,7 +59,8 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A34](../handoff/astra-A34-f7-f8-localnet-integration.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION, ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-GRAD-CROSSING, ASSUME-Q01-QUOTE-ASSET, ASSUME-Q03-ZERO-FEE-PLANNING | Simulated curve and localnet SPL handoff. G7 remains open. |\n" +
   "| [A35](../handoff/astra-A35-f7-reproducible-build-authority.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | Sealed localnet deployment rehearsal. G7 and external G8 open. |\n" +
   "| [A36](../handoff/astra-A36-store-multiprocess-crash-harness.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE, ASSUME-SETTLEMENT-OPTION-3 | Synthetic file-journal recovery. G3, G5 and database qualification remain open. |\n" +
-  "| [A37](../handoff/astra-A37-f9-wallet-localnet-e2e.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q05-DENY-EFFECTFUL | Interactive localnet test wallet. G8 open. |\n");
+  "| [A37](../handoff/astra-A37-f9-wallet-localnet-e2e.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q05-DENY-EFFECTFUL | Interactive localnet test wallet. G8 open. |\n" +
+  "| [A38](../handoff/astra-A38-ui-api-client-a11y-tooling.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic contract and accessibility tests. Independent G9 review pending. |\n");
 const gates = json("gates.json");
 if (gates.length !== 11 || !gates.every((g,i) => g.id === "G" + (i+1) && g.status === "open" &&
   [g.definition,g.signers,g.evidence].every(v => typeof v === "string" && v.trim()))) throw Error("Invalid review gates");

@@ -211,3 +211,13 @@ and [ledger](ledger.md) contracts are the source of domain semantics.
 F12 UI, F13 independent security review, F14 counsel/owner scope approval,
 source qualification, finality and money-path implementation, and G9
 release approval remain separate and open.
+
+## Web preview
+
+In the test profile the 10 release-one routes supply the Night Orchard screens.
+The preview forwards only loopback GET reads and checks the synthetic flag,
+scenario, request identity, execution profile and payload digest before the
+generated client validates the response. Select a discovery row to bind
+project-scoped views. The host supplies its synthetic paper workspace for
+studio, quote review and activity. A failed read withholds the record.
+Creation, trade, claim and recovery inspections grant no spending authority.

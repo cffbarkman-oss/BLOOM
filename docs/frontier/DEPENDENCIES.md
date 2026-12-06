@@ -74,3 +74,8 @@ A12b links no third-party program SDK. The localnet C program calls two validato
 A22 uses the existing internal MIT gates at runtime. The curve, fee, reconciliation, ledger and migration packages are internal MIT development dependencies of the private composition workspace.
 
 A14c uses the existing internal MIT gates and F8 destination interface. The localnet test uses the internal F5 ledger, A23c harness, Solana primitives and transaction builder. Both synthetic programs use the A12b pinned compiler/linker and validator-bundled legacy SPL Token.
+
+A38 pins IBM Equal Access `accessibility-checker-engine` 4.0.35 (Apache-2.0)
+as an apps/web development dependency. The Chromium suite loads its local
+engine and uses the IBM_Accessibility ruleset. The package declares no npm
+dependencies and the preview client has no engine import.

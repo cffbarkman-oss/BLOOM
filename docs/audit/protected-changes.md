@@ -232,3 +232,4 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-migration/ | efbad700a9fbc49f648350afe6027ce9148b9e7235b033c0136e5b5b58529922 | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
 | whole:packages/frontier-localnet/ | e88fd2f0a526665fa11aff5c53fe56612bb77aad566d3c8c9f1891faa7447383 | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
 | whole:programs/bark-liquidity-controller/ | a72f35ff04329016da3f9e104de270c2a8308b17c59057f1d00b7539659629af | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
+| whole:apps/web/ | 8a6378c8c321dda2d7096f28c171d4564d52610b13b001db9635d6e234a17fac | self | A38 contract-backed synthetic release screens and accessibility coverage | frontier review: pending |
