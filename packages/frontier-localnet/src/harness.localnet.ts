@@ -40,14 +40,23 @@ export function token(pubkey: string, mint: string, owner: string, balance: bigi
   data[108] = 1;
   return {address: pubkey, owner: tokenProgram, data};
 }
-interface Fixture { walletReceipt?: true; accounts?: Account[]; controller?: {program: string; authority: string} }
+interface Fixture { walletReceipt?: true; settlement?: true; accounts?: Account[]; controller?: {program: string; authority: string} }
 const digest = (file: string) => createHash("sha256").update(readFileSync(file)).digest();
 const receiptDir = fileURLToPath(new URL("../../../../programs/bark-wallet-receipt/", import.meta.url));
+const settlementDir = fileURLToPath(new URL("../../../../programs/bark-settlement/", import.meta.url));
+export const settlementFixtureId = (name: "controller" | "settlement") =>
+  encodeBase58(createHash("sha256").update("bark.synthetic.localnet.v1/"+name).digest());
 // Each loader flag accepts only its own freshly built repository ELF.
-export function checkProgramArgs(args: string[], built?: string) {
+export function checkProgramArgs(args: string[], built?: string, pairedBuild?: string) {
   for (const [i, arg] of args.entries()) {
     if (arg !== "--bpf-program" && arg !== "--upgradeable-program") continue;
     const file = args[i+2];
+    if (pairedBuild && file && realpathSync(file) === file &&
+        /^run-[^/]+$/.test(relative(join(settlementDir,"dist"),pairedBuild)) &&
+        ((arg === "--bpf-program" && args[i+1] === settlementFixtureId("settlement") &&
+          file === join(pairedBuild,"settlement.localnet.so")) ||
+         (arg === "--upgradeable-program" && args[i+1] === settlementFixtureId("controller") &&
+          file === join(pairedBuild,"controller.localnet.so")))) continue;
     if (!built || file !== built || realpathSync(file) !== file ||
         !(arg === "--upgradeable-program"
           ? /^run-[^/]+\/controller\.localnet\.so$/.test(relative(join(programDir, "dist"), file))
@@ -104,9 +113,11 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       "--gossip-port", String(port+3), "--faucet-port", String(port+4), "--dynamic-port-range",
       (port+10)+"-"+(port+80), "--mint", encodeBase58(randomBytes(32))];
     let elf: string | undefined;
+    if (fixture.settlement && fixture.controller?.program !== settlementFixtureId("controller"))
+      throw Error("Settlement requires the pinned fixture controller");
     if (fixture.controller && fixture.walletReceipt) throw Error("Select one fixture program");
     if (fixture.controller || fixture.walletReceipt) {
-      const source = fixture.controller ? programDir : receiptDir;
+      const source = fixture.settlement ? settlementDir : fixture.controller ? programDir : receiptDir;
       const out = join(source, "dist");
       mkdirSync(out, {recursive:true});
       if (realpathSync(out) !== out) throw Error("Controller build directory redirected");
@@ -115,6 +126,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       if (fixture.controller) {
         elf = join(build, "controller.localnet.so");
         args.push("--upgradeable-program", address(fixture.controller.program), elf, address(fixture.controller.authority));
+        if (fixture.settlement) args.push("--bpf-program",settlementFixtureId("settlement"),join(build,"settlement.localnet.so"));
       } else {
         elf = join(build, "receipt.localnet.so");
         args.push("--bpf-program", encodeBase58(digest(elf)), elf);
@@ -123,6 +135,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
     for (const a of fixture.accounts ?? []) {
       const allowed = a.owner === tokenProgram && [82,165].includes(a.data.length) ||
         a.owner === "11111111111111111111111111111111" && a.data.length === 0 ||
+        fixture.settlement && a.owner === settlementFixtureId("settlement") && a.data.length === 200 && a.data.every(byte => byte === 0) ||
         a.owner === fixture.controller?.program && a.data.length === 224 && a.data.every(byte => byte === 0);
       if (!allowed) throw Error("Unsupported genesis fixture");
       const file = join(dir, address(a.address)+".localnet.json");
@@ -130,7 +143,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
         account:{owner:address(a.owner), lamports:1_000_000_000, data:[a.data.toString("base64"),"base64"], executable:false,rentEpoch:0}}), {flag:"wx"});
       args.push("--account", a.address, file);
     }
-    checkProgramArgs(args, elf);
+    checkProgramArgs(args, elf, fixture.settlement ? build : undefined);
     const child = spawn(binary, args, {cwd:dir, detached:true, stdio:["ignore","ignore","pipe"],
       env:{HOME:dir, PATH:process.env.PATH}});
     let diagnostics = "";

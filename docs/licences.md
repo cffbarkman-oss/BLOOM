@@ -38,6 +38,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/frontier-localnet` | @bark/frontier-localnet | 0.1.0 | MIT | `node_modules/@bark/frontier-localnet` |
 | `packages/frontier-migration` | @bark/frontier-migration | 0.1.0 | MIT | `node_modules/@bark/frontier-migration` |
 | `packages/frontier-reconcile` | @bark/frontier-reconcile | 0.1.0 | MIT | `node_modules/@bark/frontier-reconcile` |
+| `packages/frontier-settlement` | @bark/frontier-settlement | 0.1.0 | MIT | `node_modules/@bark/frontier-settlement` |
 | `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | MIT | `node_modules/@bark/frontier-solana` |
 | `packages/frontier-wallet` | @bark/frontier-wallet | 0.1.0 | MIT | `node_modules/@bark/frontier-wallet` |
 | `packages/harness` | @bark/harness | 0.1.0 | MIT | `node_modules/@bark/harness` |

@@ -72,3 +72,5 @@ Q08 leaves production framework and hosting open.
 A12b links no third-party program SDK. The localnet C program calls two validator syscalls and the validator-provided legacy SPL Token program. Test assembly uses the internal MIT txbuilder. External tools are the installed platform-tools v1.57 compiler/linker and isolated Agave 2.3.13 test validator already used by A11.
 
 A22 uses the existing internal MIT gates at runtime. The curve, fee, reconciliation, ledger and migration packages are internal MIT development dependencies of the private composition workspace.
+
+A14c uses the existing internal MIT gates and F8 destination interface. The localnet test uses the internal F5 ledger, A23c harness, Solana primitives and transaction builder. Both synthetic programs use the A12b pinned compiler/linker and validator-bundled legacy SPL Token.

@@ -23,3 +23,7 @@ F5 may discharge the reservation once F4 matches the finalized transaction, paid
 Option 2 requires separate qualification and the explicit BARK_FRONTIER_F10_FALLBACK=devnet flag. Before authorizing a Bark-initiated native payout, exclusively reserve approved same-asset capacity for the worst-case shortfall. For the same right, prove the cumulative matched native delivery and fence all remaining native exposure. Reserve exactly the unpaid whole-unit difference from an independently authorized, segregated same-asset top-up lot. Missing evidence, an overpayment or insufficient proved backing blocks the top-up. An unassigned reserve owner cannot authorize a deposit. No provider route, funding source or recipient has been approved by this contract.
 
 [Settlement account model and acceptance tests](onchain-settlement.md) · [F5 accounting boundary](../handoff/astra-A05-f5-claims-ledger.md) · [F7 custody finding](../handoff/astra-A12-f7-liquidity-controller.md) · [F8 dependency](../handoff/astra-A13-f8-migration.md)
+
+## A14c single-project localnet fixture
+
+The synthetic destination port assesses one observed bank of the repo-built controller and settlement programs. Its input is a trusted test receipt. A change to the project, checkpoints, fee stream, journal, vault, recipient or remaining right invalidates the binding. A migration to a different successor still requires two independently verified pool histories. Tests run with the test execution profile and a localnet cluster label. Funded and public-cluster routes remain denied.

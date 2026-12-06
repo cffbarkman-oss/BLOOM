@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./destination": {
+      "types": "./dist/src/destination.d.ts",
+      "default": "./dist/src/destination.js"
     }
   },
   "files": [

@@ -452,7 +452,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_FRONTIER_F16` | `packages/frontier-gates/src/flags.ts:22` |
 | `BARK_FRONTIER_F17` | `packages/frontier-gates/src/flags.ts:23` |
 | `BARK_FRONTIER_PROFILE` | `packages/auth/src/binding-store-file.ts:20`, `packages/auth/src/telegram-binding.ts:26`, `packages/auth/test/binding-store-file.test.ts:24`, `packages/auth/test/persistence.synthetic.test.ts:31`, `packages/auth/test/persistence.synthetic.test.ts:35`, `packages/auth/test/persistence.synthetic.test.ts:8`, `packages/auth/test/telegram-binding.test.ts:22`, `packages/frontier-gates/src/profile.ts:11`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:10`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:32`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:39`, `packages/launch/src/fees.ts:30`, `packages/launch/test/fee-basis.synthetic.test.ts:23`, `packages/launch/test/fee-basis.synthetic.test.ts:25`, `packages/launch/test/fee-basis.synthetic.test.ts:28`, `packages/launch/test/fee-basis.synthetic.test.ts:29`, `packages/launch/test/fee-basis.synthetic.test.ts:6`, `packages/launch/test/launch.test.ts:27`, `packages/venues/src/jupiter-swap-v2.ts:201`, `packages/venues/test/providers.test.ts:22` |
-| `BARK_LOCALNET` | `packages/frontier-localnet/src/harness.localnet.ts:17` |
+| `BARK_LOCALNET` | `packages/frontier-localnet/src/harness.localnet.ts:17`, `packages/frontier-settlement/src/destination.localnet.ts:21`, `packages/frontier-settlement/test/destination.synthetic.test.ts:10`, `packages/frontier-settlement/test/destination.synthetic.test.ts:11`, `packages/frontier-settlement/test/destination.synthetic.test.ts:18`, `packages/frontier-settlement/test/destination.synthetic.test.ts:19` |
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:139`, `packages/telemetry/test/observability.synthetic.test.ts:183`, `packages/telemetry/test/observability.synthetic.test.ts:185`, `packages/telemetry/test/observability.synthetic.test.ts:191`, `packages/telemetry/test/observability.synthetic.test.ts:192` |
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:14`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
@@ -472,7 +472,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs:43` |
-| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:135`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:148`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72`, `scripts/cli-check.mjs:36` |
 | `TZ` | `scripts/cli-check.mjs:36` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
@@ -979,6 +979,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-reconcile/src/journal.synthetic.ts](../../packages/frontier-reconcile/src/journal.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
 | [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |
+| [packages/frontier-settlement/src/destination.localnet.ts](../../packages/frontier-settlement/src/destination.localnet.ts) | `JSON.stringify` |
 | [packages/frontier-solana/src/conduct.ts](../../packages/frontier-solana/src/conduct.ts) | `validateFees` |
 | [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments`, `decodeRaydiumInstruction` |
 | [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `validateReportProvenance`, `validateWindowProvenance` |

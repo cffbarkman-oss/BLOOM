@@ -227,3 +227,8 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-wallet/ | ed6b1f38e988f818ae33bf886454fb899797ac904a6baf89f2be7a91533e641f | self | A37 scoped localnet receipt rehearsal | frontier review: pending |
 | whole:packages/frontier-localnet/ | c5b615f32e664c8c43e57ac703abf1670d99d495ad716a1d923d2bb75e71d8d4 | self | A37 scoped localnet receipt rehearsal | frontier review: pending |
 | whole:programs/bark-wallet-receipt/ | 7450e6466825eee1b20122b2de60e77f77f1144ef86f5bdb66293f592564a265 | self | A37 scoped localnet receipt rehearsal | frontier review: pending |
+| whole:packages/frontier-settlement/ | 126b79e388f5d14617a42ebf518aceb965d7e7e2f38d093d3ec9893ea00b5d3e | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
+| whole:programs/bark-settlement/ | 945bc464625f77d4091d6807ea26a49346f77a4c71328caa95a341c92081e762 | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
+| whole:packages/frontier-migration/ | efbad700a9fbc49f648350afe6027ce9148b9e7235b033c0136e5b5b58529922 | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
+| whole:packages/frontier-localnet/ | e88fd2f0a526665fa11aff5c53fe56612bb77aad566d3c8c9f1891faa7447383 | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
+| whole:programs/bark-liquidity-controller/ | a72f35ff04329016da3f9e104de270c2a8308b17c59057f1d00b7539659629af | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |

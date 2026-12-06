@@ -49,6 +49,7 @@ Q10 limits network scope. Q11, Q12, Q15, Q16 and Q17 grant no additional behavio
 | [A12b](../handoff/astra-A12b-f7-immutable-controller-localnet.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | Sealed localnet admission and partial synthetic prefix witnesses only. Production authority and independent review remain open. |
 | [A13](../handoff/astra-A13-f8-migration.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION | STOP before runtime use. The A14 fee destination and rights contract is missing. |
 | [A13b](../handoff/astra-A13b-f8-coordinator-deny-default.md) | ASSUME-Q01-CANDIDATE-PATHS, ASSUME-Q01-CONFIG-A, ASSUME-Q01-CANDIDATE-A-PROTECTION | Synthetic coordinator only. Native ports deny both candidates. |
+| [A14c](../handoff/astra-A14c-f10-localnet-segregated-settlement.md) | ASSUME-SETTLEMENT-OPTION-3, ASSUME-Q03-SYNTHETIC-FEE-SHEET | Synthetic localnet settlement and F5 reconciliation only. G8 open. |
 | [A14](../handoff/astra-A14-f10-onchain-settlement.md) | ASSUME-SETTLEMENT-OPTION-3, ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q06-UNASSIGNED | STOP at funding proof. Neither candidate supplies qualified segregated backing for a creator payout. |
 | [A15](../handoff/astra-A15-f11-conduct-mev.md) | ASSUME-Q04-NONE | Offline conduct measurement. All F6 control selections require written Q04 and G8 review. |
 | [A16](../handoff/astra-A16-f14-compliance.md) | ASSUME-Q05-DENY-EFFECTFUL | Synthetic terms, retention review and F9 rehearsal gating. Sol 60 and complete effect coverage are outstanding. |

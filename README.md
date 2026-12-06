@@ -64,6 +64,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/frontier-localnet](packages/frontier-localnet) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | @bark/frontier-gates, @bark/solana |
 | [@bark/frontier-migration](docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | @bark/frontier-gates, @bark/projection |
 | [@bark/frontier-reconcile](docs/packages/frontier-reconcile/README.md) | Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards. | @bark/frontier-gates, @bark/frontier-fees, @bark/lifecycle |
+| [@bark/frontier-settlement](packages/frontier-settlement) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | @bark/frontier-gates, @bark/frontier-migration |
 | [@bark/frontier-solana](docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | @bark/frontier-gates, @bark/projection |
 | [@bark/frontier-wallet](docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance |
 | [@bark/harness](packages/harness) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | none |
@@ -148,7 +149,7 @@ npm run build
 npm test
 ~~~
 
-All 3920 tests run offline. No API keys, no RPC endpoint, no network.
+All 3921 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

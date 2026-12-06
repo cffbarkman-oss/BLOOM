@@ -1,55 +1,8 @@
 // MIT. Synthetic localnet controller. Legacy loader input ABI, no linked SDK.
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef unsigned long u64;
-typedef struct { u8 bytes[32]; } Key;
-typedef struct {
-    const Key *key;
-    u64 *lamports;
-    u64 len;
-    u8 *data;
-    const Key *owner;
-    u64 rent_epoch;
-    u8 signer, writable, executable;
-} Account;
-typedef struct { const Key *key; u8 writable, signer; } Meta;
-typedef struct { const Key *program; Meta *accounts; u64 count; u8 *data; u64 len; } Instruction;
-typedef struct { const void *ptr; u64 len; } Slice;
-extern u64 sol_invoke_signed_c(const Instruction *, Account *, u64, const Slice *, u64);
-extern u64 sol_create_program_address(const Slice *, u64, const Key *, Key *);
-
-static const Key token = {{6,221,246,225,215,101,161,147,217,203,225,70,206,235,121,172,28,180,133,237,95,91,55,145,58,140,245,133,126,255,0,169}};
-static const Key loader = {{2,168,246,145,78,136,161,176,226,16,21,62,247,99,174,43,0,194,185,61,22,193,36,210,192,83,122,16,4,128,0,0}};
-
-typedef struct {
-    u64 initialized, remaining, floor;
-    Key position, principal_mint, fees, fee_mint, intake, intake_owner;
-    u8 bump, synthetic, profile_test, cluster_localnet;
-} State;
-static int same(const void *left, const void *right) {
-    const u8 *a = left, *b = right;
-    for (int i = 0; i < 32; ++i) if (a[i] != b[i]) return 0;
-    return 1;
-}
-static u64 word(const void *p) { u64 n; __builtin_memcpy(&n, p, 8); return n; }
-static u32 tag(const void *p) { u32 n; __builtin_memcpy(&n, p, 4); return n; }
-static int plain(const Account *a, const Key *mint, const Key *owner) {
-    return same(a->owner, &token) && a->len == 165 && same(a->data, mint)
-        && same(a->data + 32, owner) && a->data[108] == 1
-        && !tag(a->data + 72) && !tag(a->data + 109) && !tag(a->data + 129);
-}
-static int fixed_mint(const Account *a) {
-    return same(a->owner, &token) && a->len == 82 && a->data[45] == 1
-        && !tag(a->data) && !tag(a->data + 46);
-}
-static u64 transfer(Account *a, u64 n, int from, int to, int signer, u64 amount, Slice *seeds) {
-    u8 data[9] = {3}; // Legacy SPL Transfer
-    __builtin_memcpy(data + 1, &amount, 8);
-    Meta accounts[] = {{a[from].key,1,0},{a[to].key,1,0},{a[signer].key,0,1}};
-    Instruction ix = {&token, accounts, 3, data, sizeof(data)};
-    Slice group = {seeds, 2};
-    return sol_invoke_signed_c(&ix, a, n, &group, seeds ? 1 : 0);
-}
+#include "token.localnet.h"
+#ifdef BARK_SETTLEMENT_FIXTURE
+static const Key settlement_program = {{44,67,178,107,8,113,239,112,35,46,249,165,23,112,63,246,242,24,236,139,103,186,212,187,17,170,200,215,171,27,200,150}};
+#endif
 // Common accounts: state, executable, ProgramData, custody authority, SPL Token.
 // All instruction accounts are distinct. A state signer consents to the initial
 // synthetic fee lot and can later move the position only between equivalent vaults.
@@ -98,6 +51,30 @@ static u64 process(Account *a, u64 n, u8 *d, u64 len, const Key *id) {
         s->position=*a[6].key;
         return transfer(a,n,5,6,3,qty,seeds);
     }
+#ifdef BARK_SETTLEMENT_FIXTURE
+    // Collect into the original sealed intake before forwarding those same units.
+    if (d[0] == 3 && n == 12 && len == 10) {
+        u64 qty = word(d+2);
+        Slice intake[] = {{"intake",6},{a[0].key,32},{d+1,1}};
+        Key derived;
+        if (!qty || qty > s->remaining || !same(a[5].key,&s->fees)
+            || !plain(&a[5],&s->fee_mint,&authority) || !same(a[6].key,&s->intake)
+            || !plain(&a[6],&s->fee_mint,&s->intake_owner)
+            || sol_create_program_address(intake,3,id,&derived)
+            || !same(a[7].key,&derived) || !same(&derived,&s->intake_owner)
+            || !same(a[8].key,&settlement_program) || !a[8].executable) return 11;
+        s->remaining -= qty;
+        if (transfer(a,n,5,6,3,qty,seeds)) return 12;
+        // state, project, vault authority, token, vault, intake, intake PDA
+        Meta metas[] = {{a[9].key,1,0},{a[0].key,0,0},{a[11].key,0,0},
+            {a[4].key,0,0},{a[10].key,1,0},{a[6].key,1,0},{a[7].key,0,1}};
+        u8 data[9] = {1};
+        __builtin_memcpy(data+1,&qty,8);
+        Instruction ix = {&settlement_program,metas,7,data,sizeof(data)};
+        Slice group = {intake,3};
+        return sol_invoke_signed_c(&ix,a,n,&group,1);
+    }
+#endif
     return 10;
 }
 

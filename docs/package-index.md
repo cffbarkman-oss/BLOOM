@@ -58,6 +58,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-localnet](../packages/frontier-localnet/README.md) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | 3 | @bark/frontier-gates, @bark/solana | - |
 | [@bark/frontier-migration](../docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | 25 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-reconcile](../docs/packages/frontier-reconcile/README.md) | Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards. | 25 | @bark/frontier-gates, @bark/frontier-fees, @bark/lifecycle | - |
+| [@bark/frontier-settlement](../packages/frontier-settlement/README.md) | Localnet-only synthetic fee-vault reconciliation and F10 destination assessment. | 1 | @bark/frontier-gates, @bark/frontier-migration | - |
 | [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 17 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 17 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |
 | [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
@@ -98,7 +99,7 @@ checks coverage and required sections for both locations.
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 20 | @bark/api, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 18 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 67 packages, 3920 tests.
+**Totals:** 68 packages, 3921 tests.
 
 ## Package READMEs
 
@@ -593,7 +594,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/frontier-localnet` ([src/index.ts](../packages/frontier-localnet/src/index.ts))
   - Types only from [src/harness.localnet.ts](../packages/frontier-localnet/src/harness.localnet.ts): `LocalEvidence`.
 - `@bark/frontier-localnet/test` ([src/harness.localnet.ts](../packages/frontier-localnet/src/harness.localnet.ts))
-  - Declared: `LocalEvidence`, `ToolchainUnavailable`, `checkProgramArgs`, `findValidator`, `mint`, `signer`, `start`, `token`.
+  - Declared: `LocalEvidence`, `ToolchainUnavailable`, `checkProgramArgs`, `findValidator`, `mint`, `settlementFixtureId`, `signer`, `start`, `token`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -607,6 +608,8 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/frontier-migration` ([src/index.ts](../packages/frontier-migration/src/index.ts))
   - Types only from [src/destination.ts](../packages/frontier-migration/src/destination.ts): `FeeDestinationPort`, `RightsContract`.
+- `@bark/frontier-migration/destination` ([src/destination.ts](../packages/frontier-migration/src/destination.ts))
+  - Declared: `DenyByDefaultFeeDestination`, `FeeDestinationPort`, `RightsContract`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 
@@ -620,6 +623,21 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 - `@bark/frontier-reconcile` ([src/index.ts](../packages/frontier-reconcile/src/index.ts))
   - Types only from [src/model.synthetic.ts](../packages/frontier-reconcile/src/model.synthetic.ts): `SyntheticOutcome`.
+
+**Frontier stubs / TODOs:** No direct registered markers.
+
+### @bark/frontier-settlement
+
+**Purpose:** Localnet-only synthetic fee-vault reconciliation and F10 destination assessment.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/frontier-settlement` ([src/index.ts](../packages/frontier-settlement/src/index.ts))
+  - Types only from [src/destination.localnet.ts](../packages/frontier-settlement/src/destination.localnet.ts): `LocalSettlementReceipt`.
+- `@bark/frontier-settlement/localnet` ([src/destination.localnet.ts](../packages/frontier-settlement/src/destination.localnet.ts))
+  - Declared: `LocalSettlementReceipt`, `localFeeDestination`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 

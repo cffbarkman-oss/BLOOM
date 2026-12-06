@@ -695,6 +695,7 @@ Round-2 rebase note: the rows for the round-1 Astra frontier files (`packages/fr
 | `nonstore` | `scripts/frontier/devnet-meteora.mjs` | `f8c14bb9ce24b24d-fecda5acdad7d7b4-4d5a2bdef2705fe7-858441f099b06366` |
 | `nonstore` | `scripts/frontier/localnet-wallet.mjs` | `23135f9d9566dd72-592174d0aa778cf9-d680e5c2ca3309e3-e4fda978cf74dde5` |
 | `nonstore` | `packages/frontier-liquidity/src/controller.synthetic.ts` | `088e770fb4650931-c2684a51e75629d7-7db32b4f4d6bbf32-ff9784b74c82198a` |
+| `nonstore` | `packages/frontier-settlement/src/destination.localnet.ts` | `8d581bbe97599915-6654c9df5ef58a7b-e28e6ef62cb99597-2652dc0a95a955d1` |
 | `execution` | `packages/frontier-migration/src/coordinator.synthetic.ts` | `7f68fad4e0d11e68-30b57b6d13b17ac0-7f890c80241ef2e1-4280e3866e3cc8df` |
 | `nonstore` | `packages/frontier-curve/src/calibration.synthetic.ts` | `8f3fb9183e7a11ba-522d3fccab81cc49-9d4907127137928d-5d35629f245d1cd6` |
 | `support` | `packages/frontier-ledger/src/payment-review.synthetic.ts` | `7a34c598e8a2e0d8-a6a950abc5da1ad7-dacc00b9e02ce712-77f9b6e448e0a5ca` |
@@ -719,3 +720,5 @@ storage and retention review stays open.
 A20b constructs one test-profile synthetic listing case in memory at preview startup. Only the decision, appeal and review times, outcomes and asset identity reach the archive reader. Market-listing visibility and retention review remain open.
 
 A30 stores synthetic return-control IDs and scroll offsets in a page-local map cleared on scope invalidation. Browser history receives a numeric lookup key. R2 fixture envelopes, profile labels, read errors and retry counters live in the mounted panel. The existing display-density preference remains the only localStorage value.
+
+A14c retains the synthetic comparison contract in the local test port until the fixture releases it. Its temporary set checks collection identifiers for duplicates.

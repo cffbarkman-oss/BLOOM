@@ -155,6 +155,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A13](astra-A13-f8-migration.md) | 2026-12-04 | `52f31e9` | 2,657 / 2,571 / 86 / 0 | STOP — the A14 fee destination and rights contract is missing. |
 | [astra-A13b](astra-A13b-f8-coordinator-deny-default.md) | 2026-12-05 | `9754aa2` | 3,839 / 3,704 / 135 / 0 | pass-with-limitations — synthetic migration, external observation and crash recovery are implemented. Native F6/F7 evidence, a qualified F10 binding and independent G7 review remain outstanding. |
 | [astra-A14](astra-A14-f10-onchain-settlement.md) | 2026-12-04 | `4204b40` | 2,657 / 2,571 / 86 / 0 | STOP — neither candidate route supplies a proved segregated funding lot for the creator payout. |
+| [astra-A14c](astra-A14c-f10-localnet-segregated-settlement.md) | 2026-12-06 | pending runner commit | 3,983 / 3,849 / 134 / 0 | pass-with-limitations — synthetic localnet settlement mechanics only. Funded use and independent G8 qualification remain open. |
 | [astra-A15](astra-A15-f11-conduct-mev.md) | 2026-12-04 | `a1c5e60` | 2,662 / 2,576 / 86 / 0 | pass — Implement the parts of F11 that do not need Q04: hypothesis and policy types, a |
 | [astra-A16](astra-A16-f14-compliance.md) | 2026-12-04 | `73ff9c9` | 2,667 / 2,581 / 86 / 0 | STOP — Q05 publication and retention rules await counsel. The required Sol 60, 69 and 74 integration contracts are absent at cafed1c. |
 | [astra-A16b](astra-A16b-f14-hooks-deny-all.md) | 2026-12-05 | `1e8c7e4` | 3,845 / 3,710 / 135 / 0 | pass-with-limitations — test-profile frontier effects use Sol 60. Direct recon publication and worker coverage, native F10 delivery, Q05 and independent G10 review remain open. |
@@ -184,7 +185,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A34](astra-A34-f7-f8-localnet-integration.md) | 2026-12-06 | `c875d19` | unknown / unknown / unknown / unknown | pass-with-limitations — the single-intent synthetic localnet scenario exercises controller custody and coordinator recovery. Native venue evidence, durable relay recovery and independent review remain open. |
 | [astra-A35](astra-A35-f7-reproducible-build-authority.md) | 2026-12-06 | `5a757c2` | 3,981 / 3,847 / 134 / 0 | pass-with-limitations — the immutable localnet deployment matched both clean builds. Independent packet review, external audit and production authority decisions remain open. |
 | [astra-A36](astra-A36-store-multiprocess-crash-harness.md) | 2026-12-06 | `4c90368` | unknown / unknown / unknown / unknown | pass-with-limitations — both synthetic crash workloads passed. Independent G3 and G5 review and operational database qualification remain open. |
-| [astra-A37](astra-A37-f9-wallet-localnet-e2e.md) | 2026-12-06 | pending runner commit | unknown / unknown / unknown / unknown | pass-with-limitations — the scripted external wallet exercises scoped signing on a private validator. Q02 and independent G8 qualification remain open. |
+| [astra-A37](astra-A37-f9-wallet-localnet-e2e.md) | 2026-12-06 | `812b4da` | unknown / unknown / unknown / unknown | pass-with-limitations — the scripted external wallet exercises scoped signing on a private validator. Q02 and independent G8 qualification remain open. |
 
 ## Skip records
 
