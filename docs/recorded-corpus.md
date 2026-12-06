@@ -1,9 +1,18 @@
-# Public devnet transaction corpus (F2 / F6)
+# Public devnet transaction corpus (F2 / F6 / F15)
 
-**Corpus: not captured.** Wave 3 prompt 80 has no configured RPC URL or
-capture opt-in in this session. No endpoint was contacted and no recorded
-fixture or manifest is committed. Tests exercise the tooling with invented
-RPC replies in temporary directories only.
+**Corpus: partially captured; not admitted to Git.** Wave 3 prompt 80 had
+no configured RPC URL or capture opt-in. On 2026-12-06, S101 ran the
+existing tool against the official, unauthenticated public devnet root.
+The offline schema and manifest gate accepted 423 real recorded
+observations; all four candidate histories stopped before the requested
+bound on repeated RPC or observation failures. The unchanged repository
+secret scan rejected signature and digest-shaped lines in the captures.
+The original manifest-bound files are held outside the repository pending
+scoped reviewer/runner acceptance and third-party data permission (Q05);
+there is no committed recorded corpus. Tests remain offline and use
+invented RPC replies in temporary directories only. See the
+[S101 handoff](handoff/wave4-101-devnet-corpus-capture-run.md) for the
+capture interval, retries, validation and remaining admission requirements.
 
 This is a manual read-only collection extension to
 [prompt 58's single-signature capture](recorded-fixtures.md), intended to
@@ -105,6 +114,30 @@ unchanged: public signature references can resemble secrets and require
 scoped, exact-line review before a real capture is eligible for commit.
 Never automatically suppress that scan or commit an RPC URL with credentials.
 
+### Repository size budget and external artifacts
+
+The no-argument offline fixture gate (also part of `npm run check`)
+requires **strictly less than 50 MB (50,000,000 bytes)** of logical file
+content under `fixtures/recorded/devnet/`, including direct recorded
+fixtures, program wrappers and manifests. File whitespace counts; neither
+compression nor per-program quotas reduce this aggregate budget. A corpus
+exactly at or above the limit is rejected before record parsing. The
+existing per-file limit and schema checks still apply, and an absent corpus
+is not evidence of coverage.
+
+Larger captures belong in a separate, permission-reviewed release artifact,
+not Git. Stop the writer, preserve complete manifest-bound program
+directories with their recorded filenames and profiles, and validate each
+directory by supplying its `manifest.recorded.json` path to the existing
+fixture checker. Record the release reference, artifact SHA-256, uncompressed
+byte count, per-program manifest hashes, capture interval, class counts and
+duplicate-signature inventory in the documentation. Do not silently trim,
+relabel, or merge observations to fit the in-tree budget. The release
+artifact also requires the same secret review and approved third-party data
+purpose, retention and redistribution scope; no artifact is published by
+this workflow. The existing public devnet opt-in and mainnet denial remain
+unchanged.
+
 ### Candidate identities and classification sources
 
 The referenced `docs/frontier/F6-METEORA-IDL-DIFF.md` is not on this
@@ -205,17 +238,41 @@ assert a threshold met.
 
 ### Capture count versus F2 thresholds
 
-The session has no observations from any of the candidates. The figures
-below are **unavailable**, not estimates or zero-valued observations.
-The thresholds are per selected pinned configuration family/path, not
-pooled program counts.
+S101's bounded attempts on 2026-12-06 retained the following **partial,
+third-party, non-synthetic devnet observations** before their first
+unresolved cursor. These counts refer only to validated files captured
+during 07:20:44–07:43:28 UTC, not to the admitted Git corpus, a complete
+history or a selected pinned configuration family/path. A zero in an
+observed class is a count of labels in those files, not evidence of no
+such executions. For LaunchLab no transaction observation was admitted
+and the class counts and slot range are unavailable.
 
-| Candidate | Buy/sell witness count vs ≥100 successful final fills | Migrate witness count vs ≥20 successful migrations | Failed witness count vs ≥30 negative cases | Create / unknown |
-| --- | --- | --- | --- | --- |
-| Meteora DBC | Not captured; direction unavailable | Not captured | Not captured | Not captured |
-| Meteora DAMM v2 | Not captured; direction unavailable | Not captured | Not captured | Not captured |
-| Raydium LaunchLab | Not captured | Not captured | Not captured | Not captured |
-| Raydium CPMM | Not captured; direction unavailable | Not captured | Not captured | Not captured |
+| Candidate | Captured records | Buy / sell witnesses vs ≥100 final fills | Migrate witnesses vs ≥20 migrations | Failed witnesses vs ≥30 negative cases | Create / unknown | Inclusive observed slots |
+| --- | ---: | --- | --- | --- | --- | --- |
+| Meteora DBC | 3 | 0 / 0; direction unavailable | 0 | 0 | 0 / 3 | 530019075–530025185 |
+| Meteora DAMM v2 | 315 | 0 / 0; direction unavailable | 0 | 0 | 1 / 314 | 530009823–530026244 |
+| Raydium LaunchLab | 0 retained | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
+| Raydium CPMM | 105 | 0 / 0; direction unavailable | 0 | 0 | 0 / 105 | 530021069–530026433 |
+
+Across the four directories (including LaunchLab's empty manifest), the
+schema gate validated 423 records, 423 distinct public signature
+references, no within-program or cross-program duplicates, all wrapper,
+nested fixture and manifest recorded/non-synthetic markers, and 4,384,998
+file bytes including manifests. Each nested fixture lacks historical
+account-data hashes and provider integer observations. Discovery's class
+labels include one create witness and 422 unknowns; none is a qualified
+fill, migration or negative execution. The global shape scan reported
+893 matches (846 typed public signature lines, 44 digest field lines and
+3 omitted-payload digest markers). Scope review is required even for
+public references; the scan was not modified or suppressed. The captured
+files are not admitted in the repository or published as a release.
+
+The F15 calibration report, run in its test profile with these recorded
+files present, saw 318 DBC–DAMM and 105 LaunchLab–CPMM candidates; both
+recorded intakes were unqualified, with zero admitted calibration cases.
+The separate four synthetic calibration cohorts are not real evidence.
+The capture cannot resolve missing bound intent/prestate, provider
+integers, or DAMM v2 pause-layout qualification.
 
 No F2 threshold is established. Even after collection, raw class counts
 cannot prove per-family qualification: execution-time deployed program

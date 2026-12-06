@@ -12,6 +12,8 @@ const corpus = fileURLToPath(new URL("../fixtures/recorded", import.meta.url));
 const clusters = new Set(schema.properties.cluster.enum);
 export const maxFileBytes = 8 * 1024 * 1024;
 export const recordedManifestFilename = "manifest.recorded.json";
+const maxDevnetCorpusBytes = 50_000_000;
+const devnetBudgetMessage = "devnet corpus must be under 50 MB (50,000,000 bytes)";
 const vocabulary = new Set([
   "$schema", "$id", "$defs", "$ref", "description", "type", "const", "enum",
   "required", "properties", "additionalProperties", "items", "minItems",
@@ -325,6 +327,15 @@ function corpusEntries() {
     reject("$", "unreadable or nonregular recorded corpus");
   }
   const files = [];
+  let devnetBytes = 0;
+  // Count logical file bytes, including manifest bytes and JSON whitespace,
+  // before reading or parsing any records. The limit is global, not per program.
+  function countDevnetFile({ size }) {
+    if (!Number.isSafeInteger(size) || size < 0 || size >= maxDevnetCorpusBytes - devnetBytes) {
+      reject("$", devnetBudgetMessage);
+    }
+    devnetBytes += size;
+  }
   for (const entry of readdirSync(corpus).sort()) {
     if (!clusters.has(entry)) reject("$", "unexpected recorded corpus cluster entry");
     const directory = join(corpus, entry);
@@ -333,11 +344,15 @@ function corpusEntries() {
       const path = join(directory, name);
       const info = lstatSync(path);
       if (info.isDirectory() && entry === "devnet" && isAddress(name)) {
+        for (const member of readdirSync(path).sort()) {
+          countDevnetFile(ordinaryEntry(join(path, member), false));
+        }
         files.push({ path, programId: name });
         continue;
       }
-      ordinaryEntry(path, false);
+      const fileInfo = ordinaryEntry(path, false);
       if (!name.endsWith(".recorded.json") || name.includes(".synthetic.")) reject("$", "unexpected recorded corpus file");
+      if (entry === "devnet") countDevnetFile(fileInfo);
       files.push({ path });
     }
   }
@@ -384,8 +399,10 @@ async function main(args) {
       }
     }
     if (!process.exitCode) console.log("checked " + count + " recorded fixture(s) offline (shape and integrity, not parity)");
-  } catch {
-    console.error("recorded fixture corpus rejected");
+  } catch (error) {
+    // Only the fixed budget diagnostic is safe to expose here; other errors
+    // may carry filesystem paths or untrusted values.
+    console.error(error?.message === "$: " + devnetBudgetMessage ? devnetBudgetMessage : "recorded fixture corpus rejected");
     process.exitCode = 1;
   }
 }

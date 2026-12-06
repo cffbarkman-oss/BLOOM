@@ -374,3 +374,34 @@ test("aggregate validator discovers nested devnet corpora and validates explicit
   rmSync(unrecognized, { recursive: true, force: true });
   assert.equal(run().status, 0);
 });
+
+test("aggregate validator enforces the strict 50 MB devnet budget across records and program manifests", t => {
+  const root = tempRoot(t);
+  const run = copiedGate(root);
+  const directory = programDir(root);
+  const records = Array.from({ length: 7 }, (_, index) => record(index + 4));
+  const writePaddedJson = (path, value, size) => {
+    // Trailing whitespace is valid JSON but still costs bytes in the repository.
+    const json = JSON.stringify(value);
+    writeFileSync(path, json + " ".repeat(size - Buffer.byteLength(json)), "utf8");
+  };
+  for (const value of records) {
+    writePaddedJson(join(directory, corpusRecordFilename(value.fixture.signature)), value, 7_000_000);
+  }
+  writePaddedJson(join(directory, "manifest.recorded.json"), makeManifest(address, records), 499_999);
+  const other = Object.keys(candidatePrograms).find(programId => programId !== address);
+  const otherManifest = join(programDir(root, other), "manifest.recorded.json");
+  const emptyManifest = makeManifest(other, []);
+  writePaddedJson(otherManifest, emptyManifest, 500_000);
+
+  // Individual files respect the per-file limit. Total: 49,999,999 bytes.
+  const under = run();
+  assert.equal(under.status, 0, under.stderr);
+  assert.match(under.stdout, /checked 7 recorded fixture/);
+  for (const size of [500_001, 500_002]) {
+    writePaddedJson(otherManifest, emptyManifest, size);
+    const rejected = run();
+    assert.equal(rejected.status, 1, "at or above the repository budget must be rejected");
+    assert.match(rejected.stderr, /devnet corpus must be under 50 MB/);
+  }
+});

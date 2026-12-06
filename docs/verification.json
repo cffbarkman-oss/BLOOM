@@ -67,8 +67,8 @@
     },
     {
       "command": "node scripts/check-recorded-fixtures.mjs",
-      "proves": "recorded fixtures and devnet program corpora conform to closed schemas, paths, discriminator witnesses, manifest membership and counts, integrity digests and secret-shape checks",
-      "fails": "an invalid or misplaced fixture, suspicious data, inconsistent classification, digest or manifest, or inaccessible corpus"
+      "proves": "recorded fixtures and devnet program corpora conform to closed schemas, paths, discriminator witnesses, manifest membership and counts, integrity digests and secret-shape checks; aggregate devnet file bytes are strictly below 50 MB",
+      "fails": "an invalid or misplaced fixture, suspicious data, inconsistent classification, digest or manifest, inaccessible corpus, or devnet corpus at or above 50,000,000 bytes"
     },
     {
       "command": "node --test --test-reporter=tap scripts/capture-tx.synthetic.test.mjs scripts/discover-tx.synthetic.test.mjs scripts/devnet-programs.synthetic.test.mjs scripts/recorded-corpus.synthetic.test.mjs",
