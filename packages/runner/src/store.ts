@@ -13,7 +13,7 @@
  * not coordinate overlapping writers. Readers refresh the append-only path without writing to it.
  */
 
-import { appendFileSync, closeSync, constants, fstatSync, mkdirSync, openSync, readFileSync,
+import { appendFileSync, closeSync, constants, fstatSync, mkdirSync, openSync,
   readSync, statSync, type BigIntStats } from "node:fs";
 import { dirname } from "node:path";
 import { createHash, type Hash } from "node:crypto";
@@ -108,9 +108,10 @@ function decode(value: unknown): EventEnvelope {
   };
 }
 
-// A refresh observes a bounded, stable file image. The startup load and writer recovery
-// retain their existing full-journal behavior; a running reader must not block on unlimited growth.
+// A running reader must not block on unlimited growth. Startup/recovery may scan the
+// whole journal, but need only a fixed read buffer and the longest individual row.
 const MAX_REFRESH_BYTES = 16 * 1024 * 1024;
+const REPLAY_CHUNK_BYTES = 1024 * 1024;
 type FileStamp = BigIntStats | null;
 
 function fileStamp(path: string): FileStamp {
@@ -176,15 +177,17 @@ export class FileEventStore {
         this.stamp = null;
         this.verifiedHash = createHash("sha256");
       } else {
-        if (!before.isFile()) throw Object.assign(new Error("event store is not a regular file"),
-          { code: before.isDirectory() ? "EISDIR" : "EINVAL" });
-        const content = readFileSync(path);
-        if (sameStamp(before, fileStamp(path))) {
-          this.load(content.toString("utf8"));
+        const replay = this.readReplay(before);
+        if (replay !== undefined) {
+          this.view = replay.view;
           this.stamp = before;
-          this.verifiedHash = createHash("sha256").update(content);
+          this.verifiedHash = replay.hash;
           // Defer tail recovery until the next append so read-only opens remain read-only.
-          this.writeUncertain = content.length > 0 && content.at(-1) !== 10;
+          this.writeUncertain = replay.unterminated;
+          const conflicts = this.view.conflictingRows;
+          if (conflicts > 0) {
+            process.emitWarning(`FileEventStore ignored ${conflicts} conflicting persisted duplicate event(s); kept first occurrence.`);
+          }
         } else {
           // Never publish an unstable startup image as a verified snapshot. Recheck on read.
           this.stale = true;
@@ -251,12 +254,12 @@ export class FileEventStore {
         }
       }
       if (previousHash !== undefined && !this.writeUncertain) {
-        const delta = this.parse(content.subarray(prefixLength).toString("utf8"), this.view);
+        const delta = this.parse(content.subarray(prefixLength).toString("utf8").split("\n"), this.view);
         this.applyDelta(delta);
       } else {
         // First observation, lost stamp, or healed unterminated tail: rebuild the bounded
         // candidate. No partial parse is published until the captured image is stable.
-        const candidate = this.parse(content.toString("utf8"));
+        const candidate = this.parse(content.toString("utf8").split("\n"));
         if (this.view.newestEventTime !== null &&
             (candidate.newestEventTime === null || candidate.newestEventTime < this.view.newestEventTime)) {
           this.stale = true;
@@ -413,9 +416,9 @@ export class FileEventStore {
     else view.malformedExtent = true;
   }
 
-  private parse(content: string, prior?: EventView): EventView {
+  private parse(lines: Iterable<string>, prior?: EventView): EventView {
     const view = eventView();
-    for (const line of content.split("\n")) {
+    for (const line of lines) {
       if (line.trim().length === 0) continue;
       let raw: unknown;
       let event: EventEnvelope;
@@ -484,38 +487,74 @@ export class FileEventStore {
     this.view.readHistory.prepare(affectedMints);
   }
 
-  private load(content: string, recovering = false): void {
-    // An uncertain append may have committed some complete rows. Rebuild the same validated
-    // snapshot as a fresh reader to avoid counting the same corrupt row/conflict twice.
-    this.view = this.parse(content);
-    const conflicts = this.view.conflictingRows;
-    if (!recovering && conflicts > 0) {
-      process.emitWarning(`FileEventStore ignored ${conflicts} conflicting persisted duplicate event(s); kept first occurrence.`);
-    }
+  /** Scan exactly one observed journal generation. Byte-level newline splitting preserves
+   * UTF-8 even when a multibyte character spans reads. Carry only the unfinished record,
+   * and hash the actual bytes (including malformed records and an unterminated tail).
+   * The retained event view itself still scales with accepted events and index entries.
+   */
+  private readReplay(before: BigIntStats): { view: EventView; hash: Hash; unterminated: boolean } | undefined {
+    if (!before.isFile()) throw Object.assign(new Error("event store is not a regular file"),
+      { code: before.isDirectory() ? "EISDIR" : "EINVAL" });
+    const fd = openSync(this.path, constants.O_RDONLY | constants.O_NONBLOCK);
+    try {
+      if (!sameStamp(before, fstatSync(fd, { bigint: true }))) return undefined;
+      const hash = createHash("sha256");
+      let remaining = before.size;
+      let unterminated = false;
+      function* lines(): Generator<string> {
+        const buffer = Buffer.allocUnsafe(REPLAY_CHUNK_BYTES);
+        let pending: Buffer[] = [];
+        while (remaining > 0n) {
+          const bytes = readSync(fd, buffer, 0, Number(remaining < BigInt(buffer.length) ? remaining : BigInt(buffer.length)), null);
+          if (bytes === 0) return;
+          remaining -= BigInt(bytes);
+          const chunk = buffer.subarray(0, bytes);
+          hash.update(chunk);
+          let start = 0;
+          for (let end = chunk.indexOf(10); end >= 0; end = chunk.indexOf(10, start)) {
+            if (pending.length === 0) yield chunk.toString("utf8", start, end);
+            else {
+              pending.push(chunk.subarray(start, end));
+              yield Buffer.concat(pending).toString("utf8");
+              pending = [];
+            }
+            start = end + 1;
+          }
+          // The next read reuses buffer; only an unfinished row needs a surviving copy.
+          if (start < bytes) pending.push(Buffer.from(chunk.subarray(start)));
+        }
+        unterminated = pending.length > 0;
+        if (unterminated) yield Buffer.concat(pending).toString("utf8");
+      }
+      // Stage the view and all diagnostics until the file identity, length and times
+      // have been verified again. An unstable scan cannot establish current evidence.
+      const view = this.parse(lines());
+      if (remaining !== 0n || !sameStamp(before, fstatSync(fd, { bigint: true })) ||
+          !sameStamp(before, fileStamp(this.path))) return undefined;
+      return { view, hash, unterminated };
+    } finally { closeSync(fd); }
   }
 
   /** Recover both reopened unterminated tails and uncertain writes in this process. */
   private recoverWrite(): void {
-    let content: Buffer;
     const before = fileStamp(this.path);
-    try {
-      content = readFileSync(this.path);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      content = Buffer.alloc(0);
+    const replay = before === null
+      ? { view: eventView(), hash: createHash("sha256"), unterminated: false }
+      : this.readReplay(before);
+    if (replay === undefined || !sameStamp(before, fileStamp(this.path))) {
+      throw new Error("event store changed during replay; retry recovery");
     }
     // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
     // if this itself fails. Like normal appends, recovery assumes a single writer.
-    const separator = content.length > 0 && content.at(-1) !== 10;
-    if (separator) appendFileSync(this.path, "\n", "utf8");
-    this.load(content.toString("utf8"), true);
-    this.verifiedHash = createHash("sha256").update(content);
+    if (replay.unterminated) appendFileSync(this.path, "\n", "utf8");
+    this.view = replay.view;
+    this.verifiedHash = replay.hash;
     this.writeUncertain = false;
     if (before === null) {
       this.stamp = null;
       this.stale = false;
     } else {
-      this.rememberStamp(before, separator ? "\n" : "");
+      this.rememberStamp(before, replay.unterminated ? "\n" : "");
     }
   }
 

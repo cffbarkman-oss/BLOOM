@@ -424,7 +424,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (57)
+## Environment variable names (59)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -477,6 +477,8 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
 | `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
 | `BARK_RPC_URL` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/fetcher-rpc.mjs:14`, `scripts/program-drift.mjs:142`, `scripts/record-rpc.mjs:189` |
+| `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts:9` |
+| `BARK_SOAK_ENFORCE` | `packages/runner/test/ingest-soak.synthetic.test.ts:10` |
 | `BARK_VALIDATOR_BIN` | `packages/frontier-localnet/src/selection.ts:6` |
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:147`, `packages/wallet-tracking/src/store.ts:25` |
 | `E2E_RPC_URL` | `scripts/e2e.mjs:381` |
@@ -1102,7 +1104,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/runner/src/history-read.ts](../../packages/runner/src/history-read.ts) | `JSON.stringify` |
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |
-| [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `BigInt`, `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `decode`, `encode`, `parse` |
+| [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode`, `parse` |
 | [packages/search/src/search.ts](../../packages/search/src/search.ts) | `text`, `validateDocument` |
 | [packages/search/src/sources.ts](../../packages/search/src/sources.ts) | `JSON.stringify` |
 | [packages/series/src/index.ts](../../packages/series/src/index.ts) | `JSON.parse`, `parseSeries`, `parseTime` |
