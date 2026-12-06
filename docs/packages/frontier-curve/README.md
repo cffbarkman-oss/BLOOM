@@ -8,6 +8,12 @@ Replays synthetic final-fill, migration and refusal vectors for the two candidat
 
 The root exposes the ProviderFillAdapter and F1 EngineAdapter types. The F1 test engine supports both reserve policies and exposes a per-state finishing projection. Enabling F01 or F02 or loading a non-test profile requires Q01. Offline test composition uses internal modules and named assumptions.
 
+The internal test engine quotes both reserve policies in bigint base units. A preview retains the original side, mode and requested amount. For exact-in partial fills, `amountIn` is the consumed input and `unusedInput` is the unconsumed balance. A zero-output preview has `dust: true`. All quotes are provisional.
+
+`reserveStage` is the exact constant-product output at the consumed buy principal or sell token input. `rawFloor` floors that stage before inventory caps, exact-output limits or sell fees. `exactAmountOut` retains the separate fee-unrounded entitlement witness. For buys, `incrementalPrincipalExcess` subtracts the continuous cost of the delivered tokens from the consumed principal. For sells it is null.
+
+In Sol's capped integer example the stage is 25/2, the raw floor is 12 and the delivered amount is 10. The incremental excess is 2/3 quote unit. The cumulative terminal backing exceeds the target by 1. Both are disclosures under the test profile. Surplus disposition and production policy await Q01 and Q03.
+
 ## Stability
 
 Research fixtures only. Each path reports its own synthetic verdict. The recorded lane requires pinned deployment, coherent state and instruction evidence, independent predictions and review. S80 wrappers contain only a subset.
@@ -22,4 +28,4 @@ After the workspace build, run `node --test packages/frontier-curve/dist/test/*.
 
 Run `node scripts/frontier/f15-calibration.synthetic.mjs` to fit the synthetic A10b training windows and measure held-out error by route and direction. The command also checks S80 candidate manifests. The public paper model remains `reference-naive`.
 
-Use `BARK_LONG_PROPERTIES=1 node --test packages/frontier-curve/dist/test/*.test.js` for the 10,000-case F1 run per policy. The [F1 comparison](../../frontier/F1-POLICY-COMPARISON.md) records the synthetic A02 endpoints and per-trade gaps.
+Use `BARK_LONG_PROPERTIES=1 node --test packages/frontier-curve/dist/test/*.test.js` for the 12,000-case F1 run per policy (2,000 per seed). The [F1 comparison](../../frontier/F1-POLICY-COMPARISON.md) records the synthetic A02 endpoints and per-trade gaps.

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { importSnapshot, openHistory, restoreHistory } from "../src/replay.js";
 import { ClockRollback } from "../src/clock.js";
-import { claim, collection, grant, price, earning, matrix, occurrence, openSimulation, policy } from "./fixtures.synthetic.js";
+import { claim, collection, grant, price, direction, earning, matrix, occurrence, openSimulation, policy } from "./fixtures.synthetic.js";
 
 test("F13-ASTRA-001 direct session refuses a regressive sample before accruing", () => {
   let time = 10n;
@@ -116,5 +116,31 @@ test("1,000 seeded schedules fence writes and reads across recovery", () => {
       assert.equal(artifact.synthetic, true);
       assert.equal(artifact.lane, "synthetic");
     }
+  }
+});
+
+test("R3-G5-002 funded zero-weight closure preserves the pool across replay", () => {
+  for (const [periodSeconds, thresholdCents, noticeSeconds] of [[86400n, 500n, 604800n], [43200n, 750n, 172800n]]) {
+    const p = { ...policy([direction("pool", 1000000n, "holder-pool")]), periodSeconds, thresholdCents, noticeSeconds };
+    const now = () => periodSeconds;
+    const h = openHistory(p, now, matrix);
+    assert.equal(h.append({ kind: "collect", args: [collection(13n)] }), "accepted");
+    assert.equal(h.append({ kind: "accrue", args: [earning(13n)] }), "accepted");
+    const coverage = { synthetic: true as const, project: "P", mint: "M", earningsComplete: true,
+      complete: true, supply: 5n, start: 0n, end: periodSeconds, transfers: [], excludedOwners: ["pool"],
+      accounts: [{ id: "p", owner: "pool", opening: 5n, closing: 5n }] };
+    assert.equal(h.append({ kind: "close", args: [{ ...coverage, complete: false }] }), "refused");
+    assert.equal(h.append({ kind: "close", args: [coverage] }), "accepted");
+    const first = h.snapshot();
+    assert.deepEqual(first.lots.map(l => [l.purpose, l.remaining]), [["holder-pool", { numerator: 13n, denominator: 1n }]]);
+    assert.equal(h.append({ kind: "close", args: [coverage] }), "accepted");
+    const r = claim(2n);
+    assert.equal(h.append({ kind: "reserve", args: [r, price, grant(r)] }), "refused");
+    const after = h.snapshot();
+    assert.deepEqual(after.lots, first.lots);
+    assert.deepEqual(after.journal, first.journal);
+    assert.deepEqual(after.receipts, []);
+    const c = h.checkpoint();
+    assert.deepEqual(restoreHistory(p, c.bytes, c.head, now, matrix).snapshot(), after);
   }
 });

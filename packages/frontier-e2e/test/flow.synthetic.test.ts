@@ -44,12 +44,13 @@ function simulation(path: Path, column: Column, options: Options = {}) {
   fund(quote, { payer: 10000n, curve: 0n, service: 0n, creator: 0n, restricted: 0n, lp: 0n, "fee-vault": 0n,
     pool: 0n, "quote-fee": 0n, "dest-Alice": 0n, "dest-Bob": 0n });
   fund(networkCost, { operator: 8n, network: 0n });
-  const history = balanceHistory(genesis);
+  const scope = { project, path, column: column === "adapter" ? column : column.name };
+  const history = balanceHistory(genesis, scope);
   function predict() {
     if (column === "adapter") {
       const result = adapters[path].predict(state, { kind: "trade", side: "buy", mode: "exact-out", cap: state.threshold, target: state.inventory });
       assert.equal(result.status, "fill");
-      return { ...result, deviation: 0n };
+      return { ...result, ...label, project, path, deviation: 0n };
     }
     const engine = createTestEngine({
       saleInventory: state.inventory, netQuoteTarget: state.threshold, maxSupply: 9920n,
@@ -60,10 +61,11 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     }, column, "exact-out");
     const result = engine.quote(engine.opening, "buy", "exact-out", state.inventory);
     assert.deepEqual([result.synthetic, result.profile, result.stateAfter.policy], [true, "test", column.name]);
-    return { debit: result.amountIn, receipt: result.amountOut, deviation: engine.opening.deviation.principalOvershoot,
+    return { synthetic: result.synthetic, profile: result.profile, project, path, debit: result.amountIn, receipt: result.amountOut, deviation: engine.opening.deviation.principalOvershoot,
       post: { ...state, raised: result.stateAfter.actualQuoteReserve, inventory: state.inventory - result.stateAfter.tokensSold } };
   }
   const fill = predict();
+  assert.deepEqual([fill.synthetic, fill.profile, fill.project, fill.path], [true, "test", project, path]);
   history.record("curve");
   if (options.planningCut === "curve") throw Error("synthetic power cut");
   const gross = minimumGross(fill.debit, fees.sheet());
@@ -239,7 +241,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     assert.ok(settled?.synthetic && settled.project === project && settled.spendableCredit === earning.amount);
     assert.equal(settled.sourceDebit, settled.spendableCredit);
     history.record("claim", [{ from: settled.source, to: settled.destination, asset: quote, amount: settled.sourceDebit }]);
-    checkHistory(genesis, history.snapshot());
+    checkHistory(genesis, history.snapshot(), scope);
     return Object.freeze({ ...label, project: settled.project, amount: settled.spendableCredit, status: "synthetic" as const });
   }
   async function consentStage() {
@@ -288,7 +290,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     throw Error("incomplete synthetic flow");
   }
   return {
-    history, genesis, run, consentStage, observe, account, graduate, claim, req, other, store, book, review,
+    history, genesis, scope, run, consentStage, observe, account, graduate, claim, req, other, store, book, review,
     restart() { journal = journal.restart(journal.checkpoint().entries); successor.restart(); },
     migrationEntries: () => successor.journal.checkpoint()
   };
@@ -322,8 +324,8 @@ test("consent replay returns the first reservation and a second command cannot s
 });
 
 test("a candidate identifier cannot post, advance migration, or unlock a second effect", async () => {
-  for (const column of columns) {
-    const s = simulation("dbc-damm", column);
+  for (const column of columns) for (const path of paths) {
+    const s = simulation(path, column);
     await s.consentStage();
     assert.equal(s.observe("synthetic-candidate").outcome, "unresolved");
     assert.equal(s.history.coverage(), "unknown");
@@ -337,8 +339,8 @@ test("a candidate identifier cannot post, advance migration, or unlock a second 
 });
 
 test("a one-unit mismatch fences the shared scope across restart", async () => {
-  for (const column of columns) {
-    const s = simulation("launchlab-cpmm", column, { mismatch: true });
+  for (const column of columns) for (const path of paths) {
+    const s = simulation(path, column, { mismatch: true });
     await s.consentStage();
     const result = s.observe();
     assert.ok(["mismatch", "incident"].includes(result.outcome));
@@ -351,17 +353,20 @@ test("a one-unit mismatch fences the shared scope across restart", async () => {
 });
 
 test("in-process stage interruption resumes from the journals and produces one claim", async () => {
-  for (const column of columns) {
-    const uninterrupted = simulation("dbc-damm", column);
+  for (const column of columns) for (const path of paths) {
+    const uninterrupted = simulation(path, column);
     await uninterrupted.run();
     for (const stage of stages) {
       const planning = stage === "curve" || stage === "quote";
-      if (planning) assert.throws(() => simulation("dbc-damm", column, { planningCut: stage }), /synthetic power cut/);
-      const s = simulation("dbc-damm", column);
+      if (planning) assert.throws(() => simulation(path, column, { planningCut: stage }), /synthetic power cut/);
+      const s = simulation(path, column);
       if (!planning) await assert.rejects(s.run(stage), /synthetic power cut/);
       s.restart();
       assert.equal((await s.run()).status, "synthetic");
-      assert.deepEqual(s.history.snapshot(), uninterrupted.history.snapshot());
+      const recovered = structuredClone(s.history.snapshot());
+      checkHistory(s.genesis, recovered, s.scope);
+      assert.throws(() => checkHistory(s.genesis, recovered, { ...s.scope, project: "other" }), /foreign history/);
+      assert.deepEqual(recovered, uninterrupted.history.snapshot());
       assert.equal(s.book.snapshot().receipts.length, 1);
       assert.equal(s.migrationEntries().filter(e => e.phase === "reserve").length, 2);
       assert.equal(s.migrationEntries().filter(e => e.phase === "graduate").length, 1);
@@ -391,18 +396,18 @@ test("F13-ASTRA-002 rejects a locally balanced gas reset, missing account, or mi
   const sharedGas = (f: typeof funding) => f.balances.find(b => b.account === "payer" && b.asset === gas)!;
   assert.equal(sharedGas(publication).opening, sharedGas(funding).closing);
   Object.assign(sharedGas(publication), sharedGas(funding));
-  assert.throws(() => checkHistory(s.genesis, frames), /discontinuous opening/);
+  assert.throws(() => checkHistory(s.genesis, frames, s.scope), /discontinuous opening/);
   const gap = s.history.snapshot();
   gap[0].balances.pop();
-  assert.throws(() => checkHistory(s.genesis, gap), /unknown balance/);
-  assert.throws(() => checkHistory(s.genesis, s.history.snapshot().slice(1)), /unknown stage/);
+  assert.throws(() => checkHistory(s.genesis, gap, s.scope), /unknown balance/);
+  assert.throws(() => checkHistory(s.genesis, s.history.snapshot().slice(1), s.scope), /unknown stage/);
 });
 
 test("composition pins every participating workspace contract version", () => {
   // Pin the emitted seam declarations as well as the workspace versions.
   const contracts = [
     ["gates", "decisions", "8311fba8e5640d66eaf11f12e1493dfc6c910840b7db619c9f2d4a15fa289002"],
-    ["curve", "engine", "fb1642066909e5964ffe11c10f6959c32d3c8005ce8eaf36cdf8eae2542955ef"],
+    ["curve", "engine", "cf959fe1bb9ae47574042f5f9af508e4d3d23946f0cac88dc3c8ac81c6d4b8bd"],
     ["curve", "policy", "10978e980fa8b79638a1ad14f344f13ef372b90a126408c87c4b603fa58a3243"],
     ["curve", "model.synthetic", "2365b391e6589ed003a02ce4ed6ce9fc0d3b48713add8d233b1bd627cadbb8be"],
     ["fees", "store", "e496b8b94903d545fa0251710e3a41ab1f6675d9bdad1337a8b5d58d9de672f7"],

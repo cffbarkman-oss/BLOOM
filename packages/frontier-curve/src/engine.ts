@@ -15,7 +15,14 @@ export interface EngineQuote {
   readonly provisional: true;
   readonly amountIn: bigint;
   readonly amountOut: bigint;
+  readonly request: { readonly side: "buy" | "sell"; readonly mode: "exact-in" | "exact-out"; readonly amount: bigint };
+  readonly dust: boolean;
   readonly unusedInput: bigint;
+  // Constant-product output at the consumed input (buy principal or sell tokens), before floor/cap.
+  readonly reserveStage: Q;
+  readonly rawFloor: bigint;
+  // Buy principal less the continuous cost of the delivered tokens. Inapplicable to sells.
+  readonly incrementalPrincipalExcess: Q | null;
   readonly exactAmountOut: Q;
   readonly fees: FeeComponents;
   readonly stateAfter: RationalCurveState;
@@ -38,8 +45,11 @@ function output(inputReserve: Q, outputReserve: Q, input: Q): Q {
     inputReserve.denominator * input.denominator);
   return divide(multiply(input, outputReserve), sum);
 }
+function continuousCost(inputReserve: Q, outputReserve: Q, out: bigint): Q {
+  return divide(multiply(inputReserve, rational(out)), shift(outputReserve, -out));
+}
 function required(inputReserve: Q, outputReserve: Q, out: bigint): bigint {
-  return ceil(divide(multiply(inputReserve, rational(out)), shift(outputReserve, -out)));
+  return ceil(continuousCost(inputReserve, outputReserve, out));
 }
 
 function splitFee(gross: bigint, rates: readonly bigint[]): FeeComponents {
@@ -130,6 +140,9 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
     let amountOut: bigint;
     let fees: FeeComponents;
     let exactAmountOut: Q;
+    let reserveStage: Q;
+    let rawFloor: bigint;
+    let incrementalPrincipalExcess: Q | null = null;
     let stateAfter: RationalCurveState;
     if (side === "buy") {
       const cap = budget(state);
@@ -144,27 +157,31 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
       }
       fees = splitFee(amountIn,rates);
       const principal = amountIn - fees.total;
-      const raw = floor(output(y,x,rational(principal)));
-      amountOut = mode === "exact-out" ? amount : raw > remaining ? remaining : raw;
+      reserveStage = output(y,x,rational(principal));
+      rawFloor = floor(reserveStage);
+      amountOut = mode === "exact-out" ? amount : rawFloor > remaining ? remaining : rawFloor;
+      incrementalPrincipalExcess = difference(rational(principal), continuousCost(y,x,amountOut));
       const witness = output(y,x,rational(amountIn*retained,D));
       exactAmountOut = compare(witness,rational(remaining)) > 0 ? rational(remaining) : witness;
       stateAfter = snapshot(tokensSold + amountOut, actualQuoteReserve + principal);
     } else {
-      let gross: bigint;
+      let gross = 0n;
       if (mode === "exact-out") {
         gross = grossForNet(amount);
         if (gross > actualQuoteReserve) throw new RangeError("insufficient backing");
         amountIn = required(x,y,gross);
-      } else {
-        gross = floor(output(x,y,rational(amountIn)));
       }
+      reserveStage = output(x,y,rational(amountIn));
+      rawFloor = floor(reserveStage);
+      if (mode === "exact-in") gross = rawFloor;
       if (amountIn > tokensSold || gross > actualQuoteReserve) throw new RangeError("oversell");
       fees = splitFee(gross,rates);
       amountOut = gross - fees.total;
-      exactAmountOut = multiply(output(x,y,rational(amountIn)), rational(retained,D));
+      exactAmountOut = multiply(reserveStage, rational(retained,D));
       stateAfter = snapshot(tokensSold - amountIn, actualQuoteReserve - gross);
     }
     return { synthetic: true, profile: "test", provisional: true, amountIn, amountOut, fees,
+      request: { side, mode, amount }, dust: amountOut === 0n, reserveStage, rawFloor, incrementalPrincipalExcess,
       unusedInput: mode === "exact-in" ? amount - amountIn : 0n, exactAmountOut, stateAfter };
   }
   return { opening: snapshot(0n,0n), snapshot, budget, quote,

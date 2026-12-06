@@ -30,7 +30,7 @@ These are consecutive requests against each policy's own preceding state. Differ
 | Sell exact-out | 1 | 0 | 0 | 0 |
 | Buy exact-in, partial fill | 30000000000 | 2 | 13 | 2 |
 
-The package test prints these rows from the engine. The public EngineAdapter type describes the F1 interface for test composition. It exposes the opening state, quote, spot price, remaining gross budget and sale progress. Exact-out returns the required debit. Each crossing strategy is explicit. Bounded exact-in refuses excess, partial fill consumes the finishing budget, and exact-out requires an explicit finishing request when the budget would be exceeded. A quote is provisional and synthetic. No provider, production representation, fee policy or crossing strategy has been selected.
+The synthetic suite pins all five signed rows and prints them from the engine. A capped preview exposes the exact reserve stage, its floor and incremental buy principal excess alongside the capped entitlement. The public EngineAdapter type describes the F1 interface for test composition. It exposes the opening state, quote, spot price, remaining gross budget and sale progress. Exact-out returns the required debit. Each crossing strategy is explicit. Bounded exact-in refuses excess, partial fill consumes the finishing budget, and exact-out requires an explicit finishing request when the budget would be exceeded. A quote is provisional and synthetic. No provider, production representation, fee policy or crossing strategy has been selected.
 
 ## F2 per-trade parity
 

@@ -23,3 +23,5 @@ Markers for this package are recorded in the [Frontier TODO registry](../../fron
 ## Tests
 
 `npm test` runs the suites under `packages/frontier-ledger/test`. The F15 rehearsal checks effective principal independence, review invalidation, races and replay. Approval and execution require Q06. Fixtures are synthetic and carry `"synthetic": true`.
+
+The funded zero-holder test retains all 13 units in the pending holder pool across repeated closure and checkpoint replay, with both policy periods. The claim refusal preserves the funded pool.

@@ -8,16 +8,18 @@ export const boundaries = ["curve", "quote", "initial-funding", "publish-curve",
 type Stage = typeof boundaries[number];
 type Transfer = { asset: string; from: string; to: string; amount: bigint };
 type Balance = { asset: string; account: string; opening: bigint; closing: bigint };
-export type Frame = typeof lane & { stage: Stage; balances: Balance[]; movements: readonly Transfer[] };
+type Scope = { project: string; path: string; column: string };
+export type Frame = typeof lane & Scope & { stage: Stage; balances: Balance[]; movements: readonly Transfer[] };
 const key = (account: string, asset: string) => JSON.stringify([account, asset]);
 
 // Replay from the explicit, fixture-funded genesis. An absent account is unknown.
-export function checkHistory(genesis: readonly Balance[], history: readonly Frame[], complete = true) {
+export function checkHistory(genesis: readonly Balance[], history: readonly Frame[], scope: Scope, complete = true) {
   const values = new Map(genesis.map(b => [key(b.account, b.asset), b.closing]));
   assert.equal(values.size, genesis.length);
   if (complete) assert.equal(history.length, boundaries.length, "unknown stage");
   for (const [i, frame] of history.entries()) {
     assert.equal(frame.stage, boundaries[i]);
+    assert.deepEqual([frame.project, frame.path, frame.column], [scope.project, scope.path, scope.column], "foreign history");
     assert.deepEqual([frame.synthetic, frame.profile, frame.lane], [true, "test", "synthetic"]);
     const closing = new Map(values);
     for (const m of frame.movements) {
@@ -43,7 +45,7 @@ export function checkHistory(genesis: readonly Balance[], history: readonly Fram
   }
 }
 
-export function balanceHistory(genesis: Balance[]) {
+export function balanceHistory(genesis: Balance[], scope: Scope) {
   const frames: Frame[] = [];
   function record(stage: Stage, movements: readonly Transfer[] = [], observed?: readonly Balance[]) {
     const index = boundaries.indexOf(stage);
@@ -61,10 +63,10 @@ export function balanceHistory(genesis: Balance[]) {
         sum + (m.to === account ? m.amount : 0n) - (m.from === account ? m.amount : 0n), opening);
       return { account, asset, opening, closing };
     });
-    const frame = { ...lane, stage, balances, movements: structuredClone(movements) };
+    const frame = { ...lane, ...scope, stage, balances, movements: structuredClone(movements) };
     if (frames[index]) assert.deepEqual(frame, frames[index], "changed replay");
     else {
-      checkHistory(genesis, [...frames, frame], false);
+      checkHistory(genesis, [...frames, frame], scope, false);
       frames.push(frame);
     }
   }

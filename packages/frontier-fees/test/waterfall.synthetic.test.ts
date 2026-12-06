@@ -44,6 +44,7 @@ test("Tables A and B literal base units, allocation, exact witnesses and minimal
 
 test("Table C source, recipient, charges and recoverable reserve per branch", () => {
   const source = (resource: string, units: bigint) => ({ resource,units });
+  const caps = new Map<string, bigint>();
   for (const [principal,fee,gas,reserve,receipt,withheld,min,x,g] of [
     [0n,0n,0n,0n,0n,0n,0n,0n,0n], [0n,0n,10n,0n,0n,0n,0n,0n,10n],
     [992n,8n,10n,0n,2000n,5n,1995n,1000n,10n], [992n,8n,10n,30n,2000n,5n,1995n,1000n,40n],
@@ -52,8 +53,17 @@ test("Table C source, recipient, charges and recoverable reserve per branch", ()
       reserves: [{ ...source("sponsor/G",reserve), recovery: "sponsor" }], receipts: receipt ? [{ destination: "R/Y", gross: receipt, withholding: withheld, minimum: min }] : [] });
     assert.deepEqual(r.gross.map(d => d.units), [x,g]);
     assert.deepEqual(r.receipts.map(d => d.net), receipt ? [min] : []);
+    assert.deepEqual(r.expense, [
+      ...(fee ? [{ ...source("payer/X", fee), basis: "debit" }] : []),
+      ...(gas ? [{ ...source("sponsor/G", gas), basis: "debit" }] : []),
+      ...(withheld ? [{ ...source("R/Y", withheld), basis: "proceeds" }] : [])
+    ]);
+    assert.deepEqual(r.reserve, [{ ...source("sponsor/G", reserve), recovery: "sponsor" }]);
+    for (const line of r.gross) if (line.units > (caps.get(line.resource) ?? 0n)) caps.set(line.resource, line.units);
+    assert.deepEqual([r.synthetic, r.profile, r.incurred], [true, "test", []]);
     assert.deepEqual(r.incurred, []);
   }
+  assert.deepEqual([...caps], [["sponsor/G", 40n], ["payer/X", 1000n]]);
   assert.throws(() => outcome({ principal: [], charges: [], reserves: [], receipts: [
     { destination: "R1/Y", gross: 1001n, withholding: 0n, minimum: 1000n }, { destination: "R2/Y", gross: 994n, withholding: 0n, minimum: 995n }] }), /shortfall/);
 });
@@ -79,4 +89,27 @@ test("seeded aggregate ceiling, conservation, bounds and predecessor across both
 test("wave-3 F3 kit on provisional sheets and local advisory consent projection", () => {
   const script = new URL("../../../../scripts/frontier-fees-kit.synthetic.mjs", import.meta.url);
   execFileSync(process.execPath, [fileURLToPath(script)]);
+});
+
+test("Table A exhaustive planning inverses and all four-component small-rate tuples", () => {
+  const planning = sheet();
+  for (let gross = 0n; gross <= 20000n; gross++) {
+    const expectedNet = gross * 124n / 125n;
+    const w = waterfall(gross, planning);
+    assert.equal(w.net, expectedNet);
+    assert.equal(minimumGross(expectedNet, planning), (expectedNet * 125n + 123n) / 124n);
+  }
+  for (let tuple = 0; tuple < 256; tuple++) {
+    const rows = planning.stages[0].map((row, i) => ({ ...row, bps: BigInt((tuple >> (2*i)) & 3) }));
+    const candidate = { ...planning, stages: [rows] };
+    const largest = rows.reduce((best, row, i) => row.bps > rows[best].bps ? i : best, 0);
+    for (let gross = 0n; gross <= 200n; gross++) {
+      // Here even the maximum aggregate charge is 2400/10000. The first
+      // largest rate wins the single unit whenever the exact charge is positive.
+      const charged = gross > 0n && tuple > 0 ? 1n : 0n;
+      const w = waterfall(gross, candidate);
+      assert.equal(w.net, gross - charged);
+      assert.deepEqual(w.rows.map(r => r.units), rows.map((_, i) => i === largest ? charged : 0n));
+    }
+  }
 });

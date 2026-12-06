@@ -205,3 +205,7 @@ traceability only. They cannot authorize any changed digest.
 | whole:apps/web/ | 98403e6a33dca849efbfedd20f9df2a1e34643aa7378b29e5eaa17890fb6320e | self | A26 R2 synthetic fixture provenance and observation-bound scenario rendering | frontier review: pending |
 | whole:packages/frontier-compliance/ | 94a293962174969dce6bf601cd342854321bf7cb6850f9b77c2f8a8165fc1137 | self | A26 synthetic terms receipt labels and test-only consumption | frontier review: pending |
 | whole:packages/frontier-fees/ | d28929f2e111b81042dec8d734b65f9818121c4650042921fa4c602bf3d46c8e | self | A26 explicit history return type preserves the pinned declaration across receipt changes | frontier review: pending |
+| whole:packages/frontier-curve/ | 23a9844c2f470198d77be0fa0fa28bc2e7a1c77246ccde2260a89e63dc835852 | self | A28 synthetic reserve diagnostics and boundary witnesses | frontier review: pending |
+| whole:packages/frontier-fees/ | b66dd892c5944dff1abec1080d19a768e198675a636604011e90800e381abcbb | self | A28 synthetic expense projections and fee and review witnesses | frontier review: pending |
+| whole:packages/frontier-e2e/ | 62a2250503bbac8e9a7d0024424a276389cfecd41f4d96403d876047081d096c | self | A28 synthetic scoped composition and both-route restart witnesses | frontier review: pending |
+| whole:packages/frontier-ledger/ | 558f782dc27fe8ba789434c3f2963807808ea49d98f2d744c2290dfc81acd057 | self | A28 synthetic funded zero-holder and replay witnesses | frontier review: pending |

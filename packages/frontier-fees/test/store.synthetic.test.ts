@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { priceTerms } from "../src/terms.js";
 import { consumeConsent } from "../src/consent.js";
-import { InMemorySerializableStore, reviewQuote, consentPolicy, clock, fixture, grant, request } from "./fixtures.synthetic.js";
+import { InMemorySerializableStore, reviewQuote, consentPolicy, clock, fixture, grant, request, sheet } from "./fixtures.synthetic.js";
 import { runStoreContract } from "./store-contract.synthetic.js";
 
 test("one-use and shared source races against the store contract", async () => {
@@ -84,6 +85,25 @@ test("Table D review scope, hash, independent expiries, last height, rollback an
   await assert.rejects(rollback.commitReservation(r));
   time.now = 189;
   await assert.rejects(rollback.commitReservation(r), /rollback/);
+  // Recover the latest trusted sample even when it came from a refused
+  // exposure. A prior reservation still holds both reviewed sources.
+  const bound = { ...g, effectDigest: "a".repeat(64) };
+  const exposed = () => new InMemorySerializableStore([bound], bound.review.caps, () => time);
+  const original = exposed();
+  await original.commitReservation(r);
+  original.verifyExposure(r, bound.effectDigest);
+  const prior = original.checkpoint();
+  time.now = 190;
+  assert.throws(() => original.verifyExposure(r, bound.effectDigest), /exposure authority expired/);
+  const latest = original.checkpoint();
+  assert.equal(latest.snapshot.highTime, 190);
+  time.now = 189;
+  const recovered = exposed();
+  assert.throws(() => recovered.restore(prior.snapshot, latest.anchor), /integrity|continuity/);
+  recovered.restore(latest.snapshot, latest.anchor);
+  assert.throws(() => recovered.verifyExposure(r, bound.effectDigest), /exposure clock/);
+  assert.deepEqual(recovered.projection("op").holds, g.review.gross);
+  assert.equal(recovered.history().length, 1);
   assert.throws(() => Object.assign(g.review.quote.route, { id: "different" }));
   assert.notEqual(reviewQuote({ ...g.review.quote, recipient: "other" }, g.review.scope, g.review.terms).digest, r.digest);
 });
@@ -133,4 +153,53 @@ test("conflict recovery preserves explicit and unknown provenance", async () => 
   assert.deepEqual(restarted.checkpoint(), { snapshot: legacy, anchor: legacyAnchor });
   assert.ok(restarted.projection("op").closed);
   await assert.rejects(restarted.commitReservation(request(other)), /disputed/);
+});
+
+test("every scalar in the synthetic V1 review input binds the original digest", () => {
+  const { review } = grant("binding");
+  const input = { quote: review.quote, scope: review.scope, terms: review.terms };
+  function copyFields(value: unknown): unknown {
+    if (Array.isArray(value)) return value.map(copyFields);
+    if (value === null || typeof value !== "object") return value;
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, copyFields(child)]));
+  }
+  const detached = copyFields(input) as typeof input;
+  const recompute = () => reviewQuote(detached.quote, detached.scope, detached.terms);
+  assert.equal(recompute().digest, review.digest);
+  // Walk data, including each array slot, without relying on production field lists.
+  function visit(node: object, path: string): number {
+    let count = 0;
+    for (const [key, original] of Object.entries(node)) {
+      const field = path + "." + key;
+      if (original !== null && typeof original === "object") {
+        count += visit(original, field);
+        continue;
+      }
+      const changed = typeof original === "bigint" ? original + 1n :
+        typeof original === "number" ? original + 1 :
+        typeof original === "boolean" ? !original : String(original) + "-changed";
+      Reflect.set(node, key, changed);
+      let result;
+      try { result = recompute(); } catch { /* Invalid input is also a refusal to reuse the review. */ }
+      assert.notEqual(result?.digest, review.digest, field);
+      Reflect.set(node, key, original);
+      count++;
+    }
+    return count;
+  }
+  for (const [name, node] of Object.entries(detached)) assert.ok(visit(node, name) > 0);
+  assert.equal(recompute().digest, review.digest);
+
+  // With zero bps in every row, reversing the stage order preserves every
+  // payable amount. Only the reviewed terms distinguish the two schedules.
+  const ordered = sheet(true).stages.map(rows => rows.map(row => ({ ...row, bps: 0n })));
+  const reviews = [ordered, [...ordered].reverse()].map(stages => {
+    const terms = { ...review.terms, sheet: { ...review.terms.sheet, stages } };
+    const { waterfall, minimumReceipt, totalPotentialDebit, costs } = priceTerms(terms);
+    const quote = { ...review.quote, waterfall, minimumReceipt, totalPotentialDebit, costs };
+    return reviewQuote(quote, review.scope, terms);
+  });
+  assert.deepEqual(reviews[0].gross, reviews[1].gross);
+  assert.deepEqual(reviews[0].quote, reviews[1].quote);
+  assert.notEqual(reviews[0].digest, reviews[1].digest);
 });

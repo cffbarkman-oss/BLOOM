@@ -10,7 +10,7 @@ import { preferred } from "./fixtures/f1.synthetic.js";
 
 const p = preferred.params;
 const policies = [ExactRationalPolicy, ConservativeIntegerPolicy];
-const seeds = [0, 1, 42, 20261203, 2147483647];
+const seeds = [0, 1, 42, 314159, 20261203, 2147483647];
 const samples = process.env.BARK_LONG_PROPERTIES === "1" ? 2000 : 200;
 
 test("signed rational normalization and directed rounding", () => {
@@ -87,7 +87,9 @@ for (const policy of policies) {
   }
 
   test(policy.name + " seven invariants across admissible synthetic configurations", () => {
-    for (const seed of seeds) fc.assert(fc.property(fc.bigInt({min: 2n,max: 10000n}),
+    for (const seed of seeds) {
+      let positiveBuys = 0, positiveSells = 0, finishes = 0;
+      fc.assert(fc.property(fc.bigInt({min: 2n,max: 10000n}),
       fc.bigInt({min: 1n,max: 10000n}),fc.bigInt({min: 0n,max: 0xffffffffn}), (b,r,selector) => {
         const sale = 3n*b + 1n;
         const params = { ...p, saleInventory: sale, netPoolTokens: b, grossPoolTokens: b, maxSupply: sale+b,
@@ -95,9 +97,23 @@ for (const policy of policies) {
           feeRates: { serviceBps: 60, creatorBps: 3, restrictedSupportBps: 5, poolBps: 12 } };
         const e = createTestEngine(params,policy,"bounded-exact-in");
         const opening = e.opening;
-        const buy = e.quote(opening,"buy","exact-in",1n + selector % e.budget(opening));
+        const request = 1n + selector % e.budget(opening);
+        const buy = e.quote(opening,"buy","exact-in",request);
+        assert.equal(buy.amountIn, request);
         assert.ok(buy.amountOut <= floor(buy.exactAmountOut));
         const after = buy.stateAfter;
+        if (buy.amountOut > 0n) positiveBuys++;
+        if (after.tokensSold === sale && e.budget(after) === 0n) finishes++;
+        // Design closed forms, using only configuration and requested gross.
+        const gap = sale - b;
+        const integer = policy === ConservativeIntegerPolicy;
+        const x = integer ? sale * sale / gap : sale * sale;
+        const y = integer ? (r * b + gap - 1n) / gap : r * b;
+        const scale = integer ? 1n : gap;
+        const net = request * 9920n / 10000n;
+        const raw = x * net / (y + scale * net);
+        assert.equal(buy.rawFloor, raw);
+        assert.equal(buy.amountOut, raw < sale ? raw : sale);
         assert.ok(compare(e.spotPrice(after),e.spotPrice(opening)) >= 0);
         assert.ok(compare(multiply(after.x,after.y),multiply(opening.x,opening.y)) >= 0);
         assert.equal(after.tokensSold,buy.amountOut);
@@ -114,6 +130,10 @@ for (const policy of policies) {
         assert.equal(after.actualQuoteReserve+fees.total,buy.amountIn);
         if (buy.amountOut > 0n) {
           const sell = e.quote(after,"sell","exact-in",buy.amountOut);
+          const gross = (y + scale * net) * buy.amountOut / x;
+          assert.equal(sell.rawFloor, gross);
+          assert.equal(sell.amountOut, gross * 9920n / 10000n);
+          if (sell.amountOut > 0n) positiveSells++;
           assert.ok(sell.amountOut <= buy.amountIn);
           if (sell.amountOut > 0n) {
             const exact = e.quote(after,"sell","exact-out",sell.amountOut);
@@ -129,6 +149,8 @@ for (const policy of policies) {
         assert.equal(revised.netPoolTokens,b);
         assert.equal(revised.grossPoolTokens-b,deduction);
       }),{seed,numRuns:samples});
+      assert.ok(positiveBuys && positiveSells && finishes, policy.name + " missing partition at seed " + seed);
+    }
   });
 }
 

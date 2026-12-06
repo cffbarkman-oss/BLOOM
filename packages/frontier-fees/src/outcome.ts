@@ -24,5 +24,10 @@ export function outcome(branch: Branch) {
     check(r.destination.trim() && net >= amount(r.minimum), "recipient shortfall");
     return { ...r, net };
   });
-  return { ...evidence, gross, receipts, expense: branch.charges, reserve: branch.reserves, incurred: [] };
+  const expense = [
+    ...branch.charges.filter(line => line.units > 0n).map(line => ({ ...line, basis: "debit" as const })),
+    ...receipts.filter(r => r.withholding > 0n)
+      .map(r => ({ resource: r.destination, units: r.withholding, basis: "proceeds" as const }))
+  ];
+  return { ...evidence, gross, receipts, expense, reserve: branch.reserves, incurred: [] };
 }
