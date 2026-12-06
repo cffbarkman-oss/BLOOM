@@ -140,19 +140,39 @@ test("conflict recovery preserves explicit and unknown provenance", async () => 
   recovered.restore(current.snapshot, current.anchor);
   assert.deepEqual(recovered.history().at(-1), { ...fixture, type: "conflict", operation: "op", disputed });
 
-  const legacy = { ...current.snapshot, events: current.snapshot.events.map(event => event.type === "conflict"
+  // Original synthetic V1 grants and reservation fingerprint, captured before Q03.
+  // Recovery must authenticate the historical pricing, even after the default changes.
+  const historicalGrants = [g, other].map((current, i) => {
+    const { disclosedResidual, ...review } = current.review;
+    const update = (row: typeof review.quote.waterfall.service, units: bigint) => {
+      assert.ok(row !== "unknown");
+      return { ...row, amount: { ...row.amount, units } };
+    };
+    const fees = review.quote.waterfall;
+    const quote = { ...review.quote, waterfall: { ...fees, service: update(fees.service, 6n),
+      restrictedSupport: update(fees.restrictedSupport, 1n) } };
+    const digests = ["42babfaf0a0504467e34711db0dcd3d781b316ee48a95109b82764328a3b1606",
+      "754bf73c35505b5188a7402cb4e4ecb8665b21aceb3e3d672468ea2ad9db30ca"];
+    return { ...current, review: { ...review, quote, digest: digests[i] } };
+  });
+  const legacy = { ...current.snapshot, events: current.snapshot.events.map(event => event.type === "reserve"
+    ? { ...event, fingerprint: "5b6d834c2c711860b627c0d7a6a39357e27ff084725d06c5c8aae430cc48ba67" }
+    : event.type === "conflict"
     ? { type: event.type, operation: event.operation, disputed: event.disputed }
     : event) };
   // Independently captured from the pre-A03c writer with the same grants and clock.
   const legacyAnchor = "09f7aca299a26e76124a29f0d11508047ff7275c98a40d90f9fb0a1f3f511136";
-  const restarted = fresh();
+  const historicalStore = () => new InMemorySerializableStore(historicalGrants, g.review.caps, clock);
+  const restarted = historicalStore();
+  await assert.rejects(historicalStore().commitReservation(request(historicalGrants[0])), /fresh consent/);
+  assert.throws(() => fresh().restore(legacy, legacyAnchor), /integrity/);
   assert.throws(() => restarted.restore(legacy, current.anchor), /integrity/);
   restarted.restore(legacy, legacyAnchor);
   assert.throws(() => restarted.reconcile(disputed), /conflicting/);
   assert.deepEqual(restarted.history().at(-1), { type: "conflict", operation: "op", disputed, profile: "unknown" });
   assert.deepEqual(restarted.checkpoint(), { snapshot: legacy, anchor: legacyAnchor });
   assert.ok(restarted.projection("op").closed);
-  await assert.rejects(restarted.commitReservation(request(other)), /disputed/);
+  await assert.rejects(restarted.commitReservation(request(historicalGrants[1])), /disputed/);
 });
 
 test("every scalar in the synthetic V1 review input binds the original digest", () => {

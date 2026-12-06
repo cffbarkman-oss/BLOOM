@@ -248,3 +248,9 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-localnet/ | 54f60f94bca5a76e7b15c936f21cedc608c27b6757b2aa106b657a2e28cfcc37 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
 | whole:packages/frontier-settlement/ | 418b4f807313137ce89df02bfbaab8dba68f401d25f0cacaece574aa476dc214 | self | A41 scoped owner decision references and refusal coverage | frontier review: pending |
 | whole:packages/frontier-curve/ | e6efb0f4a9616bf56e8afec1c2b2c4cdb333376fc615bef33f4d55940784537c | self | A63 select R and verify both synthetic venue initialization disclosures | frontier review: pending |
+| packages/launch/src/config.ts#validateLaunchConfig | 7f80a09d46cf590fe563b999d6228bea97724d5becd66b7a39bf981c27b43d04 | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
+| packages/launch/src/fees.ts#assertSplitBalances | b9d43488c8862563106afb0e8d59dd9d2a51d17579ca21d2b774bd2e9f0bc6eb | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
+| packages/launch/src/fees.ts#splitFee | 65f3c5b9f5c5375a135b85edec3cd00568debd236f41b2909f65b3423e1031f4 | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
+| whole:packages/launch/ | 0a0453fbd0f7d230e041fe03c3ecedf93d650818f48192a419a3ba35d386d840 | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
+| whole:packages/frontier-fees/ | f9b2bf19addd40f81bd79c0f40dc61400a87ec3064e43b13a7aaa28502e15668 | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
+| whole:packages/frontier-ledger/ | 23663c99dc804576c4453de4dc3510451e9988b55a295b98f34f0b8c74607b1b | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |

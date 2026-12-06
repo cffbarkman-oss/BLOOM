@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { it, test } from "node:test";
 import {
   BOUNDS,
   LAMPORTS_PER_SOL,
@@ -116,4 +116,28 @@ test("AUD-105 refuses non-integral period counts before table expansion", () => 
   for (const periods of [2.5, NaN, Number.MAX_SAFE_INTEGER + 1]) {
     assert.throws(() => scheduleTable({ mode: "linear", periods, cliffBps: 10, floorBps: 2 }), /period/);
   }
+});
+
+it("AUD-050 applies rates to explicit trade notional and discloses only Bark's residual", () => {
+  const cfg = config();
+  assert.deepEqual(splitFee({ tradeNotional: 10_000n }, cfg), {
+    gross: 135n, creator: 30n, referral: 10n, protocol: 95n, disclosedResidual: 0n,
+  });
+  assert.deepEqual(splitFee({ tradeNotional: 9_999n }, cfg), {
+    gross: 134n, creator: 29n, referral: 9n, protocol: 96n, disclosedResidual: 2n,
+  });
+  for (const invalid of [-1, 0.5, NaN, Infinity, BOUNDS.maxFeeBps + 1]) {
+    assert.throws(() => splitFee({ tradeNotional: 10_000n }, config({ creatorFeeBps: invalid })));
+  }
+  for (let notional = 0n; notional < 10_000n; notional++) {
+    const split = splitFee({ tradeNotional: notional }, cfg);
+    assert.ok("disclosedResidual" in split);
+    assert.equal(split.gross, notional * 135n / 10_000n);
+    assert.equal(split.creator, notional * 30n / 10_000n);
+    assert.equal(split.referral, notional * 10n / 10_000n);
+    assert.equal(split.protocol, notional * 95n / 10_000n + split.disclosedResidual);
+    assert.ok(split.disclosedResidual >= 0n && split.disclosedResidual <= 2n);
+    assertSplitBalances(split);
+  }
+  assert.throws(() => splitFee({ tradeNotional: 9_999n }, config({ protocolFeeBps: 0 })), /residual/);
 });

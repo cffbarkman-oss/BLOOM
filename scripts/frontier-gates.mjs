@@ -64,7 +64,30 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A35](../handoff/astra-A35-f7-reproducible-build-authority.md) | ASSUME-Q01-CANDIDATE-A-PROTECTION | Sealed localnet deployment rehearsal. G7 and external G8 open. |\n" +
   "| [A36](../handoff/astra-A36-store-multiprocess-crash-harness.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE, ASSUME-SETTLEMENT-OPTION-3 | Synthetic file-journal recovery. G3, G5 and database qualification remain open. |\n" +
   "| [A37](../handoff/astra-A37-f9-wallet-localnet-e2e.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q05-DENY-EFFECTFUL | Interactive localnet test wallet. G8 open. |\n" +
-  "| [A38](../handoff/astra-A38-ui-api-client-a11y-tooling.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic contract and accessibility tests. Independent G9 review pending. |\n");
+  "| [A38](../handoff/astra-A38-ui-api-client-a11y-tooling.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic contract and accessibility tests. Independent G9 review pending. |\n" +
+  "| [A66](../handoff/astra-A66-fee-residual-within-bark.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, DECISION-Q03-EARNED-CLAIMS, DECISION-Q03-ROUNDING | Test-profile quote rounding and carry-forward. G3 pending external reviewer. |\n");
+// Keep the Q03 decision visible above the historical F3 planning tables.
+const feeDoc = dir + "fees-and-consent.md";
+const heading = "## Q03 rounding on trade notional";
+const section = `
+
+${heading}
+
+The test-profile quote applies each basis-point rate to the original trade notional. Floor the total charge and each individual leg to whole base units. The difference between the total and the sum of those legs is at most one less than the number of positive-rate legs (zero for an empty allocation). Add this difference only to Bark’s designated service allocation and show it separately as \`disclosedResidual\`, already included in the service charge. A positive residual requires a Bark allocation.
+
+F5 credits the matched creator leg and preserves beneficiary shares, including exact fractional interests, across payout periods. The payout minimum applies when reserving a claim. The 0.68% gross rate remains provisional pending an approved fee sheet. G3 is pending external reviewer. The earlier ceiling and sequential examples below are historical comparison strategies.
+`;
+const original = readFileSync(feeDoc, "utf8");
+const sectionStart = original.indexOf("\n\n" + heading + "\n");
+const nextHeading = original.indexOf("\n## ", sectionStart + heading.length + 3);
+if (sectionStart >= 0 && nextHeading < 0) throw Error("F3 rounding section boundary missing");
+const insertion = original.indexOf("\n");
+const published = sectionStart >= 0
+  ? original.slice(0, sectionStart) + section + original.slice(nextHeading)
+  : original.slice(0, insertion) + section + original.slice(insertion + 1);
+if (process.argv.includes("--write")) writeFileSync(feeDoc, published);
+else if (original !== published) throw Error("Q03 rounding note is stale");
+
 const critical = new Set(["G2","G3","G4","G5","G7","G8","G10","G11"]);
 const gates = json("gates.json");
 function pendingGate(gate) {

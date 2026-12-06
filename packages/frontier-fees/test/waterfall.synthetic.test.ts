@@ -1,10 +1,10 @@
-import test from "node:test";
+import test, { it } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { benchmark, boundedCharge, minimumGross, networkCost, waterfall } from "../src/waterfall.js";
 import { outcome } from "../src/outcome.js";
-import { sheet } from "./fixtures.synthetic.js";
+import { grant, sheet, reviewQuote } from "./fixtures.synthetic.js";
 import { vectors } from "./vectors.synthetic.js";
 
 test("Tables A and B literal base units, allocation, exact witnesses and minimal inverse", () => {
@@ -111,5 +111,18 @@ test("Table A exhaustive planning inverses and all four-component small-rate tup
       assert.equal(w.net, gross - charged);
       assert.deepEqual(w.rows.map(r => r.units), rows.map((_, i) => i === largest ? charged : 0n));
     }
+  }
+});
+
+it("Q03 reviewed quote floors notional rates and discloses the residual on service", () => {
+  const review = grant("rounding", "op", 9_999n, 40n, 9_999n).review;
+  assert.equal(review.disclosedResidual, 3n);
+  const diverted = { ...review.terms, recipients: { ...review.terms.recipients, service: "other" } };
+  assert.throws(() => reviewQuote(review.quote, review.scope, diverted), /residual destination/);
+  assert.equal(review.quote.minimumReceipt.units, 9_920n);
+  for (const [category, units] of [["service", 62n], ["creator", 2n], ["restrictedSupport", 4n], ["venueOrLp", 11n]] as const) {
+    const row = review.quote.waterfall[category];
+    assert.ok(row !== "unknown");
+    assert.equal(row.amount.units, units);
   }
 });

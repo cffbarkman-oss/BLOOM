@@ -1,3 +1,4 @@
+import { checkTradeEarning } from "./trade-earning.js";
 import { createHash } from "node:crypto";
 import { TrustedClock } from "./clock.js";
 import { requireHook, type MatrixSource } from "@bark/frontier-compliance/hooks";
@@ -207,6 +208,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     if (event.duplicate) return;
     check(!held && typeof e.occurrence === "bigint" && e.occurrence >= 0n && e.occurrence <= clock.highWaterMark, "earning held");
     const value = exact(e.creator.numerator, e.creator.denominator);
+    if ("trade" in e) checkTradeEarning(e.trade, value);
     const version = versions.filter(v => v.effective <= e.occurrence).at(-1)!;
     const period = e.occurrence / duration * duration;
     if (closes.has(period)) quarantine("late earning after close");

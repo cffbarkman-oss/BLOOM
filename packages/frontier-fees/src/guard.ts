@@ -2,6 +2,7 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { profile } from "@bark/frontier-gates/profile";
 
 if (profile !== "test") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
+requireAssumption("DECISION-Q03-ROUNDING");
 requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
 requireAssumption("DECISION-Q05-COUNSEL");
 

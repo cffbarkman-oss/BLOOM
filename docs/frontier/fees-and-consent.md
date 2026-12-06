@@ -1,5 +1,11 @@
 # Quote waterfall, fees and consent enforcement
 
+## Q03 rounding on trade notional
+
+The test-profile quote applies each basis-point rate to the original trade notional. Floor the total charge and each individual leg to whole base units. The difference between the total and the sum of those legs is at most one less than the number of positive-rate legs (zero for an empty allocation). Add this difference only to Bark’s designated service allocation and show it separately as `disclosedResidual`, already included in the service charge. A positive residual requires a Bark allocation.
+
+F5 credits the matched creator leg and preserves beneficiary shares, including exact fractional interests, across payout periods. The payout minimum applies when reserving a claim. The 0.68% gross rate remains provisional pending an approved fee sheet. G3 is pending external reviewer. The earlier ceiling and sequential examples below are historical comparison strategies.
+
 ## 1. Goal and scope
 
 F3 replaces the three fail-closed stubs in `@bark/quote` with exact, evidence-aware quote composition and a single-use authorization gate for **one new economic attempt**. Provide a complete, immutable review of what the operation may cost, what may leave each payer, what must arrive at each required recipient, and under what conditions. Bind the review to the authorized account, action, route, quote hash, policy, expiry and operation budget. No fee forecast is an accrual, no acknowledgement of a quote is a wallet signature, and no receipt of a submitted transaction proves settlement.

@@ -375,6 +375,21 @@
       "prompt": "astra-A07c",
       "path": "packages/auth/src/binding-store-file.ts",
       "auditId": "AUD-183"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/src/fees.ts",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/src/config.ts",
+      "auditId": "AUD-105"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/test/launch.test.ts",
+      "auditId": "AUD-050"
     }
   ]
 }

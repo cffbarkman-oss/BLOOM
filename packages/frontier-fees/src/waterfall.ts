@@ -24,6 +24,27 @@ function validate(sheet: FeeSheet) {
   check(ids.every(id => id.trim()) && new Set(ids).size === ids.length, "duplicate or empty charge");
 }
 
+/** Q03 prices every leg on the same trade notional. Stage order remains part of the reviewed sheet. */
+export function notionalWaterfall(notional: bigint, sheet: FeeSheet) {
+  validate(sheet);
+  amount(notional);
+  sheet.stages.forEach(stageRate);
+  const rates = sheet.stages.flat();
+  const total = notional * stageRate(rates) / denominator;
+  const rows = rates.map(({ category, bps }) => {
+    const numerator = notional * bps;
+    return { category, exactUnits: { numerator, denominator }, units: numerator / denominator };
+  });
+  const disclosedResidual = total - rows.reduce((sum, row) => sum + row.units, 0n);
+  if (disclosedResidual > 0n) {
+    const service = rows.find(row => row.category === "service");
+    check(service && service.exactUnits.numerator > 0n, "residual requires Bark allocation");
+    service.units += disclosedResidual;
+  }
+  return { ...evidence, total, net: notional - total, rows, disclosedResidual };
+}
+
+/** Historical aggregate-ceiling candidate used by the comparison kit. */
 export function waterfall(gross: bigint, sheet: FeeSheet) {
   validate(sheet);
   let net = amount(gross);

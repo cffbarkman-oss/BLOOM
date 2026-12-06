@@ -1,17 +1,5 @@
-/**
- * Exact fee splitting.
- *
- * Every venue charges a slightly different combination (Appendix A), and every one of them
- * has to answer the same question: how do you divide a trade's fee between protocol, creator
- * and referrer without losing or inventing a lamport?
- *
- * The rule here is that integer division floors every share and the remainder goes to the
- * protocol. That makes the split exact by construction - the parts always sum to the whole -
- * and it makes the rounding direction explicit instead of accidental.
- */
-
 import { requireOwnerDecision } from "@bark/frontier";
-import type { LaunchConfig } from "./config.js";
+import { assertLaunchConfig, type LaunchConfig } from "./config.js";
 
 const BPS = 10_000;
 
@@ -25,9 +13,31 @@ export interface FeeSplit {
   dust: bigint;
 }
 
-/** Splits a gross fee according to the launch configuration. */
-export function splitFee(grossLamports: bigint, config: LaunchConfig): FeeSplit {
+export interface NotionalFeeSplit extends Omit<FeeSplit, "dust"> {
+  disclosedResidual: bigint;
+  /** Absent on a trade-notional split. */
+  dust?: never;
+}
+
+/** Price an explicit notional under Q03. Bare bigint retains the historical
+ * test-only collected-fee contract until its pinned audit vector can migrate. */
+export function splitFee(input: { readonly tradeNotional: bigint } | bigint, config: LaunchConfig): NotionalFeeSplit | FeeSplit {
   if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("Q03", "launch.splitFee");
+  if (typeof input === "bigint") return legacyCollectedFee(input, config);
+  assertLaunchConfig(config);
+  const notional = input.tradeNotional;
+  if (typeof notional !== "bigint" || notional < 0n) throw new RangeError("invalid trade notional");
+  const share = (bps: number) => notional * BigInt(bps) / 10_000n;
+  const gross = share(totalPlatformFeeBps(config));
+  const protocolBase = share(config.protocolFeeBps);
+  const creator = share(config.creatorFeeBps);
+  const referral = share(config.referralFeeBps);
+  const disclosedResidual = gross - protocolBase - creator - referral;
+  if (disclosedResidual && !config.protocolFeeBps) throw new RangeError("residual requires Bark allocation");
+  return { gross, protocol: protocolBase + disclosedResidual, creator, referral, disclosedResidual };
+}
+
+function legacyCollectedFee(grossLamports: bigint, config: LaunchConfig): FeeSplit {
   if (grossLamports < 0n) {
     throw new Error("fee cannot be negative");
   }
@@ -48,7 +58,7 @@ export function splitFee(grossLamports: bigint, config: LaunchConfig): FeeSplit 
 }
 
 /** Throws if a split does not sum exactly to its gross amount. */
-export function assertSplitBalances(split: FeeSplit): void {
+export function assertSplitBalances(split: Pick<FeeSplit, "gross" | "protocol" | "creator" | "referral">): void {
   const sum = split.protocol + split.creator + split.referral;
   if (sum !== split.gross) {
     throw new Error("fee split does not balance: " + sum.toString() + " != " + split.gross.toString());

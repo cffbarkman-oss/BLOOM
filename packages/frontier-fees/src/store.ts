@@ -136,6 +136,7 @@ export class InMemorySerializableStore implements ConsentReservationStore {
   projection(operation: string) { return structuredClone(state(this.#events.filter(e => e.operation === operation))); }
 
   #requireConsent(g: Grant) {
+    check(g.review.disclosedResidual !== undefined, "historical review requires fresh consent");
     requireHook("consent", g.review, this.policy?.matrix);
     if (!this.policy) throw Error("terms-acceptance-required");
     this.policy.acceptances.requireBeforeConsent(g.review.scope.account, this.policy.currentTerms(g.review), BigInt(g.grantedAt));
@@ -204,7 +205,7 @@ export class InMemorySerializableStore implements ConsentReservationStore {
   // actual gross is known. A quarantine never removes a hold or fabricates a debit.
   verifyEffect(request: Request, effectDigest: string) {
     const grant = this.#grants.find(g => g.id === request.grant);
-    check(grant && grant.review.digest === request.digest && /^[0-9a-f]{64}$/.test(effectDigest) &&
+    check(grant && grant.review.disclosedResidual !== undefined && grant.review.digest === request.digest && /^[0-9a-f]{64}$/.test(effectDigest) &&
       grant.effectDigest === effectDigest, "unbound reviewed effect");
   }
   verifyExposure(request: Request, effectDigest: string) {

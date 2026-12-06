@@ -750,7 +750,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/routes.ts](../packages/launch/src/routes.ts): `Destination`, `FeeRoute`, `RouteError`, `RouteErrorCode`, `RouteId`, `RoutedAmount`, `assertRoutes`, `routePayout`, `toClaimPolicies`, `validateRoutes`.
   - From [src/risk.ts](../packages/launch/src/risk.ts): `FindingSeverity`, `RiskFinding`, `assessLaunchRisk`, `worstFinding`.
   - From [src/fee-schedule.ts](../packages/launch/src/fee-schedule.ts): `BPS`, `feeAtPeriod`, `isMonotonic`, `scheduleTable`.
-  - From [src/fees.ts](../packages/launch/src/fees.ts): `FeeSplit`, `assertSplitBalances`, `splitFee`, `totalPlatformFeeBps`.
+  - From [src/fees.ts](../packages/launch/src/fees.ts): `FeeSplit`, `NotionalFeeSplit`, `assertSplitBalances`, `splitFee`, `totalPlatformFeeBps`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 

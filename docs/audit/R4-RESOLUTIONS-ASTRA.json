@@ -14,5 +14,11 @@
       "docs/frontier/F1-QUALIFICATION.json"
     ],
     "commit": "self"
+  },
+  {
+    "id": "AUD-050",
+    "status": "partially fixed: bare bigint recon call retains the pinned collected-fee contract pending a scope grant",
+    "evidence": ["packages/launch/test/launch.test.ts", "packages/frontier-fees/test/waterfall.synthetic.test.ts", "packages/frontier-ledger/test/history.synthetic.test.ts", "docs/frontier/F3-QUALIFICATION.json"],
+    "commit": "self"
   }
 ]

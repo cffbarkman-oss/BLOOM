@@ -1,5 +1,6 @@
+import type { TradeEarning } from "../src/trade-earning.js";
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { it } from "node:test";
 import { importSnapshot, openHistory, restoreHistory } from "../src/replay.js";
 import { ClockRollback } from "../src/clock.js";
 import { claim, collection, grant, price, direction, earning, matrix, occurrence, openSimulation, policy } from "./fixtures.synthetic.js";
@@ -143,4 +144,37 @@ test("R3-G5-002 funded zero-weight closure preserves the pool across replay", ()
     const c = h.checkpoint();
     assert.deepEqual(restoreHistory(p, c.bytes, c.head, now, matrix).snapshot(), after);
   }
+});
+
+it("Q03 creator and beneficiary each carry one earned unit through 32 payout periods", () => {
+  const count = 32n;
+  let now = 0n;
+  const session = openSimulation({ ...policy([direction("Alice", 500000n), direction("Bob", 500000n)]),
+    periodSeconds: 1n, thresholdCents: count }, () => now);
+  const valuation = { ...price, centsPerUnit: { numerator: 1n, denominator: 1n } };
+  const trade = { notional: 9_999n, creatorBps: 3n };
+  const mismatched: TradeEarning = { ...earning(3n), trade };
+  assert.throws(() => session.accrue(mismatched), /creator leg/);
+  for (let period = 0n; period < count; period++) {
+    const event: TradeEarning = { ...earning(2n), trade, occurrence: period, ...occurrence("trade-" + period) };
+    session.accrue(event);
+    session.accrue(event);
+    session.collect({ ...collection(2n), ...occurrence("backing-" + period) });
+    now++;
+    session.close({ synthetic: true, project: "P", mint: "M", earningsComplete: true,
+      complete: true, start: period, end: now, supply: 0n, accounts: [], excludedOwners: ["pool"], transfers: [] });
+    for (const owner of ["Alice", "Bob"]) {
+      const request = claim(now, owner);
+      assert.equal(session.canClaim(request, valuation, grant(request)), now === count);
+      const lots = session.snapshot().lots.filter(l => l.instruction === owner);
+      assert.equal(BigInt(lots.length), now);
+      assert.ok(lots.every(l => l.remaining.numerator === 1n && l.remaining.denominator === 1n));
+    }
+  }
+  for (const owner of ["Alice", "Bob"]) {
+    const request = claim(count, owner);
+    session.reserve(request, valuation, grant(request));
+  }
+  assert.equal(session.balance("beneficiary-liabilities", "reserved"), 2n * count);
+  assert.equal(session.balance("bark-operating-money", "available"), 0n);
 });

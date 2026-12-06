@@ -1,0 +1,11 @@
+{
+  "finding": "AUD-050",
+  "gate": "G3",
+  "status": "pending external reviewer",
+  "requirements": [
+    {"scope": "recon cutover", "required": "Grant packages/launch/test/fee-basis.synthetic.test.ts and authorize updating the registered AUD-050 characterization. Retire the bare-bigint collected-fee contract and migrate its callers."},
+    {"scope": "fee sheet", "required": "An approved sheet identifying notional rates, Bark's service allocation and destination. The 0.68% gross planning rate is provisional."},
+    {"scope": "oracle comparison", "required": "Compare the independent wave4-137 and wave4-139 oracle results after rebase."},
+    {"scope": "review", "required": "Two independent reviewers including one non-GPT reviewer, plus qualified named human review of the fund-moving boundary."}
+  ]
+}
