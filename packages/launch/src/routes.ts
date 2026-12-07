@@ -110,30 +110,43 @@ export function assertRoutes(routes: FeeRoute[]): void {
 export interface RoutedAmount {
   id: RouteId;
   amount: bigint;
+  /** Fraction this route earned but has not been paid, in ten-thousandths of a base unit. */
+  carry: bigint;
 }
 
 /**
  * Splits a fee across routes.
  *
- * Every route floors; the protocol receives the remainder. That keeps the parts summing exactly to
- * the whole and makes the rounding direction a documented choice instead of an accident.
+ * Every non-protocol route is paid in whole units and the protocol receives what is left. That
+ * keeps the parts summing exactly to the whole and makes the rounding direction a documented
+ * choice instead of an accident.
+ *
+ * The fraction a route earns below one unit is not dropped: it is returned as that route's
+ * `carry`. Pass the carries, keyed by route id, into the next payout and each route is paid a
+ * unit as soon as its fractions add up to one, so repeated payouts pay exactly the whole units
+ * earned. Until then the protocol amount holds the fraction; it is owed to the route, not
+ * protocol revenue. A payout made without carries pays the same amounts as before.
  */
-export function routePayout(fee: bigint, routes: FeeRoute[]): RoutedAmount[] {
+export function routePayout(fee: bigint, routes: FeeRoute[], carry: Partial<Record<RouteId, bigint>> = {}): RoutedAmount[] {
   if (fee < 0n) throw new Error("fee cannot be negative");
   assertRoutes(routes);
+  if ((carry.protocol ?? 0n) !== 0n) throw new Error("the protocol route takes the remainder and carries nothing");
 
-  const protocol = routes.find((r) => r.id === "protocol")!;
   const amounts: RoutedAmount[] = [];
   let distributed = 0n;
   for (const route of routes) {
     if (route.id === "protocol") continue;
-    const amount = (fee * BigInt(route.bps)) / BigInt(BPS);
+    const carried = carry[route.id] ?? 0n;
+    if (typeof carried !== "bigint" || carried < 0n) throw new Error("a carry must be a non-negative bigint");
+    const owed = carried + fee * BigInt(route.bps);
+    // never pay out more than this fee; a unit that cannot be paid now stays in the carry
+    const whole = owed / BigInt(BPS);
+    const amount = whole > fee - distributed ? fee - distributed : whole;
     distributed += amount;
-    amounts.push({ id: route.id, amount });
+    amounts.push({ id: route.id, amount, carry: owed - amount * BigInt(BPS) });
   }
-  // the protocol takes its own share plus every rounding remainder, so the parts always sum exactly
-  const protocolBase = (fee * BigInt(protocol.bps)) / BigInt(BPS);
-  amounts.push({ id: "protocol", amount: protocolBase + (fee - distributed - protocolBase) });
+  // the protocol takes what the other routes are not paid now, so the parts always sum exactly
+  amounts.push({ id: "protocol", amount: fee - distributed, carry: 0n });
   return amounts;
 }
 

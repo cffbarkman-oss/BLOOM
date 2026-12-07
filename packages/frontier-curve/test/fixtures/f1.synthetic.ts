@@ -20,10 +20,22 @@ function legacyState(s: RationalCurveState): CurveState {
   return { tokensSold: s.tokensSold, actualQuoteReserve: s.actualQuoteReserve,
     virtualTokenReserve: s.x.numerator, virtualQuoteReserve: s.y.numerator };
 }
+// The engine's separately named analysis entry: the sold-out curve at `backing` with the completion
+// latch left off. It prices a hypothetical full exit and is never a live position; snapshot() never
+// returns it.
+export function hypotheticalExit(engine: object, backing: bigint): RationalCurveState {
+  const entry: unknown = Reflect.get(engine, Symbol.for("@bark/frontier-curve/hypothetical-exit"));
+  if (typeof entry !== "function") throw new TypeError("not an F1 test engine");
+  return entry(backing);
+}
+// A V1 state has no completion flag, and the V1 property kit prices a sell-back from the buy that
+// completes the sale. A rebuilt sold-out position is closed and refuses it, so this fixture prices
+// that one sell on the engine's named hypothetical. Buys and budgets use the rebuilt position.
 export function legacyAdapter(policy: ReservePolicy): CurveEngine {
-  function restore(p: CurveParams, s: CurveState) {
+  function restore(p: CurveParams, s: CurveState, side?: QuoteSide) {
     const engine = createTestEngine(p,policy,"bounded-exact-in");
-    const state = engine.snapshot(s.tokensSold,s.actualQuoteReserve);
+    const state = side === "sell" && s.tokensSold === p.saleInventory
+      ? hypotheticalExit(engine,s.actualQuoteReserve) : engine.snapshot(s.tokensSold,s.actualQuoteReserve);
     const expected = legacyState(state);
     if (expected.virtualTokenReserve !== s.virtualTokenReserve || expected.virtualQuoteReserve !== s.virtualQuoteReserve)
       throw new RangeError("invalid legacy reserves");
@@ -31,7 +43,7 @@ export function legacyAdapter(policy: ReservePolicy): CurveEngine {
   }
   function trade<S extends QuoteSide>(p: CurveParams, s: CurveState, input: QuoteInput<S>) {
     if (input.rounding !== "floor") throw new RangeError("unsupported rounding");
-    const { engine,state } = restore(p,s);
+    const { engine,state } = restore(p,s,input.side);
     const q = engine.quote(state,input.side,"exact-in",input.amountIn);
     return { ...q, input, stateAfter: legacyState(q.stateAfter) };
   }
