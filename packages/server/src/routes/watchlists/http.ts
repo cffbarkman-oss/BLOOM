@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import type { IncomingMessage } from "node:http";
 import {
   apiError, isExhausted, mapRequestError, rateLimitHeaders, WATCHLIST_ID_PATTERN,
@@ -68,12 +69,12 @@ export function createWatchlistHandler(keys: KeyStore | undefined, options: Watc
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const forbidden = () => error(403, "unauthorized", "watchlist grant or access required");
-    const unauthorized = () => error(401, "unauthorized", "watchlist read credential missing or invalid");
-    const missing = () => error(404, "not_found", "watchlist not available");
-    if (isExhausted(quota)) return error(429, "rate_limited", "watchlist rate limit exceeded");
+    const forbidden = () => error(403, "unauthorized", translate("error.watchlist-grant-or-access-required"));
+    const unauthorized = () => error(401, "unauthorized", translate("error.watchlist-read-credential-missing-or-invalid"));
+    const missing = () => error(404, "not_found", translate("error.watchlist-not-available"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.watchlist-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
-    if (!configured) return error(501, "not_implemented", "synthetic watchlist service is not configured");
+    if (!configured) return error(501, "not_implemented", translate("error.synthetic-watchlist-service-is-not-configured"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     const write = match.route.watchlistScope === "read+watchlist-write";
     if (ownerId === null || (write && !canWrite)) return forbidden();
@@ -127,7 +128,7 @@ export function createWatchlistHandler(keys: KeyStore | undefined, options: Watc
         default: return missing();
       }
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, "compliance-pending", "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, "compliance-pending", translate("error.compliance-approval-pending"));
       const mapped = mapRequestError(cause instanceof MarketAlertInputError ? "bad_request" :
         cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);

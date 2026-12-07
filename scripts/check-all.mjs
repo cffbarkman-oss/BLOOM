@@ -39,6 +39,8 @@ export const GATES = [
   ["claims", ["node", "scripts/claims.mjs", "--check"]],
   ["index", ["node", "scripts/index.mjs", "--check"]],
   ["package READMEs", ["node", "scripts/package-readmes.mjs"]],
+  ["i18n catalogues", ["node", "scripts/i18n-check.mjs", "--check"]],
+  ["i18n catalogue selftests", ["node", "--test", "--test-reporter=tap", "scripts/i18n-check.synthetic.test.mjs"]],
   ["counts", ["node", "scripts/counts.mjs", "--check"]],
   ["frontier TODO registry", ["node", "scripts/frontier-todos.mjs", "--check"]],
   ["handoff index", ["node", "scripts/handoff-index.mjs", "--check"]],

@@ -237,3 +237,18 @@ test("S74 jobs export and purge the actual watchlist store only after explicit r
 });
 
 test.todo("TODO(frontier: F14): owner-approved privacy, durable watchlist restore fencing and observation source/delivery qualification");
+
+test("market fire localization requires the same current occurrence and preserves its English identity", () => {
+  const { service, list } = setup();
+  service.ingest(observation(60, "1"), 60);
+  const [fire] = service.ingest(observation(120, "11"), 120);
+  assert.ok(fire);
+  assert.equal(fire.message, "Observed market reading crossed above the configured threshold.");
+  assert.equal(service.localizeFire(fire, "en"), fire.message);
+  assert.equal(service.localizeFire(fire, "sv"), "Det observerade marknadsvärdet steg över det inställda tröskelvärdet.");
+  assert.equal(service.allowsFire(fire), true);
+  assert.equal(service.localizeFire({ ...fire, ownerId: "owner-b" }, "sv"), null);
+  assert.equal(service.localizeFire({ ...fire, message: "tampered" }, "sv"), null);
+  service.delete("owner-a", list.id);
+  assert.equal(service.localizeFire(fire, "sv"), null);
+});

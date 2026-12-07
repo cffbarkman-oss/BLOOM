@@ -1,5 +1,6 @@
 /** Host-injected synthetic ranking reads; no mutation, no production
  * publication authority and no caller-supplied ranking inputs. */
+import { translate } from "@bark/i18n";
 import type { IncomingMessage } from "node:http";
 import { apiError, CREATOR_RANKING_PUBLIC_ID_PATTERN, PAPER_RANKING_HANDLE_PATTERN, isExhausted, mapRequestError,
   rateLimitHeaders, type CreatorRankingsDto, type ErrorCode, type PaperLeaderboardDto, type PaperRankingPeriod,
@@ -115,11 +116,11 @@ export function createRankingHandler(keys: KeyStore | undefined, options: Rankin
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const unauthorized = () => error(401, "unauthorized", "ranking read credential missing or invalid");
-    const forbidden = () => error(403, "unauthorized", "ranking read grant required");
-    if (isExhausted(quota)) return error(429, "rate_limited", "ranking read rate limit exceeded");
+    const unauthorized = () => error(401, "unauthorized", translate("error.ranking-read-credential-missing-or-invalid"));
+    const forbidden = () => error(403, "unauthorized", translate("error.ranking-read-grant-required"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.ranking-read-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
-    if (!enabled) return error(501, "not_implemented", "synthetic ranking service is not enabled");
+    if (!enabled) return error(501, "not_implemented", translate("error.synthetic-ranking-service-is-not-enabled"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     if (principal === null || match.route.rankingScope !== "read") return forbidden();
 
@@ -147,7 +148,7 @@ export function createRankingHandler(keys: KeyStore | undefined, options: Rankin
       if (creator !== null) return reply(200, creatorDto(creatorRankings(creator()), nowMs));
       return badInput();
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);
     }

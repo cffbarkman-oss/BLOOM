@@ -1,3 +1,5 @@
+import { translate, type Locale } from "@bark/i18n";
+
 /**
  * Liquidity-drop alerts from two observations.
  *
@@ -17,6 +19,8 @@ export interface LiquidityObservation {
 export interface LiquidityDropOptions {
   /** Minimum drop in basis points before the alert fires. Default 3000 (30%). */
   minDropBps?: number;
+  /** Trusted display preference; does not affect drop evaluation. */
+  locale?: Locale;
 }
 
 export interface LiquidityDrop {
@@ -60,13 +64,18 @@ export function liquidityDropAlert(
 ): LiquidityDropAlert | null {
   const drop = liquidityDrop(observation, options);
   if (!drop.triggered) return null;
+  const locale = options.locale ?? "en";
   return {
     kind: "liquidity-drop",
     mint,
     dropBps: drop.dropBps,
     previousUsd: drop.previousUsd,
     currentUsd: drop.currentUsd,
-    message: mint + " liquidity fell " + (drop.dropBps / 100).toFixed(1) + "% (from " + Math.round(drop.previousUsd) + " to " + Math.round(drop.currentUsd) + " USD)",
+    message: translate("alert.liquidity.drop", {
+      mint, drop: locale === "en" ? (drop.dropBps / 100).toFixed(1) :
+        new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(drop.dropBps / 100),
+      previous: String(Math.round(drop.previousUsd)), current: String(Math.round(drop.currentUsd)),
+    }, locale),
   };
 }
 

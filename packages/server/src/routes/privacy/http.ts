@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import type { IncomingMessage } from "node:http";
 import {
   apiError, isExhausted, mapRequestError, rateLimitHeaders, type ErrorCode,
@@ -91,9 +92,9 @@ export function createPrivacyHandler(keys: KeyStore | undefined, options: Privac
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const denied = () => error(403, "unauthorized", "privacy grant required");
-    const unauthorized = () => error(401, "unauthorized", "privacy credential missing or invalid");
-    const notFound = () => error(404, "not_found", "privacy record unavailable");
+    const denied = () => error(403, "unauthorized", translate("error.privacy-grant-required"));
+    const unauthorized = () => error(401, "unauthorized", translate("error.privacy-credential-missing-or-invalid"));
+    const notFound = () => error(404, "not_found", translate("error.privacy-record-unavailable"));
     const allowed = (binding: PrivacyPrincipalBinding | null): binding is PrivacyPrincipalBinding => {
       switch (scope) {
         case "read+privacy-owner": return binding?.role === "owner";
@@ -103,10 +104,10 @@ export function createPrivacyHandler(keys: KeyStore | undefined, options: Privac
         default: return false;
       }
     };
-    if (isExhausted(quota)) return error(429, "rate_limited", "privacy rate limit exceeded");
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.privacy-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? denied() : unauthorized();
     // TODO(frontier: F14): real identity assurance, approved Q05 rights/retention and restore qualification before enabling live requests.
-    if (!configured) return error(501, "not_implemented", "synthetic privacy service is not configured");
+    if (!configured) return error(501, "not_implemented", translate("error.synthetic-privacy-service-is-not-configured"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     if (!allowed(actor)) return denied();
 
@@ -164,7 +165,7 @@ export function createPrivacyHandler(keys: KeyStore | undefined, options: Privac
       }
     } catch (cause) {
       // Never expose the input, subject, adapter errors or private record details.
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);
     }

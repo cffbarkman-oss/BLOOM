@@ -394,6 +394,16 @@
       "command": "node --test --test-reporter=tap scripts/slo.synthetic.test.mjs",
       "proves": "synthetic SLO compiler fixtures match emitted metric, route and view registries; deterministic rule and panel rendering, runbook coverage and drift detection are exercised in temporary test directories only; operational artifacts are blocked by scope",
       "fails": "a compiler validation, deterministic output, missing or stale test artifact rejection, or alert runbook coverage assertion fails"
+    },
+    {
+      "command": "node scripts/i18n-check.mjs --check",
+      "proves": "Both catalogues contain exactly the literal runtime message IDs, matching placeholder contracts and the Swedish draft marker.",
+      "fails": "A missing or unused message, dynamic ID, malformed template, draft marker or placeholder drift."
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/i18n-check.synthetic.test.mjs",
+      "proves": "Catalogue inventory recognizes static runtime calls and rejects hidden or dynamic message IDs.",
+      "fails": "A regression in the source inventory or catalogue gate."
     }
   ]
 }

@@ -365,6 +365,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/gen-api-client.synthetic.test.mjs](../../scripts/gen-api-client.synthetic.test.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
 - [scripts/handoff-index.test.mjs](../../scripts/handoff-index.test.mjs)
+- [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs)
+- [scripts/i18n-check.synthetic.test.mjs](../../scripts/i18n-check.synthetic.test.mjs)
 - [scripts/index.mjs](../../scripts/index.mjs)
 - [scripts/label-capture.mjs](../../scripts/label-capture.mjs)
 - [scripts/label-decay.mjs](../../scripts/label-decay.mjs)
@@ -506,7 +508,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:14`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
 | `BARK_MAINNET_READ` | `scripts/capture-tx.mjs:22`, `scripts/program-drift.mjs:346` |
-| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1137`, `packages/integration/test/openapi-contract.synthetic.test.ts:1138`, `packages/integration/test/openapi-contract.synthetic.test.ts:1161`, `packages/integration/test/openapi-contract.synthetic.test.ts:1162`, `packages/integration/test/openapi-contract.synthetic.test.ts:369`, `packages/integration/test/openapi-contract.synthetic.test.ts:370`, `packages/integration/test/openapi-contract.synthetic.test.ts:374`, `packages/integration/test/openapi-contract.synthetic.test.ts:375`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:271`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
+| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1137`, `packages/integration/test/openapi-contract.synthetic.test.ts:1138`, `packages/integration/test/openapi-contract.synthetic.test.ts:1161`, `packages/integration/test/openapi-contract.synthetic.test.ts:1162`, `packages/integration/test/openapi-contract.synthetic.test.ts:369`, `packages/integration/test/openapi-contract.synthetic.test.ts:370`, `packages/integration/test/openapi-contract.synthetic.test.ts:374`, `packages/integration/test/openapi-contract.synthetic.test.ts:375`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:293`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:128` |
 | `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:129` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
@@ -672,6 +674,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/harness/src/runner.ts](../../packages/harness/src/runner.ts) | `.synthetic.json` |
 | [packages/harness/src/seed-read.ts](../../packages/harness/src/seed-read.ts) | `ledger.synthetic.jsonl` |
 | [packages/harness/src/seed.ts](../../packages/harness/src/seed.ts) | `dataset.synthetic.json` |
+| [packages/i18n/src/catalogues.ts](../../packages/i18n/src/catalogues.ts) | `../locales/en.json`, `../locales/sv.json` |
 | [packages/integration/src/scenario.ts](../../packages/integration/src/scenario.ts) | `events.jsonl`, `labels.jsonl` |
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `../../../../config/ledger.json` |
 | [packages/ledger/test-kit/index.ts](../../packages/ledger/test-kit/index.ts) | `claims-ledger.md` |
@@ -716,6 +719,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `bn.js-5.2.2.tgz`, `package/package.json` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `docs/openapi.json` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md` |
+| [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `packages/i18n/locales/en.json`, `packages/i18n/locales/sv.json` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `labels.jsonl` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `labels.jsonl` |
@@ -1075,6 +1079,9 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/harness/src/service-actions.ts](../../packages/harness/src/service-actions.ts) | `JSON.stringify` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `.json`, `BigInt`, `JSON.stringify` |
 | [packages/harness/src/synthetic-json.ts](../../packages/harness/src/synthetic-json.ts) | `.decode`, `JSON.parse`, `TextDecoder` |
+| [packages/i18n/src/catalogues.ts](../../packages/i18n/src/catalogues.ts) | `validateCatalogues` |
+| [packages/i18n/src/format.ts](../../packages/i18n/src/format.ts) | `BigInt` |
+| [packages/i18n/src/message.ts](../../packages/i18n/src/message.ts) | `JSON.stringify`, `parse` |
 | [packages/indexer/src/indexer.ts](../../packages/indexer/src/indexer.ts) | `.decode` |
 | [packages/labels/src/labels.ts](../../packages/labels/src/labels.ts) | `validateLabel` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `JSON.parse`, `JSON.stringify` |
@@ -1293,6 +1300,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
+| [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `JSON.parse` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `JSON.parse`, `JSON.stringify` |

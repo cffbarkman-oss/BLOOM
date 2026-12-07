@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import type { IncomingMessage } from "node:http";
 import {
   apiError, isExhausted, mapRequestError, rateLimitHeaders,
@@ -104,12 +105,12 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const forbidden = () => error(403, "unauthorized", "tracking grant or access required");
-    const unauthorized = () => error(401, "unauthorized", "tracking read credential missing or invalid");
-    const notFound = () => error(404, "not_found", "tracking record not available");
-    if (isExhausted(quota)) return error(429, "rate_limited", "tracking rate limit exceeded");
+    const forbidden = () => error(403, "unauthorized", translate("error.tracking-grant-or-access-required"));
+    const unauthorized = () => error(401, "unauthorized", translate("error.tracking-read-credential-missing-or-invalid"));
+    const notFound = () => error(404, "not_found", translate("error.tracking-record-not-available"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.tracking-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
-    if (!configured) return error(501, "not_implemented", "synthetic tracking service is not enabled");
+    if (!configured) return error(501, "not_implemented", translate("error.synthetic-tracking-service-is-not-enabled"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     const write = match.route.walletTrackingScope === "read+social-write";
     if (userId === null || (write && !canWrite)) return forbidden();
@@ -124,7 +125,7 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       const portfolioRead = portfolioView || portfolioHistory;
       const portfolio = options.portfolio;
       if (portfolioRead && (!(portfolio instanceof PortfolioStore) || portfolio.tracking !== options.backend))
-        return error(501, "not_implemented", "synthetic indicative portfolio service is not enabled");
+        return error(501, "not_implemented", translate("error.synthetic-indicative-portfolio-service-is-not-enabled"));
       const trackingId = match.params.trackingId;
       if (!track && !list && !/^[0-9a-f]{64}$/.test(trackingId ?? "")) return badInput();
 
@@ -192,10 +193,10 @@ export function createWalletTrackingHandler(keys: KeyStore | undefined, options:
       };
       return reply(200, result);
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
       if (cause instanceof WalletTrackingInputError) {
-        if (cause.code === "conflict") return error(409, "idempotency-conflict", "tracking retry conflict");
-        if (cause.code === "not_implemented") return error(501, "not_implemented", "synthetic tracking service is not enabled");
+        if (cause.code === "conflict") return error(409, "idempotency-conflict", translate("error.tracking-retry-conflict"));
+        if (cause.code === "not_implemented") return error(501, "not_implemented", translate("error.synthetic-tracking-service-is-not-enabled"));
       }
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code :
         cause instanceof WalletTrackingInputError && (cause.code === "bad_request" || cause.code === "invalid_cursor") ? cause.code : "internal", requestId);

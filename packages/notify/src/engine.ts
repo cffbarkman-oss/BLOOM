@@ -1,5 +1,6 @@
 import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import { createHash } from "node:crypto";
+import { negotiateLocale, translate, type Locale } from "@bark/i18n";
 import { MarketAlertService, type MarketAlertFire } from "@bark/alerts";
 import { isNotificationTime, nextNotificationTime, parseNotificationConfig, parsePreference } from "./preferences.js";
 import {
@@ -9,16 +10,31 @@ import {
 
 /** Closed, neutral status wording. Source content (including financial fields,
  * post text and case history) is never rendered into notifications. */
-export const NOTIFICATION_RULES: readonly NotificationRule[] = Object.freeze([
-  Object.freeze({ category: "launch", title: "Launch observed", body: "Launch activity observed. View project status.", view: "project" } as const),
-  Object.freeze({ category: "lifecycle", title: "Lifecycle update", body: "Lifecycle status changed.", view: "lifecycle" } as const),
-  Object.freeze({ category: "claims", title: "Claims update", body: "Claims status changed.", view: "claims" } as const),
-  Object.freeze({ category: "social", title: "Social update", body: "Social activity observed.", view: "profile" } as const),
-  Object.freeze({ category: "support", title: "Support update", body: "Support case status changed.", view: "support" } as const),
-  Object.freeze({ category: "moderation", title: "Moderation update", body: "Moderation status changed.", view: "moderation" } as const),
-  Object.freeze({ category: "wallet-activity", title: "Wallet activity", body: "Wallet activity observed.", view: "wallet-tracking" } as const),
-  Object.freeze({ category: "market-alert", title: "Observed market alert", body: "Observed market-data rule status.", view: "market-source" } as const),
-]);
+function notificationRules(locale: Locale): readonly NotificationRule[] {
+  return Object.freeze([
+    Object.freeze({ category: "launch", title: translate("notification.launch.title", {}, locale),
+      body: translate("notification.launch.body", {}, locale), view: "project" } as const),
+    Object.freeze({ category: "lifecycle", title: translate("notification.lifecycle.title", {}, locale),
+      body: translate("notification.lifecycle.body", {}, locale), view: "lifecycle" } as const),
+    Object.freeze({ category: "claims", title: translate("notification.claims.title", {}, locale),
+      body: translate("notification.claims.body", {}, locale), view: "claims" } as const),
+    Object.freeze({ category: "social", title: translate("notification.social.title", {}, locale),
+      body: translate("notification.social.body", {}, locale), view: "profile" } as const),
+    Object.freeze({ category: "support", title: translate("notification.support.title", {}, locale),
+      body: translate("notification.support.body", {}, locale), view: "support" } as const),
+    Object.freeze({ category: "moderation", title: translate("notification.moderation.title", {}, locale),
+      body: translate("notification.moderation.body", {}, locale), view: "moderation" } as const),
+    Object.freeze({ category: "wallet-activity", title: translate("notification.wallet-activity.title", {}, locale),
+      body: translate("notification.wallet-activity.body", {}, locale), view: "wallet-tracking" } as const),
+    Object.freeze({ category: "market-alert", title: translate("notification.market-alert.title", {}, locale),
+      body: translate("notification.market-alert.body", {}, locale), view: "market-source" } as const),
+  ]);
+}
+
+// Preserve the public English rule table for existing callers. Background fanout
+// never uses an ambient request locale to choose another recipient's copy.
+export const NOTIFICATION_RULES = notificationRules("en");
+const SWEDISH_NOTIFICATION_RULES = notificationRules("sv");
 
 /** A launch notice or social notice has no approved copy/audience scope.
  * Other fixed status notifications retain their existing host authorization
@@ -70,6 +86,7 @@ export class NotificationEngine {
   readonly #config: NotificationConfig;
   readonly #walletAccess: WalletActivityAccess["allows"] | undefined;
   readonly #marketAlerts: MarketAlertService | undefined;
+  readonly #localeForRecipient: ((userId: string) => string | null | undefined) | undefined;
   // This is a separate synthetic admission receipt for S117, NOT a dispatch
   // of the permanently disabled notification outbox.
   readonly #marketWebhooks = new Map<string, MarketWebhookReceipt>();
@@ -81,13 +98,24 @@ export class NotificationEngine {
   readonly #outbox = new Map<string, PrivateOutboxRow>();
   #lastTime = 0;
 
-  constructor(config: NotificationConfig, walletAccess?: WalletActivityAccess, marketAlerts?: MarketAlertService) {
+  /** localeForRecipient is an optional trusted host lookup of saved user
+   * preference only. Event and request data cannot assign someone else's locale. */
+  constructor(config: NotificationConfig, walletAccess?: WalletActivityAccess, marketAlerts?: MarketAlertService,
+    localeForRecipient?: (userId: string) => string | null | undefined) {
     this.#config = parseNotificationConfig(config);
     // TODO(Q14): default off independently of saved user preferences. Only a
     // trusted synthetic host binding can enable any local wallet notice.
     this.#walletAccess = walletAccess?.synthetic === true && walletAccess.enabled === true &&
       typeof walletAccess.allows === "function" ? walletAccess.allows : undefined;
     this.#marketAlerts = marketAlerts instanceof MarketAlertService ? marketAlerts : undefined;
+    this.#localeForRecipient = typeof localeForRecipient === "function" ? localeForRecipient : undefined;
+  }
+
+  #recipientLocale(userId: string): Locale {
+    try {
+      const preference = this.#localeForRecipient?.(userId);
+      return negotiateLocale(typeof preference === "string" ? preference : undefined);
+    } catch { return "en"; }
   }
 
   #allowsWallet(userId: string, subjectId: string, observedAt: number, eventId: string): boolean {
@@ -233,8 +261,21 @@ export class NotificationEngine {
     for (const userId of recipientIds) {
       const eventKey = key(userId, event.eventId);
       if (this.#seen.has(eventKey)) continue;
-      pairs.push(eventKey);
+      // A missed preference still consumes the replay identity but causes no
+      // recipient-locale lookup or rendering.
+      if (!NOTIFICATION_CHANNELS.some(channel => this.#preferences.get(key(userId, rule.category, channel))?.enabled)) {
+        pairs.push(eventKey);
+        continue;
+      }
+      const locale = this.#recipientLocale(userId);
+      const localizedRule = locale === "sv"
+        ? SWEDISH_NOTIFICATION_RULES.find(candidate => candidate.category === event.kind)! : rule;
       const market = marketFires.get(userId);
+      const marketBody = market ? this.#marketAlerts?.localizeFire(market, locale) : undefined;
+      // The localized market body must still be bound to the current retained
+      // firing. A vanished/unqualified firing cannot become generic copy.
+      if (market && marketBody == null) continue;
+      pairs.push(eventKey);
       const occurrence: CurrentOccurrence = { subjectId: event.subjectId, observedAt: event.observedAt, eventId: event.eventId };
       for (const channel of NOTIFICATION_CHANNELS) {
         // Wallet tracking creates only local in-app notices. Even disabled
@@ -261,7 +302,7 @@ export class NotificationEngine {
           continue;
         }
         const common = { synthetic: true as const, id: idFor(userId, event.eventId, channel), category: rule.category,
-          title: rule.title, body: market?.message ?? rule.body, href: market?.sourceHref ?? link, createdAt: nowSeconds };
+          title: localizedRule.title, body: marketBody ?? localizedRule.body, href: market?.sourceHref ?? link, createdAt: nowSeconds };
         if (channel === "in-app") {
           inbox.push({ userId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt,
             ...(event.kind === "wallet-activity" ? { wallet: occurrence } : {}), ...(market ? { market: occurrence } : {}) });

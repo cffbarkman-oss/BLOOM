@@ -9,9 +9,10 @@
  * Auth routes answer 401 rather than 501, because they are specified and gated, not missing.
  */
 
+import { currentLocale, negotiateLocale, translate, withLocale, type Locale } from "@bark/i18n";
 import { createServer as createHttpServer, IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
-import { parseAuthorization, type KeyStore, type Scope } from "@bark/auth";
+import { parseAuthorization, type KeyStore, type Scope, type VerifyFailure } from "@bark/auth";
 import { deriveTokenMetrics } from "@bark/market-intel";
 import { computePosition, fillsFromEvents } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
@@ -111,6 +112,11 @@ export interface ServerOptions {
   rateLimits?: RateLimiterOptions;
   /** Explicit TLS termination and exact browser-origin policy; no CORS grants by default. */
   httpSecurity?: HttpSecurityOptions;
+  /** Optional bounded, synchronous host lookup of a verified user's stored locale.
+   * This is a local preference lookup, not a new network or authentication port.
+   * Never derive a user identity from request-provided claims; absence/failure falls
+   * back to the language header. This lookup confers no authentication or grant. */
+  localePreference?: (req: IncomingMessage) => string | null | undefined;
   /** Finite transport bounds; overrides may only tighten the defaults. */
   httpLimits?: HttpLimitsOptions;
   store: FileEventStore;
@@ -243,7 +249,7 @@ function json(res: ServerResponse, status: number, body: unknown, headers: Recor
 }
 
 function tooManyRequests(res: ServerResponse, requestId: string, headers: Record<string, string>): void {
-  json(res, 429, apiError("rate_limited", "rate limit exceeded for this window", requestId), headers);
+  json(res, 429, apiError("rate_limited", translate("error.rate-limit-exceeded-for-this-window"), requestId), headers);
 }
 
 /** Distinguish missing headers from ambiguous repeated values. */
@@ -252,6 +258,22 @@ function singleHeader(req: IncomingMessage, name: string): string | undefined | 
   if (distinct !== undefined) return distinct.length === 1 ? distinct[0] : null;
   const value = req.headers[name];
   return typeof value === "string" || value === undefined ? value : null;
+}
+
+function authReason(reason: VerifyFailure): string {
+  switch (reason) {
+    case "missing": return translate("error.auth-reason-missing");
+    case "malformed": return translate("error.auth-reason-malformed");
+    case "unknown": return translate("error.auth-reason-unknown");
+    case "expired": return translate("error.auth-reason-expired");
+    case "insufficient-scope": return translate("error.auth-reason-insufficient-scope");
+  }
+}
+
+function requestLocale(req: IncomingMessage, lookup: ServerOptions["localePreference"]): Locale {
+  let preference: string | null | undefined;
+  try { preference = lookup?.(req); } catch { /* preference unavailable */ }
+  return negotiateLocale(preference, req.headers["accept-language"]);
 }
 
 export function createServer(options: ServerOptions): Server {
@@ -320,7 +342,8 @@ export function createServer(options: ServerOptions): Server {
     keepAliveTimeout: limits.keepAliveTimeoutMs,
     connectionsCheckingInterval: Math.min(1000, limits.headersTimeoutMs, limits.requestTimeoutMs),
     insecureHTTPParser: false,
-  }, (req, res) => withRequestId(newRequestId(), () => {
+  }, (req, res) => withLocale(requestLocale(req, options.localePreference), () => withRequestId(newRequestId(), () => {
+    const locale = currentLocale();
     const socket = req instanceof IncomingMessage ? req.socket : undefined;
     // A prior terminal response owns this transport until it closes. Do not
     // dispatch another application request or interleave another response.
@@ -359,14 +382,14 @@ export function createServer(options: ServerOptions): Server {
     const reply = (response: { status: number; body: unknown; headers: Record<string, string> }) => {
       if (responseClosed()) return;
       if (bodyLimitExceeded(req)) {
-        transportFailure(413, "request body too large", response.headers);
+        transportFailure(413, translate("error.request-body-too-large"), response.headers);
         return;
       }
       json(res, response.status, response.body, response.headers);
     };
     const fail = (code: RequestFailureCode = "internal") => {
       if (responseClosed()) return;
-      if (bodyLimitExceeded(req)) { transportFailure(413, "request body too large"); return; }
+      if (bodyLimitExceeded(req)) { transportFailure(413, translate("error.request-body-too-large")); return; }
       start();
       if (res.headersSent) {
         responseErrors.set(res, code);
@@ -391,6 +414,10 @@ export function createServer(options: ServerOptions): Server {
         (socket !== undefined && !req.complete && hasFramedBody(req));
       if (mustClose) res.shouldKeepAlive = false;
       const enforced = { ...commonHeaders, "x-request-id": requestId,
+        // A stored preference can differ even for identical language headers.
+        // Do not share an error across users or negotiated locales.
+        ...(code >= 400 ? { "content-language": locale,
+          vary: commonHeaders.vary + ", Accept-Language", "cache-control": "no-store" } : {}),
         ...(mustClose ? { connection: "close" } : {}) };
       const keys = new Set(Object.keys(enforced));
       keys.add("strict-transport-security");
@@ -442,7 +469,7 @@ export function createServer(options: ServerOptions): Server {
       if (responseClosed()) return;
       markRequestExpired(req);
       if (res.headersSent) res.destroy();
-      else transportFailure(408, "request timed out");
+      else transportFailure(408, translate("error.request-timed-out"));
     }, limits.requestTimeoutMs);
     deadline.unref?.();
     res.on("finish", () => { clearTimeout(deadline); end("finished"); });
@@ -480,8 +507,8 @@ export function createServer(options: ServerOptions): Server {
         const state = limiter.consumeRoute(null, null, at, req);
         headers = { ...rateLimitHeaders(state), "cache-control": "no-store" };
         if (isExhausted(state)) { tooManyRequests(res, requestId, headers); return; }
-        if (declaredBodyTooLarge(req)) { transportFailure(413, "request body too large"); return; }
-        if (req.headers.expect !== undefined) { transportFailure(417, "request expectation not supported"); return; }
+        if (declaredBodyTooLarge(req)) { transportFailure(413, translate("error.request-body-too-large")); return; }
+        if (req.headers.expect !== undefined) { transportFailure(417, translate("error.request-expectation-not-supported")); return; }
         const requestedMethod = singleHeader(req, "access-control-request-method");
         const requestedHeaders = singleHeader(req, "access-control-request-headers");
         const preflightMatch = requestedMethod != null ? resolveHttpMethod(requestedMethod, url.pathname).match : null;
@@ -494,11 +521,11 @@ export function createServer(options: ServerOptions): Server {
           res.writeHead(204, headers);
           res.end();
         } else if (allow.length === 0) {
-          json(res, 404, apiError("not_found", "no route matches this request", requestId), headers);
+          json(res, 404, apiError("not_found", translate("error.no-route-matches-this-request"), requestId), headers);
         } else if (preflightMatch === null) {
-          json(res, 405, apiError("bad_request", "method not allowed", requestId), { ...headers, allow: allow.join(", "), "cache-control": "no-store" });
+          json(res, 405, apiError("bad_request", translate("error.method-not-allowed"), requestId), { ...headers, allow: allow.join(", "), "cache-control": "no-store" });
         } else {
-          transportFailure(403, "cross-origin preflight not allowed");
+          transportFailure(403, translate("error.cross-origin-preflight-not-allowed"));
         }
         return;
       }
@@ -641,18 +668,18 @@ export function createServer(options: ServerOptions): Server {
       let authStatus = 401;
       if (match?.route.auth === "key") {
         if (options.keys === undefined) {
-          authError = "no API keys are configured on this server, so no key can be accepted";
+          authError = translate("error.api-keys-unconfigured");
         } else {
           const parsed = parseAuthorization(req.headers.authorization);
           if (!parsed.ok) {
-            authError = "authorization header is " + parsed.reason;
+            authError = translate("error.authorization-header", { reason: authReason(parsed.reason) });
           } else {
             // writes need trade scope; reads need only read
             const requiredScope: Scope = match.route.requiredScope ?? match.route.intelScope ?? (method === "POST" ? "trade" : "read");
             const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
             if (verified.ok) keyId = verified.key.id;
             else {
-              authError = "key " + verified.reason;
+              authError = translate("error.key-verification", { reason: authReason(verified.reason) });
               // A valid key without the explicit administrative grant is forbidden.
               if (match.route.requiredScope === "admin" && verified.reason === "insufficient-scope") authStatus = 403;
             }
@@ -669,10 +696,10 @@ export function createServer(options: ServerOptions): Server {
       }
       if (match === null) {
         if (allow.length > 0) {
-          json(res, 405, apiError("bad_request", "method not allowed", requestId),
+          json(res, 405, apiError("bad_request", translate("error.method-not-allowed"), requestId),
             { ...headers, allow: allow.join(", "), "cache-control": "no-store" });
         } else {
-          json(res, 404, apiError("not_found", "no route matches this request", requestId), headers);
+          json(res, 404, apiError("not_found", translate("error.no-route-matches-this-request"), requestId), headers);
         }
         return;
       }
@@ -688,7 +715,7 @@ export function createServer(options: ServerOptions): Server {
 
       // The legacy read-only dispatcher does not parse bodies. Refuse framed
       // bodies instead of accepting unbounded input on these routes.
-      if (hasFramedBody(req)) { transportFailure(400, "unexpected request body"); return; }
+      if (hasFramedBody(req)) { transportFailure(400, translate("error.unexpected-request-body")); return; }
 
       if (match.route.intelScope !== undefined) {
         const result = readIntel(options.intel, url, match, at, requestId);
@@ -716,7 +743,7 @@ export function createServer(options: ServerOptions): Server {
     } catch {
       fail();
     }
-  }));
+  })));
 
   server.setTimeout(limits.idleTimeoutMs);
   // Never silently truncate headers at the count boundary. The parser's finite
@@ -740,12 +767,13 @@ export function createServer(options: ServerOptions): Server {
     closingSockets.add(socket);
     const code = (error as NodeJS.ErrnoException).code;
     const status = code === "HPE_HEADER_OVERFLOW" ? 431 : code === "ERR_HTTP_REQUEST_TIMEOUT" ? 408 : 400;
-    const message = status === 431 ? "request headers too large" : status === 408 ? "request timed out" : "invalid request";
+    const message = status === 431 ? translate("error.request-headers-too-large", {}, "en")
+      : status === 408 ? translate("error.request-timed-out", {}, "en") : translate("error.invalid-request", {}, "en");
     const requestId = newRequestId();
     const body = JSON.stringify(apiError("bad_request", message, requestId));
     const fields = { ...security.headers(), "x-request-id": requestId, connection: "close",
       "cache-control": "no-store", "content-type": "application/json; charset=utf-8",
-      "content-length": String(Buffer.byteLength(body)) };
+      "content-language": "en", "content-length": String(Buffer.byteLength(body)) };
     socket.end(`HTTP/1.1 ${status} ${status === 431 ? "Request Header Fields Too Large" : status === 408 ? "Request Timeout" : "Bad Request"}\r\n` +
       Object.entries(fields).map(([name, value]) => name + ": " + value).join("\r\n") + "\r\n\r\n" + body);
   });
@@ -817,7 +845,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       json(
         res,
         400,
-        apiError("bad_request", "interval must be one of " + Object.keys(INTERVAL_SECONDS).join(", "), requestId),
+        apiError("bad_request", translate("error.invalid-interval", { intervals: Object.keys(INTERVAL_SECONDS).join(", ") }), requestId),
         headers,
       );
       return;
@@ -834,7 +862,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
   if (path === "/metrics") {
     if (!ctx.metricsEnabled) {
-      json(res, 404, apiError("not_found", "metrics are disabled", requestId), headers);
+      json(res, 404, apiError("not_found", translate("error.metrics-are-disabled"), requestId), headers);
       return;
     }
     const payload = ctx.observability.exposition() + renderOperationalHealthMetrics(
@@ -851,14 +879,14 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       json(
         res,
         501,
-        apiError("not_implemented", "no order store is configured on this server, so no order can be retrieved", requestId),
+        apiError("not_implemented", translate("error.order-store-unconfigured"), requestId),
         headers,
       );
       return;
     }
     const record = ctx.orders.get(params.requestId ?? "");
     if (record === null) {
-      json(res, 404, apiError("not_found", "no order with that request id is stored here", requestId), headers);
+      json(res, 404, apiError("not_found", translate("error.order-not-found"), requestId), headers);
       return;
     }
     json(res, 200, record, headers);
@@ -910,7 +938,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const limitParam = Number(url.searchParams.get("limit") ?? "50");
     // First-trade observations do not establish a launch lifecycle or status.
     if (url.searchParams.has("status")) {
-      json(res, 400, apiError("bad_request", "launch status filtering is unavailable", requestId),
+      json(res, 400, apiError("bad_request", translate("error.launch-status-filtering-is-unavailable"), requestId),
         { ...headers, "cache-control": "no-store" });
       return;
     }
@@ -1010,7 +1038,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       json(
         res,
         400,
-        apiError("bad_request", "interval must be one of " + Object.keys(INTERVAL_SECONDS).join(", "), requestId),
+        apiError("bad_request", translate("error.invalid-interval", { intervals: Object.keys(INTERVAL_SECONDS).join(", ") }), requestId),
         headers,
       );
       return;
@@ -1038,7 +1066,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         404,
         apiError(
           "not_found",
-          "no page inputs are registered for this mint; cost, launch and risk come from callers, not from stored events",
+          translate("error.page-inputs-unregistered"),
           requestId,
         ),
         headers,
@@ -1081,7 +1109,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       historicalWindow = cursor.position !== undefined || continuation.partial === true;
     } catch (error) {
       if (!(error instanceof PageIdentityMismatch)) throw error;
-      json(res, 409, apiError("identity-mismatch", "page inputs do not identify the same Solana mint", requestId), headers);
+      json(res, 409, apiError("identity-mismatch", translate("error.page-inputs-do-not-identify-the-same-solana-mint"), requestId), headers);
       return;
     }
 
@@ -1125,5 +1153,5 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     return;
   }
 
-  json(res, 501, apiError("not_implemented", "route specified but not implemented by this server", requestId), headers);
+  json(res, 501, apiError("not_implemented", translate("error.route-specified-but-not-implemented-by-this-server"), requestId), headers);
 }

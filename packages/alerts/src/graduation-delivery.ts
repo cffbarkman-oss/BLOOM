@@ -1,10 +1,11 @@
+import { translate, type Locale } from "@bark/i18n";
 import type { Channel } from "./alerts.js";
 import type { AlertChannel, Delivery, DeliveryResult } from "./delivery.js";
 
 /**
  * Delivering a graduation signal from the venues package.
  *
- * The signal type is structural rather than imported, so alerts keeps zero dependencies and there is no
+ * The signal type is structural rather than imported, so there is no
  * cycle between the package that reads pools and the package that sends messages. The shape is the
  * contract; the venues package already returns exactly these fields.
  */
@@ -25,18 +26,24 @@ export interface GraduationAlertContext {
   at: number;
   channels: Channel[];
   ruleId?: string;
+  /** Locale for this wrapper. Render the structured venue signal in the same locale. */
+  locale?: Locale;
 }
 
 /** Null when the signal did not fire: nothing to send is different from sending nothing successfully. */
 export function graduationDelivery(signal: GraduationSignalLike, context: GraduationAlertContext): Delivery | null {
   if (!signal.fire) return null;
-  if (signal.text === null) throw new Error("a firing graduation signal must carry text");
+  const locale = context.locale ?? "en";
+  if (signal.text === null) throw new Error(translate("alert.graduation.text-required", {}, locale));
   const ruleId = context.ruleId ?? "launchlab-graduation";
+  const state = signal.state === "imminent" ? translate("alert.graduation.imminent", {}, locale) :
+    signal.state === "eligible" ? translate("alert.graduation.eligible", {}, locale) :
+      signal.state === "open" ? translate("alert.graduation.open", {}, locale) : signal.state;
   return {
     ruleId,
     mint: context.mint,
     channels: context.channels,
-    message: "LaunchLab " + signal.state + ": " + signal.text + " (pool " + context.pool.slice(0, 8) + "...)",
+    message: translate("alert.graduation.delivery", { state, text: signal.text, pool: context.pool.slice(0, 8) }, locale),
     at: context.at,
   };
 }
@@ -56,7 +63,7 @@ export async function deliverGraduation(
   const delivery = graduationDelivery(signal, context);
   if (delivery === null) return { attempted: false, results: [], sent: 0, failed: 0 };
   const wanted = channels.filter((channel) => context.channels.includes(channel.channel));
-  if (wanted.length === 0) throw new Error("no configured channel matches the requested channels");
+  if (wanted.length === 0) throw new Error(translate("alert.delivery.no-matching-channel", {}, context.locale ?? "en"));
   const results: DeliveryResult[] = [];
   for (const channel of wanted) {
     try {

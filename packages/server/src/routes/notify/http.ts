@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import {
@@ -70,11 +71,11 @@ export function createNotificationHandler(keys: KeyStore | undefined, options: N
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const forbidden = () => error(403, "unauthorized", "notification grant or access required");
-    const unauthorized = () => error(401, "unauthorized", "notification read credential missing or invalid");
-    if (isExhausted(quota)) return error(429, "rate_limited", "notification rate limit exceeded");
+    const forbidden = () => error(403, "unauthorized", translate("error.notification-grant-or-access-required"));
+    const unauthorized = () => error(401, "unauthorized", translate("error.notification-read-credential-missing-or-invalid"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.notification-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
-    if (!configured) return error(501, "not_implemented", "synthetic notification service is not configured");
+    if (!configured) return error(501, "not_implemented", translate("error.synthetic-notification-service-is-not-configured"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     const write = match.route.notifyScope === "read+social-write";
     if (userId === null || (write && !canWrite)) return forbidden();
@@ -118,9 +119,9 @@ export function createNotificationHandler(keys: KeyStore | undefined, options: N
       const id = match.params.notificationId!;
       const visible = options.backend.listInbox(userId, Math.floor(currentAt))
         .some(item => item.id === id && notificationCategoryAllows(item.category));
-      if (!visible) return error(404, "not_found", "notification not available");
+      if (!visible) return error(404, "not_found", translate("error.notification-not-available"));
       const item = options.backend.ackInbox(userId, id, Math.floor(currentAt));
-      if (item === undefined || !notificationCategoryAllows(item.category)) return error(404, "not_found", "notification not available");
+      if (item === undefined || !notificationCategoryAllows(item.category)) return error(404, "not_found", translate("error.notification-not-available"));
       if (item.acknowledgedAt === null) return reply(500, mapRequestError("internal", requestId).body);
       const result: NotificationAcknowledgement = {
         synthetic: true, acknowledged: true, id: item.id, acknowledgedAt: item.acknowledgedAt,

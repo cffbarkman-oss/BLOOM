@@ -1,17 +1,18 @@
+import { currentLocale, translate, type Locale } from "@bark/i18n";
 import { LaunchpadInputError } from "./ports.js";
 import { frontierDeny } from "@bark/frontier";
 
 /** These actions deliberately have no service port. Authentication and idempotency are not
  * consent validation, eligibility, or authority to send funds. */
-export function frontierPending(path: string): { status: 501; code: "frontier-pending"; message: string } {
+export function frontierPending(path: string, locale: Locale = currentLocale()): { status: 501; code: "frontier-pending"; message: string } {
   // TODO(frontier: F9): independent wallet authority and signing remain pending for effects.
-  const wallet = frontierDeny("F9", "wallet authority is not implemented").reason;
+  const wallet = frontierDeny("F9", translate("error.frontier-wallet-pending", {}, locale)).reason;
   // TODO(frontier: F3): quote-specific consent policy.
   // TODO(frontier: F5): authoritative claim eligibility.
   const reason = path === "/launchpad/projects/:projectId/consent"
-    ? frontierDeny("F3", "financial effects are not implemented").reason
+    ? frontierDeny("F3", translate("error.frontier-financial-effects-pending", {}, locale)).reason
     : path === "/launchpad/projects/:projectId/claims"
-      ? frontierDeny("F5", "financial effects are not implemented").reason
+      ? frontierDeny("F5", translate("error.frontier-financial-effects-pending", {}, locale)).reason
       : undefined;
   return { status: 501, code: "frontier-pending", message: reason === undefined ? wallet : reason + "; " + wallet };
 }

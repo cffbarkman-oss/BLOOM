@@ -131,3 +131,30 @@ test("S118 non-test profiles refuse new market intake and hide retained notices"
   }
   assert.equal(notifications.listInbox("user-a", 120).length, 1);
 });
+
+test("market notification uses recipient-local copy of only the current qualified firing", () => {
+  const { source, fire } = fixture();
+  const notifications = new NotificationEngine(config, undefined, source, () => "sv-SE");
+  for (const channel of ["in-app", "email", "webhook"] as const) {
+    notifications.setPreference("user-a", { category: "market-alert", channel, enabled: true });
+  }
+  // Caller narration cannot become the retained notification body.
+  notifications.ingestMarketAlert({ ...fire, message: "untrusted narration" }, 120);
+  assert.deepEqual(notifications.listInbox("user-a", 120), []);
+  notifications.ingestMarketAlert(fire, 120);
+  const [row] = notifications.listInbox("user-a", 120);
+  assert.ok(row);
+  assert.equal(row.title, "Observerad marknadsvarning");
+  const body = source.localizeFire(fire, "sv");
+  assert.ok(body);
+  assert.notEqual(body, fire.message);
+  assert.equal(row.body, body);
+  assert.equal(row.href, fire.sourceHref);
+  assert.deepEqual(notifications.listOutbox(120).map(item => [item.channel, item.body, item.state]), [["email", body, "disabled"]]);
+  // Localization is not a mutation of the canonical S117 receipt.
+  assert.deepEqual(notifications.marketWebhookOccurrence(fire.ownerId, fire.ruleId, fire.observedAt, fire.eventId, 120), fire);
+  source.privacyPort().tombstone("user-a");
+  assert.deepEqual(notifications.listInbox("user-a", 121), []);
+  assert.deepEqual(notifications.listOutbox(121), []);
+  assert.equal(notifications.marketWebhookOccurrence(fire.ownerId, fire.ruleId, fire.observedAt, fire.eventId, 121), null);
+});

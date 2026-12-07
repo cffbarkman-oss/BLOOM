@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import {
@@ -124,11 +125,11 @@ export function createModerationHandler(keys: KeyStore | undefined, options: Mod
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const unauthorized = () => error(401, "unauthorized", "moderation read credential missing or invalid");
-    const forbidden = () => error(403, "unauthorized", "moderation grant or access required");
-    if (isExhausted(quota)) return error(429, "rate_limited", "moderation rate limit exceeded");
+    const unauthorized = () => error(401, "unauthorized", translate("error.moderation-read-credential-missing-or-invalid"));
+    const forbidden = () => error(403, "unauthorized", translate("error.moderation-grant-or-access-required"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.moderation-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
-    if (!configured || !workspace) return error(501, "not_implemented", "synthetic moderation service is not enabled");
+    if (!configured || !workspace) return error(501, "not_implemented", translate("error.synthetic-moderation-service-is-not-enabled"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     const write = match.route.method === "POST";
     const allowed = (value: ModerationPrincipalBinding | null, scopes: readonly string[]): value is ModerationPrincipalBinding => {
@@ -220,9 +221,9 @@ export function createModerationHandler(keys: KeyStore | undefined, options: Mod
     } catch (cause) {
       if (cause instanceof ModerationWorkspaceError) {
         if (cause.code === "denied") return forbidden();
-        if (cause.code === "invalid") return error(400, "bad_request", "invalid moderation request");
-        if (cause.code === "conflict") return error(409, "idempotency-conflict", "moderation retry conflict");
-        if (cause.code === "unavailable") return error(501, "not_implemented", "moderation action unavailable");
+        if (cause.code === "invalid") return error(400, "bad_request", translate("error.invalid-moderation-request"));
+        if (cause.code === "conflict") return error(409, "idempotency-conflict", translate("error.moderation-retry-conflict"));
+        if (cause.code === "unavailable") return error(501, "not_implemented", translate("error.moderation-action-unavailable"));
       }
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);

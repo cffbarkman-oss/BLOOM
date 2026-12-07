@@ -30,8 +30,8 @@ checks coverage and required sections for both locations.
 
 | Package | Purpose | Tests | Depends on | Backs ranked items |
 | --- | --- | --- | --- | --- |
-| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 121 | @bark/compliance | - |
-| [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 123 | - | #18 |
+| [@bark/alerts](../packages/alerts/README.md) | Alert rules over the event stream: first-touch, value thresholds and throttling. | 129 | @bark/compliance, @bark/i18n | - |
+| [@bark/api](../packages/api/README.md) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | 123 | @bark/i18n | #18 |
 | [@bark/api-client](../packages/api-client/README.md) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | 54 | - | - |
 | [@bark/auth](../docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | 27 | @bark/frontier | - |
 | [@bark/authenticity](../packages/authenticity/README.md) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | 8 | @bark/txbuilder | #16 |
@@ -62,6 +62,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-solana](../docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | 17 | @bark/frontier-gates, @bark/projection | - |
 | [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 17 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |
 | [@bark/harness](../packages/harness/README.md) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | 92 | - | - |
+| [@bark/i18n](../packages/i18n/README.md) | Server message catalogues, locale negotiation and exact bigint display formatting. | 7 | - | - |
 | [@bark/indexer](../packages/indexer/README.md) | Reference indexer: RPC transactions in, @bark/stream events out. | 16 | @bark/stream | #24 |
 | [@bark/integration](../packages/integration/README.md) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | 90 | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues | - |
 | [@bark/labels](../packages/labels/README.md) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | 43 | @bark/telemetry | #13 |
@@ -71,7 +72,7 @@ checks coverage and required sections for both locations.
 | [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 134 | @bark/compliance | - |
 | [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 103 | @bark/solana, @bark/stream | #5, #16 |
 | [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 54 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
-| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 51 | @bark/alerts, @bark/community, @bark/compliance, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
+| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 55 | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
 | [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 12 | - | #10 |
 | [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 24 | - | #10 |
 | [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 89 | @bark/frontier | - |
@@ -86,7 +87,7 @@ checks coverage and required sections for both locations.
 | [@bark/runner](../packages/runner/README.md) | Single-process runner: index to a file store, compose a token page from it. | 89 | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage | #24 |
 | [@bark/search](../packages/search/README.md) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | 39 | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance | - |
 | [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 24 | - | - |
-| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 386 | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
+| [@bark/server](../packages/server/README.md) | HTTP server implementing the @bark/api read routes over the file store. | 392 | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper | #18, #24 |
 | [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 12 | @bark/solana | #19 |
 | [@bark/solana](../packages/solana/README.md) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | 52 | - | - |
 | [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 50 | @bark/chart | #24 |
@@ -94,13 +95,13 @@ checks coverage and required sections for both locations.
 | [@bark/telemetry](../packages/telemetry/README.md) | Order timing, redacted structured logs, and bounded in-process operational metrics. | 57 | @bark/api, @bark/support | #20 |
 | [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 54 | @bark/chart | - |
 | [@bark/txbuilder](../docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | 25 | @bark/solana | - |
-| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 178 | @bark/solana, @bark/frontier | #2, #23 |
+| [@bark/venues](../packages/venues/README.md) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | 180 | @bark/solana, @bark/frontier, @bark/i18n | #2, #23 |
 | [@bark/wallet](../docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | 9 | @bark/solana | #21 |
 | [@bark/wallet-tracking](../packages/wallet-tracking/README.md) | Private, synthetic wallet observation lists and read-only activity. | 34 | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana | - |
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 69 packages, 4262 tests.
+**Totals:** 70 packages, 4289 tests.
 
 ## Package READMEs
 
@@ -142,7 +143,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/alerts/test-kit` ([test-kit/index.ts](../packages/alerts/test-kit/index.ts))
   - Declared: `DeliveryLog`, `LiquidityCheckpoint`, `alertEngineRepositoryContract`, `deliveryRepositoryContract`, `liquidityCheckpointRepositoryContract`, `seenSetRepositoryContract`.
 
-**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers).
+**Frontier stubs / TODOs:** [F14: Compliance-sensitive features](frontier/compliance.md) (2 markers); [F16: Money-moving audit remediation](audit/FIX-STATUS.md) (2 markers).
 
 ### @bark/api
 
@@ -699,6 +700,22 @@ direct markers is not clearance, including for packages with frontier-bearing de
 
 **Frontier stubs / TODOs:** [F1: Configuration A curve engine](frontier/curve-engine-and-final-fill.md) (2 markers); [F2: Final fill against real provider integers](frontier/curve-engine-and-final-fill.md) (2 markers); [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (2 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (3 markers); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (2 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (7 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (1 marker).
 
+### @bark/i18n
+
+**Purpose:** Server message catalogues, locale negotiation and exact bigint display formatting.
+
+**Status:** code written; tests passing
+
+**Public API:**
+
+- `@bark/i18n` ([src/index.ts](../packages/i18n/src/index.ts))
+  - From [src/locale.ts](../packages/i18n/src/locale.ts): `Locale`, `currentLocale`, `negotiateLocale`, `withLocale`.
+  - From [src/format.ts](../packages/i18n/src/format.ts): `MessageParameter`, `MessageParameters`, `formatAmount`, `formatNumber`.
+  - From [src/message.ts](../packages/i18n/src/message.ts): `placeholderSignature`, `renderMessage`.
+  - From [src/catalogues.ts](../packages/i18n/src/catalogues.ts): `translate`, `validateCatalogues`.
+
+**Frontier stubs / TODOs:** No direct registered markers.
+
 ### @bark/indexer
 
 **Purpose:** Reference indexer: RPC transactions in, @bark/stream events out.
@@ -1200,7 +1217,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 - `@bark/server/test-kit` ([test-kit/index.ts](../packages/server/test-kit/index.ts))
   - Declared: `idempotencyRepositoryContract`.
 
-**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (4 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (3 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (4 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (20 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
+**Frontier stubs / TODOs:** [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) (6 markers); [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (1 marker); [F5: Authoritative claims ledger](frontier/claims-ledger.md) (3 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (6 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (20 markers); [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) (1 marker).
 
 ### @bark/simulate
 

@@ -23,3 +23,11 @@ test("thresholds are options, and an out-of-range score is refused", () => {
   assert.throws(() => sentimentAlert("MintA", summary({ score: -2 })), /-1..1/);
   assert.throws(() => sentimentAlert("MintA", summary({ confidence: 2 })), /0..1/);
 });
+
+test("sentiment alert translation preserves observations and English plural wording", () => {
+  const english = sentimentAlert("MintA", summary())!;
+  const swedish = sentimentAlert("MintA", summary(), { locale: "sv" })!;
+  assert.equal(english.message, "MintA sentiment -0.70 across 8 posts by 5 authors (confidence 0.80)");
+  assert.equal(swedish.message, "MintA sentiment −0,70 över 8 inlägg av 5 författare (tillförlitlighet 0,80)");
+  assert.deepEqual({ ...swedish, message: english.message }, english);
+});

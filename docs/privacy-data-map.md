@@ -219,6 +219,15 @@ retention policy obligations remain unchanged. The bounded body reader
 still holds input only while parsing it, and has the same storage-surface
 footprint.
 
+S123: i18n catalogue and parser collections hold static message contracts
+or transient formatting data. Locale negotiation retains only the supported
+two-letter locale in an async request context, not a raw language header
+or principal. The catalogue checker is an offline, read-only source tool.
+These new modules are classified as `nonstore`. The notification engine's
+host-supplied preference resolver does not add a preference store; localized
+copy remains in the existing authorized synthetic inbox/outbox rows under
+`notifications`, with the same retention and export boundary.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
@@ -369,6 +378,9 @@ footprint.
 | `nonstore` | `packages/harness/src/service-actions.ts` | `0128310557e6bc2d-69b12da075d7dc19-7d2f84f955f50cd5-7f10ed6f26b5817b` |
 | `nonstore` | `packages/harness/src/service-fixtures.synthetic.ts` | `e009645e2aa1df02-3d415717b2f70bf7-7e36c52a60ae3245-a024c705164d49f1` |
 | `nonstore` | `packages/harness/src/synthetic-json.ts` | `bf808dd1be169c21-e140008a0069e39d-56a005f17ba1b86c-b793c336d8534f82` |
+| `nonstore` | `packages/i18n/src/catalogues.ts` | `cabe6f85c0865792-a85d5671ccea7332-0b66f02700932003-d5641814bdbf4f94` |
+| `nonstore` | `packages/i18n/src/locale.ts` | `2d044f3003d7bbb1-07634517b57fdbff-c32bddee21c3ce6a-16447647cab03e05` |
+| `nonstore` | `packages/i18n/src/message.ts` | `49b5c4adaf675da1-da8095ba8edd6813-8280072f14a8d881-3157f2a400c76d69` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
 | `labels` | `packages/labels/src/arkham.ts` | `9477402ab20164e6-101dc6b37db5f67e-f4b6f95fbf7f7498-28bc50908f587b57` |
@@ -432,7 +444,7 @@ footprint.
 | `messaging-domain` | `packages/messaging/src/service.ts` | `a87b6848be3f57f5-48e5e49fe338737a-2c9337609ecc835c-65a7090e268242b6` |
 | `messaging-domain` | `packages/messaging/src/types.ts` | `5886eb51bba95e3b-83e0068765c8d8e4-a0996ad75314779b-71580a36c954172d` |
 | `nonstore` | `packages/messaging/test-kit/repository.ts` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
-| `notifications` | `packages/notify/src/engine.ts` | `2dfbcb7d62de6618-81934eeeb8a5880f-56c74f42438f5885-c745b6b1ff37f77a` |
+| `notifications` | `packages/notify/src/engine.ts` | `2b9e5cc89864ac52-dee3fdb87b15a816-4810fabd3044b030-30260f50cf5f98e4` |
 | `notifications` | `packages/notify/src/preferences.ts` | `9bdcf3e929403c79-b8e543dbde7e29b4-317d0870dafe3890-c96ead2e1a471d9b` |
 | `notifications` | `packages/notify/src/sources.ts` | `44ad7e8bfb0cea6a-b57d0d970e778840-e685d52b333110e6-ed504c768e148667` |
 | `execution` | `packages/orderentry/src/entry.ts` | `461e74452d3c3ea8-83b30acf437baea7-4c6e1abc5f253674-5e6bdce997f17dc0` |
@@ -630,6 +642,7 @@ footprint.
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
 | `nonstore` | `scripts/gen-api-client.mjs` | `b3818a338265934b-11c0c90b77fe8077-5ffd34ae5793d9c2-dab242865c274271` |
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
+| `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |

@@ -35,3 +35,9 @@ test("deliverSpread counts a success and an exception without swallowing either"
   assert.equal(bad.failed, 1);
   assert.equal((await deliverSpread(quiet, { ...context, channels: ["webhook"] }, [ok])).attempted, false);
 });
+
+test("spread delivery can render Swedish without changing the signal", () => {
+  const delivery = spreadDelivery(fired, { ...context, channels: ["webhook"], locale: "sv" });
+  assert.equal(delivery?.message, "SOL/USDC 108,7 bps mellan handelsplatser: " + fired.text);
+  assert.equal(fired.spreadBps, 108.7);
+});

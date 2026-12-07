@@ -51,3 +51,15 @@ test("the file channel appends one JSON object per delivery", async () => {
   const parsed = JSON.parse((writes[0] as string).trim()) as { ruleId: string };
   assert.equal(parsed.ruleId, "whale-sol");
 });
+
+test("delivery locale preserves exact base units and the existing English message", async () => {
+  const exactEvent = { ...event, quoteSize: 9007199254740993123456789n };
+  const lines: string[] = [];
+  const channels = [stdoutChannel("app", line => lines.push(line))];
+  await deliver({ fire: true }, rule, exactEvent, channels);
+  await deliver({ fire: true }, rule, exactEvent, channels, "sv");
+  const amount = exactEvent.quoteSize.toString();
+  const time = new Date(event.at * 1000).toISOString();
+  assert.equal(lines[0], `[app] whale-sol fired for MINT... at ${time} (quote ${amount}) [raw units; quote mint ${QUOTE}; precision 9]`);
+  assert.equal(lines[1], `[app] whale-sol utlöstes för MINT... vid ${time} (kvot ${amount}) [råa enheter; kvotens mint ${QUOTE}; precision 9]`);
+});

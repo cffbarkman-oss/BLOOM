@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import type { IncomingMessage } from "node:http";
 import {
   apiError, HELP_CONTENT_LOCALE_PATTERN, HELP_CONTENT_SLUG_PATTERN, isExhausted, mapRequestError,
@@ -103,12 +104,12 @@ export function createHelpContentHandler(keys: KeyStore | undefined, options: He
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const forbidden = () => error(403, "unauthorized", "help content role or access required");
-    const unauthorized = () => error(401, "unauthorized", "help content read credential missing or invalid");
-    const missing = () => error(404, "not_found", "help content not available");
-    if (isExhausted(quota)) return error(429, "rate_limited", "help content rate limit exceeded");
+    const forbidden = () => error(403, "unauthorized", translate("error.help-content-role-or-access-required"));
+    const unauthorized = () => error(401, "unauthorized", translate("error.help-content-read-credential-missing-or-invalid"));
+    const missing = () => error(404, "not_found", translate("error.help-content-not-available"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.help-content-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
-    if (backend === null || bind === null) return error(501, "not_implemented", "synthetic help content service is not configured");
+    if (backend === null || bind === null) return error(501, "not_implemented", translate("error.synthetic-help-content-service-is-not-configured"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     if (actor === null || !roleAllows(actor, match.route.helpContentScope)) return forbidden();
 
@@ -192,9 +193,9 @@ export function createHelpContentHandler(keys: KeyStore | undefined, options: He
         default: return missing();
       }
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, "compliance-pending", "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, "compliance-pending", translate("error.compliance-approval-pending"));
       if (cause instanceof HelpContentError) {
-        if (cause.code === "conflict") return error(409, "idempotency-conflict", "help content version or state conflict");
+        if (cause.code === "conflict") return error(409, "idempotency-conflict", translate("error.help-content-version-or-state-conflict"));
         if (cause.code === "unauthorized") return forbidden();
         if (cause.code === "not_found") return missing();
         if (cause.code === "bad_request") return reply(400, mapRequestError("bad_request", requestId).body);

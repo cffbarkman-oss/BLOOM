@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import type { IncomingMessage } from "node:http";
 import { apiError, isExhausted, mapRequestError, rateLimitHeaders, type ErrorCode, type RouteMatch,
@@ -91,11 +92,11 @@ export function createCreatorHandler(keys: KeyStore | undefined, options: Creato
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const unauthorized = () => error(401, "unauthorized", "creator read credential missing or invalid");
-    const forbidden = () => error(403, "unauthorized", "creator grant or project access required");
-    if (isExhausted(quota)) return error(429, "rate_limited", "creator rate limit exceeded");
+    const unauthorized = () => error(401, "unauthorized", translate("error.creator-read-credential-missing-or-invalid"));
+    const forbidden = () => error(403, "unauthorized", translate("error.creator-grant-or-project-access-required"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.creator-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
-    if (!configured) return error(501, "not_implemented", "synthetic creator content service is not enabled");
+    if (!configured) return error(501, "not_implemented", translate("error.synthetic-creator-content-service-is-not-enabled"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     const write = match.route.method === "POST";
     if (!bound || match.route.creatorScope !== (write ? "read+creator-write" : "read+creator") ||
@@ -146,12 +147,12 @@ export function createCreatorHandler(keys: KeyStore | undefined, options: Creato
         default: return badInput();
       }
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
       if (cause instanceof CreatorContentError) {
         if (cause.code === "denied") return forbidden();
-        if (cause.code === "invalid") return error(400, "bad_request", "invalid creator content request");
-        if (cause.code === "conflict") return error(409, "idempotency-conflict", "creator content revision or retry conflict");
-        if (cause.code === "unavailable") return error(501, "not_implemented", "creator content action unavailable");
+        if (cause.code === "invalid") return error(400, "bad_request", translate("error.invalid-creator-content-request"));
+        if (cause.code === "conflict") return error(409, "idempotency-conflict", translate("error.creator-content-revision-or-retry-conflict"));
+        if (cause.code === "unavailable") return error(501, "not_implemented", translate("error.creator-content-action-unavailable"));
       }
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);

@@ -21,6 +21,7 @@
     "sql"
   ],
   "dependencies": {
-    "@bark/compliance": "0.1.0"
+    "@bark/compliance": "0.1.0",
+    "@bark/i18n": "0.1.0"
   }
 }

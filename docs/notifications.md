@@ -52,6 +52,18 @@ minute after the gap; a repeated fall-back interval remains quiet from its
 first start through its last end. A digest uses its first occurrence on a
 repeated day. The model schedules **visibility/intents only**.
 
+The optional fourth constructor argument, `localeForRecipient(userId)`, is a
+trusted host lookup of the recipient's saved language preference. Server-owned
+title/body copy is rendered from stable message IDs in English or Swedish at
+synthetic notification intake. Regional tags such as `sv-SE` select Swedish;
+a missing, unsupported or unavailable preference defaults to English. The
+initiating request's language is not inherited by fanout recipients. Copy on
+already retained rows is immutable when language preferences change, just like
+other intake-time preferences. No new recipient identification or delivery
+authorization is inferred from a locale, and email/push/webhook intent rows
+remain disabled. Swedish catalogue copy is machine-drafted pending human
+review.
+
 | Normalized source | Notice eligibility | Content/link |
 | --- | --- | --- |
 | Synthetic projection fixture | Explicit finalized launch or stage record, matched chain/project and stable occurrence | Project or lifecycle view |
@@ -92,7 +104,9 @@ The copy says “observed” and uses the canonical relative source link:
 the closed candle's read API (including its chain, time window and
 commitment), project/holders read, or the linked last known observation for
 a stale rule. Neither arbitrary message text, caller URLs nor asset
-recommendations enter the notice.
+recommendations enter the notice. The recipient's language affects only the
+localized inbox/email/push copy of the qualified firing; its retained identity,
+canonical English message and separate S117 occurrence receipt are unchanged.
 
 The in-app category and disabled email/push intents reuse normal
 per-recipient/per-rule/per-channel deduplication, retention, quiet hours and

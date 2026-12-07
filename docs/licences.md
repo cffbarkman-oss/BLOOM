@@ -42,6 +42,7 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 | `packages/frontier-solana` | @bark/frontier-solana | 0.1.0 | MIT | `node_modules/@bark/frontier-solana` |
 | `packages/frontier-wallet` | @bark/frontier-wallet | 0.1.0 | MIT | `node_modules/@bark/frontier-wallet` |
 | `packages/harness` | @bark/harness | 0.1.0 | MIT | `node_modules/@bark/harness` |
+| `packages/i18n` | @bark/i18n | 0.1.0 | MIT | `node_modules/@bark/i18n` |
 | `packages/indexer` | @bark/indexer | 0.1.0 | MIT | `node_modules/@bark/indexer` |
 | `packages/integration` | @bark/integration | 0.1.0 | MIT | `node_modules/@bark/integration` |
 | `packages/labels` | @bark/labels | 0.1.0 | MIT | `node_modules/@bark/labels` |

@@ -1,3 +1,4 @@
+import { translate, type Locale } from "@bark/i18n";
 import { createHash, randomUUID } from "node:crypto";
 import { requireReconCompliance, type PrivacyExportRow, type PrivacyJsonScalar,
   type PrivacyRetentionFacts, type PrivacyStorePort } from "@bark/compliance";
@@ -59,6 +60,14 @@ export interface MarketAlertFire {
   readonly observedAt: number;
   readonly sourceHref: string;
   readonly message: string;
+}
+// Store the original English occurrence string independently of rendering locale.
+// Locale selection never changes fire identity, qualification or stored facts.
+function marketMessage(kind: MarketAlertCondition["kind"], locale: Locale): string {
+  return kind === "stale" ? translate("alert.market.stale", {}, locale) :
+    kind === "above" ? translate("alert.market.above", {}, locale) :
+    kind === "below" ? translate("alert.market.below", {}, locale) :
+    translate("alert.market.percent-change", {}, locale);
 }
 export interface MarketAlertOptions {
   readonly synthetic: true;
@@ -378,6 +387,14 @@ export class MarketAlertService {
       current.sourceHref === fire.sourceHref && current.message === fire.message;
   }
 
+  /** Read-only localized presentation of a still-qualified occurrence. Do not
+   * infer an alert kind from caller-supplied prose or trust a detached fire. */
+  localizeFire(fire: MarketAlertFire, locale: Locale): string | null {
+    if (!this.allowsFire(fire)) return null;
+    const state = this.#states.get(fire.ruleId);
+    return state ? marketMessage(state.rule.condition.kind, locale) : null;
+  }
+
   #clock(now: number): void {
     requireReconCompliance("privacy");
     requireReconCompliance("publication");
@@ -387,10 +404,7 @@ export class MarketAlertService {
     if (state.lastFired !== undefined && (at <= state.lastFired || at - state.lastFired < state.rule.cooldownSeconds))
       return null;
     const kind = state.rule.condition.kind;
-    const message = kind === "stale" ? "Observed market data is stale." :
-      kind === "above" ? "Observed market reading crossed above the configured threshold." :
-      kind === "below" ? "Observed market reading crossed below the configured threshold." :
-      "Observed market reading changed by the configured percentage.";
+    const message = marketMessage(kind, "en");
     const fire: MarketAlertFire = Object.freeze({ synthetic: true, ownerId: state.ownerId, watchlistId: state.watchlistId,
       ruleId: state.rule.id, observedAt: at, sourceHref, message,
       eventId: "market-alert:" + createHash("sha256").update(JSON.stringify([state.rule.id, kind, at])).digest("hex") });

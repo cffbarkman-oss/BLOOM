@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { apiError, decodeCursor, encodeCursor, mapRequestError, MAX_LIMIT, type RouteMatch } from "@bark/api";
 import type { IntelReader } from "@bark/evidence";
 
@@ -50,7 +51,7 @@ export function readIntel(options: IntelOptions | undefined, url: URL, match: Ro
   }
   const text = url.searchParams.get("limit");
   if (text !== null && (!/^[1-9][0-9]{0,2}$/.test(text) || Number(text) > MAX_LIMIT)) return bad();
-  if (!options) return {status: 501, body: apiError("not_implemented", "intelligence reader not configured", requestId)};
+  if (!options) return {status: 501, body: apiError("not_implemented", translate("error.intelligence-reader-not-configured"), requestId)};
   const {reader} = options;
   const limit = text === null ? creator ? Math.min(3, reader.historyMaximum) : 50 : Number(text);
   if (creator && limit > reader.historyMaximum) return bad();
