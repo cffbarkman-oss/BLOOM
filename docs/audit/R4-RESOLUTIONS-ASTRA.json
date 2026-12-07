@@ -140,5 +140,26 @@
       "docs/frontier/F4-QUALIFICATION.json"
     ],
     "commit": "self"
+  },
+  {
+    "id": "R3-G4-004",
+    "status": "partially fixed: selected-store qualification and independent review outstanding",
+    "evidence": [
+      "packages/frontier-e2e/test/flow.synthetic.test.ts",
+      "packages/frontier-e2e/harness/recovery-harness.synthetic.mjs",
+      "docs/frontier/F5-RECOVERY-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G5-004",
+    "status": "partially fixed: selected-store qualification and independent review outstanding",
+    "evidence": [
+      "packages/frontier-ledger/src/replay.ts",
+      "packages/frontier-ledger/test/history.synthetic.test.ts",
+      "packages/frontier-e2e/harness/recovery-harness.synthetic.mjs",
+      "docs/frontier/F5-RECOVERY-QUALIFICATION.json"
+    ],
+    "commit": "self"
   }
 ]

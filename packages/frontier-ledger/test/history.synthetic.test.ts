@@ -178,3 +178,35 @@ it("Q03 creator and beneficiary each carry one earned unit through 32 payout per
   assert.equal(session.balance("beneficiary-liabilities", "reserved"), 2n * count);
   assert.equal(session.balance("bark-operating-money", "available"), 0n);
 });
+
+it("R3-G5-004 a detached snapshot restores a reservation and replays its historical authority tail", async () => {
+  const { openDurableHistory, recoverDurableHistory } = await import("../src/replay.js");
+  let time = 3n;
+  const p = policy(), r = claim(1n), approved = grant(r);
+  const h = openDurableHistory(p, () => time, matrix);
+  h.append({ kind: "accrue", args: [earning(1n)] });
+  h.append({ kind: "collect", args: [collection(1n)] });
+  assert.equal(h.append({ kind: "reserve", args: [r, price, approved] }), "accepted");
+  time--;
+  assert.throws(() => h.snapshot(), ClockRollback);
+  time = 4n;
+  const cut = h.save();
+  assert.equal(h.append({ kind: "handoff", args: [r, price, approved] }), "accepted");
+  const tail = h.tailSince(cut.head);
+  const recovered = recoverDurableHistory(p, cut.bytes, cut.digest, tail.bytes, tail.head, () => time, undefined, matrix);
+  assert.deepEqual(recovered.snapshot(), h.snapshot());
+  assert.equal(recovered.append({ kind: "handoff", args: [r, price, approved] }), "refused");
+  for (const [prefix, digest, suffix, latest] of [
+    [cut.bytes, tail.head, tail.bytes, tail.head], [cut.bytes, cut.digest, tail.bytes, cut.head],
+    [cut.bytes, cut.digest, tail.bytes.subarray(1), tail.head], [cut.bytes, cut.digest, Buffer.alloc(0), tail.head]
+  ] as const) assert.throws(() => recoverDurableHistory(p, prefix, digest, suffix, latest, () => time, undefined, matrix));
+  assert.throws(() => recoverDurableHistory({ ...p, project: "other" }, cut.bytes, cut.digest, tail.bytes, tail.head, () => time));
+  // The current matrix cannot stand in for archived authorization, even if it permits the action.
+  assert.throws(() => recoverDurableHistory(p, cut.bytes, cut.digest, tail.bytes, tail.head, () => time, matrix));
+  const otherEvidence: typeof matrix = (hook, scope) => ({ ...matrix(hook, scope)!, now: 102n });
+  assert.throws(() => recoverDurableHistory(p, cut.bytes, cut.digest, tail.bytes, tail.head, () => time, matrix, otherEvidence));
+  const reordered = Buffer.concat([tail.bytes, tail.bytes]);
+  assert.throws(() => recoverDurableHistory(p, cut.bytes, cut.digest, reordered, tail.head, () => time, matrix, matrix));
+  time--;
+  assert.throws(() => recovered.snapshot(), ClockRollback);
+});

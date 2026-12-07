@@ -1,0 +1,11 @@
+{
+  "gates": ["G4", "G5"],
+  "status": "pending external reviewer",
+  "selectedStore": null,
+  "evidence": {"synthetic": true, "profile": "test", "adapter": "A36 file journal", "qualifyingTransactions": 0},
+  "requirements": [
+    {"finding": "R3-G5-004", "required": "Identify the database, driver, versions, isolation level and write acknowledgement configuration. Independently retain the exact snapshot digest and monotonic latest journal head. Qualify loss of the host, replica and writer after each durability boundary. Compare open claims, permissions, policy history, scoped authority evidence, corrections, effect identities, exact balances and clock fences with uninterrupted replay."},
+    {"finding": "R3-G4-004", "required": "Run both routes across all F3/F4/F5/F8 store boundaries using the selected store. Independently attribute native balances and effects, including fixture-independent funding, unresolved exposure, duplicate deliveries, stale tails and corrections. Recover the complete latest witness in a new process."},
+    {"gates": ["G4", "G5"], "required": "Compare Sol findings after rebase. Obtain two independent reviewers including a different model family, with named qualified human review of authority, fund-moving and recovery boundaries. Sol and Astra together count as at most one reviewer."}
+  ]
+}

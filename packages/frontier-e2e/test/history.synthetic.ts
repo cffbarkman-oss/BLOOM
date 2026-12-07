@@ -51,8 +51,8 @@ export function checkHistory(genesis: readonly Balance[], history: readonly Fram
   }
 }
 
-export function balanceHistory(genesis: Balance[], scope: Scope) {
-  const frames: Frame[] = [];
+export function balanceHistory(genesis: Balance[], scope: Scope, prefix?: string) {
+  const frames: Frame[] = prefix === undefined ? [] : importHistory(genesis, prefix, scope);
   function record(stage: Stage, movements: readonly Transfer[] = [], observed?: readonly Balance[]) {
     const index = boundaries.indexOf(stage);
     const previous = index === 0 ? genesis : frames[index - 1]?.balances;

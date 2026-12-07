@@ -274,3 +274,5 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-fees/ | 8db8078440a15b771664e081fb25d81537146489ffdb7fcf91d95a99c09fde34 | self | A43 fee consent refusal matrix and recovery binding | frontier review: pending |
 | whole:packages/frontier-e2e/ | f52ca96b134604c36cdfb190820099c7405bb0a6e1f97b46110f8dea097e1fa8 | self | A45 synthetic guard and composition contracts | frontier review: pending |
 | whole:packages/frontier-reconcile/ | 34fd79a3dccbf8992e83c7728d3839e6a7b7c0a486300cb2aeda3d8b22dc87a0 | self | A45 synthetic guard and composition contracts | frontier review: pending |
+| whole:packages/frontier-ledger/ | 333615710f30487b595e472c7708ffec477abb2deed5fe5b6e30e3bd3027d929 | self | A46 synthetic snapshot and tail recovery | frontier review: pending |
+| whole:packages/frontier-e2e/ | 00c1bfb40961b48fa06ac9f1a20b25e32737b6e3179a20a320b611182700a519 | self | A46 synthetic snapshot and tail recovery | frontier review: pending |

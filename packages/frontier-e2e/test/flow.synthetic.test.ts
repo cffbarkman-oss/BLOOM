@@ -1,4 +1,4 @@
-import test, { describe } from "node:test";
+import test, { describe, it } from "node:test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -19,6 +19,7 @@ const stages = ["curve", "quote", "consent", "matched", "ledger", "migration", "
 type Stage = typeof stages[number];
 
 interface Options {
+  createBook?: typeof ledger.openSimulation;
   mismatch?: boolean;
   planningCut?: "curve" | "quote";
   split?: { time: bigint; effective?: bigint };
@@ -150,7 +151,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
   const asset = { ...quoteAsset, kind: "chainAsset" as const };
   const policy = { ...ledger.policy(), ...label, project, asset, vault: "fee-vault", holderMint: successor.binding.mint };
   const revision = { id: "v2", effective: options.split?.effective ?? 691200n, notice: 3600n, directions: [ledger.direction("Bob", 1000000n)] };
-  const book = ledger.openSimulation({ ...policy, versions: options.split ? [...policy.versions, revision] : policy.versions }, () => 700000n);
+  const book = (options.createBook ?? ledger.openSimulation)({ ...policy, versions: options.split ? [...policy.versions, revision] : policy.versions }, () => 700000n);
   function receipt() {
     const r = journal.receipt(intent.id);
     assert.ok(r?.synthetic && r.profile === profile && r.project === project, "matched receipt required");
@@ -468,4 +469,35 @@ describe("Detached composition boundaries", () => {
       }
     }
   });
+});
+
+it("R3-G4-004 composed balance and F5 histories survive snapshot and tail writer loss", async () => {
+  const harness = await import(new URL("../../harness/recovery-harness.synthetic.mjs", import.meta.url).href);
+  for (const path of paths) {
+    const commands: { kind: string; args: unknown[] }[] = [];
+    let policy: Parameters<typeof ledger.openSimulation>[0];
+    const s = simulation(path, ExactRationalPolicy, { createBook(input, now) {
+      policy = input;
+      const book = ledger.openSimulation(input, now);
+      return new Proxy(book, { get(target, field) {
+        const method = Reflect.get(target, field);
+        if (!["accrue", "collect", "reserve", "handoff", "settle"].includes(String(field))) return method;
+        return (...args: unknown[]) => {
+          const result = method(...args);
+          commands.push(structuredClone({ kind: String(field), args }));
+          return result;
+        };
+      } });
+    } });
+    await s.consentStage();
+    s.observe();
+    const before = s.history.snapshot();
+    s.account();
+    const prefix = s.history.snapshot();
+    const split = commands.length;
+    s.graduate();
+    const status = s.claim();
+    await harness.exercise({ policy: policy!, genesis: s.genesis, scope: s.scope, commands, split,
+      before, prefix, complete: s.history.snapshot(), ledger: s.book.snapshot(), status });
+  }
 });

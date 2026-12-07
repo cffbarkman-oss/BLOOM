@@ -543,6 +543,8 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/cli/src/replay-journal.ts](../../packages/cli/src/replay-journal.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK &#124; constants.O_NOFOLLOW)` |
 | [packages/cli/src/replay.ts](../../packages/cli/src/replay.ts) | `fsyncSync(dirfd)`, `fsyncSync(fd)`, `mkdtempSync(join(parent, "bark-replay-"))`, `openSync(directory, flags: "r")`, `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, join(directory, name))`, `writeFileSync(fd)` |
 | [packages/execution/src/order-store.ts](../../packages/execution/src/order-store.ts) | `mkdirSync(dirname(this.path))`, `renameSync(temporary, this.path)`, `writeFileSync(temporary)` |
+| [packages/frontier-e2e/harness/file-journal.synthetic.mjs](../../packages/frontier-e2e/harness/file-journal.synthetic.mjs) | `link(tmp, framePath(dir, seq))`, `open(tmp, flags: "wx")`, `unlink(tmp)` |
+| [packages/frontier-e2e/harness/recovery-harness.synthetic.mjs](../../packages/frontier-e2e/harness/recovery-harness.synthetic.mjs) | `mkdtemp(join(tmpdir(), "bark-recovery.synthetic."))`, `rm(dir)` |
 | [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `mkdirSync(out)`, `mkdtempSync(join(out, "run-"))`, `mkdtempSync(join(temp, "bark-localnet-"))`, `rmSync(build)`, `rmSync(dir)`, `writeFileSync(file)` |
 | [packages/frontier-wallet/src/reservation.ts](../../packages/frontier-wallet/src/reservation.ts) | `fsyncSync(descriptor)`, `fsyncSync(fd)`, `mkdirSync(join(this.#slot, stage))`, `mkdirSync(slot)`, `openSync(directory, flags: "r")`, `openSync(join(slot, "binding"), flags: "wx")`, `writeFileSync(fd)` |
@@ -581,7 +583,6 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `mkdtempSync(join(tmpdir(), "bark-devnet-idls-"))`, `rmSync(directory)` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `mkdtempSync(join(tmpdir(), "bark-f9-validator-"))`, `rmSync(dir)`, `writeFileSync(funding)` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `mkdirSync(output)`, `mkdtempSync(join(output, ".meteora-"))`, `renameSync(join(staging, "report"), destination)`, `rmSync(staging)`, `writeFileSync(join(staging, "report"))` |
-| [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `link(tmp, framePath(dir, seq))`, `open(tmp, flags: "wx")`, `unlink(tmp)` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `writeFileSync(clientPath)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
@@ -1023,6 +1024,8 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-curve/src/corpus.ts](../../packages/frontier-curve/src/corpus.ts) | `validate` |
 | [packages/frontier-curve/src/engine.ts](../../packages/frontier-curve/src/engine.ts) | `BigInt` |
 | [packages/frontier-curve/src/qualification.synthetic.ts](../../packages/frontier-curve/src/qualification.synthetic.ts) | `encodeOpening` |
+| [packages/frontier-e2e/harness/file-journal.synthetic.mjs](../../packages/frontier-e2e/harness/file-journal.synthetic.mjs) | `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode` |
+| [packages/frontier-e2e/harness/recovery-harness.synthetic.mjs](../../packages/frontier-e2e/harness/recovery-harness.synthetic.mjs) | `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL`, `deserialize`, `encode` |
 | [packages/frontier-fees/src/quote.ts](../../packages/frontier-fees/src/quote.ts) | `BigInt` |
 | [packages/frontier-fees/src/store.ts](../../packages/frontier-fees/src/store.ts) | `BigInt` |
 | [packages/frontier-fees/src/waterfall.ts](../../packages/frontier-fees/src/waterfall.ts) | `validate` |
@@ -1032,7 +1035,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-ledger/src/alerts.synthetic.ts](../../packages/frontier-ledger/src/alerts.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-ledger/src/exact.ts](../../packages/frontier-ledger/src/exact.ts) | `BigInt`, `decodeFraction` |
 | [packages/frontier-ledger/src/holders.ts](../../packages/frontier-ledger/src/holders.ts) | `JSON.stringify` |
-| [packages/frontier-ledger/src/replay.ts](../../packages/frontier-ledger/src/replay.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |
+| [packages/frontier-ledger/src/replay.ts](../../packages/frontier-ledger/src/replay.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `deserialize`, `encode` |
 | [packages/frontier-ledger/src/session.ts](../../packages/frontier-ledger/src/session.ts) | `JSON.stringify` |
 | [packages/frontier-liquidity/src/controller.synthetic.ts](../../packages/frontier-liquidity/src/controller.synthetic.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `.json`, `BigInt`, `Buffer.alloc`, `JSON.stringify`, `URL` |
@@ -1273,7 +1276,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/recorded-candidates.mjs](../../scripts/frontier/recorded-candidates.mjs) | `URL` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |
-| [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode` |
+| [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `BigInt`, `Buffer.from`, `JSON.stringify`, `encode` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
