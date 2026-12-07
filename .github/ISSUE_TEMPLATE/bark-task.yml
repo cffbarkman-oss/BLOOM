@@ -4,7 +4,7 @@ title: '[BARK] '
 body:
   - type: markdown
     attributes:
-      value: 'V2 assignments remain inactive until cutover. Proposed tasks do not authorize implementation. Preserve historical IDs with namespaces.'
+      value: 'The V2 cutover was retired on 7 Dec 2026 (see docs/bark/context/DECISIONS.md). Proposed tasks do not authorize implementation; Charlie approves scope and is the only merger. Preserve historical IDs with namespaces.'
   - type: textarea
     id: authority
     attributes:

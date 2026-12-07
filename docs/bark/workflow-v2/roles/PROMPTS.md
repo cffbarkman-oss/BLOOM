@@ -35,4 +35,4 @@ spec → PR + summary → review verdict → CONTROL final check → PR waits fo
 - Standing routine communication with CONTROL is allowed (r14). Agent messages cannot impersonate owner decisions.
 - AUT-1 stays paused unless native T3 Workflows cannot meet a demonstrated need (r16).
 - No production release is implied by a merged PR.
-- Hard constraints still bind: no custody, live trading, signing, or seed/private-key access; no silent mock-as-live data; AstraSol and FootballOS stay out of this repo.
+- Hard constraints still bind: devnet signing only with the capped test wallet (`FFJ3...pv`, `BARK_DEVNET_KEYPAIR`, cap 10 devnet SOL, no auto top-up); no custody, live trading or mainnet signing, and no seed/private-key access, until the outside audit and Charlie approve; no silent mock-as-live data; FootballOS stays out of scope; AstraSol only through an approved interface (owner decision 7 Dec 2026).

@@ -6,14 +6,14 @@ Binding for every pipeline seat. Newer owner messages supersede older rows when 
 
 | Date | Decision | Reason / source |
 | --- | --- | --- |
-| Standing | The living base is `workstreams/ps04-integration-2026-10-26`, never stale `origin/main`. | Integration is the admitted history. `main` is not the merge target for this work. |
+| Standing | The living base is `workstreams/ps04-integration-2026-10-26`, never stale `origin/main`. | Integration is the admitted history. `main` is not the merge target for this work. **Superseded 7 Dec 2026 17:26 (see the owner decision below).** |
 | Standing | Agents never merge pull requests, never approve an owner-merge ask, and never push to `main` or to the integration branch. | Only Charlie merges. Pipeline stops at the owner-merge ask and leaves it waiting, or answers only with non-approval (for example `hold`). |
 | Standing | Implementer opens a **draft** PR with a short summary. Charlie's merge is the approval. | Established implementer-PR flow, reconfirmed 4 Dec 2026 as Charlie merged #43, #44, #45 and #46 himself. |
-| Standing | Do not close stale PRs unless Charlie already did. | Owner hygiene. Charlie closed #11 and #22 on 4 Dec 2026. Leave #5–#10, #12, #23, #26, #28, #29 unless he acts. |
+| Standing | Do not close stale PRs unless Charlie already did. | Owner hygiene. Charlie closed #11 and #22 on 4 Dec 2026. Leave #5–#10, #12, #23, #26, #28, #29 unless he acts. **Superseded 7 Dec 2026 17:26 (see the owner decision below).** |
 | Standing | Do not invent GitHub Issues. | Existing issues are the record. |
-| Standing | Do not use CONTROL App credentials. Netcup T3 is the CONTROL seat. | Separate from the historical CONTROL App. |
+| Standing | Do not use CONTROL App credentials. Netcup T3 is the CONTROL seat. | Separate from the historical CONTROL App. **Superseded 7 Dec 2026 17:26 (see the owner decision below).** |
 | Standing | Do not touch bark-recon, or Codex jobs on this server, from the BLOOM pipeline. | Different repo / different jobs. |
-| Standing | No custody, live trading, signing, seed or private-key access, and no silent mock-as-live data. AstraSol and FootballOS stay out of this repo. | Product and safety boundary. |
+| Standing | No custody, live trading, signing, seed or private-key access, and no silent mock-as-live data. AstraSol and FootballOS stay out of this repo. | Product and safety boundary. **Superseded 7 Dec 2026 17:26 (see the owner decision below).** |
 | 2026-12-04 13:12 | Charlie approved a chained RUNTIME-ASSEMBLY for #45 (new `app.js` / `index.html` bytes; `server.mjs` left at integration-tip bytes). | One-time amendment that unblocked the clock PR. |
 | 2026-12-04 13:32 | **Standing chart-manifest rule:** chart-study PRs may add their own new chained RUNTIME-ASSEMBLY manifest re-pinning changed chart files; Charlie's merge of that PR is the approval. Record the rule in the new manifest `ownerDecision` / `reason` and in the PR body. Do not edit historical manifests or `REUSE-RECORD.json`. Leave `server.mjs` unchanged unless a later owner decision says otherwise. Prefer a testable module inlined into already-served `app.js` rather than a new static route. | Owner standing rule, 4 Dec 2026 13:32 Europe/Stockholm. First used on #46 (`RUNTIME-ASSEMBLY-CH03-LOG-SCALE.json`). |
 | 2026-12-04 14:09 | Broad permission (pt70u) to set up the T3 workflow so every worker that needs it has context and decisions, ready for high-quality, high-volume, high-speed engineering. A full ChatGPT export will arrive later and should be ingested through `imports/`. | Owner message t70u. This does **not** lift money-path, frontier, T008, or AUT-1 holds, and does not authorise agents to merge. |
@@ -85,6 +85,21 @@ Source: T3 relay of Charlie's messages, 7 Dec 2026 16:14 and 16:44 (Bark Researc
 | 17:22 Ultra | **Usage routing** (replaces "Pro pacing above 60%"): pause a lane at ≥70% weekly usage with ≥2 days left; add a lane if under 40% at mid-week; Fable at most ~50% of the weekly pool. |
 
 Effects on earlier rows (newest wins): the 4 Dec Pro session cap is replaced by the Ultra routing rule above. The "Do not touch bark-recon" row still separates the BLOOM pipeline from bark-recon jobs, but bark-recon review and consolidation is now owner-directed work in its own lanes. The 6 Dec #5 fee residual and 0.68% gross figure are under review, not removed; no fee code is changed in this update. None of this lifts the mainnet, custody or merge rules.
+
+## Owner decision 7 Dec 2026 17:26 (one dated decision on the BLOOM rules)
+
+Source: Charlie's answers to the BLOOM-rules questions of 7 Dec 2026 17:26, after Bark Research's recommendation (`BLOOM-RULES-RECOMMENDATION-2026-12-07.md`) and T3's audit. This one record retires the V2 cutover and adopts the short root rules. Where it conflicts with an older row, this row wins.
+
+| # | Decision |
+| --- | --- |
+| 1 | **AstraSol is a separate project.** Bark builds its own intelligence and its own Base/BNB support, and uses AstraSol only through an approved interface, never on the v1 critical path. The AstraSol "#1 priority", isolation-as-priority and no-duplication rules are retired. |
+| 2 | **New main.** Cut a new `main` from the current integration branch (`workstreams/ps04-integration-2026-10-26`) and archive the old `main` first (`archive/bloom-old-main` = `a1eb2d0d`). Charlie does the GitHub admin steps; until a new `main` exists, the integration branch stays the trunk. |
+| 3 | **Retire the V2 cutover.** `CUTOVER.md`, `SUPERSESSIONS.md` and the V2 "inactive until cutover" rule are history. The short root rules in `AGENTS.md` / `CLAUDE.md` are adopted: same-model review (Sonnet 5.5 high for normal review; Fable 5.2 xhigh for money, wallet and on-chain, fallback Opus xhigh); devnet signing only with the capped test wallet; Charlie is the only merger and the payments owner up to devnet; an outside audit is required before mainnet or real funds. Pacing: stop starting batch lanes at 75% of weekly usage, at most 3 lanes. Netcup is primary, the HP is backup. |
+| 4 | **Pause the chart UI work queue** once its running items finish (UI comes later). See `QUEUE.md`. |
+| 5 | **Archive first, then close** BLOOM PRs #5-#9, #12, #23, #26, #28, #29 and issue T008 (#39). #10 is the integration branch itself and stays open until the new `main` exists. #34 (buy/sell recovery fixtures) is folded into bark-recon's matching work, by mapping only, with no code move now. See `ARCHIVE-SHAS.md`. |
+| 6 | **Uninstall the CONTROL GitHub App** (id 5541072) after archiving, and remove its ruleset bypass. Netcup T3 is the CONTROL seat. |
+
+Effects on earlier rows (newest wins): the "Do not close stale PRs" row is replaced by decision 5; "Do not use CONTROL App credentials" is now moot after decision 6; the "No custody, live trading, signing" row now carries the capped devnet-wallet exception and keeps the ban for mainnet and real funds; the AstraSol exclusion is replaced by decision 1 (Bark still does not read or run AstraSol code unless Charlie assigns a task that names it); the 4 Dec "Pro session" pacing stays replaced by the Ultra routing rule and the 75% lane-start limit. Product, money-path and mainnet decisions are not changed by this record.
 
 ## From ChatGPT history (additive)
 

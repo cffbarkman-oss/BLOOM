@@ -1,3 +1,5 @@
+> **Superseded in part, 7 Dec 2026 17:26 (owner decision):** AstraSol is a separate project and no longer the priority or an ownership boundary for Bark; Bark builds its own intelligence and uses AstraSol only through an approved interface, never on the v1 critical path. The "Bloom is secondary to AstraSol", isolation-as-priority and no-duplication statements below are retired. Active rules: root `AGENTS.md` / `CLAUDE.md` and `docs/bark/context/DECISIONS.md`. Kept as history.
+
 # Bloom — confirmed owner direction, 19 October 2026
 
 **Current direction, recorded after the recovery snapshot.** Source: Charles's explicit “UPDATE PRODUCT DOCUMENTATION WITH CONFIRMED OWNER DIRECTION” instruction in this chat. This document records only that instruction's decisions; earlier assistant recommendations remain proposals. It authorizes this bounded documentation update, not application development, spending, deployment or ongoing Bloom work.

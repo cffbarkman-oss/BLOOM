@@ -1,3 +1,5 @@
+> **Superseded in part, 7 Dec 2026 17:26 (owner decision):** AstraSol is a separate project and no longer the priority or an ownership boundary for Bark; Bark builds its own intelligence and uses AstraSol only through an approved interface, never on the v1 critical path. The "Bloom is secondary to AstraSol", isolation-as-priority and no-duplication statements below are retired. Active rules: root `AGENTS.md` / `CLAUDE.md` and `docs/bark/context/DECISIONS.md`. Kept as history.
+
 # Bloom Decisions
 
 This log distinguishes decisions already approved (from the task brief / ChatGPT Work direction) from decisions proposed here that still need explicit user review. Nothing in the "Proposed" section should be treated as settled.
