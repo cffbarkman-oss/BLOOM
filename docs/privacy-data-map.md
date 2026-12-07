@@ -291,6 +291,9 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `packages/cli/src/commands/sentiment.ts` | `a81903a09a0b19bd-f0e24f0019fcef27-f052495bf846ff8e-b41233b1b5de00b3` |
 | `cli-cache` | `packages/cli/src/holders-data.ts` | `f9645bccb258f061-46b88495b7cfd95c-9221b27538198ef3-25a4b288defd7fa7` |
 | `cli-cache` | `packages/cli/src/main.ts` | `d37cedd432f11b8a-b468e1c57b3b0c28-d4f95c7b772d1871-11e522333904a5a5` |
+| `nonstore` | `packages/cli/src/operator-cmd.ts` | `175045f799cb43a8-ce99fa0cd03a7a84-47d4b44877080bf7-347b0e3315288c34` |
+| `nonstore` | `packages/cli/src/operator-doctor.ts` | `4302dc16e80dde69-9081ab1070032b45-94f6ba34851d4ec7-726ba04e826c0c92` |
+| `nonstore` | `packages/cli/src/operator-status.ts` | `e2cb7540537931d4-9614bad347dc3936-1bf3ab72ea4128d4-f0c5654c6798c22c` |
 | `cli-cache` | `packages/cli/src/page-html.ts` | `5e64521de8b29725-9980417c3651503a-192183abc71fe8db-75bc4adb7e22721a` |
 | `cli-cache` | `packages/cli/src/project-cmd.ts` | `72ef80b09e0ff067-eb6181913faee5aa-d677695ea5991098-053aa9e22ef63a2c` |
 | `cli-cache` | `packages/cli/src/read-cmd.ts` | `3a69abddca894760-a361ce673e5cf6ae-ae45936317c55e79-90662d53d34c6b98` |
@@ -624,9 +627,9 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/check-protected.mjs` | `d1c8bf6d243974fa-6ac8fc518e2c9c75-8963d76db296c708-89aab8458e0e930c` |
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `4d1f25fe2c57fd3f-f0e892da043c9942-5208f940bb329cc5-01c46205e60ed62b` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
-| `nonstore` | `scripts/cli-check.mjs` | `492796031209ceb9-e3c576e7a2bda7ec-66b495a70f652a77-4999d2bbc30ce91d` |
+| `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
-| `nonstore` | `scripts/commands-doc.mjs` | `bfdb98997bc7341b-32e3b53cb25665c5-a95d65c0b6fae56e-893379efe53a4107` |
+| `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
 | `nonstore` | `scripts/counts.mjs` | `1ca089c62693ccd8-667a626210e3b372-65390f68812c3c7c-6c3f0424b8f322e6` |
 | `nonstore` | `scripts/dependency-check.mjs` | `2186bf2a774ddfb1-83af7454804601a6-f84c7147c0f243a9-5bd82b0a567a8169` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |

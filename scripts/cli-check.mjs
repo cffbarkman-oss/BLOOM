@@ -152,7 +152,11 @@ const seedDeveloper = "SYNTHETIC-seed-13-address-developer";
 const seedBeneficiary = "SYNTHETIC-seed-13-beneficiary-launch";
 const seedCase = "SYNTHETIC-seed-13-case-launch";
 
+const operatorRepo = join(DIR, "operator.synthetic.repo");
+mkdirSync(operatorRepo);
 const cases = [
+  { name: "doctor missing synthetic tree remains failed", args: ["doctor", "--json", "--synthetic"], cwd: operatorRepo, code: 1, jsonKeys: ["synthetic", "checks"] },
+  { name: "status missing synthetic tree remains unknown", args: ["status", "--json", "--synthetic"], cwd: operatorRepo, code: 1, jsonKeys: ["synthetic", "gates", "frontier", "audit", "r3", "skips", "handoffs", "unavailable"] },
   { name: "help prints usage", args: ["--help"], code: 0, contains: "Usage:" },
   { name: "help includes the read-only project usage", args: ["--help"], code: 0, contains: "project-index --source fixtures|rpc" },
   { name: "help includes journal replay usage", args: ["--help"], code: 0, contains: "replay --from <slot> --to <slot>" },
@@ -246,7 +250,7 @@ const cases = [
 if (snapshot) {
   const names = JSON.parse(readFileSync(join(ROOT, "docs/commands.json"), "utf8")).commands.map(command => command.name);
   const isolated = new Set(["project-index", "project-status", "project", "discovery", "evidence",
-    "ledger", "support", "harness", "seed", "frontier", "moderation", "replay", "backup"]);
+    "ledger", "support", "harness", "seed", "frontier", "moderation", "replay", "backup", "doctor", "status"]);
   cases.push(...names.map(name => ({ name: name + " --help", args: [name, "--help"],
     code: isolated.has(name) ? 0 : 2 })));
   const rpc = ["--rpc", "https://rpc.synthetic.invalid"];
@@ -263,7 +267,7 @@ if (snapshot) {
 const snapshots = [];
 const failures = [];
 for (const testCase of cases) {
-  const result = spawnSync(process.execPath, [...preload, CLI, ...testCase.args], { cwd: ROOT, env: snapshotEnv, encoding: "utf8", timeout: 60_000 });
+  const result = spawnSync(process.execPath, [...preload, CLI, ...testCase.args], { cwd: testCase.cwd ?? ROOT, env: snapshotEnv, encoding: "utf8", timeout: 60_000 });
   const output = (result.stdout ?? "") + (result.stderr ?? "");
   if (snapshot) {
     if (result.error || result.status === null) throw new Error("snapshot child did not exit: " + testCase.name);
