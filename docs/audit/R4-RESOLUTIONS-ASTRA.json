@@ -89,5 +89,15 @@
       "packages/frontier-solana/test/launchlab-layout.synthetic.test.ts"
     ],
     "commit": "self"
+  },
+  {
+    "id": "R3-G2-002",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "packages/frontier-curve/test/engine.synthetic.test.ts",
+      "docs/frontier/F1-QUALIFICATION.json",
+      "docs/handoff/astra-A42-f1-property-floor.md"
+    ],
+    "commit": "self"
   }
 ]

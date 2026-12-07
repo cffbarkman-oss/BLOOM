@@ -65,6 +65,7 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A36](../handoff/astra-A36-store-multiprocess-crash-harness.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE, ASSUME-SETTLEMENT-OPTION-3 | Synthetic file-journal recovery. G3, G5 and database qualification remain open. |\n" +
   "| [A37](../handoff/astra-A37-f9-wallet-localnet-e2e.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q05-DENY-EFFECTFUL | Interactive localnet test wallet. G8 open. |\n" +
   "| [A38](../handoff/astra-A38-ui-api-client-a11y-tooling.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic contract and accessibility tests. Independent G9 review pending. |\n" +
+  "| [A42](../handoff/astra-A42-f1-property-floor.md) | DECISION-Q01-CURVE-R, DECISION-Q01-FINAL-TRADE, DECISION-Q01-VENUE-UNITS, DECISION-Q03-ROUNDING, ASSUME-Q03-SYNTHETIC-FEE-SHEET | Synthetic F1 property coverage. G2 pending external reviewer. |\n" +
   "| [A64](../handoff/astra-A64-controller-immutable-per-launch.md) | DECISION-Q01-FUNDED-LAUNCH | Synthetic per-launch seal, restricted recovery and capped claims. G7 pending external reviewer. |\n" +
   "| [A65](../handoff/astra-A65-aud006-outcome-unknown.md) | None | N1 owner item 7. Synthetic recovery and fresh consent. G11 pending external reviewer. |\n" +
   "| [A66](../handoff/astra-A66-fee-residual-within-bark.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, DECISION-Q03-EARNED-CLAIMS, DECISION-Q03-ROUNDING | Test-profile quote rounding and carry-forward. G3 pending external reviewer. |\n" +

@@ -11,7 +11,19 @@ import { preferred } from "./fixtures/f1.synthetic.js";
 const p = preferred.params;
 const policies = [ExactRationalPolicy, ConservativeIntegerPolicy];
 const seeds = [0, 1, 42, 314159, 20261203, 2147483647];
-const samples = process.env.BARK_LONG_PROPERTIES === "1" ? 2000 : 200;
+const u64Max = (1n << 64n) - 1n;
+const samples = process.env.BARK_LONG_PROPERTIES === "1" ? 10000 : 1000;
+
+// Reserves share the given denominator. Clearing it on both sides lets us
+// compare products without calling the engine's rational or rounding helpers.
+function assertMaximalFloor(inputReserve: bigint, outputReserve: bigint, scale: bigint,
+  input: bigint, output: bigint) {
+  const product = inputReserve * outputReserve;
+  const nextInput = inputReserve + scale * input;
+  const nextOutput = outputReserve - scale * output;
+  assert.ok(nextInput * nextOutput >= product, "floor decreases reserve product");
+  assert.ok(nextInput * (nextOutput - scale) < product, "one more unit preserves reserve product");
+}
 
 test("signed rational normalization and directed rounding", () => {
   assert.deepEqual(rational(0n,7n),rational(0n));
@@ -86,32 +98,60 @@ for (const policy of policies) {
     });
   }
 
-  test(policy.name + " seven invariants across admissible synthetic configurations", () => {
+  test(policy.name + " seven invariants across admissible synthetic configurations", t => {
     for (const seed of seeds) {
-      let positiveBuys = 0, positiveSells = 0, finishes = 0;
+      const coverage = { buyExactIn: 0, buyExactOut: 0, sellExactIn: 0, sellExactOut: 0,
+        graduated: 0, crossed: 0, oneUnit: 0, u64Max: 0 };
       fc.assert(fc.property(fc.bigInt({min: 2n,max: 10000n}),
-      fc.bigInt({min: 1n,max: 10000n}),fc.bigInt({min: 0n,max: 0xffffffffn}), (b,r,selector) => {
-        const sale = 3n*b + 1n;
+      fc.bigInt({min: 1n,max: 10000n}),fc.bigInt({min: 0n,max: 0xffffffffn}),
+      fc.constantFrom("interior", "finish", "one-unit", "cross", "wide"), (b,target,selector,scenario) => {
+        // With sale=2B the opening reserves are integral under both policies
+        // and a zero-fee terminal buy consumes exactly the quote target.
+        const wide = scenario === "wide";
+        const r = wide ? u64Max : target;
+        const sale = wide ? 2n*b : 3n*b + 1n;
         const params = { ...p, saleInventory: sale, netPoolTokens: b, grossPoolTokens: b, maxSupply: sale+b,
           netQuoteTarget: r, openingPrice: rational(r*b,sale*sale), terminalPrice: rational(r,b),
-          feeRates: { serviceBps: 60, creatorBps: 3, restrictedSupportBps: 5, poolBps: 12 } };
+          feeRates: wide ? p.feeRates : { serviceBps: 60, creatorBps: 3, restrictedSupportBps: 5, poolBps: 12 } };
         const e = createTestEngine(params,policy,"bounded-exact-in");
         const opening = e.opening;
-        const request = 1n + selector % e.budget(opening);
+        const cap = e.budget(opening);
+        const request = scenario === "interior" ? 1n + selector % cap : scenario === "one-unit" ? 1n : cap;
+        if (scenario === "cross") {
+          const partial = createTestEngine(params, policy, "partial-fill");
+          const crossing = partial.quote(partial.opening, "buy", "exact-in", u64Max);
+          assert.equal(crossing.request.amount, u64Max);
+          assert.equal(crossing.amountIn, cap);
+          assert.equal(crossing.unusedInput, u64Max - cap);
+          assert.equal(crossing.amountOut, sale);
+          assert.equal(crossing.stateAfter.tokensSold, sale);
+          assert.equal(partial.budget(crossing.stateAfter), 0n);
+          assert.ok(crossing.unusedInput > 0n);
+          coverage.crossed++;
+        }
         const buy = e.quote(opening,"buy","exact-in",request);
         assert.equal(buy.amountIn, request);
         assert.ok(buy.amountOut <= floor(buy.exactAmountOut));
         const after = buy.stateAfter;
-        if (buy.amountOut > 0n) positiveBuys++;
-        if (after.tokensSold === sale && e.budget(after) === 0n) finishes++;
+        if (buy.amountOut > 0n) coverage.buyExactIn++;
+        if (buy.request.amount === 1n) coverage.oneUnit++;
+        if (wide) {
+          assert.equal(buy.amountIn, u64Max);
+          assert.equal(after.actualQuoteReserve, u64Max);
+          assert.equal(after.tokensSold, sale);
+          coverage.u64Max++;
+        }
+        if (after.tokensSold === sale && e.budget(after) === 0n) coverage.graduated++;
         // Design closed forms, using only configuration and requested gross.
         const gap = sale - b;
         const integer = policy === ConservativeIntegerPolicy;
         const x = integer ? sale * sale / gap : sale * sale;
         const y = integer ? (r * b + gap - 1n) / gap : r * b;
         const scale = integer ? 1n : gap;
-        const net = request * 9920n / 10000n;
+        const retainedBps = wide ? 10000n : 9920n;
+        const net = request * retainedBps / 10000n;
         const raw = x * net / (y + scale * net);
+        assertMaximalFloor(y, x, scale, net, buy.rawFloor);
         assert.equal(buy.rawFloor, raw);
         assert.equal(buy.amountOut, raw < sale ? raw : sale);
         assert.ok(compare(e.spotPrice(after),e.spotPrice(opening)) >= 0);
@@ -121,6 +161,7 @@ for (const policy of policies) {
         if (buy.amountOut > 0n) {
           const exact = e.quote(opening,"buy","exact-out",buy.amountOut);
           assert.equal(exact.amountOut,buy.amountOut);
+          coverage.buyExactOut++;
           assert.ok(exact.amountIn <= buy.amountIn);
           if (exact.amountIn > 1n)
             assert.ok(e.quote(opening,"buy","exact-in",exact.amountIn-1n).amountOut < exact.amountOut);
@@ -131,13 +172,15 @@ for (const policy of policies) {
         if (buy.amountOut > 0n) {
           const sell = e.quote(after,"sell","exact-in",buy.amountOut);
           const gross = (y + scale * net) * buy.amountOut / x;
+          assertMaximalFloor(x - scale * buy.amountOut, y + scale * net, scale, buy.amountOut, sell.rawFloor);
           assert.equal(sell.rawFloor, gross);
-          assert.equal(sell.amountOut, gross * 9920n / 10000n);
-          if (sell.amountOut > 0n) positiveSells++;
+          assert.equal(sell.amountOut, gross * retainedBps / 10000n);
+          if (sell.amountOut > 0n) coverage.sellExactIn++;
           assert.ok(sell.amountOut <= buy.amountIn);
           if (sell.amountOut > 0n) {
             const exact = e.quote(after,"sell","exact-out",sell.amountOut);
             assert.equal(exact.amountOut,sell.amountOut);
+            coverage.sellExactOut++;
             assert.ok(exact.amountIn <= sell.amountIn);
           }
           assert.ok(compare(multiply(sell.stateAfter.x,sell.stateAfter.y),multiply(after.x,after.y)) >= 0);
@@ -148,8 +191,12 @@ for (const policy of policies) {
         assert.equal(revised.saleInventory+revised.grossPoolTokens,params.maxSupply);
         assert.equal(revised.netPoolTokens,b);
         assert.equal(revised.grossPoolTokens-b,deduction);
-      }),{seed,numRuns:samples});
-      assert.ok(positiveBuys && positiveSells && finishes, policy.name + " missing partition at seed " + seed);
+      }), { seed, numRuns: samples, examples: [
+        [3n, 4n, 0n, "wide"], [3n, 4n, 0n, "finish"], [3n, 4n, 0n, "one-unit"], [3n, 4n, 0n, "cross"],
+      ] });
+      for (const [bucket, count] of Object.entries(coverage))
+        assert.ok(count > 0, policy.name + " missing " + bucket + " at seed " + seed);
+      t.diagnostic("synthetic=true profile=test seed=" + seed + " " + JSON.stringify(coverage));
     }
   });
 }

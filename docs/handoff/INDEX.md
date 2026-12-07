@@ -202,6 +202,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A37](astra-A37-f9-wallet-localnet-e2e.md) | 2026-12-06 | `812b4da` | unknown / unknown / unknown / unknown | pass-with-limitations — the scripted external wallet exercises scoped signing on a private validator. Q02 and independent G8 qualification remain open. |
 | [astra-A38](astra-A38-ui-api-client-a11y-tooling.md) | 2026-12-06 | `9869a26` | unknown / unknown / unknown / unknown | pass-with-limitations — synthetic contract and browser coverage is implemented. Independent static and human accessibility reviews remain open. |
 | [astra-A41](astra-A41-owner-decisions-record.md) | 2026-12-06 | `676f6a2` | 4,222 / 4,083 / 139 / 0 | pass-with-limitations — all 28 answers are recorded. The canonical recon register migration needs a scope grant. |
+| [astra-A42](astra-A42-f1-property-floor.md) | 2026-12-07 | pending runner commit | 4,250 / 4,111 / 139 / 0 | pass-with-limitations — Both reserve policies meet the synthetic coverage and floor checks. G2 is pending external reviewer. |
 | [astra-A63](astra-A63-f1-select-policy-r.md) | 2026-12-06 | `7e7e616` | 4,224 / 4,085 / 139 / 0 | pass-with-limitations — Config A uses R and both synthetic adapters require exact initialization disclosures. Native evidence and independent review remain outstanding. |
 | [astra-A64](astra-A64-controller-immutable-per-launch.md) | 2026-12-07 | `57f743d` | 4,232 / 4,093 / 139 / 0 | pass-with-limitations — The sealed synthetic controller and localnet recovery are exercised. Native venue qualification and independent review remain open. |
 | [astra-A65](astra-A65-aud006-outcome-unknown.md) | 2026-12-07 | `722db1f` | 4,231 / 4,092 / 139 / 0 | pass-with-limitations — The synthetic N1 recovery and consent regressions pass. Durable adapter qualification, documentation scope and external review remain open. |
@@ -209,7 +210,7 @@ Code written and tests passing do not establish independent review or production
 | [astra-A67](astra-A67-conduct-list-f11.md) | 2026-12-07 | `f1da1d2` | 4,237 / 4,098 / 139 / 0 | pass-with-limitations — The synthetic conduct preview enforces Q04 and links each action to Q07. Independent review is outstanding. |
 | [astra-A68](astra-A68-q14-alerts-copy-sniper.md) | 2026-12-07 | `76141e2` | 4,243 / 4,104 / 139 / 0 | pass-with-limitations — Execution remains deferred in every profile and both owner-only event projections run offline. Independent review is outstanding. |
 | [astra-A69](astra-A69-launchlab-ccby-layout.md) | 2026-12-07 | `df7f805` | 4,246 / 4,107 / 139 / 0 | pass-with-limitations — Verified the documentation grant and reproduced three finalized exact-input trades. Remaining field witnesses and G7 review are outstanding. |
-| [astra-A71](astra-A71-embedded-wallet-port.md) | 2026-12-07 | pending runner commit | unknown / unknown / unknown / unknown | pass-with-limitations — The shared synthetic contract is implemented. A53 integration and independent wallet-security review remain outstanding. |
+| [astra-A71](astra-A71-embedded-wallet-port.md) | 2026-12-07 | `b9ae7f1` | unknown / unknown / unknown / unknown | pass-with-limitations — The shared synthetic contract is implemented. A53 integration and independent wallet-security review remain outstanding. |
 
 ## Skip records
 
