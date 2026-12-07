@@ -1,0 +1,173 @@
+{
+  "synthetic": true,
+  "qualification": false,
+  "total": 1394,
+  "agree": 1127,
+  "disagree": 267,
+  "areas": [
+    {
+      "area": "rational",
+      "report": "docs/audit/R4-ORACLE-DIFFS.json",
+      "total": 9,
+      "agree": 9,
+      "disagree": 0
+    },
+    {
+      "area": "F1",
+      "report": "docs/oracles/f1-diffs.synthetic.json",
+      "total": 44,
+      "agree": 44,
+      "disagree": 0
+    },
+    {
+      "area": "F2",
+      "report": "docs/oracles/f2-diffs.synthetic.json",
+      "total": 556,
+      "agree": 416,
+      "disagree": 140
+    },
+    {
+      "area": "F3",
+      "report": "docs/oracles/f3-diffs.synthetic.json",
+      "total": 135,
+      "agree": 67,
+      "disagree": 68
+    },
+    {
+      "area": "F4",
+      "report": "docs/oracles/f4-diffs.synthetic.json",
+      "total": 623,
+      "agree": 568,
+      "disagree": 55
+    },
+    {
+      "area": "F5",
+      "report": "docs/oracles/f5-diffs.synthetic.json",
+      "total": 27,
+      "agree": 23,
+      "disagree": 4
+    }
+  ],
+  "triage": [
+    {
+      "area": "F2",
+      "cohort": "DBC synthetic terminal price boundary",
+      "count": 40,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-001",
+      "kind": "arithmetic-discrepancy"
+    },
+    {
+      "area": "F2",
+      "cohort": "DBC fee-bearing parity unavailable",
+      "count": 100,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-002",
+      "kind": "coverage-gap"
+    },
+    {
+      "area": "F3",
+      "cohort": "A/B full waterfall analytic composition",
+      "count": 21,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-003",
+      "kind": "output-contract"
+    },
+    {
+      "area": "F3",
+      "cohort": "Q03 residual policy representation",
+      "count": 3,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-004",
+      "kind": "coverage-gap"
+    },
+    {
+      "area": "F3",
+      "cohort": "Pure inverse at zero",
+      "count": 1,
+      "classification": "doc-ambiguity",
+      "question": "Should the pure inverse reject target zero or return mathematical zero while the quote and consent boundary rejects?",
+      "design": "docs/frontier/fees-and-consent.md §4.3(3–4)"
+    },
+    {
+      "area": "F3",
+      "cohort": "Table C complete outcome projection",
+      "count": 14,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-005",
+      "kind": "coverage-gap"
+    },
+    {
+      "area": "F3",
+      "cohort": "Table D complete retry comparison contract",
+      "count": 29,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-006",
+      "kind": "coverage-gap"
+    },
+    {
+      "area": "F4",
+      "cohort": "Unavailable versus unknown scalar status",
+      "count": 3,
+      "classification": "doc-ambiguity",
+      "question": "Must the computed scalar comparison preserve unavailable separately from unknown when both remain unresolved?",
+      "design": "docs/frontier/reconciliation.md §5a.2 V08/V12"
+    },
+    {
+      "area": "F4",
+      "cohort": "Invalid scalar boundary disposition",
+      "count": 2,
+      "classification": "doc-ambiguity",
+      "question": "Should invalid base units at the typed scalar boundary yield a structured unresolved result or a boundary exception, with both refusing?",
+      "design": "docs/frontier/reconciliation.md §5a.2 V10"
+    },
+    {
+      "area": "F4",
+      "cohort": "Scope, finality and obligation inventory comparison",
+      "count": 7,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-007",
+      "kind": "coverage-gap"
+    },
+    {
+      "area": "F4",
+      "cohort": "Full journal comparison and supplemental classification",
+      "count": 41,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-008",
+      "kind": "coverage-gap"
+    },
+    {
+      "area": "F4",
+      "cohort": "V1 migration admission vocabulary",
+      "count": 2,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-009",
+      "kind": "coverage-gap"
+    },
+    {
+      "area": "F5",
+      "cohort": "Missing opening and effective policy coverage",
+      "count": 2,
+      "classification": "implementation-finding",
+      "finding": "R4-ORACLE-010",
+      "kind": "coverage-gap"
+    },
+    {
+      "area": "F5",
+      "cohort": "Prospective split-effective time",
+      "count": 1,
+      "classification": "doc-ambiguity",
+      "question": "Which prospective split-effective-time policy governs mid-period earnings, the occurrence policy or whole-period boundaries?",
+      "design": "docs/frontier/claims-ledger.md §2 F5-O6 and §4.4/§4.6"
+    },
+    {
+      "area": "F5",
+      "cohort": "Quarantine scope and clearance",
+      "count": 1,
+      "classification": "doc-ambiguity",
+      "question": "What is the affected quarantine scope and what qualified correction or clearance permits an independent later period to proceed?",
+      "design": "docs/frontier/claims-ledger.md §4.5 and invariant 21"
+    }
+  ]
+}

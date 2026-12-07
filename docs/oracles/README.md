@@ -19,7 +19,7 @@ neither native parity nor economic qualification.
 | `compare` | Same §4, Configuration A | Cross-products; equal/reversed and adjacent large numerators. |
 | `floor` | Same §4, Configuration A | Exact divisible, zero, nonzero remainder and u64-magnitude examples. |
 | `ceil` | Same §4, Configuration A | Same remainder boundaries and exact upward rounding. |
-| `opening`, `stateAt`, `quote` (F1 policy R), `graduationBudget` | [§4–§5a](../frontier/curve-engine-and-final-fill.md), Q01 R with venue-exact atomic-unit qualification | `f1-vectors.synthetic.ts`: preferred 6×6 cohort, four trade modes/directions, toy fees/dust, terminal and cap neighbors, minimum and u64 boundaries. `f1-properties.test.ts`: 1,000 small states; independent exhaustive floor maximality and minimum debit, exact witnesses, fee allocation, conserved inventory/backing and product, round trips, directional spot movement, invalid domains. Seeds: 20261203, 1, 42, 314159, 2147483647 (200 states each). 44 fixed synthetic vectors overall; F1 differential integration pending. |
+| `opening`, `stateAt`, `quote` (F1 policy R), `graduationBudget` | [§4–§5a](../frontier/curve-engine-and-final-fill.md), Q01 R with venue-exact atomic-unit qualification | `f1-vectors.synthetic.ts`: preferred 6×6 cohort, four trade modes/directions, toy fees/dust, terminal and cap neighbors, minimum and u64 boundaries. `f1-properties.test.ts`: 1,000 small states; independent exhaustive floor maximality and minimum debit, exact witnesses, fee allocation, conserved inventory/backing and product, round trips, directional spot movement, invalid domains. Seeds: 20261203, 1, 42, 314159, 2147483647 (200 states each). 44 fixed synthetic vectors overall; S141 compares the shared test-curve projection (44 agree, 0 disagree). |
 | `discloseIntegerInitialization` | Same §4, integer policy and graduation; A02 6×6 vector | Compare proposed integer opening with R in exact fractions; one-shot principal, signed price difference, parity residual and fixed-target sale shortfall. Preferred: −2/3 token and +2/3 quote opening differences, +3 quote principal, 29,334 cross-product residual, 16,001 units unsold at unchanged quote target. Coarse-grid vector: +1 principal. Two of the fixed F1 vectors. |
 | `predictFinalFill` (F2 synthetic planning, both paths / both reserve policies) | [curve-engine-and-final-fill.md §4 graduation, §5a A–D](../frontier/curve-engine-and-final-fill.md); [F1 policy comparison](../frontier/F1-POLICY-COMPARISON.md) | `f2-final-fill.synthetic.ts`: 89 distinct synthetic inputs per path and policy (356 total), finite scale range 1–12 rather than random seeds. Cap −1/equal/+1, last unit, partial crossing, nonzero ceil, raw output cap, fee-only and output dust, width and missing rate. `f2-final-fill.test.ts`: rational cross-product and least gross, allocation and stage witnesses. Diff: 176/0 zero-fee F2 parity, 180/0 fee-bearing F1 test engine. |
 | `dbcBuy` (DBC documented equation reference only) | [curve-engine-and-final-fill.md §3 DBC, §5a F/G](../frontier/curve-engine-and-final-fill.md); [meteora-raydium-transactions.md §5a.2 F](../frontier/meteora-raydium-transactions.md) | `f2-dbc-vectors.synthetic.ts`: 200 synthetic cases, finite index 0–19, zero and 10% static input fee, exact cap/excess/below/exact-out/crossing; 120 terminal nonzero-ceiling candidates. `f2-dbc.test.ts`: fixed F/G, independent segment floors, output fee and referral split, fee plateau, quantization ambiguity, u64 and conflicting thresholds. Diff: 60 agree, 40 compared disagreements, 100 unavailable (retained as disagree). |
@@ -80,7 +80,8 @@ limited to those nine arithmetic vectors. The independent S136 F1
 reference and its 44 fixed vectors are retained and tested, but integrating
 them into the report requires explicit authorization to change
 `scripts/oracle-diff.mjs` and `scripts/oracle-diff.synthetic.test.mjs`.
-No F1 differential verdict is included in the retained report. The
+No F1 differential verdict is included in that original report. S141 adds
+a separate F1 report with the fixed shared projection, described below. The
 independent full qualification matrix and external review remain
 outstanding; R3-G2-002 stays open.
 
@@ -329,3 +330,36 @@ path. The staged directory has a private, dependency-free manifest
 with no public exports. Until separate authorization no npm workspace
 manifest, link, or lockfile entry is introduced. Move the staged
 project into the intended package only when the graph update can be made. See the S135 handoff.
+
+## S141 combined review
+
+The original nine-row arithmetic report and all five per-area reports
+remain separate: the earlier scope restriction on the existing aggregate
+script and its test remains in force. The new F1 wrapper compares the 44
+fixed vectors with actual test-curve arithmetic. Exact-in uses the exposed
+receipt and reserve-stage witnesses; exact-out continuous debit is not
+compared because the exposed implementation witness is in different units.
+The independent oracle test still pins it. The port groups the sell
+inventory/backing refusal diagnostic and confines the integer-policy
+disclosure to supplied conservative seeds and fee-free input.
+
+After building, run:
+
+```sh
+node scripts/oracle-diff-f1.mjs
+node scripts/oracle-diff-round4.mjs
+node scripts/oracle-diff-round4.mjs --check
+node docs/audit/r4-repros/check-reported-evidence.synthetic.mjs --check
+```
+
+The combined [review index](round4-diff-index.synthetic.json) checks all
+six report files for byte freshness before summarizing, rejects duplicate
+rows, requires exactly one triage category per disagreement and refuses
+changed cohort counts until reviewed. There are 1,394 report rows including
+the nine rational smoke cases: 1,127 agree and 267 disagree. Supplementary
+projections overlap full input rows, so these are not independent
+qualification cases. The five R3 dispositions separately count full
+vectors. See [S141](../handoff/wave4-141-oracle-diff-findings.md) for the
+review, outstanding questions, limitations and verification. The recorded
+evidence checker does not execute retry, recovery, admission, claim or
+transaction paths. No finding is closed or gate promoted.

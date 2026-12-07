@@ -1,0 +1,81 @@
+[
+  {
+    "id": "R3-G2-002",
+    "area": "F1",
+    "verdict": "oracle-available, implementation agrees on 44/44 vectors",
+    "findings": [],
+    "agree": 44,
+    "total": 44,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Fixed shared projection only; exact-out continuous debit is not compared. Full property and mutation strata remain open."
+  },
+  {
+    "id": "R3-G3-004",
+    "area": "F3",
+    "verdict": "disagreements: R4-ORACLE-003, R4-ORACLE-004, R4-ORACLE-005, R4-ORACLE-006",
+    "findings": [
+      "R4-ORACLE-003",
+      "R4-ORACLE-004",
+      "R4-ORACLE-005",
+      "R4-ORACLE-006"
+    ],
+    "agree": 46,
+    "total": 114,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Supplemental exposed stages: 21/21 agree. Pure zero inverse is decision-needed; full outcomes and economics remain open."
+  },
+  {
+    "id": "R3-G4-002",
+    "area": "F4",
+    "verdict": "disagreements: R4-ORACLE-007, R4-ORACLE-008, R4-ORACLE-009",
+    "findings": [
+      "R4-ORACLE-007",
+      "R4-ORACLE-008",
+      "R4-ORACLE-009"
+    ],
+    "agree": 559,
+    "total": 598,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Supplemental classifications: 9/25 agree. Unknown vs unavailable and invalid boundary disposition are decision-needed; full journal/evidence and external review remain open."
+  },
+  {
+    "id": "R3-G5-002",
+    "area": "F5",
+    "verdict": "disagreements: R4-ORACLE-010",
+    "findings": [
+      "R4-ORACLE-010"
+    ],
+    "agree": 23,
+    "total": 27,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Two doc-ambiguities on effective-time policy and quarantine. No confirmed shared-domain mathematical defect. Full source/lot and durability qualification remain open."
+  },
+  {
+    "id": "R3-G7a-003",
+    "area": "F2",
+    "verdict": "disagreements: R4-ORACLE-001, R4-ORACLE-002",
+    "findings": [
+      "R4-ORACLE-001",
+      "R4-ORACLE-002"
+    ],
+    "agree": 416,
+    "total": 556,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Includes 100 unavailable fee-bearing comparisons; native and deduction/reverse-trade qualification remain open."
+  }
+]

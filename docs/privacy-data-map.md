@@ -749,6 +749,7 @@ footprint.
 | `nonstore` | `packages/server/src/routes/webhooks/http.ts` | `a0fea776e0b75673-de10a1da0a75d12d-473a665d48484faa-e68408cb530302b5` |
 | `notifications` | `packages/webhooks/src/service.ts` | `ff341f92b4024f02-c2bdb7c2eba7ef71-efcf8c009e989591-2b145525da707758` |
 | `nonstore` | `packages/webhooks/src/sources.ts` | `c7c00104b56cda5b-32d316cf55011722-44ef6d878b689b5d-cf01438008782cbe` |
+| `nonstore` | `scripts/oracle-diff-f1.mjs` | `01f574c60a3932e0-e6ae10c343e15a2f-c534d9aca9b4ba7a-13302968021410ca` |
 | `nonstore` | `scripts/oracle-diff-f2-dbc.mjs` | `c2eb6e0a7ac2daca-fdf4fd711e7a6cb6-24230c3a03afa6dd-ec9dd6faa177e36e` |
 | `nonstore` | `scripts/oracle-diff-f2.mjs` | `445e0e5f9100919f-172390968a7cc326-b85086f281dbe726-bccd8c0474f13709` |
 | `nonstore` | `scripts/oracle-diff-f3-outcomes.mjs` | `f162434530aa377d-3946d8573ca42281-1015b1ab174a27ef-4d96318bd098125b` |
@@ -757,6 +758,7 @@ footprint.
 | `nonstore` | `scripts/oracle-diff-f4.mjs` | `d2aab58dc31cbf3e-839d9de442d1639a-e939f3dfafc5c10e-92824781f52368e4` |
 | `nonstore` | `scripts/oracle-diff-f5-history.mjs` | `9a0627eb90d4ec29-3df07dec44a9cded-ba3b8fbad040594f-c7fae1e71c87fd48` |
 | `nonstore` | `scripts/oracle-diff-f5-period.mjs` | `b1c8890db545242b-d2e55a14ca396d29-1921bdc3515184ec-3eb70a7d01ce4375` |
+| `nonstore` | `scripts/oracle-diff-round4.mjs` | `5f4fcc37f00ba71a-abcaf0b2b4c66d3c-a54b5ea87e8efe70-87b1932c5c238319` |
 | `nonstore` | `scripts/oracle-diff.mjs` | `d304a901e68bb147-9211e39da1cbc46f-ac7ecff3e108cfd1-6f88c6e65b035960` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.

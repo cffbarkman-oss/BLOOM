@@ -1,0 +1,4546 @@
+[
+  {
+    "id": "f1.preferred.opening-6x6",
+    "synthetic": true,
+    "oracle": {
+      "backing": {
+        "$bigint": "0"
+      },
+      "sold": {
+        "$bigint": "0"
+      },
+      "x": {
+        "denominator": {
+          "$bigint": "3"
+        },
+        "numerator": {
+          "$bigint": "3200000000000000"
+        }
+      },
+      "y": {
+        "denominator": {
+          "$bigint": "3"
+        },
+        "numerator": {
+          "$bigint": "25000000000"
+        }
+      }
+    },
+    "implementation": {
+      "backing": {
+        "$bigint": "0"
+      },
+      "sold": {
+        "$bigint": "0"
+      },
+      "x": {
+        "denominator": {
+          "$bigint": "3"
+        },
+        "numerator": {
+          "$bigint": "3200000000000000"
+        }
+      },
+      "y": {
+        "denominator": {
+          "$bigint": "3"
+        },
+        "numerator": {
+          "$bigint": "25000000000"
+        }
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.opening-budget",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "25000000000"
+    },
+    "implementation": {
+      "$bigint": "25000000000"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.buy-one-quote",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "25000000003"
+        },
+        "numerator": {
+          "$bigint": "3200000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "127999"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "25000000003"
+        },
+        "numerator": {
+          "$bigint": "3200000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "127999"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199999999616003"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25000000003"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "25000000003"
+        },
+        "numerator": {
+          "$bigint": "3200000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "127999"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "25000000003"
+        },
+        "numerator": {
+          "$bigint": "3200000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "127999"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199999999616003"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25000000003"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.buy-one-token",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "1"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "25000000003"
+        },
+        "numerator": {
+          "$bigint": "3200000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "1"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199999999999997"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25000000003"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "1"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "25000000003"
+        },
+        "numerator": {
+          "$bigint": "3200000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "1"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199999999999997"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25000000003"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.buy-small",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1234567"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "25003703701"
+        },
+        "numerator": {
+          "$bigint": "3950614400000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1234567"
+      },
+      "receipt": {
+        "$bigint": "158001168436"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "25003703701"
+        },
+        "numerator": {
+          "$bigint": "3950614400000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1234567"
+        },
+        "sold": {
+          "$bigint": "158001168436"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199525996494692"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25003703701"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1234567"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "25003703701"
+        },
+        "numerator": {
+          "$bigint": "3950614400000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1234567"
+      },
+      "receipt": {
+        "$bigint": "158001168436"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "25003703701"
+        },
+        "numerator": {
+          "$bigint": "3950614400000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1234567"
+        },
+        "sold": {
+          "$bigint": "158001168436"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199525996494692"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25003703701"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.sell-small",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1234567"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "3199526000198393"
+        },
+        "numerator": {
+          "$bigint": "30868747467032467"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "9"
+      },
+      "receipt": {
+        "$bigint": "9"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "3199526000198393"
+        },
+        "numerator": {
+          "$bigint": "30868747467032467"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1234558"
+        },
+        "sold": {
+          "$bigint": "157999933869"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199526000198393"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25003703674"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1234567"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "3199526000198393"
+        },
+        "numerator": {
+          "$bigint": "30868747467032467"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "9"
+      },
+      "receipt": {
+        "$bigint": "9"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "3199526000198393"
+        },
+        "numerator": {
+          "$bigint": "30868747467032467"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1234558"
+        },
+        "sold": {
+          "$bigint": "157999933869"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199526000198393"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25003703674"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.sell-one-quote",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "127963"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "1"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "3199525996878581"
+        },
+        "numerator": {
+          "$bigint": "3199548936691063"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1234566"
+        },
+        "sold": {
+          "$bigint": "158001040473"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199525996878581"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25003703698"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "127963"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "1"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "3199525996878581"
+        },
+        "numerator": {
+          "$bigint": "3199548936691063"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1234566"
+        },
+        "sold": {
+          "$bigint": "158001040473"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "3199525996878581"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "25003703698"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.one-shot-in",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "25000000000"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "25000000000"
+      },
+      "receipt": {
+        "$bigint": "800000000000000"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000000"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000000"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "25000000000"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "25000000000"
+      },
+      "receipt": {
+        "$bigint": "800000000000000"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000000"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000000"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.one-shot-out",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "25000000000"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "25000000000"
+      },
+      "receipt": {
+        "$bigint": "800000000000000"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000000"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000000"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "25000000000"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "25000000000"
+      },
+      "receipt": {
+        "$bigint": "800000000000000"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000000"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000000"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.cap-minus-one",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "24999999999"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "99999999997"
+        },
+        "numerator": {
+          "$bigint": "79999999996800000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "24999999999"
+      },
+      "receipt": {
+        "$bigint": "799999999991999"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "99999999997"
+        },
+        "numerator": {
+          "$bigint": "79999999996800000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "24999999999"
+        },
+        "sold": {
+          "$bigint": "799999999991999"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000024003"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "99999999997"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "24999999999"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "99999999997"
+        },
+        "numerator": {
+          "$bigint": "79999999996800000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "24999999999"
+      },
+      "receipt": {
+        "$bigint": "799999999991999"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "99999999997"
+        },
+        "numerator": {
+          "$bigint": "79999999996800000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "24999999999"
+        },
+        "sold": {
+          "$bigint": "799999999991999"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000024003"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "99999999997"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.cap-plus-one",
+    "synthetic": true,
+    "oracle": {
+      "reason": "above-budget",
+      "status": "refused"
+    },
+    "implementation": {
+      "reason": "above-budget",
+      "status": "refused"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.after-small-budget",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "24998765434"
+    },
+    "implementation": {
+      "$bigint": "24998765434"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.last-in",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "24998765434"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "799841998831564"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "24998765434"
+      },
+      "receipt": {
+        "$bigint": "799841998831564"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "100000000003"
+        },
+        "numerator": {
+          "$bigint": "79984199886355911534076328"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000001"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000003"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "24998765434"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "799841998831564"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "24998765434"
+      },
+      "receipt": {
+        "$bigint": "799841998831564"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "100000000003"
+        },
+        "numerator": {
+          "$bigint": "79984199886355911534076328"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000001"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000003"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.last-out",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "24998765434"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "24998765434"
+      },
+      "receipt": {
+        "$bigint": "799841998831564"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "100000000003"
+        },
+        "numerator": {
+          "$bigint": "79984199886355911534076328"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000001"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000003"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "24998765434"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "24998765434"
+      },
+      "receipt": {
+        "$bigint": "799841998831564"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "100000000003"
+        },
+        "numerator": {
+          "$bigint": "79984199886355911534076328"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000001"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000003"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.graduated-budget",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "0"
+    },
+    "implementation": {
+      "$bigint": "0"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.graduated-buy-refused",
+    "synthetic": true,
+    "oracle": {
+      "reason": "sale-complete",
+      "status": "refused"
+    },
+    "implementation": {
+      "reason": "sale-complete",
+      "status": "refused"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.graduated-sell-one",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "800000000000003"
+        },
+        "numerator": {
+          "$bigint": "100000000000"
+        }
+      },
+      "executable": false,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "0"
+      },
+      "receipt": {
+        "$bigint": "0"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "800000000000003"
+        },
+        "numerator": {
+          "$bigint": "100000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000000"
+        },
+        "sold": {
+          "$bigint": "799999999999999"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000003"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000000"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "800000000000003"
+        },
+        "numerator": {
+          "$bigint": "100000000000"
+        }
+      },
+      "executable": false,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "0"
+      },
+      "receipt": {
+        "$bigint": "0"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "800000000000003"
+        },
+        "numerator": {
+          "$bigint": "100000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000000"
+        },
+        "sold": {
+          "$bigint": "799999999999999"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000003"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000000"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.integer-disclosure",
+    "synthetic": true,
+    "oracle": {
+      "idealPrincipal": {
+        "$bigint": "25000000000"
+      },
+      "idealTerminalPrice": {
+        "denominator": {
+          "$bigint": "8000"
+        },
+        "numerator": {
+          "$bigint": "1"
+        }
+      },
+      "openingQuoteDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "sign": "positive"
+      },
+      "openingTokenDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "sign": "negative"
+      },
+      "parityResidual": {
+        "$bigint": "29334"
+      },
+      "principalDifference": {
+        "$bigint": "3"
+      },
+      "saleShortfallAtTarget": {
+        "$bigint": "16001"
+      },
+      "terminalPriceDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "1066666666666664000"
+          },
+          "numerator": {
+            "$bigint": "14667"
+          }
+        },
+        "sign": "positive"
+      },
+      "venuePrincipal": {
+        "$bigint": "25000000003"
+      },
+      "venueTerminalPrice": {
+        "denominator": {
+          "$bigint": "266666666666666"
+        },
+        "numerator": {
+          "$bigint": "33333333337"
+        }
+      }
+    },
+    "implementation": {
+      "idealPrincipal": {
+        "$bigint": "25000000000"
+      },
+      "idealTerminalPrice": {
+        "denominator": {
+          "$bigint": "8000"
+        },
+        "numerator": {
+          "$bigint": "1"
+        }
+      },
+      "openingQuoteDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "sign": "positive"
+      },
+      "openingTokenDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "sign": "negative"
+      },
+      "parityResidual": {
+        "$bigint": "29334"
+      },
+      "principalDifference": {
+        "$bigint": "3"
+      },
+      "saleShortfallAtTarget": {
+        "$bigint": "16001"
+      },
+      "terminalPriceDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "1066666666666664000"
+          },
+          "numerator": {
+            "$bigint": "14667"
+          }
+        },
+        "sign": "positive"
+      },
+      "venuePrincipal": {
+        "$bigint": "25000000003"
+      },
+      "venueTerminalPrice": {
+        "denominator": {
+          "$bigint": "266666666666666"
+        },
+        "numerator": {
+          "$bigint": "33333333337"
+        }
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.preferred.fee-bearing-terminal",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "25201612904"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "201612904"
+      },
+      "fees": [
+        {
+          "$bigint": "151209677"
+        },
+        {
+          "$bigint": "7560484"
+        },
+        {
+          "$bigint": "12600807"
+        },
+        {
+          "$bigint": "30241936"
+        }
+      ],
+      "principal": {
+        "$bigint": "25000000000"
+      },
+      "receipt": {
+        "$bigint": "800000000000000"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000000"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000000"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "25201612904"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "201612904"
+      },
+      "fees": [
+        {
+          "$bigint": "151209677"
+        },
+        {
+          "$bigint": "7560484"
+        },
+        {
+          "$bigint": "12600807"
+        },
+        {
+          "$bigint": "30241936"
+        }
+      ],
+      "principal": {
+        "$bigint": "25000000000"
+      },
+      "receipt": {
+        "$bigint": "800000000000000"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "800000000000000"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "25000000000"
+        },
+        "sold": {
+          "$bigint": "800000000000000"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "800000000000000"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "3"
+          },
+          "numerator": {
+            "$bigint": "100000000000"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.opening",
+    "synthetic": true,
+    "oracle": {
+      "backing": {
+        "$bigint": "0"
+      },
+      "sold": {
+        "$bigint": "0"
+      },
+      "x": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "16"
+        }
+      },
+      "y": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      }
+    },
+    "implementation": {
+      "backing": {
+        "$bigint": "0"
+      },
+      "sold": {
+        "$bigint": "0"
+      },
+      "x": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "16"
+        }
+      },
+      "y": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.buy-zero",
+    "synthetic": true,
+    "oracle": {
+      "reason": "invalid-request",
+      "status": "refused"
+    },
+    "implementation": {
+      "reason": "invalid-request",
+      "status": "refused"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.buy-dust",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "13"
+        },
+        "numerator": {
+          "$bigint": "48"
+        }
+      },
+      "executable": false,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "0"
+      },
+      "receipt": {
+        "$bigint": "0"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "0"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "0"
+        },
+        "sold": {
+          "$bigint": "0"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "16"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "13"
+        },
+        "numerator": {
+          "$bigint": "48"
+        }
+      },
+      "executable": false,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "0"
+      },
+      "receipt": {
+        "$bigint": "0"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "0"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "0"
+        },
+        "sold": {
+          "$bigint": "0"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "16"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.buy-two",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "2"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "6"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "4"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "4"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "4"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "12"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "4"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "2"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "6"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "4"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "4"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "4"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "12"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "4"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.buy-five",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "5"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "5"
+        },
+        "numerator": {
+          "$bigint": "48"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "4"
+      },
+      "receipt": {
+        "$bigint": "9"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "7"
+        },
+        "numerator": {
+          "$bigint": "64"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4"
+        },
+        "sold": {
+          "$bigint": "9"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "5"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "5"
+        },
+        "numerator": {
+          "$bigint": "48"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "4"
+      },
+      "receipt": {
+        "$bigint": "9"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "7"
+        },
+        "numerator": {
+          "$bigint": "64"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4"
+        },
+        "sold": {
+          "$bigint": "9"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.buy-nine-out",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "5"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "4"
+      },
+      "receipt": {
+        "$bigint": "9"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "7"
+        },
+        "numerator": {
+          "$bigint": "64"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4"
+        },
+        "sold": {
+          "$bigint": "9"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "5"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "4"
+      },
+      "receipt": {
+        "$bigint": "9"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "7"
+        },
+        "numerator": {
+          "$bigint": "64"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4"
+        },
+        "sold": {
+          "$bigint": "9"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.sell-one",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "80"
+        },
+        "numerator": {
+          "$bigint": "63"
+        }
+      },
+      "executable": false,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "0"
+      },
+      "receipt": {
+        "$bigint": "0"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "8"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4"
+        },
+        "sold": {
+          "$bigint": "8"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "8"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "80"
+        },
+        "numerator": {
+          "$bigint": "63"
+        }
+      },
+      "executable": false,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "0"
+      },
+      "receipt": {
+        "$bigint": "0"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "8"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4"
+        },
+        "sold": {
+          "$bigint": "8"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "8"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "7"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.sell-two",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "2"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "5"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "executable": false,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "0"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "9"
+        },
+        "numerator": {
+          "$bigint": "14"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "3"
+        },
+        "sold": {
+          "$bigint": "7"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "6"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "2"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "5"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "executable": false,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "0"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "9"
+        },
+        "numerator": {
+          "$bigint": "14"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "3"
+        },
+        "sold": {
+          "$bigint": "7"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "6"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.sell-nine",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "9"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "160"
+        },
+        "numerator": {
+          "$bigint": "567"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "3"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "16"
+        },
+        "numerator": {
+          "$bigint": "63"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "0"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "16"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "4"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "9"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "160"
+        },
+        "numerator": {
+          "$bigint": "567"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "3"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "16"
+        },
+        "numerator": {
+          "$bigint": "63"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "0"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "16"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "4"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.sell-two-out",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "6"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "3"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "13"
+        },
+        "numerator": {
+          "$bigint": "42"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "3"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "13"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "4"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "6"
+      },
+      "exact": "not-compared: continuous debit not exposed by engine",
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "3"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "13"
+        },
+        "numerator": {
+          "$bigint": "42"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "3"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "13"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "4"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.sell-above-held",
+    "synthetic": true,
+    "oracle": {
+      "reason": "sell-inventory-or-backing",
+      "status": "refused"
+    },
+    "implementation": {
+      "reason": "sell-inventory-or-backing",
+      "status": "refused"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.remaining-budget",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "7"
+    },
+    "implementation": {
+      "$bigint": "7"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.final-minus-one",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "6"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "5"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "12"
+        },
+        "numerator": {
+          "$bigint": "35"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "9"
+        },
+        "sold": {
+          "$bigint": "11"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "5"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "12"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "6"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "5"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "12"
+        },
+        "numerator": {
+          "$bigint": "35"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "9"
+        },
+        "sold": {
+          "$bigint": "11"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "5"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "12"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.final-at-cap",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "7"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "6"
+      },
+      "receipt": {
+        "$bigint": "3"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "13"
+        },
+        "numerator": {
+          "$bigint": "42"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "10"
+        },
+        "sold": {
+          "$bigint": "12"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "4"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "13"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "7"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "1"
+      },
+      "fees": [
+        {
+          "$bigint": "1"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "6"
+      },
+      "receipt": {
+        "$bigint": "3"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "13"
+        },
+        "numerator": {
+          "$bigint": "42"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "10"
+        },
+        "sold": {
+          "$bigint": "12"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "4"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "13"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.toy.final-above-cap",
+    "synthetic": true,
+    "oracle": {
+      "reason": "above-budget",
+      "status": "refused"
+    },
+    "implementation": {
+      "reason": "above-budget",
+      "status": "refused"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.coarse.opening",
+    "synthetic": true,
+    "oracle": {
+      "backing": {
+        "$bigint": "0"
+      },
+      "sold": {
+        "$bigint": "0"
+      },
+      "x": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "25"
+        }
+      },
+      "y": {
+        "denominator": {
+          "$bigint": "2"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      }
+    },
+    "implementation": {
+      "backing": {
+        "$bigint": "0"
+      },
+      "sold": {
+        "$bigint": "0"
+      },
+      "x": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "25"
+        }
+      },
+      "y": {
+        "denominator": {
+          "$bigint": "2"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.coarse.finish",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "10"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "10"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "10"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "10"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "15"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "2"
+          },
+          "numerator": {
+            "$bigint": "5"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "10"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "10"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "10"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "10"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "15"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "2"
+          },
+          "numerator": {
+            "$bigint": "5"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.coarse.integer-disclosure",
+    "synthetic": true,
+    "oracle": {
+      "idealPrincipal": {
+        "$bigint": "1"
+      },
+      "idealTerminalPrice": {
+        "denominator": {
+          "$bigint": "6"
+        },
+        "numerator": {
+          "$bigint": "1"
+        }
+      },
+      "openingQuoteDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "2"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "sign": "positive"
+      },
+      "openingTokenDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "0"
+          }
+        },
+        "sign": "zero"
+      },
+      "parityResidual": {
+        "$bigint": "9"
+      },
+      "principalDifference": {
+        "$bigint": "1"
+      },
+      "saleShortfallAtTarget": {
+        "$bigint": "2"
+      },
+      "terminalPriceDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "10"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "sign": "positive"
+      },
+      "venuePrincipal": {
+        "$bigint": "2"
+      },
+      "venueTerminalPrice": {
+        "denominator": {
+          "$bigint": "15"
+        },
+        "numerator": {
+          "$bigint": "4"
+        }
+      }
+    },
+    "implementation": {
+      "idealPrincipal": {
+        "$bigint": "1"
+      },
+      "idealTerminalPrice": {
+        "denominator": {
+          "$bigint": "6"
+        },
+        "numerator": {
+          "$bigint": "1"
+        }
+      },
+      "openingQuoteDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "2"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "sign": "positive"
+      },
+      "openingTokenDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "0"
+          }
+        },
+        "sign": "zero"
+      },
+      "parityResidual": {
+        "$bigint": "9"
+      },
+      "principalDifference": {
+        "$bigint": "1"
+      },
+      "saleShortfallAtTarget": {
+        "$bigint": "2"
+      },
+      "terminalPriceDifference": {
+        "magnitude": {
+          "denominator": {
+            "$bigint": "10"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "sign": "positive"
+      },
+      "venuePrincipal": {
+        "$bigint": "2"
+      },
+      "venueTerminalPrice": {
+        "denominator": {
+          "$bigint": "15"
+        },
+        "numerator": {
+          "$bigint": "4"
+        }
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.minimum.finish-one",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "2"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "2"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "2"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "1"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "2"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "1"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "2"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "1"
+        },
+        "sold": {
+          "$bigint": "2"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.wide.cap-minus-one",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "4611686018427387902"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "9223372036854775805"
+        },
+        "numerator": {
+          "$bigint": "85070591730234615810503419636813398024"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "4611686018427387902"
+      },
+      "receipt": {
+        "$bigint": "9223372036854775804"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "9223372036854775805"
+        },
+        "numerator": {
+          "$bigint": "85070591730234615810503419636813398024"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4611686018427387902"
+        },
+        "sold": {
+          "$bigint": "9223372036854775804"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9223372036854775808"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9223372036854775805"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "4611686018427387902"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "9223372036854775805"
+        },
+        "numerator": {
+          "$bigint": "85070591730234615810503419636813398024"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "4611686018427387902"
+      },
+      "receipt": {
+        "$bigint": "9223372036854775804"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "9223372036854775805"
+        },
+        "numerator": {
+          "$bigint": "85070591730234615810503419636813398024"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4611686018427387902"
+        },
+        "sold": {
+          "$bigint": "9223372036854775804"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9223372036854775808"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9223372036854775805"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.wide.cap",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "4611686018427387903"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "9223372036854775806"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "4611686018427387903"
+      },
+      "receipt": {
+        "$bigint": "9223372036854775806"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "9223372036854775806"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4611686018427387903"
+        },
+        "sold": {
+          "$bigint": "9223372036854775806"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9223372036854775806"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9223372036854775806"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "4611686018427387903"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "9223372036854775806"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "4611686018427387903"
+      },
+      "receipt": {
+        "$bigint": "9223372036854775806"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "9223372036854775806"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "4611686018427387903"
+        },
+        "sold": {
+          "$bigint": "9223372036854775806"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9223372036854775806"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "9223372036854775806"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.wide.cap-plus-one",
+    "synthetic": true,
+    "oracle": {
+      "reason": "above-budget",
+      "status": "refused"
+    },
+    "implementation": {
+      "reason": "above-budget",
+      "status": "refused"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.u64.max-minus-one",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "18446744073709551614"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "36893488147419103229"
+        },
+        "numerator": {
+          "$bigint": "73786976294838206456"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "18446744073709551614"
+      },
+      "receipt": {
+        "$bigint": "1"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "36893488147419103229"
+        },
+        "numerator": {
+          "$bigint": "73786976294838206456"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "18446744073709551614"
+        },
+        "sold": {
+          "$bigint": "1"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "36893488147419103229"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "18446744073709551614"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "36893488147419103229"
+        },
+        "numerator": {
+          "$bigint": "73786976294838206456"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "18446744073709551614"
+      },
+      "receipt": {
+        "$bigint": "1"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "36893488147419103229"
+        },
+        "numerator": {
+          "$bigint": "73786976294838206456"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "18446744073709551614"
+        },
+        "sold": {
+          "$bigint": "1"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "36893488147419103229"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.u64.max-debit",
+    "synthetic": true,
+    "oracle": {
+      "debit": {
+        "$bigint": "18446744073709551615"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "2"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "18446744073709551615"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "2"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "18446744073709551615"
+        },
+        "sold": {
+          "$bigint": "2"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "36893488147419103230"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "implementation": {
+      "debit": {
+        "$bigint": "18446744073709551615"
+      },
+      "exact": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "2"
+        }
+      },
+      "executable": true,
+      "feeTotal": {
+        "$bigint": "0"
+      },
+      "fees": [
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        },
+        {
+          "$bigint": "0"
+        }
+      ],
+      "principal": {
+        "$bigint": "18446744073709551615"
+      },
+      "receipt": {
+        "$bigint": "2"
+      },
+      "stage": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "2"
+        }
+      },
+      "state": {
+        "backing": {
+          "$bigint": "18446744073709551615"
+        },
+        "sold": {
+          "$bigint": "2"
+        },
+        "x": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "y": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "36893488147419103230"
+          }
+        }
+      },
+      "status": "quoted"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f1.u64.max-plus-one",
+    "synthetic": true,
+    "oracle": {
+      "reason": "above-budget",
+      "status": "refused"
+    },
+    "implementation": {
+      "reason": "above-budget",
+      "status": "refused"
+    },
+    "verdict": "agree"
+  }
+]
