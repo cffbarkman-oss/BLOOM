@@ -23,7 +23,7 @@ permissions:
 jobs:
   localnet:
     if: ${{ inputs.lane == 'localnet' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
 
   capture:
     if: ${{ inputs.lane == 'capture' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -87,7 +87,7 @@ jobs:
 
   drift:
     if: ${{ inputs.lane == 'drift' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
