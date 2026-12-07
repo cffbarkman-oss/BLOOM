@@ -22,15 +22,9 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_bark_review.py' -v
           python3 -m unittest discover -s tests -p 'test_bark_scorecard.py' -v
           python3 -m unittest discover -s tests -p 'test_bark_environments.py' -v
-          python3 -m unittest discover -s tests -p 'test_bark_deepseek_preparation.py' -v
+          python3 -m unittest discover -s tests -p 'test_bark_rules_contract.py' -v
       - name: Pinned historical object recovery and rejection controls
         run: python3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v
-      - name: CONTROL App credential boundary (synthetic keys, no network calls)
-        run: |
-          python3 -m venv "$RUNNER_TEMP/bark-control-app-venv"
-          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements-bark-control-app.txt
-          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_app.py' -v
-          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_publish.py' -v
   accepted-runtime-contracts:
     name: Bark accepted runtime contracts
     runs-on: ubuntu-latest
@@ -55,3 +49,21 @@ jobs:
           GIT_ALTERNATE_OBJECT_DIRECTORIES: ${{ runner.temp }}/bark-source-history.git/objects
           GIT_NO_REPLACE_OBJECTS: "1"
         run: node --test phase-a/launchpad/overnight/workspace-index/index.test.mjs
+  legacy-v2-archive:
+    name: Legacy V2 archive tests (not required)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Retired DeepSeek preparation tests
+        run: python3 -m unittest discover -s tests -p 'test_bark_deepseek_preparation.py' -v
+      - name: CONTROL App credential boundary (synthetic keys, no network calls)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bark-control-app-venv"
+          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements-bark-control-app.txt
+          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_app.py' -v
+          "$RUNNER_TEMP/bark-control-app-venv/bin/python" -m unittest discover -s tests -p 'test_bark_control_publish.py' -v

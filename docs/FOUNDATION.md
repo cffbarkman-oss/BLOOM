@@ -1,3 +1,5 @@
+> **Superseded in part, 7 Dec 2026 17:26 (owner decision):** AstraSol is a separate project and no longer the priority or an ownership boundary for Bark; Bark builds its own intelligence and uses AstraSol only through an approved interface, never on the v1 critical path. The "Bloom is secondary to AstraSol", isolation-as-priority and no-duplication statements below are retired. Active rules: root `AGENTS.md` / `CLAUDE.md` and `docs/bark/context/DECISIONS.md`. Kept as history.
+
 # Bloom Foundation
 
 Status: draft for review. Nothing in this document authorizes implementation beyond documentation. See `DECISIONS.md` for items requiring explicit sign-off.

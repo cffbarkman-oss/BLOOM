@@ -1,3 +1,5 @@
+> **Superseded in part, 7 Dec 2026 17:26 (owner decision):** AstraSol is a separate project and no longer the priority or an ownership boundary for Bark; Bark builds its own intelligence and uses AstraSol only through an approved interface, never on the v1 critical path. The "Bloom is secondary to AstraSol", isolation-as-priority and no-duplication statements below are retired. Active rules: root `AGENTS.md` / `CLAUDE.md` and `docs/bark/context/DECISIONS.md`. Kept as history.
+
 # Codex migration handoff — 2026-10-01
 
 The initial GitHub commit preserves 23 original files from the existing Bloom folder: CLAUDE.md, five core documents, two reviewer deliverables, VISUAL_CONCEPT.md, seven HTML sources and seven PNGs. A minimal .gitignore was added in the isolated import copy. The original local folder was not initialized or edited by the import.

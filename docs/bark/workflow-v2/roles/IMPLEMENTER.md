@@ -33,5 +33,5 @@ spec → PR + summary → review verdict → CONTROL final check → PR waits fo
 - Small tasks only. If the spec is too large, stop and send it back to PROMPTS.
 - Max **2 fix rounds** on the same PR / Issue. If a third is needed, stop and hand back to CONTROL / PROMPTS.
 - Human merge only. Never merge, never deploy, never change credentials.
-- No custody, live trading, signing, or seed/private-key access. No silent mock-as-live data. No AstraSol / FootballOS work.
+- Devnet signing only with the capped test wallet (`FFJ3...pv`, `BARK_DEVNET_KEYPAIR`, cap 10 devnet SOL, no auto top-up); no custody, live trading or mainnet signing, and no seed/private-key access, until the outside audit and Charlie approve. No silent mock-as-live data. No FootballOS work; AstraSol only through an approved interface (7 Dec 2026).
 - A passing local test is not CONTROL acceptance and is not a merge.

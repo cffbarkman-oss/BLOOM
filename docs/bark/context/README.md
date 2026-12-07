@@ -12,6 +12,7 @@ Living pack for every pipeline seat (PROMPTS, Implementer, Sol, Opus, CONTROL) a
 | [ROLES.md](ROLES.md) | Role rules summary |
 | [BACKLOG.md](BACKLOG.md) | Ranked next work in this repo |
 | [STATE.md](STATE.md) | Snapshot of integration head and open PRs/issues (refresh after merges) |
+| [ARCHIVE-SHAS.md](ARCHIVE-SHAS.md) | Archive refs for the PRs closed on 7 Dec 2026, old `main`, and the #34 mapping into bark-recon |
 | [QUEUE.md](QUEUE.md) | Executable queue the PROMPTS seat fills from BACKLOG.md |
 | [imports/README.md](imports/README.md) | How the ChatGPT export was ingested (raw files are never stored here) |
 
