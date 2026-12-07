@@ -2,7 +2,7 @@
   {
     "id": "R3-G2-002",
     "area": "F1",
-    "verdict": "oracle-available, implementation agrees on 44/44 vectors",
+    "verdict": "pass-with-conditions (model review)",
     "findings": [],
     "agree": 44,
     "total": 44,
@@ -10,7 +10,8 @@
     "synthetic": true,
     "commit": "self",
     "reviewer": "GPT-6.2 Sol",
-    "limitation": "Fixed shared projection only; exact-out continuous debit is not compared. Full property and mutation strata remain open."
+    "limitation": "44/44 fixed F1 shared projections agree; A28 nonempty partitions and independent S136 small-state proofs corroborated. Full independent property/history/mutation matrix, continuous debit comparison, contract domain and native qualification remain open. Pending external reviewer.",
+    "evidence": "docs/audit/R4-REVIEW-G2-r4.md#4-r3-g2-002-resolution-and-findings"
   },
   {
     "id": "R3-G3-004",
