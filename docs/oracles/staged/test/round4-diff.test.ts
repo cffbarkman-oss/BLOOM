@@ -36,22 +36,40 @@ test("round-four open finding register matches recorded synthetic report evidenc
   assert.equal(new Set(findings.map((item: { id: string }) => item.id)).size, findings.length);
   const oracleIds = ["R3-G2-002", "R3-G3-004", "R3-G4-002", "R3-G5-002", "R3-G7a-003"];
   const reviewIds = ["R3-G7a-001", "R3-G7a-002", "R3-G7a-004", "R3-G11-009"];
-  assert.deepEqual(resolutions.map((item: { id: string }) => item.id), [...oracleIds, ...reviewIds]);
+  const g7bIds = ["R3-G7b-001", "R3-G7b-002", "R3-G7b-003", "R3-G7b-004", "R3-G7b-005", "R3-G7b-006", "R3-G8-003"];
+  assert.deepEqual(resolutions.map((item: { id: string }) => item.id), [...oracleIds, ...reviewIds, ...g7bIds]);
   assert.ok(resolutions.every((item: { status: string }) => item.status === "open"));
   assert.ok(resolutions.slice(0, oracleIds.length).every((item: { synthetic: boolean }) => item.synthetic === true));
-  for (const item of resolutions.slice(oracleIds.length)) {
+  for (const item of resolutions.slice(oracleIds.length, oracleIds.length + reviewIds.length)) {
     assert.equal(item.synthetic, false);
     assert.equal(item.verdict, "pass-with-conditions (model review)");
     assert.equal(item.commit, "self");
     assert.ok(item.evidence.startsWith("docs/audit/R4-REVIEW-G7a-r4.md#"));
   }
+  const g7bVerdicts = [
+    "pass-with-conditions (model review)",
+    "not reviewable: native all-prefix rights and custody evidence",
+    "pass-with-conditions (model review)",
+    "not reviewable: durable relay, selected store and independent native recovery evidence",
+    "pass-with-conditions (model review)",
+    "not reviewable: abnormal-exit infrastructure retention and cleanup evidence",
+    "pass-with-conditions (model review)",
+  ];
+  for (const [i, item] of resolutions.slice(oracleIds.length + reviewIds.length).entries()) {
+    assert.equal(item.synthetic, true);
+    assert.equal(item.verdict, g7bVerdicts[i]);
+    assert.equal(item.commit, "self");
+    assert.ok(item.evidence.startsWith("docs/audit/R4-REVIEW-G7b-r4.md#"));
+  }
   const reviewFindings = findings.filter((item: { id: string }) => !item.id.startsWith("R4-ORACLE-"));
-  assert.deepEqual(reviewFindings.map((item: { id: string }) => item.id), ["R4-G7a-r4-001"]);
+  assert.deepEqual(reviewFindings.map((item: { id: string }) => item.id), [
+    "R4-G7a-r4-001", "R4-G7b-r4-001", "R4-G7b-r4-002", "R4-G7b-r4-003",
+  ]);
   for (const item of reviewFindings) {
     assert.equal(item.status, "open");
     assert.equal(item.owner, "astra");
     assert.equal(item.commit, "self");
-    assert.equal(item.kind, "coverage-gap");
+    assert.equal(item.kind, item.id === "R4-G7b-r4-001" ? "design-gap" : "coverage-gap");
     assert.ok(item.reproduction.endsWith(".md"));
   }
 });

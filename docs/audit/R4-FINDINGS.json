@@ -251,5 +251,71 @@
     "reproduction": "docs/audit/r4-repros/R4-G7a-r4-001.recorded.repro.md",
     "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#3-a33-recorded-corpus-lane",
     "requiredFollowup": "Add a portable, independently reviewed, non-qualifying regression for the populated manifest report projection and its agreement across both report entry points. Preserve the unknown evidence, provenance, lane separation and zero qualification assertions. No defect in the currently held corpus projection was observed."
+  },
+  {
+    "id": "R4-G7b-r4-001",
+    "severity": "medium",
+    "title": "Canonical PDA policy is not fully established by on-chain validation",
+    "files": [
+      "programs/bark-settlement/settlement.localnet.c",
+      "programs/bark-liquidity-controller/controller.localnet.c",
+      "docs/frontier/onchain-settlement.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G7b-r4-001",
+    "statusSource": "docs/audit/R4-REVIEW-G7b-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "design-gap",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G7b-r4-001.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#1-a14c--segregated-settlement",
+    "requiredFollowup": "Require a reviewed canonical derivation and authority policy for the exact paired binaries, with existing fail-closed constraints preserved."
+  },
+  {
+    "id": "R4-G7b-r4-002",
+    "severity": "medium",
+    "title": "Retained A34 refusal trace lacks explicit finality and portable rollback evidence",
+    "files": [
+      "packages/frontier-migration/test/handoff.localnet.mjs",
+      "packages/frontier-migration/test/fixtures/localnet/f7-f8.localnet.json"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G7b-r4-002",
+    "statusSource": "docs/audit/R4-REVIEW-G7b-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "coverage-gap",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G7b-r4-002.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#3-a34--recorded-refusals-and-simulated-curve",
+    "requiredFollowup": "Require independent exact-binary error and finalized scoped account proof; keep unavailable evidence unknown and synthetic."
+  },
+  {
+    "id": "R4-G7b-r4-003",
+    "severity": "medium",
+    "title": "Historical F7 packet lacks current complete paired source and authority manifest",
+    "files": [
+      "docs/frontier/F7-AUDIT-PACKET.md",
+      "programs/bark-settlement/build.localnet.sh",
+      "programs/bark-liquidity-controller/token.localnet.h",
+      "docs/frontier/F10-SETTLEMENT.localnet.json"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G7b-r4-003",
+    "statusSource": "docs/audit/R4-REVIEW-G7b-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "coverage-gap",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G7b-r4-003.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#2-a35--build-reproducibility-and-authority-closure",
+    "requiredFollowup": "Require a complete paired source and transitive authority manifest, independently reviewed tool/runtime provenance and exact deployment evidence; distinguish both ELF variants."
   }
 ]
