@@ -753,6 +753,8 @@ footprint.
 | `nonstore` | `scripts/oracle-diff-f3-retry.mjs` | `535303754d450830-5e8bcda38889c572-32cd140c9d31608c-2f9bc131cd90f871` |
 | `nonstore` | `scripts/oracle-diff-f4-trace.mjs` | `92aafd0b01bc5352-cbd494084545c40a-a4529bf2d8e392e9-1c7b44ca1c83498b` |
 | `nonstore` | `scripts/oracle-diff-f4.mjs` | `d2aab58dc31cbf3e-839d9de442d1639a-e939f3dfafc5c10e-92824781f52368e4` |
+| `nonstore` | `scripts/oracle-diff-f5-history.mjs` | `9a0627eb90d4ec29-3df07dec44a9cded-ba3b8fbad040594f-c7fae1e71c87fd48` |
+| `nonstore` | `scripts/oracle-diff-f5-period.mjs` | `b1c8890db545242b-d2e55a14ca396d29-1921bdc3515184ec-3eb70a7d01ce4375` |
 | `nonstore` | `scripts/oracle-diff.mjs` | `d304a901e68bb147-9211e39da1cbc46f-ac7ecff3e108cfd1-6f88c6e65b035960` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.

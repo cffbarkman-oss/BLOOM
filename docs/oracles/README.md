@@ -27,6 +27,7 @@ neither native parity nor economic qualification.
 | `compareLeg`, `compareLegs`, `decodeUnits` (F4 scalar evidence) | [reconciliation.md §4.3, §5a.2](../frontier/reconciliation.md) | `f4-scalar.synthetic.ts`: 27 fixed obligation vectors plus canonical-string boundary test, signed bigint deltas, unknown/unavailable, finalized binding, mismatch precedence and explicit obligation inventory. No seed (literal examples). Diff: 15 agree, 12 disagree. |
 | `step`, `classifyProof`, `trace` (F4 effect journal) | [§4.2–4.4, §5a.1, §5a.3–5a.5](../frontier/reconciliation.md) | `f4-traces.synthetic.ts`: 25 hand-authored traces, 167 prefixes; `f4-reconcile.test.ts` and `f4-exploration.test.ts` check identity, single-effect fence, held/posted accounting, qualified closure and mismatch freeze. Six finite exhaustive cohorts (13,708 states; 184,346 transitions; 40,903 denials, empty frontiers), no random seed. Full trace diff: 0 agree, 25 disagree; classification-only diff: 9 agree, 16 disagree. |
 | `lifecycleMembership`, `evaluateLifecycle`, `evaluateAdmission` (F4 V1 lifecycle) | [§4.5 and §5a.4](../frontier/reconciliation.md) | 312 fixed path/graph membership stimuli (82 members, 230 nonmembers); 234 ordinary admission cells (11 candidates), retry/residual and denial variants, 4,096 graduation and 256 direct-pool abstract proof-group combinations, nested hold/terminal checks. No random seed. Membership diff: 312 agree, 0 disagree; ordinary candidate diff: 232 agree, 2 disagree. |
+| `allocatePeriod`, `replayHistory` (F5) | [claims-ledger.md §4.4–4.6, §5a.2–5a.3](../frontier/claims-ledger.md), Q03 | `f5-vectors.synthetic.ts`: 24 period vectors; `f5-history.synthetic.ts`: 3 fixed histories, 17 prefixes; `f5-properties.test.ts`: 2,000 histories, 53,652 prefixes, per-owner and aggregate conservation and cold replay. Seeds 20261207, 1, 42, 314159, 2147483647 (400 histories each). Period diff 21 agree/3 disagree; history diff 2 agree/1 disagree. |
 
 The internal domain check, Euclidean divisor and cross-product helper
 implement the same section. All arithmetic uses bigint, no binary
@@ -34,7 +35,7 @@ floating-point conversion. The foundation operates on nonnegative
 rational magnitudes; signed differences must carry an explicit sign
 outside this domain. No provider-width truncation or money allocation
 is implemented by these primitives. The arithmetic smoke vectors are fixed.
-F1 adds fixed vectors and seeded small-state searches. F2/F5 cohorts remain separate later work.
+F1 adds fixed vectors and seeded small-state searches. F2 remains separate later work.
 
 F1 retains fractional opening reserves and changes actual backing and sale
 position only in integer base units. Exact-in previews floor receipts; exact-out
@@ -194,6 +195,70 @@ and do not replace any full trace. Classification compares each prefix's
 decision and named attempts' normalized outcomes; the full rows retain
 the original implementation outcome labels. Differences are Astra triage
 inputs, not native qualification or a gate pass. R3-G4-002 remains open.
+
+## F5 exact synthetic accrual and replay
+
+The reference starts with a reconciled creator-share manifest, not a
+gross fee or projected service revenue. The Q03 residual belongs only
+within Bark's approved allocation; every fraction of creator share
+remains a beneficiary right or purpose pool. Neither a payout minimum
+nor a sale deletes it. Effective split changes are prequalified fixture
+facts (including the §2 option B mid-period case), not an approved live
+notice policy. Holder inputs are normalized eligible owner snapshots
+under the §4.5 half-open period rule. Coverage absent means weights
+unknown, distinct from a verified empty set; neither can distribute
+the holder pool. No implicit rollover or transfer to another purpose.
+
+The histories exercise period-close events carrying complete supplied
+earning manifests, and principal-only, synthetic finalized claim
+events, in one project/fee asset and compatible group per owner. Exact
+earned principal equals all remaining rights and pending pools plus
+recognized discharge at each prefix. Seeded tests use an independent
+integer lattice witness for each owner and purpose. The oracle itself
+uses reduced bigint fractions. These histories
+cover 22,055 closes, 6,375 claims, 13,680 denials and 11,542 replays,
+including unclaimed carry after sale, re-accrual, same-effect replay,
+mid-period split/weight changes, empty periods and magnitude edges.
+No threshold valuation, custody, actual finality, notice proof,
+cross-version grouping, correction or authority semantics is proved.
+
+Run after building:
+
+```sh
+node scripts/oracle-diff-f5.mjs
+node scripts/oracle-diff-f5.mjs --check
+node --test docs/oracles/staged/dist/test/f5-*.test.js
+```
+
+[F5 synthetic report](f5-diffs.synthetic.json), 27 rows: 23 agree,
+4 disagree. The period adapter calls the actual synthetic
+frontier-ledger session, with its constant-supply transfer manifest
+constructed from the supplied normalized owner snapshots. It reduces
+actual original and descendant lots and holder weights; it does not
+reuse the oracle to produce implementation amounts. Account identity,
+excluded-account proofs and raw boundary-event ingestion are not
+compared by this owner-level adapter. It passes all earning occurrences,
+including the end boundary, but prepartitions holder transfers to the
+closing interval as the implementation port requires. Differences:
+missing opening cannot exercise the close port; the session refuses
+the mid-period effective version and absent initial version. The
+incomplete-history case exercises an actual refused close and retained
+pending pool; known-zero weight is a distinct successful closure.
+
+The history adapter drives accrual, collection, closure, synthetic
+reservation, handoff and matched-delivery fixtures, restoring the
+actual test journal at every prefix. Its normalized output compares
+accrued, discharged, outstanding and pending amounts plus decisions
+for constant-policy integer-funded histories. In the overlap/effect
+reuse history, a late contradictory earning quarantines the session;
+the independent mathematical reference denies the conflict and can
+still admit a later disjoint period. This difference is preserved,
+not a direction to remove the implementation's quarantine. Distinct
+implementation commands are not atomic close events; this limited
+comparison does not prove the complete journal, backing or evidence
+contract. All four differences are Astra triage inputs. The original
+aggregate script is unchanged pending the existing-script grant.
+R3-G5-002 remains open; G5 remains pending external reviewer.
 
 ## Isolation and staged admission
 
