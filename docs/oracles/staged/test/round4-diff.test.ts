@@ -34,7 +34,24 @@ test("round-four open finding register matches recorded synthetic report evidenc
   const findings = JSON.parse(readFileSync("docs/audit/R4-FINDINGS.json", "utf8"));
   const resolutions = JSON.parse(readFileSync("docs/audit/R4-RESOLUTIONS-SOL.json", "utf8"));
   assert.equal(new Set(findings.map((item: { id: string }) => item.id)).size, findings.length);
-  assert.deepEqual(resolutions.map((item: { id: string }) => item.id),
-    ["R3-G2-002", "R3-G3-004", "R3-G4-002", "R3-G5-002", "R3-G7a-003"]);
-  assert.ok(resolutions.every((item: { status: string; synthetic: boolean }) => item.status === "open" && item.synthetic === true));
+  const oracleIds = ["R3-G2-002", "R3-G3-004", "R3-G4-002", "R3-G5-002", "R3-G7a-003"];
+  const reviewIds = ["R3-G7a-001", "R3-G7a-002", "R3-G7a-004", "R3-G11-009"];
+  assert.deepEqual(resolutions.map((item: { id: string }) => item.id), [...oracleIds, ...reviewIds]);
+  assert.ok(resolutions.every((item: { status: string }) => item.status === "open"));
+  assert.ok(resolutions.slice(0, oracleIds.length).every((item: { synthetic: boolean }) => item.synthetic === true));
+  for (const item of resolutions.slice(oracleIds.length)) {
+    assert.equal(item.synthetic, false);
+    assert.equal(item.verdict, "pass-with-conditions (model review)");
+    assert.equal(item.commit, "self");
+    assert.ok(item.evidence.startsWith("docs/audit/R4-REVIEW-G7a-r4.md#"));
+  }
+  const reviewFindings = findings.filter((item: { id: string }) => !item.id.startsWith("R4-ORACLE-"));
+  assert.deepEqual(reviewFindings.map((item: { id: string }) => item.id), ["R4-G7a-r4-001"]);
+  for (const item of reviewFindings) {
+    assert.equal(item.status, "open");
+    assert.equal(item.owner, "astra");
+    assert.equal(item.commit, "self");
+    assert.equal(item.kind, "coverage-gap");
+    assert.ok(item.reproduction.endsWith(".md"));
+  }
 });

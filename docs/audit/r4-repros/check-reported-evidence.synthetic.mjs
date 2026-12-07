@@ -9,7 +9,9 @@ if (args.length > 1 || (args.length && args[0] !== "--check" && !/^R4-ORACLE-\d{
   throw new Error("usage: node docs/audit/r4-repros/check-reported-evidence.synthetic.mjs [--check|R4-ORACLE-NNN]");
 }
 const report = read("docs/oracles/round4-diff-index.synthetic.json");
-const findings = read("docs/audit/R4-FINDINGS.json");
+// The differential index covers only the oracle finding namespace. Other
+// independent review findings are not oracle comparison rows.
+const findings = read("docs/audit/R4-FINDINGS.json").filter(item => item.id.startsWith("R4-ORACLE-"));
 const review = report.triage.filter(item => item.classification === "implementation-finding");
 assert.equal(report.synthetic, true);
 assert.equal(report.qualification, false);

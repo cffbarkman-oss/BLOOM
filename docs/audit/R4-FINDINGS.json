@@ -228,5 +228,28 @@
     "reproduction": "docs/audit/r4-repros/check-reported-evidence.synthetic.mjs",
     "reproductionScope": "offline recorded report evidence only",
     "requiredFollowup": "Qualify the pending-rights or explicit refusal projection for unresolved opening and policy evidence without constructing a fabricated session."
+  },
+  {
+    "id": "R4-G7a-r4-001",
+    "severity": "low",
+    "title": "Populated recorded-manifest reporting lacks a portable integration regression",
+    "files": [
+      "scripts/frontier/corpus-lane.recorded.test.mjs",
+      "scripts/frontier/recorded-inventory.synthetic.test.mjs",
+      "scripts/frontier/corpus-lane.recorded.mjs",
+      "scripts/frontier/f2-parity.synthetic.mjs",
+      "scripts/frontier/f15-calibration.synthetic.mjs"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G7a-r4-001",
+    "statusSource": "docs/audit/R4-REVIEW-G7a-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "coverage-gap",
+    "reproduction": "docs/audit/r4-repros/R4-G7a-r4-001.recorded.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#3-a33-recorded-corpus-lane",
+    "requiredFollowup": "Add a portable, independently reviewed, non-qualifying regression for the populated manifest report projection and its agreement across both report entry points. Preserve the unknown evidence, provenance, lane separation and zero qualification assertions. No defect in the currently held corpus projection was observed."
   }
 ]

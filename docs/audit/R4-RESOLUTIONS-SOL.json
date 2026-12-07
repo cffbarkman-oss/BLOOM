@@ -77,5 +77,45 @@
     "commit": "self",
     "reviewer": "GPT-6.2 Sol",
     "limitation": "Includes 100 unavailable fee-bearing comparisons; native and deduction/reverse-trade qualification remain open."
+  },
+  {
+    "id": "R3-G7a-001",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#2-a32-meteora-evidence-pack",
+    "commit": "self",
+    "status": "open",
+    "synthetic": false,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Independent aggregate agreement for 711 recorded coordinates; BR-016, deployment-specific ABI binding, actual effects and external reviewers remain missing."
+  },
+  {
+    "id": "R3-G7a-002",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#1-a31-launchlab-observed-roles",
+    "commit": "self",
+    "status": "open",
+    "synthetic": false,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "36 position observations independently match; only one buy and one sell, no inferred trailing roles, planners disabled. Full layout, ownership, privileges and native effects remain unqualified."
+  },
+  {
+    "id": "R3-G7a-004",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#3-a33-recorded-corpus-lane",
+    "commit": "self",
+    "status": "open",
+    "synthetic": false,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Partial fix verified: manifest-aware inventory and null unavailable counts; 423 temporarily held rows remain unqualified, zero in-tree admissions. Portable populated-manifest regression and native evidence remain open."
+  },
+  {
+    "id": "R3-G11-009",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#3-a33-recorded-corpus-lane",
+    "commit": "self",
+    "status": "open",
+    "synthetic": false,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "A33 recorded calibration intake separated from four synthetic cohorts; zero paired quotes/outcomes. Native F15 cohort calibration and qualification provenance remain open; no wider G11 verdict."
   }
 ]
