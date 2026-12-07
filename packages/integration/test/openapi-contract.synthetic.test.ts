@@ -29,6 +29,7 @@ import { webhooksFixture } from "./fixtures/webhooks-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
+import { readExample, denialExample, draftExample, verifyDocExamples, type DocExample } from "./fixtures/api-docs-contract.synthetic.js";
 import { CommunityQueries, InMemoryCommunityRepository, ModerationWorkspace, PostingService, PreferenceStore, SocialBackend, type CommunityIdentity, type CommunityRecord, type RoleGrant } from "@bark/community";
 import { PrivateWatchlistStore } from "@bark/market";
 import { NotificationEngine } from "@bark/notify";
@@ -289,6 +290,7 @@ async function readCase(server: Server, value: ReadCase) {
     assert.equal(screen.action, "blocked");
     if (value.path.includes("/quote-review/") || value.path.includes("/claims/")) assert.equal(screen.state, "frontier-pending");
   }
+  return readExample(value, response, raw);
 }
 
 test("OpenAPI paths and registered server routes are identical, with matching policy and media types", () => {
@@ -415,9 +417,11 @@ test("every registered GET succeeds on seed data via the standalone client and v
   const serviceCases = [...helpCases, ...rankingCases, ...paperCases, ...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...watchlistCases(watchlists), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases, ...privacyCases];
   const covered = [...legacy.cases, ...serviceCases, ...listingCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
-  for (const value of legacy.cases) await readCase(legacyServer, value);
-  for (const value of serviceCases) await readCase(serviceServer, value);
-  for (const value of listingCases) await readCase(listingServer, value);
+  const examples: DocExample[] = [];
+  for (const value of legacy.cases) examples.push(await readCase(legacyServer, value));
+  for (const value of serviceCases) examples.push(await readCase(serviceServer, value));
+  for (const value of listingCases) examples.push(await readCase(listingServer, value));
+  verifyDocExamples("reads", examples);
 });
 
 test("actual projection candles page through the standalone client and respect current listing visibility", async t => {
@@ -472,11 +476,15 @@ test("all registered POSTs are gated by the actual server; existing financial st
     } },
   });
   const unauth = transport(server);
+  const postDenials: DocExample[] = [];
+  const frontierDenials: DocExample[] = [];
   for (const route of ROUTES.filter(r => r.method === "POST")) {
     const concrete = route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id");
     const reply = await unauth(origin + concrete, { method: "POST" });
-    await checkResponse("POST", route.path, reply, 401);
+    const denied = await checkResponse("POST", route.path, reply, 401);
+    postDenials.push(denialExample(route.path, 401, denied, "unauthenticated-no-body"));
   }
+  verifyDocExamples("postDenials", postDenials);
   const auth = transport(server, token);
   const effects = ROUTES.filter(route => route.description.endsWith("(frontier pending)"));
   assert.deepEqual(effects.map(route => route.path).sort(), [
@@ -489,6 +497,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     const result = await auth(url, init);
     const body = await checkResponse(route.method, route.path, result, 501) as { error: { code: string } };
     assert.equal(body.error.code, "frontier-pending");
+    frontierDenials.push(denialExample(route.path, 501, body, "configured-frontier-denial"));
     const replay = await checkResponse(route.method, route.path, await auth(url, init), 501);
     assert.deepEqual(replay, body, "the denied result is replayed verbatim");
     const conflict = await checkResponse(route.method, route.path, await auth(url, { ...init,
@@ -533,7 +542,9 @@ test("all registered POSTs are gated by the actual server; existing financial st
   ] as const) {
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
     assert.equal(body.error.code, "not_implemented");
+    if (method === "POST" && path === "/orders") frontierDenials.push(denialExample(path, 501, body, "unconfigured-service-denial"));
   }
+  verifyDocExamples("frontierDenials", frontierDenials);
 });
 
 test("help CRUD wire contract and read-client exclusions", async t => {
@@ -1088,7 +1099,8 @@ test("client draft replay preserves exact decimal amounts and maps actual server
   const args = { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-replay-key" } as const;
   const first = await client.request("POST /launchpad/projects", args);
   assert.ok(recorded);
-  await checkResponse("POST", "/launchpad/projects", recorded, 201);
+  const draftBody = await checkResponse("POST", "/launchpad/projects", recorded, 201);
+  verifyDocExamples("draft", [draftExample(recorded, draftBody)]);
   const replay = await client.request("POST /launchpad/projects", args);
   assert.deepEqual(replay, first);
   assert.equal(setup.drafts.history(projectId).length, 1);

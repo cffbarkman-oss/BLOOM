@@ -7,6 +7,29 @@ packages/api holds the table: method, path, auth, rate limit and a one-sentence 
 endpoint. Nothing in it performs IO, so the contract is tested without a server and the server
 cannot quietly diverge from it.
 
+For the complete current contract, see the [generated API reference](api-reference.md)
+and [OpenAPI document](openapi.json). The reference documents declared parameters, schemas,
+availability restrictions and labelled offline contract-test examples; it does not grant
+access or assert production readiness. See the [API changelog](api-changelog.md) for contract
+changes and migration notes. After an intentional contract change, regenerate the OpenAPI
+document first, then run `node scripts/gen-api-docs.mjs --write` and
+`node scripts/gen-api-changelog.mjs --write`. Both support read-only `--check` and are included
+in the offline aggregate gate. The changelog inventory is not a replacement for review of
+breaking changes.
+
+When the contract-test examples change, build and refresh them explicitly before
+regenerating the Markdown:
+
+```sh
+npm run build
+BARK_REFRESH_API_DOC_EXAMPLES=1 node --test --test-reporter=tap packages/integration/dist/test/openapi-contract.synthetic.test.js
+node scripts/gen-api-docs.mjs --write
+```
+
+The refresh uses only synthetic in-process test fixtures; the default test run checks
+the catalog without writing. Examples are evidence of that fixture execution only,
+not observed network or deployment behavior.
+
 ---
 
 ## Routes

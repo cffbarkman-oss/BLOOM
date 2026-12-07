@@ -16,6 +16,8 @@ the main thing this repo tries to preserve: every constant says how confident we
 
 Commands: [docs/commands.md](docs/commands.md) - generated from the CLI, with flags and exit codes.
 Routes: [docs/routes.md](docs/routes.md) - generated from the route table.
+API contract: [reference](docs/api-reference.md), [OpenAPI](docs/openapi.json) and
+[changelog](docs/api-changelog.md) - generated operation documentation, wire schemas and change inventory.
 
 ## Why this exists
 

@@ -643,7 +643,9 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/frontier-status.mjs` | `8daa1d17742bd1c2-04bc42d96d87b6b7-ccaca6683a9f9759-8225d87001f084e6` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
+| `nonstore` | `scripts/gen-api-changelog.mjs` | `f5c4c1681c1650ab-ebd13050c0f6c288-ae02300622050886-7555d76b4b2c7e3d` |
 | `nonstore` | `scripts/gen-api-client.mjs` | `b3818a338265934b-11c0c90b77fe8077-5ffd34ae5793d9c2-dab242865c274271` |
+| `nonstore` | `scripts/gen-api-docs.mjs` | `ccf69c1d4555de9b-7fc1c3ee2fc79c3b-7a0f56e3b3ed9b06-6b43251977d4703b` |
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
 | `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |

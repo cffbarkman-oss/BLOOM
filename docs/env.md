@@ -58,10 +58,14 @@ These are supplied by the host/test runner, not application credential configura
 | --- | --- | --- |
 | `USER` | `packages/cli/src/main.ts` (label record creation) | Verifier provenance; defaults to `unknown`. |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts`, `packages/cli/test/page-html-golden.test.ts` | Only `1` opts into rewriting golden files; otherwise tests compare with existing fixtures. Leave unset for normal verification. |
+| `BARK_REFRESH_API_DOC_EXAMPLES` | `packages/integration/test/fixtures/api-docs-contract.synthetic.ts` (OpenAPI contract test) | Exact `1` refreshes the labelled, offline synthetic API example catalog. Unset: compare existing catalog without writes. |
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs` | Enables CI reporting if set. |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs`, `scripts/validator.mjs` | Optional CI summary path. |
 | `PATH` | `scripts/verify-chain.mjs` (child process environment) | Inherited host search path with the validator binary path prepended. |
 | `BARK_BASE_REF` | `scripts/base-ref.mjs`, `scripts/check-commit-scope.mjs` | Explicit Git comparison ref; default `origin/main`. |
+| `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced empty for local comparison; no transport protocols allowed. |
+| `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced to `1`; missing local objects fail instead of fetching. |
+| `GIT_OPTIONAL_LOCKS` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced to `0`; the comparison is read-only. |
 | `BARK_COMMIT_SCOPE_BASE` | `scripts/check-commit-scope.mjs`, CI workflow | Explicit review range base supplied by CI; local fallback is the base ref. |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs` | Runner-controlled absolute path outside the candidate worktree to an independent exception authorization manifest. Unset grants no new exceptions. |
 | `BARK_PERF_RUN` | `scripts/perf-budgets.mjs`, CI workflow | Exact `1` runs the offline synthetic read benchmark; unset or any other value only checks the recorded budgets. Breaches are advisory unless enforcement is opted in. |

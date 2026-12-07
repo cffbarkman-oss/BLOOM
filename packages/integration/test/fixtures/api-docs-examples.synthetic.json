@@ -1,0 +1,3219 @@
+{
+  "synthetic": true,
+  "reads": [
+    {
+      "synthetic": true,
+      "operation": "GET /health",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /intel/creators/{address}/history",
+      "request": {
+        "params": {
+          "address": "synthetic-contract-creator"
+        },
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /intel/tokens/{mint}/evidence",
+      "request": {
+        "params": {
+          "mint": "synthetic-contract-market-mint"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /intel/tokens/{mint}/holders",
+      "request": {
+        "params": {
+          "mint": "synthetic-contract-market-mint"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /launches",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /launchpad/discovery",
+      "request": {
+        "query": {
+          "commitment": "confirmed",
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "evidence": {
+            "state": "observed"
+          },
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /launchpad/projects/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "evidence": {
+            "state": "observed"
+          },
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /launchpad/projects/{projectId}/claim-status",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "evidence": {
+            "state": "observed"
+          },
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /launchpad/projects/{projectId}/lifecycle",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "evidence": {
+            "state": "observed"
+          },
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /launchpad/projects/{projectId}/quote",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "evidence": {
+            "state": "observed"
+          },
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /launchpad/projects/{projectId}/receipts",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "evidence": {
+            "state": "observed"
+          },
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /market/discovery",
+      "request": {
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "state": "observed"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /market/projects/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-contract-market-project"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /market/projects/{projectId}/evidence",
+      "request": {
+        "params": {
+          "projectId": "synthetic-contract-market-project"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "state": "observed"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /market/projects/{projectId}/holders",
+      "request": {
+        "params": {
+          "projectId": "synthetic-contract-market-project"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /market/projects/{projectId}/quote",
+      "request": {
+        "params": {
+          "projectId": "synthetic-contract-market-project"
+        },
+        "query": {
+          "amount": "7",
+          "inputMint": "synthetic-contract-quote-mint",
+          "network": "simulation",
+          "outputMint": "synthetic-contract-market-mint"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "state": "observed"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /market/search",
+      "request": {
+        "query": {
+          "q": "synthetic-contract-market-mint",
+          "sort": "holders"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "state": "observed"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /metrics",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "text/plain"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /notifications/inbox",
+      "request": {
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /orders/{requestId}",
+      "request": {
+        "params": {
+          "requestId": "synthetic-contract-order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "state": "quoted"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/appeals",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/appeals/{appealId}",
+      "request": {
+        "params": {
+          "appealId": "synthetic-social-appeal"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/dm/appeals",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/dm/appeals/{appealId}",
+      "request": {
+        "params": {
+          "appealId": "synthetic-appeal-dm"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/dm/conversations",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/dm/conversations/{conversationId}/events",
+      "request": {
+        "params": {
+          "conversationId": "synthetic-conversation"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/dm/conversations/{conversationId}/messages",
+      "request": {
+        "params": {
+          "conversationId": "synthetic-conversation"
+        },
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/dm/moderation",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/dm/reports/{reportId}",
+      "request": {
+        "params": {
+          "reportId": "synthetic-report-dm"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/dm/requests",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/feed/asset/{assetId}",
+      "request": {
+        "params": {
+          "assetId": "synthetic-contract-asset"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/feed/home",
+      "request": {
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/feed/profile/{principalId}",
+      "request": {
+        "params": {
+          "principalId": "synthetic-owner"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/moderation",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/posts/{postId}",
+      "request": {
+        "params": {
+          "postId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/posts/{postId}/consents",
+      "request": {
+        "params": {
+          "postId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/posts/{postId}/history",
+      "request": {
+        "params": {
+          "postId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/profiles/{principalId}",
+      "request": {
+        "params": {
+          "principalId": "synthetic-owner"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/relations",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/{roomId}",
+      "request": {
+        "params": {
+          "roomId": "synthetic-room"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/{roomId}/eligibility",
+      "request": {
+        "params": {
+          "roomId": "synthetic-room"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/{roomId}/events",
+      "request": {
+        "params": {
+          "roomId": "synthetic-room"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/{roomId}/memberships",
+      "request": {
+        "params": {
+          "roomId": "synthetic-room"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/{roomId}/messages",
+      "request": {
+        "params": {
+          "roomId": "synthetic-room"
+        },
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/appeals",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/appeals/{appealId}",
+      "request": {
+        "params": {
+          "appealId": "synthetic-appeal-room"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/list",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/moderation",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /social/rooms/reports/{reportId}",
+      "request": {
+        "params": {
+          "reportId": "synthetic-report-room"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /tokens/{mint}",
+      "request": {
+        "params": {
+          "mint": "synthetic-contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /tokens/{mint}/candles",
+      "request": {
+        "params": {
+          "mint": "synthetic-contract-token"
+        },
+        "query": {
+          "interval": "1m"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /tokens/{mint}/chart.svg",
+      "request": {
+        "params": {
+          "mint": "synthetic-contract-token"
+        },
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "image/svg+xml"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /tokens/{mint}/markers",
+      "request": {
+        "params": {
+          "mint": "synthetic-contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /tokens/{mint}/metrics",
+      "request": {
+        "params": {
+          "mint": "synthetic-contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /tokens/{mint}/page",
+      "request": {
+        "params": {
+          "mint": "synthetic-contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "text/html"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /tokens/search",
+      "request": {
+        "query": {
+          "q": "synthetic-contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /trades",
+      "request": {
+        "query": {
+          "limit": 1,
+          "mint": "synthetic-contract-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/alerts/watchlists",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/alerts/watchlists/{watchlistId}",
+      "request": {
+        "params": {
+          "watchlistId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/creator/projects/{projectId}/announcements/{announcementId}",
+      "request": {
+        "params": {
+          "announcementId": "synthetic-contract-announcement",
+          "projectId": "synthetic-creators-contract-project"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/creator/projects/{projectId}/content",
+      "request": {
+        "params": {
+          "projectId": "synthetic-creators-contract-project"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/creators/rankings",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/help-content",
+      "request": {
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/help-content/{slug}",
+      "request": {
+        "params": {
+          "slug": "synthetic-help-discovery"
+        },
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/help-content/editor",
+      "request": {
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/help-content/editor/{slug}",
+      "request": {
+        "params": {
+          "slug": "synthetic-help-discovery"
+        },
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/help-content/search",
+      "request": {
+        "query": {
+          "locale": "en",
+          "q": "discovery"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/listing/projects/{projectId}/removal-notice",
+      "request": {
+        "params": {
+          "projectId": "synthetic-listing-project"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/listing/queue",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/listing/requests/{requestId}",
+      "request": {
+        "params": {
+          "requestId": "synthetic-listing-request"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/market/{asset}/candles",
+      "request": {
+        "params": {
+          "asset": "synthetic-contract-market-mint"
+        },
+        "query": {
+          "chain": "solana-localnet",
+          "commitment": "finalized",
+          "from": 1767225503,
+          "interval": "1s",
+          "limit": 2,
+          "to": 1767225506
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/moderation/cases",
+      "request": {
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/moderation/queue",
+      "request": {
+        "query": {
+          "limit": 1,
+          "policyArea": "community",
+          "severity": "medium"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/paper/accounts/{accountId}",
+      "request": {
+        "params": {
+          "accountId": "<omitted synthetic fixture value>"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "status": "active",
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/paper/accounts/{accountId}/archive",
+      "request": {
+        "params": {
+          "accountId": "<omitted synthetic fixture value>"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "status": "retired",
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/paper/accounts/{accountId}/export",
+      "request": {
+        "params": {
+          "accountId": "<omitted synthetic fixture value>"
+        },
+        "query": {
+          "format": "json",
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/paper/accounts/{accountId}/orders",
+      "request": {
+        "params": {
+          "accountId": "<omitted synthetic fixture value>"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/paper/accounts/{accountId}/performance",
+      "request": {
+        "params": {
+          "accountId": "<omitted synthetic fixture value>"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/paper/accounts/{accountId}/rules",
+      "request": {
+        "params": {
+          "accountId": "<omitted synthetic fixture value>"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/paper/leaderboard",
+      "request": {
+        "query": {
+          "period": "day"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "simulated": true,
+          "mode": "paper"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/privacy/admin/requests/{requestId}",
+      "request": {
+        "params": {
+          "requestId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "status": "complete"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/privacy/requests/{requestId}",
+      "request": {
+        "params": {
+          "requestId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "status": "complete"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/privacy/requests/{requestId}/bundle",
+      "request": {
+        "params": {
+          "requestId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/search",
+      "request": {
+        "query": {
+          "limit": 1,
+          "q": "Aurora"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/support/admin/cases/{caseId}/export",
+      "request": {
+        "params": {
+          "caseId": "synthetic-support-case"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/support/admin/queues",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/support/admin/sla",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/support/cases/{caseId}/export",
+      "request": {
+        "params": {
+          "caseId": "synthetic-support-case"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/account",
+      "request": {
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "state": "frontier-pending",
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/activity/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/claims/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "state": "frontier-pending",
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/community/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/discovery",
+      "request": {
+        "query": {
+          "commitment": "confirmed",
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/lifecycle/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/project/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/quote-review/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "state": "frontier-pending",
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/studio/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r1/support",
+      "request": {
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/community/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-system-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/embed/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-contract-market-project"
+        },
+        "query": {
+          "mode": "demo"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "demo",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/intelligence/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-contract-market-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/listing-ops/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-contract-market-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "state": "blocked",
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/marketplace",
+      "request": {
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/moderation",
+      "request": {
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/paper/account",
+      "request": {
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/paper/trade",
+      "request": {
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "state": "frontier-pending",
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/profile/{principalId}",
+      "request": {
+        "params": {
+          "principalId": "synthetic-r2-viewer"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/terminal/{projectId}",
+      "request": {
+        "params": {
+          "projectId": "synthetic-contract-market-project"
+        },
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/views/r2/watchlist",
+      "request": {
+        "query": {
+          "mode": "paper"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "state": "observed",
+          "mode": "paper",
+          "action": "blocked",
+          "freshness": "not-established"
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/wallet-tracking",
+      "request": {
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/wallet-tracking/{trackingId}/activity",
+      "request": {
+        "params": {
+          "trackingId": "<omitted synthetic fixture value>"
+        },
+        "query": {
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/wallet-tracking/{trackingId}/portfolio",
+      "request": {
+        "params": {
+          "trackingId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "indicative": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/wallet-tracking/{trackingId}/portfolio/history",
+      "request": {
+        "params": {
+          "trackingId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "indicative": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/webhooks/subscriptions",
+      "request": {},
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/webhooks/subscriptions/{subscriptionId}",
+      "request": {
+        "params": {
+          "subscriptionId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /v1/webhooks/subscriptions/{subscriptionId}/deliveries",
+      "request": {
+        "params": {
+          "subscriptionId": "<omitted synthetic fixture value>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "GET /wallets/{address}",
+      "request": {
+        "params": {
+          "address": "synthetic-contract-wallet"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mediaType": "application/json"
+      }
+    }
+  ],
+  "postDenials": [
+    {
+      "synthetic": true,
+      "operation": "POST /launchpad/projects",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /launchpad/projects/{projectId}/claims",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /launchpad/projects/{projectId}/consent",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /market/projects/{projectId}/admission",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /market/projects/{projectId}/delist",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /notifications/inbox/{notificationId}/ack",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /orders",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/appeals/{appealId}/decision",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/appeals/{appealId}/decision",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/conversations/{conversationId}/messages/{messageId}/deletion",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/conversations/{conversationId}/messages/{messageId}/edit",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/conversations/{conversationId}/messages/send",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/conversations/open",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/moderation/{actionId}/appeal",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/moderation/{actionId}/reversal",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/moderation/actions",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/reports/send",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/requests/{requestId}/decision",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/dm/requests/send",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/follows/{principalId}",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/friendships/{principalId}",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/moderation/{actionId}/appeal",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/moderation/{actionId}/reversal",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/moderation/actions",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/posts",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/posts/{postId}/consent",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/posts/{postId}/edit",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/preferences/{principalId}",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/profile",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/profile/wallet",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/{roomId}/memberships/{principalId}",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/{roomId}/messages/{messageId}/deletion",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/{roomId}/messages/{messageId}/edit",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/{roomId}/messages/send",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/appeals/{appealId}/decision",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/create",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/moderation/{actionId}/appeal",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/moderation/{actionId}/reversal",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/moderation/actions",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /social/rooms/reports/send",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/alerts/watchlists/{watchlistId}/delete",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/alerts/watchlists/{watchlistId}/update",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/alerts/watchlists/create",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/creator/projects/{projectId}/announcements/{announcementId}/publish",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/creator/projects/{projectId}/announcements/{announcementId}/revisions",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/creator/projects/{projectId}/drafts",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/creator/projects/{projectId}/media",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/creator/projects/{projectId}/submit",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/help-content/{slug}/delete",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/help-content/{slug}/publish",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/help-content/{slug}/review",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/help-content/{slug}/update",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/help-content/create",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/listing/requests",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/listing/requests/{requestId}/appeal",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/listing/requests/{requestId}/appeal-decision",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/listing/requests/{requestId}/decide",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/listing/requests/{requestId}/remove",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/listing/requests/{requestId}/review",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/moderation/escalate-overdue",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/moderation/reports",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/moderation/reports/{reportId}/appeal",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/moderation/reports/{reportId}/appeal-decision",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/moderation/reports/{reportId}/decision",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/paper/accounts",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/paper/accounts/{accountId}/orders/{orderId}/cancel",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/paper/accounts/{accountId}/orders/create",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/paper/accounts/{accountId}/reset",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/privacy/admin/requests/{requestId}/run",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/privacy/requests",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/support/admin/cases/{caseId}/assignment",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/support/cases/{caseId}/attachments",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/wallet-tracking/{trackingId}/delete",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/wallet-tracking/track",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/webhooks/subscriptions/{subscriptionId}/delete",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/webhooks/subscriptions/{subscriptionId}/update",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /v1/webhooks/subscriptions/create",
+      "request": {
+        "context": "unauthenticated-no-body"
+      },
+      "response": {
+        "status": 401,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "unauthorized"
+          }
+        }
+      }
+    }
+  ],
+  "frontierDenials": [
+    {
+      "synthetic": true,
+      "operation": "POST /launchpad/projects/{projectId}/claims",
+      "request": {
+        "context": "configured-frontier-denial"
+      },
+      "response": {
+        "status": 501,
+        "mediaType": "application/json",
+        "excerpt": {
+          "mode": "paper",
+          "error": {
+            "code": "frontier-pending"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /launchpad/projects/{projectId}/consent",
+      "request": {
+        "context": "configured-frontier-denial"
+      },
+      "response": {
+        "status": 501,
+        "mediaType": "application/json",
+        "excerpt": {
+          "mode": "paper",
+          "error": {
+            "code": "frontier-pending"
+          }
+        }
+      }
+    },
+    {
+      "synthetic": true,
+      "operation": "POST /orders",
+      "request": {
+        "context": "unconfigured-service-denial"
+      },
+      "response": {
+        "status": 501,
+        "mediaType": "application/json",
+        "excerpt": {
+          "error": {
+            "code": "not_implemented"
+          }
+        }
+      }
+    }
+  ],
+  "draft": [
+    {
+      "synthetic": true,
+      "operation": "POST /launchpad/projects",
+      "request": {
+        "context": "synthetic-draft",
+        "query": {
+          "mode": "paper"
+        },
+        "body": {
+          "identity": {
+            "name": "Synthetic project",
+            "symbol": "SYN",
+            "description": "Local fixture only"
+          },
+          "chain": "localnet",
+          "templateVersion": "synthetic-template",
+          "path": "curve",
+          "fixedSupply": {
+            "units": "9007199254740993000123",
+            "decimals": 6
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "mediaType": "application/json",
+        "excerpt": {
+          "synthetic": true,
+          "evidence": {
+            "state": "observed"
+          },
+          "mode": "paper"
+        }
+      }
+    }
+  ]
+}

@@ -278,6 +278,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 | [package.json](../../package.json) | `build`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:localnet`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
 | [packages/cli/package.json](../../packages/cli/package.json) |  | `bark`, `bark-recon` |
 
+- [scripts/api-docs-gate.synthetic.test.mjs](../../scripts/api-docs-gate.synthetic.test.mjs)
 - [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs)
 - [scripts/arch-graph.test.mjs](../../scripts/arch-graph.test.mjs)
 - [scripts/astrasol-modelcards.mjs](../../scripts/astrasol-modelcards.mjs)
@@ -363,8 +364,12 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier/store-durability.synthetic.test.mjs](../../scripts/frontier/store-durability.synthetic.test.mjs)
 - [scripts/frontier/store-worker.synthetic.mjs](../../scripts/frontier/store-worker.synthetic.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
+- [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs)
+- [scripts/gen-api-changelog.synthetic.test.mjs](../../scripts/gen-api-changelog.synthetic.test.mjs)
 - [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs)
 - [scripts/gen-api-client.synthetic.test.mjs](../../scripts/gen-api-client.synthetic.test.mjs)
+- [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs)
+- [scripts/gen-api-docs.synthetic.test.mjs](../../scripts/gen-api-docs.synthetic.test.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
 - [scripts/handoff-index.test.mjs](../../scripts/handoff-index.test.mjs)
 - [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs)
@@ -464,7 +469,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (61)
+## Environment variable names (64)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -510,10 +515,11 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:14`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
 | `BARK_MAINNET_READ` | `scripts/capture-tx.mjs:22`, `scripts/program-drift.mjs:346` |
-| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1137`, `packages/integration/test/openapi-contract.synthetic.test.ts:1138`, `packages/integration/test/openapi-contract.synthetic.test.ts:1161`, `packages/integration/test/openapi-contract.synthetic.test.ts:1162`, `packages/integration/test/openapi-contract.synthetic.test.ts:369`, `packages/integration/test/openapi-contract.synthetic.test.ts:370`, `packages/integration/test/openapi-contract.synthetic.test.ts:374`, `packages/integration/test/openapi-contract.synthetic.test.ts:375`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:293`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
+| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1149`, `packages/integration/test/openapi-contract.synthetic.test.ts:1150`, `packages/integration/test/openapi-contract.synthetic.test.ts:1173`, `packages/integration/test/openapi-contract.synthetic.test.ts:1174`, `packages/integration/test/openapi-contract.synthetic.test.ts:371`, `packages/integration/test/openapi-contract.synthetic.test.ts:372`, `packages/integration/test/openapi-contract.synthetic.test.ts:376`, `packages/integration/test/openapi-contract.synthetic.test.ts:377`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:293`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:128` |
 | `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:129` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
+| `BARK_REFRESH_API_DOC_EXAMPLES` | `packages/integration/test/fixtures/api-docs-contract.synthetic.ts:101` |
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
 | `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
 | `BARK_RPC_URL` | `packages/cli/test/backup-cmd.synthetic.test.ts:24`, `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/fetcher-rpc.mjs:14`, `scripts/program-drift.mjs:146`, `scripts/record-rpc.mjs:189` |
@@ -527,7 +533,9 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs:134` |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:218`, `scripts/openapi.mjs:219` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
-| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
+| `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs:272` |
+| `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs:272` |
+| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:272`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_TEST_CONTEXT` | `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43` |
@@ -606,6 +614,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `mkdirSync(output)`, `mkdtempSync(join(output, ".meteora-"))`, `renameSync(join(staging, "report"), destination)`, `rmSync(staging)`, `writeFileSync(join(staging, "report"))` |
 | [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `link(tmp, framePath(dir, seq))`, `open(tmp, flags: "wx")`, `unlink(tmp)` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `writeFileSync(clientPath)` |
+| [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `writeFileSync(target)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `appendFileSync(file)` |
@@ -723,7 +732,9 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `funding.synthetic.json`, `genesis.bin` |
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `docs` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `bn.js-5.2.2.tgz`, `package/package.json` |
+| [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `docs/api-changelog.md`, `docs/openapi.json` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `docs/openapi.json` |
+| [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `docs/api-reference.md`, `docs/openapi.json`, `packages/integration/test/fixtures/api-docs-examples.synthetic.json` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md` |
 | [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `packages/i18n/locales/en.json`, `packages/i18n/locales/sv.json` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
@@ -1308,7 +1319,9 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/recorded-candidates.mjs](../../scripts/frontier/recorded-candidates.mjs) | `URL` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode` |
+| [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `text` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
 | [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `JSON.parse` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |

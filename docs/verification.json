@@ -296,6 +296,21 @@
       "fails": "a generated method or drift-check regression"
     },
     {
+      "command": "node scripts/gen-api-docs.mjs --check",
+      "proves": "the Markdown API reference accurately regenerates from the checked OpenAPI contract and synthetic contract-test examples",
+      "fails": "missing or stale reference, missing or invalid example provenance, or generation failure"
+    },
+    {
+      "command": "node scripts/gen-api-changelog.mjs --check",
+      "proves": "the comparator-generated API change inventory matches the local base and current OpenAPI contracts",
+      "fails": "missing base evidence, missing or stale generated inventory, or comparison failure"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/gen-api-docs.synthetic.test.mjs scripts/gen-api-changelog.synthetic.test.mjs scripts/api-docs-gate.synthetic.test.mjs",
+      "proves": "offline synthetic regressions cover reference generation, availability labels, compatibility classification, drift rejection and gate registration",
+      "fails": "a documentation generation, classification, provenance, drift or gate registration regression"
+    },
+    {
       "command": "node scripts/plan-check.mjs",
       "proves": "every build-plan item marked done cites a path that exists",
       "fails": "a done item with no path, or a path that has been renamed or removed"
