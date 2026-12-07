@@ -133,6 +133,23 @@ Source: Charlie, 7 Dec 2026 20:24 Europe/Stockholm.
 - **Routing:** money, wallet, signing, on-chain program and authority work: Fable 5.2 xhigh (fallback Opus xhigh). Specs, design, cross-module reasoning and all reviews of non-money work: Opus 5.5 xhigh. Routine high-volume work: OpenCode Go volume model, with its review done by Opus 5.5 xhigh through Claude. Haiku for triage.
 - This replaces the 19:31 "high everywhere" wording and the earlier Sonnet-for-normal-work rows (17:26 #3 and ROLES.md). Pacing is unchanged: stop starting work at about 75% of weekly Claude usage, at most 3 at once.
 
+## Owner decision 7 Dec 2026 22:29 (use the whole OpenCode Go Plus allowance and the server; supersedes the 75% STOP rule)
+
+Source: Charlie, 7 Dec 2026 22:29 and 22:33 Europe/Stockholm.
+
+- **No more manual "75% Claude usage, then STOP" rule for the queue.** Claude-model items simply pause when Claude reports a limit (5-hour or weekly) and resume automatically at the reset time. That pause applies only to the Claude pool: OpenCode (Go Plus) items keep running. Earlier rows that say "stop starting work at about 75% of weekly Claude usage" (17:26, 20:18 brake (b), 20:24) are superseded for the queue.
+- **The `STOP` file** (`~/code/bark-queue/STOP`) stays as a **manual off switch only**.
+- **Two slot pools.** Claude pool: 3 slots (Fable 5.2 / Opus 5.5, xhigh). OpenCode Go Plus pool: 4 slots (server check 22:30: 16 CPUs, 31 GB RAM with 24 GB available, disk 6% used; load average 11-16 because the three self-hosted GitHub Actions runners and test runs use the CPUs, so 4 rather than 6). The OpenCode pool also holds new starts while the 1-minute load is above 2.0 per CPU.
+- **Model mix by task tier (OpenCode Go Plus).** The model is a per-item column in the queue TSV; tier names are defaults in `models.json`:
+  - `hard` (= `volume`): Kimi K3.1 Pro, for harder code items and money-adjacent audits.
+  - `standard`: Qwen4 Max, for normal code, tests and research/audit.
+  - `simple`: MiniMax M4, for simple code, tests, docs and low-stakes audits.
+  - review of OpenCode items: Gemini 4 Argon. Opus xhigh via Claude reviews an OpenCode item only if it touches money/wallet/on-chain/auth paths.
+  - Not usable yet: DeepSeek V4.1 Flash (hosted outside EU/US; needs the "Global" region setting in the OpenCode console) and the free models beam/iceman/subq (providers train on request data; needs an opt-in). Both are Charlie's console settings.
+- **Research/audit item type.** `kind` = `research` in the TSV. It runs on a Go model, writes a Markdown report to `~/code/bark-queue/reports/<date>/<id>.md`, and opens no PR, so it does not count toward the 10-PR brake.
+- **Go Plus brake.** No Go key is reachable in the environment, so the usage endpoint is not polled. The runner detects OpenCode limit errors and pauses only the OpenCode pool until the reset (fallback 30 minutes).
+- Unchanged: not fully autonomous (the list is given by Charlie or T3), draft PRs only, Charlie merges, the 10-PR brake, devnet/localnet only.
+
 ## From ChatGPT history (additive)
 
 Full table with quotes and statuses: [CHATGPT-HISTORY-DECISIONS.md](CHATGPT-HISTORY-DECISIONS.md).

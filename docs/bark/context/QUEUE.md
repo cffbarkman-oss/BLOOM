@@ -1,6 +1,6 @@
 # Pipeline queue
 
-PROMPTS fills this file from [BACKLOG.md](BACKLOG.md). The old BLOOM chart pipeline runner (`/home/bark/bin/bark-queue`) is retired; backend work now runs through `bqueue` (`/home/bark/code/bark-queue/`, see its HOWTO.md). Pacing (7 Dec 2026): do not start work at or above 75% of weekly Claude usage; at most 3 at once.
+PROMPTS fills this file from [BACKLOG.md](BACKLOG.md). The old BLOOM chart pipeline runner (`/home/bark/bin/bark-queue`) is retired; backend work now runs through `bqueue` (`/home/bark/code/bark-queue/`, see its HOWTO.md). Pacing (owner decision 7 Dec 2026 22:29): no manual 75% stop; Claude items pause at Claude's limit and resume at reset; slots: Claude 3, OpenCode Go Plus 4.
 
 > **PAUSED 7 Dec 2026 17:26 (Charlie): the chart UI work queue is paused after its running items finish.** UI comes later, after most backend work. No new chart/UI items are launched. Paused items are `held`; resume them only on Charlie's word.
 
@@ -17,7 +17,7 @@ This file is the shared to-do list for **every** session: T3, Charlie's T3 Code 
 3. When finished, set the status to `done` and put the PR link in the last column. If you abandon it, set `released`.
 4. The `bqueue` runner does all of this by itself for the items it runs (see the generated block at the end).
 
-Brakes (same decision): no new queue starts while 10 or more queue-opened PRs are unmerged; no new starts while `~/code/bark-queue/STOP` exists (Charlie, or T3 on Charlie's word when weekly Claude usage passes about 75%).
+Brakes (same decision): no new queue starts while 10 or more queue-opened PRs are unmerged; no new starts while `~/code/bark-queue/STOP` exists. Since 7 Dec 2026 22:29 the STOP file is a manual off switch only; Claude-model items pause by themselves at Claude's limit and resume at the reset, and OpenCode items keep running.
 
 ## Claims (manual)
 

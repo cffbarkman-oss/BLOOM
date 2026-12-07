@@ -12,7 +12,6 @@ REQUIRED = [
     'outside security audit',
     'same-model review',
     'Fable 5.2',
-    'Sonnet 5.5',
     'Opus 5.5',
     '75% of weekly',
     'at most 3',
