@@ -222,7 +222,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/projection/src/privacy-view.ts:27](../packages/projection/src/privacy-view.ts#L27) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/projection/test/pipeline.synthetic.test.ts:253](../packages/projection/test/pipeline.synthetic.test.ts#L253) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |
 | [packages/projection/test/projection.test.ts:164](../packages/projection/test/projection.test.ts#L164) | [F15: Small boundary items](frontier/README.md#f15-small-boundary-items) | Q01, Q09 |
-| [packages/pumpfun/src/curve.ts:221](../packages/pumpfun/src/curve.ts#L221) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
+| [packages/pumpfun/src/curve.ts:281](../packages/pumpfun/src/curve.ts#L281) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
 | [packages/pumpfun/test/curve.test.ts:25](../packages/pumpfun/test/curve.test.ts#L25) | [F11: Anti-snipe and MEV](frontier/anti-snipe-mev.md) | Q01, Q04 |
 | [packages/pumpfun/test/watch.test.ts:51](../packages/pumpfun/test/watch.test.ts#L51) | [F16: Money-moving audit remediation](audit/FIX-STATUS.md) | unassigned |
 | [packages/quote/src/harness.ts:2](../packages/quote/src/harness.ts#L2) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
