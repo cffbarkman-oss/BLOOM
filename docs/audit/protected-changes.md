@@ -263,3 +263,8 @@ traceability only. They cannot authorize any changed digest.
 | whole:programs/bark-liquidity-controller/ | 4ed97225a06ba60aff288002c72af8d96da8c755d265b4ae2b8a514b348b629b | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
 | whole:programs/bark-settlement/ | 272ff5a13495d5514f2030f8149fd1321d5aa0995838010f56b3af546ac2ff80 | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
 | whole:packages/frontier-solana/ | b4436cf2a39d0e7ed030bb06db39a0dfd5d559c30ef6b71845fc37babf8334c7 | self | A67 corroborated Q04 conduct previews and Q07 appeal references | frontier review: pending |
+| packages/execution/src/copy-trade.ts#planCopyTrade | c1710a84c9d13fddaca12eca10d3b087dda59badfc5d088267ff539ec4f664cf | self | A68 Q14 deferred execution and owner-only informational alerts | frontier review: pending |
+| packages/execution/src/sniper.ts#planMultiBuy | ca7385713dbf47f70a0f48b445834f165c7cafd0952206034aa34db60db87044 | self | A68 Q14 deferred execution and owner-only informational alerts | frontier review: pending |
+| whole:packages/execution/ | 4f372d48e7827fdd68b683207df9021d000a44ea307fd817ebd2481960f8c151 | self | A68 Q14 deferred execution and owner-only informational alerts | frontier review: pending |
+| whole:packages/frontier-ledger/ | 81dfb490ee7d4802fe3f410026766b3f66242539984eb257d428baa61ab5640f | self | A68 Q14 deferred execution and owner-only informational alerts | frontier review: pending |
+| whole:packages/frontier-reconcile/ | 56c16b5cd4cc1a202e29f4754ec1bac262dfcc5abff8bb6cce0626bdff9a9ced | self | A68 Q14 deferred execution and owner-only informational alerts | frontier review: pending |

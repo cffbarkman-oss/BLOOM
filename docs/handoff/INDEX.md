@@ -206,7 +206,8 @@ Code written and tests passing do not establish independent review or production
 | [astra-A64](astra-A64-controller-immutable-per-launch.md) | 2026-12-07 | `57f743d` | 4,232 / 4,093 / 139 / 0 | pass-with-limitations — The sealed synthetic controller and localnet recovery are exercised. Native venue qualification and independent review remain open. |
 | [astra-A65](astra-A65-aud006-outcome-unknown.md) | 2026-12-07 | `722db1f` | 4,231 / 4,092 / 139 / 0 | pass-with-limitations — The synthetic N1 recovery and consent regressions pass. Durable adapter qualification, documentation scope and external review remain open. |
 | [astra-A66](astra-A66-fee-residual-within-bark.md) | 2026-12-07 | `9ae671c` | 4,227 / 4,088 / 139 / 0 | pass-with-limitations — Test-profile notional splitting, reviewed quotes and claim carry-forward are covered. The legacy recon cutover and external qualification remain open. |
-| [astra-A67](astra-A67-conduct-list-f11.md) | 2026-12-07 | pending runner commit | 4,237 / 4,098 / 139 / 0 | pass-with-limitations — The synthetic conduct preview enforces Q04 and links each action to Q07. Independent review is outstanding. |
+| [astra-A67](astra-A67-conduct-list-f11.md) | 2026-12-07 | `f1da1d2` | 4,237 / 4,098 / 139 / 0 | pass-with-limitations — The synthetic conduct preview enforces Q04 and links each action to Q07. Independent review is outstanding. |
+| [astra-A68](astra-A68-q14-alerts-copy-sniper.md) | 2026-12-07 | pending runner commit | 4,243 / 4,104 / 139 / 0 | pass-with-limitations — Execution remains deferred in every profile and both owner-only event projections run offline. Independent review is outstanding. |
 
 ## Skip records
 

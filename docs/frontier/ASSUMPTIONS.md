@@ -107,3 +107,4 @@ These IDs occur in earlier handoffs. Current callers use the replacement above.
 | [A65](../handoff/astra-A65-aud006-outcome-unknown.md) | None | N1 owner item 7. Synthetic recovery and fresh consent. G11 pending external reviewer. |
 | [A66](../handoff/astra-A66-fee-residual-within-bark.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, DECISION-Q03-EARNED-CLAIMS, DECISION-Q03-ROUNDING | Test-profile quote rounding and carry-forward. G3 pending external reviewer. |
 | [A67](../handoff/astra-A67-conduct-list-f11.md) | DECISION-Q04-CONDUCT | Synthetic conduct previews and Q07 appeal references. G11 pending external reviewer. |
+| [A68](../handoff/astra-A68-q14-alerts-copy-sniper.md) | DECISION-Q14-INFORMATIONAL-ALERTS | Owner-only synthetic alert events. G11 pending external reviewer. |

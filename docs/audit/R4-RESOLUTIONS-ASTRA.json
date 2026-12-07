@@ -58,5 +58,25 @@
       "docs/frontier/F7-QUALIFICATION.json"
     ],
     "commit": "self"
+  },
+  {
+    "id": "AUD-041",
+    "status": "fixed (pending independent review)",
+    "disposition": "fixed (decision Q14 recorded)",
+    "evidence": [
+      "packages/execution/test/copy-trade.test.ts",
+      "docs/frontier/Q14-ALERTS.md"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "AUD-042",
+    "status": "fixed (pending independent review)",
+    "disposition": "fixed (decision Q14 recorded)",
+    "evidence": [
+      "packages/execution/test/sniper.test.ts",
+      "docs/frontier/Q14-ALERTS.md"
+    ],
+    "commit": "self"
   }
 ]

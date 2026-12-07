@@ -68,7 +68,8 @@ document("ASSUMPTIONS.md", "Frontier assumption register", ["ID","Replacement de
   "| [A64](../handoff/astra-A64-controller-immutable-per-launch.md) | DECISION-Q01-FUNDED-LAUNCH | Synthetic per-launch seal, restricted recovery and capped claims. G7 pending external reviewer. |\n" +
   "| [A65](../handoff/astra-A65-aud006-outcome-unknown.md) | None | N1 owner item 7. Synthetic recovery and fresh consent. G11 pending external reviewer. |\n" +
   "| [A66](../handoff/astra-A66-fee-residual-within-bark.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, DECISION-Q03-EARNED-CLAIMS, DECISION-Q03-ROUNDING | Test-profile quote rounding and carry-forward. G3 pending external reviewer. |\n" +
-  "| [A67](../handoff/astra-A67-conduct-list-f11.md) | DECISION-Q04-CONDUCT | Synthetic conduct previews and Q07 appeal references. G11 pending external reviewer. |\n");
+  "| [A67](../handoff/astra-A67-conduct-list-f11.md) | DECISION-Q04-CONDUCT | Synthetic conduct previews and Q07 appeal references. G11 pending external reviewer. |\n" +
+  "| [A68](../handoff/astra-A68-q14-alerts-copy-sniper.md) | DECISION-Q14-INFORMATIONAL-ALERTS | Owner-only synthetic alert events. G11 pending external reviewer. |\n");
 // Keep the Q03 decision visible above the historical F3 planning tables.
 const feeDoc = dir + "fees-and-consent.md";
 const heading = "## Q03 rounding on trade notional";

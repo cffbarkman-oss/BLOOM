@@ -1028,6 +1028,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-gates/src/decisions.ts](../../packages/frontier-gates/src/decisions.ts) | `JSON.parse`, `URL` |
 | [packages/frontier-gates/src/keys.ts](../../packages/frontier-gates/src/keys.ts) | `Buffer.from`, `JSON.parse`, `URL` |
 | [packages/frontier-gates/src/profile.ts](../../packages/frontier-gates/src/profile.ts) | `parseProfile` |
+| [packages/frontier-ledger/src/alerts.synthetic.ts](../../packages/frontier-ledger/src/alerts.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-ledger/src/exact.ts](../../packages/frontier-ledger/src/exact.ts) | `BigInt`, `decodeFraction` |
 | [packages/frontier-ledger/src/holders.ts](../../packages/frontier-ledger/src/holders.ts) | `JSON.stringify` |
 | [packages/frontier-ledger/src/replay.ts](../../packages/frontier-ledger/src/replay.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |

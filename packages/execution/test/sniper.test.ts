@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { FrontierPendingError } from "@bark/frontier";
-import { test } from "node:test";
+import { it, test } from "node:test";
 import { planMultiBuy, validateSniperConfig } from "../src/sniper.js";
 
 function refused(site: string, call: () => unknown): void {
   assert.throws(call, (error: unknown) =>
-    error instanceof FrontierPendingError && error.question === "Q14" && error.site === site);
+    error instanceof FrontierPendingError && error.question === "Q14" && error.site === site &&
+    error.message.endsWith("deferred (Q14)"));
 }
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -51,4 +52,13 @@ test("AUD-042: Q14 refuses filtered and disabled migrations", async () => {
   refused("planMigrationSnipe", () => planMigrationSnipe({ ...base, holders: 9_000 }, config));
   refused("planMigrationSnipe", () => planMigrationSnipe({ ...base, devSold: true }, config));
   refused("planMigrationSnipe", () => planMigrationSnipe(base, { ...config, enabled: false }));
+});
+
+it("sniper research returns diagnostics and a historical match count", async () => {
+  const { analyzeMultiBuy, analyzeSniperConfig, backtestMigrationSnipe } = await import("../src/sniper.js");
+  assert.deepEqual(analyzeSniperConfig({ trigger: { kind: "symbol", value: "A" }, buyAmountSol: 1,
+    feeSol: 0, tipSol: 0, slippageBps: 0 }), []);
+  assert.deepEqual(analyzeMultiBuy({ distribution: "equal", wallets: ["a"], perWalletSol: 1 }), []);
+  const events = [1, 0].map(liquidityUsd => ({ mint: "m", venue: "v", at: 1, liquidityUsd, holders: 0, devSold: false }));
+  assert.equal(backtestMigrationSnipe(events, { enabled: true, minLiquidityUsd: 1, skipIfDevSold: true, maxQuote: 1n }), 1);
 });

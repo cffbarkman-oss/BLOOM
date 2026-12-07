@@ -400,6 +400,26 @@
       "prompt": "astra-A65",
       "path": "packages/execution/test/order-state.test.ts",
       "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/src/copy-trade.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/test/copy-trade.test.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/src/sniper.ts",
+      "auditId": "AUD-042"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/test/sniper.test.ts",
+      "auditId": "AUD-042"
     }
   ]
 }

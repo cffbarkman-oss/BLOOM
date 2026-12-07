@@ -341,14 +341,14 @@ footprint.
 | `evidence` | `packages/evidence/src/modelcard.ts` | `acb1df862ff7192b-4dcbf3d392dec6c7-5ac14bdd3c1ce1f7-3ccd6f159b65c4a4` |
 | `nonstore` | `packages/evidence/test-kit/repository.ts` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `execution` | `packages/execution/src/confirmation.ts` | `8ab94af15a78be8d-2e5a838497166752-7f8dabc990e915f2-3d962284dc2aa19f` |
-| `execution` | `packages/execution/src/copy-trade.ts` | `a714e2497db529f7-03024d3ec8359812-7ac9ad6ce07d0825-2c8c64e874ada85e` |
+| `execution` | `packages/execution/src/copy-trade.ts` | `17cec5a645578e45-312c3e54b0b3353a-6b4898469fb89f0b-f4afbd37fc5f0f8c` |
 | `execution` | `packages/execution/src/gates.ts` | `f31c655fa5aa7507-f76025b971802eb3-40804f2640069de1-612c1781cd05f035` |
 | `execution` | `packages/execution/src/jito.ts` | `749397f6e7f2e23a-465633cc95ddf26c-e4c0d06c3d03679e-f95df5622ee174a3` |
 | `execution` | `packages/execution/src/order-state.ts` | `2a73f38b005a9f52-c5e0ad7b1e2e830e-1063ca987f675476-7f0fd6f1b3819c0d` |
 | `execution` | `packages/execution/src/order-store.ts` | `56b63cece6d4f8da-373ec07444e682e6-6ffd33870c6492f3-4571c707c310dd92` |
 | `execution` | `packages/execution/src/rate-limit.ts` | `8edbe2d183186fda-172541a51e89b871-1634b9473eb43ea9-f5c50cf8ef6ba5f7` |
 | `execution` | `packages/execution/src/settlement.ts` | `9d3ab54d99caadbb-b780b2cb44e6fc65-d42ce057334bbb46-40d02b2d29bad326` |
-| `execution` | `packages/execution/src/sniper.ts` | `f635ffc1f35ed74f-9cd72e4a5f3a057a-5eb8105530bd9322-00e59258df4eb3ea` |
+| `execution` | `packages/execution/src/sniper.ts` | `c1f2fa12c5d9af86-1afcd7473ee86b2a-3cbe4d763c0a2e24-ae0cde9747307905` |
 | `execution` | `packages/execution/src/telegram-flow.ts` | `d40c7b9e3b7c9a1d-906ac6421648aad5-a36972267a2991ef-9d763b6de458af11` |
 | `nonstore` | `packages/frontier/src/index.ts` | `0f8b2e20369e69f8-403c424810fda6b8-f3b282afd1bcdc5a-771b94162d85f979` |
 | `nonstore` | `packages/frontier/src/decision.ts` | `c984877f91a144f7-3c955887d50e09fd-cf0e5121f022f22a-b1c3a94a4842340f` |
@@ -701,6 +701,7 @@ footprint.
 | `nonstore` | `packages/frontier-localnet/src/harness.localnet.ts` | `fb687ddbb4220109-18e250be39c6c687-b85e05696acfb855-e0882bf185b9bed0` |
 | `nonstore` | `packages/frontier-localnet/src/selection.ts` | `58828ede25bd0a73-21071afc54ee08af-9cbbf019906bee83-31d6c73b5486b9da` |
 | `nonstore` | `packages/frontier-gates/src/keys.ts` | `fa2c89a2ff51b420-b369c8f057c1f375-d7ee96f3543668a0-948ba14f91f0528d` |
+| `execution` | `packages/frontier-reconcile/src/alerts.synthetic.ts` | `d23cae02ec530c8b-b8d5a7e3e962c9b9-6964853033378ba0-95ad4f0a0b292874` |
 | `execution` | `packages/frontier-reconcile/src/journal.synthetic.ts` | `59ad71b8167fdd46-e1ed9f3ba0577721-1ab6023ae8d27736-21ac3076087479d9` |
 | `nonstore` | `packages/frontier-reconcile/src/model.synthetic.ts` | `82eda85a442fa730-fe31a11e1d1cd73f-39f0e73a4115bb4c-2e1196bb18e5242e` |
 | `nonstore` | `scripts/frontier-reconcile-kit.synthetic.mjs` | `66cc424cf5bc8b1d-177747d15bdfcb41-19a6a274686e8d83-a24858d8cfa8c4f5` |
@@ -715,6 +716,7 @@ footprint.
 | `ledger` | `packages/frontier-ledger/src/clock.ts` | `42bccf29b54d6537-76b7ee77e6ae5e32-94094a8fb102950b-9063ab03779c4283` |
 | `ledger` | `packages/frontier-ledger/src/holders.ts` | `fbea1bb51508e837-b53e180a54a6c260-4180a8375f493e85-c620e7e74182d161` |
 | `ledger` | `packages/frontier-ledger/src/replay.ts` | `3d8e9b1673cdb85a-33a6a19887f37b69-8abc483050293db3-eade61cb33311936` |
+| `ledger` | `packages/frontier-ledger/src/alerts.synthetic.ts` | `95687076faee85fd-ea870085b45996a0-cf1a7bf610dd3f59-4df6b91e61b4e7ad` |
 | `ledger` | `packages/frontier-ledger/src/session.ts` | `0dd2334f1abe649c-58f2fc988b64a87c-5380cff66317eefe-6a5bee893999c905` |
 | `nonstore` | `packages/frontier-solana/src/conduct.ts` | `d5da80da484cb4ba-ebd3757f4a02bb1f-e0bc691c5aa99256-45750d47fe0aa0b2` |
 | `nonstore` | `packages/frontier-solana/src/instruction-data.ts` | `9ad5b29549c4f966-63238e90e8e65d34-fe2432d99528d9f8-ff2cd1654d58e51c` |
