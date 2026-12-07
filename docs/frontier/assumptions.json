@@ -79,7 +79,7 @@
     ],
     "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q02",
     "assumed": "B, external-wallet pilot and embedded-plus-linked public-release direction",
-    "restriction": "Embedded and delegation ports throw; binding (AUD-183/184) disabled",
+    "restriction": "Only the internal synthetic embedded contract fixture can rehearse in test; custody and delegation remain held; binding (AUD-183/184) disabled",
     "decision": "Q02",
     "supersedes": "ASSUME-Q02-EXTERNAL-WALLET"
   },

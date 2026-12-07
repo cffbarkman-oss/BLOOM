@@ -269,3 +269,4 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-ledger/ | 81dfb490ee7d4802fe3f410026766b3f66242539984eb257d428baa61ab5640f | self | A68 Q14 deferred execution and owner-only informational alerts | frontier review: pending |
 | whole:packages/frontier-reconcile/ | 56c16b5cd4cc1a202e29f4754ec1bac262dfcc5abff8bb6cce0626bdff9a9ced | self | A68 Q14 deferred execution and owner-only informational alerts | frontier review: pending |
 | whole:packages/frontier-solana/ | e06e4bbe1300010fc0c98b1aaf81d1b3d3672598d6c0a2ae51d8c0934c9341b0 | self | A69 internal LaunchLab layouts and signature-bound devnet observations | frontier review: pending |
+| whole:packages/frontier-wallet/ | 6a5de5ec59d2fdabb17d372f55b172769c706e34914b9fb6ccedfafb06e69aa4 | self | A71 synthetic wallet port and display-bound consent contract | frontier review: pending |

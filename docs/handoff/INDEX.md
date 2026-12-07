@@ -208,7 +208,8 @@ Code written and tests passing do not establish independent review or production
 | [astra-A66](astra-A66-fee-residual-within-bark.md) | 2026-12-07 | `9ae671c` | 4,227 / 4,088 / 139 / 0 | pass-with-limitations — Test-profile notional splitting, reviewed quotes and claim carry-forward are covered. The legacy recon cutover and external qualification remain open. |
 | [astra-A67](astra-A67-conduct-list-f11.md) | 2026-12-07 | `f1da1d2` | 4,237 / 4,098 / 139 / 0 | pass-with-limitations — The synthetic conduct preview enforces Q04 and links each action to Q07. Independent review is outstanding. |
 | [astra-A68](astra-A68-q14-alerts-copy-sniper.md) | 2026-12-07 | `76141e2` | 4,243 / 4,104 / 139 / 0 | pass-with-limitations — Execution remains deferred in every profile and both owner-only event projections run offline. Independent review is outstanding. |
-| [astra-A69](astra-A69-launchlab-ccby-layout.md) | 2026-12-07 | pending runner commit | 4,246 / 4,107 / 139 / 0 | pass-with-limitations — Verified the documentation grant and reproduced three finalized exact-input trades. Remaining field witnesses and G7 review are outstanding. |
+| [astra-A69](astra-A69-launchlab-ccby-layout.md) | 2026-12-07 | `df7f805` | 4,246 / 4,107 / 139 / 0 | pass-with-limitations — Verified the documentation grant and reproduced three finalized exact-input trades. Remaining field witnesses and G7 review are outstanding. |
+| [astra-A71](astra-A71-embedded-wallet-port.md) | 2026-12-07 | pending runner commit | unknown / unknown / unknown / unknown | pass-with-limitations — The shared synthetic contract is implemented. A53 integration and independent wallet-security review remain outstanding. |
 
 ## Skip records
 

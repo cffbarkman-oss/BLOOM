@@ -671,6 +671,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
 **Public API:**
 
 - `@bark/frontier-wallet` ([src/index.ts](../packages/frontier-wallet/src/index.ts))
+  - Types only from [src/port.ts](../packages/frontier-wallet/src/port.ts): `WalletPort`, `WalletSigningRequest`.
 
 **Frontier stubs / TODOs:** No direct registered markers.
 

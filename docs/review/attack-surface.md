@@ -1044,6 +1044,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-solana/src/launchlab-layout.ts](../../packages/frontier-solana/src/launchlab-layout.ts) | `Buffer.from` |
 | [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `validateReportProvenance`, `validateWindowProvenance` |
 | [packages/frontier-wallet/src/gate.ts](../../packages/frontier-wallet/src/gate.ts) | `Buffer.from`, `JSON.stringify` |
+| [packages/frontier-wallet/src/port.ts](../../packages/frontier-wallet/src/port.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-wallet/src/proof.ts](../../packages/frontier-wallet/src/proof.ts) | `BigInt`, `Buffer.from` |
 | [packages/frontier-wallet/src/session.ts](../../packages/frontier-wallet/src/session.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-wallet/src/transaction.ts](../../packages/frontier-wallet/src/transaction.ts) | `Buffer.from` |
