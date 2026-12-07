@@ -26,7 +26,7 @@ First release serves both creators and traders. Approved final pilot mix: 30 exp
 | A. Launchpad | First public product. Complete creator-to-trader loop for Bark-launched Solana tokens: quick launch and visual studio; curve and direct-funded pool; pre- and post-graduation trading; wallets; warnings; claims; support; announcements; moderated project chat; optional free AI assistance. |
 | B. Token marketplace | Second public product. Discover, inspect, buy and sell beyond standalone inventory, using shared identity, evidence, execution, fees, recovery and disputes. |
 | C. Trading terminal | Chart, orders, layouts, alerts, replay and related tools. Catalogue CH01–CH22 is the chart/terminal specification. Current engineering in this repo is the chart-study harness under `phase-a/launchpad/overnight/chart-study/`. |
-| D. Research, blockchain intelligence and AI | Human-facing evidence and research assistance. AstraSol owns designated discovery/market/smart-wallet/social/risk engines; Bark owns UX, native social activity, evidence explanation and integration. Do not duplicate AstraSol engines in this repo. |
+| D. Research, blockchain intelligence and AI | Human-facing evidence and research assistance. Bark owns the intelligence it ships (7 Dec 17:22: the AstraSol no-overlap / no-duplication rule is dropped; Bark comes first). AstraSol remains a separately owned project, not a shared codebase. |
 | E. Social, profiles and communities | Profiles, publishing, rooms, groups. Users need not hold an asset to discuss it. |
 | F. Rewards, progression, portfolio and competitions | Later qualified stages. Payment does not imply expertise. |
 | G. Recovery, support and disputes | One support trail for uncertain funding, trades, migration and claims. |
@@ -35,6 +35,18 @@ First release serves both creators and traders. Approved final pilot mix: 30 exp
 | J. Later ecosystem | Store, team/API, additional networks, marketing token, possible settlement chain: separate go/no-go. |
 
 Configuration A is the selected planning model for the launchpad curve (net targets; no hidden supply increase). Exact provider integers and fee waterfalls remain frontier / qualified work.
+
+## Owner direction from ChatGPT history (additive)
+
+From [CHATGPT-HISTORY-DECISIONS.md](CHATGPT-HISTORY-DECISIONS.md). These are directions, not shipping scope. Open points stay open.
+
+- **Names:** the product is Bark (formerly Bloom). A post unit is a Ruff (formerly Bloop).
+- **Look and feel (UI comes after most backend work, 7 Dec):** "natural for trading, with darker look", plus "a funny, artistic, premium feel". References: y00ts and DeGods, especially their roadmaps. The style is Night Orchard, and green is reserved for financial meaning (25 Oct style records; this replaces the earlier "green colours" wish). Animations should "give user enjoyment and dopamine" but never cost performance or usability, "even for advanced traders". Accessible, dark-first, original art (6 Dec #23).
+- **Profiles and ranks (module F, later):** rank status such as rookie, gold or platinum, with perks to be decided (examples given: merch, referral code). Zero fees on launchpad and trading are a product goal from day one (7 Dec 17:22), not only a rank perk. Profiles can post thoughts and memes, as on X.
+- **Community:** per-asset chats open to non-holders, with anti-spam rules still to decide (rank gates, message caps). Groups by rank, by country and created by profiles. Long-term goal: "a VERY STRONG, cult-like community, like PEPE or DOGE".
+- **Chains (7 Dec 17:22):** Solana first, then Base and BNB. BTC and ETH go on the long-term roadmap. An own settlement chain stays a later go/no-go (module J).
+- **Fees (7 Dec 17:22, pt101u):** "We should work toward the zero-fee from day one, both for launchpads and trades." Fee code and interfaces must support a 0% configuration from the start. Do not change any fee code until Charlie signs off. The 6 Dec #5 residual and 0.68% gross fee are under review, not removed. A non-fee revenue alternative (e.g. creator fees, premium tiers) is an open item.
+- **Still open:** a Bark marketing coin and where it launches (later go/no-go); pricing for AI intelligence (free vs paid tiers).
 
 ## Roadmap (decided order, dates open)
 

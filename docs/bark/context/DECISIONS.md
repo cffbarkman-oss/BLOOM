@@ -19,8 +19,94 @@ Binding for every pipeline seat. Newer owner messages supersede older rows when 
 | 2026-12-04 14:09 | Broad permission (pt70u) to set up the T3 workflow so every worker that needs it has context and decisions, ready for high-quality, high-volume, high-speed engineering. A full ChatGPT export will arrive later and should be ingested through `imports/`. | Owner message t70u. This does **not** lift money-path, frontier, T008, or AUT-1 holds, and does not authorise agents to merge. |
 | 2026-12-04 14:09–14:10 | Charlie marked #45 ready and merged it into integration (merge commit `438d4b6d`). #46 had already been merged into the clock branch (`feed0a56` at 14:07:22), so the clock and the log-scale guard are both on integration. | pt71u; `gh pr merge 45`. |
 | 2026-12-04 | **Stacked PRs must re-target `workstreams/ps04-integration-2026-10-26` once their base merges.** Avoid stacking where possible. Prefer independent branches from current integration, each in its own worktree. | Volume rule, recorded with the context pack. |
-| Standing | Pro pacing: do not **launch** a new pipeline run when the Claude Pro session is above 60%. In-flight runs may finish. Resume launching after the session reset. Check `claude -p "/usage"` on netcup. | Owner cap for this bot. 4 Dec 2026 session reset 15:20 Europe/Stockholm; week reset 10 Dec 2026 07:00 Europe/Stockholm. |
+| 2026-12-07 17:22 | **Ultra usage routing** (replaces the 4 Dec "Pro pacing above 60%" session cap): pause a lane at ≥70% weekly usage with ≥2 days left; add a lane if under 40% at mid-week; Fable at most ~50% of the weekly pool. In-flight work may finish. Check `claude -p "/usage"` on netcup. | Owner, 7 Dec 2026 17:22 Europe/Stockholm. The routing rule is recorded here; runner scripts (`run.sh`, `usage.sh`) are not changed while the Claude review run is using the server. |
 | Standing | One automatic fix round when CI is red (implementer waits for required checks and, if red, pushes one fix; if CONTROL still sees red CI, the pipeline runs one `implement-ci-fix` plus re-review). Review-driven fixes remain max two rounds, then stop. | Volume pipeline rule, 4 Dec 2026. |
+
+## Owner decisions 5–6 Dec 2026
+
+Source: Charlie's answers to the 26-question list, 6 Dec 2026 22:26, relayed word for word by T3 (Bark Research `decisions/OWNER-DECISIONS-2026-12-06.md`). Charlie's letters refer to his own A/B/C option sets. Closing note (verbatim): "These are product and research directions. Procurement, mainnet execution, custody and public release retain their existing approvals." Where 7 Dec changes an item, the 7 Dec section below wins.
+
+| # | Topic | Decision (short) |
+| --- | --- | --- |
+| N8 (5 Dec 18:32) | Money oracles | Yes. Independently authored, test-only checks are allowed. They are not qualification artefacts in themselves. |
+| N9 (5 Dec 18:32) | Unattributed simulation verdict | Yes. Conservative semantic correction ("unattributed" stays high severity, never safe). The warning is not weakened. |
+| 1 | Q01 curve | R, with venue-exact atomic-unit qualification. Exact fractions in the model; balances and venue params in representable units. Disclose any integer-init difference before admitting a config. Test small trades, the final curve trade and graduation against 1bn max supply / 200m net pool tokens / 25k net quote target. |
+| 2 | Q01/N4 controller | A, per funded launch. Protected rights fixed before the first deposit. Keep migration, claims and recovery, incl. the approved 11% timed / 89% controller-protected design. Verify upgrade keys and venue authorities. |
+| 3 | Devnet SOL | B: start at 5, cap at 10 free devnet SOL, only after verifying the full address and the devnet cluster. No auto-replenishing. (7 Dec: Charlie reports the 5 SOL airdrop succeeded.) |
+| 4 | N6 mainnet reads | B: public read-only data only. Keep signature/program ID, slot, finality and observation date. Minimise unrelated wallet history. A detected program change pauses that integration. |
+| 5 | Q03 fees | B: publish rounding and preserve earned claims. Bark keeps a disclosed residual only within its approved allocation. Accrued creator/beneficiary claims are preserved, even when too small to pay out. 0.68% gross stays provisional until a fee sheet is approved. **UNDER REVIEW as of 7 Dec 17:22 (not removed):** see the zero-fee goal in the 7 Dec evening rows. |
+| 6 | N2 program copies | B: programme-specific licence clearance. The Meteora DBC copy is held for legal (non-commercial licence). Raydium is cleared per program and version. Record licence and artefact hash before copying. |
+| 7 | N1/AUD-006 unknown outcome | B: show "Outcome unknown. Don't retry." Prove it cannot still land AND did not already execute (expiry alone is not enough). Show remaining quantity and cost, and ask for fresh consent. |
+| 8 | N5 | B: independent reproduction plus named human sign-off. |
+| 9 | Q06 accountability | B: named human coverage before live operations. No agent may be the only on-call backup. A payments owner plus an independent approver are needed before payments go live. (7 Dec #2 names Charlie up to devnet.) |
+| 10 | Q05 legal | B: use the existing legal team, now. |
+| 11 | N3 CC-BY docs | A: factual reference with attribution and exact licence verification. |
+| 12 | Q07 moderation appeals | B: listing moderation gets one free independent appeal plus material-error correction. Separately approved financial-claim and transaction-dispute rights stay. |
+| 13 | A14 | A: Option 3 primary, Option 2 dormant. |
+| 14 | Q14 scope | A: preserve research code. First-party informational alerts allowed ("your transaction finalized", "your claim is available"). Third-party wallet-following alerts, copy/sniper execution and perps are deferred. |
+| 15 | Q08 | B: frontier stays in bark-recon frontier packages; MIT UI deps in `apps/`. |
+| 16 | Q02 wallets | B: external-wallet pilot first. The approved public release keeps BOTH embedded and linked wallets. |
+| 17 | N7 review policy | B: the December risk-based policy (two independent reviewers for critical work; qualified humans on fund-moving, authority and recovery boundaries). **The cross-family requirement was dropped on 7 Dec (see below).** |
+| 18 | Q04 launch conduct | B: published conduct list (phishing/wallet-draining links; impersonation/fake official announcements; undisclosed paid promotion or fabricated performance claims; threats, doxxing, targeted harassment; spam, coordinated raids, appeals abuse), with corroborated enforcement. Speed, wallet size or buying early alone never counts as misconduct. |
+| 19 | Data providers | B: evaluate Helius and QuickNode with AstraSol, outside the v1 critical path. |
+| 20 | Chains | B: Solana first, then qualify Base and BNB in parallel. **7 Dec 17:22:** BTC and ETH go on the long-term roadmap. |
+| 21 | Private alpha | B: adopt the proposed private-alpha measures. |
+| 22 | Audience | B: creators plus active traders and beginners. Financial rankings come later. |
+| 23 | UI | B: accessible, dark-first, responsive web, with original art on key surfaces. |
+| 24 | Milestones | B: gated public milestones. |
+| 25 | Incidents | B: eligibility and security gates, with imminent user harm first in incidents. |
+| 26 | Roadmap | B: preserve the interfaces needed for the wider Home of DeFi roadmap. |
+
+## Owner decisions 7 Dec 2026
+
+Source: T3 relay of Charlie's messages, 7 Dec 2026 16:14 and 16:44 (Bark Research `decisions/OWNER-DECISIONS-2026-12-07.md`), approval t96u at 17:07, and Charlie's answers to the ChatGPT-history conflict questions at 17:22 (H17 fee goal updated in pt101u, newer than the widget answer).
+
+| Time | Decision |
+| --- | --- |
+| 16:14 | The team uses **one Claude Ultra plan**. ChatGPT/Codex is dropped. |
+| 16:14 | The policy-17 **cross-family reviewer requirement is dropped**. Claude-only review counts as same-model review (fresh sessions, separately written money checks). |
+| 16:14 | All bark-recon work (#10 with #11/#12, plus #5–#9) is reviewed by Claude, fixed where needed, merged, and consolidated into the real Bark repo (believed to be BLOOM). |
+| 16:14 | Workflow: 2–3 server batch lanes for volume, plus the T3 Code loop for hard work. T3 orchestrates. |
+| 16:14 | The ChatGPT export moves into shared context so every implementer has all decisions (done: [CHATGPT-HISTORY-DECISIONS.md](CHATGPT-HISTORY-DECISIONS.md)). |
+| 16:44 #1 | Review and merge in bark-recon first, then move into BLOOM. **Bark is prioritised FAR over AstraSol.** Charlie wants a keep/change/drop review of all BLOOM rules (AGENTS.md/CLAUDE.md, rulesets, CONTROL app, docs/bark policies, AstraSol-first/no-duplication) against Bark's vision and the new workflow. |
+| 16:44 #2 | **Charlie is the named human reviewer and payments owner up to devnet.** An external security audit is required before mainnet or real funds. Mainnet stays out of scope until then. |
+| 16:44 #3 | The Claude review of bark-recon round3b `74c3c9a5` runs on netcup: Fable 5.2 for money/wallet/C programs, Opus 5.5 elsewhere. |
+| 16:44 #4 | Superseded PRs and old tooling are closed only if no valuable work is lost. Archive tags come first. |
+| 16:44 #5 | Helius: Charlie already has a key (never copy it into repos or context). |
+| 16:44 #6 | **On conflicts, the latest dated decision wins.** |
+| 16:44 | The UI comes later, after most backend work. |
+| 17:07 (t96u) | Ingest the ChatGPT export. Raw files stay only on the T3 box, never in git, on netcup or in shared context. |
+| 17:22 H09 | **Chains:** Solana first, then Base and BNB. BTC and ETH go on the long-term roadmap. |
+| 17:22 H10 | A Bark marketing coin stays a later go/no-go (venue and creator-fee split remain open). |
+| 17:22 H17 (pt101u) | **Zero-fee goal, updated (newer than the widget answer):** "We should work toward the zero-fee from day one, both for launchpads and trades." Zero fees on launchpad and trading are the product goal from day one. Fee code and interfaces must support a 0% fee configuration from the start. The provisional 0.68% gross fee and the 6 Dec #5 fee residual become **UNDER REVIEW (not removed)**. **Do not change any fee code.** Any change to the money path needs Charlie's sign-off. Open item: the revenue model needs a non-fee alternative (e.g. creator fees, premium tiers). |
+| 17:22 H22 | The 25 Oct licence-ignoring investor demo is **dropped for good**. Licence clearance (6 Dec #6/#11) stands. |
+| 17:22 H25 | The AstraSol no-overlap / no-duplication rule is **dropped**. Bark comes first. |
+| 17:22 H26 | Vercel/Supabase (and similar coding infra) is **approved for evaluation only**: no spending, no sign-ups, no work now. Open item only. |
+| 17:22 Ultra | **Usage routing** (replaces "Pro pacing above 60%"): pause a lane at ≥70% weekly usage with ≥2 days left; add a lane if under 40% at mid-week; Fable at most ~50% of the weekly pool. |
+
+Effects on earlier rows (newest wins): the 4 Dec Pro session cap is replaced by the Ultra routing rule above. The "Do not touch bark-recon" row still separates the BLOOM pipeline from bark-recon jobs, but bark-recon review and consolidation is now owner-directed work in its own lanes. The 6 Dec #5 fee residual and 0.68% gross figure are under review, not removed; no fee code is changed in this update. None of this lifts the mainnet, custody or merge rules.
+
+## From ChatGPT history (additive)
+
+Full table with quotes and statuses: [CHATGPT-HISTORY-DECISIONS.md](CHATGPT-HISTORY-DECISIONS.md).
+
+| Date | Rule |
+| --- | --- |
+| 2026-10-25 | Naming: the product is **Bark** (formerly Bloom). A post unit is a **Ruff** (formerly "Bloop"). The repo stays `BLOOM`. |
+| 2026-10-25 | Reuse principle: "Build originally where originality creates value. Reuse intelligently wherever existing solutions can achieve equal or better results faster." Always within licence clearance (6 Dec #6/#11). The 25 Oct 16:05 licence-ignoring investor demo was **dropped for good** on 7 Dec 2026. |
+| 2026-10-25 | Tooling per seat: add MCP servers/skills/plug-ins only as required ("it shouldn't have any more than required"). |
+| 2026-10-28 | Never invent tasks to keep seats busy, but use capacity to the max on real independent work. |
+| 2026-10-29 | Review triage: "Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone." (also in `docs/bark/workflow-v2/REVIEW-PROTOCOL.md`) |
+| 2026-12-03 | "Let's not do anything unnecessary … However, let's not cheap out." Minimum necessary work, at full quality. |
+
+
+## Open items (no work until Charlie assigns it)
+
+| Item | Status |
+| --- | --- |
+| Revenue model | Zero fees on launchpad and trading are the product goal from day one, so a non-fee alternative is needed (e.g. creator fees, premium tiers). Any change to the money path needs Charlie's sign-off. Do not change any fee code. |
+| Vercel / Supabase | Approved for evaluation only (7 Dec 17:22). No spending, no sign-ups, no work now. |
+| Marketing coin (H10) | Later go/no-go. Venue and creator-fee split remain open. |
 
 ## Money-path and frontier boundaries
 
