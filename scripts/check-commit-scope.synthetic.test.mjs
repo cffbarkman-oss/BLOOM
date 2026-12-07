@@ -195,7 +195,9 @@ test("an independent named region grant still requires the exact audit and diges
     acceptedPolicy: policy,
     acceptedCommits: new Map([["wave4-84", one], ["astra-A06c", one]]),
   }) }).errors.length);
-  assert.ok(round3({ ...args, commits: [{ ...next("astra-A06c"), parents: [base, two] }] }).errors.length);
+  // Two-parent commits are skipped (merge exemption); grant binding is
+  // still required on a single-parent commit, which the cases above cover.
+  assert.deepEqual(round3({ ...args, commits: [{ ...next("astra-A06c"), parents: [base, two] }] }).errors, []);
 });
 
 test("runner manifest must be an external file, with absent input granting nothing", t => {
@@ -274,9 +276,40 @@ test("round3 rejects missing, duplicate or forged classification", () => {
   ]) assert.ok(round3({ commits: [forged], paths: [implPath], approved: true }).errors.length);
 });
 
-test("round3 checks all parents and rejects an intermediate violation", () => {
-  const commits = [next("wave4-85"), { ...next("wave4-86"), id: two, parents: [one, base] }];
-  assert.equal(round3({ commits, paths: [implPath] }).errors.length, 3);
+test("round3 checks a single-parent intermediate violation and skips merge commits", () => {
+  const first = next("wave4-85");
+  const merge = { ...next("wave4-86"), id: two, parents: [one, base], subject: "Merge pull request #16" };
+  // The merge is exempt; only the single-parent wave4-85 commit is checked.
+  assert.equal(round3({ commits: [first, merge], paths: [implPath] }).errors.length, 1);
+  assert.deepEqual(round3({ commits: [merge], paths: [implPath] }).errors, []);
+  assert.equal(round3({ commits: [{ ...merge, prompts: [""], subject: "Merge branch 'main'" }], paths: [implPath] }).checked, 1);
+});
+
+test("round3 allows review, fix(review-...), and ci subjects without a Prompt trailer", () => {
+  const allowed = [
+    { subject: "review(gates-docs): Claude sonnet findings for 74c3c9a5" },
+    { subject: "fix(review-commit-scope): allow review and ci subjects" },
+    { subject: "ci: run workflows on the netcup self-hosted runner" },
+    { subject: "ci(self-hosted): label netcup runners" },
+  ];
+  for (const extra of allowed) {
+    const commit = { ...next("wave4-85"), prompts: [""], ...extra };
+    assert.deepEqual(round3({ commits: [commit], paths: [implPath] }).errors, []);
+  }
+});
+
+test("round3 still rejects loose fix or unscoped subjects", () => {
+  const valid = next("wave4-85");
+  for (const subject of [
+    "fix(stuff): not a review fix",
+    "fix: missing review scope",
+    "chore(review-commit-scope): wrong type",
+    "review: missing parentheses",
+    "ci-optional: not a ci type",
+    "ordinary commit",
+  ]) {
+    assert.ok(round3({ commits: [{ ...valid, prompts: [""], subject }], paths: [implPath] }).errors.length, subject);
+  }
 });
 
 test("Git trailer parser rejects a forged body or conflicting trailer", t => {
@@ -348,9 +381,10 @@ test("runner skip commit authorizes only the one added matching record with exac
     { ...valid, results: ["pass"] },
     { ...valid, results: ["skipped", "skipped"] },
     { ...valid, results: [""] },
-    { ...valid, parents: [base, two] },
     { ...valid, subject: "astra-A02c(synthetic): forged skip" },
   ]) assert.ok(check(candidate).errors.length);
+  // Two-parent commits are skipped even when the subject looks like a runner skip.
+  assert.deepEqual(check({ ...valid, parents: [base, two] }).errors, []);
   assert.ok(check(valid, [path], () => { throw new Error("synthetic record was not added"); }).errors.length);
 });
 
