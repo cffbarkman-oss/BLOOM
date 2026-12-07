@@ -388,9 +388,11 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/launchpad-harness.mjs](../../scripts/launchpad-harness.mjs)
 - [scripts/ledger-refs-check.mjs](../../scripts/ledger-refs-check.mjs)
 - [scripts/licence-check.mjs](../../scripts/licence-check.mjs)
+- [scripts/licence-s128.synthetic.test.mjs](../../scripts/licence-s128.synthetic.test.mjs)
 - [scripts/lifecycle-doc.mjs](../../scripts/lifecycle-doc.mjs)
 - [scripts/liquidity-watch.mjs](../../scripts/liquidity-watch.mjs)
 - [scripts/lockfile-check.mjs](../../scripts/lockfile-check.mjs)
+- [scripts/lockfile-s128.synthetic.test.mjs](../../scripts/lockfile-s128.synthetic.test.mjs)
 - [scripts/map-check.mjs](../../scripts/map-check.mjs)
 - [scripts/matrix-check.mjs](../../scripts/matrix-check.mjs)
 - [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs)
@@ -736,7 +738,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `.schema.json`, `common.schema.json`, `docs/commands.json`, `docs/commands.md` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `docs/compliance-hook-sites.md`, `docs/openapi.json` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `README.md`, `docs/architecture.md`, `docs/claims.json`, `docs/e2e-golden.json`, `docs/research/bark-map.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `package.json` |
-| [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs) | `docs/dev-dependencies.md` |
+| [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs) | `docs/dev-dependencies.md`, `docs/frontier/DEPENDENCIES.md` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `docs/e2e-golden.json`, `events.jsonl`, `events.synthetic.json`, `packages/projection/test/fixtures/pipeline-replay.synthetic.json` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `config/eval-protocol.json`, `data/eval/split-ids.json`, `docs/eval/holdout-latest.json` |
 | [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs) | `docs`, `docs/research/bark-map.md` |

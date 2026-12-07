@@ -12,6 +12,8 @@ import { checkDependencies, renderDevDependencies } from "./dependency-check.mjs
 import { checkLicences, renderLicences, checkVendored, ALLOWED_LICENCES } from "./licence-check.mjs";
 import { document } from "./supply-chain-inventory.mjs";
 import { generateSBOM } from "./sbom.mjs";
+import "./lockfile-s128.synthetic.test.mjs";
+import "./licence-s128.synthetic.test.mjs";
 
 const registryEntry = (name, licence = "MIT") => ({
   version: "1.0.0", license: licence, dev: true,
@@ -388,4 +390,78 @@ test("unregistered app manifests cannot bypass licence and lock inventories", (t
   const f = implementationFixture(t);
   f.changeManifest("", (m) => { m.workspaces.pop(); });
   assert.throws(() => checkLockfile(f.root), /app must be registered/);
+});
+
+function dependencyCommand(root, check = false) {
+  const args = [fileURLToPath(new URL("./dependency-check.mjs", import.meta.url)), ...(check ? ["--check"] : [])];
+  const result = spawnSync(process.execPath, args, { cwd: root, encoding: "utf8" });
+  assert.equal(result.error, undefined);
+  return result;
+}
+
+function registerFixture(t) {
+  const f = implementationFixture(t);
+  mkdirSync(join(f.root, "docs/frontier"), { recursive: true });
+  writeFileSync(join(f.root, "docs/frontier/DEPENDENCIES.md"), [
+    "# Synthetic dependency register", "",
+    "<!-- BEGIN GENERATED FRONTIER DEPENDENCIES -->",
+    "<!-- END GENERATED FRONTIER DEPENDENCIES -->",
+    "<!-- BEGIN GENERATED LICENCE FINDINGS -->",
+    "<!-- END GENERATED LICENCE FINDINGS -->", "",
+  ].join("\n"));
+  return f;
+}
+
+test("dependency register gates frontier/app declarations and locked transitive closure", (t) => {
+  const f = registerFixture(t);
+  const nested = "node_modules/synthetic-engine/node_modules/synthetic-helper";
+  f.changeLock(l => {
+    l.packages["node_modules/synthetic-engine"].dependencies = { "synthetic-helper": "1.0.0" };
+    l.packages[nested] = { ...registryEntry("synthetic-helper"), dev: false };
+  });
+  f.write(nested + "/package.json", { synthetic: true, name: "synthetic-helper", version: "1.0.0", license: "MIT" });
+  let result = dependencyCommand(f.root);
+  assert.equal(result.status, 0, result.stderr);
+  const doc = () => readFileSync(join(f.root, "docs/frontier/DEPENDENCIES.md"), "utf8");
+  assert.match(doc(), /apps\/synthetic.*dependencies.*synthetic-view.*1\.0\.0/);
+  assert.match(doc(), /packages\/frontier-synthetic.*synthetic-helper.*1\.0\.0/);
+  result = dependencyCommand(f.root, true);
+  assert.equal(result.status, 0, result.stderr);
+  const original = doc();
+  // Add a development edge to a known package; no external install is necessary.
+  f.changeManifest("apps/synthetic", m => { m.devDependencies = { "fast-check": "1.0.0" }; });
+  result = dependencyCommand(f.root, true);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /docs\/frontier\/DEPENDENCIES\.md: stale or missing/);
+  assert.equal(doc(), original);
+  result = dependencyCommand(f.root);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(doc(), /apps\/synthetic.*devDependencies.*fast-check.*1\.0\.0/);
+  // A transitive-only version change also requires a reviewed inventory diff.
+  f.changeLock(l => {
+    l.packages[nested].version = "1.0.1";
+    l.packages[nested].resolved = l.packages[nested].resolved.replace("1.0.0", "1.0.1");
+    l.packages["node_modules/synthetic-engine"].dependencies["synthetic-helper"] = "1.0.1";
+  });
+  f.write(nested + "/package.json", { synthetic: true, name: "synthetic-helper", version: "1.0.1", license: "MIT" });
+  result = dependencyCommand(f.root, true);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /docs\/frontier\/DEPENDENCIES\.md: stale or missing/);
+});
+
+test("dependency register lists licence findings but does not authorize them", (t) => {
+  const f = registerFixture(t);
+  f.write("node_modules/synthetic-view/package.json", { synthetic: true, name: "synthetic-view", version: "1.0.0", license: "UNKNOWN" });
+  f.changeLock(l => { l.packages["node_modules/synthetic-view"].license = "UNKNOWN"; });
+  const result = dependencyCommand(f.root);
+  assert.equal(result.status, 1, result.stderr);
+  const doc = readFileSync(join(f.root, "docs/frontier/DEPENDENCIES.md"), "utf8");
+  assert.match(doc, /synthetic-view.*needs-review/);
+  assert.equal(dependencyCommand(f.root, true).status, 1);
+});
+
+test("a familiar dev package at an unreachable lock path is not an approved dependency", (t) => {
+  const f = fixture(t);
+  f.changeLock(l => { l.packages["node_modules/@bark/a/node_modules/pure-rand"] = registryEntry("pure-rand"); });
+  assert.throws(() => checkDependencies(f.root), /unreachable locked package/);
 });

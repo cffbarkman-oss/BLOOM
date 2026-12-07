@@ -33,6 +33,59 @@ function edge(bom, path) {
   return bom.dependencies.find(dependency => dependency.ref === `npm:${path}`).dependsOn;
 }
 
+function componentAt(bom, path) {
+  return [bom.metadata.component, ...bom.components].find(component => component["bom-ref"] === `npm:${path}`);
+}
+
+function properties(bom, path, name) {
+  return componentAt(bom, path).properties.filter(property => property.name === `bark:npm:${name}`).map(property => property.value);
+}
+
+test("SBOM attributes direct/transitive consumers by workspace and lock path", () => {
+  const lock = fixture();
+  lock.packages[""].workspaces.push("apps/*");
+  lock.packages["apps/web"] = { name: "@synthetic/web", version: "1.0.0", license: "MIT",
+    dependencies: { "@synthetic/one": "1.0.0", "test-tool": "1.0.0" },
+    devDependencies: { "browser-test": "1.0.0" } };
+  lock.packages["node_modules/@synthetic/web"] = { link: true, resolved: "apps/web" };
+  lock.packages["node_modules/browser-test"] = external("1.0.0", { dev: true });
+  const bom = generateSBOM(lock);
+  assert.deepEqual(properties(bom, "node_modules/test-tool", "direct-consumer"), [".", "apps/web"]);
+  assert.deepEqual(properties(bom, "node_modules/helper", "transitive-consumer"), [".", "apps/web"]);
+  assert.deepEqual(properties(bom, "packages/one/node_modules/helper", "direct-consumer"), ["packages/one"]);
+  assert.deepEqual(properties(bom, "packages/one/node_modules/helper", "transitive-consumer"), []);
+  assert.deepEqual(properties(bom, "packages/one", "direct-consumer"), ["apps/web"]);
+  assert.deepEqual(properties(bom, "packages/two", "direct-consumer"), ["packages/one"]);
+  assert.deepEqual(properties(bom, "packages/two", "transitive-consumer"), ["apps/web"]);
+  assert.deepEqual(properties(bom, "node_modules/browser-test", "direct-consumer"), ["apps/web"]);
+  assert.deepEqual(properties(bom, "apps/web", "consumer-status"), ["not-reached"]);
+});
+
+test("SBOM attribution terminates in dependency cycles and prefers direct consumers over transitive ones", () => {
+  const lock = fixture();
+  lock.packages[""].devDependencies.helper = "1.0.0";
+  lock.packages["node_modules/helper"].optionalDependencies = { "test-tool": "1.0.0" };
+  lock.packages["packages/two"].peerDependencies = { "@synthetic/one": "1.0.0" };
+  const bom = generateSBOM(lock);
+  assert.deepEqual(properties(bom, "node_modules/helper", "direct-consumer"), ["."]);
+  assert.deepEqual(properties(bom, "node_modules/helper", "transitive-consumer"), []);
+  assert.deepEqual(properties(bom, "packages/one", "direct-consumer"), ["packages/two"]);
+  assert.deepEqual(properties(bom, "packages/one", "transitive-consumer"), []);
+  assert.deepEqual(properties(bom, "packages/two", "direct-consumer"), ["packages/one"]);
+  assert.deepEqual(properties(bom, "packages/two", "transitive-consumer"), []);
+});
+
+test("SBOM retains exact registry SRI and marks local source integrity as not applicable", () => {
+  const bom = generateSBOM(fixture());
+  assert.deepEqual(properties(bom, "node_modules/helper", "integrity"), [integrity]);
+  assert.deepEqual(properties(bom, "packages/one/node_modules/helper", "integrity"), [integrity]);
+  for (const path of ["root", "packages/one", "packages/two"]) {
+    assert.deepEqual(properties(bom, path, "integrity"), []);
+    assert.deepEqual(properties(bom, path, "integrity-status"), ["not-applicable-local-source"]);
+    assert.equal(componentAt(bom, path).hashes, undefined);
+  }
+});
+
 test("SBOM inventories all canonical packages, aliases workspace links and preserves nested versions", () => {
   const bom = generateSBOM(fixture());
   assert.equal(bom.bomFormat, "CycloneDX");

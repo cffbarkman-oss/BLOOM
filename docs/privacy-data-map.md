@@ -631,7 +631,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
 | `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
 | `nonstore` | `scripts/counts.mjs` | `1ca089c62693ccd8-667a626210e3b372-65390f68812c3c7c-6c3f0424b8f322e6` |
-| `nonstore` | `scripts/dependency-check.mjs` | `2186bf2a774ddfb1-83af7454804601a6-f84c7147c0f243a9-5bd82b0a567a8169` |
+| `nonstore` | `scripts/dependency-check.mjs` | `2bae411914fd097e-d664b45bdc320bc1-d37c5f395b261179-9803249293970884` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
 | `nonstore` | `scripts/dev-server-r2.mjs` | `9102aba3cfece55d-e74d8f10554dcf46-dcd429f99ef86ff9-659413f0d56a41f2` |
 | `nonstore` | `scripts/dev-server.mjs` | `b65639bd815f9482-b71d55b57c316cb8-fbf4797c30b455ee-e7ef012b004d7132` |
@@ -688,7 +688,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-pools.mjs` | `08bfc6c4ed7d74a0-4aaf67f984625f71-c96672de6b0d9c17-96767a6737be6805` |
 | `cli-cache` | `scripts/sample-pump-launches.mjs` | `3b919bcbd8a8e031-ac6e60c22e6e3a41-0c8e06dfc34786be-bed0fed214b7adbe` |
-| `nonstore` | `scripts/sbom.mjs` | `9e4a593b6b7dfd5f-c55fe57f3289c623-bf4a38020a679da8-e1a27ebce90ea27a` |
+| `nonstore` | `scripts/sbom.mjs` | `12e5bf585c817f51-9478246bc0cc0783-7bbc2d67b6bfd316-27403ca73e26fa0e` |
 | `eval-cache` | `scripts/score-authorities.mjs` | `a8803d18c08afee8-8e54fd1aa8393f73-32ecb54a38e4ffac-cf73ad2aace1d5dc` |
 | `eval-cache` | `scripts/score-combined.mjs` | `8fd3521d392dff2a-1c2c0cb6d7996415-66e96db0c963b108-f1ae4e23935345d2` |
 | `eval-cache` | `scripts/score-holders.mjs` | `543f8771d7ef723a-7705eaee49d5fefb-93cc3a26327649c5-dacf60e09e209cb6` |

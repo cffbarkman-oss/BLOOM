@@ -37,8 +37,8 @@
     },
     {
       "command": "node scripts/dependency-check.mjs --check",
-      "proves": "root and recon have no external runtime dependency or reverse implementation dependency; isolated frontier/app closure is subject to the licence gate",
-      "fails": "an external recon runtime dependency, a recon-to-implementation declaration, an undocumented recon dev dependency, or unresolved external closure"
+      "proves": "root and recon have no external runtime dependency or reverse implementation dependency; all frontier/app direct declarations and external dependency closures match the checked register and package licence findings are absent",
+      "fails": "an external recon runtime dependency, a recon-to-implementation declaration, an undocumented recon dev dependency, an unreachable or unresolved external dependency, an unresolved licence finding, or a stale frontier/app dependency register"
     },
     {
       "command": "node scripts/licence-check.mjs --check",
@@ -47,7 +47,7 @@
     },
     {
       "command": "node scripts/sbom.mjs",
-      "proves": "a local CycloneDX software bill of materials can be generated from the workspace and lockfile",
+      "proves": "a deterministic local CycloneDX software bill of materials records every locked npm component, registry integrity and workspace consumer attribution",
       "fails": "missing or inconsistent package metadata or dependency relationships"
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "command": "node --test --test-reporter=tap scripts/supply-chain.test.mjs scripts/sbom.test.mjs scripts/security-scan.synthetic.test.mjs",
-      "proves": "supply-chain gate regression cases detect synthetic invalid metadata, provenance, sources and secret-shaped inputs",
+      "proves": "supply-chain gate regression cases detect synthetic invalid metadata, registry integrity and source drift, licence findings, stale dependency register, SBOM attribution errors and secret-shaped inputs",
       "fails": "a regression in an offline security gate or its failure handling"
     },
     {

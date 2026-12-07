@@ -58,10 +58,44 @@ function component(path, entry) {
     ...(!root && !workspace ? { hashes: sriHashes(entry.integrity, path) } : {}),
     properties: [
       { name: "bark:npm:lockfile-path", value: path || "." },
+      ...(!root && !workspace
+        ? [{ name: "bark:npm:integrity", value: entry.integrity }]
+        : [{ name: "bark:npm:integrity-status", value: "not-applicable-local-source" }]),
       ...(workspace ? [{ name: "bark:npm:workspace", value: "true" }] : []),
       ...(entry.dev === true ? [{ name: "bark:npm:dev-only", value: "true" }] : []),
     ],
   };
+}
+
+// Attribute to actual declared dependencies, not the synthetic root member
+// edges. Each source includes its own dev dependencies, but dependencies of
+// that source do not pull in their own dev tooling. The shortest relationship
+// (direct before transitive) wins, and cycles cannot attribute a source to itself.
+function attributeConsumers(components, declaredEdges, runtimeEdges) {
+  const consumers = new Set();
+  for (const source of components.keys()) {
+    if (source !== "" && !workspacePattern.test(source)) continue;
+    const direct = declaredEdges.get(source);
+    const visited = new Set([source, ...direct]);
+    const pending = [...direct].filter(path => path !== source);
+    const annotate = (path, relationship) => {
+      components.get(path).properties.push({ name: `bark:npm:${relationship}-consumer`, value: source || "." });
+      consumers.add(path);
+    };
+    for (const target of pending) annotate(target, "direct");
+    while (pending.length > 0) {
+      const path = pending.pop();
+      for (const target of runtimeEdges.get(path)) {
+        if (visited.has(target)) continue;
+        visited.add(target);
+        pending.push(target);
+        annotate(target, "transitive");
+      }
+    }
+  }
+  for (const [path, value] of components) {
+    if (!consumers.has(path)) value.properties.push({ name: "bark:npm:consumer-status", value: "not-reached" });
+  }
 }
 
 export function generateSBOM(lock) {
@@ -87,13 +121,12 @@ export function generateSBOM(lock) {
     }
   }
   const dependencies = [];
+  const declaredEdges = new Map();
+  const runtimeEdges = new Map();
   for (const [path] of components) {
     const entry = entries.get(path);
     const edges = new Set();
-    if (path === "") {
-      // The metadata application denotes the whole monorepo, including workspace members.
-      for (const member of components.keys()) if (workspacePattern.test(member)) edges.add(ref(member));
-    }
+    const runtime = new Set();
     for (const field of dependencyFields) {
       if (entry[field] === undefined) continue;
       assert(isRecord(entry[field]), `invalid ${field}: ${path || "root"}`);
@@ -102,11 +135,20 @@ export function generateSBOM(lock) {
         const location = dependencyLocation(entries, path, name);
         const canonical = aliases.get(location) ?? location;
         assert(components.has(canonical), `unresolved ${field} dependency ${name} from ${path || "root"}`);
-        edges.add(ref(canonical));
+        edges.add(canonical);
+        if (field !== "devDependencies") runtime.add(canonical);
       }
     }
-    dependencies.push({ ref: ref(path), dependsOn: [...edges].sort() });
+    declaredEdges.set(path, edges);
+    runtimeEdges.set(path, runtime);
+    const graphEdges = new Set([...edges].map(ref));
+    if (path === "") {
+      // The metadata application denotes the whole monorepo, including workspace members.
+      for (const member of components.keys()) if (workspacePattern.test(member)) graphEdges.add(ref(member));
+    }
+    dependencies.push({ ref: ref(path), dependsOn: [...graphEdges].sort() });
   }
+  attributeConsumers(components, declaredEdges, runtimeEdges);
   const root = components.get("");
   assert(root !== undefined, "missing root component");
   return {

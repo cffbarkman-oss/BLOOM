@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, lstatSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { document, isRecord, loadInstalled, readJson, runCli } from "./supply-chain-inventory.mjs";
+import { document, installedName, isRecord, loadInstalled, loadWorkspace, readJson, readLock, runCli } from "./supply-chain-inventory.mjs";
 import { checkLockfile } from "./lockfile-check.mjs";
 
 // Exact SPDX identifiers only. Compound, custom and unknown declarations
@@ -10,6 +10,77 @@ export const ALLOWED_LICENCES = new Set(["MIT", "ISC", "BSD-2-Clause", "BSD-3-Cl
 
 function requireLicence(value, label) {
   if (!ALLOWED_LICENCES.has(value)) throw new Error(label + ": missing or disallowed licence");
+}
+
+// Review output must not echo arbitrary package metadata. Only bounded,
+// identifier/expression-shaped declarations are displayed; malformed/custom
+// values remain explicitly unknown, not silently accepted.
+function describeDeclaration(value) {
+  if (value === undefined) return "missing";
+  if (typeof value === "string" && value.length > 0 && value.length <= 120
+    && /^[A-Za-z0-9][A-Za-z0-9.+() -]*$/.test(value) && !/[A-Za-z0-9]{24}/.test(value)) return value;
+  return "invalid or custom declaration";
+}
+
+function inspectDeclaration(issues, source, value) {
+  if (!ALLOWED_LICENCES.has(value)) issues.push(source + " licence: " + describeDeclaration(value) + " (not allow-listed)");
+}
+
+/**
+ * Collect all package-declaration review findings for the dependency register.
+ * This is evidence reporting, not authorization: the strict licence/lockfile
+ * gates still reject unsupported declarations, mismatches and malformed input.
+ * Read the declarations independently so a licence mismatch cannot mask other
+ * findings by stopping at the lockfile identity check. Workspace aliases share
+ * the target manifest; they are not duplicate package declarations.
+ */
+export function collectLicenceFindings(root) {
+  const { manifests, workspaces } = loadWorkspace(root);
+  const lock = readLock(root);
+  const installed = loadInstalled(root, manifests, workspaces);
+  const findings = [];
+  const record = (path, name, version, issues) => {
+    if (issues.length > 0) findings.push({ path: path || "package.json", name, version, issues });
+  };
+  for (const [path, manifest] of manifests) {
+    const issues = [];
+    inspectDeclaration(issues, "manifest", manifest.license);
+    const entry = lock.packages[path];
+    if (!isRecord(entry)) {
+      issues.push("lockfile package declaration unavailable");
+    } else {
+      inspectDeclaration(issues, "lockfile", entry.license);
+      if (entry.license !== manifest.license) issues.push("manifest/lockfile licence mismatch");
+    }
+    if (path !== "" && !installed.has("node_modules/" + manifest.name)) issues.push("installed workspace manifest link unavailable");
+    record(path, manifest.name, manifest.version, issues);
+  }
+  for (const [path, entry] of Object.entries(lock.packages)) {
+    if (manifests.has(path)) continue;
+    const name = installedName(path, manifests);
+    if (name === undefined || !isRecord(entry)) throw new Error("package-lock.json: unexpected entry " + path);
+    if (entry.link === true) continue; // Exact workspace-link shape is enforced by checkLockfile.
+    const issues = [];
+    inspectDeclaration(issues, "lockfile", entry.license);
+    const installation = installed.get(path);
+    if (installation === undefined) {
+      issues.push("installed manifest unavailable");
+    } else {
+      inspectDeclaration(issues, "installed", installation.manifest.license);
+      if (entry.license !== installation.manifest.license) issues.push("lockfile/installed licence mismatch");
+    }
+    // Never report arbitrary version text from a malformed lock entry.
+    const version = typeof entry.version === "string" && /^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$/.test(entry.version)
+      && entry.version.length <= 80 ? entry.version : "unknown";
+    record(path, name, version, issues);
+  }
+  for (const [path, installation] of installed) {
+    if (installation.link || Object.hasOwn(lock.packages, path)) continue;
+    const issues = ["lockfile package declaration unavailable"];
+    inspectDeclaration(issues, "installed", installation.manifest.license);
+    record(path, installation.manifest.name, installation.manifest.version, issues);
+  }
+  return findings.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 }
 
 const IGNORED_DIRS = new Set(["node_modules", "dist", "coverage", ".git"]);
@@ -130,7 +201,8 @@ export function renderLicences({ rows, vendored }) {
     "including scoped and nested packages. Unexpected or missing installs and lock/manifest mismatches fail.",
     "Allowed SPDX identifiers: " + [...ALLOWED_LICENCES].join(", ") + ".",
     "Missing, unknown, disallowed and compound declarations fail closed; a match is not an independent legal",
-    "opinion, source-code provenance review, deployed ABI qualification or release approval.", "",
+    "opinion, source-code provenance review, deployed ABI qualification or release approval.",
+    "The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.", "",
     "| Manifest/lock path | Package | Version | Licence | Installed path |",
     "| --- | --- | --- | --- | --- |",
     ...rows.map((row) => "| `" + row.path + "` | " + row.name + " | " + row.version + " | " + row.licence + " | `" + row.installed + "` |"), "",

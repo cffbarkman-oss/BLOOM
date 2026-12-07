@@ -6,6 +6,7 @@ including scoped and nested packages. Unexpected or missing installs and lock/ma
 Allowed SPDX identifiers: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD.
 Missing, unknown, disallowed and compound declarations fail closed; a match is not an independent legal
 opinion, source-code provenance review, deployed ABI qualification or release approval.
+The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.
 
 | Manifest/lock path | Package | Version | Licence | Installed path |
 | --- | --- | --- | --- | --- |
