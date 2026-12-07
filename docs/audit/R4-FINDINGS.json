@@ -317,5 +317,72 @@
     "reproduction": "docs/audit/r4-repros/R4-G7b-r4-003.synthetic.repro.md",
     "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#2-a35--build-reproducibility-and-authority-closure",
     "requiredFollowup": "Require a complete paired source and transitive authority manifest, independently reviewed tool/runtime provenance and exact deployment evidence; distinguish both ELF variants."
+  },
+  {
+    "id": "R4-G8-r4-001",
+    "severity": "medium",
+    "title": "A36 acknowledged-head continuity is not independently durable across complete restart",
+    "files": [
+      "scripts/frontier/store-durability.synthetic.mjs",
+      "scripts/frontier/store-durability.synthetic.test.mjs",
+      "docs/frontier/STORE-DURABILITY.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G8-r4-001",
+    "statusSource": "docs/audit/R4-REVIEW-G8-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "coverage-gap",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G8-r4-001.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#1-a36--non-vacuity-and-process-recovery",
+    "requiredFollowup": "Require selected-store durable independently authenticated latest-head and complete restart evidence; unknown continuity remains held."
+  },
+  {
+    "id": "R4-G8-r4-002",
+    "severity": "low",
+    "title": "A36 sampled torn-frame coverage is not the full representative group integrity matrix",
+    "files": [
+      "scripts/frontier/store-durability.synthetic.test.mjs",
+      "scripts/frontier/store-durability.synthetic.mjs",
+      "docs/frontier/claims-ledger.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G8-r4-002",
+    "statusSource": "docs/audit/R4-REVIEW-G8-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "coverage-gap",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G8-r4-002.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#2-torn-record-evidence",
+    "requiredFollowup": "Require independently reviewed complete design-specified representative prefix and group-integrity evidence, preserving observed sample refusal and restoration assertions; no operational qualification from synthetic frames."
+  },
+  {
+    "id": "R4-G8-r4-003",
+    "severity": "medium",
+    "title": "A37 wallet key retention lacks independent runtime artifact and cleanup assurance",
+    "files": [
+      "packages/frontier-localnet/test/wallet.localnet.mjs",
+      "packages/frontier-localnet/test/signing.localnet.mjs",
+      "packages/frontier-localnet/src/harness.localnet.ts",
+      "packages/frontier-gates/src/keys.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G8-r4-003",
+    "statusSource": "docs/audit/R4-REVIEW-G8-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "coverage-gap",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G8-r4-003.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#3-a37--exact-display-scope-network-replay-and-keys",
+    "requiredFollowup": "Require qualified wallet/host and isolated runtime retention audit, including abnormal termination and diagnostics; keep application versus infrastructure scope distinct."
   }
 ]

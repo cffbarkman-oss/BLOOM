@@ -187,5 +187,45 @@
     "synthetic": true,
     "reviewer": "GPT-6.2 Sol",
     "limitation": "Executable synthetic settlement, static constraints and fixed-vector agreement; canonical policy, independent funding, authority, exact paired deployment and authenticated F4/F5 rights/recovery remain open. R4-G7b-r4-001/003."
+  },
+  {
+    "id": "R3-G3-002",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#1-a36--non-vacuity-and-process-recovery",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Independent bounded process-checkpoint review, nonzero one-winner witnesses and synthetic fixture oracle; full race/fault matrix, selected store and independent acknowledged-head evidence missing. R4-G8-r4-001."
+  },
+  {
+    "id": "R3-G5-004",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#2-torn-record-evidence",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Bounded process recovery and sampled torn-frame refusal; complete selected-store restart, independently authenticated latest head and representative group integrity evidence remain missing. R4-G8-r4-001/002."
+  },
+  {
+    "id": "R3-G8-001",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#3-a37--exact-display-scope-network-replay-and-keys",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Concrete scripted receipt review and exact returned-message controls improve prior hash-only evidence; no independent actual device/user-display, custody, host or runtime qualification. R4-G8-r4-003."
+  },
+  {
+    "id": "R3-G8-002",
+    "verdict": "not reviewable: shared durable wallet authorization and recovery evidence",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#4-r3-g8-002--single-fixture-reservation",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "A36 independent synthetic F3/F5 process recovery does not integrate A37 single F9 slot with shared durable F3/F4 grant, physical-budget and obligation, lost-ack/exposure or finality evidence."
   }
 ]
