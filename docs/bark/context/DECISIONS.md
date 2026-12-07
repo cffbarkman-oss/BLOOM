@@ -150,6 +150,23 @@ Source: Charlie, 7 Dec 2026 22:29 and 22:33 Europe/Stockholm.
 - **Go Plus brake.** No Go key is reachable in the environment, so the usage endpoint is not polled. The runner detects OpenCode limit errors and pauses only the OpenCode pool until the reset (fallback 30 minutes).
 - Unchanged: not fully autonomous (the list is given by Charlie or T3), draft PRs only, Charlie merges, the 10-PR brake, devnet/localnet only.
 
+## Owner decisions 7 Dec 2026 23:15 — queue owner questions
+
+Source: Charlie, 7 Dec 2026 23:15 Europe/Stockholm. He accepted the recommended option for every question Q2-Q13 in `~/code/bark-queue/proposals/2026-12-07/OWNER-QUESTIONS.md` (Q1, Q14 and Q15 were already done).
+
+- **Q2 (a), then (b):** keep the rule that queue items do not touch the generated documents that open PRs #11/#12 also change. Revisit (b) once #11/#12 are decided (T-7); not now.
+- **Q3 (a):** `docs/audit/protected-changes.md` is added to the areas of rf-ledger-curve, rf-programs-wallet, rf-execution and rf-messaging-gates, so the queue runs them one at a time on that file.
+- **Q4 (a):** protected-path follow-ups are released one at a time in the listed order. prot-01 and prot-02 are released now and keep their depends on the rf merges. The rest stay held; T3 releases each next one later.
+- **Q5 (b):** prot-03 and prot-04 (fee-adjacent validation) wait for the fees-01 report.
+- **Q6 (b):** new feature work goes to BLOOM after the bark-recon import. recovery-01 and devnet-02 stay held until the import.
+- **Q7 (a):** recovery-01 (Task 004 buy/sell recovery fixtures) is approved, Fable, after rf-execution merges, but built in BLOOM after the import (per Q6).
+- **Q8 (a):** the CLI defaults to devnet; mainnet reads need the explicit opt-in (`BARK_MAINNET_READ`). mainnet-01 stays gated by Q2/Q4.
+- **Q9 (a):** the wording for bark-recon's decision register is approved after decisions-01 lands.
+- **Q10 (a):** one unregistered holder's exact share is kept as a held lot bound to that holder; the rest is distributed. prot-09 stays gated by Q2/Q4.
+- **Q11 (a):** document the fee-mint limit of the liquidity-controller program now; the fee asset policy is decided together with the venue-exact qualification.
+- **Q12 (a):** gates-02 (CI for the on-chain programs) runs after #11 is folded. Whether it becomes a required check is decided later.
+- **Q13 (a):** the devnet end-to-end rehearsal uses 0% fees, as configuration only; capped wallet 5 SOL start, 10 SOL cap, no auto-top-up.
+
 ## From ChatGPT history (additive)
 
 Full table with quotes and statuses: [CHATGPT-HISTORY-DECISIONS.md](CHATGPT-HISTORY-DECISIONS.md).
