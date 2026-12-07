@@ -25,7 +25,7 @@ History: `docs/history/` holds the old overlays, Workflow V2 and the cutover. Hi
 - Pacing: stop starting batch lanes at 75% of weekly Claude usage and keep the rest for hard work and fixes. The old per-session limits no longer apply. There is no arbitrary execution-time ceiling.
 
 ## Models and review (same-model review, recorded as such)
-- Seats: PROMPTS, specs and CONTROL = Opus 5.5. Normal implementation and normal review = Sonnet 5.5 (high). Money, wallet and on-chain review = Fable 5.2 (xhigh), fallback Opus xhigh. Script triage with Haiku is proposed, not decided. A change to the table is an owner decision.
+- Seats: PROMPTS, specs and CONTROL = Opus 5.5. Normal implementation and normal review = Sonnet 5.5 (high; medium allowed for docs-only). Money, wallet and on-chain implementation = Fable 5.2 (high). Money, wallet and on-chain review = Fable 5.2 (xhigh), fallback Opus xhigh. xhigh is only for that fresh reviewer and for a fix round after a high-severity finding survives review. max is never used. Script triage with Haiku is proposed, not decided. A change to the table is an owner decision.
 - ROUTINE: self-review, CI and CONTROL.
 - STANDARD: one fresh reviewer session that is not the author (Sonnet 5.5, high).
 - CRITICAL (money, curve, fees, ledger, settlement, wallet or signing, authority, on-chain programs, auth or security): two fresh sessions independent of the author (Fable 5.2 xhigh for money, wallet and on-chain, or Opus xhigh as fallback, plus a second session), money checks written separately from the implementer session (test-only), CONTROL, and Charlie's named sign-off.

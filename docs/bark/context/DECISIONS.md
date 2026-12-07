@@ -2,6 +2,8 @@
 
 Binding for every pipeline seat. Newer owner messages supersede older rows when they conflict. Times are Europe/Stockholm.
 
+How Charlie records new decisions: Charlie tells T3 (his Grok Bot orchestrator) in chat; T3 adds a dated entry here via draft PR and syncs the netcup live copy the same day; one-off task details may go in a T3 Code prompt, but anything that should outlive the session goes here.
+
 ## Standing engineering rules
 
 | Date | Decision | Reason / source |
@@ -100,6 +102,16 @@ Source: Charlie's answers to the BLOOM-rules questions of 7 Dec 2026 17:26, afte
 | 6 | **Uninstall the CONTROL GitHub App** (id 5541072) after archiving, and remove its ruleset bypass. Netcup T3 is the CONTROL seat. |
 
 Effects on earlier rows (newest wins): the "Do not close stale PRs" row is replaced by decision 5; "Do not use CONTROL App credentials" is now moot after decision 6; the "No custody, live trading, signing" row now carries the capped devnet-wallet exception and keeps the ban for mainnet and real funds; the AstraSol exclusion is replaced by decision 1 (Bark still does not read or run AstraSol code unless Charlie assigns a task that names it); the 4 Dec "Pro session" pacing stays replaced by the Ultra routing rule and the 75% lane-start limit. Product, money-path and mainnet decisions are not changed by this record.
+
+## Owner decision 7 Dec 2026 19:05 (effort routing to save usage)
+
+Source: Charlie asked T3 to research effort levels and recommend a change (t108u). This record is the routing that follows that research.
+
+Fable 5.2 implements money, wallet and on-chain batches at **high** effort. **xhigh** is only for the fresh money/wallet/on-chain reviewer and for a fix round after a high-severity finding survives review. Sonnet 5.5 **high** for normal implementation and review (medium allowed for docs-only). **max** is never used.
+
+Basis: public benchmarks show xhigh uses about 2.3x medium output tokens versus about 1.3x for high.
+
+Effects on earlier rows (newest wins): the 17:26 models table still names the seats, but Fable implementers use high, not xhigh. Review of money, wallet and on-chain work stays Fable 5.2 xhigh (Opus xhigh fallback).
 
 ## From ChatGPT history (additive)
 
