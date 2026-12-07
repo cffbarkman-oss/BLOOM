@@ -35,10 +35,7 @@ const CANONICAL_POOL_INDEX = 0;
 
 /** The pump program's pool authority for a mint: seeds ("pool-authority", mint). */
 function pumpPoolAuthority(mint: PublicKey): string {
-  return findProgramAddress(
-    [new TextEncoder().encode(POOL_AUTHORITY_SEED), mint.toBytes()],
-    PUMP_PROGRAM_ID,
-  ).address.toBase58();
+  return findProgramAddress([POOL_AUTHORITY_SEED, mint.toBytes()], PUMP_PROGRAM_ID).address.toBase58();
 }
 
 /**
