@@ -770,7 +770,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `docs/api-changelog.md`, `docs/openapi.json` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `docs/openapi.json` |
 | [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `docs/api-reference.md`, `docs/openapi.json`, `packages/integration/test/fixtures/api-docs-examples.synthetic.json` |
-| [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md` |
+| [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `PR-ROUND3.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `WAVE4-REVIEW-CHECKLIST.md`, `WAVE4-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md`, `wave4-131-wave4-consolidation.md` |
 | [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `packages/i18n/locales/en.json`, `packages/i18n/locales/sv.json` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `labels.jsonl` |
