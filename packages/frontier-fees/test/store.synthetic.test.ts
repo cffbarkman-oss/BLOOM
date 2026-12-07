@@ -3,6 +3,7 @@ import test from "node:test";
 import { priceTerms } from "../src/terms.js";
 import { consumeConsent } from "../src/consent.js";
 import { InMemorySerializableStore, reviewQuote, consentPolicy, clock, fixture, grant, request, sheet } from "./fixtures.synthetic.js";
+import { runRefusalMatrix } from "./refusal.synthetic.js";
 import { runStoreContract } from "./store-contract.synthetic.js";
 
 test("one-use and shared source races against the store contract", async () => {
@@ -175,7 +176,8 @@ test("conflict recovery preserves explicit and unknown provenance", async () => 
   await assert.rejects(restarted.commitReservation(request(historicalGrants[1])), /disputed/);
 });
 
-test("every scalar in the synthetic V1 review input binds the original digest", () => {
+test("every scalar in the synthetic V1 review input binds the original digest", async t => {
+  await runRefusalMatrix(t);
   const { review } = grant("binding");
   const input = { quote: review.quote, scope: review.scope, terms: review.terms };
   function copyFields(value: unknown): unknown {

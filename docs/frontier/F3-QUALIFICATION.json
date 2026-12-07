@@ -6,6 +6,9 @@
     {"scope": "recon cutover", "required": "Grant packages/launch/test/fee-basis.synthetic.test.ts and authorize updating the registered AUD-050 characterization. Retire the bare-bigint collected-fee contract and migrate its callers."},
     {"scope": "fee sheet", "required": "An approved sheet identifying notional rates, Bark's service allocation and destination. The 0.68% gross planning rate is provisional."},
     {"scope": "oracle comparison", "required": "Compare the independent wave4-137 and wave4-139 oracle results after rebase."},
-    {"scope": "review", "required": "Two independent reviewers including one non-GPT reviewer, plus qualified named human review of the fund-moving boundary."}
+    {"scope": "binding qualification", "finding": "R3-G3-001", "required": "Independent reproduction of canonical bytes and mutation outcomes against approved V2 schemas, including F6 native and F9 authority witnesses."},
+    {"scope": "operational store", "finding": "R3-G3-002", "required": "Select database, driver and isolation configuration. Establish exact integer and privilege semantics, a durable monotonic anchor and acknowledged-write recovery across host failure. Q08 selects package placement only."},
+    {"scope": "history qualification", "finding": "R3-G3-002", "required": "Independently compare Table D prefixes, receipt permutations and six durable fault windows on the selected database. Run 2, 10 and 100 independent workers for 100 repetitions, including sponsor and resource aliases."},
+    {"scope": "review", "required": "Two independent reviewers including one non-GPT reviewer, plus Sol review after rebase and qualified named human review of fund-moving, authority and recovery boundaries."}
   ]
 }

@@ -18,27 +18,33 @@ const funds = grants[0].review.gross.map(d => ({ ...d, units: 65n }));
 const policy = ledger.policy();
 const now = () => 1n;
 
-export async function recover(dir, expectedHashes = []) {
+async function readFrames(dir, expectedHashes) {
   const count = (await readdir(dir)).filter(name => /^\d+\.synthetic\.frame$/.test(name)).length;
-  const ids = [], outcomes = [], hashes = [], chunks = [];
-  let tail;
+  const frames = [], hashes = [];
   for (let seq = 0; seq < count; seq++) {
     const bytes = await readFile(framePath(dir, seq));
     assert.equal(bytes.at(-1), 10, "torn frame");
     const { checksum, body } = JSON.parse(bytes);
     assert.equal(hash(body), checksum, "frame integrity");
-    tail = decode(body);
-    assert.equal(tail.parent, hashes.at(-1) ?? null);
-    assert.equal(tail.seq, seq);
-    assert.equal(tail.synthetic, true);
-    assert.equal(tail.profile, "test");
-    assert.ok(!ids.includes(tail.id));
+    const frame = decode(body);
+    assert.equal(frame.parent, hashes.at(-1) ?? null);
+    assert.equal(frame.seq, seq);
+    assert.equal(frame.synthetic, true);
+    assert.equal(frame.profile, "test");
     hashes.push(checksum);
-    ids.push(tail.id);
-    outcomes.push(tail.outcomes);
-    chunks.push(tail.delta);
+    frames.push(frame);
   }
   assert.deepEqual(hashes.slice(0, expectedHashes.length), expectedHashes, "acknowledged prefix missing or changed");
+  return { frames, hashes };
+}
+
+export async function recover(dir, expectedHashes = []) {
+  const { frames, hashes } = await readFrames(dir, expectedHashes);
+  const ids = frames.map(frame => frame.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const outcomes = frames.map(frame => frame.outcomes);
+  const chunks = frames.map(frame => frame.delta);
+  const tail = frames.at(-1);
   const store = new fees.InMemorySerializableStore([...grants, oversized], funds, fees.clock);
   if (tail) store.restore(tail.consent.snapshot, tail.consent.anchor);
   const bytes = Buffer.from(chunks.join(""));
@@ -87,6 +93,29 @@ async function workload(state, id, size) {
   return outcomes;
 }
 
+async function publish(dir, seq, body, hook) {
+  const data = Buffer.from(JSON.stringify({ ...fees.fixture, checksum: hash(body), body }) + "\n");
+  const tmp = join(dir, randomUUID() + ".synthetic.stage");
+  const fd = await open(tmp, "wx");
+  try {
+    const split = Math.floor(data.length / 2);
+    await fd.writeFile(data.subarray(0, split));
+    await hook("partial");
+    await fd.writeFile(data.subarray(split));
+    await fd.sync();
+  } finally { await fd.close(); }
+  try {
+    await link(tmp, framePath(dir, seq));
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    await unlink(tmp);
+    return false;
+  }
+  await hook("published");
+  await unlink(tmp);
+  return true;
+}
+
 export async function transact(dir, id, size, hook) {
   for (;;) {
     const state = await recover(dir);
@@ -97,25 +126,7 @@ export async function transact(dir, id, size, hook) {
     const seq = state.ids.length;
     const body = encode({ ...fees.fixture, seq, parent: state.hashes.at(-1) ?? null, id, outcomes,
       consent: state.store.checkpoint(), head: cp.head, delta: cp.bytes.subarray(state.byteLength).toString() });
-    const data = Buffer.from(JSON.stringify({ ...fees.fixture, checksum: hash(body), body }) + "\n");
-    const tmp = join(dir, randomUUID() + ".synthetic.stage");
-    const fd = await open(tmp, "wx");
-    try {
-      const split = Math.floor(data.length / 2);
-      await fd.writeFile(data.subarray(0, split));
-      await hook("partial");
-      await fd.writeFile(data.subarray(split));
-      await fd.sync();
-    } finally { await fd.close(); }
-    try {
-      await link(tmp, framePath(dir, seq));
-    } catch (error) {
-      if (error.code !== "EEXIST") throw error;
-      await unlink(tmp);
-      continue;
-    }
-    await hook("published");
-    await unlink(tmp);
+    if (!await publish(dir, seq, body, hook)) continue;
     return "committed";
   }
 }
@@ -177,4 +188,52 @@ export function verify(state, expectedIds, expectedSizes) {
     assert.equal(total, expected);
   }
   return hash(encode([state.store.checkpoint(), snap, state.hashes]));
+}
+
+// A refused valid-time sample can advance the watermark. Publish that state
+// before reporting the refusal, just as a successful reservation is published.
+async function applyFee(store, command, time) {
+  time.now = command.now;
+  try {
+    if (command.receipt) {
+      store.reconcile(command.receipt);
+      return { result: "reconciled" };
+    }
+    return { result: await store.commitReservation(command.request) };
+  } catch (error) {
+    return { refusal: error.message };
+  }
+}
+
+export async function recoverFees(dir, args, expectedHashes = [], prefixLength = 0) {
+  const { frames, hashes } = await readFrames(dir, expectedHashes);
+  const time = fees.clock();
+  const store = new fees.InMemorySerializableStore(args.grants, args.balances, () => time);
+  assert.ok(Number.isSafeInteger(prefixLength) && prefixLength >= 0 && prefixLength <= frames.length);
+  if (prefixLength) {
+    const { snapshot, anchor } = frames[prefixLength - 1].consent;
+    store.restore(snapshot, anchor);
+  }
+  for (const frame of frames.slice(prefixLength)) {
+    assert.deepEqual(await applyFee(store, frame.command, time), frame.outcome);
+    assert.equal(store.checkpoint().anchor, frame.consent.anchor);
+  }
+  return { store, hashes, time };
+}
+
+export async function feeTransaction(dir, args, command, hook = async () => {}) {
+  for (;;) {
+    const { store, hashes, time } = await recoverFees(dir, args);
+    await hook("read");
+    const prior = store.checkpoint().anchor;
+    const outcome = await applyFee(store, command, time);
+    const consent = store.checkpoint();
+    if (consent.anchor !== prior) {
+      const seq = hashes.length;
+      const body = encode({ ...fees.fixture, seq, parent: hashes.at(-1) ?? null, command, outcome, consent });
+      if (!await publish(dir, seq, body, hook)) continue;
+    }
+    if (outcome.refusal) throw Error(outcome.refusal);
+    return outcome.result;
+  }
 }

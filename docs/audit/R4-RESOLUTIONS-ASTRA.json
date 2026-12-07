@@ -99,5 +99,26 @@
       "docs/handoff/astra-A42-f1-property-floor.md"
     ],
     "commit": "self"
+  },
+  {
+    "id": "R3-G3-001",
+    "status": "partially fixed: approved V2 schema and independent binding qualification outstanding",
+    "evidence": [
+      "packages/frontier-fees/src/quote.ts",
+      "packages/frontier-fees/test/refusal.synthetic.ts",
+      "packages/frontier-fees/README.md",
+      "docs/frontier/F3-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G3-002",
+    "status": "partially fixed: selected-store qualification and independent history review outstanding",
+    "evidence": [
+      "scripts/frontier/store-durability.synthetic.test.mjs",
+      "scripts/frontier/store-durability.synthetic.mjs",
+      "docs/frontier/F3-QUALIFICATION.json"
+    ],
+    "commit": "self"
   }
 ]

@@ -57,7 +57,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/frontier-compliance](docs/packages/frontier-compliance/README.md) | Scoped terms acceptance and retention review for synthetic F14 qualification. | @bark/frontier-gates, @bark/compliance, @bark/community, @bark/market |
 | [@bark/frontier-curve](docs/packages/frontier-curve/README.md) | Test-profile final-fill parity and synthetic integer comparisons. | @bark/frontier-gates |
 | [@bark/frontier-e2e](docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | @bark/frontier-gates |
-| [@bark/frontier-fees](docs/packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance |
+| [@bark/frontier-fees](packages/frontier-fees) | Synthetic fee waterfalls and atomic one-use consent reservations. | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance |
 | [@bark/frontier-gates](docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | @bark/frontier, @bark/solana |
 | [@bark/frontier-ledger](docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance |
 | [@bark/frontier-liquidity](docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | @bark/frontier-gates, @bark/solana |

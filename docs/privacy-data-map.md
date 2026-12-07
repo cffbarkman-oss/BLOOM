@@ -728,7 +728,7 @@ footprint.
 | `nonstore` | `packages/frontier-curve/src/engine.ts` | `c12963d167bc7a84-dee6cddb296439bc-51d7fc245dccdc1e-b16e9d412d80501b` |
 | `nonstore` | `packages/frontier-curve/src/policy.ts` | `d1efcc5525faf4d7-167295173a993996-66224e028ad1acd9-1a50d86c08989c18` |
 | `nonstore` | `packages/frontier-curve/src/model.synthetic.ts` | `a82bdfd4b3c72b40-9a7c59e484b2b07f-a28701c19799b586-fc019213ebe5cb9f` |
-| `execution, ledger` | `scripts/frontier/store-durability.synthetic.mjs` | `0bc9e8db5c19ad9c-d2521beb575d2498-87bbc280310362b9-499284b4f81d953a` |
+| `execution, ledger` | `scripts/frontier/store-durability.synthetic.mjs` | `87be49fc674b42b3-0e45990908a407f7-0ad43a153b173319-32f0836293bb2dc4` |
 | `execution, ledger` | `scripts/frontier/store-worker.synthetic.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `scripts/frontier/sdk-quotes.synthetic.mjs` | `08053814e4492351-dc4d04e14f107e75-ca4b693574977c95-35ed35548657353f` |
 | `nonstore` | `scripts/frontier/blocking-questions.mjs` | `53b8d09f4a2ea90b-906c019364f7f747-2efce566097ebcb0-28c7b617a189110e` |
