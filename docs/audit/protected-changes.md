@@ -272,3 +272,5 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-wallet/ | 6a5de5ec59d2fdabb17d372f55b172769c706e34914b9fb6ccedfafb06e69aa4 | self | A71 synthetic wallet port and display-bound consent contract | frontier review: pending |
 | whole:packages/frontier-curve/ | 69a53f5276784e2f3110a6a3152f285041845edec37c59ab2c8261dcc8e790a8 | self | A42 per-seed F1 property coverage and reserve floor optimality | frontier review: pending |
 | whole:packages/frontier-fees/ | 8db8078440a15b771664e081fb25d81537146489ffdb7fcf91d95a99c09fde34 | self | A43 fee consent refusal matrix and recovery binding | frontier review: pending |
+| whole:packages/frontier-e2e/ | f52ca96b134604c36cdfb190820099c7405bb0a6e1f97b46110f8dea097e1fa8 | self | A45 synthetic guard and composition contracts | frontier review: pending |
+| whole:packages/frontier-reconcile/ | 34fd79a3dccbf8992e83c7728d3839e6a7b7c0a486300cb2aeda3d8b22dc87a0 | self | A45 synthetic guard and composition contracts | frontier review: pending |

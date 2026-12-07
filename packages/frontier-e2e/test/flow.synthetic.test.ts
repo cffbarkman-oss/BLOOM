@@ -1,11 +1,11 @@
-import test from "node:test";
+import test, { describe } from "node:test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
-import { balanceHistory, checkHistory } from "./history.synthetic.js";
+import { balanceHistory, checkHistory, lane, serializeHistory, importHistory, projectClaim } from "./history.synthetic.js";
 import { createTestEngine, ExactRationalPolicy, ConservativeIntegerPolicy, adapters, digest, fees, Journal, ledger, migration, minimumGross, paths, Q, reconciliation as f4 } from "#ports";
 
 if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
@@ -44,7 +44,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
   fund(quote, { payer: 10000n, curve: 0n, service: 0n, creator: 0n, restricted: 0n, lp: 0n, "fee-vault": 0n,
     pool: 0n, "quote-fee": 0n, "dest-Alice": 0n, "dest-Bob": 0n });
   fund(networkCost, { operator: 8n, network: 0n });
-  const scope = { project, path, column: column === "adapter" ? column : column.name };
+  const scope = { ...lane, project, path, column: column === "adapter" ? column : column.name };
   const history = balanceHistory(genesis, scope);
   function predict() {
     if (column === "adapter") {
@@ -241,8 +241,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     assert.ok(settled?.synthetic && settled.project === project && settled.spendableCredit === earning.amount);
     assert.equal(settled.sourceDebit, settled.spendableCredit);
     history.record("claim", [{ from: settled.source, to: settled.destination, asset: quote, amount: settled.sourceDebit }]);
-    checkHistory(genesis, history.snapshot(), scope);
-    return Object.freeze({ ...label, project: settled.project, amount: settled.spendableCredit, status: "synthetic" as const });
+    return projectClaim(genesis, history.snapshot(), scope);
   }
   async function consentStage() {
     if (journal.state(project) !== "draft") return;
@@ -434,4 +433,39 @@ test("package root and internal synthetic ports fail closed outside test", () =>
     assert.equal(p.status, 1);
     assert.match(p.stderr, /OwnerDecisionPending/);
   }
+});
+
+describe("Detached composition boundaries", () => {
+  test("a detached synthetic snapshot refuses a non-synthetic import sink", async () => {
+    const s = simulation("dbc-damm", ExactRationalPolicy);
+    await s.run();
+    const destination = { ...s.scope, synthetic: false, profile: "devnet", lane: "rpc" };
+    assert.throws(() => checkHistory(s.genesis, s.history.snapshot(), destination), /synthetic sink required/);
+  });
+
+  test("every detached flow boundary retains its lane through serialization, import and status projection", async () => {
+    for (const path of paths) for (const column of columns) {
+      const s = simulation(path, column);
+      const status = await s.run();
+      const frames = s.history.snapshot();
+      for (let length = 1; length <= frames.length; length++) {
+        const prefix = frames.slice(0, length);
+        const wire = serializeHistory(s.genesis, prefix, s.scope);
+        const restored = importHistory(s.genesis, wire, s.scope);
+        assert.deepEqual(restored, prefix);
+        if (length === frames.length) assert.deepEqual(projectClaim(s.genesis, restored, s.scope), status);
+        else assert.throws(() => projectClaim(s.genesis, restored, s.scope), /unknown stage/);
+        for (const patch of [{ synthetic: false }, { profile: "localnet" }, { profile: "devnet" },
+          { profile: "mainnet" }, { lane: "recorded" }, { lane: "rpc" }, { lane: undefined }]) {
+          const destination = Object.assign({}, s.scope, patch) as typeof s.scope;
+          assert.throws(() => serializeHistory(s.genesis, prefix, destination), /synthetic sink required/);
+          assert.throws(() => importHistory(s.genesis, wire, destination), /synthetic sink required/);
+          assert.throws(() => projectClaim(s.genesis, restored, destination), /synthetic sink required/);
+          const foreign = JSON.parse(wire);
+          Object.assign(foreign[length - 1], patch);
+          assert.throws(() => importHistory(s.genesis, JSON.stringify(foreign), s.scope));
+        }
+      }
+    }
+  });
 });

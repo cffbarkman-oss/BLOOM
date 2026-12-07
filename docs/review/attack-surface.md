@@ -690,6 +690,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs) | `docs`, `docs/research/bark-map.md` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `../config/forbidden-source-allowlist.json` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `ASSUMPTIONS.md`, `GATES.md`, `assumptions.json`, `decisions.json`, `fees-and-consent.md`, `gates.json`, `owner/decisions.json` |
+| [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs) | `../docs/frontier/F4-QUALIFICATION.json` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `INDEX.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/STATUS.md` |
 | [scripts/frontier-todos.mjs](../../scripts/frontier-todos.mjs) | `audit/FIX-STATUS.md`, `docs/frontier-todos.md`, `frontier/anti-snipe-mev.md`, `frontier/claims-ledger.md`, `frontier/compliance.md`, `frontier/curve-engine-and-final-fill.md`, `frontier/fees-and-consent.md`, `frontier/liquidity-controller-and-lp-locks.md`, `frontier/meteora-raydium-transactions.md`, `frontier/migration.md`, `frontier/onchain-settlement.md`, `frontier/reconciliation.md`, `frontier/ui.md`, `frontier/wallet-signing.md` |
 | [scripts/frontier/blocking-questions.mjs](../../scripts/frontier/blocking-questions.mjs) | `BLOCKING-QUESTIONS.md`, `owner/decisions.json` |
@@ -1255,7 +1256,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `JSON.parse`, `JSON.stringify`, `URL`, `scanSource`, `validateSourceApprovals` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `JSON.parse`, `json` |
 | [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs) | `JSON.stringify` |
-| [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/frontier-status.mjs](../../scripts/frontier-status.mjs) | `parseAssumptions`, `parseHandoff`, `parseHistory` |
 | [scripts/frontier/blocking-questions.mjs](../../scripts/frontier/blocking-questions.mjs) | `JSON.parse`, `URL` |
 | [scripts/frontier/corpus-lane.recorded.mjs](../../scripts/frontier/corpus-lane.recorded.mjs) | `BigInt`, `Buffer.from`, `JSON.parse`, `URL` |

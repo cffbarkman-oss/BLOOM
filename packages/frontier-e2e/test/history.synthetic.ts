@@ -8,12 +8,18 @@ export const boundaries = ["curve", "quote", "initial-funding", "publish-curve",
 type Stage = typeof boundaries[number];
 type Transfer = { asset: string; from: string; to: string; amount: bigint };
 type Balance = { asset: string; account: string; opening: bigint; closing: bigint };
-type Scope = { project: string; path: string; column: string };
+type Sink = { synthetic: boolean; profile: string; lane: string };
+type Scope = Sink & { project: string; path: string; column: string };
 export type Frame = typeof lane & Scope & { stage: Stage; balances: Balance[]; movements: readonly Transfer[] };
 const key = (account: string, asset: string) => JSON.stringify([account, asset]);
 
+function syntheticSink(sink: Sink): asserts sink is typeof lane {
+  assert.ok(sink?.synthetic === true && sink.profile === "test" && sink.lane === "synthetic", "synthetic sink required");
+}
+
 // Replay from the explicit, fixture-funded genesis. An absent account is unknown.
 export function checkHistory(genesis: readonly Balance[], history: readonly Frame[], scope: Scope, complete = true) {
+  syntheticSink(scope);
   const values = new Map(genesis.map(b => [key(b.account, b.asset), b.closing]));
   assert.equal(values.size, genesis.length);
   if (complete) assert.equal(history.length, boundaries.length, "unknown stage");
@@ -63,7 +69,7 @@ export function balanceHistory(genesis: Balance[], scope: Scope) {
         sum + (m.to === account ? m.amount : 0n) - (m.from === account ? m.amount : 0n), opening);
       return { account, asset, opening, closing };
     });
-    const frame = { ...lane, ...scope, stage, balances, movements: structuredClone(movements) };
+    const frame = { ...scope, ...lane, stage, balances, movements: structuredClone(movements) };
     if (frames[index]) assert.deepEqual(frame, frames[index], "changed replay");
     else {
       checkHistory(genesis, [...frames, frame], scope, false);
@@ -71,4 +77,30 @@ export function balanceHistory(genesis: Balance[], scope: Scope) {
     }
   }
   return { record, snapshot: () => structuredClone(frames), coverage: () => frames.length === boundaries.length ? "complete" : "unknown" };
+}
+
+// Only the three monetary fields use decimal strings on the snapshot wire.
+export function serializeHistory(genesis: Balance[], frames: Frame[], sink: Scope) {
+  checkHistory(genesis, frames, sink, false);
+  return JSON.stringify(frames, (_, value) => typeof value === "bigint" ? value.toString() : value);
+}
+
+export function importHistory(genesis: Balance[], wire: string, sink: Scope): Frame[] {
+  syntheticSink(sink);
+  const frames = JSON.parse(wire, (field, value) => {
+    if (!["opening", "closing", "amount"].includes(field)) return value;
+    assert.ok(typeof value === "string" && /^(0|[1-9][0-9]*)$/.test(value), "invalid wire amount");
+    return BigInt(value);
+  });
+  assert.ok(Array.isArray(frames), "invalid snapshot");
+  checkHistory(genesis, frames, sink, false);
+  return frames;
+}
+
+export function projectClaim(genesis: Balance[], frames: Frame[], sink: Scope) {
+  checkHistory(genesis, frames, sink);
+  const claim = frames.at(-1)!;
+  assert.equal(claim.movements.length, 1, "expected one claim delivery");
+  return Object.freeze({ synthetic: true, profile: "test", project: claim.project,
+    amount: claim.movements[0].amount, status: "synthetic" } as const);
 }
