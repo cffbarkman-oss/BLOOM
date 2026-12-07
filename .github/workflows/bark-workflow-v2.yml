@@ -5,7 +5,7 @@ permissions:
 jobs:
   workflow-contract:
     name: Bark workflow contract and handoff
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -27,7 +27,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_bark_source_history.py' -v
   accepted-runtime-contracts:
     name: Bark accepted runtime contracts
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
