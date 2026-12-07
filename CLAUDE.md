@@ -35,10 +35,10 @@ History: `docs/history/` holds the old overlays, Workflow V2 and the cutover. Hi
 - Pacing: stop starting batch lanes at 75% of weekly Claude usage and keep the rest for hard work and fixes. The old per-session limits no longer apply. There is no arbitrary execution-time ceiling.
 
 ## Models and review (same-model review, recorded as such)
-- Seats: PROMPTS, specs and CONTROL = Opus 5.5. Normal implementation and normal review = Sonnet 5.5 (high). Money, wallet and on-chain review = Fable 5.2 (xhigh), fallback Opus xhigh. Script triage with Haiku is proposed, not decided. A change to the table is an owner decision.
+- Seats: PROMPTS, specs and CONTROL = Opus 5.5. Normal implementation and normal review = Sonnet 5.5 (high; medium allowed for docs-only). Money, wallet and on-chain implementation and review = Fable 5.2 (high), fallback Opus 5.5 high. All Claude work, including fix rounds, runs at high. xhigh and max are not used. Script triage with Haiku is proposed, not decided. A change to the table is an owner decision.
 - ROUTINE: self-review, CI and CONTROL.
 - STANDARD: one fresh reviewer session that is not the author (Sonnet 5.5, high).
-- CRITICAL (money, curve, fees, ledger, settlement, wallet or signing, authority, on-chain programs, auth or security): two fresh sessions independent of the author (Fable 5.2 xhigh for money, wallet and on-chain, or Opus xhigh as fallback, plus a second session), money checks written separately from the implementer session (test-only), CONTROL, and Charlie's named sign-off.
+- CRITICAL (money, curve, fees, ledger, settlement, wallet or signing, authority, on-chain programs, auth or security): two fresh sessions independent of the author (Fable 5.2 high for money, wallet and on-chain, or Opus 5.5 high as fallback, plus a second session), money checks written separately from the implementer session (test-only), CONTROL, and Charlie's named sign-off.
 - All review is Claude-only. It is recorded as same-model review and does not replace the outside audit at the real-funds gate.
 - A reviewer never reviews its own authorship. Fresh session per PR; no chat memory.
 - Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone. Money and security invariants override.

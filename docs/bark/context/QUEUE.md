@@ -1,12 +1,28 @@
 # Pipeline queue
 
-PROMPTS fills this file from [BACKLOG.md](BACKLOG.md). The runner (`/home/bark/bin/bark-queue`) launches independent `bark-pipeline` runs, at most **2** concurrent, each in a separate worktree. Pacing (7 Dec 2026): do not start a lane at or above 75% of weekly Claude usage; at most 3 lanes. (The runner script still has the old 60% Pro-session cap until T3 switches it.)
+PROMPTS fills this file from [BACKLOG.md](BACKLOG.md). The old BLOOM chart pipeline runner (`/home/bark/bin/bark-queue`) is retired; backend work now runs through `bqueue` (`/home/bark/code/bark-queue/`, see its HOWTO.md). Pacing (7 Dec 2026): do not start work at or above 75% of weekly Claude usage; at most 3 at once.
 
 > **PAUSED 7 Dec 2026 17:26 (Charlie): the chart UI work queue is paused after its running items finish.** UI comes later, after most backend work. No new chart/UI items are launched. Paused items are `held`; resume them only on Charlie's word.
 
 Status values: `queued` | `running` | `draft-pr` | `blocked` | `done` | `held`.
 
 Independence: two items may run in parallel only if they do not write the same files (in particular, do not pair two `chart-study/app.js` tasks).
+
+## Claim rule (owner decision 7 Dec 2026 20:18)
+
+This file is the shared to-do list for **every** session: T3, Charlie's T3 Code sessions and the `bqueue` runner.
+
+1. Before starting any item, read this file and the open PRs (`gh pr list -R cffbarkman-oss/<repo>`). Skip anything already claimed, or whose files an open PR touches.
+2. Claim it: add a row to the Claims table below, `| <id> | claimed | <who> <YYYY-MM-DD HH:MM> | <areas> | - |`, with areas as path prefixes. No two items may touch the same files at once.
+3. When finished, set the status to `done` and put the PR link in the last column. If you abandon it, set `released`.
+4. The `bqueue` runner does all of this by itself for the items it runs (see the generated block at the end).
+
+Brakes (same decision): no new queue starts while 10 or more queue-opened PRs are unmerged; no new starts while `~/code/bark-queue/STOP` exists (Charlie, or T3 on Charlie's word when weekly Claude usage passes about 75%).
+
+## Claims (manual)
+
+| Item | Status | Claimed by | Areas | PR / note |
+|---|---|---|---|---|
 
 ## Active
 
@@ -24,3 +40,9 @@ Independence: two items may run in parallel only if they do not write the same f
 | CH03-PCT | held | STANDARD | sol, opus | docs-only work | Percentage scale with honest missing/non-positive basis. | paused 7 Dec 2026 17:26 (UI queue paused after current items) |
 
 Held items from BACKLOG.md are not listed here on purpose.
+
+## Bark queue (bark-recon / BLOOM backend, run by `bqueue`)
+
+<!-- bqueue:begin -->
+_Generated at runtime by `bqueue` on netcup (live copy: /home/bark/bark-context/QUEUE.md). Not stored in git._
+<!-- bqueue:end -->
