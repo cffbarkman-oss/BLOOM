@@ -366,6 +366,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/openapi.mjs](../../scripts/openapi.mjs)
 - [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs)
 - [scripts/ops-status-metrics.synthetic.test.mjs](../../scripts/ops-status-metrics.synthetic.test.mjs)
+- [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs)
+- [scripts/oracle-diff.synthetic.test.mjs](../../scripts/oracle-diff.synthetic.test.mjs)
 - [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs)
 - [scripts/package-readmes.synthetic.test.mjs](../../scripts/package-readmes.synthetic.test.mjs)
 - [scripts/package-sections.mjs](../../scripts/package-sections.mjs)
@@ -591,6 +593,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs) | `writeFileSync(jsonOut)` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `writeFileSync(artifacts[0][0])` |
 | [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
+| [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `writeFileSync(path)` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `mkdirSync(new URL("../dist/", import.meta.url))`, `writeFileSync(REPORT_URL)` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `writeFileSync(path)` |
 | [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs) | `writeFileSync(target)` |
@@ -712,6 +715,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/migrations-check.mjs](../../scripts/migrations-check.mjs) | `_lowercase_slug.sql`, `packages/alerts/sql/0001_liquidity_state.sql`, `packages/alerts/sql/0002_engine_state.sql`, `packages/alerts/sql/0003_delivery_log.sql`, `packages/community/sql/0001_community_journal.sql`, `packages/community/sql/0002_preferences.sql`, `packages/community/sql/0003_social_domain.sql`, `packages/community/sql/0004_social_moderation.sql`, `packages/community/sql/0005_social_consent.sql`, `packages/evidence/sql/0001_evidence_snapshot.sql`, `packages/ledger/sql/0001_ledger_records.sql`, `packages/lifecycle/sql/0001_lifecycle_log.sql`, `packages/market/sql/0001_listing.sql`, `packages/market/sql/0002_search.sql`, `packages/market/sql/0003_private_watchlists.sql`, `packages/market/sql/0004_legacy_watchlists.sql`, `packages/messaging/sql/0001_messaging_domain.sql`, `packages/messaging/sql/0002_messaging_moderation.sql`, `packages/paper/sql/0001_paper_receipts.sql`, `packages/project/sql/0001_project.sql`, `packages/projection/sql/0001_projection_checkpoints.sql`, `packages/server/sql/0001_launchpad_idempotency.sql`, `packages/support/sql/0001_case_journal.sql` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `docs/api-changelog.md`, `docs/openapi.json`, `docs/surfaces.json`, `packages/api/package.json` |
 | [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs) | `../docs/programs.json`, `docs/frontier/STATUS.md` |
+| [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `../docs/audit/R4-ORACLE-DIFFS.json` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `docs/audit/protected-regions.json`, `package.json` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `../dist/perf-budgets-report.synthetic.json`, `../docs/perf-budgets.json` |
 | [scripts/plan-check.mjs](../../scripts/plan-check.mjs) | `docs/research/bark-map.md` |
@@ -1285,6 +1289,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/openapi-compat.mjs](../../scripts/openapi-compat.mjs) | `JSON.stringify` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs) | `.decode`, `Buffer.alloc`, `TextDecoder`, `URL`, `parseMaxAge` |
+| [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `JSON.stringify`, `URL` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `JSON.parse` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `BigInt`, `JSON.parse`, `JSON.stringify`, `URL`, `text`, `validateBudgets`, `validateMachine`, `validateReport` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
