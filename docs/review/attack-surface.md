@@ -1041,6 +1041,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-settlement/src/destination.localnet.ts](../../packages/frontier-settlement/src/destination.localnet.ts) | `JSON.stringify` |
 | [packages/frontier-solana/src/conduct.ts](../../packages/frontier-solana/src/conduct.ts) | `validateFees` |
 | [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments`, `decodeRaydiumInstruction` |
+| [packages/frontier-solana/src/launchlab-layout.ts](../../packages/frontier-solana/src/launchlab-layout.ts) | `Buffer.from` |
 | [packages/frontier-solana/src/measurement.ts](../../packages/frontier-solana/src/measurement.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `validateReportProvenance`, `validateWindowProvenance` |
 | [packages/frontier-wallet/src/gate.ts](../../packages/frontier-wallet/src/gate.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-wallet/src/proof.ts](../../packages/frontier-wallet/src/proof.ts) | `BigInt`, `Buffer.from` |
@@ -1261,7 +1262,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/devnet-wallet.mjs](../../scripts/frontier/devnet-wallet.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/f15-calibration.synthetic.mjs](../../scripts/frontier/f15-calibration.synthetic.mjs) | `JSON.stringify` |
 | [scripts/frontier/f2-parity.synthetic.mjs](../../scripts/frontier/f2-parity.synthetic.mjs) | `JSON.stringify` |
-| [scripts/frontier/launchlab-observed.mjs](../../scripts/frontier/launchlab-observed.mjs) | `.json`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
+| [scripts/frontier/launchlab-observed.mjs](../../scripts/frontier/launchlab-observed.mjs) | `.json`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `.json`, `BigInt`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `URL` |

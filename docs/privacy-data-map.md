@@ -719,7 +719,8 @@ footprint.
 | `ledger` | `packages/frontier-ledger/src/alerts.synthetic.ts` | `95687076faee85fd-ea870085b45996a0-cf1a7bf610dd3f59-4df6b91e61b4e7ad` |
 | `ledger` | `packages/frontier-ledger/src/session.ts` | `0dd2334f1abe649c-58f2fc988b64a87c-5380cff66317eefe-6a5bee893999c905` |
 | `nonstore` | `packages/frontier-solana/src/conduct.ts` | `d5da80da484cb4ba-ebd3757f4a02bb1f-e0bc691c5aa99256-45750d47fe0aa0b2` |
-| `nonstore` | `packages/frontier-solana/src/instruction-data.ts` | `9ad5b29549c4f966-63238e90e8e65d34-fe2432d99528d9f8-ff2cd1654d58e51c` |
+| `nonstore` | `packages/frontier-solana/src/instruction-data.ts` | `d9a901241c891530-6f39641cdcdc8249-f6a81fa8543a04bb-dbf33e0f428e96f0` |
+| `nonstore` | `packages/frontier-solana/src/launchlab-layout.ts` | `a5d84a4f24362795-8edbde8e50de109c-aa94d17e1bc2d9be-0792dc910efdac30` |
 | `nonstore` | `packages/frontier-solana/src/measurement.ts` | `c8619d766614bf1e-292c001a29199dc8-9a83cccd5f32c30e-63ea309f1d4de807` |
 | `execution` | `packages/frontier-wallet/src/reservation.ts` | `f482ad9b649fa0ec-6cd5867e26d590b3-9ff0e68e84893e46-ba47a2b32914d6f2` |
 | `execution` | `packages/frontier-wallet/src/session.ts` | `2c45e8efe1e8b03c-ef291859c8294f00-4b956a5516d933f3-29b1fe6d47f28b84` |
@@ -735,7 +736,7 @@ footprint.
 | `nonstore` | `scripts/frontier-ledger-kit.synthetic.mjs` | `1d38c77e237aadb8-a15817b50adc3ede-49e2f8c2d46b3636-81a2fe7e7677b65e` |
 | `nonstore` | `scripts/frontier-ledger-properties.mjs` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
 | `nonstore` | `scripts/frontier/corpus-lane.recorded.mjs` | `b223fd4ac873a462-7f44d232d9fba563-73b6f7148a5a42f8-8f28b341ce1d3a58` |
-| `nonstore` | `scripts/frontier/launchlab-observed.mjs` | `cdfe5338abe7a213-808833df959ab3b3-ed305800c5856ccd-b0e2317934ddf178` |
+| `nonstore` | `scripts/frontier/launchlab-observed.mjs` | `205f6a292af760ff-2a62f2d634f60183-f7b62ff1c34e91ff-673fc8e58ef44ed0` |
 | `nonstore` | `scripts/frontier/meteora-diff.mjs` | `aec2361c408fb2f0-6c6042294fa682f4-9a2ceeb9f3a40681-c149f957e82cda95` |
 | `nonstore` | `scripts/frontier/meteora-probe.mjs` | `4d1500257dff7dea-e3499a8c466cd7e5-3cd7519530dfec61-037048cd4fbecf74` |
 | `nonstore` | `scripts/frontier/devnet-meteora.mjs` | `f8c14bb9ce24b24d-fecda5acdad7d7b4-4d5a2bdef2705fe7-858441f099b06366` |

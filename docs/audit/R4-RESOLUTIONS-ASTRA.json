@@ -78,5 +78,16 @@
       "docs/frontier/Q14-ALERTS.md"
     ],
     "commit": "self"
+  },
+  {
+    "id": "R3-G7a-002",
+    "status": "partially fixed: deployment binding, remaining field and swap witnesses, independent reproduction and named human review outstanding",
+    "evidence": [
+      "docs/frontier/F6-LAUNCHLAB-OBSERVED.md",
+      "docs/frontier/F6-LAUNCHLAB-QUALIFICATION.json",
+      "packages/frontier-solana/test/launchlab-layout.recorded.test.ts",
+      "packages/frontier-solana/test/launchlab-layout.synthetic.test.ts"
+    ],
+    "commit": "self"
   }
 ]
