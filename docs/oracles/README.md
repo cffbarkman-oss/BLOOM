@@ -19,15 +19,25 @@ neither native parity nor economic qualification.
 | `compare` | Same §4, Configuration A | Cross-products; equal/reversed and adjacent large numerators. |
 | `floor` | Same §4, Configuration A | Exact divisible, zero, nonzero remainder and u64-magnitude examples. |
 | `ceil` | Same §4, Configuration A | Same remainder boundaries and exact upward rounding. |
+| `opening`, `stateAt`, `quote` (F1 policy R), `graduationBudget` | [§4–§5a](../frontier/curve-engine-and-final-fill.md), Q01 R with venue-exact atomic-unit qualification | `f1-vectors.synthetic.ts`: preferred 6×6 cohort, four trade modes/directions, toy fees/dust, terminal and cap neighbors, minimum and u64 boundaries. `f1-properties.test.ts`: 1,000 small states; independent exhaustive floor maximality and minimum debit, exact witnesses, fee allocation, conserved inventory/backing and product, round trips, directional spot movement, invalid domains. Seeds: 20261203, 1, 42, 314159, 2147483647 (200 states each). 44 fixed synthetic vectors overall; F1 differential integration pending. |
+| `discloseIntegerInitialization` | Same §4, integer policy and graduation; A02 6×6 vector | Compare proposed integer opening with R in exact fractions; one-shot principal, signed price difference, parity residual and fixed-target sale shortfall. Preferred: −2/3 token and +2/3 quote opening differences, +3 quote principal, 29,334 cross-product residual, 16,001 units unsold at unchanged quote target. Coarse-grid vector: +1 principal. Two of the fixed F1 vectors. |
 
 The internal domain check, Euclidean divisor and cross-product helper
 implement the same section. All arithmetic uses bigint, no binary
 floating-point conversion. The foundation operates on nonnegative
 rational magnitudes; signed differences must carry an explicit sign
 outside this domain. No provider-width truncation or money allocation
-is implemented by these primitives. The vectors are fixed, not seeded
-random samples. Full F1/F2/F3/F4/F5 cohorts and properties are separate
-later work.
+is implemented by these primitives. The arithmetic smoke vectors are fixed.
+F1 adds fixed vectors and seeded small-state searches. F2/F3/F4/F5 cohorts remain separate later work.
+
+F1 retains fractional opening reserves and changes actual backing and sale
+position only in integer base units. Exact-in previews floor receipts; exact-out
+previews require the least integer debit. Dust is hypothetical, not executable.
+The fee rates are explicit synthetic inputs, including zero fees; no fee sheet
+or venue configuration is approved. Integer initialization disclosure compares
+a supplied pair of proposed integer reserves to the R reference, without
+admitting it or inferring a cumulative drift allowance. Mathematical
+graduation means no remaining sale inventory; it is not migration readiness.
 
 ## Report-only comparison
 
@@ -56,9 +66,14 @@ without modifying it. Disagreement alone does not fail either mode.
 A changed result requires regeneration and review; disagreements are
 for Astra triage, not a reason to tune an oracle to the implementation.
 
-S135 arithmetic smoke: **9 agree, 0 disagree**. No full curve, fee,
-reconciliation, claim, or final-fill verdict is inferred. No R3 review
-finding is closed by this foundation.
+S135 arithmetic smoke: **9 agree, 0 disagree**. The report remains
+limited to those nine arithmetic vectors. The independent S136 F1
+reference and its 44 fixed vectors are retained and tested, but integrating
+them into the report requires explicit authorization to change
+`scripts/oracle-diff.mjs` and `scripts/oracle-diff.synthetic.test.mjs`.
+No F1 differential verdict is included in the retained report. The
+independent full qualification matrix and external review remain
+outstanding; R3-G2-002 stays open.
 
 ## Isolation and staged admission
 
