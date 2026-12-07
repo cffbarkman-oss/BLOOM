@@ -262,3 +262,4 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-settlement/ | 03ea046ab1ab4ee6c342e962a956f340e8ed048cd97525b801cd481762b98ca7 | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
 | whole:programs/bark-liquidity-controller/ | 4ed97225a06ba60aff288002c72af8d96da8c755d265b4ae2b8a514b348b629b | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
 | whole:programs/bark-settlement/ | 272ff5a13495d5514f2030f8149fd1321d5aa0995838010f56b3af546ac2ff80 | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
+| whole:packages/frontier-solana/ | b4436cf2a39d0e7ed030bb06db39a0dfd5d559c30ef6b71845fc37babf8334c7 | self | A67 corroborated Q04 conduct previews and Q07 appeal references | frontier review: pending |

@@ -34,6 +34,70 @@ export function checkPlannerOptions(options: PlannerOptions = {}): void {
   }
 }
 
+const categories = Object.freeze({
+  phishing: "phishing/wallet-draining links",
+  impersonation: "impersonation/fake official announcements",
+  promotion: "undisclosed paid promotion or fabricated performance claims",
+  harassment: "threats, doxxing, targeted harassment",
+  spam: "spam, coordinated raids, appeals abuse",
+} as const);
+
+export function publishedConductCategories() {
+  requireAssumption("DECISION-Q04-CONDUCT");
+  return categories;
+}
+
+interface ProposedAction {
+  readonly decisionRef: string;
+  readonly category: keyof typeof categories;
+  readonly action: ConductRule["action"];
+}
+
+// Fixture refs represent previously admitted observations and their original
+// sources. Copies of one original must retain its item and source references.
+export interface ConductEvidence extends ProposedAction {
+  readonly synthetic: true;
+  readonly kind: "direct-conduct-observation";
+  readonly itemRef: string;
+  readonly sourceRef: string;
+}
+
+export interface ConductVerification extends ProposedAction {
+  readonly synthetic: true;
+  readonly itemRef: string;
+  readonly reviewerRef: string;
+}
+
+function validRef(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value === value.trim();
+}
+
+// Pure preview only. Verification records come from the simulated review
+// ledger separately from evidence. A report cannot mark itself verified.
+export function previewConductAction(proposed: ProposedAction, evidence: readonly ConductEvidence[],
+  verifications: readonly ConductVerification[] = []) {
+  const { profile } = requireAssumption("DECISION-Q04-CONDUCT");
+  const { decisionRef, category, action } = proposed;
+  if (!validRef(decisionRef) || !Object.hasOwn(categories, category)
+    || !["warn", "review", "block"].includes(action)) return null;
+
+  const matches = (row: ProposedAction) => row.decisionRef === decisionRef
+    && row.category === category && row.action === action;
+  const origins = new Map<string, string>();
+  for (const row of evidence) {
+    if (row?.synthetic !== true || row.kind !== "direct-conduct-observation" || !matches(row)
+      || !validRef(row.itemRef) || !validRef(row.sourceRef)) continue;
+    const previous = origins.get(row.itemRef);
+    if (previous !== undefined && previous !== row.sourceRef) return null;
+    origins.set(row.itemRef, row.sourceRef);
+  }
+  const verified = verifications.some(row => row?.synthetic === true && matches(row)
+    && origins.has(row.itemRef) && validRef(row.reviewerRef) && row.reviewerRef !== origins.get(row.itemRef));
+  if (!verified && new Set(origins.values()).size < 2) return null;
+  return { synthetic: true as const, profile, decisionRef, category, action,
+    appeal: { procedure: "ListingAppealModel" as const, decisionRef } };
+}
+
 export interface OpeningHypothesis {
   readonly version: bigint;
   readonly candidate: Control;

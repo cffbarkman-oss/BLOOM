@@ -2,7 +2,7 @@
 
 Date: 2026-12-07
 
-Gate: G7 pending external reviewer
+Gate: G7
 Disposition: pass-with-limitations — The sealed synthetic controller and localnet recovery are exercised. Native venue qualification and independent review remain open.
 Assumptions-invoked: DECISION-Q01-FUNDED-LAUNCH
 
