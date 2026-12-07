@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { InMemoryLedgerStore } from "@bark/ledger";
 import type { FundClass, JournalEntry } from "@bark/ledger";
-import { canTransition, InMemoryEventLog, REVIEW_ACTIONS } from "@bark/lifecycle";
+import { canTransition, evaluateTransitionGuard, InMemoryEventLog, REVIEW_ACTIONS } from "@bark/lifecycle";
 import type { LifecycleEvent, LifecycleStepRecord } from "@bark/lifecycle";
 import { validateProjectConfig } from "@bark/project";
 import type { Amount, Evidence } from "@bark/project";
@@ -139,10 +139,23 @@ export const lifecycleActions: Record<string, ScenarioAction> = {
         actions.value.every(action => REVIEW_ACTIONS.includes(action)),
     };
   },
-  "unknown-transition": () => ({
-    // Graph membership only. Runtime effect quarantine is explicitly a frontier scenario step.
-    fundingRetryInGraph: canTransition("awaiting-reconciliation", "funding-started"),
-  }),
+  "unknown-transition": ctx => {
+    // The reported key is fixed by unknown-outcome.synthetic.json, so it stays graph membership and
+    // says so. Membership authorizes nothing, so the assertion also requires the product's own
+    // fail-closed transition guard to refuse the retry. Runtime effect quarantine is explicitly a
+    // frontier scenario step.
+    const retry: LifecycleEvent = {
+      synthetic: true, launchId: syntheticId(ctx, "launch"), idempotencyKey: syntheticId(ctx, "key"),
+      type: "funding-started",
+      evidenceRefs: [{ ...syntheticReference(ctx), purpose: "funding-authorization" }],
+      step: lifecycleStep(ctx),
+    };
+    const refusal = evaluateTransitionGuard("awaiting-reconciliation", retry);
+    if (refusal.allowed !== false || refusal.reason !== "illegal transition") {
+      throw new Error("Lifecycle guard did not refuse a funding retry from awaiting-reconciliation");
+    }
+    return { fundingRetryInGraph: canTransition("awaiting-reconciliation", "funding-started") };
+  },
   "abandoned-record": ctx => {
     const event: LifecycleEvent = {
       synthetic: true, launchId: syntheticId(ctx, "launch"), idempotencyKey: syntheticId(ctx, "key"),
@@ -171,8 +184,9 @@ export const lifecycleActions: Record<string, ScenarioAction> = {
     const quote = await provider.getQuote(quoteRequest(record.quote));
     if (quote.status !== "synthetic") throw new Error("Scripted quote unavailable");
     ctx.advance(2);
-    // Compare two synthetic clock facts, not a consent validity decision.
-    return { syntheticQuote: quote.synthetic, expiredBeforeReview: ctx.now() > quote.quote.expiry.expiresAt };
+    // Compare two synthetic clock facts, not a consent validity decision. No product expiry check
+    // runs here: the expiry guards live in packages the harness does not declare a dependency on.
+    return { syntheticQuote: quote.synthetic, clockPastScriptedExpiry: ctx.now() > quote.quote.expiry.expiresAt };
   },
   "changed-recipient": ctx => {
     const { quote } = quoteFixture(ctx);
