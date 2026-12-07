@@ -11,6 +11,8 @@ const REQUIRED = ["identity", "warnings", "authority", "fees"] as const;
 const OPTIONAL = ["content", "links"] as const;
 const SECTIONS = [...REQUIRED, ...OPTIONAL] as const;
 const unknown = Object.freeze({ status: "unknown" } as const);
+/** Shown identity must be the stored string: no invisible, reordering or variant-selecting characters. */
+const invisibleText = /[\u061C\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFE00-\uFE0F\uFEFF\u{E0100}-\u{E01EF}]/u;
 
 export function quickPreset(input: {
   identity: IdentityDisclosure;
@@ -91,6 +93,14 @@ class StructuralChecks {
       this.reject(path, "expected plain text");
     } else if (/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]|&(?:lt|gt|#0*60|#0*62|#x0*3[ce]);?|(?:javascript|vbscript|data)\s*:|\bon[a-z]+\s*=/i.test(value)) {
       this.reject(path, "markup, script content and active URI schemes are not allowed");
+    }
+  }
+
+  /** A name or symbol that renders as another token's text is not that token's identity. */
+  identityText(value: unknown, path: string): void {
+    this.plainText(value, path);
+    if (typeof value === "string" && invisibleText.test(value)) {
+      this.reject(path, "invisible and bidirectional control characters are not allowed");
     }
   }
 
@@ -261,8 +271,8 @@ export function validateProjectConfig(input: unknown, teamPolicy?: TeamVestingPo
   if (!config) return checks.issues;
   const identity = checks.object(config.identity, "identity", ["name", "symbol", "description"]);
   if (identity) {
-    checks.plainText(identity.name, "identity.name");
-    checks.plainText(identity.symbol, "identity.symbol");
+    checks.identityText(identity.name, "identity.name");
+    checks.identityText(identity.symbol, "identity.symbol");
     checks.plainText(identity.description, "identity.description", true);
   }
   checks.evidence(config.warnings, "warnings", (v, p) => checks.strings(v, p));
