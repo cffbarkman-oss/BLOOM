@@ -621,11 +621,12 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |
 | `stream, cli-cache` | `scripts/capture-tx.mjs` | `2ad2f5978b8742ee-7c3e56037f54c7e8-cc905b819ac3dc72-7eb0fb81002ef4db` |
-| `nonstore` | `scripts/check-all.mjs` | `1db26382c17c6b45-a6fc4b738e5d716a-efc6c8089139cd04-f65cef989c2aaadb` |
+| `nonstore` | `scripts/check-all.mjs` | `2c687f5bfcd22a73-b0d3215d93c12b07-3ec142ebe27a1d6e-18b2621fecaf73dd` |
 | `nonstore` | `scripts/check-commit-scope.mjs` | `b7fbda585cd33c3a-3c9282d9cc1d3950-459cb38f8b4345f3-c05f4da04bc3b7ad` |
 | `nonstore` | `scripts/check-frontier-boundary.mjs` | `9745f9c55ca3f8e4-9218de7b261bc207-7438191e538a0dd5-9a88142f194c012e` |
 | `nonstore` | `scripts/check-protected.mjs` | `d1c8bf6d243974fa-6ac8fc518e2c9c75-8963d76db296c708-89aab8458e0e930c` |
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `4d1f25fe2c57fd3f-f0e892da043c9942-5208f940bb329cc5-01c46205e60ed62b` |
+| `nonstore` | `scripts/ci-workflow-schema.mjs` | `e8d5a8eb1f85584f-d1eb4875c5bacd90-09a77d5f5c8e0cde-f5674e06ae68d75c` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
 | `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
@@ -680,7 +681,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/recorded-corpus.mjs` | `a16010dd51713102-d69176dc89460159-88c408be19d5afbd-3e50867d4acf1d76` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
-| `nonstore` | `scripts/review-surface.mjs` | `d22057e6f017f927-4b91604038905e33-c000fa73e5d90abb-4532889176a79af9` |
+| `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
 | `nonstore` | `scripts/recon-fence-sites.mjs` | `b91b9a5bbcd1a710-4fdf935f89282d84-3acbb7ea6cc655ff-da8b6e038465f18a` |
 | `nonstore` | `scripts/routes-doc.mjs` | `ff221a06e6c12619-5ba12c52c86e5c6c-c6a9b0c1fe28b421-22474bb29259b62f` |
@@ -716,7 +717,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `cli-cache` | `scripts/validator-send.mjs` | `c0e93bf2ab20c309-e29ade59ef2bc1c5-ad4040c39e020a1b-6b3c833521d25c78` |
 | `cli-cache` | `scripts/validator.mjs` | `dc3e2ad7bd8cd70a-30051092f2072686-fe8909a3444120ff-e19883783cbd9646` |
 | `stream, cli-cache` | `scripts/verify-chain.mjs` | `aeb0c2fd21d3230c-787f050fefbdd157-62a016decc82062b-6cdacc62d514aee4` |
-| `nonstore` | `scripts/verify-index.mjs` | `a84b50557fbeddba-74e057c5a36dee42-30dd8c7f753db5e8-543941fd1093c4c5` |
+| `nonstore` | `scripts/verify-index.mjs` | `7771f86bd2c4603d-9f4ac17a8c9fa5c4-c5e400484fd94234-1f4001e4ccb4edd9` |
 | `nonstore` | `scripts/verify-meteora-idls.mjs` | `fb12fdcdc0ecf300-9f712d2aca9f336d-d384639c4fdd03a5-e19bfd6c7a4fe06e` |
 | `cli-cache` | `scripts/watchlist.mjs` | `6e2eaa087fdf4cf6-78913b028de49907-5e1c8f31dca3b039-e31c97a1395849f2` |
 | `nonstore` | `apps/web/src/app.tsx` | `6d89e5c5797957c7-50143e5d60f73bd9-2e56010c0bde5912-07b9c914f5eb6212` |

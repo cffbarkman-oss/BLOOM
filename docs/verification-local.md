@@ -3,7 +3,8 @@
 Two consecutive rounds went red on `commands-doc --check`. Both times the local checklist was green:
 it named fewer gates than CI. The check was right and the shortlist was wrong.
 
-Each CI matrix leg (Node 22 and Node 24) now runs the full local verification sequence:
+The four parallel CI jobs cover the complete local verification sequence on both Node 22
+and Node 24. Run the same sequence in order locally:
 
 ```sh
 npm ci
@@ -25,11 +26,13 @@ reordered run commands, a changed aggregate entry point, or an undocumented loca
 exercises those drift guards. When adding a gate, change the runner and its verification metadata,
 then regenerate with `node scripts/verify-index.mjs`.
 
-The explicit install, build and typecheck commands are prerequisites, not repeated inside the
-aggregate. The workspace and system suites deliberately run again inside the aggregate (once in
-each phase), and the aggregate retains its offline end-to-end golden-step check. The verification
-index rejects other duplicate commands. The supported Node range is `>=22.12 <25`; `.nvmrc` pins
-the local runner version. The source inventory gate uses `--offline`; the network-dependent
+The common locked install and build run in each job; no compiled output is shared. Typecheck,
+workspace tests, system tests with E2E, and the full aggregate have independent job results.
+Install, build and typecheck are not repeated inside the aggregate. The workspace and system
+suites deliberately run again inside it, and it retains the offline end-to-end golden-step check.
+The verification index rejects unauthorized command repetition or omission. See
+[CI checks and artifacts](ci.md) for required contexts, reports and dispatch-only lanes.
+The supported Node range is `>=22.12 <25`; `.nvmrc` pins the local runner version. The source inventory gate uses `--offline`; the network-dependent
 `npm run check:sources` is a [manual job](sources-check.md), not part of CI or the aggregate.
 
 ## Test debt and intermittent outcomes
@@ -75,7 +78,7 @@ guide after a manifest or case change with `node scripts/gate-mutations.mjs --wr
 
 ## History and base ref
 
-CI explicitly fetches `refs/heads/main` with a full-depth checkout, then checks out the exact
+Each CI job explicitly fetches `refs/heads/main` with a full-depth checkout, then checks out the exact
 triggering commit with a second full-depth checkout. Both actions use checkout-managed private
 repository authentication and deliberately do not persist credentials. Before the gates, a
 preflight checks that the repository is not shallow and that `refs/remotes/origin/main` resolves

@@ -186,9 +186,9 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs",
-      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate",
-      "fails": "a regression in a documentation generator or check mode or protected-region gate regression"
+      "command": "node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs",
+      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, gate summary coverage and keyless manual lane controls pin the offline CI contract",
+      "fails": "a regression in a documentation generator, protected-region gate, workflow schema, gate summary or optional lane control"
     },
     {
       "command": "node scripts/migrations-check.mjs",
@@ -277,8 +277,8 @@
     },
     {
       "command": "node scripts/verify-index.mjs --check",
-      "proves": "CI delegates to the same local runner and this document describes every effective gate",
-      "fails": "CI commands diverge from the local runner entry point, an aggregate gate is duplicated, or its description drifts"
+      "proves": "parsed CI YAML pins independent required jobs, cached install, both Node versions, read-only optional lanes and exact artifact paths; CI delegates to the same local runner and this document describes every effective gate",
+      "fails": "unsafe YAML or workflow shape, missing or extra command, unsupported input or artifact, aggregate runner drift, duplicate gate, or stale documentation"
     },
     {
       "command": "node scripts/commands-doc.mjs --check",

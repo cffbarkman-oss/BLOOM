@@ -1,0 +1,107 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parseWorkflowYaml, validateWorkflowSchema } from "./ci-workflow-schema.mjs";
+
+const automatic = () => readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+const optional = () => readFileSync(new URL("../.github/workflows/ci-optional.yml", import.meta.url), "utf8");
+function reject(kind, source, from, to) {
+  const changed = source.replace(from, to);
+  assert.notEqual(changed, source, "mutation must change the workflow");
+  assert.throws(() => validateWorkflowSchema(kind, changed), /CI schema mismatch|YAML line/);
+}
+
+test("automatic CI has four independent jobs and both Node versions", () => {
+  const { jobs } = validateWorkflowSchema("automatic", automatic());
+  assert.deepEqual(Object.keys(jobs).sort(), ["build", "gates", "system", "unit"]);
+  for (const job of Object.values(jobs)) {
+    assert.equal(job.needs, undefined);
+    assert.deepEqual(job.strategy.matrix.node, [22, 24]);
+    assert.equal(job.steps.find(step => step.uses === "actions/setup-node@v4").with.cache, "npm");
+  }
+});
+
+test("five exact per-Node gate artifacts", () => {
+  const { jobs } = validateWorkflowSchema("automatic", automatic());
+  const artifacts = jobs.gates.steps.filter(step => step.uses === "actions/upload-artifact@v4");
+  assert.equal(artifacts.length, 5);
+  assert.deepEqual(artifacts.map(step => step.with.path).sort(), [
+    "dist/gate-summary.json", "dist/perf-budgets-report.synthetic.json", "dist/sbom.cdx.json",
+    "docs/audit/OPEN.md", "docs/frontier/STATUS.md",
+  ]);
+  for (const step of artifacts) {
+    assert.equal(step.if, "always()");
+    assert.ok(step.with.name.endsWith("-${{ matrix.node }}"));
+  }
+});
+
+test("workflow comments cannot stand in for executable commands", () => {
+  reject("automatic", automatic(), "- run: npm test", "# - run: npm test");
+  reject("automatic", automatic(), "- run: npm run check", "# - run: npm run check");
+});
+
+test("workflow rejects dependencies, bypasses and missing runtime coverage", () => {
+  const source = automatic();
+  reject("automatic", source, "  unit:", "  unit:\n    needs: build");
+  reject("automatic", source, "node: [22, 24]", "node: [22]");
+  reject("automatic", source, "- run: npm run typecheck", "- run: npm run typecheck\n        continue-on-error: true");
+  reject("automatic", source, "- run: npm run test:system", "- run: npm run test:system\n        if: false");
+});
+
+test("workflow rejects history, cache and lockfile-preflight drift", () => {
+  const source = automatic();
+  reject("automatic", source, "fetch-depth: 0", "fetch-depth: 1");
+  reject("automatic", source, "persist-credentials: false", "persist-credentials: true");
+  reject("automatic", source, "cache: npm", "cache: yarn");
+  reject("automatic", source, "node scripts/lockfile-check.mjs", "npm install");
+});
+
+test("workflow rejects broad artifacts, changed retention and removed reports", () => {
+  const source = automatic();
+  reject("automatic", source, "path: dist/gate-summary.json", "path: dist/");
+  reject("automatic", source, "retention-days: 7", "retention-days: 90");
+  reject("automatic", source, "path: docs/audit/OPEN.md", "path: docs/");
+  reject("automatic", source, "name: status-node-${{ matrix.node }}", "name: status");
+});
+
+test("workflow rejects unexpected permissions and extra network commands", () => {
+  const source = automatic();
+  reject("automatic", source, "contents: read", "contents: write");
+  reject("automatic", source, "- run: npm run build", "- run: npm run build\n      - run: node scripts/program-drift.mjs");
+});
+
+test("manual workflow selects exactly one explicitly dispatched lane", () => {
+  const { on, jobs } = validateWorkflowSchema("optional", optional());
+  assert.deepEqual(Object.keys(on), ["workflow_dispatch"]);
+  assert.deepEqual(Object.keys(jobs).sort(), ["capture", "drift", "localnet"]);
+  for (const [name, job] of Object.entries(jobs)) assert.equal(job.if, "${{ inputs.lane == '" + name + "' }}");
+  const drift = jobs.drift.steps.find(step => step.run?.includes("program-drift.mjs"));
+  assert.equal(drift.env.BARK_MAINNET_READ, "0");
+  assert.equal(drift.env.BARK_DRIFT_MAINNET_READ, "0");
+  assert.equal(drift.env.BARK_DRIFT_DEVNET_RPC_URL, "https://api.devnet.solana.com");
+});
+
+test("manual workflow rejects automatic triggers, input interpolation and unsafe opt-ins", () => {
+  const source = optional();
+  reject("optional", source, "on:", "on:\n  pull_request:");
+  reject("optional", source, "node scripts/ci-optional.mjs capture", "node scripts/ci-optional.mjs capture ${{ inputs.signature }}");
+  reject("optional", source, 'BARK_MAINNET_READ: "0"', 'BARK_MAINNET_READ: "1"');
+  reject("optional", source, "path: dist/program-drift.json", "path: dist/");
+});
+
+test("YAML schema refuses duplicate keys, indentation drift and alias forms", () => {
+  const source = automatic();
+  reject("automatic", source, "contents: read", "contents: read\n  contents: read");
+  reject("automatic", source, "    runs-on:", "     runs-on:");
+  reject("automatic", source, "name: CI", "name: &label CI");
+  reject("automatic", source, "name: CI", "name: *label");
+  reject("automatic", source, "name: CI", "name: >\n  CI");
+  reject("automatic", source, "name: CI", "---\nname: CI");
+});
+
+test("YAML schema resolves literal scalars, nested maps and list items", () => {
+  assert.deepEqual(parseWorkflowYaml("on:\n  push:\n    branches: [main]\n  pull_request:\nsteps:\n  - run: npm ci\n  - uses: action@v4\n    with:\n      flag: false\n      count: 22\n      version: \"22\"\n"), {
+    on: { push: { branches: ["main"] }, pull_request: null },
+    steps: [{ run: "npm ci" }, { uses: "action@v4", with: { flag: false, count: 22, version: "22" } }],
+  });
+});

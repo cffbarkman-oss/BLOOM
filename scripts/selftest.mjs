@@ -622,7 +622,7 @@ mutation("CI enforces timing noise", {
 mutation("CI synthetic report upload path broadened", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace("path: dist/perf-budgets-report.synthetic.json", "path: dist/"),
-}, null, "verify-index.mjs --check", "CI must upload only the synthetic benchmark report");
+}, null, "verify-index.mjs --check", "CI must upload only the exact allowlisted report paths");
 mutation("local gate missing from CI verification index", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('  ["map", ["node", "scripts/map-check.mjs"]],\n', ""),
@@ -667,7 +667,7 @@ for (const command of ["npm test", "npm run test:system", "node scripts/e2e.mjs"
   mutation("CI direct suite missing: " + command, {
     file: ".github/workflows/ci.yml",
     to: (original) => original.replace("      - run: " + command + "\n", ""),
-  }, null, "verify-index.mjs --check", "every matrix leg runs the whole local sequence");
+  }, null, "verify-index.mjs --check", "each Node version runs every required direct job");
 }
 mutation("CI direct workspace suite cannot replace its aggregate gate", {
   file: "scripts/check-all.mjs",
