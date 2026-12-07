@@ -103,15 +103,15 @@ Source: Charlie's answers to the BLOOM-rules questions of 7 Dec 2026 17:26, afte
 
 Effects on earlier rows (newest wins): the "Do not close stale PRs" row is replaced by decision 5; "Do not use CONTROL App credentials" is now moot after decision 6; the "No custody, live trading, signing" row now carries the capped devnet-wallet exception and keeps the ban for mainnet and real funds; the AstraSol exclusion is replaced by decision 1 (Bark still does not read or run AstraSol code unless Charlie assigns a task that names it); the 4 Dec "Pro session" pacing stays replaced by the Ultra routing rule and the 75% lane-start limit. Product, money-path and mainnet decisions are not changed by this record.
 
-## Owner decision 7 Dec 2026 19:05 (effort routing to save usage)
+## Owner decision 7 Dec 2026 19:31 (supersedes 19:05)
 
-Source: Charlie asked T3 to research effort levels and recommend a change (t108u). This record is the routing that follows that research.
+Source: Charlie, 7 Dec 2026 19:31 Europe/Stockholm, superseding the 19:05 effort-routing recommendation.
 
-Fable 5.2 implements money, wallet and on-chain batches at **high** effort. **xhigh** is only for the fresh money/wallet/on-chain reviewer and for a fix round after a high-severity finding survives review. Sonnet 5.5 **high** for normal implementation and review (medium allowed for docs-only). **max** is never used.
+All Claude work runs at **high** effort, including Fable 5.2 money, wallet and on-chain implementation and review and fix rounds. Sonnet 5.5 **high** for normal work (medium allowed for docs-only). **xhigh** and **max** are not used.
 
-Basis: public benchmarks show xhigh uses about 2.3x medium output tokens versus about 1.3x for high.
+Basis: public benchmarks show xhigh uses about 2.3x medium output tokens versus about 1.3x for high, with no measured quality gain on tested tasks.
 
-Effects on earlier rows (newest wins): the 17:26 models table still names the seats, but Fable implementers use high, not xhigh. Review of money, wallet and on-chain work stays Fable 5.2 xhigh (Opus xhigh fallback).
+Effects on earlier rows (newest wins): the 19:05 split (Fable implementers at high, reviewers at xhigh) is replaced, and the 17:26 models wording that used Fable 5.2 xhigh / Opus xhigh is superseded. Money, wallet and on-chain implementation, review and fix rounds use Fable 5.2 high, with Opus 5.5 high as fallback.
 
 ## From ChatGPT history (additive)
 

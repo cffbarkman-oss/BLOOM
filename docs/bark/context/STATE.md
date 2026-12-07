@@ -44,7 +44,7 @@ Hygiene PRs #5–#9, #12, #23, #26, #28 and #29 were closed 7 Dec 17:30 after ar
 
 - Workflow: `bark-pipeline` on netcup (`/home/bark/.t3/workflows/bark-pipeline.js`), project `/home/bark/code/BLOOM`.
 - Pacing: stop starting batch lanes at 75% of weekly Claude usage, at most 3 lanes (owner decision 7 Dec 2026 17:26). The old Pro session cap no longer applies.
-- Effort routing (owner decision 7 Dec 2026 19:05): Fable 5.2 implements money/wallet/on-chain batches at high; xhigh is only for the fresh money/wallet/on-chain reviewer and for a fix round after a high-severity finding survives review. Sonnet 5.5 high for normal work (medium allowed for docs-only). max is never used.
+- Effort routing (owner decision 7 Dec 2026 19:31, supersedes 19:05): all Claude work runs at high, including Fable 5.2 money/wallet/on-chain implementation, review and fix rounds; Sonnet 5.5 high for normal work (medium allowed for docs-only); xhigh and max are not used.
 
 ## Worktrees on netcup (do not delete others' trees)
 
