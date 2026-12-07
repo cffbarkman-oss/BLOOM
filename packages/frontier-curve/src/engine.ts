@@ -13,6 +13,8 @@ const history: unique symbol = Symbol("history");
 type Tracked = RationalCurveState & {
   readonly [history]: { readonly carry: readonly bigint[]; readonly closed: boolean };
 };
+/** Key of the hidden analysis entry on every engine: (backing) => the unlatched sold-out position. */
+const hypotheticalExit = Symbol.for("@bark/frontier-curve/hypothetical-exit");
 export type Crossing = "bounded-exact-in" | "partial-fill" | "exact-out";
 export interface EngineQuote {
   readonly synthetic: true;
@@ -146,13 +148,14 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
   // A state belongs to this calibration. Reconstructed snapshots undergo the same algebraic checks.
   const states = new WeakSet<RationalCurveState>();
   // Each state carries the trade history of the quotes that led to it: the fee fractions carried
-  // so far, and whether a buy completed the sale. Both are fixed, hidden slots on the frozen state
-  // (see `history`). snapshot() rebuilds a position for analysis only. It has no history, so it
-  // starts with no carry and is not latched; an integration that keeps only (sold, backing) must
-  // itself treat a sold-out position as closed.
+  // so far, and whether the sale is complete. Both are fixed, hidden slots on the frozen state
+  // (see `history`). Sold tokens only ever reach the sale inventory through the buy that completes
+  // the sale, so a sold-out position is a completed sale however the state was obtained:
+  // snapshot() rebuilds it closed, exactly as quote() returns it. A rebuilt position has no trade
+  // history, so it starts with no fee carry.
   const noCarry: readonly bigint[] = Object.freeze(rates.map(() => 0n));
   function snapshot(sold: bigint, backing: bigint): RationalCurveState {
-    return issue(sold, backing, noCarry, false);
+    return issue(sold, backing, noCarry, sold === sale);
   }
   function issue(sold: bigint, backing: bigint, carry: readonly bigint[], closed: boolean): RationalCurveState {
     const x = shift(seed.x, -sold);
@@ -241,8 +244,14 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
       request: { side, mode, amount }, dust: amountOut === 0n, reserveStage, rawFloor, incrementalPrincipalExcess,
       unusedInput: mode === "exact-in" ? amount - amountIn : 0n, exactAmountOut, stateAfter };
   }
-  return { opening: snapshot(0n,0n), snapshot, budget, quote,
+  const engine = { opening: snapshot(0n,0n), snapshot, budget, quote,
     spotPrice(state: RationalCurveState) { check(state); return divide(state.y,state.x); },
     progress(state: RationalCurveState) { check(state); return rational(state.tokensSold,sale); },
   } satisfies EngineAdapter & { snapshot(sold: bigint, backing: bigint): RationalCurveState };
+  // Analysis only, never a live position: the sold-out curve at `backing` with the completion
+  // latch left off, to price what a full exit would return if the sale had not closed. It is the
+  // one way to obtain a sold-out state that still quotes a sell. It has its own name, under a
+  // registered symbol and off the typed engine surface, so rebuilding a position cannot reach it.
+  return Object.defineProperty(engine, hypotheticalExit, {
+    value: (backing: bigint): RationalCurveState => issue(sale, backing, noCarry, false) });
 }

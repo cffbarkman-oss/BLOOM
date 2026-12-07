@@ -6,7 +6,7 @@ import fc from "fast-check";
 import { createTestEngine, recalibrate } from "../src/engine.js";
 import { ConservativeIntegerPolicy, ExactRationalPolicy } from "../src/policy.js";
 import { ceil, compare, floor, multiply, rational } from "../src/rational.js";
-import { preferred } from "./fixtures/f1.synthetic.js";
+import { hypotheticalExit, preferred } from "./fixtures/f1.synthetic.js";
 
 const p = preferred.params;
 const policies = [ExactRationalPolicy, ConservativeIntegerPolicy];
@@ -73,8 +73,8 @@ for (const policy of policies) {
       // The completing buy closes the sale: the state it returns takes no further trade.
       for (const side of ["buy","sell"] as const) for (const mode of ["exact-in","exact-out"] as const)
         assert.throws(() => e.quote(terminal,side,mode,1n),/sale closed/);
-      // A position rebuilt from (sold, backing) is a hypothetical for analysis, not the closed sale.
-      const position = e.snapshot(terminal.tokensSold,terminal.actualQuoteReserve);
+      // What a full exit would return is priced on the separately named hypothetical position.
+      const position = hypotheticalExit(e,terminal.actualQuoteReserve);
       const sell = e.quote(position,"sell","exact-out",10000n);
       assert.equal(sell.amountOut,10000n);
       assert.ok(e.quote(position,"sell","exact-in",sell.amountIn-1n).amountOut < 10000n);
@@ -100,11 +100,29 @@ for (const policy of policies) {
         assert.equal(closed.tokensSold,p.saleInventory);
         assert.equal(e.budget(closed),0n);
         // The backing collected for graduation cannot be withdrawn and the sale cannot reopen.
+        // The same position rebuilt from (sold, backing) is the same completed sale, not a way around it.
+        const rebuilt = e.snapshot(closed.tokensSold,closed.actualQuoteReserve);
+        assert.equal(e.budget(rebuilt),0n);
         for (const amount of [1n,closed.tokensSold,closed.actualQuoteReserve]) {
           for (const side of ["buy","sell"] as const) for (const mode of ["exact-in","exact-out"] as const)
-            assert.throws(() => e.quote(closed,side,mode,amount),/sale closed/);
+            for (const state of [closed,rebuilt]) assert.throws(() => e.quote(state,side,mode,amount),/sale closed/);
         }
       }
+      // Any sold-out rebuild is closed, whatever backing it names; one unit short of sold out it is open.
+      const backing = completions[0].stateAfter.actualQuoteReserve;
+      for (const amount of [backing,backing+1n,backing*2n]) for (const mode of ["exact-in","exact-out"] as const)
+        assert.throws(() => e.quote(e.snapshot(p.saleInventory,amount),"sell",mode,1n),/sale closed/);
+      const short = e.snapshot(p.saleInventory-1n,backing);
+      assert.equal(e.quote(short,"sell","exact-in",1n).stateAfter.tokensSold,p.saleInventory-2n);
+      // A rebuilt position completes and closes like any other.
+      assert.throws(() => e.quote(e.quote(short,"buy","exact-out",1n).stateAfter,"sell","exact-in",1n),/sale closed/);
+      // Only the separately named analysis entry prices an exit from the sold-out curve, and it takes no buy.
+      // It is not one of the engine's own methods.
+      assert.deepEqual(Object.keys(e).sort(),["budget","opening","progress","quote","snapshot","spotPrice"]);
+      const exit = hypotheticalExit(e,backing);
+      assert.deepEqual([exit.tokensSold,exit.actualQuoteReserve],[p.saleInventory,backing]);
+      assert.ok(e.quote(exit,"sell","exact-in",p.saleInventory).stateAfter.actualQuoteReserve < backing);
+      assert.throws(() => e.quote(exit,"buy","exact-in",1n),/sale closed/);
       // One unit short of completion the sale is still open in both directions.
       const open = e.quote(first,"buy","exact-out",p.saleInventory-first.tokensSold-1n).stateAfter;
       assert.ok(e.quote(open,"sell","exact-in",1n).stateAfter.tokensSold < open.tokensSold);
@@ -221,10 +239,11 @@ for (const policy of policies) {
         assert.equal(fees.total,fees.service + fees.creator + fees.restrictedSupport + fees.pool);
         assert.equal(after.actualQuoteReserve+fees.total,buy.amountIn);
         if (buy.amountOut > 0n) {
-          // A completing buy closes the sale; the reverse trade is then a hypothetical on a rebuilt position.
+          // A completing buy closes the sale, rebuilt or not; the reverse trade is then the named hypothetical.
           const closed = after.tokensSold === sale;
-          if (closed) assert.throws(() => e.quote(after,"sell","exact-in",buy.amountOut),/sale closed/);
-          const exit = closed ? e.snapshot(after.tokensSold,after.actualQuoteReserve) : after;
+          if (closed) for (const state of [after,e.snapshot(after.tokensSold,after.actualQuoteReserve)])
+            assert.throws(() => e.quote(state,"sell","exact-in",buy.amountOut),/sale closed/);
+          const exit = closed ? hypotheticalExit(e,after.actualQuoteReserve) : after;
           const sell = e.quote(exit,"sell","exact-in",buy.amountOut);
           const gross = (y + scale * net) * buy.amountOut / x;
           assert.equal(sell.rawFloor, gross);
