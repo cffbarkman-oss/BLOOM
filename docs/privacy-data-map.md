@@ -751,6 +751,8 @@ footprint.
 | `nonstore` | `packages/webhooks/src/sources.ts` | `c7c00104b56cda5b-32d316cf55011722-44ef6d878b689b5d-cf01438008782cbe` |
 | `nonstore` | `scripts/oracle-diff-f3-outcomes.mjs` | `f162434530aa377d-3946d8573ca42281-1015b1ab174a27ef-4d96318bd098125b` |
 | `nonstore` | `scripts/oracle-diff-f3-retry.mjs` | `535303754d450830-5e8bcda38889c572-32cd140c9d31608c-2f9bc131cd90f871` |
+| `nonstore` | `scripts/oracle-diff-f4-trace.mjs` | `92aafd0b01bc5352-cbd494084545c40a-a4529bf2d8e392e9-1c7b44ca1c83498b` |
+| `nonstore` | `scripts/oracle-diff-f4.mjs` | `d2aab58dc31cbf3e-839d9de442d1639a-e939f3dfafc5c10e-92824781f52368e4` |
 | `nonstore` | `scripts/oracle-diff.mjs` | `d304a901e68bb147-9211e39da1cbc46f-ac7ecff3e108cfd1-6f88c6e65b035960` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.

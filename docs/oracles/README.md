@@ -24,6 +24,9 @@ neither native parity nor economic qualification.
 | `waterfall`, `inverse`, `boundedFee`, `referenceGap`, `priorityFee`, `messageFee` (F3 A–B) | [fees-and-consent.md §4.3–4.4, §5a Tables A–B](../frontier/fees-and-consent.md) | `f3-waterfall.synthetic.ts`: 44 fixed witnesses, including all printed grouped and sequential stage amounts, exact fractions, u64 edges, minima and maxima, inverse predecessors, reversed stage order, priority and message fee, impact and Q03 refusal. 10,000 seeded grosses (20261207, 1, 42, 314159, 2147483647; 2,000 per seed), both printed schedules plus constrained Bark residual and bounded-fee probes; exhaustive 0..20,000 gross allocation check. Full A/B/Q03 diff: 19 agree, 25 disagree; 21 additional exposed stage comparisons all agree. |
 | `projectOutcomes` (F3 C) | [§4.4, §5a Table C](../frontier/fees-and-consent.md) | 17 fixed vectors in `f3-outcomes.synthetic.ts`: five exclusive branches, per-asset and payer caps, conditional sponsor reserve, output withholding once, separate expense bearer, independent destination minima, unknown, overlap and recovery refusal. No random seed (literal examples). Diff: 3 agree, 14 disagree. |
 | `retryTrace`, `retryBound`, `sharedCapacity`, `clockFits` (F3 D) | [§4.5, §5a Table D](../frontier/fees-and-consent.md) | 53 fixed vectors in `f3-retry.synthetic.ts`: every printed retry trace and prefix, consumed consent, hold, terminal actuals, failed gas, no reserve refund credit, attempt exhaustion, u64/unknown/unlisted bounds, cap equality, shared capacity and clock/height/validity. No random seed (literal examples). Diff: 24 agree, 29 disagree. |
+| `compareLeg`, `compareLegs`, `decodeUnits` (F4 scalar evidence) | [reconciliation.md §4.3, §5a.2](../frontier/reconciliation.md) | `f4-scalar.synthetic.ts`: 27 fixed obligation vectors plus canonical-string boundary test, signed bigint deltas, unknown/unavailable, finalized binding, mismatch precedence and explicit obligation inventory. No seed (literal examples). Diff: 15 agree, 12 disagree. |
+| `step`, `classifyProof`, `trace` (F4 effect journal) | [§4.2–4.4, §5a.1, §5a.3–5a.5](../frontier/reconciliation.md) | `f4-traces.synthetic.ts`: 25 hand-authored traces, 167 prefixes; `f4-reconcile.test.ts` and `f4-exploration.test.ts` check identity, single-effect fence, held/posted accounting, qualified closure and mismatch freeze. Six finite exhaustive cohorts (13,708 states; 184,346 transitions; 40,903 denials, empty frontiers), no random seed. Full trace diff: 0 agree, 25 disagree; classification-only diff: 9 agree, 16 disagree. |
+| `lifecycleMembership`, `evaluateLifecycle`, `evaluateAdmission` (F4 V1 lifecycle) | [§4.5 and §5a.4](../frontier/reconciliation.md) | 312 fixed path/graph membership stimuli (82 members, 230 nonmembers); 234 ordinary admission cells (11 candidates), retry/residual and denial variants, 4,096 graduation and 256 direct-pool abstract proof-group combinations, nested hold/terminal checks. No random seed. Membership diff: 312 agree, 0 disagree; ordinary candidate diff: 232 agree, 2 disagree. |
 
 The internal domain check, Euclidean divisor and cross-product helper
 implement the same section. All arithmetic uses bigint, no binary
@@ -31,7 +34,7 @@ floating-point conversion. The foundation operates on nonnegative
 rational magnitudes; signed differences must carry an explicit sign
 outside this domain. No provider-width truncation or money allocation
 is implemented by these primitives. The arithmetic smoke vectors are fixed.
-F1 adds fixed vectors and seeded small-state searches. F2/F4/F5 cohorts remain separate later work.
+F1 adds fixed vectors and seeded small-state searches. F2/F5 cohorts remain separate later work.
 
 F1 retains fractional opening reserves and changes actual backing and sale
 position only in integer base units. Exact-in previews floor receipts; exact-out
@@ -125,6 +128,72 @@ No expectations were adjusted after comparing. These are Astra
 triage inputs, not independent qualification or permission to execute.
 R3-G3-004 remains open pending review, approved economics and the
 remaining §5a stratified/fault/durability and V2 kit coverage.
+
+## F4 synthetic reconciliation reference and comparison
+
+The F4 effect journal is a pure finite-state model with immutable reviewed
+intents, consumed identities, separate hold and posting state, qualified
+closure classes and resource-scoped incident freezes. Typed proof groups
+are abstract verifier outputs, not an evidence verifier. One synthetic
+payer/asset compartment per operation and canonical conflict keys stand
+in for the larger dependency and custody graph. The 6 state-space
+cohorts have bounds of 3 slots and 4 deliveries per slot, including
+duplicates and denials. Their fixpoint uses
+audit-order equivalence and dominated observation budgets; it retains
+safety-relevant identities, facts, holds, postings and authority flags.
+The test log records the visited/transition/denial counts for each cohort;
+all six frontiers are empty. No random seed or network is used.
+
+V2 restoration rows and provider-specific/native rows:
+**out of scope (native evidence)**. The V1 abstract lifecycle checks
+neither fabricate restored authority nor authorize principal release.
+Actual complete native witness semantics, the scheduled async model,
+full shared-source accounting, selected-store durability and the
+remaining independent §5a.5 qualification matrix are not proved.
+
+Run after building:
+
+```sh
+node scripts/oracle-diff-f4.mjs
+node scripts/oracle-diff-f4.mjs --check
+```
+
+[F4 report](f4-diffs.synthetic.json), 623 rows:
+
+| Cohort | Agree | Disagree |
+| --- | ---: | ---: |
+| Scalar verdict/difference | 15 | 12 |
+| Full journal prefix traces | 0 | 25 |
+| Supplemental classification prefixes | 9 | 16 |
+| V1 graph membership | 312 | 0 |
+| Ordinary admission-candidate grid | 232 | 2 |
+| Total | 568 | 55 |
+
+The scalar comparison normalizes exposed verdicts and signed differences,
+not reason codes. Wrong-effect is represented by a different synthetic
+denomination. Unavailable vs unknown, scope/finality, invalid-input
+refusals and unsupported complete obligation manifests account for the
+12 disagreed scalar rows. The V1 membership comparison invokes lifecycle
+table membership; the candidate grid calls the frontier-reconcile
+synthetic admission function. The latter lacks the two named migration
+step candidates in this vocabulary.
+
+The full trace comparison drives the actual test-profile
+frontier-reconcile journal and instrumented existing synthetic store
+fixture, retaining every prefix and actual store call. That port cannot
+supply the full original gross cap, held amount, attempt count,
+negative-history and residual proofs, arbitrary gross within the bound,
+or generic consumed-milestone state. The narrower transfer manifest pins
+synthetic full gross at the input ceiling and uses the N04 failed-fee
+witness; this is not a policy comparison of arbitrary allowed gross.
+Timeout, expiry and null progress events without a port stay unavailable;
+static-catalog identity limits and synthetic authority/partial-proof
+limitations are recorded. Full rows preserve those gaps and decisions,
+including disagreement; the classification-only rows are supplemental
+and do not replace any full trace. Classification compares each prefix's
+decision and named attempts' normalized outcomes; the full rows retain
+the original implementation outcome labels. Differences are Astra triage
+inputs, not native qualification or a gate pass. R3-G4-002 remains open.
 
 ## Isolation and staged admission
 
