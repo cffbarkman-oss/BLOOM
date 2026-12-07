@@ -40,5 +40,23 @@
       "docs/frontier/AUD-006-QUALIFICATION.json"
     ],
     "commit": "self"
+  },
+  {
+    "id": "R3-G7b-001",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "programs/bark-liquidity-controller/properties.synthetic.c",
+      "packages/frontier-liquidity/test/controller.localnet.mjs"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G7b-002",
+    "status": "partially fixed: native custody history and attributable fee qualification outstanding",
+    "evidence": [
+      "packages/frontier-liquidity/src/controller.synthetic.ts",
+      "docs/frontier/F7-QUALIFICATION.json"
+    ],
+    "commit": "self"
   }
 ]

@@ -256,3 +256,9 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-ledger/ | 23663c99dc804576c4453de4dc3510451e9988b55a295b98f34f0b8c74607b1b | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
 | packages/execution/src/order-state.ts#OrderReconciler | fd964e42b5c96d91f74a3a42c6ff36ffd042b449e39579f6d7a72af89b31c358 | self | A65 AUD-006 conclusive absence and complete order recovery (G11 pending external reviewer) | frontier review: pending |
 | whole:packages/execution/ | 98719a9edef076ba1404f420be26829667006f948b6b7c0a3925637f219c59f1 | self | A65 AUD-006 conclusive absence and complete order recovery (G11 pending external reviewer) | frontier review: pending |
+| whole:packages/frontier-liquidity/ | 10097ce8079979f16c5fe86f55fdc4d1fa833ad07b3b32b461a0ce0968dd4935 | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
+| whole:packages/frontier-migration/ | f5425dde2e0141ccaea9f34a2f440493ea455ef75342363e9065884a7c0bb443 | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
+| whole:packages/frontier-localnet/ | 43e284a5f8254643f4b069d5b123fe31747484afd61ec370c32a4eb48aefc61f | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
+| whole:packages/frontier-settlement/ | 03ea046ab1ab4ee6c342e962a956f340e8ed048cd97525b801cd481762b98ca7 | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
+| whole:programs/bark-liquidity-controller/ | 4ed97225a06ba60aff288002c72af8d96da8c755d265b4ae2b8a514b348b629b | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |
+| whole:programs/bark-settlement/ | 272ff5a13495d5514f2030f8149fd1321d5aa0995838010f56b3af546ac2ff80 | self | A64 seal rights per funded launch and verify localnet custody | frontier review: pending |

@@ -11,6 +11,11 @@ static Key keys[COUNT];
 static u8 buffers[COUNT][256];
 static Account bank[COUNT];
 static State state;
+static u64 clock_now=1700000000;
+u64 sol_get_clock_sysvar(void *p) {
+    ((u64 *)p)[4]=clock_now;
+    return 0;
+}
 static u32 rng;
 static u32 next(void) { rng = rng * 1664525u + 1013904223u; return rng; }
 static void amount(int role,u64 value) { memcpy(buffers[role]+64,&value,8); }
@@ -25,6 +30,10 @@ u64 sol_create_program_address(const Slice *seeds,u64 n,const Key *id,Key *out) 
     assert(same(id,&keys[PROGRAM]) && (n==2 || n==3));
     assert(same(seeds[n-2].ptr,&keys[STATE]));
     *out=keys[n==2?AUTH:RECEIVER]; return 0;
+}
+u64 sol_try_find_program_address(const Slice *seeds,u64 n,const Key *id,Key *out,u8 *bump) {
+    *bump=0;
+    return sol_create_program_address(seeds,n+1,id,out);
 }
 u64 sol_invoke_signed_c(const Instruction *ix,Account *accounts,u64 n,const Slice *groups,u64 group_count) {
     assert(same(ix->program,&token) && ix->count==3 && ix->len==9 && ix->data[0]==3);
@@ -61,6 +70,9 @@ static void trace(void) {
     setup(principal);
     u8 init[11]={0}; memcpy(init+3,&accrued,8);
     assert(process(bank,12,init,11,&keys[PROGRAM])==0);
+    assert(balance(SOURCE)==principal && balance(POSITION)==0); // seal precedes deposit
+    u8 deposit[]={4};
+    assert(process(bank,12,deposit,1,&keys[PROGRAM])==0);
     amount(FEES,accrued+1); // known fixture lot plus an unsolicited unit
     int current=POSITION;
     for(int i=0;i<24;i++) {
@@ -84,11 +96,73 @@ static void trace(void) {
         assert((process(a,7,d,len,&keys[PROGRAM])==0)==accept);
         assert(balance(current)==principal && balance(current==POSITION?SUCCESSOR:POSITION)==0 && !balance(SOURCE));
         assert(same(&state.position,&keys[current]) && state.floor==principal);
+        assert(state.fee_cap==accrued);
         assert(balance(FEES)==accrued+1-paid && balance(INTAKE)==paid && state.remaining==accrued-paid);
         assert(same(&state.intake,&keys[INTAKE]) && same(&state.intake_owner,&keys[RECEIVER]));
     }
 }
+// Every denied processor call must preserve all account data, including the
+// malformed input itself. The committed localnet snapshots also cover real CPIs.
+static void refused(Account *a,u64 n,u8 *data,u64 len,u64 expected) {
+    State before=state;
+    u8 saved[sizeof buffers];
+    memcpy(saved,buffers,sizeof buffers);
+    assert(process(a,n,data,len,&keys[PROGRAM])==expected);
+    assert(!memcmp(&before,&state,sizeof before) && !memcmp(saved,buffers,sizeof buffers));
+}
+static void authority_checks(void) {
+    u8 seal[11]={0};
+    struct Invalid {int role, offset; u8 value; u64 err;};
+    const struct Invalid invalid[]={
+        {PROGRAM,0,1,4},{PROGRAM,4,0,4},{DATA,0,1,4},{DATA,12,1,4},
+        {LP,0,1,7},{LP,45,0,7},{LP,46,1,7},{ASSET,0,1,7},{ASSET,45,0,7},{ASSET,46,1,7}
+    };
+    for (unsigned i=0;i<sizeof(invalid)/sizeof(invalid[0]);i++) {
+        setup(1);
+        buffers[invalid[i].role][invalid[i].offset]=invalid[i].value;
+        refused(bank,12,seal,11,invalid[i].err);
+    }
+    const int offsets[]={0,32,72,108,109,129};
+    for (int role=POSITION;role<=SOURCE;role++) {
+        for (unsigned j=0;j<sizeof(offsets)/sizeof(offsets[0]);j++) {
+            setup(1); buffers[role][offsets[j]]^=1;
+            refused(bank,12,seal,11,7);
+        }
+        setup(1); bank[role].owner=&keys[OTHER]; refused(bank,12,seal,11,7);
+    }
+    setup(1); bank[STATE].writable=0; refused(bank,12,seal,11,4);
+    setup(1); bank[STATE].owner=&keys[OTHER]; refused(bank,12,seal,11,4);
+    setup(1); bank[DATA].owner=&keys[OTHER]; refused(bank,12,seal,11,4);
+    setup(1); bank[PROGRAM].executable=0; refused(bank,12,seal,11,4);
+    setup(1); bank[TOKEN].executable=0; refused(bank,12,seal,11,4);
+    setup(1); bank[STATE].signer=0; refused(bank,12,seal,11,5);
+    setup(1); bank[AUTH].key=&keys[OTHER]; refused(bank,12,seal,11,6);
+    setup(1); amount(FEES,1); refused(bank,12,seal,11,7);
+    setup(1); amount(POSITION,1); refused(bank,12,seal,11,7);
+    setup(0); refused(bank,12,seal,11,7);
+}
+static void maturity(void) {
+    setup(~0UL);
+    u8 seal[11]={0}, deposit[]={4}, refresh[]={5};
+    assert(!process(bank,12,seal,11,&keys[PROGRAM]));
+    assert(!process(bank,12,deposit,1,&keys[PROGRAM]));
+    u64 origin=state.migration_time;
+    Account a[7]; memcpy(a,bank,sizeof(a)); a[6]=bank[LP];
+    State funded=state;
+    const u64 early[]={0, origin-1, origin, origin+89999, ~0UL};
+    for (unsigned i=0;i<sizeof(early)/sizeof(early[0]);i++) {
+        clock_now=early[i];
+        assert(process(a,7,refresh,1,&keys[PROGRAM])==13);
+        assert(!memcmp(&funded,&state,sizeof(state)));
+    }
+    clock_now=origin+90000;
+    assert(!process(a,7,refresh,1,&keys[PROGRAM]));
+    assert(state.refreshed==1 && balance(POSITION)==~0UL && balance(SOURCE)==0);
+    assert(process(a,7,refresh,1,&keys[PROGRAM])==13);
+}
 int main(void) {
+    authority_checks();
+    maturity();
     const u32 seeds[]={7,42,20261203,314159,2147483647};
     for(int s=0;s<5;s++) {
         rng=seeds[s];

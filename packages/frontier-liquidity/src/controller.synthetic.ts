@@ -13,7 +13,7 @@ const token = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 type Labels = { synthetic: true; profile: "test"; cluster: "localnet" };
 export type Binding = Labels & {
   genesis: string; program: string; binaryHash: string; state: string; principalMint: string; feeMint: string;
-  fees: string; intake: string; principal: bigint; accrued: bigint; initialFeeBalance: bigint;
+  fees: string; intake: string; source: string; principal: bigint; accrued: bigint; initialFeeBalance: bigint;
 };
 export type Checkpoint = { position: string; claimed: bigint };
 export type Account = { address: string; owner: string; executable: boolean; data: Uint8Array };
@@ -62,8 +62,10 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
   const receiver = pda(b.program, Buffer.from("intake"), bytes).address.toString();
   const programData = pda(loader, decodeBase58(b.program)).address.toString();
   const bindingDigest = hash(JSON.stringify([b.genesis,b.program,b.binaryHash,b.state,b.principalMint,b.feeMint,
-    b.fees,b.intake,b.principal.toString(),b.accrued.toString(),b.initialFeeBalance.toString()]));
+    b.fees,b.intake,b.source,b.principal.toString(),b.accrued.toString(),b.initialFeeBalance.toString()]));
   const refs: string[] = [];
+  let migrationTime: bigint | undefined;
+  let refreshed = 0;
   let previousClaim = 0n;
   const retired = new Set<string>();
   for (let i=0; i<expected.length; i++) {
@@ -76,10 +78,14 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
     verifySealedProgram(b, prefix.accounts);
     const account = (address: string, owner: string) => accountData(prefix.accounts, address, owner);
     const state = account(b.state,b.program);
-    check(state.length === 224 && state.readBigUInt64LE() === 1n && state.readBigUInt64LE(8) === b.accrued-step.claimed &&
+    check(state.length === 288 && state.readBigUInt64LE(280) === b.accrued && keyAt(state,220) === b.source && state[252] >= refreshed && state[252] <= 1 && state.readBigUInt64LE(256) === b.principal * 11n / 100n &&
+      state.readBigUInt64LE(264) === 90_000n && state.readBigInt64LE(272) > 0n && state.readBigUInt64LE() === 1n && state.readBigUInt64LE(8) === b.accrued-step.claimed &&
       state.readBigUInt64LE(16) === b.principal && state[216] === custody.bump &&
       state[217] === 1 && state[218] === 1 && state[219] === 1 &&
       [step.position,b.principalMint,b.fees,b.feeMint,b.intake,receiver].every((v,k) => keyAt(state,24+32*k) === v));
+    migrationTime ??= state.readBigInt64LE(272);
+    check(state.readBigInt64LE(272) === migrationTime);
+    refreshed = state[252];
     for (const mint of [b.principalMint,b.feeMint]) {
       const m = account(mint,token);
       check(m.length === 82 && m[45] === 1 && m.readUInt32LE() === 0 && m.readUInt32LE(46) === 0);
@@ -100,10 +106,11 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
   }
   return { synthetic: true as const, profile, cluster: "localnet" as const, bindingDigest,
     pool: { chain: "synthetic-localnet", address: b.state }, coverage: "partial" as const,
+    lots: {principal: "synthetic-principal", fees: "synthetic-fee-lot"} as const,
     principalCustodyRefs: refs, positionsOrLpRefs: expected.map(s=>s.position),
     authorityAndRestrictionsRefs: [b.binaryHash,programData,custody.address.toString()],
     permittedFeeOnlyRightsRefs: [b.fees,b.intake], controlSnapshotRef: refs[refs.length-1],
-    evidenceSetRef: hash(refs.join("")), policyVersion: "f7-localnet-v1" };
+    evidenceSetRef: hash(refs.join("")), policyVersion: "f7-localnet-v2" };
 }
 
 // Candidate A SDK floor on the synthetic LP basis. The complement includes dust.

@@ -136,7 +136,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       const allowed = a.owner === tokenProgram && [82,165].includes(a.data.length) ||
         a.owner === "11111111111111111111111111111111" && a.data.length === 0 ||
         fixture.settlement && a.owner === settlementFixtureId("settlement") && a.data.length === 200 && a.data.every(byte => byte === 0) ||
-        a.owner === fixture.controller?.program && a.data.length === 224 && a.data.every(byte => byte === 0);
+        a.owner === fixture.controller?.program && a.data.length === 288 && a.data.every(byte => byte === 0);
       if (!allowed) throw Error("Unsupported genesis fixture");
       const file = join(dir, address(a.address)+".localnet.json");
       writeFileSync(file, JSON.stringify({synthetic:true, profile, cluster:"localnet", pubkey:a.address,
