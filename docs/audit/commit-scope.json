@@ -390,6 +390,16 @@
       "prompt": "astra-A66",
       "path": "packages/launch/test/launch.test.ts",
       "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A65",
+      "path": "packages/execution/src/order-state.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A65",
+      "path": "packages/execution/test/order-state.test.ts",
+      "auditId": "AUD-006"
     }
   ]
 }

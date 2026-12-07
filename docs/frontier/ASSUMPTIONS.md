@@ -103,4 +103,5 @@ These IDs occur in earlier handoffs. Current callers use the replacement above.
 | [A36](../handoff/astra-A36-store-multiprocess-crash-harness.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, ASSUME-Q05-DENY-EFFECTFUL, ASSUME-Q08-ACID-STORE, ASSUME-SETTLEMENT-OPTION-3 | Synthetic file-journal recovery. G3, G5 and database qualification remain open. |
 | [A37](../handoff/astra-A37-f9-wallet-localnet-e2e.md) | ASSUME-Q02-EXTERNAL-WALLET, ASSUME-Q05-DENY-EFFECTFUL | Interactive localnet test wallet. G8 open. |
 | [A38](../handoff/astra-A38-ui-api-client-a11y-tooling.md) | ASSUME-Q13-NIGHT-ORCHARD-DARK | Synthetic contract and accessibility tests. Independent G9 review pending. |
+| [A65](../handoff/astra-A65-aud006-outcome-unknown.md) | None | N1 owner item 7. Synthetic recovery and fresh consent. G11 pending external reviewer. |
 | [A66](../handoff/astra-A66-fee-residual-within-bark.md) | ASSUME-Q03-SYNTHETIC-FEE-SHEET, DECISION-Q03-EARNED-CLAIMS, DECISION-Q03-ROUNDING | Test-profile quote rounding and carry-forward. G3 pending external reviewer. |

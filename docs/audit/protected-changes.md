@@ -254,3 +254,5 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/launch/ | 0a0453fbd0f7d230e041fe03c3ecedf93d650818f48192a419a3ba35d386d840 | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
 | whole:packages/frontier-fees/ | f9b2bf19addd40f81bd79c0f40dc61400a87ec3064e43b13a7aaa28502e15668 | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
 | whole:packages/frontier-ledger/ | 23663c99dc804576c4453de4dc3510451e9988b55a295b98f34f0b8c74607b1b | self | A66 notional fee allocation and earned claim carry-forward | frontier review: pending |
+| packages/execution/src/order-state.ts#OrderReconciler | fd964e42b5c96d91f74a3a42c6ff36ffd042b449e39579f6d7a72af89b31c358 | self | A65 AUD-006 conclusive absence and complete order recovery (G11 pending external reviewer) | frontier review: pending |
+| whole:packages/execution/ | 98719a9edef076ba1404f420be26829667006f948b6b7c0a3925637f219c59f1 | self | A65 AUD-006 conclusive absence and complete order recovery (G11 pending external reviewer) | frontier review: pending |

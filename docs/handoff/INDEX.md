@@ -203,7 +203,8 @@ Code written and tests passing do not establish independent review or production
 | [astra-A38](astra-A38-ui-api-client-a11y-tooling.md) | 2026-12-06 | `9869a26` | unknown / unknown / unknown / unknown | pass-with-limitations — synthetic contract and browser coverage is implemented. Independent static and human accessibility reviews remain open. |
 | [astra-A41](astra-A41-owner-decisions-record.md) | 2026-12-06 | `676f6a2` | 4,222 / 4,083 / 139 / 0 | pass-with-limitations — all 28 answers are recorded. The canonical recon register migration needs a scope grant. |
 | [astra-A63](astra-A63-f1-select-policy-r.md) | 2026-12-06 | `7e7e616` | 4,224 / 4,085 / 139 / 0 | pass-with-limitations — Config A uses R and both synthetic adapters require exact initialization disclosures. Native evidence and independent review remain outstanding. |
-| [astra-A66](astra-A66-fee-residual-within-bark.md) | 2026-12-07 | pending runner commit | 4,227 / 4,088 / 139 / 0 | pass-with-limitations — Test-profile notional splitting, reviewed quotes and claim carry-forward are covered. The legacy recon cutover and external qualification remain open. |
+| [astra-A65](astra-A65-aud006-outcome-unknown.md) | 2026-12-07 | pending runner commit | 4,231 / 4,092 / 139 / 0 | pass-with-limitations — The synthetic N1 recovery and consent regressions pass. Durable adapter qualification, documentation scope and external review remain open. |
+| [astra-A66](astra-A66-fee-residual-within-bark.md) | 2026-12-07 | `9ae671c` | 4,227 / 4,088 / 139 / 0 | pass-with-limitations — Test-profile notional splitting, reviewed quotes and claim carry-forward are covered. The legacy recon cutover and external qualification remain open. |
 
 ## Skip records
 

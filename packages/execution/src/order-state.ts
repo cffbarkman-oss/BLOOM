@@ -16,6 +16,8 @@
  * the same state machine runs in a browser, a server, or a test.
  */
 
+import { randomUUID } from "node:crypto";
+import { requireOwnerDecision } from "@bark/frontier";
 import { isDeepStrictEqual } from "node:util";
 import type { OrderPersister } from "./order-store.js";
 
@@ -24,6 +26,8 @@ export type OrderState =
   | "signed"
   | "submitted"
   | "unknown-pending-reconciliation"
+  | "outcome-unknown"
+  | "reconciled-absent"
   | "pending"
   | "landed"
   | "failed"
@@ -36,7 +40,29 @@ export interface StateTransition {
   note?: string;
 }
 
+interface RecoveryTerms {
+  payer: string;
+  destination: string;
+  startSlot: number;
+  /** Units outstanding when this transaction was quoted. */
+  remainingQuantity: bigint;
+}
+
+interface FreshConsent {
+  synthetic: true;
+  profile: "test";
+  requestId: string;
+  consentId: string;
+  remainingQuantity: bigint;
+  currentCost: bigint;
+  expiresAt: number;
+}
+
 export interface OrderRecord {
+  recoveryTerms?: Omit<RecoveryTerms, "remainingQuantity"> & { remainingQuantity: string; synthetic: true; profile: "test" };
+  /** Finalized bank and inclusive history coverage used for the absence decision. */
+  absence?: { slot: number; blockHeight: string; historyFromSlot: number };
+  consentReceipt?: { consentId: string; currentCost: string; expiresAt: number };
   requestId: string;
   state: OrderState;
   /** Absence after submission requires a separate owner-approved receipt. */
@@ -51,6 +77,7 @@ export interface OrderRecord {
 }
 
 export interface QuoteInput {
+  recoveryTerms?: RecoveryTerms;
   requestId: string;
   lastValidBlockHeight: bigint;
   now?: number;
@@ -68,6 +95,7 @@ export class OrderStateError extends Error {
 }
 
 const TERMINAL: ReadonlySet<OrderState> = new Set<OrderState>([
+  "reconciled-absent",
   "landed",
   "failed",
   "expired",
@@ -76,6 +104,29 @@ const TERMINAL: ReadonlySet<OrderState> = new Set<OrderState>([
 
 export function isTerminal(state: OrderState): boolean {
   return TERMINAL.has(state);
+}
+
+const UNKNOWN_MESSAGE = "Outcome unknown. Don't retry.";
+const ABSENCE_MESSAGE = "Finalized reconciliation found no execution.";
+
+// Preserve the file store's versioned vocabulary. Older readers see a held
+// order or a terminal rejection. New readers also see the reconciled reason.
+function present(record: OrderRecord): OrderRecord {
+  const view = structuredClone(record);
+  for (const step of view.history) {
+    if (step.state === "unknown-pending-reconciliation" &&
+        (step.note === UNKNOWN_MESSAGE || step.note === "awaiting reconciliation")) {
+      step.state = "outcome-unknown";
+      step.note = UNKNOWN_MESSAGE;
+    }
+    if (step.state === "rejected" && step.note === ABSENCE_MESSAGE && record.absence) step.state = "reconciled-absent";
+  }
+  view.state = view.history.at(-1)!.state;
+  return view;
+}
+
+function validSlot(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 /**
@@ -87,15 +138,59 @@ export function isTerminal(state: OrderState): boolean {
 export class OrderReconciler {
   private readonly orders = new Map<string, OrderRecord>();
   private readonly persister: OrderPersister | null;
+  private readonly reviews = new Map<string, FreshConsent>();
   private needsRecovery = false;
 
   /** A persister is called on every state change, so a restart does not lose an order. */
   constructor(options: { persister?: OrderPersister } = {}) {
-    this.persister = options.persister ?? null;
-    if (this.persister?.complete === false) throw new OrderStateError("incomplete order store");
-    for (const record of this.persister?.all?.() ?? []) {
-      this.orders.set(record.requestId, structuredClone(record));
+    this.persister = options.persister === undefined ? null : options.persister;
+    if (options.persister !== undefined) {
+      for (const [id, record] of this.snapshot()) this.orders.set(id, record);
     }
+  }
+
+  private snapshot(): Map<string, OrderRecord> {
+    const store = this.persister;
+    if (store?.complete !== true || typeof store.all !== "function" || typeof store.save !== "function") {
+      throw new OrderStateError("incomplete order store");
+    }
+    const records = store.all();
+    if (!Array.isArray(records) || store.complete !== true) throw new OrderStateError("incomplete order snapshot");
+    const result = new Map<string, OrderRecord>();
+    for (const record of records) {
+      if (!record || typeof record.requestId !== "string" || !record.requestId || result.has(record.requestId) ||
+          typeof record.lastValidBlockHeight !== "bigint" || !Array.isArray(record.history) ||
+          !record.history.length || record.history.at(-1)?.state !== record.state) {
+        throw new OrderStateError("incomplete order snapshot");
+      }
+      const terms = record.recoveryTerms;
+      if (terms !== undefined && (!terms || terms.synthetic !== true || terms.profile !== "test" || typeof terms.payer !== "string" || !terms.payer.trim() ||
+          typeof terms.destination !== "string" || !terms.destination.trim() || !validSlot(terms.startSlot) ||
+          typeof terms.remainingQuantity !== "string" || !/^[1-9]\d*$/.test(terms.remainingQuantity))) {
+        throw new OrderStateError("incomplete recovery terms");
+      }
+      const absence = record.absence;
+      if (absence !== undefined && (!absence || !terms || !record.signature || record.state !== "rejected" ||
+          record.history.at(-1)?.note !== ABSENCE_MESSAGE || !record.history.some(step => step.state === "submitted") ||
+          !validSlot(absence.slot) || absence.slot < Math.max(terms.startSlot, record.slot ?? 0) ||
+          !validSlot(absence.historyFromSlot) || absence.historyFromSlot > terms.startSlot ||
+          typeof absence.blockHeight !== "string" || !/^\d+$/.test(absence.blockHeight) ||
+          BigInt(absence.blockHeight) <= record.lastValidBlockHeight)) {
+        throw new OrderStateError("incomplete absence receipt");
+      }
+      const receipt = record.consentReceipt;
+      if (receipt !== undefined && (!absence || !receipt || typeof receipt.consentId !== "string" ||
+          !receipt.consentId || !Number.isSafeInteger(receipt.expiresAt) ||
+          typeof receipt.currentCost !== "string" || !/^\d+$/.test(receipt.currentCost))) {
+        throw new OrderStateError("incomplete consent receipt");
+      }
+      result.set(record.requestId, structuredClone(record));
+    }
+    return result;
+  }
+
+  private requireRecoveryTest(): void {
+    if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("N1", "order reconciliation and fresh consent");
   }
 
   /** Records a freshly quoted order. */
@@ -103,10 +198,18 @@ export class OrderReconciler {
     if (this.orders.has(input.requestId)) {
       throw new OrderStateError("Order already registered: " + input.requestId);
     }
+    const terms = input.recoveryTerms;
+    if (terms !== undefined) this.requireRecoveryTest();
+    if (terms !== undefined && (!terms || typeof terms.payer !== "string" || !terms.payer.trim() ||
+        typeof terms.destination !== "string" || !terms.destination.trim() ||
+        !validSlot(terms.startSlot) || typeof terms.remainingQuantity !== "bigint" || terms.remainingQuantity <= 0n)) {
+      throw new OrderStateError("invalid recovery terms");
+    }
     const now = input.now ?? Date.now();
     const record: OrderRecord = {
       requestId: input.requestId,
       state: "quoted",
+      ...(terms && { recoveryTerms: { ...terms, synthetic: true, profile: "test", remainingQuantity: terms.remainingQuantity.toString() } }),
       signature: null,
       slot: null,
       error: null,
@@ -118,8 +221,16 @@ export class OrderReconciler {
     return this.commit(record);
   }
 
-  private commit(next: OrderRecord): OrderRecord {
+  private checkRecovery(): void {
     if (this.needsRecovery) throw new OrderStateError("order persistence requires recovery");
+    if (this.persister && !isDeepStrictEqual(this.snapshot(), this.orders)) {
+      this.needsRecovery = true;
+      throw new OrderStateError("order persistence requires recovery");
+    }
+  }
+
+  private commit(next: OrderRecord): OrderRecord {
+    this.checkRecovery();
     const record = structuredClone(next);
     try {
       this.persister?.save(structuredClone(record));
@@ -127,22 +238,22 @@ export class OrderReconciler {
       // A writer may have committed before it lost the acknowledgement. Permit a
       // retry only if a readable snapshot still agrees with the pre-write state.
       this.needsRecovery = true;
-      const snapshot = this.persister?.all?.();
-      if (snapshot && isDeepStrictEqual(new Map(snapshot.map(r => [r.requestId, r])), this.orders)) {
+      if (this.persister && isDeepStrictEqual(this.snapshot(), this.orders)) {
         this.needsRecovery = false;
       }
       throw error;
     }
     this.orders.set(record.requestId, record);
-    return structuredClone(record);
+    return present(record);
   }
 
   get(requestId: string): OrderRecord | null {
-    return structuredClone(this.orders.get(requestId) ?? null);
+    const record = this.orders.get(requestId);
+    return record ? present(record) : null;
   }
 
   all(): OrderRecord[] {
-    return structuredClone([...this.orders.values()]).sort((a, b) => b.createdAt - a.createdAt);
+    return [...this.orders.values()].map(present).sort((a, b) => b.createdAt - a.createdAt);
   }
 
   private transition(
@@ -164,7 +275,7 @@ export class OrderReconciler {
     if (record.state === next && record.history.at(-1)?.note === note &&
         (patch.slot === undefined || patch.slot === record.slot) &&
         (!Object.hasOwn(patch, "error") || isDeepStrictEqual(record.error, patch.error))) {
-      return structuredClone(record);
+      return present(record);
     }
     const updated: OrderRecord = {
       ...record,
@@ -184,6 +295,12 @@ export class OrderReconciler {
     }
     if (this.get(requestId)?.state !== "quoted") {
       throw new OrderStateError("Can only sign a quoted order: " + requestId);
+    }
+    for (const previous of this.orders.values()) {
+      if (previous.requestId !== requestId && previous.signature === signature &&
+          previous.history.some(step => step.state === "submitted")) {
+        throw new OrderStateError("signature already submitted");
+      }
     }
     return this.transition(requestId, "signed", now, undefined, { signature });
   }
@@ -229,7 +346,7 @@ export class OrderReconciler {
     if (status == null || !Number.isSafeInteger(status.slot) || status.slot < 0 ||
         !["processed", "confirmed", "finalized"].includes(status.confirmationStatus ?? "") ||
         status.err === undefined) {
-      return this.transition(requestId, "unknown-pending-reconciliation", now, "awaiting reconciliation");
+      return this.transition(requestId, "unknown-pending-reconciliation", now, UNKNOWN_MESSAGE);
     }
 
     const confirmed = status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized";
@@ -248,6 +365,61 @@ export class OrderReconciler {
     return this.transition(requestId, "pending", now, "processed, awaiting confirmation", {
       slot: status.slot, error: status.err,
     });
+  }
+
+  /** All fields describe one finalized bank. Account history spans the signed
+   * order's entire validity window and matches transfers by its signature. */
+  reconcileAbsence(requestId: string, evidence: Readonly<Record<string, unknown>>, now = Date.now()): OrderRecord {
+    this.requireRecoveryTest();
+    const record = this.orders.get(requestId);
+    const terms = record?.recoveryTerms;
+    if (!record || record.state !== "unknown-pending-reconciliation" || !terms ||
+        !record.history.some(step => step.state === "submitted") || !record.signature ||
+        evidence?.synthetic !== true || evidence.profile !== "test" ||
+        evidence.signature !== record.signature || evidence.commitment !== "finalized" ||
+        evidence.status !== null || typeof evidence.blockHeight !== "bigint" ||
+        evidence.blockHeight <= record.lastValidBlockHeight || !validSlot(evidence.slot) ||
+        evidence.slot < Math.max(terms.startSlot, record.slot ?? 0) || !validSlot(evidence.historyFromSlot) ||
+        evidence.historyFromSlot > terms.startSlot || evidence.payer !== terms.payer ||
+        evidence.destination !== terms.destination || evidence.matchingDebit !== false || evidence.matchingCredit !== false) {
+      throw new OrderStateError("inconclusive finalized reconciliation");
+    }
+    return this.commit({ ...record, state: "rejected", updatedAt: now,
+      absence: { slot: evidence.slot, blockHeight: evidence.blockHeight.toString(), historyFromSlot: evidence.historyFromSlot },
+      history: [...record.history, { state: "rejected", at: now, note: ABSENCE_MESSAGE }] });
+  }
+
+  /** A price refresh invalidates the previous review. Restart discards unaccepted reviews. */
+  requestFreshConsent(requestId: string, currentCost: bigint, expiresAt: number): FreshConsent {
+    this.requireRecoveryTest();
+    this.checkRecovery();
+    this.reviews.delete(requestId);
+    const record = this.get(requestId);
+    if (record?.state !== "reconciled-absent" || !record.recoveryTerms || !record.absence ||
+        record.consentReceipt || typeof currentCost !== "bigint" || currentCost < 0n ||
+        !Number.isSafeInteger(expiresAt) || expiresAt <= Date.now()) {
+      throw new OrderStateError("fresh priced review unavailable");
+    }
+    const review: FreshConsent = { synthetic: true, profile: "test", requestId, consentId: randomUUID(), remainingQuantity: BigInt(record.recoveryTerms.remainingQuantity),
+      currentCost, expiresAt };
+    this.reviews.set(requestId, review);
+    return { ...review };
+  }
+
+  /** Records a one-use consent in the synthetic model. It creates no signed or executable order. */
+  confirmFreshConsent(requestId: string, consentId: string): OrderRecord {
+    this.requireRecoveryTest();
+    const review = this.reviews.get(requestId);
+    const record = this.orders.get(requestId);
+    const now = Date.now();
+    if (!record || record.consentReceipt || !review || review.consentId !== consentId || review.expiresAt <= now) {
+      throw new OrderStateError("fresh consent required");
+    }
+    const result = this.commit({ ...record, updatedAt: now, consentReceipt: {
+      consentId, currentCost: review.currentCost.toString(), expiresAt: review.expiresAt,
+    } });
+    this.reviews.delete(requestId);
+    return result;
   }
 
   /** Expires every order whose quote is no longer valid. */
@@ -273,8 +445,8 @@ export class OrderReconciler {
 
   /** Orders still waiting on chain, for a poller to re-check. */
   inFlight(): OrderRecord[] {
-    return structuredClone([...this.orders.values()].filter(
+    return [...this.orders.values()].filter(
       (record) => record.state === "submitted" || record.state === "pending" || record.state === "unknown-pending-reconciliation",
-    ));
+    ).map(present);
   }
 }

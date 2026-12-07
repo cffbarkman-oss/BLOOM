@@ -10,7 +10,7 @@ static analysis; keep fences explicit and review indirect calls separately.
 Computed arguments are unknown, not owner answers. Test calls are separately labelled;
 neither a listed call nor a green gate establishes authorization or audit closure.
 
-Runtime call sites: 9. Test call sites: 4.
+Runtime call sites: 10. Test call sites: 4.
 
 | Source | Scope | Question | Site | Expected decision ID |
 | --- | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ Runtime call sites: 9. Test call sites: 4.
 | `packages/auth/src/telegram-binding.ts:26:53` | runtime | "Q02" | "auth.telegramBinding" | — |
 | `packages/execution/src/copy-trade.ts:37:3` | runtime | "Q14" | "validateCopyTradeConfig" | — |
 | `packages/execution/src/copy-trade.ts:66:3` | runtime | "Q14" | "planCopyTrade" | — |
+| `packages/execution/src/order-state.ts:193:55` | runtime | "N1" | "order reconciliation and fresh consent" | — |
 | `packages/execution/src/sniper.ts:33:3` | runtime | "Q14" | "validateSniperConfig" | — |
 | `packages/execution/src/sniper.ts:68:3` | runtime | "Q14" | "planMultiBuy" | — |
 | `packages/execution/src/sniper.ts:131:3` | runtime | "Q14" | "planMigrationSnipe" | — |
