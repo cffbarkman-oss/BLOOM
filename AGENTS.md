@@ -1,3 +1,7 @@
+# Bark context pack (read first)
+
+This is the single source of truth for every agent. Before any assignment, read [docs/bark/context/README.md](docs/bark/context/README.md), [DECISIONS.md](docs/bark/context/DECISIONS.md) and [VISION.md](docs/bark/context/VISION.md). Owner history with quotes is in [CHATGPT-HISTORY-DECISIONS.md](docs/bark/context/CHATGPT-HISTORY-DECISIONS.md). On netcup, use the live copy `/home/bark/bark-context/` for the freshest STATE and QUEUE. On conflict, the latest dated owner decision wins (Charlie, 7 Dec 2026).
+
 # Current operating context (December 2026)
 
 Netcup is the primary Bark engineering environment. The HP stays as backup only. The pipeline is: PROMPTS writes a spec → the implementer opens a PR with a summary → Sol review and/or Opus review → at most two fix rounds → CONTROL final-checks → the PR waits for Charlie to merge.

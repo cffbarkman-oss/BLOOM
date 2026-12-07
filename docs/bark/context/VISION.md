@@ -36,6 +36,16 @@ First release serves both creators and traders. Approved final pilot mix: 30 exp
 
 Configuration A is the selected planning model for the launchpad curve (net targets; no hidden supply increase). Exact provider integers and fee waterfalls remain frontier / qualified work.
 
+## Owner direction from ChatGPT history (additive)
+
+From [CHATGPT-HISTORY-DECISIONS.md](CHATGPT-HISTORY-DECISIONS.md). These are directions, not shipping scope. Open points stay open.
+
+- **Names:** the product is Bark (formerly Bloom). A post unit is a Ruff (formerly Bloop).
+- **Look and feel (UI comes after most backend work, 7 Dec):** "natural for trading, with darker look", plus "a funny, artistic, premium feel". References: y00ts and DeGods, especially their roadmaps. The style is Night Orchard, and green is reserved for financial meaning (25 Oct style records; this replaces the earlier "green colours" wish). Animations should "give user enjoyment and dopamine" but never cost performance or usability, "even for advanced traders". Accessible, dark-first, original art (6 Dec #23).
+- **Profiles and ranks (module F, later):** rank status such as rookie, gold or platinum, with perks to be decided (examples given: merch, referral code, zero trading fees). Profiles can post thoughts and memes, as on X.
+- **Community:** per-asset chats open to non-holders, with anti-spam rules still to decide (rank gates, message caps). Groups by rank, by country and created by profiles. Long-term goal: "a VERY STRONG, cult-like community, like PEPE or DOGE".
+- **Open (Charlie to confirm):** chains beyond Solana, Base and BNB (BTC/ETH, own chain); a Bark marketing coin and where it launches; whether zero-fee trading is a long-term goal; pricing for AI intelligence (free vs paid tiers).
+
 ## Roadmap (decided order, dates open)
 
 1. Preparation inside release one: deterministic mock launch/trade, migration, receipt and recovery; synthetic vs production evidence kept distinct.
