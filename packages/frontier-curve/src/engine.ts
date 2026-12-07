@@ -8,6 +8,11 @@ if (profile !== "test") requireDecision("Q01");
 requireAssumption("ASSUME-Q01-GRAD-CROSSING");
 requireAssumption("ASSUME-Q01-QUOTE-ASSET");
 const D = 10_000n;
+/** Hidden, fixed slot on every state an engine issues: what the quotes that led to it left behind. */
+const history: unique symbol = Symbol("history");
+type Tracked = RationalCurveState & {
+  readonly [history]: { readonly carry: readonly bigint[]; readonly closed: boolean };
+};
 export type Crossing = "bounded-exact-in" | "partial-fill" | "exact-out";
 export interface EngineQuote {
   readonly synthetic: true;
@@ -52,16 +57,54 @@ function required(inputReserve: Q, outputReserve: Q, out: bigint): bigint {
   return ceil(continuousCost(inputReserve, outputReserve, out));
 }
 
-function splitFee(gross: bigint, rates: readonly bigint[]): FeeComponents {
-  const products = rates.map(rate => gross * rate);
-  const shares = products.map(product => product / D);
-  const total = ceil(rational(products.reduce((a,b) => a+b), D));
-  const order = products.map((product, index) => ({ index, remainder: product % D }))
-    .sort((a,b) => Number(b.remainder - a.remainder));
-  const residual = total - shares.reduce((a,b) => a+b);
-  for (const { index } of order.slice(0, Number(residual))) shares[index] += 1n;
-  const [service, creator, restrictedSupport, pool] = shares;
-  return { service, creator, restrictedSupport, pool, total };
+/**
+ * Aggregate ceiling, allocated by largest remainder with carry.
+ *
+ * The amount charged is unchanged: ceil(gross × aggregate rate). `carry` holds, per component and
+ * in ten-thousandths of a quote base unit, the exact entitlement not yet matched by a whole
+ * allocated unit (positive: earned and still owed; negative: a unit allocated ahead of the
+ * fraction that earns it). Each component's target is its carry plus its exact share of this
+ * trade. Whole units of a non-negative target are allocated, and the units left go one each to
+ * the largest remainders, earlier component first on a tie. With no carry this is the stateless
+ * rule. With carry, a fraction that loses a unit on one trade is owed on the next, so allocations
+ * follow the exact shares instead of dropping them.
+ *
+ * Invariants on the carry: components sum to zero, each is above −1 unit, and a zero-rate
+ * component stays at zero. The round-up charged above the exact shares is credited to the
+ * component furthest ahead of its entitlement, which is what keeps the sum at zero. For every
+ * component, units allocated so far + carry = exact shares earned + round-ups credited.
+ */
+function splitFee(gross: bigint, rates: readonly bigint[], carry: readonly bigint[]) {
+  const exact = rates.map(rate => gross * rate);
+  const total = ceil(rational(exact.reduce((a,b) => a+b), D));
+  const target = exact.map((share, i) => carry[i] + share);
+  const units = target.map(t => t < 0n ? 0n : t / D);
+  const after = target.map((t, i) => t - units[i]*D);
+  let left = total - units.reduce((a,b) => a+b);
+  if (left > 0n) {
+    const ranked = after.map((remainder, index) => ({ index, remainder })).filter(row => row.remainder > 0n)
+      .sort((a,b) => a.remainder === b.remainder ? a.index - b.index : a.remainder < b.remainder ? 1 : -1);
+    if (BigInt(ranked.length) < left) throw new RangeError("inconsistent fee carry");
+    for (const { index } of ranked.slice(0, Number(left))) { units[index] += 1n; after[index] -= D; }
+    left = 0n;
+  }
+  // Components allocated ahead cannot be debited, so the others wait: least owed first.
+  for (; left < 0n; left++) {
+    let index = -1;
+    for (let i = 0; i < units.length; i++) if (units[i] > 0n && (index < 0 || after[i] <= after[index])) index = i;
+    if (index < 0) throw new RangeError("inconsistent fee carry");
+    units[index] -= 1n;
+    after[index] += D;
+  }
+  const roundUp = total*D - exact.reduce((a,b) => a+b);
+  if (roundUp > 0n) {
+    let index = 0;
+    for (let i = 1; i < after.length; i++) if (after[i] < after[index]) index = i;
+    after[index] += roundUp;
+  }
+  const [service, creator, restrictedSupport, pool] = units;
+  const fees: FeeComponents = { service, creator, restrictedSupport, pool, total };
+  return { fees, carry: Object.freeze(after) };
 }
 
 export function idealPrice(p: CurveParams, sold: bigint): Q {
@@ -102,7 +145,16 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
 
   // A state belongs to this calibration. Reconstructed snapshots undergo the same algebraic checks.
   const states = new WeakSet<RationalCurveState>();
+  // Each state carries the trade history of the quotes that led to it: the fee fractions carried
+  // so far, and whether a buy completed the sale. Both are fixed, hidden slots on the frozen state
+  // (see `history`). snapshot() rebuilds a position for analysis only. It has no history, so it
+  // starts with no carry and is not latched; an integration that keeps only (sold, backing) must
+  // itself treat a sold-out position as closed.
+  const noCarry: readonly bigint[] = Object.freeze(rates.map(() => 0n));
   function snapshot(sold: bigint, backing: bigint): RationalCurveState {
+    return issue(sold, backing, noCarry, false);
+  }
+  function issue(sold: bigint, backing: bigint, carry: readonly bigint[], closed: boolean): RationalCurveState {
     const x = shift(seed.x, -sold);
     const y = shift(seed.y, backing);
     if (sold < 0n || sold > sale || backing < 0n ||
@@ -113,13 +165,13 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
     const remaining = sale - sold;
     const finalX = shift(x, sold-sale);
     const finalY = shift(y, finalInput);
-    const state = Object.freeze({ synthetic: true, profile: "test", policy: policy.name,
+    const state = Object.freeze(Object.defineProperty({ synthetic: true, profile: "test", policy: policy.name,
       tokensSold: sold, actualQuoteReserve: backing, x: Object.freeze(x), y: Object.freeze(y),
       deviation: Object.freeze({ principalOvershoot: backing + finalInput - p.netQuoteTarget,
         terminalCrossProductDrift: Object.freeze(difference(multiply(finalY,rational(target.denominator)),
           multiply(finalX,rational(target.numerator)))),
         saleInventoryEffect: tokensAtTarget < remaining ? tokensAtTarget - remaining : 0n }),
-    } as const);
+    } as const, history, { value: Object.freeze({ carry, closed }) }));
     states.add(state);
     return state;
   }
@@ -136,9 +188,14 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
         !["exact-in","exact-out"].includes(mode)) throw new RangeError("invalid request");
     const { x, y, tokensSold, actualQuoteReserve } = state;
     const remaining = sale - tokensSold;
+    // Completion latch. The buy that sells the last of the sale inventory closes the curve on
+    // both sides: a sell from its resulting state would withdraw the graduation backing and
+    // reopen the sale. No quote leaves that state, so trading cannot undo it.
+    const { carry, closed } = (state as Tracked)[history];
+    if (closed) throw new RangeError("sale closed");
     let amountIn = amount;
     let amountOut: bigint;
-    let fees: FeeComponents;
+    let split: ReturnType<typeof splitFee>;
     let exactAmountOut: Q;
     let reserveStage: Q;
     let rawFloor: bigint;
@@ -155,15 +212,15 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
         if (crossing === "bounded-exact-in") throw new RangeError("above remaining budget");
         amountIn = cap;
       }
-      fees = splitFee(amountIn,rates);
-      const principal = amountIn - fees.total;
+      split = splitFee(amountIn,rates,carry);
+      const principal = amountIn - split.fees.total;
       reserveStage = output(y,x,rational(principal));
       rawFloor = floor(reserveStage);
       amountOut = mode === "exact-out" ? amount : rawFloor > remaining ? remaining : rawFloor;
       incrementalPrincipalExcess = difference(rational(principal), continuousCost(y,x,amountOut));
       const witness = output(y,x,rational(amountIn*retained,D));
       exactAmountOut = compare(witness,rational(remaining)) > 0 ? rational(remaining) : witness;
-      stateAfter = snapshot(tokensSold + amountOut, actualQuoteReserve + principal);
+      stateAfter = issue(tokensSold + amountOut, actualQuoteReserve + principal, split.carry, tokensSold + amountOut === sale);
     } else {
       let gross = 0n;
       if (mode === "exact-out") {
@@ -175,12 +232,12 @@ export function createTestEngine(params: CurveParams, policy: ReservePolicy, cro
       rawFloor = floor(reserveStage);
       if (mode === "exact-in") gross = rawFloor;
       if (amountIn > tokensSold || gross > actualQuoteReserve) throw new RangeError("oversell");
-      fees = splitFee(gross,rates);
-      amountOut = gross - fees.total;
+      split = splitFee(gross,rates,carry);
+      amountOut = gross - split.fees.total;
       exactAmountOut = multiply(reserveStage, rational(retained,D));
-      stateAfter = snapshot(tokensSold - amountIn, actualQuoteReserve - gross);
+      stateAfter = issue(tokensSold - amountIn, actualQuoteReserve - gross, split.carry, false);
     }
-    return { synthetic: true, profile: "test", provisional: true, amountIn, amountOut, fees,
+    return { synthetic: true, profile: "test", provisional: true, amountIn, amountOut, fees: split.fees,
       request: { side, mode, amount }, dust: amountOut === 0n, reserveStage, rawFloor, incrementalPrincipalExcess,
       unusedInput: mode === "exact-in" ? amount - amountIn : 0n, exactAmountOut, stateAfter };
   }

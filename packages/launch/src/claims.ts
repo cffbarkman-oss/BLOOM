@@ -42,19 +42,49 @@ export class ClaimLedger {
   private readonly balances = new Map<FeeBucket, bigint>();
   private readonly policies = new Map<FeeBucket, ClaimPolicy>();
 
-  /** Declares who owns a bucket. Must be set before anything accrues into it. */
+  /**
+   * Declares who owns a bucket. Must be set before anything accrues into it.
+   *
+   * Once funds have accrued the owner is fixed, even after the balance is claimed down to zero:
+   * otherwise whoever can declare a policy could redirect earned fees. A declared owner cannot
+   * be replaced, and a bucket that received funds while it had no owner cannot be given one
+   * afterwards. Declaring the same policy again is accepted and changes nothing.
+   */
   setPolicy(bucket: FeeBucket, policy: ClaimPolicy): void {
     if (policy.canonicalDestination.length === 0 || policy.claimer.length === 0) {
       throw new Error("a claim policy needs both a claimer and a canonical destination");
     }
-    this.policies.set(bucket, policy);
+    const current = this.policies.get(bucket);
+    // A bucket has a balance entry from its first positive accrual on, including at zero after claims.
+    if (this.balances.has(bucket)) {
+      if (current !== undefined && current.claimer === policy.claimer &&
+          current.canonicalDestination === policy.canonicalDestination &&
+          current.permissionless === policy.permissionless) return;
+      throw new Error(current === undefined
+        ? "a claim policy cannot be declared after funds have accrued into the bucket"
+        : "the claim policy of a bucket cannot change after funds have accrued into it");
+    }
+    // stored as a copy so a caller cannot change the owner through the object it passed in
+    this.policies.set(bucket, {
+      claimer: policy.claimer,
+      permissionless: policy.permissionless,
+      canonicalDestination: policy.canonicalDestination,
+    });
   }
 
-  /** Records fees earned into a bucket. */
+  /**
+   * Records fees earned into a bucket.
+   *
+   * Funds accrued into a bucket that has no owner stay unclaimable: `setPolicy` will not assign
+   * an owner afterwards. Refusing such an accrual outright is the stricter rule and is not made
+   * here, because the package's own claims test still accrues into an undeclared bucket.
+   */
   accrue(bucket: FeeBucket, amount: bigint): void {
     if (amount < 0n) {
       throw new Error("cannot accrue a negative amount");
     }
+    // Accruing nothing leaves no entry, so it does not fix the owner.
+    if (amount === 0n) return;
     this.balances.set(bucket, (this.balances.get(bucket) ?? 0n) + amount);
   }
 

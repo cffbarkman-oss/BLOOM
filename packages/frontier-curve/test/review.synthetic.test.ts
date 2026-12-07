@@ -241,7 +241,9 @@ test("S89 seed-zero positive controls finish and return a positive net sell", ()
     assert.deepEqual([buy.amountOut, buy.stateAfter.tokensSold, buy.stateAfter.actualQuoteReserve],
       [sale, sale, closingGross-1n]);
     assert.equal(e.budget(buy.stateAfter), 0n);
-    const sell = e.quote(buy.stateAfter, "sell", "exact-in", sale);
+    // The finishing buy closes the sale; the positive net sell is priced on a rebuilt, hypothetical position.
+    assert.throws(() => e.quote(buy.stateAfter, "sell", "exact-in", sale), /sale closed/);
+    const sell = e.quote(e.snapshot(sale, closingGross-1n), "sell", "exact-in", sale);
     assert.deepEqual([sell.amountOut, sell.stateAfter.tokensSold, sell.stateAfter.actualQuoteReserve],
       [sellNet, 0n, 0n]);
   }

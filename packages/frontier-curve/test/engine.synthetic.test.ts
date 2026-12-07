@@ -70,12 +70,104 @@ for (const policy of policies) {
       else assert.throws(() => buy(cap+1n),crossing === "exact-out" ? /requires exact-out/ : /above remaining/);
       assert.ok(buy(cap-1n).amountOut < p.saleInventory);
       const terminal = buy(cap).stateAfter;
-      const sell = e.quote(terminal,"sell","exact-out",10000n);
+      // The completing buy closes the sale: the state it returns takes no further trade.
+      for (const side of ["buy","sell"] as const) for (const mode of ["exact-in","exact-out"] as const)
+        assert.throws(() => e.quote(terminal,side,mode,1n),/sale closed/);
+      // A position rebuilt from (sold, backing) is a hypothetical for analysis, not the closed sale.
+      const position = e.snapshot(terminal.tokensSold,terminal.actualQuoteReserve);
+      const sell = e.quote(position,"sell","exact-out",10000n);
       assert.equal(sell.amountOut,10000n);
-      assert.ok(e.quote(terminal,"sell","exact-in",sell.amountIn-1n).amountOut < 10000n);
-      assert.throws(() => e.quote(terminal,"sell","exact-out",terminal.actualQuoteReserve+1n));
-      assert.throws(() => e.quote(terminal,"buy","exact-in",1n));
+      assert.ok(e.quote(position,"sell","exact-in",sell.amountIn-1n).amountOut < 10000n);
+      assert.throws(() => e.quote(position,"sell","exact-out",position.actualQuoteReserve+1n));
+      assert.throws(() => e.quote(position,"buy","exact-in",1n),/sale closed/);
     }
+  });
+
+  test(policy.name + " CLAUDE-money-curve-002 a completed sale stays closed on every path to completion", () => {
+    for (const crossing of ["exact-out","partial-fill","bounded-exact-in"] as const) {
+      const e = createTestEngine(p,policy,crossing);
+      const cap = e.budget(e.opening);
+      const first = e.quote(e.opening,"buy","exact-in",cap/2n).stateAfter;
+      const completions = [
+        e.quote(e.opening,"buy","exact-in",cap),
+        e.quote(e.opening,"buy","exact-out",p.saleInventory),
+        e.quote(first,"buy","exact-in",e.budget(first)),
+        e.quote(first,"buy","exact-out",p.saleInventory-first.tokensSold),
+        ...crossing === "partial-fill" ? [e.quote(e.opening,"buy","exact-in",cap+1n)] : [],
+      ];
+      for (const done of completions) {
+        const closed = done.stateAfter;
+        assert.equal(closed.tokensSold,p.saleInventory);
+        assert.equal(e.budget(closed),0n);
+        // The backing collected for graduation cannot be withdrawn and the sale cannot reopen.
+        for (const amount of [1n,closed.tokensSold,closed.actualQuoteReserve]) {
+          for (const side of ["buy","sell"] as const) for (const mode of ["exact-in","exact-out"] as const)
+            assert.throws(() => e.quote(closed,side,mode,amount),/sale closed/);
+        }
+      }
+      // One unit short of completion the sale is still open in both directions.
+      const open = e.quote(first,"buy","exact-out",p.saleInventory-first.tokensSold-1n).stateAfter;
+      assert.ok(e.quote(open,"sell","exact-in",1n).stateAfter.tokensSold < open.tokensSold);
+      const last = e.quote(open,"buy","exact-out",1n).stateAfter;
+      assert.throws(() => e.quote(last,"sell","exact-in",1n),/sale closed/);
+      // A sell that empties the curve does not close it, and selling back never completes it.
+      const reopened = e.quote(first,"sell","exact-in",first.tokensSold).stateAfter;
+      assert.equal(reopened.tokensSold,0n);
+      assert.ok(e.quote(reopened,"buy","exact-in",1n).amountIn === 1n);
+    }
+  });
+
+  test(policy.name + " CLAUDE-money-curve-001 fee fractions carry across trades and the charge is unchanged", () => {
+    const D = 10000n;
+    const rates = [60n,3n,5n,12n];
+    const fee = rates.reduce((a,b) => a+b);
+    const params = { ...p, feeRates: { serviceBps: 60, creatorBps: 3, restrictedSupportBps: 5, poolBps: 12 } };
+    for (const crossing of ["exact-out","partial-fill","bounded-exact-in"] as const) {
+      const e = createTestEngine(params,policy,crossing);
+      let state = e.opening, basis = 0n, roundUps = 0n, word = 20261207n;
+      const paid = [0n,0n,0n,0n];
+      for (let i = 0; i < 1000; i++) {
+        word = (word * 6364136223846793005n + 1442695040888963407n) & 0xffffffffffffffffn;
+        // Mostly dust-sized trades, where a stateless split pays the small rows nothing at all.
+        const size = 1n + (word >> 33n) % (i % 7 === 0 ? 100000n : 150n);
+        const selling = i % 5 === 4 && state.tokensSold > 0n;
+        const q = selling
+          ? e.quote(state,"sell","exact-in",1n + (word >> 20n) % state.tokensSold)
+          : e.quote(state,"buy","exact-in",size);
+        const gross = selling ? q.rawFloor : q.amountIn;
+        const parts = [q.fees.service,q.fees.creator,q.fees.restrictedSupport,q.fees.pool];
+        // What the trader is charged is the same aggregate ceiling as before, and it is all assigned.
+        assert.equal(q.fees.total,(gross*fee + D - 1n)/D);
+        assert.equal(parts.reduce((a,b) => a+b),q.fees.total);
+        assert.ok(parts.every(v => v >= 0n));
+        // The same state always gives the same split: the carry belongs to the state, not the engine.
+        assert.deepEqual(e.quote(state,selling ? "sell" : "buy","exact-in",q.amountIn).fees,q.fees);
+        parts.forEach((v,k) => paid[k] += v);
+        basis += gross; roundUps += q.fees.total*D - gross*fee;
+        state = q.stateAfter;
+        // After every trade each recipient is within the carry bound of its exact cumulative share.
+        rates.forEach((rate,k) => {
+          assert.ok(paid[k]*D > rate*basis - 3n*D, "row " + k + " eroded at trade " + i);
+          assert.ok(paid[k]*D < rate*basis + roundUps + D, "row " + k + " overpaid at trade " + i);
+        });
+      }
+      assert.ok(basis > 0n && paid.every(v => v > 0n));
+      // A stateless split of the same trades would have paid the 3 bps row less than the bound allows.
+      assert.ok(paid[1]*D > 3n*basis - 3n*D);
+    }
+    // With nothing carried the split is the published largest-remainder rule, unchanged.
+    const e = createTestEngine(params,policy,"bounded-exact-in");
+    const one = e.quote(e.opening,"buy","exact-in",100n);
+    assert.deepEqual(one.fees,{ service: 1n, creator: 0n, restrictedSupport: 0n, pool: 0n, total: 1n });
+    // Carried forward (in 1/10,000 units): service 6000 - 10000 + the 2000 round-up = -2000, pool 1200.
+    // Trade two targets service 4000, pool 2400: service again. Trade three targets 2000 and 3600: pool.
+    const two = e.quote(one.stateAfter,"buy","exact-in",100n);
+    assert.deepEqual(two.fees,one.fees);
+    const three = e.quote(two.stateAfter,"buy","exact-in",100n);
+    assert.deepEqual(three.fees,{ service: 0n, creator: 0n, restrictedSupport: 0n, pool: 1n, total: 1n });
+    // A rebuilt position carries nothing.
+    const rebuilt = e.snapshot(one.stateAfter.tokensSold,one.stateAfter.actualQuoteReserve);
+    assert.deepEqual(e.quote(rebuilt,"buy","exact-in",100n).fees,one.fees);
   });
 
   for (const suite of ["kit","properties"]) {
@@ -129,14 +221,18 @@ for (const policy of policies) {
         assert.equal(fees.total,fees.service + fees.creator + fees.restrictedSupport + fees.pool);
         assert.equal(after.actualQuoteReserve+fees.total,buy.amountIn);
         if (buy.amountOut > 0n) {
-          const sell = e.quote(after,"sell","exact-in",buy.amountOut);
+          // A completing buy closes the sale; the reverse trade is then a hypothetical on a rebuilt position.
+          const closed = after.tokensSold === sale;
+          if (closed) assert.throws(() => e.quote(after,"sell","exact-in",buy.amountOut),/sale closed/);
+          const exit = closed ? e.snapshot(after.tokensSold,after.actualQuoteReserve) : after;
+          const sell = e.quote(exit,"sell","exact-in",buy.amountOut);
           const gross = (y + scale * net) * buy.amountOut / x;
           assert.equal(sell.rawFloor, gross);
           assert.equal(sell.amountOut, gross * 9920n / 10000n);
           if (sell.amountOut > 0n) positiveSells++;
           assert.ok(sell.amountOut <= buy.amountIn);
           if (sell.amountOut > 0n) {
-            const exact = e.quote(after,"sell","exact-out",sell.amountOut);
+            const exact = e.quote(exit,"sell","exact-out",sell.amountOut);
             assert.equal(exact.amountOut,sell.amountOut);
             assert.ok(exact.amountIn <= sell.amountIn);
           }
