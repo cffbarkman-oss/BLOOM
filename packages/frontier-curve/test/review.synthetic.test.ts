@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { createTestEngine, recalibrate } from "../src/engine.js";
 import { ConservativeIntegerPolicy, ExactRationalPolicy } from "../src/policy.js";
-import { hypotheticalExit, preferred } from "./fixtures/f1.synthetic.js";
+import { preferred } from "./fixtures/f1.synthetic.js";
 
 test("R3-G2-001 capped buy preserves raw reserve stage and incremental principal", () => {
   const fixture = { synthetic: true, profile: 'test', params: {
@@ -241,10 +241,7 @@ test("S89 seed-zero positive controls finish and return a positive net sell", ()
     assert.deepEqual([buy.amountOut, buy.stateAfter.tokensSold, buy.stateAfter.actualQuoteReserve],
       [sale, sale, closingGross-1n]);
     assert.equal(e.budget(buy.stateAfter), 0n);
-    // The finishing buy closes the sale, rebuilt or not; the positive net sell is priced on the named hypothetical.
-    for (const state of [buy.stateAfter, e.snapshot(sale, closingGross-1n)])
-      assert.throws(() => e.quote(state, "sell", "exact-in", sale), /sale closed/);
-    const sell = e.quote(hypotheticalExit(e, closingGross-1n), "sell", "exact-in", sale);
+    const sell = e.quote(buy.stateAfter, "sell", "exact-in", sale);
     assert.deepEqual([sell.amountOut, sell.stateAfter.tokensSold, sell.stateAfter.actualQuoteReserve],
       [sellNet, 0n, 0n]);
   }

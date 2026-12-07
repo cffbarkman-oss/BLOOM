@@ -175,10 +175,6 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
   const claims = new Map<string, { grant: Grant; price: Price; request: ClaimRequest; parts: { lot: Lot; amount: Exact }[] }>();
   let held = false;
   function quarantine(reason: string): never { held = true; throw new Error(reason); }
-  /** True when qualified evidence says units left this session's vault (any malformed debit counts). */
-  function debitsVault(e: Delivery) {
-    return e.source === p.vault && e.sourceDebit !== 0n;
-  }
   function inspect(kind: string, e: Effect) {
     check(e.synthetic === true && e.effectId && e.finalized === true, "unqualified effect");
     const m = e.manifest;
@@ -280,21 +276,6 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
       compare(scale(exact(price.centsPerUnit.numerator, price.centsPerUnit.denominator), r.amount, 1n), exact(p.thresholdCents)) >= 0n,
       "threshold unavailable");
     check(balance("beneficiary-liabilities", "available") >= r.amount, "insufficient backing");
-    // The custody view and the rights view must agree before a right is reserved. Whole units
-    // still in custody (available plus reserved) first cover, in full, every exact right and
-    // undistributed pool that is not this claimant's. Only what is left can back this claimant,
-    // less what the claimant already has reserved. A shortfall therefore falls on the claimant's
-    // own unfunded rights and never on other beneficiaries, whoever claims first.
-    let others = exact(0n);
-    let reservedHere = exact(0n);
-    for (const l of lots) {
-      if (l.instruction === r.beneficiaryInstructionId && (l.purpose === "creator" || l.purpose === "holder")) {
-        reservedHere = plus(reservedHere, l.locked);
-      } else others = plus(others, l.remaining);
-    }
-    const custody = exact(balance("beneficiary-liabilities", "available") + balance("beneficiary-liabilities", "reserved"));
-    check(compare(custody, plus(plus(others, reservedHere), exact(r.amount))) >= 0n,
-      "backing does not cover other outstanding rights");
     check(![...claims.values()].some(c => c.request.id === r.id), "request already consumed");
     let need = exact(r.amount);
     const eligible = lots.filter(l => (l.purpose === "creator" || l.purpose === "holder") &&
@@ -386,13 +367,6 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     if (event.duplicate) return;
     check(!held, "custody unavailable");
     const claim = claims.get(e.claimKey);
-    // A finalized debit of this vault that names no reservation is not authorized by this
-    // ledger. Record it and hold the scope instead of refusing it unrecorded.
-    if (!claim && debitsVault(e)) {
-      faults.push({ effect: structuredClone(e), reason: "unexplained delivery" });
-      event.commit();
-      quarantine("unexplained delivery");
-    }
     check(claim, "no reserved claim");
     const r = claim.request;
     check(!faults.some(f => f.effect.claimKey === e.claimKey), "claim under reconciliation");
@@ -435,15 +409,7 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
     const e = fixtureDeliveryEvidence.read(observation);
     const event = inspect("operating-expense", e);
     if (event.duplicate) return;
-    check(!held, "custody unavailable");
-    const reserved = budget !== undefined && expenseApproved && e.claimKey === budget.intent;
-    // Same rule as settle: a vault debit outside the reserved budget is recorded and held.
-    if (!reserved && debitsVault(e)) {
-      faults.push({ effect: structuredClone(e), reason: "unexplained expense" });
-      event.commit();
-      quarantine("unexplained expense");
-    }
-    check(budget && reserved, "unreserved expense");
+    check(!held && budget && expenseApproved && e.claimKey === budget.intent, "unreserved expense");
     if (e.source !== p.vault || e.destination !== budget.destination || typeof e.sourceDebit !== "bigint" ||
       e.sourceDebit <= 0n || e.sourceDebit !== e.spendableCredit || e.otherDeltas.length !== 0 ||
       e.sourceDebit > balance("bark-operating-money", "reserved")) {

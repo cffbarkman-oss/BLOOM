@@ -92,16 +92,8 @@ export interface SurplusSplit {
   surplus: bigint;
   creator: bigint;
   protocol: bigint;
-  /**
-   * What the protocol amount holds beyond its own floored share. Negative when a carried
-   * creator fraction is paid out of it.
-   */
+  /** Rounding remainder, assigned to the protocol. */
   dust: bigint;
-  /**
-   * Creator fraction earned but not paid, in ten-thousandths of a lamport. It is owed to the
-   * creator and held in the protocol amount; it is not protocol revenue.
-   */
-  creatorCarry: bigint;
 }
 
 /**
@@ -109,7 +101,7 @@ export interface SurplusSplit {
  * cannot have less than the threshold, and if it appears to, the caller is reading the wrong
  * account.
  */
-export function splitSurplus(input: MigrationInput, config: MigrationConfig, creatorCarry = 0n): SurplusSplit {
+export function splitSurplus(input: MigrationInput, config: MigrationConfig): SurplusSplit {
   if (input.quoteReserveLamports < input.thresholdLamports) {
     throw new Error(
       "quote reserve " + input.quoteReserveLamports.toString() +
@@ -117,16 +109,10 @@ export function splitSurplus(input: MigrationInput, config: MigrationConfig, cre
     );
   }
   const surplus = input.quoteReserveLamports - input.thresholdLamports;
-  if (typeof creatorCarry !== "bigint" || creatorCarry < 0n) {
-    throw new Error("a carry must be a non-negative bigint");
-  }
-  // The creator is paid whole lamports; the fraction below one stays owed in creatorCarry.
-  const owed = creatorCarry + surplus * BigInt(config.surplusCreatorBps);
-  const whole = owed / BigInt(BPS);
-  const creator = whole > surplus ? surplus : whole;
+  const creator = (surplus * BigInt(config.surplusCreatorBps)) / BigInt(BPS);
   const protocolBase = (surplus * BigInt(config.surplusProtocolBps)) / BigInt(BPS);
   const dust = surplus - creator - protocolBase;
-  return { surplus, creator, protocol: protocolBase + dust, dust, creatorCarry: owed - creator * BigInt(BPS) };
+  return { surplus, creator, protocol: protocolBase + dust, dust };
 }
 
 export interface MigrationPlan {

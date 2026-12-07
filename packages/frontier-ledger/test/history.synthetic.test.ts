@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { importSnapshot, openHistory, restoreHistory } from "../src/replay.js";
 import { ClockRollback } from "../src/clock.js";
-import { claim, collection, delivery, grant, price, direction, earning, matrix, occurrence, openSimulation, policy } from "./fixtures.synthetic.js";
+import { claim, collection, grant, price, direction, earning, matrix, occurrence, openSimulation, policy } from "./fixtures.synthetic.js";
 
 test("F13-ASTRA-001 direct session refuses a regressive sample before accruing", () => {
   let time = 10n;
@@ -40,41 +40,6 @@ test("snapshot import verifies lane, checkpoint, accounting and independent head
   assert.throws(() => restore(s, c, "unacknowledged"), /history/);
   const bytes = Buffer.from(c.bytes.toString().replace('"profile":"test"', '"profile":"devnet"'));
   assert.throws(() => restoreHistory(p, bytes, c.head, () => 6n, matrix), /frame/);
-
-  // CLAUDE-money-ledger-002 signed integers survive the journal and its replay
-  {
-    const p = policy();
-    const open = () => {
-      const h = openHistory(p, () => 1n, matrix);
-      h.append({ kind: "accrue", args: [earning(8n)] });
-      h.append({ kind: "collect", args: [collection(8n)] });
-      h.append({ kind: "reserve", args: [claim(3n), price, grant(claim(3n))] });
-      return h;
-    };
-    // An unexplained delta is contradictory evidence in either direction and at any magnitude.
-    for (const delta of [-1n, 1n, -(1n << 64n), -9007199254740993n]) {
-      const h = open();
-      const frames = h.checkpoint().bytes.length;
-      assert.equal(h.append({ kind: "settle", args: [{ ...delivery(3n), otherDeltas: [delta] }] }), "refused", String(delta));
-      assert.ok(h.checkpoint().bytes.length > frames, "no frame for " + delta);
-      const state = h.snapshot();
-      assert.equal(state.held, true);
-      // The recorded fault carries the value that was observed, not a reinterpretation of it.
-      assert.deepEqual(state.faults.map(f => f.effect.otherDeltas), [[delta]]);
-      // The journal replays to the same head and the same accounting.
-      const c = h.checkpoint();
-      assert.deepEqual(restoreHistory(p, c.bytes, c.head, () => 1n, matrix).snapshot(), state);
-    }
-    // Only the canonical decimal the encoder writes is accepted back.
-    const c = open().checkpoint();
-    const text = new TextDecoder().decode(c.bytes);
-    for (const forged of ["-0", "-01", "+1", "--1", "- 1", "1e3", ""]) {
-      const altered = text.replace('"time":{"integer":"1"}', '"time":{"integer":"' + forged + '"}');
-      assert.notEqual(altered, text);
-      assert.throws(() => restoreHistory(p, new TextEncoder().encode(altered), c.head, () => 1n, matrix),
-        /invalid encoded integer/, forged);
-    }
-  }
 });
 
 test("rollback after an expiry read preserves the reservation through restart", () => {

@@ -24,80 +24,30 @@ function validate(sheet: FeeSheet) {
   check(ids.every(id => id.trim()) && new Set(ids).size === ids.length, "duplicate or empty charge");
 }
 
-/** Signed carry per charge category, in ten-thousandths of a base unit. Omitted categories carry nothing. */
-export type FeeCarry = Readonly<Record<string, bigint>>;
-
-function carried(sheet: FeeSheet, carry: FeeCarry) {
-  const rows = sheet.stages.flat();
-  check(carry !== null && typeof carry === "object" &&
-    Object.keys(carry).every(category => rows.some(row => row.category === category)), "unknown carry category");
-  const of = (category: string) => Object.hasOwn(carry, category) ? carry[category] : 0n;
-  for (const stage of sheet.stages) {
-    check(stage.every(({ category, bps }) => {
-      const value = of(category);
-      return typeof value === "bigint" && value > -denominator && (bps > 0n || value === 0n);
-    }) && stage.reduce((n, row) => n + of(row.category), 0n) === 0n, "invalid fee carry");
-  }
-  return of;
-}
-
-/**
- * Aggregate ceiling per stage, allocated by largest remainder with carry.
- *
- * The amount charged is unchanged by the carry: ceil(basis × stage rate). Each row's target is its
- * carry plus its exact share of this charge. Whole units of a non-negative target are allocated and
- * the units left go one each to the largest remainders, in stable row order on a tie. Called without
- * a carry this is the stateless rule. Passing each result's `carry` into the next call makes a
- * fraction that loses a unit on one charge owed on the next, so no row's earned share is dropped.
- *
- * Carry invariants, per stage: rows sum to zero, each is above −1 unit, a zero-rate row stays at
- * zero. `roundUp` is what the ceiling charged above the exact shares; it is credited to the row
- * furthest ahead of its entitlement. For every row, units allocated so far + carry = exact shares
- * earned + round-ups credited.
- */
-export function waterfall(gross: bigint, sheet: FeeSheet, carry: FeeCarry = {}) {
+export function waterfall(gross: bigint, sheet: FeeSheet) {
   validate(sheet);
-  const carryOf = carried(sheet, carry);
   let net = amount(gross);
-  const roundUps: bigint[] = [];
   const rows = sheet.stages.flatMap(stage => {
     const basis = net;
     const charged = ceil(basis * stageRate(stage), denominator);
     const lines = stage.map(({ category, bps }) => {
       const numerator = basis * bps;
-      const target = carryOf(category) + numerator;
-      const units = target < 0n ? 0n : target / denominator;
-      return { category, basis, exactUnits: { numerator, denominator }, units, carry: target - units * denominator };
+      return { category, basis, exactUnits: { numerator, denominator }, units: numerator / denominator };
     });
-    let left = charged - lines.reduce((n, line) => n + line.units, 0n);
-    if (left > 0n) {
-      const ranked = lines.filter(line => line.carry > 0n)
-        .sort((a, b) => a.carry === b.carry ? 0 : a.carry < b.carry ? 1 : -1);
-      for (const line of ranked) {
-        if (left === 0n) break;
-        line.units++;
-        line.carry -= denominator;
-        left--;
-      }
-      check(left === 0n, "inconsistent fee carry");
+    let dust = charged - lines.reduce((n, line) => n + line.units, 0n);
+    const ranked = [...lines].sort((a, b) => {
+      const diff = b.exactUnits.numerator % denominator - a.exactUnits.numerator % denominator;
+      return diff > 0n ? 1 : diff < 0n ? -1 : 0;
+    });
+    for (const line of ranked) {
+      if (dust === 0n) break;
+      line.units++;
+      dust--;
     }
-    // Rows allocated ahead cannot be debited, so the others wait: least owed first.
-    for (; left < 0n; left++) {
-      const line = lines.reduce<typeof lines[number] | undefined>((least, candidate) =>
-        candidate.units > 0n && (!least || candidate.carry <= least.carry) ? candidate : least, undefined);
-      check(line, "inconsistent fee carry");
-      line.units--;
-      line.carry += denominator;
-    }
-    const roundUp = charged * denominator - lines.reduce((n, line) => n + line.exactUnits.numerator, 0n);
-    if (roundUp > 0n) lines.reduce((ahead, line) => line.carry < ahead.carry ? line : ahead).carry += roundUp;
-    roundUps.push(roundUp);
     net -= charged;
     return lines;
   });
-  return { ...evidence, gross, total: gross - net, net, rows,
-    carry: Object.fromEntries(rows.map(row => [row.category, row.carry])) as FeeCarry,
-    rounding: { denominator, roundUps } };
+  return { ...evidence, gross, total: gross - net, net, rows };
 }
 
 export function minimumGross(target: bigint, sheet: FeeSheet) {

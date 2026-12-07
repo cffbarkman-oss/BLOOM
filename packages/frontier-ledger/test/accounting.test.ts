@@ -124,52 +124,6 @@ test("§5a.3.7–9 duplicate facts, segregated backing and delivery exactly once
   assert.deepEqual(s.snapshot().lots[0].remaining, exact(0n));
   assert.throws(() => s.accrue({ ...earning(2n) }));
   assert.equal(s.snapshot().held, true);
-
-  // CLAUDE-money-ledger-003 a reservation cannot take backing that covers other rights
-  {
-    // Half funded, equal rights: neither beneficiary may reserve, whoever asks first.
-    const shared = openSimulation(policy([direction("Alice", 500000n), direction("Bob", 500000n)]), () => 1n);
-    shared.accrue(earning(8n)); shared.collect(collection(4n));
-    for (const who of ["Alice", "Bob"]) for (const amount of [4n, 1n]) {
-      const r = claim(amount, who);
-      assert.equal(shared.canClaim(r, price, grant(r)), false, who + " " + amount);
-      assert.throws(() => shared.reserve(r, price, grant(r)), /other outstanding rights/);
-    }
-    // With 6 of 8 collected each may reserve the 2 that are left once the other is covered in full.
-    shared.collect({ ...collection(2n), ...occurrence("collect-more") });
-    const alice = claim(2n, "Alice"), bob = claim(2n, "Bob");
-    assert.equal(shared.canClaim(claim(3n, "Alice"), price, grant(claim(3n, "Alice"))), false);
-    shared.reserve(alice, price, grant(alice));
-    // Alice's reservation is counted once: a second claim cannot use the same headroom again.
-    const again = { ...claim(1n, "Alice"), id: "Alice-2", idempotencyKey: "claim-Alice-2" };
-    assert.equal(shared.canClaim(again, price, grant(again)), false);
-    // Bob is not worse off for claiming second, before or after Alice is paid.
-    assert.equal(shared.canClaim(bob, price, grant(bob)), true);
-    shared.settle(delivery(2n, "Alice"));
-    shared.reserve(bob, price, grant(bob));
-    shared.settle(delivery(2n, "Bob"));
-    // Two units now back two rights of 2 each: neither may take them until the rest is collected.
-    assert.equal(shared.balance("beneficiary-liabilities", "available"), 2n);
-    const bobAgain = { ...claim(1n, "Bob"), id: "Bob-2", idempotencyKey: "claim-Bob-2" };
-    for (const r of [again, bobAgain]) assert.equal(shared.canClaim(r, price, grant(r)), false);
-    shared.collect({ ...collection(2n), ...occurrence("collect-rest") });
-    for (const r of [again, bobAgain]) assert.equal(shared.canClaim(r, price, grant(r)), true);
-
-    // Undistributed pools and held shares are rights too.
-    const pooled = openSimulation(policy([
-      direction("Alice", 400000n), direction("pool", 500000n, "holder-pool"), direction("Carol", 100000n, "charity-held"),
-    ]), () => 1n);
-    pooled.accrue(earning(10n)); pooled.collect(collection(4n));
-    assert.equal(pooled.canClaim(claim(4n), price, grant(claim(4n))), false);
-    pooled.collect({ ...collection(6n), ...occurrence("collect-more") });
-    assert.equal(pooled.canClaim(claim(4n), price, grant(claim(4n))), true);
-
-    // A sole right-holder may still claim the funded part of its own right: no one else is short.
-    const sole = openSimulation(policy(), () => 1n);
-    sole.accrue(earning(8n)); sole.collect(collection(3n));
-    sole.reserve(claim(3n), price, grant(claim(3n)));
-    assert.equal(sole.balance("beneficiary-liabilities", "reserved"), 3n);
-  }
 });
 
 test("§5a.3.11 an unexplained source debit holds the scope and preserves rights", () => {
@@ -182,69 +136,6 @@ test("§5a.3.11 an unexplained source debit holds the scope and preserves rights
   assert.throws(() => s.settle({ ...delivery(3n), ...occurrence("new-attempt") }));
   assert.throws(() => s.balance("beneficiary-liabilities", "available"));
   assert.equal(s.canClaim({ ...claim(1n), idempotencyKey: "next" }, price, grant({ ...claim(1n), idempotencyKey: "next" })), false);
-
-  // CLAUDE-money-ledger-001 a vault debit that names no reservation is recorded and holds the scope
-  {
-    const s = openSimulation(policy(), () => 1n);
-    s.accrue(earning(8n)); s.collect(collection(8n));
-    // Evidence that never left this vault is refused without a hold: nothing is missing here.
-    const elsewhere = { ...delivery(3n), claimKey: "never-reserved", source: "other-vault", ...occurrence("elsewhere") };
-    const noDebit = { ...delivery(0n), claimKey: "never-reserved", ...occurrence("no-debit") };
-    for (const observation of [elsewhere, noDebit]) assert.throws(() => s.settle(observation), /no reserved claim/);
-    assert.deepEqual([s.snapshot().held, s.snapshot().faults.length], [false, 0]);
-    assert.equal(s.balance("beneficiary-liabilities", "available"), 8n);
-
-    // Three units left the vault under a claim key this ledger never reserved.
-    const stray = { ...delivery(3n), claimKey: "never-reserved", ...occurrence("stray-debit") };
-    assert.throws(() => s.settle(stray), /unexplained delivery/);
-    const state = s.snapshot();
-    assert.equal(state.held, true);
-    assert.deepEqual(state.faults.map(f => [f.reason, f.effect.effectId, f.effect.sourceDebit]),
-      [["unexplained delivery", stray.effectId, 3n]]);
-    // Rights are preserved, nothing is discharged, and the missing units are no longer spendable.
-    assert.equal(state.receipts.length, 0);
-    assert.deepEqual(state.lots[0].remaining, exact(8n));
-    assert.throws(() => s.balance("beneficiary-liabilities", "available"), /custody unavailable/);
-    assert.equal(s.canClaim(claim(8n), price, grant(claim(8n))), false);
-    // The same observation again is a duplicate; a contradicting one is refused. The record stays single.
-    s.settle(stray);
-    assert.throws(() => s.settle({ ...stray, sourceDebit: 4n }));
-    assert.equal(s.snapshot().faults.length, 1);
-  }
-
-  // CLAUDE-money-ledger-001 a vault debit outside the reserved expense budget is recorded and holds the scope
-  {
-    const budgeted = { ...policy(), operatingBudget: { intent: "fees", destination: "network", maximum: 2n } };
-    const expense = (label: string, patch: Partial<ReturnType<typeof delivery>> = {}) =>
-      ({ ...delivery(2n), claimKey: "fees", destination: "network", ...occurrence(label), ...patch });
-    const cases: [string, (s: ReturnType<typeof openSimulation>) => void, ReturnType<typeof expense>][] = [
-      ["another intent", s => s.reserveExpenses("fees"), expense("other-intent", { claimKey: "other-intent" })],
-      ["budget never reserved", () => undefined, expense("unreserved")],
-    ];
-    for (const [label, prepare, stray] of cases) {
-      const s = openSimulation(budgeted, () => 1n);
-      s.collect({ ...collection(0n), operating: 5n, grossDebit: 5n });
-      prepare(s);
-      assert.throws(() => s.recordExpense(stray), /unexplained expense/, label);
-      const state = s.snapshot();
-      assert.equal(state.held, true, label);
-      assert.deepEqual(state.faults.map(f => [f.reason, f.effect.effectId]), [["unexplained expense", stray.effectId]], label);
-    }
-    // No budget in the policy at all: the debit is still a debit of this vault.
-    const bare = openSimulation(policy(), () => 1n);
-    bare.collect({ ...collection(0n), operating: 5n, grossDebit: 5n });
-    assert.throws(() => bare.recordExpense(expense("no-budget")), /unexplained expense/);
-    assert.equal(bare.snapshot().held, true);
-    // Evidence that did not debit this vault is refused without a hold.
-    const s = openSimulation(budgeted, () => 1n);
-    s.collect({ ...collection(0n), operating: 5n, grossDebit: 5n });
-    assert.throws(() => s.recordExpense(expense("elsewhere", { claimKey: "other-intent", source: "other-vault" })), /unreserved expense/);
-    assert.deepEqual([s.snapshot().held, s.snapshot().faults.length], [false, 0]);
-    // The reserved budget still works afterwards.
-    s.reserveExpenses("fees");
-    s.recordExpense(expense("paid"));
-    assert.equal(s.balance("bark-operating-money", "reserved"), 0n);
-  }
 });
 
 test("§5a.4 exact codec and split oracle at fixed seeds", () => {

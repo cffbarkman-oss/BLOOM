@@ -68,25 +68,12 @@ export interface ReferralSplit {
   levels: bigint[];
   /** Total owed to referrers. */
   total: bigint;
-  /** What stays with the platform from this fee, including the carried fractions it holds. */
+  /** Rounding remainder that stays with the platform. */
   dust: bigint;
-  /**
-   * Fraction each level earned but has not been paid, in ten-thousandths of a lamport, level 1
-   * first. It is owed to that level, not platform revenue; pass it into the next split.
-   */
-  carry: bigint[];
 }
 
-/**
- * Splits a fee across referral levels. Each level is paid in whole lamports and the rest stays
- * with the platform.
- *
- * The fraction a level earns below one lamport is not dropped: it is returned in `carry`. Pass
- * the carry into the next split and a level is paid a lamport as soon as its fractions add up
- * to one, so repeated splits pay exactly the whole lamports earned. A split made without a
- * carry pays the same amounts as before.
- */
-export function splitReferral(feeLamports: bigint, program: ReferralProgram, carry?: readonly bigint[]): ReferralSplit {
+/** Splits a fee across referral levels. Floors each level; dust stays with the platform. */
+export function splitReferral(feeLamports: bigint, program: ReferralProgram): ReferralSplit {
   if (feeLamports < 0n) {
     throw new Error("fee cannot be negative");
   }
@@ -94,22 +81,7 @@ export function splitReferral(feeLamports: bigint, program: ReferralProgram, car
   if (errors.length > 0) {
     throw new Error("invalid referral program - " + errors.map((e) => e.code + ": " + e.message).join("; "));
   }
-  const carried = carry ?? program.levelShareBps.map(() => 0n);
-  if (carried.length !== program.levelShareBps.length || carried.some((value) => typeof value !== "bigint" || value < 0n)) {
-    throw new Error("a carry needs one non-negative bigint per level");
-  }
-  const whole = BigInt(BPS);
-  const levels: bigint[] = [];
-  const remaining: bigint[] = [];
-  let total = 0n;
-  program.levelShareBps.forEach((share, level) => {
-    const owed = carried[level]! + feeLamports * BigInt(share);
-    // never pay out more than this fee; a lamport that cannot be paid now stays in the carry
-    const available = feeLamports - total;
-    const amount = owed / whole > available ? available : owed / whole;
-    levels.push(amount);
-    remaining.push(owed - amount * whole);
-    total += amount;
-  });
-  return { levels, total, dust: feeLamports - total, carry: remaining };
+  const levels = program.levelShareBps.map((share) => (feeLamports * BigInt(share)) / BigInt(BPS));
+  const total = levels.reduce((sum, amount) => sum + amount, 0n);
+  return { levels, total, dust: feeLamports - total };
 }
