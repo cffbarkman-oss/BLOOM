@@ -103,7 +103,9 @@ Source: Charlie's answers to the BLOOM-rules questions of 7 Dec 2026 17:26, afte
 
 Effects on earlier rows (newest wins): the "Do not close stale PRs" row is replaced by decision 5; "Do not use CONTROL App credentials" is now moot after decision 6; the "No custody, live trading, signing" row now carries the capped devnet-wallet exception and keeps the ban for mainnet and real funds; the AstraSol exclusion is replaced by decision 1 (Bark still does not read or run AstraSol code unless Charlie assigns a task that names it); the 4 Dec "Pro session" pacing stays replaced by the Ultra routing rule and the 75% lane-start limit. Product, money-path and mainnet decisions are not changed by this record.
 
-## Owner decision 7 Dec 2026 19:31 (supersedes 19:05)
+## Owner decision 7 Dec 2026 19:31 (supersedes 19:05) — SUPERSEDED by the 20:24 decision below
+
+> Superseded 7 Dec 2026 20:24: xhigh is back for Fable 5.2 and Opus 5.5, and Sonnet is no longer used. Kept for history only.
 
 Source: Charlie, 7 Dec 2026 19:31 Europe/Stockholm, superseding the 19:05 effort-routing recommendation.
 
@@ -112,6 +114,24 @@ All Claude work runs at **high** effort, including Fable 5.2 money, wallet and o
 Basis: public benchmarks show xhigh uses about 2.3x medium output tokens versus about 1.3x for high, with no measured quality gain on tested tasks.
 
 Effects on earlier rows (newest wins): the 19:05 split (Fable implementers at high, reviewers at xhigh) is replaced, and the 17:26 models wording that used Fable 5.2 xhigh / Opus xhigh is superseded. Money, wallet and on-chain implementation, review and fix rounds use Fable 5.2 high, with Opus 5.5 high as fallback.
+
+## Owner decision 7 Dec 2026 20:18 (queue: not fully autonomous)
+
+Source: Charlie, 7 Dec 2026 20:18 Europe/Stockholm.
+
+- The Bark queue (`~/code/bark-queue/`, command `bqueue`, how-to in `HOWTO.md` there) runs a list of prompts that someone gives it. It is **not fully autonomous**: when the list is empty it stops and does not generate new prompts. T3 or Charlie (through a T3 Code session) adds more.
+- **Claim rule.** `QUEUE.md` is the shared to-do list. Every session (T3, Charlie's T3 Code sessions, the queue runner) must, before starting an item: check `QUEUE.md` and the open PRs; skip anything claimed or whose files an open PR touches; write `claimed by <who> <time>` on the item; and mark it done with the PR link when finished. The runner does this automatically. Areas are declared per item; no two items may touch the same files at once.
+- **Two brakes.** (a) No new queue starts while 10 or more queue-opened PRs are unmerged. (b) The `STOP` file: Charlie touches it, or tells T3 when weekly Claude usage passes about 75% and T3 touches it (the runner cannot read the weekly percentage itself). A Claude 5-hour or weekly limit pauses the whole queue until the reset time and then resumes.
+- At most 3 items at once; each starts from the current trunk head (no stacking), has a fresh-session review, at most 2 fix rounds, and ends as one draft PR. Charlie merges.
+
+## Owner decision 7 Dec 2026 20:24 (effort and models; supersedes 19:31 and 19:05)
+
+Source: Charlie, 7 Dec 2026 20:24 Europe/Stockholm.
+
+- **Fable 5.2 and Opus 5.5 run at xhigh** for implementation, review and fix rounds. **max is never used** (the server's `claude` wrapper clamps max to xhigh).
+- **Claude Sonnet 5.5 is no longer used for high-volume work.** The volume model is OpenCode Go `opencode-go/kimi-k3.1-pro`, run as `opencode run --model opencode-go/kimi-k3.1-pro --auto --format json --archived --title <id> "<prompt>"` in the item's worktree (added 7 Dec 20:27; Charlie logged OpenCode in on the server at 20:33). Volume items wait while `opencode auth list` shows no login. Optional usage brake: `GET https://opencode.ai/inference/go/v1/usage` with the Go key, used only when the key is set in the environment.
+- **Routing:** money, wallet, signing, on-chain program and authority work: Fable 5.2 xhigh (fallback Opus xhigh). Specs, design, cross-module reasoning and all reviews of non-money work: Opus 5.5 xhigh. Routine high-volume work: OpenCode Go volume model, with its review done by Opus 5.5 xhigh through Claude. Haiku for triage.
+- This replaces the 19:31 "high everywhere" wording and the earlier Sonnet-for-normal-work rows (17:26 #3 and ROLES.md). Pacing is unchanged: stop starting work at about 75% of weekly Claude usage, at most 3 at once.
 
 ## From ChatGPT history (additive)
 

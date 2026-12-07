@@ -31,3 +31,7 @@ On conflict, the latest dated owner decision wins (Charlie, 7 Dec 2026).
 Claude Code loads this pack automatically: BLOOM `CLAUDE.md` imports README, DECISIONS and VISION, and netcup's user-level `~/.claude/CLAUDE.md` imports the live copy in `/home/bark/bark-context/`.
 
 Sources (not copied wholesale): `/workspace/bark-research/inputs/BARK-VISION-2026-12-03.md`, `reports/`, `prompts/`, and the BLOOM workflow-v2 / acceptance-matrix records.
+
+## Bark queue (add prompts for unattended runs)
+
+If Charlie (or T3) says "add these prompts to the Bark queue", "write the next N prompts from BACKLOG.md and add them to the Bark queue", or asks for the queue status or to stop it, read `/home/bark/code/bark-queue/HOWTO.md` and follow it (reviewed copy: `docs/bark/context/` mirrors only the rules; the runner lives on netcup). Before starting any work item, every session checks and writes claims in [QUEUE.md](QUEUE.md) (claim rule: DECISIONS.md, 7 Dec 2026 20:18).
