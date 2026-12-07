@@ -743,6 +743,7 @@ footprint.
 | `nonstore` | `scripts/frontier/meteora-diff.mjs` | `aec2361c408fb2f0-6c6042294fa682f4-9a2ceeb9f3a40681-c149f957e82cda95` |
 | `nonstore` | `scripts/frontier/meteora-probe.mjs` | `4d1500257dff7dea-e3499a8c466cd7e5-3cd7519530dfec61-037048cd4fbecf74` |
 | `nonstore` | `scripts/frontier/devnet-meteora.mjs` | `f8c14bb9ce24b24d-fecda5acdad7d7b4-4d5a2bdef2705fe7-858441f099b06366` |
+| `nonstore` | `scripts/frontier/f2-inventory.recorded.mjs` | `e61ce44746375a66-4b8f344ec0b25590-201c124f71180159-ec4df9e3c10ae031` |
 | `nonstore` | `scripts/frontier/localnet-wallet.mjs` | `23135f9d9566dd72-592174d0aa778cf9-d680e5c2ca3309e3-e4fda978cf74dde5` |
 | `nonstore` | `packages/frontier-liquidity/src/controller.synthetic.ts` | `088e770fb4650931-c2684a51e75629d7-7db32b4f4d6bbf32-ff9784b74c82198a` |
 | `nonstore` | `packages/frontier-settlement/src/destination.localnet.ts` | `8d581bbe97599915-6654c9df5ef58a7b-e28e6ef62cb99597-2652dc0a95a955d1` |

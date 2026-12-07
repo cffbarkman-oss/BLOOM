@@ -279,3 +279,4 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-ledger/ | 226eb4a0ff49fa5b2b6189ac071cecd95ba3675273b45486c1756ba60dbe2467 | self | A47 scoped ledger roles, reads and localnet reconciliation | frontier review: pending |
 | whole:packages/frontier-settlement/ | a73b49a00494086ae5ed988b57c16f924c611a068ba7b6c9097f17a14363399e | self | A47 scoped ledger roles, reads and localnet reconciliation | frontier review: pending |
 | whole:packages/frontier-e2e/ | 892975725f4723c64b01b440e56510cb6da9a6388a5c71c07ff76d66398695d0 | self | A47 pin role-bound ledger declaration | frontier review: pending |
+| whole:packages/frontier-curve/ | 150ef62bcc24000f2c280d88ce4a3e1cc26d6978716b52f7431ea1de85d62fd8 | self | A48 F2 synthetic final-fill boundary coverage | frontier review: pending |

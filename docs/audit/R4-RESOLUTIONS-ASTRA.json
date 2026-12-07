@@ -181,5 +181,27 @@
       "docs/frontier/F5-ROLE-DELIVERY-QUALIFICATION.json"
     ],
     "commit": "self"
+  },
+  {
+    "id": "R3-G7a-003",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "packages/frontier-curve/test/fixtures/corpus.synthetic.ts",
+      "packages/frontier-curve/src/corpus.ts",
+      "packages/frontier-curve/test/parity.synthetic.test.ts",
+      "docs/frontier/F2-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G7a-004",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "scripts/frontier/f2-inventory.recorded.mjs",
+      "scripts/frontier/f2-parity.synthetic.mjs",
+      "scripts/frontier/corpus-lane.recorded.test.mjs",
+      "docs/frontier/F2-QUALIFICATION.json"
+    ],
+    "commit": "self"
   }
 ]
