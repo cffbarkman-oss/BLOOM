@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -38,7 +38,7 @@ jobs:
       - run: npm run typecheck
 
   unit:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -66,7 +66,7 @@ jobs:
       - run: npm test
 
   system:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -95,7 +95,7 @@ jobs:
       - run: node scripts/e2e.mjs
 
   gates:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 30
     strategy:
       fail-fast: false
