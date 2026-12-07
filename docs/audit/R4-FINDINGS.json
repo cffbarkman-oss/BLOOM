@@ -384,5 +384,75 @@
     "reproduction": "docs/audit/r4-repros/R4-G8-r4-003.synthetic.repro.md",
     "evidence": "docs/audit/R4-REVIEW-G8-r4.md#3-a37--exact-display-scope-network-replay-and-keys",
     "requiredFollowup": "Require qualified wallet/host and isolated runtime retention audit, including abnormal termination and diagnostics; keep application versus infrastructure scope distinct."
+  },
+  {
+    "id": "R4-G9-r4-001",
+    "severity": "medium",
+    "title": "A38 asynchronous contract navigation and replacement lose focus and status continuity",
+    "files": [
+      "apps/web/src/app.tsx",
+      "apps/web/src/contract-screen.tsx",
+      "apps/web/src/register.tsx",
+      "apps/web/src/intent-screen.tsx",
+      "apps/web/test/accessibility.synthetic.mjs"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G9-r4-001",
+    "statusSource": "docs/audit/R4-REVIEW-G9-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "output-contract",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G9-r4-001.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G9-r4.md#3-r3-g9-002--focus-and-status-continuity",
+    "requiredFollowup": "Require stable same-visit invoker, query, filter and scroll restoration after contract responses, plus logical focus and accessible status for read/control replacement. Preserve all scope clearing."
+  },
+  {
+    "id": "R4-G9-r4-002",
+    "severity": "medium",
+    "title": "A38 accessibility scan and keyboard matrix omits changed interactive states",
+    "files": [
+      "apps/web/test/accessibility.synthetic.mjs",
+      "apps/web/test/browser.mjs",
+      "docs/frontier/ui.md"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G9-r4-002",
+    "statusSource": "docs/audit/R4-REVIEW-G9-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "coverage-gap",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G9-r4-002.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G9-r4.md#2-accessibility-engine-and-coverage",
+    "requiredFollowup": "Require per-route observed-state and viewport coverage, approved WCAG rule evidence, actual keyboard journeys, and disposition of potential/manual results."
+  },
+  {
+    "id": "R4-G9-r4-003",
+    "severity": "medium",
+    "title": "A38 typed-client read failures omit required state-specific diagnostics",
+    "files": [
+      "apps/web/src/contract-screen.tsx",
+      "apps/web/src/contract-reads.ts",
+      "apps/web/src/read-status.tsx",
+      "apps/web/test/accessibility.synthetic.mjs",
+      "docs/frontier/UI-SPEC.md"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R4-G9-r4-003",
+    "statusSource": "docs/audit/R4-REVIEW-G9-r4.md#findings-and-verdict",
+    "commit": "self",
+    "kind": "output-contract",
+    "synthetic": true,
+    "reproduction": "docs/audit/r4-repros/R4-G9-r4-003.synthetic.repro.md",
+    "evidence": "docs/audit/R4-REVIEW-G9-r4.md#12-contract-observation-and-read-failure",
+    "requiredFollowup": "Require typed accessible read-state feedback and lawful retry timing in the contract panel and route preview. Preserve read-only scope and withhold records on unvalidated reads."
   }
 ]

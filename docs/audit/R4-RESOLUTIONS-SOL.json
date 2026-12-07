@@ -227,5 +227,25 @@
     "synthetic": true,
     "reviewer": "GPT-6.2 Sol",
     "limitation": "A36 independent synthetic F3/F5 process recovery does not integrate A37 single F9 slot with shared durable F3/F4 grant, physical-budget and obligation, lost-ack/exposure or finality evidence."
+  },
+  {
+    "id": "R3-G9-002",
+    "verdict": "fail",
+    "evidence": "docs/audit/R4-REVIEW-G9-r4.md#3-r3-g9-002--focus-and-status-continuity",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "A38 still loses Marketplace return identity/query and asynchronous Back focus; read replacement and real assistive-technology evidence missing. R4-G9-r4-001."
+  },
+  {
+    "id": "R3-G9-005",
+    "verdict": "fail",
+    "evidence": "docs/audit/R4-REVIEW-G9-r4.md#12-contract-observation-and-read-failure",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Prior archive-only closure does not cover the active A38 contract path. Actual typed rate-limit and scope-specific failure feedback remain missing. R4-G9-r4-003."
   }
 ]
