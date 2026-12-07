@@ -68,12 +68,16 @@ test("a sender subscription follows the published tiers", () => {
   assert.equal(monthlyCost(profile({ senderTpsPeak: 50 })).lines.find((l) => l.name === "sender")?.usdPerMonth, 1_749);
 });
 
-test("above the published sender tiers is flagged as an estimate, not a price", () => {
+test("above the published sender tiers is an unknown price, not a free sender", () => {
   const report = monthlyCost(profile({ senderTpsPeak: 120 }));
   const sender = report.lines.find((l) => l.name === "sender");
-  assert.equal(sender?.usdPerMonth, 0);
-  assert.equal(sender?.basis, "estimate");
+  assert.equal(sender?.usdPerMonth, null);
+  assert.equal(sender?.basis, "unavailable");
   assert.match(sender?.detail ?? "", /negotiated/);
+  assert.equal(report.totalIsLowerBound, true);
+  // the unknown line adds nothing, and the known lines still add up exactly
+  assert.equal(report.totalUsd, Math.ceil(report.lines.reduce((sum, l) => sum + (l.usdPerMonth ?? 0), 0)));
+  assert.equal(report.totalUsd, 199, "RPC 49 + wallets 0 + hosting 150, sender excluded");
 });
 
 test("the estimate share is reported so a total cannot masquerade as published", () => {
@@ -204,6 +208,7 @@ test("negative usage is refused", () => {
 
 test("total is the sum of its lines, rounded up", () => {
   const report = monthlyCost(profile({ streaming: true, senderTpsPeak: 5, rpcCallsPerMonth: 12_000_000 }));
-  const sum = report.lines.reduce((acc, l) => acc + l.usdPerMonth, 0);
+  const sum = report.lines.reduce((acc, l) => acc + (l.usdPerMonth ?? 0), 0);
   assert.equal(report.totalUsd, Math.ceil(sum));
+  assert.equal(report.totalIsLowerBound, false, "every line in this profile has a known price");
 });
