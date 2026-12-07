@@ -14,6 +14,7 @@ import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now, at } from "./fixtures/launchpad.synthetic.js";
 import { privacyFixture, privacyOwnerBinding, privacyReviewBinding } from "./fixtures/privacy-contract.synthetic.js";
+import { helpFixture, helpCases, helpAuthor, helpReviewer } from "./fixtures/help-content-contract.synthetic.js";
 import { rankingFixture, rankingCases } from "./fixtures/rankings-contract.synthetic.js";
 import { paperRecordsFixture } from "./fixtures/paper-records-contract.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
@@ -247,7 +248,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.rankingScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.rankingScope || route.helpContentScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -324,6 +325,13 @@ test("OpenAPI paths and registered server routes are identical, with matching po
       assert.ok(op.responses["501"]);
       for (const response of Object.values(op.responses)) assert.equal(response.headers?.["Cache-Control"]?.required, true);
     }
+    if (route.helpContentScope) {
+      assert.deepEqual(op["x-required-scopes"], ["read", "help:principal", "help:" + route.helpContentScope.split("+help-")[1]]);
+      assert.ok(op.responses["403"]);
+      assert.ok(op.responses["501"]);
+      if (route.method === "POST") assert.ok(op.responses["409"]);
+      for (const response of Object.values(op.responses)) assert.equal(response.headers?.["Cache-Control"]?.required, true);
+    }
     if (route.rankingScope) {
       assert.equal(route.method, "GET");
       assert.deepEqual(op["x-required-scopes"], ["read", "ranking:principal"]);
@@ -387,6 +395,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     support: supportFixture(fixture.clock).options("synthetic-system-key"),
     paperRecords: paper.options("synthetic-system-key"),
     rankings: rankingFixture().options("synthetic-system-key"),
+    helpContent: helpFixture().options("synthetic-system-key"),
     privacy: { synthetic: true, backend: privacy.backend, bind: id => id === "synthetic-system-key" ? privacyOwnerBinding :
       id === "synthetic-privacy-review-key" ? privacyReviewBinding : null } });
   const listingServer = serverFor({ store, now: fixture.clock, keys: social.keys, listing: listing.options("synthetic-listing-contract-key", listingBinding) });
@@ -403,7 +412,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
     path: r.path, params: { accountId: r.path.endsWith("/archive") ? paper.old.id : paper.account.id },
     query: { mode: "paper", ...(r.path.endsWith("/export") ? { format: "json" } : {}) }, token,
   }));
-  const serviceCases = [...rankingCases, ...paperCases, ...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...watchlistCases(watchlists), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases, ...privacyCases];
+  const serviceCases = [...helpCases, ...rankingCases, ...paperCases, ...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...watchlistCases(watchlists), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases, ...privacyCases];
   const covered = [...legacy.cases, ...serviceCases, ...listingCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
   for (const value of legacy.cases) await readCase(legacyServer, value);
@@ -511,7 +520,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["POST", "/v1/moderation/reports/:reportId/appeal", "/v1/moderation/reports/synthetic-id/appeal"],
     ["POST", "/v1/moderation/reports/:reportId/appeal-decision", "/v1/moderation/reports/synthetic-id/appeal-decision"],
     ["POST", "/v1/moderation/escalate-overdue", "/v1/moderation/escalate-overdue"],
-    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.webhookScope || route.watchlistScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
+    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.webhookScope || route.watchlistScope || route.helpContentScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
     ["GET", "/v1/paper/leaderboard", "/v1/paper/leaderboard?period=day"],
     ["GET", "/v1/creators/rankings", "/v1/creators/rankings"],
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
@@ -524,6 +533,54 @@ test("all registered POSTs are gated by the actual server; existing financial st
   ] as const) {
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
     assert.equal(body.error.code, "not_implemented");
+  }
+});
+
+test("help CRUD wire contract and read-client exclusions", async t => {
+  const local = helpFixture();
+  const reviewerToken = "bk_synthetic-help-review-contract";
+  const keys = new KeyStore([
+    { id: "synthetic-author-key", hash: hashKey(token), prefix: "synthetic", scopes: ["read"], label: "synthetic help author", createdAt: now, expiresAt: null },
+    { id: "synthetic-review-key", hash: hashKey(reviewerToken), prefix: "synthetic", scopes: ["read"], label: "synthetic help reviewer", createdAt: now, expiresAt: null },
+  ]);
+  const server = serverFor({ store: storeFor(t), now: fixture.clock, keys, helpContent: {
+    ...local.options("synthetic-author-key"), bind: id => id === "synthetic-author-key" ? helpAuthor :
+      id === "synthetic-review-key" ? helpReviewer : null,
+  } });
+  const path = "/v1/help-content";
+  const key = { slug: "synthetic-help-checklist", locale: "en" };
+  const concrete = path + "/" + key.slug;
+  const author = transport(server, token);
+  const reviewer = transport(server, reviewerToken);
+  const post = (suffix: string, url: string, body: unknown, status = 200, actor = author) =>
+    actor(origin + url, { method: "POST", body: JSON.stringify(body) })
+      .then(response => checkResponse("POST", path + suffix, response, status));
+  const draftCopy = { ...key, kind: "checklist", title: "Read a token page", body: "- Inspect the observation time" };
+  const draft = await post("/create", path + "/create", draftCopy) as { version: number; status: string };
+  assert.equal(draft.status, "draft");
+  const edited = await post("/:slug/update", concrete + "/update", { locale: key.locale, expectedVersion: draft.version,
+    title: "Read a token page", body: "- Check the source" }) as { version: number; status: string };
+  assert.equal(edited.status, "draft");
+  assert.equal(edited.version, draft.version + 1);
+  await post("/:slug/update", concrete + "/update", { locale: key.locale, expectedVersion: draft.version,
+    title: "Old revision", body: "- Check timestamps" }, 409);
+  const review = await post("/:slug/review", concrete + "/review", { locale: key.locale, expectedVersion: edited.version }) as { version: number; status: string };
+  assert.equal(review.status, "review");
+  await post("/:slug/publish", concrete + "/publish", { locale: key.locale, expectedVersion: review.version }, 403);
+  const publication = await post("/:slug/publish", concrete + "/publish", { locale: key.locale, expectedVersion: review.version }, 200, reviewer) as { version: number; status: string };
+  assert.equal(publication.status, "published");
+  const client = new BarkApiClient(origin, author);
+  const article = await client.request("GET /v1/help-content/:slug", { params: { slug: key.slug }, query: { locale: key.locale } });
+  assert.equal(article.status, "published");
+  assert.equal(Object.hasOwn(article, "authorId"), false);
+  assert.equal(Object.hasOwn(article, "reviewerId"), false);
+  const search = await client.request("GET /v1/help-content/search", { query: { locale: key.locale, q: "token page" } });
+  assert.deepEqual(search.items.map(row => row.slug), [key.slug]);
+  await post("/:slug/delete", concrete + "/delete", { locale: key.locale, expectedVersion: publication.version });
+  await checkResponse("GET", path + "/:slug", await author(origin + concrete + "?locale=en", { method: "GET" }), 404);
+  assert.equal((await client.request("GET /v1/help-content/search", { query: { locale: key.locale, q: "token page" } })).total, 0);
+  for (const route of ROUTES.filter(route => route.helpContentScope && route.method === "POST")) {
+    assert.equal(operationFor(route.method, route.path)!["x-client"], "excluded");
   }
 });
 
@@ -1075,7 +1132,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   const tracking = walletTrackingFixture(now);
   const webhooks = webhooksFixture();
   const watchlists = watchlistsFixture();
-  const reads = new Map<string, ReadCase>([...rankingCases, ...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...watchlistCases(watchlists), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases].map(value => [value.path, value]));
+  const reads = new Map<string, ReadCase>([...helpCases, ...rankingCases, ...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...watchlistCases(watchlists), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
@@ -1085,6 +1142,7 @@ test("seeded ordinary request variations preserve every registered route contrac
       r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
       notifications: notificationFixture(now).options("synthetic-system-key"), webhooks: webhooks.options("synthetic-system-key"), watchlists: watchlists.options("synthetic-system-key"),
       rankings: rankingFixture().options("synthetic-system-key"),
+      helpContent: helpFixture().options("synthetic-system-key"),
       search: searchFixture(now).options("synthetic-system-key"),
       walletTracking: tracking.options("synthetic-system-key"),
       moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
@@ -1127,7 +1185,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   for (const [index, route] of ROUTES.entries()) {
     requestNow += route.rateLimit.windowSeconds;
     const read = reads.get(route.path);
-    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.rankingScope) ? token : route.socialScope
+    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.rankingScope || route.helpContentScope) ? token : route.socialScope
       ? social.cases[0]!.token : legacy.token);
     await fc.assert(fc.asyncProperty(variations, async sample => {
       const actualMethod = sample.registeredMethod ? route.method : "PUT";

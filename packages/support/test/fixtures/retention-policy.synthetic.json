@@ -127,6 +127,23 @@
       "basis": "decision-needed: Q05"
     },
     {
+      "store": "help-content",
+      "fields": [
+        "slug",
+        "locale",
+        "title",
+        "body",
+        "authorId",
+        "reviewerId",
+        "version",
+        "status",
+        "deletionMarker"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
       "store": "creator-content",
       "fields": [
         "ownerId",

@@ -2229,6 +2229,136 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Synthetic request execution status, unavailable or retained where policy unresolved"
+    },
+    "/v1/help-content": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published localized articles and checklists",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/search": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published locale-scoped search hits and suggestions",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published current revision without editorial identities",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/editor": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-editor",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Role-scoped current revisions",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/editor/:slug": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-editor",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Role-scoped immutable revision history",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/create": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "New synthetic draft revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/update": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Updated synthetic draft revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/review": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Submitted synthetic review revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/publish": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-reviewer",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Independently reviewed synthetic publication revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/delete": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Synthetic deletion acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
     }
   }
 }

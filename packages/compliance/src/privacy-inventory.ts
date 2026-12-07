@@ -11,6 +11,7 @@ export const PRIVACY_STORES = [
   { id: "cli-cache", retentionKey: "retention.cli-cache.seconds", disposition: "purge" },
   { id: "community-content", retentionKey: "retention.community-content.seconds", disposition: "purge" },
   { id: "community-preferences", retentionKey: "retention.community-preferences.seconds", disposition: "purge" },
+  { id: "help-content", retentionKey: "retention.help-content.seconds", disposition: "review-required" },
   { id: "creator-content", retentionKey: "retention.creator-content.seconds", disposition: "purge" },
   { id: "social-domain", retentionKey: "retention.social-domain.seconds", disposition: "purge" },
   { id: "social-moderation", retentionKey: "retention.social-moderation.seconds", disposition: "retain-history" },

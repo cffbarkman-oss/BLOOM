@@ -73,6 +73,11 @@ export const ROUTE_REQUIREMENTS = [
     ["POST", path.replace(/:(\w+)/g, "{$1}"), "publication", room("prepareMessagingMutation", path)]),
   ...["/social/rooms/:roomId/eligibility", "/social/rooms/:roomId/messages", "/social/rooms/:roomId/events"].map(path =>
     ["GET", path.replace(/:(\w+)/g, "{$1}"), "publication", room("messagingQuery", path)]),
+  ...["/v1/help-content", "/v1/help-content/search", "/v1/help-content/{slug}", "/v1/help-content/editor", "/v1/help-content/editor/{slug}"].map(path =>
+    ["GET", path, "publication", site("help-content/http.ts", "createHelpContentHandler", "publication")]),
+  ["POST", "/v1/help-content/{slug}/publish", "publication", site("help-content/http.ts", "createHelpContentHandler", "publication")],
+  ...["/v1/help-content/create", "/v1/help-content/{slug}/update", "/v1/help-content/{slug}/review", "/v1/help-content/{slug}/delete"].map(path =>
+    ["POST", path, "effectful", site("help-content/http.ts", "createHelpContentHandler", "publication")]),
   ["GET", "/v1/search", "publication", { file: "packages/search/src/search.ts", scope: "searchDocumentAllows", category: "(computed)", additional: [
     site("search/http.ts", "createSearchHandler", "(delegated)")
   ] }],

@@ -81,6 +81,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   rankingScope?: "read";
   /** Synthetic privacy requests, no implicit trade or ordinary admin authority. */
   privacyScope?: PrivacyScope;
+  /** Exact read key plus a current, independently assigned help content role. */
+  helpContentScope?: "read+help-reader" | "read+help-editor" | "read+help-author" | "read+help-reviewer";
   /** Q05 effect/publication boundary, independent of ordinary auth scope. */
   complianceTag?: "effectful" | "publication";
   /** Path pattern with :params. */
@@ -424,6 +426,30 @@ export const SEARCH_ROUTES: RouteDef[] = withRouteLimits([
     description: "search current visible tokens, projects and social content" },
 ]);
 
+/** Default-off synthetic editorial workflow; public rows are published only. */
+export const HELP_CONTENT_ROUTES: RouteDef[] = withRouteLimits([
+  { method: "GET", path: "/v1/help-content", auth: "key", helpContentScope: "read+help-reader", complianceTag: "publication",
+    description: "list current published help content in an exact locale" },
+  { method: "GET", path: "/v1/help-content/search", auth: "key", helpContentScope: "read+help-reader", complianceTag: "publication",
+    description: "search published help content in an exact locale" },
+  { method: "GET", path: "/v1/help-content/:slug", auth: "key", helpContentScope: "read+help-reader", complianceTag: "publication",
+    description: "read current published help content by slug and locale" },
+  { method: "GET", path: "/v1/help-content/editor", auth: "key", helpContentScope: "read+help-editor", complianceTag: "publication",
+    description: "list editorial help content within the bound role" },
+  { method: "GET", path: "/v1/help-content/editor/:slug", auth: "key", helpContentScope: "read+help-editor", complianceTag: "publication",
+    description: "read authorized help content revision history" },
+  { method: "POST", path: "/v1/help-content/create", auth: "key", helpContentScope: "read+help-author", complianceTag: "effectful",
+    description: "create an unpublished help content draft" },
+  { method: "POST", path: "/v1/help-content/:slug/update", auth: "key", helpContentScope: "read+help-author", complianceTag: "effectful",
+    description: "edit an own versioned help content draft" },
+  { method: "POST", path: "/v1/help-content/:slug/review", auth: "key", helpContentScope: "read+help-author", complianceTag: "effectful",
+    description: "submit an own versioned help content draft for review" },
+  { method: "POST", path: "/v1/help-content/:slug/publish", auth: "key", helpContentScope: "read+help-reviewer", complianceTag: "publication",
+    description: "publish an independently reviewed help content revision subject to compliance" },
+  { method: "POST", path: "/v1/help-content/:slug/delete", auth: "key", helpContentScope: "read+help-author", complianceTag: "effectful",
+    description: "withdraw own versioned help content while preserving editorial history" },
+]);
+
 /** Q14: private synthetic metadata and observed activity only; disabled by default. */
 export const WALLET_TRACKING_ROUTES: RouteDef[] = withRouteLimits([
   { method: "GET", path: "/v1/wallet-tracking", auth: "key", walletTrackingScope: "read",
@@ -624,6 +650,7 @@ export const ROUTES: RouteDef[] = [
   ...PRIVACY_ROUTES,
   ...WEBHOOK_ROUTES,
   ...WATCHLIST_ROUTES,
+  ...HELP_CONTENT_ROUTES,
 ];
 
 export interface RouteMatch {

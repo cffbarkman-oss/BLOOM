@@ -69,6 +69,16 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `GET /social/rooms/{roomId}/eligibility` | publication | `packages/server/src/routes/social/http.ts#messagingQuery`; `packages/messaging/src/gates.ts#requireRoomCompliance` | (delegated) |
 | `GET /social/rooms/{roomId}/messages` | publication | `packages/server/src/routes/social/http.ts#messagingQuery`; `packages/messaging/src/gates.ts#requireRoomCompliance` | (delegated) |
 | `GET /social/rooms/{roomId}/events` | publication | `packages/server/src/routes/social/http.ts#messagingQuery`; `packages/messaging/src/gates.ts#requireRoomCompliance` | (delegated) |
+| `GET /v1/help-content` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `GET /v1/help-content/search` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `GET /v1/help-content/{slug}` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `GET /v1/help-content/editor` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `GET /v1/help-content/editor/{slug}` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/{slug}/publish` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/create` | effectful | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/{slug}/update` | effectful | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/{slug}/review` | effectful | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/{slug}/delete` | effectful | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
 | `GET /v1/search` | publication | `packages/search/src/search.ts#searchDocumentAllows`; `packages/server/src/routes/search/http.ts#createSearchHandler` | (computed) |
 
 ## Runtime hook calls
@@ -97,6 +107,14 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/community/src/announcement-scheduler.ts:213` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/announcement-scheduler.ts:223` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/creator-rankings.ts:220` | `creatorRankings` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:145` | `HelpContentStore.create` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:163` | `HelpContentStore.get` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:171` | `HelpContentStore.list` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:184` | `HelpContentStore.history` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:222` | `HelpContentStore.edit` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:229` | `HelpContentStore.submit` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:237` | `HelpContentStore.publish` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:249` | `HelpContentStore.delete` | `requireReconCompliance` | publication |
 | `packages/community/src/moderation.ts:267` | `ModerationService.appealAbuse` | `requireReconCompliance` | privacy |
 | `packages/community/src/posting.ts:81` | `PostingService.post` | `requireReconCompliance` | publication |
 | `packages/community/src/posting.ts:95` | `PostingService.post` | `requireReconCompliance` | publication |
@@ -195,6 +213,7 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/search/src/sources.ts:379` | `SearchSources.privacyStore` | `requireReconCompliance` | privacy |
 | `packages/search/src/sources.ts:391` | `SearchSources.withdrawSubject` | `requireReconCompliance` | privacy |
 | `packages/server/src/routes/creator/http.ts:144` | `createCreatorHandler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/help-content/http.ts:134` | `createHelpContentHandler` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/listing/http.ts:188` | `createListingHandler` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/listing/http.ts:227` | `createListingHandler` | `requireReconCompliance` | listing |
 | `packages/server/src/routes/listing/http.ts:239` | `createListingHandler` | `requireReconCompliance` | listing |

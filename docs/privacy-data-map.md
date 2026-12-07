@@ -50,6 +50,7 @@ lawfully indefinite archive.
 | `cli-cache` | `retention.cli-cache.seconds` | purge | Host-provided CLI input/output paths, asset resolution cache, charts/pages/cards/demo output, price/holder/lag/basis/research snapshots, local captures not managed by server | Wallet/account/creator IDs, optional addresses, labels/text, trade/holding and historical observation IDs/times, provider responses, generated exports; public chain records themselves out of deletion control, operator-owned files need separate ownership/restore review | TODO(Q05) |
 | `community-content` | `retention.community-content.seconds` | purge | CommunityRepository (memory or append-only FileCommunityRepository) for announcements, chat, legacy moderation and appeal records; scheduled announcement projection; SQL community_journal | Post IDs, author/project IDs, content/markup, X post/claimed handle, attribution/time and original versions; moderator/actor/reviewer/appellant, case/reasons. Synthetic heuristic evidence, accepted account-age snapshot, pending appeal and coalesced denial actor/project/time are private journal metadata. Shared content and audit portions require separate hold/retention decision, not wholesale raw journal export | TODO(Q05) |
 | `community-preferences` | `retention.community-preferences.seconds` | purge | PreferenceStore and its versioned preference repository, SQL community_preference_revisions | Owner ID, target ID, mute/block kind/state, revision/timestamp; export own setting without exposing target's private data or reciprocal settings | TODO(Q05) |
+| `help-content` | `retention.help-content.seconds` | review-required | Synthetic help editorial revisions, deletion markers and derived search projection | Author and reviewer IDs, localized copy, revision and status history, deletion marker; published DTOs omit editorial IDs; no approved retention or erasure adapter | TODO(Q05) |
 | `creator-content` | `retention.creator-content.seconds` | purge | CreatorContent per-project draft, media, submission and retry maps; InMemoryMediaStore (optional host MediaStore) | Owner ID, draft name/ticker/description/links/media IDs, metadata hash/MIME/size, project/version/time, launch request/retry fingerprint; no raw binary in the local model, no launch effect changes | TODO(Q05) |
 | `social-domain` | `retention.social-domain.seconds` | purge | SocialBackend domain journal and SocialService projections (memory/file), social_journal in SQL/migrations | Profile ID/handle/display name/bio/links/privacy, wallet association/visibility, follows, friendships/requests/blocks (both subject IDs and timestamps), post author/content/evidence/revision/visibility, thread/asset links and owner history; synthetic heuristic hold/reason and affected-owner pending appeal. Redacted staff review rows omit raw content and owner identity | TODO(Q05) |
 | `social-moderation` | `retention.social-moderation.seconds` | retain-history | SocialBackend moderation journal, SocialModerationService, SQL/migration social_moderation_journal | Actor, affected profile/post/author, action reason, labels, appeal/appellant/reviewer, timestamps; private audit trail separate from minimized public state | TODO(Q05) |
@@ -296,6 +297,8 @@ footprint.
 | `social-consent` | `packages/community/sql/0005_social_consent.sql` | `c1e8d5b0766f05f0-f9c7fc04aa9e7a10-bb2b359874b0c78d-9e181d1d53466586` |
 | `community-content, social-domain, messaging-domain` | `packages/community/src/abuse.ts` | `f1ffdc596118d3e8-00101cc471aa1d2d-5f04d144d47b4538-5a2a7c546441d446` |
 | `community-content` | `packages/community/src/announcement-scheduler.ts` | `174bcf28c188463d-ba38b0979e8e380f-69872002a8cea211-ade6c09e796a72a5` |
+| `help-content` | `packages/community/src/help-content.ts` | `7e3afb28b4ce282e-8d6bc7ef5853defc-3f167fbda89d8e4e-39b7faa530ce47b8` |
+| `nonstore` | `packages/community/src/help-seeds.ts` | `d4b76e6688951b9b-e5aecc4fdca35b9f-cd554e84eff9ac2f-d05a3e9215701a4a` |
 | `creator-content` | `packages/community/src/creator-content.ts` | `b9c06bdec759ba94-5d1ac2018e725bc7-8907e5e615813afe-d74308edeb9f8106` |
 | `market-data, moderation-workspace` | `packages/community/src/creator-rankings.ts` | `96887bd3340d0dfb-9c979682b5c7df6d-23d332dcb0a34e15-8c13806139e0fbfb` |
 | `community-content` | `packages/community/src/moderation-rules.ts` | `485c2e42faa10bb4-2cc8bf9c82c15a37-fbccbeda1afbb598-4c4a325267224855` |
@@ -489,6 +492,7 @@ footprint.
 | `runner-events` | `packages/runner/src/runner.ts` | `aec9bf116ba7faf7-d4a32414fd1a99fb-6fc49c2f01c694f6-e2117e54a21489c0` |
 | `runner-events` | `packages/runner/src/scheduler.ts` | `2591de4226ef43f8-c66112570112ac5f-71e7ace37a607b5b-b76dc31d900ee68a` |
 | `runner-events` | `packages/runner/src/store.ts` | `f8bd6bb51d6343f1-b46d40401f603003-ca453302df8669cf-d91070666e585c40` |
+| `help-content` | `packages/search/src/help-content.ts` | `6650c85a1a60c864-9805c8c87e1e30a7-10fb678b8b680e03-730abaca67fbb658` |
 | `search` | `packages/search/src/search.ts` | `a27c8f25e44780d3-c8dbc9f550cedc79-a171ced8a3e6eaca-c85afbbb1f095a68` |
 | `search` | `packages/search/src/sources.ts` | `d525178ff00b6bce-decd4f6b584939b2-e4db03407d606c48-b1f8f7a65e8b2107` |
 | `search` | `packages/search/src/tokenizer.ts` | `e1bdc9bd5f257615-814bc930da2fdd38-d6562ef86ba0b227-778acb81140cb654` |
@@ -513,6 +517,7 @@ footprint.
 | `nonstore` | `packages/server/src/routes/moderation/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `notifications` | `packages/server/src/routes/notify/http.ts` | `ed2b8b3021e31153-2eb76da714ceb6ce-7d1dd495d74046da-f01b5c4fad3fdca7` |
 | `paper-records` | `packages/server/src/routes/paper/http.ts` | `88ca305e5ad32c53-744c9ffaaebbc00b-d84a0fe134ff85de-a07dbec1b51f9c87` |
+| `help-content, auth-bindings, api-quota` | `packages/server/src/routes/help-content/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `paper-ranking-visibility, auth-bindings, api-quota, market-data` | `packages/server/src/routes/rankings/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `privacy-requests` | `packages/server/src/routes/privacy/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `support, market-watchlists` | `packages/server/src/routes/r1/peripheral.ts` | `339fabdd719fd375-6d6887aaf6154391-4b14abb546eadae5-872a333672d48c8f` |

@@ -417,3 +417,18 @@ against the base of the PR or push, not only the generated file in the checkout.
   public production publication, competitor eligibility, prizes, monetary
   metrics or write operation. Existing unavailable paper-rules contract is
   unchanged. See [rankings](rankings.md).
+
+## 0.1.0 — 2026-12-07 (S122 onboarding and help content)
+
+- Add ten default-off help-content operations under `/v1/help-content`:
+  localized published list, item and search; editorial list and history;
+  draft creation, versioned edit, review submission, independent reviewer
+  publication and withdrawal. Exact read scope, current host role, and
+  synthetic-only compliance gates apply. No production publication.
+- Reader DTOs exclude editorial principal IDs and never return drafts.
+  Publication and discovery are locale-specific. Mutations use a current
+  expected version (creation is unique) rather than replaying private data
+  or accepting an author or reviewer identity from the caller.
+- Regenerate the client for the five additive read operations. Editorial
+  mutations remain excluded from the generated read client. Existing routes
+  and data shapes are unchanged. See [help content](help-content.md).

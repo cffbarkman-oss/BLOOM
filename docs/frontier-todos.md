@@ -9,7 +9,7 @@ design index; unassigned means no numbered question is assigned, not approved or
 Only direct/relevant blockers are listed; cross-item dependencies remain in the designs.
 This inventory of open limitations is not implementation, review or release approval.
 
-**313 markers** (one row per occurrence, in file and line order).
+**316 markers** (one row per occurrence, in file and line order).
 
 | Site | FRONTIER-WORK item | Question(s) |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/community/src/creator-content.ts:505](../packages/community/src/creator-content.ts#L505) | [F8: Migration and graduation execution](frontier/migration.md) | Q01 |
 | [packages/community/src/creator-content.ts:506](../packages/community/src/creator-content.ts#L506) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/community/src/creator-rankings.ts:217](../packages/community/src/creator-rankings.ts#L217) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/community/src/help-content.ts:137](../packages/community/src/help-content.ts#L137) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/moderation-workspace.ts:203](../packages/community/src/moderation-workspace.ts#L203) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/moderation-workspace.ts:415](../packages/community/src/moderation-workspace.ts#L415) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/community/src/social-consent.ts:153](../packages/community/src/social-consent.ts#L153) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
@@ -250,6 +251,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/search/src/tokenizer.ts:157](../packages/search/src/tokenizer.ts#L157) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/search/test/privacy-replay.synthetic.test.ts:184](../packages/search/test/privacy-replay.synthetic.test.ts#L184) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/search/test/sources.synthetic.test.ts:240](../packages/search/test/sources.synthetic.test.ts#L240) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/src/routes/help-content/http.ts:133](../packages/server/src/routes/help-content/http.ts#L133) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/launchpad/frontier.ts:7](../packages/server/src/routes/launchpad/frontier.ts#L7) | [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) | Q02 |
 | [packages/server/src/routes/launchpad/frontier.ts:9](../packages/server/src/routes/launchpad/frontier.ts#L9) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/src/routes/launchpad/frontier.ts:10](../packages/server/src/routes/launchpad/frontier.ts#L10) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
@@ -267,6 +269,7 @@ This inventory of open limitations is not implementation, review or release appr
 | [packages/server/src/routes/wallet-tracking/http.ts:85](../packages/server/src/routes/wallet-tracking/http.ts#L85) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/watchlists/http.ts:81](../packages/server/src/routes/watchlists/http.ts#L81) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/src/routes/webhooks/http.ts:93](../packages/server/src/routes/webhooks/http.ts#L93) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
+| [packages/server/test/help-content-http.synthetic.test.ts:247](../packages/server/test/help-content-http.synthetic.test.ts#L247) | [F14: Compliance-sensitive features](frontier/compliance.md) | Q05 |
 | [packages/server/test/launchpad-frontier.test.ts:5](../packages/server/test/launchpad-frontier.test.ts#L5) | [F3: Fee waterfall and consent enforcement](frontier/fees-and-consent.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:6](../packages/server/test/launchpad-frontier.test.ts#L6) | [F5: Authoritative claims ledger](frontier/claims-ledger.md) | Q03 |
 | [packages/server/test/launchpad-frontier.test.ts:7](../packages/server/test/launchpad-frontier.test.ts#L7) | [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) | Q01 |

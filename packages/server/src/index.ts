@@ -50,3 +50,5 @@ export type { PrivacyOptions, PrivacyPrincipalBinding } from "./routes/privacy/h
 export type { HttpLimitsOptions } from "./http-limits.js";
 
 export type { RankingOptions } from "./routes/rankings/http.js";
+
+export type { HelpContentOptions } from "./routes/help-content/http.js";

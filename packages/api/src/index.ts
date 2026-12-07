@@ -61,3 +61,5 @@ export * from "./limits.js";
 export type { PrivacyRequestKind, PrivacyRequestInput, PrivacyRequestDto, PrivacyStoreProgress, PrivacyStoreReason, PrivacyStoreStatus, PrivacyExportRow, PrivacyBundleDto } from "./wire-privacy.js";
 
 export * from "./wire-rankings.js";
+
+export * from "./wire-help-content.js";

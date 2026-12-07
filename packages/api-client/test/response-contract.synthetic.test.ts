@@ -80,6 +80,11 @@ function example(schema: Schema): unknown {
         return "2026-01-01T00:00:00.000Z";
       if (schema.pattern === "^[a-z]{2,8}(?:-[a-z0-9]{1,8}){0,3}$" ||
           schema.pattern === "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}$") return "en";
+      // Help content adds canonical locale and reserved-slug constraints.
+      // Use valid nonempty fixture rows; the existing validator still checks every shape.
+      if (schema.pattern === "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?$(?![\\s\\S])") return "sv-SE";
+      if (schema.pattern === "^(?!(?:search|editor|create)$)[a-z0-9]+(?:-[a-z0-9]+)*$(?![\\s\\S])") return "synthetic-help";
+      if (schema.pattern === "^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$(?![\\s\\S])") return "synthetic-author";
       const candidate = schema.pattern && schema.pattern.includes("[0-9]") ? "9007199254740993123" : "synthetic";
       const padded = candidate.padEnd(schema.minLength ?? 0, "s");
       return padded.slice(0, schema.maxLength ?? padded.length);
