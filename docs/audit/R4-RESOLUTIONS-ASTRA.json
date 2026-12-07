@@ -161,5 +161,25 @@
       "docs/frontier/F5-RECOVERY-QUALIFICATION.json"
     ],
     "commit": "self"
+  },
+  {
+    "id": "R3-G5-003",
+    "status": "partially fixed: authenticated authority, evidence sources and independent matrix review outstanding",
+    "evidence": [
+      "packages/frontier-ledger/test/access.synthetic.test.ts",
+      "packages/frontier-settlement/test/settlement.localnet.mjs",
+      "docs/frontier/F5-ROLE-DELIVERY-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G5-005",
+    "status": "partially fixed: real F10, API/F12 and P13 parity outstanding",
+    "evidence": [
+      "packages/frontier-ledger/test/access.synthetic.test.ts",
+      "packages/frontier-settlement/test/settlement.localnet.mjs",
+      "docs/frontier/F5-ROLE-DELIVERY-QUALIFICATION.json"
+    ],
+    "commit": "self"
   }
 ]

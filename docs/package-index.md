@@ -53,7 +53,7 @@ checks coverage and required sections for both locations.
 | [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 9 | @bark/frontier-gates | - |
 | [@bark/frontier-fees](../packages/frontier-fees/README.md) | Synthetic fee waterfalls and atomic one-use consent reservations. | 13 | @bark/frontier-gates, @bark/quote, @bark/frontier-compliance | - |
 | [@bark/frontier-gates](../docs/packages/frontier-gates/README.md) | Profile, cluster, key and owner-decision guards for isolated frontier composition. | 7 | @bark/frontier, @bark/solana | - |
-| [@bark/frontier-ledger](../docs/packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | 36 | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance | - |
+| [@bark/frontier-ledger](../packages/frontier-ledger/README.md) | Synthetic exact fee accrual, holder periods and segregated claim accounting. | 36 | @bark/frontier-gates, @bark/ledger, @bark/frontier-compliance | - |
 | [@bark/frontier-liquidity](../docs/packages/frontier-liquidity/README.md) | Synthetic fee-only controller custody and prefix verification. | 3 | @bark/frontier-gates, @bark/solana | - |
 | [@bark/frontier-localnet](../packages/frontier-localnet/README.md) | Test-only loopback validator lifecycle and synthetic SPL fixtures. | 3 | @bark/frontier-gates, @bark/solana | - |
 | [@bark/frontier-migration](../docs/packages/frontier-migration/README.md) | Provider-neutral synthetic migration coordination and fenced recovery. | 25 | @bark/frontier-gates, @bark/projection | - |

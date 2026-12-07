@@ -276,3 +276,6 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-reconcile/ | 34fd79a3dccbf8992e83c7728d3839e6a7b7c0a486300cb2aeda3d8b22dc87a0 | self | A45 synthetic guard and composition contracts | frontier review: pending |
 | whole:packages/frontier-ledger/ | 333615710f30487b595e472c7708ffec477abb2deed5fe5b6e30e3bd3027d929 | self | A46 synthetic snapshot and tail recovery | frontier review: pending |
 | whole:packages/frontier-e2e/ | 00c1bfb40961b48fa06ac9f1a20b25e32737b6e3179a20a320b611182700a519 | self | A46 synthetic snapshot and tail recovery | frontier review: pending |
+| whole:packages/frontier-ledger/ | 226eb4a0ff49fa5b2b6189ac071cecd95ba3675273b45486c1756ba60dbe2467 | self | A47 scoped ledger roles, reads and localnet reconciliation | frontier review: pending |
+| whole:packages/frontier-settlement/ | a73b49a00494086ae5ed988b57c16f924c611a068ba7b6c9097f17a14363399e | self | A47 scoped ledger roles, reads and localnet reconciliation | frontier review: pending |
+| whole:packages/frontier-e2e/ | 892975725f4723c64b01b440e56510cb6da9a6388a5c71c07ff76d66398695d0 | self | A47 pin role-bound ledger declaration | frontier review: pending |

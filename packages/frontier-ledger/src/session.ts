@@ -19,6 +19,17 @@ export interface Version {
   readonly notice: bigint;
   readonly directions: readonly Direction[];
 }
+/** Resolved by the trusted fixture host, never taken from an operation or page request. */
+export interface LedgerActor {
+  readonly role: "holder" | "creator" | "operator" | "observer" | "period-verifier" |
+    "reservation" | "dispatcher" | "reconciler" | "expense-controller";
+  readonly subject: string;
+  readonly project: string;
+  readonly version: string;
+  readonly issued: bigint;
+  readonly expires: bigint;
+}
+
 export interface Policy {
   readonly synthetic: true;
   readonly project: string;
@@ -428,7 +439,67 @@ export function openSimulation(input: Policy, source: (() => bigint) | TrustedCl
       return operation(...args);
     };
   }
+  // The host retains the raw replay/diagnostic interface. Only the bound handle crosses
+  // the actor boundary. Re-resolve on each operation, including continuation pages.
+  function forActor(resolve: () => LedgerActor | undefined) {
+    function authorize(...roles: LedgerActor["role"][]) {
+      const t = clock.read();
+      const actor = resolve();
+      check(actor && roles.includes(actor.role) && typeof actor.subject === "string" && actor.subject &&
+        actor.project === p.project && actor.version === versions.filter(v => v.effective <= t).at(-1)?.id &&
+        typeof actor.issued === "bigint" && typeof actor.expires === "bigint" &&
+        actor.issued >= 0n && actor.issued <= t && t < actor.expires, "ledger authority unavailable");
+      return actor;
+    }
+    function allowed<A extends unknown[]>(role: LedgerActor["role"], operation: (...args: A) => void) {
+      return (...args: A) => { authorize(role); operation(...args); };
+    }
+    function observed<E extends Effect>(role: LedgerActor["role"], operation: (event: E) => void) {
+      return allowed(role, (event: E) => {
+        check(event.project === p.project && sameAsset(event.asset,p.asset), "observation outside project");
+        operation(event);
+      });
+    }
+    const label = { synthetic: true, profile: "test", project: p.project } as const;
+    function rows(actor: LedgerActor) {
+      return [...claims.values()].filter(({request}) =>
+        actor.role === "creator" || request.beneficiaryId === actor.subject).map(({request}) => {
+        const key = request.idempotencyKey;
+        const status = state.held ? "unavailable" : receipts.has(key) ? "delivery-observed" :
+          released.has(key) ? "released" : handedOff.has(key) ? "handed-off" : "reserved";
+        return { id: request.id, amount: request.amount, status };
+      });
+    }
+    return Object.freeze({
+      accrue: observed("observer", accrue), collect: observed("observer", collect),
+      close: allowed("period-verifier", close), reserve: allowed("reservation", reserve),
+      reserveBatch: allowed("reservation", reserveBatch), handoff: allowed("dispatcher", handoff),
+      settle: observed("reconciler", settle), release: observed("reconciler", release),
+      reserveExpenses: allowed("expense-controller", reserveExpenses),
+      recordExpense: observed("reconciler", recordExpense),
+      claimStatus(id: string) {
+        const actor = authorize("holder", "creator");
+        const row = rows(actor).find(claim => claim.id === id);
+        return { ...label, status: state.held ? "unavailable" : row?.status ?? "unknown" };
+      },
+      page(offset: number, limit: number) {
+        const actor = authorize("holder", "creator");
+        check(Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) &&
+          limit > 0 && limit <= 100, "invalid page");
+        const visible = rows(actor);
+        return { ...label, claims: visible.slice(offset, offset + limit),
+          next: offset + limit < visible.length ? offset + limit : null };
+      },
+      snapshot() {
+        const actor = authorize("holder", "creator", "operator");
+        if (actor.role === "operator") return { ...label, kind: "aggregate" as const,
+          claimCount: claims.size, reserved: state.held ? null : balance("beneficiary-liabilities", "reserved") };
+        return { ...label, kind: "claims" as const, claims: rows(actor) };
+      }
+    });
+  }
   return {
+    forActor,
     accrue: timed(accrue), collect: timed(collect), close: timed(close), canClaim: timed(canClaim),
     reserve: timed(reserve), reserveBatch: timed(reserveBatch), handoff: timed(handoff),
     settle: timed(settle), release: timed(release), reserveExpenses: timed(reserveExpenses),
