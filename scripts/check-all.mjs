@@ -43,6 +43,8 @@ export const GATES = [
   ["i18n catalogue selftests", ["node", "--test", "--test-reporter=tap", "scripts/i18n-check.synthetic.test.mjs"]],
   ["counts", ["node", "scripts/counts.mjs", "--check"]],
   ["frontier TODO registry", ["node", "scripts/frontier-todos.mjs", "--check"]],
+  ["test TODO registry", ["node", "scripts/test-todos.mjs", "--check"]],
+  ["test hygiene selftests", ["node", "--test", "--test-reporter=tap", "scripts/test-todos.synthetic.test.mjs", "scripts/flaky.synthetic.test.mjs"]],
   ["handoff index", ["node", "scripts/handoff-index.mjs", "--check"]],
   ["frontier-status", ["node", "scripts/frontier-status.mjs", "--check"]],
   ["skip record selftests", ["node", "--test", "--test-reporter=tap", "scripts/skip-record.synthetic.test.mjs"]],

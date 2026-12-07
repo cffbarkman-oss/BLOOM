@@ -121,6 +121,16 @@
       "fails": "an untagged or unknown item, or a stale registry"
     },
     {
+      "command": "node scripts/test-todos.mjs --check",
+      "proves": "TODO test declarations have registered blocker references and responsible owners, and their generated inventory is current",
+      "fails": "a missing or unknown reference, missing ownership, or stale inventory"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/test-todos.synthetic.test.mjs scripts/flaky.synthetic.test.mjs",
+      "proves": "synthetic TODO inventory and shuffled-suite outcome detector regressions are exercised offline without repeated workspace runs",
+      "fails": "inventory validation, shuffled ordering, identity or outcome comparison regressions"
+    },
+    {
       "command": "node scripts/handoff-index.mjs --check",
       "proves": "the wave and hardening handoff index matches recorded prompt metadata, test counts, known STOP notes and skip attempts",
       "fails": "a stale or missing handoff index entry"

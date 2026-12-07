@@ -72,9 +72,11 @@ These are supplied by the host/test runner, not application credential configura
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs` | Exact `1` runs the benchmark and fails on measured breaches; unset or any other value never fails on timing or RSS alone. Malformed evidence and execution errors always fail. |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` selects the offline million-event ingest/replay workload. Otherwise the test runs the 10,000-event smoke workload. |
 | `BARK_SOAK_ENFORCE` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` makes measured soak resource-budget breaches fail the test. Otherwise breaches are advisory; correctness failures always fail. |
+| `BARK_FLAKY` | `scripts/flaky.mjs` | Exact `1` opts in to repeated offline unit-suite runs with shuffled file scheduling. Unset or any other value refuses before running tests. Other live and extended-run options must be unset. |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs` | Optional host event metadata for the compatibility comparison. |
 | `GIT_OPTIONAL_LOCKS` | `scripts/handoff-index.mjs` (child process environment) | Set to 0 for the read-only Git history command. |
-| `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs` (child process environment) | Removed from the fixture subprocess environment to isolate its test runner context. |
+| `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs`, `scripts/flaky.mjs` | Removed from isolated fixture subprocesses. The repeat runner refuses an inherited test context to avoid recursive test execution. |
+| `NODE_OPTIONS` | `scripts/flaky.mjs` | Must be unset or empty for the repeat runner so inherited options cannot change the suite or load code into its workers. |
 | `TZ` | `scripts/cli-check.mjs` (snapshot child process environment) | Fixed to UTC in synthetic snapshot mode. |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts` | Path (never the key bytes) to a devnet-only keypair file kept outside the repository. Unset: devnet scripts that need a signer refuse to send; tests use ephemeral keys. Mainnet keys are never accepted. |
 | `BARK_FRONTIER_F01` | `packages/frontier-gates/src/flags.ts` | Frontier item flag: must equal the active frontier profile name (`test`, `localnet` or `devnet`) to enable that item. Unset or `off`: the item stays disabled (fail closed); any other value is rejected. |

@@ -32,6 +32,29 @@ index rejects other duplicate commands. The supported Node range is `>=22.12 <25
 the local runner version. The source inventory gate uses `--offline`; the network-dependent
 `npm run check:sources` is a [manual job](sources-check.md), not part of CI or the aggregate.
 
+## Test debt and intermittent outcomes
+
+The [test TODO registry](test-todos.md) records the declared TODO tests, responsible
+owners and outstanding references. Regenerate it with `node scripts/test-todos.mjs --write`;
+the offline aggregate checks it with `--check`. A TODO is not a passing qualification test.
+
+After installing and building, opt in to repeated runs of the root unit suite:
+
+```sh
+BARK_FLAKY=1 node scripts/flaky.mjs                  # three runs by default
+BARK_FLAKY=1 node scripts/flaky.mjs --runs 5 --seed 126
+```
+
+The seed reproduces the shuffled scheduling order. It cannot control other timing
+or execution differences.
+Compare outcomes by test identity, not TAP output order or elapsed duration.
+Report recon differences for investigation and frontier differences for Astra;
+no outcome is silently retried away. A clean sample is not proof of no flakes.
+The repeated suite is deliberately excluded from CI and `npm run check`; only
+the deterministic offline detector selftests run in the aggregate. Use a normal
+Node shell without `NODE_OPTIONS`; unset live RPC, localnet and other extended-run
+opt-ins before invocation (including inherited `BARK_DEVNET_RPC`).
+
 ## History and base ref
 
 CI explicitly fetches `refs/heads/main` with a full-depth checkout, then checks out the exact
