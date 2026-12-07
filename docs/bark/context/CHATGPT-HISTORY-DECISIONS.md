@@ -1,6 +1,6 @@
 # ChatGPT history: owner decisions, specs and preferences
 
-Ingest of Charlie's ChatGPT export (approved t96u, 7 Dec 2026 17:07 Europe/Stockholm). The export covers 10 Apr 2024 to 3 Dec 2026 (last message 3 Dec 2026 18:54). It is **history**. Binding rules live in [DECISIONS.md](DECISIONS.md). **On conflict, the newest dated owner decision wins** (owner rule, 7 Dec 2026 16:44). Every row below has already been checked against DECISIONS.md, the 6 Dec and 7 Dec owner decisions and the Dec 2026 `CLAUDE.md`.
+Ingest of Charlie's ChatGPT export (approved t96u, 7 Dec 2026 17:07 Europe/Stockholm). The export covers 10 Apr 2024 to 3 Dec 2026 (last message 3 Dec 2026 18:54). It is **history**. Binding rules live in [DECISIONS.md](DECISIONS.md). **On conflict, the newest dated owner decision wins** (owner rule, 7 Dec 2026 16:44). Every row below has already been checked against DECISIONS.md, the 6 Dec and 7 Dec owner decisions and the Dec 2026 `CLAUDE.md`. Statuses were updated at 7 Dec 2026 17:22 Europe/Stockholm after Charlie answered the conflict questions (H17 fee goal in pt101u, newer than the widget answer).
 
 The raw export is personal data. It stays only on the T3 box under `/workspace/chatgpt-export/`. It is never put in git, on netcup or in shared context. This file holds only short owner quotes about Bark, with secrets, emails, local paths, wallet addresses and personal details removed. Archive sha256: `b9150b59419fc0afa59194c7468f6c25bff46f88666dbf4aca7981ae8a9887a5` (text parts only; the ~1,036 `.dat` attachments stayed on Charlie's Mac).
 
@@ -26,21 +26,21 @@ Status key: **NEW**: not yet in the context pack (some appear in older history d
 | --- | --- | --- | --- | --- | --- |
 | H01 | 2026-09-30 | Memecoin – Questions | "a Bloomberg for memecoins … discovery + smart-wallet tracking + developer reputation + bundle detection + social intelligence + AI research + risk analysis + execution + portfolio analytics … basically making this the HOME OF MEMECOINS" | CONSISTENT | Origin of VISION modules C/D; widened to Home of DeFi (H02). |
 | H02 | 2026-10-19 | Prompt help | "The goal for Bloom in the future is to become the home of DeFi, not only crypto or memecoins. Starting with memecoins on the Solana Blockchain" | CONSISTENT | VISION one-paragraph vision. |
-| H03 | 2026-10-19 | Prompt help | "top-of-the-market level market-, token-, wallet-, portfolio- and social intelligence" | CONSISTENT | Module D; AstraSol owns the designated engines (VISION), and that split is under review (7 Dec #1). |
+| H03 | 2026-10-19 | Prompt help | "top-of-the-market level market-, token-, wallet-, portfolio- and social intelligence" | CONSISTENT | Module D. 7 Dec 17:22: Bark owns the intelligence it ships; the AstraSol no-overlap rule is dropped. |
 | H04 | 2026-10-19 | Prompt help | "profiles … status connected to it (gold, platinum, rookie etc) … pros that come with each rank … (merch, referral code, 0 trading fees etc)" | NEW | Detail for module F (later qualified stage). Perks are undecided ("figured out down the line"). |
 | H05 | 2026-10-19 | Prompt help | "Every profile will also be able to, like in X, post thoughts and memes, directly on their profile" | CONSISTENT | Module E publishing. |
 | H06 | 2026-10-19 | Prompt help | "For every coin/stock/whatever there will be a chat, where you dont need to own the coin to chat" (anti-spam: rank gates, message caps, "decisions need to be made here") | CONSISTENT | Module E ("need not hold an asset"). Anti-spam rules still open. |
 | H07 | 2026-10-19 | Prompt help | "different groups on the app, like there are in discord or telegram … for your rank, … your country, … made by specific profiles" | CONSISTENT | Module E rooms/groups. |
 | H08 | 2026-10-19 | Prompt help | AI intelligence "payed customers or … everyone (maybe worse intelligence using cheaper models for free, i dont know yet)"; AI trading bot "commison based, api based, monthly fee based etc" | SUPERSEDED (bot) / open (AI pricing) | 6 Dec #14 defers copy/sniper execution and perps. The launchpad's "optional free AI assistance" stays in VISION. Paid-tier pricing is not decided. |
-| H09 | 2026-10-19 | Prompt help | "The launchpad should work on lots of different blockchains (btc, eth, sol, bnb, and also in the future BLOOM)" | CONFLICT | 6 Dec #20: Solana first, then qualify Base and BNB in parallel. BTC/ETH and an own chain are not in the newer rule (an own settlement chain is a separate go/no-go under VISION J). |
-| H10 | 2026-10-19 | Prompt help | "we will create a project/coin for it on pump.fun, similarly to what UsePaid did … creator-fee split … between burning supply and keeping Bloom's servers up" | CONFLICT | VISION J: a marketing token is a separate go/no-go. Venue (pump.fun vs Bark's own launchpad) and fee split are open. |
+| H09 | 2026-10-19 | Prompt help | "The launchpad should work on lots of different blockchains (btc, eth, sol, bnb, and also in the future BLOOM)" | SUPERSEDED | 7 Dec 17:22: Solana first, then Base and BNB. BTC and ETH go on the long-term roadmap. An own settlement chain stays a later go/no-go under VISION J. |
+| H10 | 2026-10-19 | Prompt help | "we will create a project/coin for it on pump.fun, similarly to what UsePaid did … creator-fee split … between burning supply and keeping Bloom's servers up" | OPEN (later go/no-go) | 7 Dec 17:22: Charlie confirmed it stays a later go/no-go. Venue and creator-fee split remain open. |
 | H11 | 2026-10-19 | Prompt help | "options, as in hooked and other new launchpads, to make your completely own design on a coin" | CONSISTENT | Module A visual studio. |
 | H12 | 2026-10-19 22:07 | Prompt help | "Option B" = intelligence + social foundation (accounts/identity designed in from the start) | CONSISTENT | Intelligence + Social stays the connecting architecture; the shipping order changed to launchpad first (H25). |
 | H13 | 2026-10-25 | Bloom – Questions | UI "should feel natural for trading, with darker look, green colours etc, however also have a funny, artistic, premium feel"; references "y00ts, Degods … especially their roadmaps" | CONSISTENT + SUPERSEDED (palette) | Dark, premium and artistic match 6 Dec #23 (accessible, dark-first, original art on key surfaces). The palette was settled later on 25 Oct: **Night Orchard** selected (Obsidian & Champagne recommended), and green is reserved for financial meaning (`docs/bark/phase-a/2026-10-25/OWNER-STYLE-*.md`). The y00ts/DeGods references are new to the pack. 7 Dec: UI comes after most backend work. |
 | H14 | 2026-10-25 | Bloom – Questions | "the name is not Bloom any more - it is Bark, and a "Bloop" is now called a "Ruff"" | NEW (to pack) | Naming: product **Bark**, post unit **Ruff**. The repo stays `BLOOM`. |
 | H15 | 2026-10-25 | Bloom – Questions | "set the whole system up for user data and analytics, so its visible how the users use Bloom" | CONSISTENT | Module I (with consent, export/deletion; legal inputs first). |
 | H16 | 2026-10-25 | Bloom – Questions | animations "should give user enjoyment and dopamine … in line with the artwork … whilst not disturbing the performance … or the user friendliness, even for advanced traders" | NEW (to pack) | UI principle. Performance and usability win over animation. |
-| H17 | 2026-10-25 | Bloom – Questions | "the launchpad should be completed post-launch … aswell as the end goal being 0 fee trading" | SUPERSEDED (order) / CONFLICT (0 fee) | Launchpad-first (H25, same evening). "0 fee trading" as an end goal is not in the current rules (6 Dec #5: disclosed Bark residual; 0.68% gross provisional). |
+| H17 | 2026-10-25 | Bloom – Questions | "the launchpad should be completed post-launch … aswell as the end goal being 0 fee trading" | SUPERSEDED (order) / UPDATED (fees) | Launchpad-first (H18, same evening) still stands for shipping order. 7 Dec 17:22 (pt101u, newer than the widget answer): "We should work toward the zero-fee from day one, both for launchpads and trades." Zero fees are the product goal from day one; fee code and interfaces must support a 0% configuration from the start. The 6 Dec #5 residual and 0.68% gross fee are UNDER REVIEW (not removed). Do not change any fee code. |
 | H18 | 2026-10-25 | Prompt help | "launchpad is now our no 1 priority … still build the infrastructure for all features as planned … marketplace following shortly after the launchpad" | CONSISTENT | VISION roadmap (launchpad first, marketplace second). |
 | H19 | 2026-10-27 | Bark – QUESTIONS | "a VERY STRONG, cult-like community, like PEPE or DOGE"; a marketing bot making "videos like our launch video" | NEW (to pack) | Growth direction. The Grok Bot team exists (Culture Studio, Loop Design Lab, Growth, Token Radar, Research & Engineering Intelligence; 20 Nov). Its research is proposal evidence only. |
 | H20 | 2026-11-08 / 11-24 | Bark – QUESTIONS / Bark Roadmap Briefing | wants every implementer to know "what I want Bark to be and to become"; "do not spare a single detail" | CONSISTENT | This pack plus `CLAUDE.md` imports. |
@@ -50,7 +50,7 @@ Status key: **NEW**: not yet in the context pack (some appear in older history d
 | # | Date | Conversation | Owner quote (short) | Status | Current rule / note |
 | --- | --- | --- | --- | --- | --- |
 | H21 | 2026-10-25 14:52 | Bloom – Questions | "Build originally where originality creates value. Reuse intelligently wherever existing solutions can achieve equal or better results faster." with "Respect applicable licenses, intellectual-property rights, access controls, and security boundaries." | CONSISTENT + NEW (to pack) | Reuse principle. Matches 6 Dec #6 (programme-specific licence clearance) and #11 (CC-BY factual reference with attribution). |
-| H22 | 2026-10-25 16:05 | Bloom – Questions | an unpublished investor demo where "we won't respect applicable licenses, intellectual-property rights, access controls, and security boundaries" | CONFLICT → SUPERSEDED | Newer 6 Dec #6/#11 and the standing safety rules require licence clearance. Agents must **not** act on H22. Charlie should confirm the demo idea is dropped. |
+| H22 | 2026-10-25 16:05 | Bloom – Questions | an unpublished investor demo where "we won't respect applicable licenses, intellectual-property rights, access controls, and security boundaries" | SUPERSEDED (dropped for good) | 7 Dec 17:22: Charlie dropped the licence-ignoring demo for good. 6 Dec #6/#11 licence clearance stands. |
 | H23 | 2026-10-25 | Bloom – Questions / Prompt help | REA reverse engineering for UI ("how the profile looks (maybe copy x) or how the agent types (maybe copy grokbot)"); Raydium CPMM docs; study other launchpads | CONSISTENT (with limits) | Study publicly observable behaviour only. No proprietary code or assets; licence recorded per 6 Dec #6/#11. |
 
 ## Priorities and project boundaries
@@ -58,8 +58,8 @@ Status key: **NEW**: not yet in the context pack (some appear in older history d
 | # | Date | Conversation | Owner quote (short) | Status | Current rule / note |
 | --- | --- | --- | --- | --- | --- |
 | H24 | 2026-10-01 / 10-17 / 10-19 | Memecoin – Questions / Build Grok Trading Team / Prompt help | "AstraSol remains the complete and utter no.1 priority" | SUPERSEDED | 25 Oct ("this project has full priority") and 7 Dec #1 ("Bark is prioritised FAR over AstraSol"). |
-| H25 | 2026-10-01 / 10-25 | Memecoin – Questions / Bloom – Questions | "no work that has been done, is being done and is going to be done in AstraSol gets overlapped" | CONSISTENT (under review) | VISION D no-duplication. 7 Dec #1 asks for a keep/change/drop review of "AstraSol-first/no-duplication". |
-| H26 | 2026-10-25 | Bloom – Questions | "Link it also to everything that helps the coding (vercel, supabase etc etc)" | NEW (needs approval) | No current decision. Procurement keeps its existing approvals (6 Dec closing note). |
+| H25 | 2026-10-01 / 10-25 | Memecoin – Questions / Bloom – Questions | "no work that has been done, is being done and is going to be done in AstraSol gets overlapped" | SUPERSEDED | 7 Dec 17:22: the no-overlap / no-duplication rule is dropped. Bark comes first (also 7 Dec 16:44 #1). Noted in the BLOOM rules audit. |
+| H26 | 2026-10-25 | Bloom – Questions | "Link it also to everything that helps the coding (vercel, supabase etc etc)" | RESOLVED (evaluation only) | 7 Dec 17:22: approved for evaluation only. No spending, no sign-ups, no work now. Open item in DECISIONS.md. |
 
 ## Engineering workflow
 
@@ -92,13 +92,15 @@ Status key: **NEW**: not yet in the context pack (some appear in older history d
 
 ## Counts
 
-43 history rows (H01–H43) plus 4 preferences. By first label: CONSISTENT 26 · SUPERSEDED 8 · NEW 6 · CONFLICT 3 (H09, H10, H22).
-Counting the mixed rows too: 8 rows add something new to the pack (H04, H14, H16, H19, H26, H29 + H21, H42), and 4 points need Charlie (H09, H10, H17's zero-fee goal, H22).
+43 history rows (H01–H43) plus 4 preferences. After Charlie's 7 Dec 17:22 answers, by first label: CONSISTENT 25 · SUPERSEDED 11 · NEW 5 · OPEN 1 (H10, later go/no-go) · RESOLVED 1 (H26, evaluation only). No remaining conflicts.
+The 7 Dec 17:22 answers closed H09, H17 (fees), H22, H25 and H26. H10 stays a later go/no-go.
 
-## Open for Charlie
+## Resolved by Charlie, 7 Dec 2026 17:22 Europe/Stockholm
 
-1. **H09 multichain:** should BTC/ETH launchpads and a future own chain stay long-term goals, or is 6 Dec #20 (Solana, then Base and BNB) the full list?
-2. **H10 marketing coin:** is a Bark marketing token still planned, and would it launch on pump.fun or on Bark's own launchpad? What is the creator-fee split (burn vs servers)?
-3. **H17 zero-fee:** is "0 fee trading" still a long-term goal or a rank perk, alongside the approved fee residual (6 Dec #5)?
-4. **H22 unlicensed demo:** please confirm the 25 Oct investor demo that ignored licences is dropped (newest-wins already applies licence clearance).
-5. **H26 tooling:** should Vercel/Supabase or similar be evaluated? This is procurement, so it needs approval.
+1. **H09 chains:** Solana first, then Base and BNB. BTC and ETH go on the long-term roadmap.
+2. **H17 fees** (pt101u, newer than the widget answer): "We should work toward the zero-fee from day one, both for launchpads and trades." Zero fees on launchpad and trading are the product goal from day one. Fee code and interfaces must support a 0% configuration from the start. The 6 Dec #5 residual and 0.68% gross fee are UNDER REVIEW (not removed). Do not change any fee code. Open item: a non-fee revenue alternative (e.g. creator fees, premium tiers); any money-path change needs Charlie's sign-off.
+3. **H22 licence-ignoring demo:** dropped for good.
+4. **H26 Vercel/Supabase:** approved for evaluation only, no spending or sign-ups, no work now (open item).
+5. **H25 AstraSol no-overlap:** dropped. Bark comes first.
+
+**H10 marketing coin** stays a later go/no-go (venue and creator-fee split still open). Still open, not from this list: pricing for AI intelligence (free vs paid tiers).
