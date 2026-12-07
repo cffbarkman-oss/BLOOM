@@ -749,6 +749,8 @@ footprint.
 | `nonstore` | `packages/server/src/routes/webhooks/http.ts` | `a0fea776e0b75673-de10a1da0a75d12d-473a665d48484faa-e68408cb530302b5` |
 | `notifications` | `packages/webhooks/src/service.ts` | `ff341f92b4024f02-c2bdb7c2eba7ef71-efcf8c009e989591-2b145525da707758` |
 | `nonstore` | `packages/webhooks/src/sources.ts` | `c7c00104b56cda5b-32d316cf55011722-44ef6d878b689b5d-cf01438008782cbe` |
+| `nonstore` | `scripts/oracle-diff-f2-dbc.mjs` | `c2eb6e0a7ac2daca-fdf4fd711e7a6cb6-24230c3a03afa6dd-ec9dd6faa177e36e` |
+| `nonstore` | `scripts/oracle-diff-f2.mjs` | `445e0e5f9100919f-172390968a7cc326-b85086f281dbe726-bccd8c0474f13709` |
 | `nonstore` | `scripts/oracle-diff-f3-outcomes.mjs` | `f162434530aa377d-3946d8573ca42281-1015b1ab174a27ef-4d96318bd098125b` |
 | `nonstore` | `scripts/oracle-diff-f3-retry.mjs` | `535303754d450830-5e8bcda38889c572-32cd140c9d31608c-2f9bc131cd90f871` |
 | `nonstore` | `scripts/oracle-diff-f4-trace.mjs` | `92aafd0b01bc5352-cbd494084545c40a-a4529bf2d8e392e9-1c7b44ca1c83498b` |

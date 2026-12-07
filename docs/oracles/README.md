@@ -21,6 +21,8 @@ neither native parity nor economic qualification.
 | `ceil` | Same §4, Configuration A | Same remainder boundaries and exact upward rounding. |
 | `opening`, `stateAt`, `quote` (F1 policy R), `graduationBudget` | [§4–§5a](../frontier/curve-engine-and-final-fill.md), Q01 R with venue-exact atomic-unit qualification | `f1-vectors.synthetic.ts`: preferred 6×6 cohort, four trade modes/directions, toy fees/dust, terminal and cap neighbors, minimum and u64 boundaries. `f1-properties.test.ts`: 1,000 small states; independent exhaustive floor maximality and minimum debit, exact witnesses, fee allocation, conserved inventory/backing and product, round trips, directional spot movement, invalid domains. Seeds: 20261203, 1, 42, 314159, 2147483647 (200 states each). 44 fixed synthetic vectors overall; F1 differential integration pending. |
 | `discloseIntegerInitialization` | Same §4, integer policy and graduation; A02 6×6 vector | Compare proposed integer opening with R in exact fractions; one-shot principal, signed price difference, parity residual and fixed-target sale shortfall. Preferred: −2/3 token and +2/3 quote opening differences, +3 quote principal, 29,334 cross-product residual, 16,001 units unsold at unchanged quote target. Coarse-grid vector: +1 principal. Two of the fixed F1 vectors. |
+| `predictFinalFill` (F2 synthetic planning, both paths / both reserve policies) | [curve-engine-and-final-fill.md §4 graduation, §5a A–D](../frontier/curve-engine-and-final-fill.md); [F1 policy comparison](../frontier/F1-POLICY-COMPARISON.md) | `f2-final-fill.synthetic.ts`: 89 distinct synthetic inputs per path and policy (356 total), finite scale range 1–12 rather than random seeds. Cap −1/equal/+1, last unit, partial crossing, nonzero ceil, raw output cap, fee-only and output dust, width and missing rate. `f2-final-fill.test.ts`: rational cross-product and least gross, allocation and stage witnesses. Diff: 176/0 zero-fee F2 parity, 180/0 fee-bearing F1 test engine. |
+| `dbcBuy` (DBC documented equation reference only) | [curve-engine-and-final-fill.md §3 DBC, §5a F/G](../frontier/curve-engine-and-final-fill.md); [meteora-raydium-transactions.md §5a.2 F](../frontier/meteora-raydium-transactions.md) | `f2-dbc-vectors.synthetic.ts`: 200 synthetic cases, finite index 0–19, zero and 10% static input fee, exact cap/excess/below/exact-out/crossing; 120 terminal nonzero-ceiling candidates. `f2-dbc.test.ts`: fixed F/G, independent segment floors, output fee and referral split, fee plateau, quantization ambiguity, u64 and conflicting thresholds. Diff: 60 agree, 40 compared disagreements, 100 unavailable (retained as disagree). |
 | `waterfall`, `inverse`, `boundedFee`, `referenceGap`, `priorityFee`, `messageFee` (F3 A–B) | [fees-and-consent.md §4.3–4.4, §5a Tables A–B](../frontier/fees-and-consent.md) | `f3-waterfall.synthetic.ts`: 44 fixed witnesses, including all printed grouped and sequential stage amounts, exact fractions, u64 edges, minima and maxima, inverse predecessors, reversed stage order, priority and message fee, impact and Q03 refusal. 10,000 seeded grosses (20261207, 1, 42, 314159, 2147483647; 2,000 per seed), both printed schedules plus constrained Bark residual and bounded-fee probes; exhaustive 0..20,000 gross allocation check. Full A/B/Q03 diff: 19 agree, 25 disagree; 21 additional exposed stage comparisons all agree. |
 | `projectOutcomes` (F3 C) | [§4.4, §5a Table C](../frontier/fees-and-consent.md) | 17 fixed vectors in `f3-outcomes.synthetic.ts`: five exclusive branches, per-asset and payer caps, conditional sponsor reserve, output withholding once, separate expense bearer, independent destination minima, unknown, overlap and recovery refusal. No random seed (literal examples). Diff: 3 agree, 14 disagree. |
 | `retryTrace`, `retryBound`, `sharedCapacity`, `clockFits` (F3 D) | [§4.5, §5a Table D](../frontier/fees-and-consent.md) | 53 fixed vectors in `f3-retry.synthetic.ts`: every printed retry trace and prefix, consumed consent, hold, terminal actuals, failed gas, no reserve refund credit, attempt exhaustion, u64/unknown/unlisted bounds, cap equality, shared capacity and clock/height/validity. No random seed (literal examples). Diff: 24 agree, 29 disagree. |
@@ -35,7 +37,7 @@ floating-point conversion. The foundation operates on nonnegative
 rational magnitudes; signed differences must carry an explicit sign
 outside this domain. No provider-width truncation or money allocation
 is implemented by these primitives. The arithmetic smoke vectors are fixed.
-F1 adds fixed vectors and seeded small-state searches. F2 remains separate later work.
+F1 adds fixed vectors and seeded small-state searches. F2 has separate finite boundary cohorts.
 
 F1 retains fractional opening reserves and changes actual backing and sale
 position only in integer base units. Exact-in previews floor receipts; exact-out
@@ -259,6 +261,58 @@ comparison does not prove the complete journal, backing or evidence
 contract. All four differences are Astra triage inputs. The original
 aggregate script is unchanged pending the existing-script grant.
 R3-G5-002 remains open; G5 remains pending external reviewer.
+
+## F2 final-fill boundary reports
+
+Run after building:
+
+```sh
+node --test docs/oracles/staged/dist/test/f2-*.test.js
+node scripts/oracle-diff-f2.mjs --check
+```
+
+The extension uses the original report engine, but the existing aggregate
+entry is unchanged pending its scope grant. The
+[F2 synthetic report](f2-diffs.synthetic.json) preserves all 556 rows:
+416 agree and 140 disagree, including 100 explicitly unavailable
+comparisons. It is not an execution corpus. The planning comparisons
+use sold inventory and actual backing at the fixture's stipulated
+state, not reconstructed native reserves. Both path labels use the
+same explicitly synthetic F1 planning convention; neither is a
+LaunchLab-native formula. The zero-fee stratum executes the F2 parity
+runner's per-trade engine projections. It compares debit, receipt,
+status and signed reduced rounding residue. The fee-bearing stratum
+executes the F1 test engine directly and compares its fee parts,
+principal, stage, raw floor and incremental excess; F2's current
+projection fixes rates to zero. The two strata remain separately
+identified in each row. No fee-bearing result is described as F2
+native parity.
+
+The DBC equation stratum exercises the actual single-segment synthetic
+provider adapter with integer virtual reserves, zero trade fees and
+compatible cap/minimum intent. The independent document oracle
+retains the migration sqrt-price maximum, even when it takes a
+rounded-up quote unit to reach it. For each of the 20 finite geometry
+strata, the exact-cap and partial-excess fill disagree on post-trade
+sqrt price: for example `f2.dbc.synthetic.0.0.exact-cap` has Q=2^64,
+L=3Q, sale=1, bound=3Q/2, required quote=3/2, consumed quote=2.
+The oracle ends at 3Q/2; the adapter advances to Q+floor(2Q/3).
+Debit, receipt and unused cap alone would miss this discrepancy.
+All 40 such rows remain for Astra; no oracle adjustment or native
+claim follows. The 100 nonzero-fee rows remain unavailable since the
+adapter has no fee-bearing branch. The independent fixed tests
+retain DBC limit/dust reasons even though the adapter reports a
+generic limit. No rejected attempt implies an observed zero effect.
+
+Native Raydium reserve mapping, exact integer mode/fee ordering,
+threshold and clipping semantics are explicitly unresolved in
+§3/§4 O11 and F6-16; no DBC clipping or CPMM successor kernel was
+substituted. DBC dynamic fees, extension handling, exact-out
+quantization gaps and deployment-specific rounding need additional
+qualified inputs and execution evidence. R3-G7a-003 is not closed:
+the added boundary witnesses are synthetic, and complete deduction,
+sell and execution partitions and independent named review remain
+outstanding. G7 remains pending external reviewer.
 
 ## Isolation and staged admission
 
