@@ -1,4 +1,5 @@
-import type { MarkupNode, ModerationGround } from "./types.js";
+import type { AbuseAssessment } from "./abuse.js";
+import type { Appeal, MarkupNode, ModerationGround } from "./types.js";
 
 /** A reviewer-recorded report label is neither verified misconduct nor a
  * safety verdict. Private case/reporter data never enters this projection. */
@@ -111,5 +112,6 @@ export type SocialRecord = { readonly id: string; readonly at: number } & (
   | { readonly kind: "follow"; readonly follow: Follow }
   | { readonly kind: "friendship"; readonly actorId: string; readonly targetId: string; readonly action: FriendshipAction; readonly friendship: Friendship }
   | { readonly kind: "preference"; readonly ownerId: string; readonly targetId: string; readonly preference: "mute" | "block"; readonly enabled: boolean }
-  | { readonly kind: "post"; readonly post: Post; readonly original: string }
+  | { readonly kind: "post"; readonly post: Post; readonly original: string; readonly abuse?: AbuseAssessment }
+  | { readonly kind: "abuse-appeal"; readonly synthetic: true; readonly appeal: Appeal }
 );

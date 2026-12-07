@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import {
   FileCommunityRepository, InMemoryCommunityRepository, SocialBackend,
-  type CommunityRepository, type ReviewerAssignment,
+  type AbusePolicy, type CommunityRepository, type ReviewerAssignment,
 } from "@bark/community";
 import { evaluateGate, validateGateConfig, type GateConfig, type GatePorts } from "./gates.js";
 import { MessageModerationService, type MessageModerationRecord } from "./moderation.js";
@@ -16,6 +16,9 @@ export interface MessagingBackendOptions extends GateConfig {
   readonly roomMax: number;
   readonly requestMax: number;
   readonly allowedHosts?: readonly string[];
+  readonly abuse?: AbusePolicy;
+  /** Trusted host age evidence, never a room/client DTO. */
+  readonly accountCreatedAt?: (principalId: string) => number | null;
   readonly ports?: GatePorts;
   readonly reviewers?: ReviewerAssignment;
 }
@@ -51,6 +54,8 @@ export class MessagingBackend {
       retentionSeconds: options.retentionSeconds, windowSeconds: options.windowSeconds,
       accountMax: options.accountMax, roomMax: options.roomMax, requestMax: options.requestMax,
       allowedHosts: options.allowedHosts,
+      abuse: options.abuse,
+      accountCreatedAt: options.accountCreatedAt,
       relationship: (identity, peerId) => {
         const relation = social.service.relationshipForMessaging(identity, peerId);
         return !relation.known ? "unknown" : relation.blocked ? "blocked" : relation.friends ? "friends" : "others";

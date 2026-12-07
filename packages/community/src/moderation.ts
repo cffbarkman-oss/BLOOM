@@ -1,4 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
+import { pendingAbuseAppeal, validateAbuseEvidence, type AbuseEvidence } from "./abuse.js";
+import { requireReconCompliance } from "@bark/compliance";
 import { sanitize } from "./sanitize.js";
 import { activeAction, assertId, assertReason, assertTime, ModerationProjection } from "./moderation-rules.js";
 export { assertTime } from "./moderation-rules.js";
@@ -54,6 +56,9 @@ export interface CommunityState {
   readonly posts: ReadonlyMap<string, CommunityPost>;
   readonly actions: ReadonlyMap<string, ModerationState>;
   readonly appeals: ReadonlyMap<string, AppealRecord>;
+  readonly abuseHolds: ReadonlyMap<string, AbuseEvidence>;
+  readonly abuseEvidence: ReadonlyMap<string, AbuseEvidence>;
+  readonly abuseAppeals: ReadonlyMap<string, AppealRecord>;
 }
 
 function targetDetails(posts: ReadonlyMap<string, CommunityPost>, action: ModerationAction): { kind: Target; affected: string } {
@@ -114,9 +119,12 @@ function validatePost(record: Extract<CommunityRecord, { kind: "post" }>): void 
 /** Pure projection. Each active action is independent; reversing one never lifts another. */
 export function replayCommunity(records: readonly CommunityRecord[]): CommunityState {
   const posts = new Map<string, CommunityPost>();
+  const abuseHolds = new Map<string, AbuseEvidence>(), abuseEvidence = new Map<string, AbuseEvidence>();
+  const abuseAppeals = new Map<string, AppealRecord>();
   const moderation = new ModerationProjection<ModerationAction>(
     action => validateAction(posts, action), action => targetDetails(posts, action).affected);
   const ids = new Set<string>();
+  let abuseConfigured = false;
   for (const record of records) {
     assertId(record.id);
     if (ids.has(record.id)) throw new Error("Duplicate journal record");
@@ -124,8 +132,50 @@ export function replayCommunity(records: readonly CommunityRecord[]): CommunityS
     switch (record.kind) {
       case "post":
         validatePost(record);
+        if (abuseConfigured && !Object.hasOwn(record, "abuseAccount")) throw new Error("Synthetic abuse configuration required");
+        if (Object.hasOwn(record, "abuseAccount")) {
+          abuseConfigured = true;
+          const account = record.abuseAccount;
+          const keys = ["abuseAccount", "id", "kind", "original", "post", ...(Object.hasOwn(record, "abuse") ? ["abuse"] : [])].sort();
+          if (!isDeepStrictEqual(Object.keys(record).sort(), keys)) throw new Error("Invalid abuse record");
+          if (!account || account.synthetic !== true ||
+              !isDeepStrictEqual(Object.keys(account).sort(), ["createdAt", "synthetic"])) throw new Error("Invalid abuse account");
+          const createdAt = account.createdAt;
+          if (createdAt !== null) {
+            if (createdAt === undefined) throw new Error("Invalid abuse account timestamp");
+            assertTime(createdAt);
+            if (createdAt > record.post.createdAt) throw new Error("Invalid abuse account timestamp");
+          }
+        }
+        if (Object.hasOwn(record, "abuse")) {
+          validateAbuseEvidence(record.abuse);
+          if (!Object.hasOwn(record, "abuseAccount") || record.abuse.id !== record.id ||
+              record.abuse.at !== record.post.createdAt || record.abuse.appeal !== "unfiled" ||
+              record.abuse.assessment.retryAfterSeconds !== null) throw new Error("Invalid post abuse hold");
+          abuseHolds.set(record.id, structuredClone(record.abuse));
+          abuseEvidence.set(record.id, structuredClone(record.abuse));
+        }
         posts.set(record.id, structuredClone(record.post));
         break;
+      case "abuse-denied":
+        abuseConfigured = true;
+        assertId(record.projectId); assertId(record.actorId); validateAbuseEvidence(record.abuse);
+        if (record.abuse.id !== record.id || record.abuse.appeal !== "unfiled" ||
+            !isDeepStrictEqual(Object.keys(record).sort(), ["abuse", "actorId", "id", "kind", "projectId"])) throw new Error("Invalid abuse denial");
+        abuseEvidence.set(record.id, structuredClone(record.abuse));
+        break;
+      case "abuse-appeal": {
+        const appeal = record.appeal, hold = abuseHolds.get(appeal.actionId);
+        if (record.synthetic !== true || !hold || record.id !== appeal.id || posts.get(appeal.actionId)?.authorId !== appeal.appellantId ||
+            !isDeepStrictEqual(Object.keys(record).sort(), ["appeal", "id", "kind", "synthetic"]) ||
+            !isDeepStrictEqual(Object.keys(appeal).sort(), ["actionId", "appellantId", "createdAt", "id", "reason"])) throw new Error("Invalid abuse appeal");
+        assertId(appeal.id); assertReason(appeal.reason); assertTime(appeal.createdAt);
+        if (appeal.createdAt < hold.at) throw new Error("Invalid abuse appeal timestamp");
+        const pending = pendingAbuseAppeal(hold);
+        abuseHolds.set(hold.id, pending); abuseEvidence.set(hold.id, pending);
+        abuseAppeals.set(appeal.id, { state: "pending", appeal: structuredClone(appeal) });
+        break;
+      }
       case "moderation":
       case "reversal":
       case "appeal":
@@ -135,11 +185,11 @@ export function replayCommunity(records: readonly CommunityRecord[]): CommunityS
       default: throw new Error("Unknown community journal record");
     }
   }
-  return { posts, actions: moderation.actions, appeals: moderation.appeals };
+  return { posts, actions: moderation.actions, appeals: moderation.appeals, abuseHolds, abuseEvidence, abuseAppeals };
 }
 
 export function isVisible(state: CommunityState, post: CommunityPost): boolean {
-  return ![...state.actions.values()].some(entry => entry.state === "active" &&
+  return !state.abuseHolds.has(post.id) && ![...state.actions.values()].some(entry => entry.state === "active" &&
     entry.action.projectId === post.projectId &&
     entry.action.target.kind === "post" && entry.action.target.postId === post.id);
 }
@@ -206,6 +256,17 @@ export class ModerationService {
     requireRead(identity);
     const appeal: Appeal = { id, actionId, appellantId: identity.principalId, reason, createdAt: this.clock() };
     this.append({ id, kind: "appeal", appeal });
+    return appeal;
+  }
+
+  /** Synthetic heuristic holds are not human moderation actions. Preserve
+   * the existing pending appeal shape without manufacturing a reviewer or
+   * permitting a release under the unresolved Q07 policy. */
+  appealAbuse(identity: CommunityIdentity, id: string, postId: string, reason: string): Appeal {
+    requireRead(identity);
+    requireReconCompliance("privacy");
+    const appeal: Appeal = { id, actionId: postId, appellantId: identity.principalId, reason, createdAt: this.clock() };
+    this.append({ id, kind: "abuse-appeal", synthetic: true, appeal });
     return appeal;
   }
 

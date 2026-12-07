@@ -38,7 +38,7 @@ checks coverage and required sections for both locations.
 | [@bark/bags](../packages/bags/README.md) | bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed. | 26 | @bark/solana | #1 |
 | [@bark/chart](../packages/chart/README.md) | Candles and event markers: the data contract behind every chart surface. | 31 | @bark/launch | #11 |
 | [@bark/cli](../packages/cli/README.md) | Command-line inspector for pump.fun activity on Solana: decode a transaction, inspect a curve, reconcile settlement. | 294 | @bark/alerts, @bark/api, @bark/chart, @bark/community, @bark/compliance, @bark/eval, @bark/frontier, @bark/harness, @bark/market-intel, @bark/notify, @bark/pnl, @bark/project, @bark/projection, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/search, @bark/series, @bark/solana, @bark/stream, @bark/support, @bark/tokenpage, @bark/venues | - |
-| [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 174 | @bark/compliance, @bark/project, @bark/api | - |
+| [@bark/community](../packages/community/README.md) | Offline project community, private-by-default social profiles and posts, and auditable moderation. | 195 | @bark/compliance, @bark/project, @bark/api | - |
 | [@bark/compliance](../packages/compliance/README.md) | Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts. | 45 | @bark/frontier | - |
 | [@bark/costs](../packages/costs/README.md) | Monthly operating cost from published provider terms, parameterised by usage. | 18 | @bark/embedded | - |
 | [@bark/curve](../packages/curve/README.md) | Configuration A planning values, curve contracts and a development-only property harness (engine unimplemented). | 58 | @bark/frontier | - |
@@ -70,8 +70,8 @@ checks coverage and required sections for both locations.
 | [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 77 | @bark/frontier | - |
 | [@bark/market](../packages/market/README.md) | Read-only marketplace discovery, listing, evidence and route preview contracts. | 134 | @bark/compliance | - |
 | [@bark/market-intel](../packages/market-intel/README.md) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | 103 | @bark/solana, @bark/stream | #5, #16 |
-| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 47 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
-| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 50 | @bark/alerts, @bark/community, @bark/compliance, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
+| [@bark/messaging](../packages/messaging/README.md) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | 54 | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance | - |
+| [@bark/notify](../packages/notify/README.md) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | 51 | @bark/alerts, @bark/community, @bark/compliance, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support | - |
 | [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 12 | - | #10 |
 | [@bark/orders](../packages/orders/README.md) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | 24 | - | #10 |
 | [@bark/paper](../packages/paper/README.md) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | 89 | @bark/frontier | - |
@@ -100,7 +100,7 @@ checks coverage and required sections for both locations.
 | [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 33 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |
 | [@bark/web](../packages/web/README.md) | Fixture-only Night Orchard read workspace and accessible presentation components. | 20 | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection | - |
 
-**Totals:** 69 packages, 4209 tests.
+**Totals:** 69 packages, 4238 tests.
 
 ## Package READMEs
 
@@ -290,7 +290,7 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/moderation.ts](../packages/community/src/moderation.ts): `AppealEscalation`, `CommunityState`, `MODERATION_PERMISSIONS`, `ModerationService`, `POST_PERMISSIONS`, `ReviewerAssignment`, `assertTime`, `canPublish`, `hasRole`, `isRestricted`, `isVisible`, `permitsModeration`, `replayCommunity`, `requireRead`.
   - From [src/attribution.ts](../packages/community/src/attribution.ts): `AttributionEvidence`, `AttributionInput`, `attribute`.
   - From [src/policy.ts](../packages/community/src/policy.ts): `ChatPolicy`, `ContentDecision`, `ContentPolicy`, `conservativeContentDecision`, `conservativeContentPolicy`, `loadChatPolicy`, `parseChatPolicy`.
-  - From [src/posting.ts](../packages/community/src/posting.ts): `PostInput`, `PostingDenied`, `PostingService`.
+  - From [src/posting.ts](../packages/community/src/posting.ts): `PostInput`, `PostingDenied`, `PostingService`, `ProjectAbuseOptions`.
   - From [src/profile.ts](../packages/community/src/profile.ts): `Reputation`, `SubscriptionStatus`, `VerifiedPerformance`.
   - From [src/preferences.ts](../packages/community/src/preferences.ts): `PreferenceKind`, `PreferenceStore`, `PrivatePreferences`.
   - From [src/queries.ts](../packages/community/src/queries.ts): `AffectedAction`, `CommunityEvent`, `CommunityQueries`, `PageOptions`.
@@ -305,10 +305,11 @@ direct markers is not clearance, including for packages with frontier-bearing de
   - From [src/announcement-scheduler.ts](../packages/community/src/announcement-scheduler.ts): `AnnouncementEditInput`, `AnnouncementPublication`, `AnnouncementPublishInput`, `AnnouncementRevision`, `AnnouncementScheduler`, `AnnouncementSchedulerOptions`, `AnnouncementSnapshot`, `announcementModerationTargetId`.
   - From [src/creator-content.ts](../packages/community/src/creator-content.ts): `CreatorContent`, `CreatorContentError`, `CreatorContentOptions`, `CreatorContentPolicy`, `CreatorContentSnapshot`, `DraftInput`, `DraftValidationReport`, `DraftVersion`, `ExistingTicker`, `InMemoryMediaStore`, `LaunchRequest`, `MediaInput`, `MediaRecord`, `MediaStore`, `ProjectContentMetadata`, `SubmitInput`, `ValidationIssue`, `loadCreatorContentPolicy`, `parseCreatorContentPolicy`.
   - From [src/creator-rankings.ts](../packages/community/src/creator-rankings.ts): `CreatorHolderObservation`, `CreatorRankingEvidence`, `CreatorRankingMissingObservation`, `CreatorRankingModerationObservation`, `CreatorRankingProject`, `CreatorRankingResult`, `CreatorRankingRow`, `CreatorRankingSnapshot`, `CreatorRankingSource`, `creatorRankings`.
+  - From [src/abuse.ts](../packages/community/src/abuse.ts): `ABUSE_REASONS`, `AbuseAssessment`, `AbuseEvidence`, `AbuseInput`, `AbuseMetrics`, `AbusePolicy`, `AbusePrior`, `AbuseReason`, `AbuseReviewRow`, `abuseMetrics`, `abuseReviewExport`, `assessAbuse`, `parseAbusePolicy`, `pendingAbuseAppeal`, `validateAbuseAssessment`, `validateAbuseEvidence`.
 - `@bark/community/test-kit` ([test-kit/index.ts](../packages/community/test-kit/index.ts))
   - Declared: `OpenJournal`, `SyntheticJournalRecord`, `communityRepositoryContract`, `journalRepositoryContract`, `preferenceRepositoryContract`, `repositoryClock`, `socialConsentRepositoryContract`, `socialModerationRepositoryContract`, `socialRepositoryContract`.
 
-**Frontier stubs / TODOs:** [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (2 markers); [F8: Migration and graduation execution](frontier/migration.md) (2 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (2 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (10 markers).
+**Frontier stubs / TODOs:** [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (2 markers); [F8: Migration and graduation execution](frontier/migration.md) (2 markers); [F9: Wallet and embedded-wallet signing](frontier/wallet-signing.md) (2 markers); [F14: Compliance-sensitive features](frontier/compliance.md) (12 markers).
 
 ### @bark/compliance
 
