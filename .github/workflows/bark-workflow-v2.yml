@@ -51,7 +51,7 @@ jobs:
         run: node --test phase-a/launchpad/overnight/workspace-index/index.test.mjs
   legacy-v2-archive:
     name: Legacy V2 archive tests (not required)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, netcup]
     timeout-minutes: 10
     continue-on-error: true
     steps:
