@@ -72,6 +72,7 @@ These are supplied by the host/test runner, not application credential configura
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs` | Exact `1` runs the benchmark and fails on measured breaches; unset or any other value never fails on timing or RSS alone. Malformed evidence and execution errors always fail. |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` selects the offline million-event ingest/replay workload. Otherwise the test runs the 10,000-event smoke workload. |
 | `BARK_SOAK_ENFORCE` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` makes measured soak resource-budget breaches fail the test. Otherwise breaches are advisory; correctness failures always fail. |
+| `BARK_GATE_MUTATIONS` | `scripts/gate-mutations.mjs` | Exact `1` opts in to all offline repository gate negative controls. Unset or another value refuses the full run; the small default unit-test subset is always exercised. |
 | `BARK_FLAKY` | `scripts/flaky.mjs` | Exact `1` opts in to repeated offline unit-suite runs with shuffled file scheduling. Unset or any other value refuses before running tests. Other live and extended-run options must be unset. |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs` | Optional host event metadata for the compatibility comparison. |
 | `GIT_OPTIONAL_LOCKS` | `scripts/handoff-index.mjs` (child process environment) | Set to 0 for the read-only Git history command. |

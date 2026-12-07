@@ -252,8 +252,8 @@
     },
     {
       "command": "npm test",
-      "proves": "all registered workspace tests run offline (including system tests); explicit TODOs remain unverified",
-      "fails": "any behaviour change the tests pin"
+      "proves": "all registered workspace tests run offline (including system tests and the default synthetic gate mutation controls); explicit TODOs remain unverified",
+      "fails": "any behaviour change the tests pin, a missing mutation case, stale gate guide or a missed default negative control"
     },
     {
       "command": "node scripts/validator.mjs",

@@ -11,7 +11,7 @@ A passing build does not mean everything works. It means these 88 command checks
 | 3 | npm ci | the lockfile installs exactly what CI will build | a dependency changed without a lockfile update |
 | 4 | npm run build | TypeScript compiles across all workspaces | a type error or a missing project reference |
 | 5 | npm run typecheck | the root TypeScript project references typecheck across the workspaces | a type error or inconsistent project references |
-| 6 | npm test | all registered workspace tests run offline (including system tests); explicit TODOs remain unverified | any behaviour change the tests pin |
+| 6 | npm test | all registered workspace tests run offline (including system tests and the default synthetic gate mutation controls); explicit TODOs remain unverified | any behaviour change the tests pin, a missing mutation case, stale gate guide or a missed default negative control |
 | 7 | npm run test:system | the failure scenario and cross-package flows behave | a component contract breaking in composition |
 | 8 | node scripts/e2e.mjs | the default offline end-to-end fixture steps compose successfully | an offline composition step fails |
 | 9 | node scripts/test-reporter-pinned.mjs --check | literal Node test argument lists, shell commands and root npm entry points explicitly choose a reporter | a test invocation relies on the Node or terminal-dependent default reporter |
@@ -70,7 +70,7 @@ A passing build does not mean everything works. It means these 88 command checks
 | 62 | node scripts/astrasol-modelcards.mjs | every synthetic v1 capability has a complete model card and a local evaluation summary link | a card missing or invalid, a duplicate capability, a model qualification claim or a missing summary |
 | 63 | npm run test:system | the failure scenario and cross-package flows behave | a component contract breaking in composition |
 | 64 | node scripts/e2e.mjs --dry-run --check | the pinned offline end-to-end steps run and the step list has not shrunk | a step renamed, removed or replaced by a trivial one |
-| 65 | npm test | all registered workspace tests run offline (including system tests); explicit TODOs remain unverified | any behaviour change the tests pin |
+| 65 | npm test | all registered workspace tests run offline (including system tests and the default synthetic gate mutation controls); explicit TODOs remain unverified | any behaviour change the tests pin, a missing mutation case, stale gate guide or a missed default negative control |
 | 66 | node scripts/serve-doc.mjs --check | every serve flag that is parsed is described, and every described flag is still parsed | a new flag without a description, a removed flag still documented, or a stale table |
 | 67 | node scripts/serve.mjs --self-test | store, scheduler and server start together and /health answers | the wiring between three tested parts |
 | 68 | node scripts/cli-check.mjs | the CLI contract cases pass with the expected exit codes and JSON keys | a command's contract changing |

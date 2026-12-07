@@ -640,6 +640,10 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
 | `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
 | `nonstore` | `scripts/flaky.mjs` | `da1a99a14798a597-d5488c8802217fbf-466dbb7c9123633c-3eab04f1b3935731` |
+| `nonstore` | `scripts/gate-mutations-early.mjs` | `c64a08e448553ae2-5f2c17ea8c4995f7-55c2e103f79968bf-9014d1b168da1b7a` |
+| `nonstore` | `scripts/gate-mutations-late.mjs` | `a453485f95f7296d-c37d2886f8a38abe-a62b4f1b11055a84-6f63b2ab9879fa38` |
+| `nonstore` | `scripts/gate-mutations-middle.mjs` | `350b7918d626e522-7d8652a83b10080e-71bde88a0da21d1a-49d2c977582a79eb` |
+| `nonstore` | `scripts/gate-mutations.mjs` | `299bcdbbe6184688-80f812e3aeb6404c-3210c16b4d96f618-a5c4ffd391c211c8` |
 | `nonstore` | `scripts/forbidden-source-check.mjs` | `fb54c3052d6e3d6e-707f9b7ba8d533c5-bc48f34a639edf1e-1f7d88200f3dec5b` |
 | `nonstore` | `scripts/frontier-status.mjs` | `8daa1d17742bd1c2-04bc42d96d87b6b7-ccaca6683a9f9759-8225d87001f084e6` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |

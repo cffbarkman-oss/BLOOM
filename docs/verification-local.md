@@ -55,6 +55,24 @@ the deterministic offline detector selftests run in the aggregate. Use a normal
 Node shell without `NODE_OPTIONS`; unset live RPC, localnet and other extended-run
 opt-ins before invocation (including inherited `BARK_DEVNET_RPC`).
 
+## Repository gate negative controls
+
+After a locked install and build, run the full offline mutation catalogue:
+
+```sh
+BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs
+BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs --gate "counts"
+```
+
+The full run is opt-in: it executes the aggregate's commands against clean and
+mutated disposable copies, including complete test suites. The normal unit
+suite runs three lightweight controls plus case-catalogue and verdict tests.
+A nonzero process exit alone does not establish a catch. A passing clean
+control, a completed mutated process, and its specific rejection diagnostic
+are required. The validator preflight is advisory rather than a failure gate.
+See [gate guarantees and mutation evidence](gates.md). Regenerate the gate
+guide after a manifest or case change with `node scripts/gate-mutations.mjs --write-docs`.
+
 ## History and base ref
 
 CI explicitly fetches `refs/heads/main` with a full-depth checkout, then checks out the exact
