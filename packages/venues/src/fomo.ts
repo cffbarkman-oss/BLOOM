@@ -2,6 +2,7 @@ import type { FetchLike } from "@bark/solana";
 import { ReadJsonHttpClient } from "./http.js";
 import {
   VenueAuthRequiredError,
+  VenueUnavailableError,
   type TokenIdentity,
   type VenueAdapter,
   type VenueCapabilities,
@@ -74,8 +75,9 @@ export class FomoVenue implements VenueAdapter {
   }
 
   async getToken(mint: string): Promise<TokenIdentity | null> {
+    const path = "/v1/tokens/" + encodeURIComponent(requireMintKey(this.id, mint));
     const key = this.requireKey();
-    const response = await this.client.get<unknown>("/v1/tokens/" + mint, undefined, {
+    const response = await this.client.get<unknown>(path, undefined, {
       authorization: "Bearer " + key,
     });
     return response === null ? null : toIdentity(response);
@@ -90,4 +92,14 @@ function toIdentity(value: unknown): TokenIdentity {
     name: typeof record.name === "string" ? record.name : "",
     decimals: typeof record.decimals === "number" ? record.decimals : 6,
   };
+}
+
+// Provider ids are spliced into request paths and sent beside credentials, so
+// only a path-safe id reaches the transport: 1-44 ASCII letters and digits, the
+// character superset and maximum length of a base58 32-byte public key.
+function requireMintKey(venue: string, mint: string): string {
+  if (typeof mint !== "string" || !/^[0-9A-Za-z]{1,44}$/.test(mint)) {
+    throw new VenueUnavailableError(venue, "request refused: id has characters or a length outside a base58 public key");
+  }
+  return mint;
 }
