@@ -55,7 +55,7 @@ interface OrderTerms {                                 // frozen at consent
   allowedVenues: string[];
   createdAt: number;
   expiresAt?: number;                                  // required for every standing order
-  cancellation: { until: "signature" };                // v1 has one value (§1.4)
+  cancellation: { until: "wallet-handoff" };           // v1 has one value (§1.4)
   recovery: { unknownOutcome: "reconcile-no-retry"; replacement: "none" };   // v1 (§1.4)
   kind: Kind;
 }
@@ -104,19 +104,19 @@ type KeeperObservation =
 
 ### 1.3 Invariants
 
-1. **Mint binding.** `assetMint` is one of `inputMint` or `outputMint`. An observation is used only if its mint matches the order: price and migration observations match `assetMint` and `quoteMint`; supply matches `assetMint`; a USD rate matches `quoteMint` and comes from the source the order names. On a mismatch nothing fires and no state changes, including the trailing high-water mark.
+1. **Mint binding.** `assetMint` is one of `inputMint` or `outputMint`. An observation is used only if its mint matches the order: price and migration observations match `assetMint` and `quoteMint`; supply matches `assetMint`; a USD rate matches `quoteMint` and comes from the source the order names. On a mismatch nothing fires and no state changes, including the trailing high-water mark. A price or migration read from a pool counts for a mint only after the pool identity check (§2.5).
    - Gap today: `Order` has a `mint` (`orders.ts:32`) but `Market` has none, and neither does its `lastEvent` (`orders.ts:47-55`). `tick` applies one snapshot to all orders (`keeper.ts:37`). This is finding **execution-003**. It is **open**. Its fix is queued as `exec-01-keeper-market-mint` (owner N3, N5) and it is not closed until that merges.
 2. **Slippage** is an integer from 0 to 10,000 bps, everywhere (owner N7). Gap today: `parsePolicy` accepts up to 100,000 (`packages/execution/src/policy.ts:48`). The fix is assigned to `prot-01` (N7).
 3. **Minimum receipt** is above zero and is enforced inside the transaction, not only in Bark. `OrderEntry` already refuses `minOut <= 0` (`packages/orderentry/src/entry.ts:96-101`). So 10,000 bps never produces a zero floor. The floor must hold for what the user receives, after fees. Until that is qualified for a venue path and side (§2.1), refuse consent for it.
 4. **Floor at execution** = the higher of the consented `minimumReceiptAtomic` and the fresh quote less `slippageBps`. A later quote never lowers the consented floor. For a stop, this means a fast fall can stop the exit from executing. Say so before consent. For exact-out, the receipt is `outAtomic`; slippage bounds the input and never lifts it above `maxInAtomic`.
 5. **Limit floor.** `limitPrice` is atomic quote per atomic asset. For exact-in: buy `minimumReceipt >= ceil(in × den / num)`; sell `minimumReceipt >= ceil(in × num / den)`. Round up. For exact-out: buy `maxInAtomic <= floor(out × num / den)`; sell `maxInAtomic <= floor(out × den / num)`. So a fill is never worse than the limit.
 6. **Evidence.** Missing, stale or invalid price, supply, migration or block height means wait or refuse. Never fire. BR already waits on an unusable price (`orders.ts:72-79`, `127-128`) and refuses unavailable gate values (`packages/execution/src/gates.ts:60-98`).
-7. **One attempt at a time.** The order is persisted as `triggered` before the user is alerted, and as `fired` before a transaction is built or handed to a wallet. Today the keeper is pure and a still-open order fires again on every tick unless the caller marks it (`keeper.ts:37-87`).
+7. **One attempt at a time.** The order is persisted as `triggered` before the user is alerted, and as `fired` before a transaction is built. The attempt is persisted as `handed-off` before the transaction is given to a wallet (§1.4). Today the keeper is pure and a still-open order fires again on every tick unless the caller marks it (`keeper.ts:37-87`).
 8. **Terms are immutable.** A change is a cancel plus a new consent.
 
 ### 1.4 States
 
-Two levels. The **order** is the user's standing instruction. An **attempt** is one transaction, using `OrderState` from `packages/execution/src/order-state.ts:22-31` unchanged.
+Two levels. The **order** is the user's standing instruction. An **attempt** is one transaction. It uses `OrderState` from `packages/execution/src/order-state.ts:22-31` and adds one state, `handed-off` (new work).
 
 Order states:
 
@@ -136,20 +136,32 @@ Waiting for the user (standing orders):
 
 - A `triggered` order has no quote, so nothing runs out while the user is away. It waits until the user acts or `expiresAt`.
 - When the user opens it, show the current price, whether the condition still holds, and the disclosures with a fresh quote. The user decides. The consented floor still applies. If evidence is missing, build nothing; the order stays `triggered`.
-- Leaving `fired` for `triggered`, `cancelled` or `expired` needs proof that nothing was signed: the transaction was never handed to a wallet, or the user declined it there. A quote that then runs out returns a standing order to `triggered`. A user cancel makes the attempt `rejected` and the order `cancelled`.
-- If the transaction was handed to a wallet and no answer came back, Bark does not know that nothing was sent. The order stays `fired` and shows **"Outcome unknown. Don't retry."**, even if the quote has run out. BR has no record of the handoff today; it is new work.
+- Leaving `fired` for `triggered`, `cancelled` or `expired` needs proof that nothing was signed: the transaction was never handed to a wallet, or the wallet definitely reported that it did not sign. If the quote runs out before any handoff, a standing order returns to `triggered`.
+- A user cancel works only before the handoff. It makes the attempt `rejected` and the order `cancelled`.
+
+Wallet handoff (`handed-off`):
+
+- Save `handed-off` before Bark gives the transaction to a wallet. If the save fails, do not hand it over.
+- A signature moves it to `signed`. A definite decline moves it to `rejected`.
+- A timeout, an unclear wallet error, a restart or a passed block height moves it to `unknown-pending-reconciliation`. It never becomes `expired`. `expireStale` must treat it as it treats `signed` since bark-recon #21.
+- While the wallet request is open, show "Waiting for your wallet. Don't retry." After that, show **"Outcome unknown. Don't retry."**
+- A late answer for the same request still counts. A late signature is recorded on the unknown attempt, which stays unknown until chain status resolves it. A late definite decline moves it to `rejected`.
+- **Open, not solved by this spec:** with no late answer there is no signature to look up. A replacement needs proof that the attempt cannot still land **and** did not already execute (DEC 6 Dec #7). A passed block height shows at most that the transaction Bark built can no longer land; whether a wallet can change it is unverified (2026-12-08). It does not show that nothing executed. No proof for that is designed or verified. So the attempt stays unresolved and the order stays `fired`, with no retry and no replacement. Whether the user may close it, or place a new order for the same asset meanwhile, is open for the owner.
+- BR today: `OrderEntry` keeps a `signing` status when the wallet does not answer (`packages/orderentry/src/entry.ts:113-129`, `141-149`), in memory only. The reconciler has no equivalent. Such an attempt is still `quoted`, so `expireStale` closes it as `expired`, and a later chain status is ignored (`order-state.ts:232-234`, `267-288` at `ed3e8fac`). Saving the handoff is new work (§5, `attempt-wallet-handoff`). No wallet signing path may use this contract before it exists.
+- A new state name also fails closed on rollback: an older store refuses a state it does not know, instead of expiring the attempt (`order-store.ts:35-52` at `ed3e8fac`).
 
 Attempt states and what the order does:
 
 | Attempt state | User sees | Order |
 | --- | --- | --- |
-| quoted | Quote ready, not signed | fired |
+| quoted | Quote ready, not yet sent to a wallet | fired |
+| handed-off (new) | "Waiting for your wallet. Don't retry." | fired |
 | signed, submitted, pending | In progress | fired |
 | unknown-pending-reconciliation | **"Outcome unknown. Don't retry."** | stays fired |
 | landed | Confirmed. Fill result comes from settlement. | done only if settlement is `filled` |
 | failed | Landed and reverted. Show fees paid. | needs-consent |
-| rejected | Refused before it was sent | needs-consent. If the user declined in the wallet, a standing order goes back to triggered. If the user cancelled, cancelled. |
-| expired | Quote expired unsigned. Nothing was sent. | standing: triggered. market: needs-consent. Not after an unanswered wallet handoff (above). |
+| rejected | Never signed: stopped before the handoff, or declined in the wallet | needs-consent. If the user declined in the wallet, a standing order goes back to triggered. If the user cancelled, cancelled. |
+| expired | Quote expired before any wallet handoff. Nothing was sent. | standing: triggered. market: needs-consent |
 
 Settlement is separate from "landed" (`packages/execution/src/settlement.ts:34-124`). `partial` goes to needs-consent with the remaining amount. `shortfall`, `excess-input` and `empty` go to needs-consent and are raised as faults, never shown as a normal fill.
 
@@ -159,6 +171,7 @@ Rules for unknown outcomes (AUD-006; DEC 6 Dec #7):
 - A replacement needs all of: proof it cannot still land; proof it did not already execute; the remaining quantity and cost shown; fresh consent. BR has no replacement path today (`replaceable: false`, `order-state.ts:42-43`, `172`). Keep it that way until the proof rule is built.
 - Cancel and order expiry only stop new attempts. They do not change an attempt that may be on chain.
 - A signature may have been broadcast even if no send was recorded, so block height must not expire a signed attempt. bark-recon #21 (merged 2026-12-08 19:45 UTC, `ed3e8fac`) does this: `expireStale` moves `signed` records past their height to unknown, not to expired (`order-state.ts:260-288` at `ed3e8fac`). This contract requires that behaviour.
+- `rejected` is only for an attempt with no signature. BR's `markRejected` also accepts `signed` records (`order-state.ts:204-208`). The contract does not allow that: a sender's refusal does not prove the signature was not sent another way. A refused signed attempt goes to unknown and needs the replacement proofs above.
 - `applyChainStatus` has no guard against pre-submission states (`order-state.ts:215-251`; test-gap report `research-02`, F2, 2026-12-08). The contract allows a chain status only for an attempt that has a signature.
 - BR treats `confirmed` as terminal (`order-state.ts:235-246`). Record and show which commitment level was seen. Do not call `confirmed` "finalized".
 
@@ -175,8 +188,8 @@ All are shown before the user consents. For a standing order they are shown when
 | Costs | Bark fee, venue platform, protocol, creator and LP fees, signature fee, priority fee, tip, rent. Each is a value or "unknown", with source and time. | §4 |
 | Minimum receipt | Atomic amount and display amount | `minimumReceiptAtomic` |
 | Expiry | Order expiry and, once quoted, the transaction's last valid block | `expiresAt` |
-| Cancellation | "You can cancel until you sign. After signing, Bark cannot cancel it." (`entry.ts:141-162`) | `cancellation`, state |
-| Recovery | What "Outcome unknown. Don't retry." means and how to check the signature | `recovery`, §1.4 |
+| Cancellation | "You can cancel until Bark sends the transaction to your wallet. After that Bark cannot cancel it; you can still decline in the wallet." (`entry.ts:151-162`: `cancel()` refuses from `signing`) | `cancellation`, state |
+| Recovery | What "Outcome unknown. Don't retry." means, how to check the signature, and that without a signature Bark may be unable to resolve it | `recovery`, §1.4 |
 | Execution path | Venue, who submits, custody (§3), and that the order may never execute. No claim of MEV protection (R11 §4). | `allowedVenues` |
 
 If the total debit cannot be bounded, or the price or units are missing, consent is disabled. No invented all-in total (`docs/frontier/UI-SPEC.md:327` in BR).
@@ -290,7 +303,7 @@ Jupiter Trigger **V1** keeps orders on chain, with buy-below and sell-above only
 | fees and the floor | minimum quote out, maximum quote in | **Unverified** (2026-12-08): whether the bound is checked net of fees. The sell event carries the minimum, the gross and the net amount (`events.ts:15-42`), not which one is compared. |
 | expiry, limit, trigger | none known | R11 §1, 2026-12-08 |
 | quoting | price on `vault amount + virtual_quote_reserves`, **signed**, may be negative | PD `README.md.txt` "September 30"; `packages/pumpswap/src/math.ts:34-59` |
-| pool identity | Check owner program, `baseMint` and `quoteMint`. pump and PumpSwap share instruction discriminators, so the program ID decides. | The check is BR code (`pool.ts:46-76`). The shared discriminators: IDL (`programs.ts:10-15`). |
+| pool identity | **Required:** the account owner is the PumpSwap program, and `baseMint` and `quoteMint` match the order. pump and PumpSwap share instruction discriminators, so the program ID decides. | **Binding to the order is new work.** `decodePool` checks only the 8-byte discriminator (`pool.ts:46-79`); it takes no owner and no expected mints. The CLI read path checks the owner (`packages/cli/src/commands/pool.ts:32-35`, `packages/solana/src/account-data.ts:34-37`) and checks the vault mints against the pool's own mints (`pool.ts:44-45` in the same CLI file). No check against an order's mints was found (2026-12-08). The shared discriminators: IDL (`programs.ts:10-15`). |
 | venue fees | LP, protocol and coin-creator fees, read per pool and trade | 20 / 5 / 75 bps in `math.ts:50-54` is one capture, not a current schedule |
 
 BR decodes pump and PumpSwap data. No builder for their trade instructions was found in `packages/txbuilder/src` (search, 2026-12-08).
@@ -330,7 +343,7 @@ Unattended execution without custody (for example a pre-signed durable-nonce tra
 
 ## 4. Fees and costs
 
-- **Bark fee: 0%.** 0% is the default in every profile; 0.68% survives only as a named "under review" profile (owner F1). This contract has no field that adds a Bark fee, and Bark sends no referral fee to a venue (owner F2).
+- **Bark fee: 0%.** 0% is the default in every profile; 0.68% survives only as a named "under review" profile (owner F1). This contract has no field that adds a Bark fee, and Bark sets no integrator or referral fee on any venue path (owner F1, F2).
 - **Venue, LP and network fees are disclosed, never zeroed** (owner F2). A venue's creator fee is a venue fee.
 - **An unreported venue fee shows as "unknown", never as 0 bps** (owner F5). Unknown rates are acceptable only if `maxTotalDebit` is still a hard bound enforced on chain. Otherwise refuse consent.
 - Itemise: platform, protocol, creator, LP, signature, priority, tip, rent, and any MEV surcharge. A headline rate is not the all-in cost (R11 §2, finding F5).
@@ -345,13 +358,14 @@ Already queued, do not duplicate: `exec-01-keeper-market-mint` (execution-003), 
 
 | id | repo | areas | model | depends on |
 | --- | --- | --- | --- | --- |
-| order-contract-types | bark-recon | `packages/orders/src/`, `packages/orders/test/` (terms, validation, observations, order states, wallet handoff record) | Fable 5.2 | exec-01, prot-01 |
-| order-contract-consent | bark-recon | `packages/orderentry/`, `packages/execution/src/confirmation.ts` and its test (disclosures, hard debit bound) | Fable 5.2 | order-contract-types, prot-07 |
+| attempt-wallet-handoff | bark-recon | `packages/execution/src/order-state.ts`, `order-store.ts`, `order-record.ts`, `packages/execution/test/`, `docs/audit/protected-changes.md` (`handed-off` state, never expired; late signature or decline; no `rejected` after a signature) | Fable 5.2 | prot-01, test-exec-01 (same files) |
+| order-contract-types | bark-recon | `packages/orders/src/`, `packages/orders/test/` (terms, validation, observations, order states) | Fable 5.2 | exec-01, prot-01 |
+| order-contract-consent | bark-recon | `packages/orderentry/`, `packages/execution/src/confirmation.ts` and its test (disclosures, hard debit bound, save the handoff before calling a wallet) | Fable 5.2 | order-contract-types, attempt-wallet-handoff, prot-07 |
 | order-contract-market-cap | bark-recon | `packages/orders/`, `packages/runner/src/market.ts` (supply evidence, never fire on unknown) | Fable 5.2 | order-contract-types; approval of §2.6 definitions |
 | jupiter-order-qualification | bark-recon | new test-only checks for `packages/venues/` (floor enforced, net of fees); unsigned transactions only, no signing or send | Fable 5.2 | prot-07 |
 | pump-order-qualification | bark-recon | new test-only checks for `packages/pumpfun/`, `packages/pumpswap/` (argument meaning, fee inclusion, net sell floor, synthetic migration, canonical pool); devnet or localnet | Fable 5.2 | none |
-| pump-order-adapter | bark-recon | `packages/txbuilder/`, `packages/pumpfun/`, `packages/pumpswap/` (unsigned instruction building only) | Fable 5.2 | order-contract-types, pump-order-qualification |
-| migration-observer | bark-recon | `packages/runner/`, `packages/pumpswap/` (verified migration event) | Fable 5.2 | exec-01, pump-order-qualification |
+| pump-order-adapter | bark-recon | `packages/txbuilder/`, `packages/pumpfun/`, `packages/pumpswap/` (unsigned instruction building only; pool owner and mint binding, §2.5) | Fable 5.2 | order-contract-types, pump-order-qualification |
+| migration-observer | bark-recon | `packages/runner/`, `packages/pumpswap/` (verified migration event) | Fable 5.2 | exec-01, pump-order-qualification, pump-order-adapter (pool binding) |
 | keeper-alert-and-sign | bark-recon | `packages/orders/src/keeper.ts`, `packages/runner/` | Fable 5.2 | order-contract-consent; **owner answer to §3 (option A)** |
 
 ## 6. Not covered
