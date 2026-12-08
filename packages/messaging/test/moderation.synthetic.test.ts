@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -63,6 +63,7 @@ function setup(repo: CommunityRepository<MessageModerationRecord> = new InMemory
     state: "active", content: [{ kind: "text", text: "Synthetic private content" }],
   }]));
   let inspections = 0;
+  const earlier = new Map<string, Message>();
   const port: MessageModerationPort = {
     reportTarget(who, id) {
       const t = targets.get(id), message = messages.get(id);
@@ -74,7 +75,8 @@ function setup(repo: CommunityRepository<MessageModerationRecord> = new InMemory
     reportedMessage(id, revision) {
       inspections++;
       const message = messages.get(id);
-      return message?.state === "active" && message.revision === revision ? message : null;
+      if (message?.state !== "active") return null;
+      return message.revision === revision ? message : earlier.get(id + "#" + revision) ?? null;
     },
   };
   const service = new MessageModerationService(repo, port, clock, reviewerAssignment);
@@ -84,6 +86,7 @@ function setup(repo: CommunityRepository<MessageModerationRecord> = new InMemory
       targets.get(id)!.revision++;
       const message = messages.get(id)!;
       assert.equal(message.state, "active");
+      earlier.set(id + "#" + message.revision, message);
       messages.set(id, { ...message, revision: message.revision + 1, state: "active", content: [{ kind: "text", text: "Synthetic revised text" }] });
     },
   };
@@ -163,22 +166,36 @@ test("global moderation requires a matching current report and a recorded closed
   assert.throws(() => f.service.report(recipient, "unknown-ground", fixture.messageId, "other" as "spam", "Synthetic report"), denied);
 });
 
-test("a report can never expose a different revision, deleted message or expired tombstone", () => {
+test("a report reviews its filed revision after an edit, never a later revision, a deleted message or an expired tombstone", () => {
   const f = setup();
   const report = f.service.report(recipient, "report", fixture.messageId, "spam", "Synthetic report");
   f.edit(fixture.messageId);
-  assert.equal(f.service.reviewReport(mod, report.id).message, null);
-  assert.throws(() => f.service.moderate(mod, "stale-action", fixture.messageId, "spam", "Synthetic action", report.id), denied);
+  // CLAUDE-server-api-003: an edit does not void the report; the reviewer sees the filed revision, not the edit.
+  const filed = f.service.reviewReport(mod, report.id).message;
+  assert.equal(filed?.revision, 1);
+  assert.equal(filed?.content?.[0]?.text, "Synthetic private content");
   const revised = f.service.report(recipient, "report-new", fixture.messageId, "spam", "Synthetic report");
   assert.equal(f.service.reviewReport(mod, revised.id).message?.revision, 2);
   assert.equal(f.service.reviewReport(mod, revised.id).message?.content?.[0]?.text, "Synthetic revised text");
+  assert.throws(() => f.service.moderate(mod, "wrong-ground", fixture.messageId, "harassment", "Synthetic action", report.id), denied);
+  const stale = f.service.moderate(mod, "stale-action", fixture.messageId, "spam", "Synthetic action", report.id);
+  assert.equal(stale.revision, 2);
+  assert.equal(stale.reportId, report.id);
+  assert.equal(f.service.isHidden(fixture.messageId), true);
+  assert.equal(new MessageModerationService(f.repo, f.port, clock).isHidden(fixture.messageId), true);
+  // Once decided, the earlier revision is no longer re-read; the undecided report on the current revision still is.
+  assert.equal(f.service.reviewReport(mod, report.id).message, null);
+  assert.equal(f.service.reviewReport(mod, revised.id).message?.revision, 2);
   for (const state of ["deleted", "expired"] as const) {
     const { content: _, ...metadata } = f.messages.get(fixture.messageId)!;
     f.messages.set(fixture.messageId, { ...metadata, state });
-    assert.equal(f.service.reviewReport(mod, revised.id).message, null);
-    assert.throws(() => f.service.moderate(mod, "unavailable-action", fixture.messageId, "spam", "Synthetic action", revised.id), denied);
+    for (const id of [report.id, revised.id]) {
+      assert.equal(f.service.reviewReport(mod, id).message, null);
+      assert.throws(() => f.service.moderate(mod, "unavailable-action", fixture.messageId, "spam", "Synthetic action", id), denied);
+    }
   }
   assert.ok(!JSON.stringify(f.repo.all()).includes("Synthetic revised text"));
+  assert.ok(!JSON.stringify(f.repo.all()).includes("Synthetic private content"));
 });
 
 test("appeal is affected-author only; reversal awaits independent case decision and other hides remain", () => {
@@ -222,7 +239,7 @@ test("moderation free-text reason rejection precedes journal storage", () => {
   assert.equal(f.repo.all().length, 1);
 });
 
-test("persistent report and moderation journal reopens after message edit without revealing historical content", () => {
+test("persistent report and moderation journal reopens after message edit and keeps message content out of the journal", () => {
   const dir = mkdtempSync(join(tmpdir(), "bark-message-moderation-"));
   try {
     const file = join(dir, "moderation.synthetic.jsonl");
@@ -232,8 +249,10 @@ test("persistent report and moderation journal reopens after message edit withou
     f.edit(fixture.messageId);
     const reopened = new MessageModerationService(new FileCommunityRepository(file, iso), f.port, clock);
     assert.equal(reopened.isHidden(fixture.messageId), true);
-    assert.equal(reopened.reviewReport(mod, report.id).message, null);
+    assert.equal(reopened.reviewReport(mod, report.id).message, null); // decided before the edit
     assert.equal(reopened.ownActions(author).length, 1);
+    assert.ok(!readFileSync(file, "utf8").includes("Synthetic private content"));
+    assert.ok(!readFileSync(file, "utf8").includes("Synthetic revised text"));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

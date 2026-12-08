@@ -421,10 +421,10 @@ export class MessagingService {
     options: MessagingOptions) {
     for (const k of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax"] as const) positive(options[k]);
     if (options.requestMax >= options.accountMax || typeof options.relationship !== "function" ||
-        typeof options.eligibility !== "function") invalid();
+        typeof options.eligibility !== "function" || (options.moderationSnapshot !== undefined && options.moderation === undefined)) invalid();
     validateAllowedHosts(options.allowedHosts ?? []);
     this.hosts = Object.freeze([...(options.allowedHosts ?? [])]);
-    if (options.accountCreatedAt !== undefined && typeof options.accountCreatedAt !== "function") invalid();
+    for (const hook of [options.accountCreatedAt, options.moderation, options.moderationSnapshot]) if (hook !== undefined && typeof hook !== "function") invalid();
     const { captureModerationPort, ...serviceOptions } = options;
     this.options = Object.freeze({ ...serviceOptions, abuse: options.abuse === undefined ? undefined : parseAbusePolicy(options.abuse) });
     this.state(); // validate complete historical journal on reopen
@@ -517,12 +517,12 @@ export class MessagingService {
       if (!conversation || !this.conversationAllowed(s, identity, conversation)) denied();
     }
   }
-  private messageVisible(s: State, identity: CommunityIdentity, m: Message): boolean {
+  private messageVisible(s: State, identity: CommunityIdentity, m: Message, hidden = this.options.moderation): boolean {
     // A global social block also suppresses affected room messages. Unknown
     // relationship isn't a room membership grant or a fact about the author.
     return !s.abuseHolds.has(m.id) && (m.scope.kind !== "room" || m.authorId === identity.principalId ||
       this.relationship(identity, m.authorId) !== "blocked") &&
-      (this.options.moderation === undefined || this.options.moderation(m.id) === false);
+      (hidden === undefined || hidden(m.id) === false);
   }
   private abuse(s: State, identity: CommunityIdentity, at: number, message: Message & { state: "active" }): NonNullable<GuardedWrite["abuse"]> | undefined {
     // No heuristic collection or new evidence for private DMs. Existing
@@ -541,7 +541,7 @@ export class MessagingService {
       if (typeof observed === "number" && Number.isSafeInteger(observed) && observed >= 0 && observed <= at)
         created = observed;
     } catch { /* No usable host evidence; remain unknown, never established. */ }
-    const window = Math.max(policy.windowSeconds, policy.duplicateWindowSeconds, policy.slowModeSeconds);
+    const window = Math.max(policy.windowSeconds, policy.duplicateWindowSeconds, policy.slowModeSeconds), hidden = this.listModeration();
     const prior: AbusePrior[] = [];
     for (const charge of s.charges) {
       if (charge.roomId !== roomId || at - charge.at >= window) continue;
@@ -549,7 +549,7 @@ export class MessagingService {
       // Count accepted activity independently of visibility, without using
       // the text of held, blocked, deleted, expired or superseded messages.
       const content = current?.id !== message.id && current?.state === "active" &&
-        current.revision === charge.revision && this.messageVisible(s, identity, current) ? current.content : null;
+        current.revision === charge.revision && this.messageVisible(s, identity, current, hidden) ? current.content : null;
       prior.push({ authorId: charge.actorId, at: charge.at, accountCreatedAt: charge.accountCreatedAt ?? null, content });
     }
     const assessment = assessAbuse({ now: at, authorId: principal, accountCreatedAt: created,
@@ -771,18 +771,18 @@ export class MessagingService {
   messages(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<Message> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const items = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope) && this.messageVisible(s, identity, m));
+    const hidden = this.listModeration(), items = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden));
     if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
     return page(items, options, principal, scope, "messages");
   }
   events(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<MessageEvent> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const items = s.events.slice().reverse().filter(event => {
+    const hidden = this.listModeration(), items = s.events.slice().reverse().filter(event => {
       const m = s.messages.get(event.messageId)!;
       // Retain only the current content-free tombstone for nonactive messages.
       // Historical event positions are not available after withdrawal/expiry.
-      return sameScope(m.scope, scope) && this.messageVisible(s, identity, m) &&
+      return sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden) &&
         (m.state === "active" || event.revision === m.revision);
     });
     if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
@@ -859,8 +859,27 @@ export class MessagingService {
         id(messageId); positive(revision);
         const s = this.state(), message = s.messages.get(messageId);
         if (message?.scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
-        return !s.abuseHolds.has(messageId) && message?.state === "active" && message.revision === revision ? structuredClone(message) : null;
+        return !s.abuseHolds.has(messageId) && message?.state === "active" ? this.filedRevision(s, message, revision) : null;
       },
     });
+  }
+  /** The revision a report was filed against, while the message is still
+   * active, not held and not expired: the current message for the current
+   * revision, otherwise that earlier revision's stored content and time.
+   * Never a later revision and never other content in its place. */
+  private filedRevision(s: State, message: Message & { readonly state: "active" }, revision: number): Message | null {
+    if (revision === message.revision) return structuredClone(message);
+    const source = s.contentHistory.get(message.id)?.get(revision);
+    const at = s.events.find(event => event.messageId === message.id && event.revision === revision)?.at;
+    return revision < message.revision && source !== undefined && at !== undefined
+      ? structuredClone({ ...message, revision, updatedAt: at, content: source.content }) : null;
+  }
+  /** One moderation view per list request (when the host wires one), so a
+   * page does not re-read the moderation journal once per message. */
+  private listModeration(): ((messageId: string) => boolean) | undefined {
+    if (this.options.moderationSnapshot === undefined) return this.options.moderation;
+    const view = this.options.moderationSnapshot();
+    if (typeof view !== "function") throw new Error("Message moderation unavailable");
+    return view;
   }
 }

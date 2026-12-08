@@ -97,6 +97,10 @@ export interface MessagingOptions {
   readonly relationship: (identity: CommunityIdentity, peerId: string) => "friends" | "others" | "blocked" | "unknown";
   readonly eligibility: (room: Room, identity: CommunityIdentity, now: number) => Eligibility;
   readonly moderation?: (messageId: string) => boolean;
+  /** Optional per-request view of the same moderation decisions as
+   * `moderation`, read once for a whole list instead of once per message.
+   * Requires `moderation` for single-message checks. */
+  readonly moderationSnapshot?: () => (messageId: string) => boolean;
   /** Trusted synthetic-only room-abuse policy; never a client setting.
    * Missing account creation evidence is treated conservatively as unknown. */
   readonly abuse?: AbusePolicy;
