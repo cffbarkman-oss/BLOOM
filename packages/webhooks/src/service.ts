@@ -224,7 +224,7 @@ export class WebhookService {
     need((event.marketAlert === undefined || marked) && marked === event.id.startsWith("market-alert:"));
     if (marked) need(event.kind === "alert.fired" && /^market-alert:[0-9a-f]{64}$/.test(event.id) && event.recipientIds.length === 1);
     this.#time(now);
-    this.#pruneMarketDeliveries();
+    this.#pruneMarketDeliveries(); this.#evictFinished(now);
     const pending: DeliveryRow[] = [];
     for (const row of this.#subscriptions.values()) {
       const { subscription, ownerId, version } = row;
@@ -244,7 +244,7 @@ export class WebhookService {
       if (!allowed) continue;
       pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, due: now });
     }
-    need(pending.length + this.#deliveries.size <= this.#maxDeliveries);
+    need(pending.length + this.#pendingCount() <= this.#maxDeliveries);
     for (const delivery of pending) this.#deliveries.set(delivery.id, delivery);
     return pending.length;
   }
@@ -261,39 +261,37 @@ export class WebhookService {
     delivery.logs.push({ synthetic: true, deliveryId: delivery.id, eventId: delivery.event.id, kind: delivery.event.kind,
       at, attempt: delivery.attempts, outcome, ...(status === undefined ? {} : { status }) });
   }
-  /** One bounded worker tick. Returns the number of attempted sends, not a
-   * success count. In-flight effects cannot be undone: host must synchronize
-   * audience changes at its boundary. No auto timers or live worker installed. */
-  async runDue(now: number): Promise<number> {
+  /** One bounded worker tick at host time `now`. Returns attempted sends, not successes. In-flight effects cannot be
+   * undone: host must synchronize audience changes at its boundary. No auto timers or live worker installed. Optional
+   * `tick.clock` and `tick.maxPerOwner`: see #attemptTime and OWNER_ATTEMPTS_PER_TICK below. */
+  async runDue(now: number, tick: { readonly clock?: () => number; readonly maxPerOwner?: number } = {}): Promise<number> {
     requireReconCompliance("publication");
     if (this.#running || this.#checkingPermission) return 0;
     this.#time(now);
-    this.#pruneMarketDeliveries();
+    const perOwner = this.#tickBudget(tick);
+    this.#pruneMarketDeliveries(); this.#evictFinished(now);
     if (!this.#transport) return 0;
     this.#running = true;
-    let attempted = 0, processed = 0;
+    let attempted = 0, processed = 0; const owners: string[] = [];
     try {
-      // Snapshot membership, so queue writes during a tick wait until next tick.
-      for (const delivery of [...this.#deliveries.values()]) {
+      for (const delivery of [...this.#deliveries.values()]) { // Snapshot: queue writes during a tick wait for the next.
         if (processed >= this.#maxBatch) break;
         if (!this.#deliveries.has(delivery.id) || delivery.due === null || delivery.due > now) continue;
         requireReconCompliance("publication");
-        processed++;
         const row = this.#subscriptions.get(delivery.subscriptionId);
-        const allowed = row !== undefined && row.version === delivery.version &&
-          row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event, now);
-        // The trusted permission callback is synchronous but must not enable a
-        // transport after the host profile changes during the access check.
+        if (row !== undefined && owners.filter(owner => owner === row.ownerId).length >= perOwner) continue;
+        processed++;
+        const at = this.#attemptTime(now, tick.clock), allowed = row !== undefined && row.version === delivery.version &&
+          row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event, at);
+        // The synchronous trusted permission callback must not enable a transport if the host profile changes meanwhile.
         requireReconCompliance("publication");
         if (!allowed) {
-          delivery.due = null;
-          this.#log(delivery, now, "cancelled");
+          this.#finish(delivery, at, "cancelled");
           continue;
         }
         const secret = this.#secret(row.subscription.id);
         if (!timingSafeEqual(hash(secret), row.secretHash)) {
-          delivery.due = null;
-          this.#log(delivery, now, "cancelled");
+          this.#finish(delivery, at, "cancelled");
           continue;
         }
         // Recheck synchronously immediately before the attempt; freeze the
@@ -301,27 +299,87 @@ export class WebhookService {
         this.#activeSubscription = delivery.subscriptionId;
         delivery.attempts++;
         attempted++;
+        owners.push(row.ownerId);
         let status: number | undefined;
         try {
+          // Signed with this attempt's own time, so a slow batch cannot age it past the receiver's replay window.
           const result = await this.#transport({ url: row.subscription.url, body: delivery.body, headers: {
             "content-type": "application/json", "idempotency-key": delivery.id,
-            "x-bark-timestamp": String(now), "x-bark-signature": signWebhook(secret, delivery.body, now),
+            "x-bark-timestamp": String(at), "x-bark-signature": signWebhook(secret, delivery.body, at),
           } });
           if (Number.isInteger(result) && result >= 100 && result <= 599) status = result;
         } catch { /* A transport error is an unknown result, never success. */ }
         finally { this.#activeSubscription = undefined; }
         if (status !== undefined && status >= 200 && status < 300) {
-          delivery.due = null;
-          this.#log(delivery, now, "delivered", status);
+          this.#finish(delivery, at, "delivered", status);
         } else if (delivery.attempts >= this.#maxAttempts) {
-          delivery.due = null;
-          this.#log(delivery, now, "dead-letter", status);
+          this.#finish(delivery, at, "dead-letter", status);
         } else {
-          delivery.due = now + this.#delay(delivery.attempts);
-          this.#log(delivery, now, "retry", status);
+          delivery.due = at + this.#delay(delivery.attempts);
+          this.#log(delivery, at, "retry", status);
         }
       }
       return attempted;
     } finally { this.#running = false; }
   }
+  /** Only pending (queued or retrying, including in-flight) deliveries count against maxDeliveries. */
+  #pendingCount(): number {
+    let count = 0;
+    for (const delivery of this.#deliveries.values()) if (delivery.due !== null) count++;
+    return count;
+  }
+  #tickBudget(tick: { readonly clock?: () => number; readonly maxPerOwner?: number }): number {
+    need(tick !== null && typeof tick === "object" && (tick.clock === undefined || typeof tick.clock === "function"));
+    return bounded(tick.maxPerOwner ?? OWNER_ATTEMPTS_PER_TICK, 1, 1000);
+  }
+  /** Time of one attempt: it signs the request, stamps the log and anchors the retry `due`. Without `clock` this is
+   * the tick's `now` (previous behaviour). With a trusted host clock (integer epoch seconds, the same source as `now`)
+   * it is read once per delivery, immediately before its permission check and send. A throwing, invalid or
+   * backwards reading rejects the tick before that send; the delivery stays due for the next tick. */
+  #attemptTime(now: number, clock: (() => number) | undefined): number {
+    if (clock === undefined) return now;
+    let at: number;
+    try { at = clock(); } catch { throw new WebhookInputError(); }
+    this.#time(at);
+    return at;
+  }
+  /** Settle a delivery as delivered, dead-lettered or cancelled, then keep only the newest
+   * FINISHED_PER_SUBSCRIPTION finished deliveries of its subscription (oldest finish time evicted first). */
+  #finish(delivery: DeliveryRow, at: number, outcome: Exclude<DeliveryLog["outcome"], "retry">, status?: number): void {
+    delivery.due = null;
+    this.#log(delivery, at, outcome, status);
+    const older = [...this.#deliveries.values()].filter(other => other !== delivery &&
+      other.subscriptionId === delivery.subscriptionId && other.due === null).sort((a, b) => finishedAt(a) - finishedAt(b));
+    const excess = older.length - (FINISHED_PER_SUBSCRIPTION - 1);
+    for (const other of older.slice(0, Math.max(0, excess))) this.#deliveries.delete(other.id);
+  }
+  /** Drop finished deliveries whose last attempt is FINISHED_RETENTION_SECONDS or more before `now`. */
+  #evictFinished(now: number): void {
+    for (const [id, delivery] of this.#deliveries) {
+      if (delivery.due === null && finishedAt(delivery) <= now - FINISHED_RETENTION_SECONDS) this.#deliveries.delete(id);
+    }
+  }
 }
+
+function finishedAt(delivery: DeliveryRow): number {
+  return delivery.logs[delivery.logs.length - 1]?.at ?? 0;
+}
+
+/** Local model limits for the in-memory synthetic queue (CLAUDE-server-api-011/-012). They are not approved
+ * retention periods (Q05, see the frontier TODO on WebhookService).
+ *
+ * Finished deliveries (delivered, dead-lettered or cancelled) no longer count against `maxDeliveries`; only
+ * pending ones do. They stay readable through `logs()` and keep deduplicating a repeated `enqueue` while retained:
+ * - at most FINISHED_PER_SUBSCRIPTION (100) per subscription, oldest finish time evicted first when another finishes;
+ * - and for FINISHED_RETENTION_SECONDS (86,400 = one day) after their last attempt, measured with the injected
+ *   `now` of `enqueue`/`runDue` (evicted at the next call, not by a timer).
+ * After eviction the same event can be queued and sent again; it keeps the same `idempotency-key` (delivery ID), so
+ * receivers can still deduplicate. Existing tests finish at most a handful of deliveries within 100 seconds, so their
+ * observable logs and dedupe are unchanged.
+ *
+ * OWNER_ATTEMPTS_PER_TICK (10) is the default `runDue(now, { maxPerOwner })`: at most this many sends per owner in one
+ * tick, so one owner's backlog of slow endpoints cannot use the whole `maxBatch` (default 100). Skipped deliveries stay
+ * due for the next tick. Existing tests send at most one delivery per owner per tick. */
+const FINISHED_PER_SUBSCRIPTION = 100;
+const FINISHED_RETENTION_SECONDS = 86_400;
+const OWNER_ATTEMPTS_PER_TICK = 10;
