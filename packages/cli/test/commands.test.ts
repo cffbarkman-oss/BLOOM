@@ -59,7 +59,7 @@ function parsed(): ParsedPumpTransaction {
   };
 }
 
-test("renders a trade with its fee breakdown", () => {
+test("renders a trade with its fee breakdown", async (t) => {
   const text = renderTransaction(parsed());
   assert.match(text, /trades {5}1/);
   assert.match(text, /SELL/);
@@ -67,6 +67,32 @@ test("renders a trade with its fee breakdown", () => {
   assert.match(text, /@95bps/);
   assert.match(text, /@30bps/);
   assert.match(text, /217,960 CU/);
+  // Control: the native SOL fee line is byte-for-byte what it was before denominations.
+  assert.ok(text.split("\n").includes("  fees     protocol 0.014816 SOL @95bps, creator 0.004679 SOL @30bps"));
+  // The decoded trade does not establish token precision: exact base units with the mint.
+  assert.match(text, /1\.559679 SOL {2}30428421475159 base units of C6CSnQBoSQG8ShsHjAuVHFK7DusAfA4iJbKLJeMbpump \(precision unknown\)/);
+
+  await t.test("a non-SOL quote is never labelled SOL", () => {
+    const usdc = new PublicKey("EPjFWdd5AufqSSqeM2qACszvjVcVrXSWAo3mNJBEnUE");
+    const other = renderTransaction({ ...parsed(), trades: [{ ...trade(), quoteMint: usdc, quoteAmount: 150_000n }] });
+    assert.match(other, /SELL {2}C6CSnQ\.\.\.Mbpump {2}150000 base units of EPjF\S+ \(precision unknown\)/);
+    assert.match(other, /fees {5}protocol 14816958 base units of EPjF\S+ \(precision unknown\) @95bps/);
+    assert.doesNotMatch(other, /SOL/);
+  });
+
+  await t.test("launch symbol, name and uri cannot inject terminal controls", () => {
+    const create = {
+      signature: "sig", slot: 1, blockTime: null, name: "Bark\n  creator   FAKE", symbol: "\u202eKRAB\u001b[2K",
+      uri: "https://x.invalid/\u2066a\u0085", mint: MINT, bondingCurve: USER, user: USER, creator: USER, tokenProgram: USER,
+      timestamp: 0, virtualQuoteReserves: 0n, virtualTokenReserves: 0n, realTokenReserves: 0n, tokenTotalSupply: 0n,
+      quoteMint: null, creatorFeeBps: 0n, isMayhemMode: false, isCashbackEnabled: false, isHolderReward: false, depth: 0,
+    };
+    const shown = renderTransaction({ ...parsed(), trades: [], creates: [create] });
+    assert.ok(shown.split("\n").includes("LAUNCH  \ufffdKRAB\ufffd[2K  Bark\ufffd  creator   FAKE"));
+    assert.ok(shown.split("\n").includes("  uri       https://x.invalid/\ufffda\ufffd"));
+    assert.equal(shown.split("\n").filter(line => line.startsWith("  creator ")).length, 1);
+    assert.doesNotMatch(shown, /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/);
+  });
 });
 
 test("renders settlement credits when provided", () => {
@@ -108,5 +134,8 @@ test("renders a decoded curve", () => {
   assert.match(text, /layout {5}v2/);
   assert.match(text, /progress/);
   assert.match(text, /39\.147553 SOL/);
+  // The curve account carries no token mint or precision, so tokens stay in base units.
+  assert.match(text, /virtual {4}39\.147553 SOL \/ \d+ base units \(mint and precision unknown\)/);
+  assert.match(text, /price {6}\S+ quote base units per token base unit/);
   assert.equal(curve.creator !== null, true);
 });

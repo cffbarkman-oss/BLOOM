@@ -1,5 +1,6 @@
 import { PumpLaunchWatcher } from "@bark/pumpfun";
 import { join } from "node:path";
+import { terminalText } from "../format.js";
 import { type Args, serializeJson } from "./shared.js";
 
 async function runWatch(seconds: number, json: boolean): Promise<void> {
@@ -20,7 +21,7 @@ async function runWatch(seconds: number, json: boolean): Promise<void> {
       }
       process.stdout.write(
         [
-          "LAUNCH  " + launch.symbol + "  " + launch.name,
+          "LAUNCH  " + terminalText(launch.symbol) + "  " + terminalText(launch.name),
           "  mint      " + launch.mint.toBase58(),
           "  curve     " + launch.bondingCurve.toBase58(),
           "  creator   " + launch.creator.toBase58(),
