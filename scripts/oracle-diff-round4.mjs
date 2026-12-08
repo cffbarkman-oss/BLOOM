@@ -18,6 +18,11 @@ const ambiguity = (area, cohort, pattern, count, question, design) => ({
   area, cohort, pattern, count, classification: "doc-ambiguity", question, design,
 });
 const rules = [
+  // Recorded by fold-11b: trunk's reviewed completion latch (CLAUDE-money-curve-001) refuses this
+  // vector; the independent oracle quotes it as non-executable. Neither side executes.
+  ambiguity("F1", "Sell after completion: latch refusal versus non-executable quote", /^f1\.preferred\.graduated-sell-one$/, 1,
+    "After the buy that completes the sale, must a curve sell be refused (completion latch) or quoted as non-executable zero-receipt dust, with neither executing?",
+    "docs/frontier/curve-engine-and-final-fill.md §5 invariant 15 and §4 graduation threshold (O16)"),
   finding("F2", "DBC synthetic terminal price boundary", /^f2\.dbc\.synthetic\.\d+\.0\./, 40, 1, "arithmetic-discrepancy"),
   finding("F2", "DBC fee-bearing parity unavailable", /^f2\.dbc\.synthetic\.\d+\.100000000\./, 100, 2, "coverage-gap"),
   finding("F3", "A/B full waterfall analytic composition", /^f3\.(?:A\.(?!inverse-zero$)|B\.)/, 21, 3, "output-contract"),

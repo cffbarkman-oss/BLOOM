@@ -1579,76 +1579,10 @@
       "status": "quoted"
     },
     "implementation": {
-      "debit": {
-        "$bigint": "1"
-      },
-      "exact": {
-        "denominator": {
-          "$bigint": "800000000000003"
-        },
-        "numerator": {
-          "$bigint": "100000000000"
-        }
-      },
-      "executable": false,
-      "feeTotal": {
-        "$bigint": "0"
-      },
-      "fees": [
-        {
-          "$bigint": "0"
-        },
-        {
-          "$bigint": "0"
-        },
-        {
-          "$bigint": "0"
-        },
-        {
-          "$bigint": "0"
-        }
-      ],
-      "principal": {
-        "$bigint": "0"
-      },
-      "receipt": {
-        "$bigint": "0"
-      },
-      "stage": {
-        "denominator": {
-          "$bigint": "800000000000003"
-        },
-        "numerator": {
-          "$bigint": "100000000000"
-        }
-      },
-      "state": {
-        "backing": {
-          "$bigint": "25000000000"
-        },
-        "sold": {
-          "$bigint": "799999999999999"
-        },
-        "x": {
-          "denominator": {
-            "$bigint": "3"
-          },
-          "numerator": {
-            "$bigint": "800000000000003"
-          }
-        },
-        "y": {
-          "denominator": {
-            "$bigint": "3"
-          },
-          "numerator": {
-            "$bigint": "100000000000"
-          }
-        }
-      },
-      "status": "quoted"
+      "reason": "sale-complete",
+      "status": "refused"
     },
-    "verdict": "agree"
+    "verdict": "disagree"
   },
   {
     "id": "f1.preferred.integer-disclosure",

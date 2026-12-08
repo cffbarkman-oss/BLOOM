@@ -2,8 +2,8 @@
   "synthetic": true,
   "qualification": false,
   "total": 1394,
-  "agree": 1127,
-  "disagree": 267,
+  "agree": 1126,
+  "disagree": 268,
   "areas": [
     {
       "area": "rational",
@@ -16,8 +16,8 @@
       "area": "F1",
       "report": "docs/oracles/f1-diffs.synthetic.json",
       "total": 44,
-      "agree": 44,
-      "disagree": 0
+      "agree": 43,
+      "disagree": 1
     },
     {
       "area": "F2",
@@ -49,6 +49,14 @@
     }
   ],
   "triage": [
+    {
+      "area": "F1",
+      "cohort": "Sell after completion: latch refusal versus non-executable quote",
+      "count": 1,
+      "classification": "doc-ambiguity",
+      "question": "After the buy that completes the sale, must a curve sell be refused (completion latch) or quoted as non-executable zero-receipt dust, with neither executing?",
+      "design": "docs/frontier/curve-engine-and-final-fill.md §5 invariant 15 and §4 graduation threshold (O16)"
+    },
     {
       "area": "F2",
       "cohort": "DBC synthetic terminal price boundary",
