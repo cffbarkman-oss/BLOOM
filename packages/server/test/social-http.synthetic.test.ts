@@ -21,14 +21,14 @@ const NOW = 1_700_000_000;
 const token = (name: Credential) => "bk_synthetic-fixture-credential-" + name;
 const principal = (name: Credential) => "synthetic-" + (name === "rotated" ? "owner" : name);
 
-function fixture(t: TestContext, config: { configured?: boolean; idempotency?: IdempotencyStore } = {}) {
+function fixture(t: TestContext, config: { configured?: boolean; idempotency?: IdempotencyStore; clock?: () => number; ownerExpiresAt?: number } = {}) {
   const names: Credential[] = ["owner", "rotated", "follower", "stranger", "readonly", "trade", "unbound", "moderator", "reviewer"];
   const records: ApiKey[] = names.map(name => {
     const scopes: Scope[] = name === "trade" ? ["trade", "admin"] :
       name === "readonly" ? ["read", "trade", "admin"] : ["read"];
     return {
       id: "synthetic-credential-" + name, hash: hashKey(token(name)), prefix: "synthetic",
-      label: "synthetic test credential", scopes, createdAt: NOW, expiresAt: null,
+      label: "synthetic test credential", scopes, createdAt: NOW, expiresAt: name === "owner" ? config.ownerExpiresAt ?? null : null,
     };
   });
   const bindings = new Map<string, SocialPrincipalBinding>();
@@ -41,7 +41,7 @@ function fixture(t: TestContext, config: { configured?: boolean; idempotency?: I
     });
   }
 
-  const clock = () => NOW;
+  const clock = config.clock ?? (() => NOW);
   const backend = SocialBackend.memory(clock, { reviewers: { isAssigned: id => id === principal("reviewer") } });
   const social: SocialOptions = {
     bind: id => bindings.get(id) ?? null, backend,
@@ -358,11 +358,11 @@ test("social HTTP rejects undeclared DTO fields, malformed cursors and unsafe ma
 test("current host binding is checked again after awaiting request input", async t => {
   const h = fixture(t);
   const pending = h.createProfile("owner");
-  h.bindings.set("synthetic-credential-owner", {
-    principalId: principal("owner"), canWrite: false, roles: [],
-  });
+  h.bindings.set("synthetic-credential-owner", { principalId: principal("owner"), canWrite: false, roles: [] });
   check(await pending, 403, "unauthorized");
   check(await h.request("GET", "/social/profiles/synthetic-owner", "owner"), 404, "not_found");
+  await t.test("an API key that expires while the body is awaited is refused on the current clock", keyExpiresDuringBody);
+  await t.test("a non-expiring API key still writes when the clock advances during the body", keyOutlivesBody);
 });
 
 test("a persisted mutation replay may never return a historical private response", async t => {
@@ -410,3 +410,38 @@ test("social HTTP compliance refuses publication, edit and receipt replay outsid
     check(await h.request("GET", "/social/posts/" + id + "/history", "owner"), 200);
   }
 });
+
+/** The host clock is read again after the body await (finding server-api-014). */
+async function keyExpiresDuringBody(t: TestContext) {
+  let current = NOW;
+  const h = fixture(t, { clock: () => current, ownerExpiresAt: NOW + 60 });
+  for (const name of ["owner", "follower"] as const) check(await h.createProfile(name), 200);
+  // The handler verifies synchronously at request start; the key expires
+  // before the request body has been read.
+  const pending = h.publish("owner", "Synthetic thesis sent before expiry");
+  current = NOW + 60;
+  const late = await pending;
+  check(late, 401, "unauthorized");
+  // Exactly what a key already expired at request start receives.
+  const expired = await h.publish("owner", "Synthetic thesis sent after expiry");
+  check(expired, 401, "unauthorized");
+  const outcome = (reply: Reply) => ({ status: reply.status, challenge: reply.headers["WWW-Authenticate"],
+    code: (reply.body as ApiError).error.code, message: (reply.body as ApiError).error.message });
+  assert.deepEqual(outcome(late), outcome(expired));
+  assert.equal(outcome(late).challenge, "Bearer");
+  // No post was stored: the asset feed shows only a control post by a live key.
+  const control = recorded(await h.publish("follower", "Synthetic control thesis"));
+  const feed = await h.request("GET", "/social/feed/asset/synthetic-asset", "follower");
+  check(feed, 200);
+  assert.deepEqual((feed.body as Page<Post>).items.map(item => item.id), [control]);
+}
+
+async function keyOutlivesBody(t: TestContext) {
+  let current = NOW;
+  const h = fixture(t, { clock: () => current });
+  check(await h.createProfile("owner"), 200);
+  const pending = h.publish("owner", "Synthetic thesis across a slow upload");
+  current = NOW + 3600;
+  const id = recorded(await pending);
+  check(await h.request("GET", "/social/posts/" + id, "owner"), 200);
+}
