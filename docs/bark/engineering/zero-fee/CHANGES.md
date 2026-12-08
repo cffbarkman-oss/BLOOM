@@ -190,7 +190,7 @@ If `prot-07` did not deliver "unknown", stop and report. The fix then becomes it
 Runs in BLOOM during the import (F7).
 
 1. Remove `splitFee`, `FeeSplit` and `assertSplitBalances` from `fees.ts` and from the package export.
-2. Keep `totalPlatformFeeBps` only if `git grep` shows another caller.
+2. Keep `totalPlatformFeeBps` and its protected test "total platform fee is the sum of the three takes" (Z06). F7 retires `splitFee`, not the sum. At `765cf3f4` that test is the function's only caller; a call from a test counts as a caller. In `launch.test.ts`, edit only the shared import line to drop `splitFee` and `assertSplitBalances`.
 3. Retire the protected tests "fee splitting is exact for awkward amounts" and "rounding dust is assigned to the protocol, never lost". Give each its own protected-change row.
 4. In `docs/audit/protected-regions.json`, remove exactly the region entries whose selectors would now match nothing, and nothing else (C8). The gate otherwise fails with "expected one region, found 0" (`scripts/check-protected.mjs`). As read at `765cf3f4`, these are:
    - `packages/launch/src/fees.ts#splitFee`
@@ -198,7 +198,8 @@ Runs in BLOOM during the import (F7).
    - `packages/launch/src/fees.ts#assertSplitBalances`
    - `packages/launch/test/launch.test.ts#fee splitting is exact for awkward amounts`
    - `packages/launch/test/launch.test.ts#rounding dust is assigned to the protocol, never lost`
-   - `packages/launch/src/fees.ts#totalPlatformFeeBps`, only if step 2 removes it.
+
+   Not removed (kept by step 2): `packages/launch/src/fees.ts#totalPlatformFeeBps` and `packages/launch/test/launch.test.ts#total platform fee is the sum of the three takes`.
 
    Re-list them from the file at the import head before editing. Each removal gets its own protected-change row naming the region id. The PR body records this as the C8 one-off exception to "regions are never edited".
 5. Replace the `frontier-reconcile` Jupiter test's use of `splitFee` with the F3 waterfall, or delete that assertion if it only pinned the legacy split. Record which, with the reason.
