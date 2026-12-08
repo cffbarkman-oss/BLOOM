@@ -52,6 +52,28 @@ id or areas cell, or a duplicate id fails the whole file.
 - Protected-path rows ("a protected edit arrives with its row") stay in gate 39
   (`scripts/check-protected.mjs`). This gate does not duplicate them.
 
+## Accepted round-4 lane exceptions (owner pick A3)
+
+Three round-4 Astra commits on `frontier/round4-astra-2026-12` (lanes A65, A66 and A68) add nine
+rows to `docs/audit/commit-scope.json` for money-path files outside their lanes' folders. Under owner
+pick A3 (8 Dec 2026 23:10) the script accepts exactly these nine rows, each bound to the full hash of
+the commit that introduced it (`ACCEPTED_ROUND4_EXCEPTIONS` in the script, with lane, subject and
+reason). There is no pattern and no range. A tenth row, or the same row on any other commit, still
+fails with "lacks independent runner authorization" or "not bound to the independently authorized
+commit". The protected-path rows for these files are still checked separately.
+
+| Lane | Commit | Path | Audit ID |
+| --- | --- | --- | --- |
+| astra-A66 | `9ae671c234e5f8f347b5e241b92f4f48369ef8ed` | `packages/launch/src/fees.ts` | AUD-050 |
+| astra-A66 | `9ae671c234e5f8f347b5e241b92f4f48369ef8ed` | `packages/launch/src/config.ts` | AUD-105 |
+| astra-A66 | `9ae671c234e5f8f347b5e241b92f4f48369ef8ed` | `packages/launch/test/launch.test.ts` | AUD-050 |
+| astra-A65 | `722db1f3251bb5ebddacc9fb380318ac8572efcb` | `packages/execution/src/order-state.ts` | AUD-006 |
+| astra-A65 | `722db1f3251bb5ebddacc9fb380318ac8572efcb` | `packages/execution/test/order-state.test.ts` | AUD-006 |
+| astra-A68 | `76141e2f48130a81baf1a9294490dc4544eb8875` | `packages/execution/src/copy-trade.ts` | AUD-041 |
+| astra-A68 | `76141e2f48130a81baf1a9294490dc4544eb8875` | `packages/execution/test/copy-trade.test.ts` | AUD-041 |
+| astra-A68 | `76141e2f48130a81baf1a9294490dc4544eb8875` | `packages/execution/src/sniper.ts` | AUD-042 |
+| astra-A68 | `76141e2f48130a81baf1a9294490dc4544eb8875` | `packages/execution/test/sniper.test.ts` | AUD-042 |
+
 ## Remaining gaps (open)
 
 1. **A commit can name another item.** The gate trusts the subject for which item a commit belongs

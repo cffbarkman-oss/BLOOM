@@ -28,6 +28,32 @@ const ACCEPTED_SCOPE_COMMITS = new Map([
   ["astra-A06c", "8c9e3e765411e08bcbfdeac284f62ec57d8886f0"],
   ["astra-A07c", "1229fccc09308cfcc7b3b3f0662c5ff3575e6fb4"],
 ]);
+// Owner pick A3 (8 Dec 2026 23:10): the nine round-4 Astra scope exceptions
+// on frontier/round4-astra-2026-12 (lanes A65, A66 and A68, three commits),
+// each accepted only on the full commit hash that introduced it. No pattern
+// or range: a tenth row, or the same row on another commit, still needs
+// independent runner authorization.
+const A3_REASON = "owner pick A3, 8 Dec 2026 23:10: reviewed by rev-12a/b/c and fold-12; accepted by hash";
+export const ACCEPTED_ROUND4_EXCEPTIONS = Object.freeze([
+  { lane: "astra-A66", commit: "9ae671c234e5f8f347b5e241b92f4f48369ef8ed", path: "packages/launch/src/fees.ts", auditId: "AUD-050",
+    subject: "astra-A66(fee-residual-within-bark): Implement Charlie's Q03 answer for AUD-050: rates are a basis of trade notional,", reason: A3_REASON },
+  { lane: "astra-A66", commit: "9ae671c234e5f8f347b5e241b92f4f48369ef8ed", path: "packages/launch/src/config.ts", auditId: "AUD-105",
+    subject: "astra-A66(fee-residual-within-bark): Implement Charlie's Q03 answer for AUD-050: rates are a basis of trade notional,", reason: A3_REASON },
+  { lane: "astra-A66", commit: "9ae671c234e5f8f347b5e241b92f4f48369ef8ed", path: "packages/launch/test/launch.test.ts", auditId: "AUD-050",
+    subject: "astra-A66(fee-residual-within-bark): Implement Charlie's Q03 answer for AUD-050: rates are a basis of trade notional,", reason: A3_REASON },
+  { lane: "astra-A65", commit: "722db1f3251bb5ebddacc9fb380318ac8572efcb", path: "packages/execution/src/order-state.ts", auditId: "AUD-006",
+    subject: "astra-A65(aud006-outcome-unknown): Implement Charlie's N1 answer for AUD-006 in protected recon execution code: the", reason: A3_REASON },
+  { lane: "astra-A65", commit: "722db1f3251bb5ebddacc9fb380318ac8572efcb", path: "packages/execution/test/order-state.test.ts", auditId: "AUD-006",
+    subject: "astra-A65(aud006-outcome-unknown): Implement Charlie's N1 answer for AUD-006 in protected recon execution code: the", reason: A3_REASON },
+  { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/src/copy-trade.ts", auditId: "AUD-041",
+    subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
+  { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/test/copy-trade.test.ts", auditId: "AUD-041",
+    subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
+  { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/src/sniper.ts", auditId: "AUD-042",
+    subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
+  { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/test/sniper.test.ts", auditId: "AUD-042",
+    subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
+].map(Object.freeze));
 const SOL = /^wave4-\d{2,3}$/;
 const ASTRA = /^astra-[A-Z]\d{2}[a-z]?(?:-\d+)?$/;
 
@@ -153,11 +179,18 @@ function policyEntries(policy, ids) {
 // new grants require an exact single parent and the same prompt/path/ID
 // or reason. A grant does not waive the separate protected-digest check.
 export function buildScopeAuthorization({ acceptedPolicy = { version: 1, allow: [] },
-  acceptedCommits = new Map(), external = { version: 1, allow: [] } } = {}) {
+  acceptedCommits = new Map(), acceptedRows = [], external = { version: 1, allow: [] } } = {}) {
   const result = new Map();
   for (const [key, row] of policyEntries(acceptedPolicy)) {
     const commit = acceptedCommits.get(JSON.parse(row).prompt);
     if (typeof commit !== "string" || !OID.test(commit)) throw new Error("accepted scope exception has no independent commit binding");
+    result.set(key, { row, commit });
+  }
+  // Rows accepted one by one, each bound to its own introducing commit.
+  for (const { lane, commit, path, auditId } of acceptedRows) {
+    if (typeof commit !== "string" || !OID.test(commit)) throw new Error("accepted scope exception has no independent commit binding");
+    const [[key, row]] = policyEntries({ version: 1, allow: [{ prompt: lane, path, auditId }] });
+    if (result.has(key)) throw new Error("duplicate accepted scope exception");
     result.set(key, { row, commit });
   }
   if (external?.version !== 1 || !Array.isArray(external.allow) ||
@@ -472,6 +505,7 @@ function main() {
     const scopeAuthorization = buildScopeAuthorization({
       acceptedPolicy: jsonAt(ACCEPTED_SCOPE_SNAPSHOT, POLICY),
       acceptedCommits: ACCEPTED_SCOPE_COMMITS,
+      acceptedRows: ACCEPTED_ROUND4_EXCEPTIONS,
       external,
     });
     const readPolicy = revision => {

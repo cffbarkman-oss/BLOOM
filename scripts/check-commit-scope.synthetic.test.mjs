@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval,
   buildScopeAuthorization, readExternalScopeAuthorization, parseCommitScopeAreas,
-  readCommitScopeAreas } from "./check-commit-scope.mjs";
+  readCommitScopeAreas, ACCEPTED_ROUND4_EXCEPTIONS } from "./check-commit-scope.mjs";
 import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals } from "./check-protected.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
@@ -384,6 +384,46 @@ test("areas file: parsed strictly and read only from outside the worktree", t =>
   for (const runnerFile of [join(dir, "absent.synthetic.tsv"), join(repo.root, "areas.synthetic.tsv")]) {
     assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, runnerFile }), /outside the worktree/);
   }
+});
+
+test("owner pick A3: exactly the nine round-4 exceptions, each only on its own commit", () => {
+  const rows = ACCEPTED_ROUND4_EXCEPTIONS;
+  assert.equal(rows.length, 9);
+  assert.deepEqual([...new Set(rows.map(row => row.lane))].sort(), ["astra-A65", "astra-A66", "astra-A68"]);
+  assert.equal(new Set(rows.map(row => row.commit)).size, 3);
+  for (const row of rows) {
+    assert.match(row.commit, /^[0-9a-f]{40}$/);
+    assert.ok(row.subject.startsWith(row.lane + "("), row.subject);
+    assert.equal(row.reason, "owner pick A3, 8 Dec 2026 23:10: reviewed by rev-12a/b/c and fold-12; accepted by hash");
+    assert.ok(Object.isFrozen(row));
+  }
+  assert.ok(Object.isFrozen(rows));
+  const authorization = buildScopeAuthorization({ acceptedRows: rows });
+  const policyRow = ({ lane, path, auditId }) => ({ prompt: lane, path, auditId });
+  const accepted = { version: 1, allow: rows.map(policyRow) };
+  const run = (commit, paths, allow = accepted) => checkCommitScope({
+    commits: [{ ...commit, prompts: [commit.lane], subject: commit.lane + "(synthetic): test", round3: true }],
+    registry, changedPaths: () => paths, readSource: () => initial, readPolicy: () => allow,
+    auditIds: () => new Set(rows.map(row => row.auditId)), protectedApproval: () => true,
+    scopeAuthorization: authorization,
+  }).errors;
+  for (const lane of ["astra-A65", "astra-A66", "astra-A68"]) {
+    const own = rows.filter(row => row.lane === lane);
+    const commit = { id: own[0].commit, parents: [base], lane };
+    assert.deepEqual(run(commit, own.map(row => row.path)), [], lane);
+    // A tenth commit in the same lane, editing the same out-of-scope file, still fails.
+    assert.match(run({ ...commit, id: two }, [own[0].path]).join(), /not bound to the independently authorized commit/, lane);
+  }
+  // A tenth row, even on an accepted commit, has no authorization.
+  const tenth = { prompt: "astra-A66", path: "packages/launch/src/other.synthetic.ts", auditId: "AUD-050" };
+  assert.match(run({ id: rows[0].commit, parents: [base], lane: "astra-A66" }, [rows[0].path],
+    { version: 1, allow: [...accepted.allow, tenth] }).join(), /lacks independent runner authorization/);
+  // An accepted path under another lane is not accepted.
+  const moved = { ...policyRow(rows[0]), prompt: "astra-A65" };
+  assert.match(run({ id: rows[3].commit, parents: [base], lane: "astra-A65" }, [rows[0].path],
+    { version: 1, allow: [...accepted.allow, moved] }).join(), /lacks independent runner authorization/);
+  assert.throws(() => buildScopeAuthorization({ acceptedRows: [...rows, rows[0]] }), /duplicate accepted scope exception/);
+  assert.throws(() => buildScopeAuthorization({ acceptedRows: [{ ...rows[0], commit: "9ae671c2" }] }), /no independent commit binding/);
 });
 
 test("Git trailer parser rejects a forged body or conflicting trailer", t => {
