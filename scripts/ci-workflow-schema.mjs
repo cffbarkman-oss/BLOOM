@@ -92,6 +92,12 @@ export function parseWorkflowYaml(source) {
   return parsed;
 }
 
+/** Owner-approved runner move (7 Dec 2026): every CI job runs on the netcup
+ * self-hosted runner. Pin the exact label array, in order: a job that moves to
+ * a hosted image, drops or adds a label, or reorders the labels fails the gate.
+ */
+const runnerLabels = Object.freeze(["self-hosted", "linux", "x64", "netcup"]);
+
 export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'`;
 
 const run = (command, env) => env ? { run: command, env } : { run: command };
@@ -118,7 +124,7 @@ function upload(name, path, automatic) {
 
 function automaticJob(steps) {
   return {
-    "runs-on": "ubuntu-latest",
+    "runs-on": [...runnerLabels],
     "timeout-minutes": 30,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
     steps: [...setup("${{ matrix.node }}"), ...steps],
@@ -149,7 +155,7 @@ function expectedAutomatic() {
 function optionalJob(lane, steps) {
   return {
     if: "${{ inputs.lane == '" + lane + "' }}",
-    "runs-on": "ubuntu-latest",
+    "runs-on": [...runnerLabels],
     "timeout-minutes": 10,
     steps: [...setup(22), ...steps],
   };
