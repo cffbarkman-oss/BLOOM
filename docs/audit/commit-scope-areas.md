@@ -47,7 +47,9 @@ id or areas cell, or a duplicate id fails the whole file.
 ## What is not changed
 
 - Lane commits (`wave4-NN`, `astra-ANN`, `r2-rebase`, `r3-runner`) keep the lane grammar and its
-  scope exceptions. `docs/audit/commit-scope.json` is frozen.
+  scope exceptions. `docs/audit/commit-scope.json` is frozen. This applies to every lane-style
+  commit, new ones included, not only historical ones: lane commits are never checked against the
+  areas file, even when it is given (see remaining gap 2).
 - Merge commits stay exempt, with or without an areas file.
 - Protected-path rows ("a protected edit arrives with its row") stay in gate 39
   (`scripts/check-protected.mjs`). This gate does not duplicate them.
@@ -79,11 +81,18 @@ commit". The protected-path rows for these files are still checked separately.
 1. **A commit can name another item.** The gate trusts the subject for which item a commit belongs
    to, so a commit could name another listed item and use that item's areas. Closing this needs the
    runner to pass the PR's own item id, which is a further input.
-2. **Gate-forced edits outside the areas.** Some gates force a regenerated line in a document outside
+2. **Lane-style subjects skip the areas check.** A new commit with a lane subject (for example
+   `astra-A70(...)` or `wave4-12(...)`) and a matching `Prompt:` trailer is checked only under the
+   lane rules, never against the areas file. So a queue PR could avoid the I7 areas check by writing
+   lane-style subjects. The lane rules still limit the paths: for `astra-ANN` they allow `docs/`,
+   `scripts/frontier-*`, `.github/workflows/`, root files and the implementation paths (`packages/frontier-*/`, `programs/`, `apps/`).
+   Protected-path rows are still checked by gate 39. A later fix could accept lane commits only as
+   ancestors of pinned round-4 lane heads.
+3. **Gate-forced edits outside the areas.** Some gates force a regenerated line in a document outside
    an item's areas (for example `docs/frontier-todos.md` or `docs/audit/protected-changes.md`). On
    the trunk, two `fix(review-rf-venue-quotes)` commits did this. Such a commit now fails unless the
    item's areas list the file, so an owner waiver like N2 or A6 has to reach the runner's areas file.
-3. **The areas are read at check time.** If an item's areas change, or it leaves the queue files,
+4. **The areas are read at check time.** If an item's areas change, or it leaves the queue files,
    after its commits were made, the current file decides.
-4. **The file is trusted as written.** Whoever can edit the queue files on the server sets the areas.
-5. **Unique merge resolutions** are not checked (the existing merge exemption).
+5. **The file is trusted as written.** Whoever can edit the queue files on the server sets the areas.
+6. **Unique merge resolutions** are not checked (the existing merge exemption).
