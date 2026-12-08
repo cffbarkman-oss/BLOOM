@@ -165,22 +165,22 @@ function validateDecision(value: unknown, projectId: string): asserts value is L
   if (!isDeepStrictEqual(expected, { admission: value.admission, originState: value.originState, reason: value.reason })) invalid();
 }
 function independent(request: ListingRequest, principalId: string): boolean {
-  return ![request.requesterId, request.review?.actorId, request.decision?.actorId, request.removal?.actorId].includes(principalId);
+  return ![request.requesterId, request.review?.actorId, request.decision?.actorId, request.removal?.actorId, ...correctionActors(request)].includes(principalId);
 }
 
 /** Validate all retained revisions, including immutable fields and historical
  * actor separation. Generic repository envelopes alone are not workflow facts. */
 function validateRevision(record: ListingRequest, prior?: ListingRequest): void {
-  shape(record, ["synthetic", "id", "projectId", "asset", "requesterId", "evidenceRefs", "submittedAt", "state", "review", "decision", "removal", "appeal"]);
+  shape(record, ["synthetic", "id", "projectId", "asset", "requesterId", "evidenceRefs", "submittedAt", "state", "review", "decision", "removal", "appeal", ...(Object.hasOwn(record ?? {}, "corrections") ? ["corrections"] : [])]); correctionEntries(record);
   if (record.synthetic !== true) invalid();
   validateRequestInput({ id: record.id, projectId: record.projectId, asset: record.asset, evidenceRefs: record.evidenceRefs });
   actorAt(record.requesterId, record.submittedAt);
   oneOf(record.state, LISTING_REQUEST_STATES);
   if (!prior) {
-    if (record.state !== "submitted" || record.review !== null || record.decision !== null || record.removal !== null || record.appeal !== null) invalid();
+    if (record.state !== "submitted" || record.review !== null || record.decision !== null || record.removal !== null || record.appeal !== null || record.corrections !== undefined) invalid();
     return;
   }
-  if (!LISTING_REQUEST_TRANSITIONS[prior.state].includes(record.state)) conflict();
+  if (correctionRevision(record, prior)) return; if (!LISTING_REQUEST_TRANSITIONS[prior.state].includes(record.state)) conflict();
   let expected: ListingRequest;
   switch (prior.state) {
     case "submitted": {
@@ -204,7 +204,7 @@ function validateRevision(record: ListingRequest, prior?: ListingRequest): void 
       validateAt(removal, ["reason"]);
       oneOf(removal.reason, DELIST_REASONS);
       if (removal.actorId === record.requesterId) denied();
-      chronological(prior.decision!.at, removal.at);
+      chronological(latest(prior), removal.at);
       expected = { ...prior, state: "removed", removal };
       break;
     }
@@ -234,7 +234,7 @@ function validateRevision(record: ListingRequest, prior?: ListingRequest): void 
 
 function listingHistory(request: ListingRequest): ListingHistory | null {
   const decision = request.decision;
-  if (!decision) return null;
+  if (!decision) return null; if (request.corrections) return correctedHistory(request, decision);
   const status = decision.admission.state === "admitted" ? "listed" : decision.admission.state;
   const record: ListingRecord = {
     id: request.projectId, status, admission: decision.admission, originState: decision.originState, delistReason: null,
@@ -259,7 +259,7 @@ export class ListingWorkflow {
   private poisoned = false;
   constructor(private readonly repository: Repository<ListingRequest>, private readonly options: ListingWorkflowOptions) {
     if (options?.synthetic !== true || typeof options.assetOf !== "function" ||
-        typeof options.legacyListing !== "function" || typeof options.independentReviewer !== "function") invalid();
+        typeof options.legacyListing !== "function" || typeof options.independentReviewer !== "function" || !["undefined", "function"].includes(typeof options.materialErrorCorrector)) invalid();
   }
 
   private rows(): VersionedRecord<ListingRequest>[] {
@@ -347,8 +347,8 @@ export class ListingWorkflow {
     requireReconCompliance("listing");
     return this.change(id, "submitted", actorId, at, current => ({ ...current, state: "in-review", review: { actorId, at } }));
   }
-  decide(id: string, actorId: string, at: Timestamp): ListingRequest {
-    requireReconCompliance("listing");
+  decide(id: string, actorId: string, at: Timestamp, correction?: { readonly evidenceRefs: readonly string[] }): ListingRequest {
+    requireReconCompliance("listing"); if (correction !== undefined) return this.corrected(id, correction, actorId, at);
     return this.change(id, "in-review", actorId, at, current => {
       if (current.requesterId === actorId) denied();
       const subject = this.currentAsset(current.projectId, current.asset);
@@ -423,4 +423,156 @@ export class ListingWorkflow {
     if (legacy?.record.status === "delisted") return structuredClone({ managed: true, listing: legacy.record.id === projectId ? legacy : null, visible: false });
     return structuredClone({ managed: true, listing, visible: request.state === "admitted" && reconCompliance("publication").state === "allow" });
   }
+
+  /** Owner decision 12 (6 Dec 2026): a rejection or removal that rested on a
+   * material error can be corrected. This is not an appeal and does not use the
+   * one appeal: `appeal` is left as it is, used or unused, and a correction is
+   * possible before, after or without one. It needs the host's explicit
+   * correction grant, an actor who took no earlier part in the request, and at
+   * least one evidence reference. A correction is a new decision on the same
+   * request, so it runs as `decide` with the evidence, under that method's
+   * compliance check. The decision or removal set aside stays in the record. */
+  correct(id: string, input: { readonly evidenceRefs: readonly string[] }, actorId: string, at: Timestamp): ListingRequest {
+    shape(input, ["evidenceRefs"]);
+    return this.decide(id, actorId, at, input);
+  }
+  private corrected(id: string, input: { readonly evidenceRefs: readonly string[] }, actorId: string, at: Timestamp): ListingRequest {
+    shape(input, ["evidenceRefs"]); evidenceRefs(input.evidenceRefs); actorAt(actorId, at);
+    if (input.evidenceRefs.length === 0) invalid();
+    const refs = structuredClone(input.evidenceRefs);
+    return this.write(rows => {
+      const current = this.request(rows, id);
+      if (current.state !== "rejected" && current.state !== "removed") conflict();
+      if (!independent(current, actorId) || this.options.materialErrorCorrector?.(id, actorId) !== true) denied();
+      // Restoring publishes the asset again, so the policy is evaluated on the
+      // host's current origin evidence. If that does not admit it, nothing is recorded.
+      const subject = this.currentAsset(current.projectId, current.asset);
+      const legacy = this.options.legacyListing(current.projectId, current.asset);
+      if (legacy?.record.status === "listed" || legacy?.record.status === "delisted") conflict();
+      const decision = originDecision(subject.origin, current.projectId);
+      if (decision.admission.state !== "admitted") conflict();
+      const entry = { actorId, at, evidenceRefs: refs };
+      const corrections = current.corrections ?? [];
+      return current.removal === null
+        ? { ...current, state: "admitted", decision: { actorId, at, ...decision },
+          corrections: [...corrections, { ...entry, corrected: "rejection", superseded: current.decision! }] }
+        : { ...current, state: "admitted", removal: null,
+          corrections: [...corrections, { ...entry, corrected: "removal", superseded: current.removal }] };
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Material-error correction (owner decision 12, 6 Dec 2026).
+//
+// LISTING_REQUEST_TRANSITIONS above is the ordinary path and stays closed: an
+// appeal still cannot restore a listing. A correction is a separate, separately
+// authorised step with its own two edges. It is not an appeal outcome.
+// ---------------------------------------------------------------------------
+
+/** rejected or removed, back to admitted, only by a recorded correction. */
+const CORRECTION_EDGES: Readonly<Partial<Record<ListingRequestState, ListingRequestState>>> =
+  Object.freeze({ rejected: "admitted", removed: "admitted" });
+
+interface ListingCorrection extends ActorAt {
+  readonly evidenceRefs: readonly string[];
+  readonly corrected: "rejection" | "removal";
+  /** The decision or removal that was set aside, exactly as it was recorded. */
+  readonly superseded: ListingRequestDecision | ListingRequestRemoval;
+}
+export interface ListingRequest {
+  /** Material-error corrections, oldest first. Absent until the first one. Each
+   * entry keeps the rejection or removal it set aside, so the record still shows
+   * what was decided, by whom and when. Entries are only ever appended, and a
+   * correction leaves `appeal` exactly as it was: it does not use the one appeal. */
+  readonly corrections?: readonly ListingCorrection[];
+}
+export interface ListingWorkflowOptions {
+  /** Explicit host grant to record a material-error correction on this request.
+   * It is separate from the appeal-reviewer assignment and is never implied by
+   * it. When the host supplies no grant, no correction can be recorded. */
+  readonly materialErrorCorrector?: (requestId: string, principalId: string) => boolean;
+}
+
+/** Everyone who recorded a correction or whose step was set aside by one. */
+function correctionActors(request: ListingRequest): readonly string[] {
+  return (request.corrections ?? []).flatMap(entry => [entry.actorId, entry.superseded.actorId]);
+}
+/** Latest recorded time on the request; nothing later may be dated before it. */
+function latest(request: ListingRequest): Timestamp {
+  const times = [request.submittedAt, request.review?.at, request.decision?.at, request.removal?.at,
+    request.appeal?.at, request.appeal?.review?.at, ...(request.corrections ?? []).map(entry => entry.at)];
+  return times.reduce<Timestamp>((last, at) => at !== undefined && Date.parse(at) > Date.parse(last) ? at : last, request.submittedAt);
+}
+/** Check the retained correction list of one revision, entry by entry. */
+function correctionEntries(record: ListingRequest): void {
+  if (record.corrections === undefined) return;
+  const list: unknown = record.corrections;
+  if (!Array.isArray(list) || list.length === 0 || list.length > 32 || Reflect.ownKeys(list).length !== list.length + 1) invalid();
+  for (const value of list as unknown[]) {
+    validateAt(value, ["evidenceRefs", "corrected", "superseded"]);
+    evidenceRefs(value.evidenceRefs);
+    // A correction without evidence is only a second opinion.
+    if ((value.evidenceRefs as readonly string[]).length === 0) invalid();
+    oneOf(value.corrected, ["rejection", "removal"] as const);
+    if (value.corrected === "removal") {
+      validateAt(value.superseded, ["reason"]);
+      oneOf(value.superseded.reason, DELIST_REASONS);
+    } else {
+      validateDecision(value.superseded, record.projectId);
+      if (value.superseded.admission.state === "admitted") invalid();
+    }
+  }
+}
+/** True when this revision records one new correction, after checking it in
+ * full. The list may only grow, one entry at a time, and an earlier entry never
+ * changes. False means the revision is an ordinary transition. */
+function correctionRevision(record: ListingRequest, prior: ListingRequest): boolean {
+  const before = prior.corrections ?? [], after = record.corrections ?? [];
+  if (after.length === before.length) return false;
+  if (after.length !== before.length + 1 || !isDeepStrictEqual(after.slice(0, before.length), before)) invalid();
+  const correction = after[before.length]!;
+  if (CORRECTION_EDGES[prior.state] !== record.state) conflict();
+  if (!independent(prior, correction.actorId)) denied();
+  chronological(latest(prior), correction.at);
+  let restored: ListingRequest;
+  if (prior.state === "removed") {
+    if (correction.corrected !== "removal" || !isDeepStrictEqual(correction.superseded, prior.removal)) invalid();
+    restored = { ...prior, state: "admitted", removal: null, corrections: after };
+  } else {
+    const decision = record.decision;
+    validateDecision(decision, record.projectId);
+    if (correction.corrected !== "rejection" || !isDeepStrictEqual(correction.superseded, prior.decision) ||
+        decision.admission.state !== "admitted" || decision.actorId !== correction.actorId || decision.at !== correction.at) invalid();
+    restored = { ...prior, state: "admitted", decision, corrections: after };
+  }
+  // `appeal` is carried over untouched: used stays used, unused stays available.
+  if (!isDeepStrictEqual(record, restored)) invalid();
+  return true;
+}
+/** Public history of a corrected request, in the two existing audit actions. A
+ * corrected rejection shows the first decision and then the admitting one; a
+ * corrected removal shows the delisting and then a fresh admission entry dated
+ * at the correction. Nothing that happened is dropped. */
+function correctedHistory(request: ListingRequest, current: ListingRequestDecision): ListingHistory {
+  const shown: ListingRecord[] = [];
+  const admission = (decision: ListingRequestDecision, by: ActorAt = decision): ListingRecord => {
+    const status = decision.admission.state === "admitted" ? "listed" : decision.admission.state;
+    return { id: request.projectId, status, admission: decision.admission, originState: decision.originState, delistReason: null,
+      audit: { action: "admission", actorId: by.actorId, at: by.at, reason: decision.admission.reason, status } };
+  };
+  const delisting = (removal: ListingRequestRemoval): ListingRecord => ({
+    ...admission(current), status: "delisted", delistReason: removal.reason,
+    audit: { action: "delist", actorId: removal.actorId, at: removal.at, reason: removal.reason, status: "delisted" },
+  });
+  const corrections = request.corrections ?? [];
+  const first = corrections[0];
+  if (first?.corrected === "rejection") shown.push(admission(first.superseded as ListingRequestDecision));
+  shown.push(admission(current));
+  for (const entry of corrections) {
+    if (entry.corrected !== "removal") continue;
+    shown.push(delisting(entry.superseded as ListingRequestRemoval), admission(current, entry));
+  }
+  if (request.removal) shown.push(delisting(request.removal));
+  return { record: shown.at(-1)!, history: shown };
 }
