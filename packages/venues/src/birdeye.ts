@@ -2,6 +2,7 @@ import type { FetchLike } from "@bark/solana";
 import { ReadJsonHttpClient } from "./http.js";
 import {
   VenueAuthRequiredError,
+  VenueUnavailableError,
   type MarketSnapshot,
   type TokenIdentity,
   type VenueAdapter,
@@ -54,6 +55,7 @@ export class BirdeyeVenue implements VenueAdapter {
   }
 
   async price(mint: string): Promise<number | null> {
+    requireMintKey(this.id, mint);
     const response = await this.client.get<{ data?: { value?: number } }>(
       "/defi/price",
       { address: mint },
@@ -63,6 +65,7 @@ export class BirdeyeVenue implements VenueAdapter {
   }
 
   async getMarket(mint: string): Promise<MarketSnapshot | null> {
+    requireMintKey(this.id, mint);
     const overview = await this.client.get<{
       data?: {
         price?: number;
@@ -104,6 +107,7 @@ export class BirdeyeVenue implements VenueAdapter {
   }
 
   async getToken(mint: string): Promise<TokenIdentity | null> {
+    requireMintKey(this.id, mint);
     const overview = await this.client.get<{
       data?: { address?: string; symbol?: string; name?: string; decimals?: number };
     }>("/defi/token_overview", { address: mint }, this.headers());
@@ -118,4 +122,14 @@ export class BirdeyeVenue implements VenueAdapter {
       decimals: data.decimals ?? 0,
     };
   }
+}
+
+// Provider ids are spliced into request paths and sent beside credentials, so
+// only a path-safe id reaches the transport: 1-44 ASCII letters and digits, the
+// character superset and maximum length of a base58 32-byte public key.
+function requireMintKey(venue: string, mint: string): string {
+  if (typeof mint !== "string" || !/^[0-9A-Za-z]{1,44}$/.test(mint)) {
+    throw new VenueUnavailableError(venue, "request refused: id has characters or a length outside a base58 public key");
+  }
+  return mint;
 }
