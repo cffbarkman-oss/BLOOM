@@ -168,6 +168,13 @@ test("operator status does not count an index with missing handoff rows as compl
   const root = tree(t);
   writeFileSync(join(root, "docs/handoff/astra-A03-synthetic.md"), "# Synthetic fixture\n");
   assert.equal(inspect(root).handoffs, null);
+  // The real repository tree must resolve too: its index names neither its own
+  // document nor the companion reports that indexed handoffs link to.
+  const repository = fileURLToPath(new URL("../../../../", import.meta.url));
+  const entrypoint = fileURLToPath(new URL("../src/entry.js", import.meta.url));
+  const result = spawnSync(process.execPath, [entrypoint, "status"], { cwd: repository, env: {}, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.ok(!result.stdout.includes("Unavailable records"), result.stdout);
 });
 
 test("operator status propagates synthetic source markers without a caller flag", t => {
