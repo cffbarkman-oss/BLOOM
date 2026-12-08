@@ -36,7 +36,12 @@ function toBase58(bytes: Uint8Array): string {
 
 test("a signed claim verifies against its own creator", () => {
   const signed = signClaim(claim(), SEED);
-  assert.deepEqual(verifyClaim(signed, { now: NOW }), { valid: true });
+  assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: signed.creator }), { valid: true });
+  // CLAUDE-wallet-authority-004: the creator field is self-asserted, so no pin means no verdict.
+  for (const options of [{ now: NOW }, { now: NOW, expectedCreator: undefined }]) {
+    assert.deepEqual(verifyClaim(signed, options), { valid: false, reason: "creator-unpinned" });
+  }
+  assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: "" }), { valid: false, reason: "wrong-creator" });
 });
 
 test("tampering with any signed field breaks verification", () => {
@@ -101,5 +106,6 @@ test("the canonical message is unambiguous and domain-prefixed", () => {
 
 test("AUD-110 uses Unix seconds when no claim clock is supplied", (t) => {
   t.mock.method(Date, "now", () => NOW * 1000);
-  assert.deepEqual(verifyClaim(signClaim(claim(), SEED)), { valid: true });
+  // A millisecond clock would report "expired". The default call carries no creator pin.
+  assert.deepEqual(verifyClaim(signClaim(claim(), SEED)), { valid: false, reason: "creator-unpinned" });
 });
