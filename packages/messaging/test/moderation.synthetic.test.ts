@@ -183,6 +183,9 @@ test("a report reviews its filed revision after an edit, never a later revision,
   assert.equal(stale.reportId, report.id);
   assert.equal(f.service.isHidden(fixture.messageId), true);
   assert.equal(new MessageModerationService(f.repo, f.port, clock).isHidden(fixture.messageId), true);
+  // Once decided, the earlier revision is no longer re-read; the undecided report on the current revision still is.
+  assert.equal(f.service.reviewReport(mod, report.id).message, null);
+  assert.equal(f.service.reviewReport(mod, revised.id).message?.revision, 2);
   for (const state of ["deleted", "expired"] as const) {
     const { content: _, ...metadata } = f.messages.get(fixture.messageId)!;
     f.messages.set(fixture.messageId, { ...metadata, state });
@@ -246,7 +249,7 @@ test("persistent report and moderation journal reopens after message edit and ke
     f.edit(fixture.messageId);
     const reopened = new MessageModerationService(new FileCommunityRepository(file, iso), f.port, clock);
     assert.equal(reopened.isHidden(fixture.messageId), true);
-    assert.equal(reopened.reviewReport(mod, report.id).message?.revision, 1);
+    assert.equal(reopened.reviewReport(mod, report.id).message, null); // decided before the edit
     assert.equal(reopened.ownActions(author).length, 1);
     assert.ok(!readFileSync(file, "utf8").includes("Synthetic private content"));
     assert.ok(!readFileSync(file, "utf8").includes("Synthetic revised text"));

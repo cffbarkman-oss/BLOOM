@@ -287,11 +287,15 @@ export class MessageModerationService {
     catch (error) { this.uncertain = true; throw error; }
   }
 
-  private matchingContent(report: MessageReport, target: MessageTarget): Message | null {
+  private matchingContent(report: MessageReport, target: MessageTarget, state: Snapshot): Message | null {
     // A defensive target/revision binding also guards accidental misrouting in
-    // a trusted port. Only the filed revision is returned, also after a later
-    // edit; never the current content or some other message in its place.
+    // a trusted port. Only the filed revision is returned, never the current
+    // content or some other message in its place. An earlier revision stays
+    // readable only while the report is undecided, so an edit cannot defeat a
+    // pending report; a decided case continues through metadata-only appeal.
     if (report.revision > target.revision) return null;
+    if (report.revision < target.revision &&
+        [...state.actions.values()].some(entry => entry.action.reportId === report.id)) return null;
     const message = this.port.reportedMessage(report.messageId, report.revision);
     const now = this.clock();
     assertTime(now);
@@ -333,7 +337,7 @@ export class MessageModerationService {
     { readonly report: MessageReport; readonly message: Message | null } {
     requireIdentity(identity);
     if (!globalRole(identity, "bark-moderator")) denied();
-    const report = this.snapshot().reports.get(reportId);
+    const state = this.snapshot(), report = state.reports.get(reportId);
     if (!report) denied();
     const target = reportTarget(this.lookup, report);
     checkScope(target, expected);
@@ -343,7 +347,7 @@ export class MessageModerationService {
       id: "message-report-read-" + randomUUID(), kind: "report-read", reportId, actorId: identity.principalId,
       createdAt: this.clock(),
     });
-    const message = this.matchingContent(report, target);
+    const message = this.matchingContent(report, target, state);
     return structuredClone({ report, message });
   }
 
@@ -367,7 +371,7 @@ export class MessageModerationService {
       // The filed revision must still be reviewable; a later edit does not void
       // the report, and the action hides the message at its current revision.
       if (!report || report.messageId !== messageId || report.revision > target.revision || report.ground !== ground ||
-          !this.matchingContent(report, target)) denied();
+          !this.matchingContent(report, target, state)) denied();
       role = "bark-moderator";
       matchedReport = report.id;
     }
