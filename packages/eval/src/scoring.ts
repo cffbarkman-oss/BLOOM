@@ -34,6 +34,15 @@ export function confusionCounts(records: Array<{ label: ScoredVerdict; predicted
   let falseNegatives = 0;
   let trueNegatives = 0;
   for (const record of records) {
+    // an unexpected verdict is not a true negative: counting one as such would score a
+    // missing or malformed call as a correct rejection, which is the same shape of lie
+    // as a confusion matrix that reports a class nobody observed
+    if (record.label !== "rug" && record.label !== "survivor") {
+      throw new Error("label must be rug or survivor, got " + String(record.label));
+    }
+    if (record.predicted !== "rug" && record.predicted !== "survivor") {
+      throw new Error("predicted must be rug or survivor, got " + String(record.predicted));
+    }
     if (record.label === "rug" && record.predicted === "rug") truePositives += 1;
     else if (record.label === "survivor" && record.predicted === "rug") falsePositives += 1;
     else if (record.label === "rug" && record.predicted === "survivor") falseNegatives += 1;
