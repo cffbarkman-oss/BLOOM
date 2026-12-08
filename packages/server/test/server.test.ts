@@ -145,6 +145,19 @@ test("authenticated budgets belong to a verified caller and route, not anonymous
   assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "58", reset: "1060" });
   fixture.setTime(1_060);
   assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "59", reset: "1120" });
+  // CLAUDE-server-api-007: an anonymous flood larger than the process-wide ceiling is refused by
+  // its own route bucket and spends neither that ceiling nor the verified callers' share.
+  let refused = 0;
+  for (let i = 0; i < 6_100; i++) {
+    const flood = fixture.get("/health");
+    if (flood.status === 429) {
+      refused++;
+      assert.equal(flood.limit, "600");
+    }
+  }
+  assert.equal(refused, 6_100 - 600);
+  assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "58", reset: "1120" });
+  assert.deepEqual(fixture.get("/trades"), { status: 200, limit: "120", remaining: "119", reset: "1120" });
 });
 
 test("launchpad and market responses follow the same route quota and clock contract", async (t) => {
@@ -398,8 +411,12 @@ test("the order route says whether a store exists, then whether the order does",
     assert.equal(record.state, "quoted");
     assert.equal(record.lastValidBlockHeight, "900719925474099", "bigints survive as exact strings");
 
+    // CLAUDE-server-api-008 (no-store part): an order record changes as the order progresses.
+    assert.equal(found.headers.get("cache-control"), "no-store");
+
     const unknown = await fetch("http://127.0.0.1:" + address.port + "/orders/nope", { headers: auth });
     assert.equal(unknown.status, 404);
+    assert.equal(unknown.headers.get("cache-control"), "no-store");
   } finally {
     own.close();
   }
@@ -605,6 +622,19 @@ test("wallet PnL skips malformed trade amounts and reports incomplete coverage",
     assert.equal(body.positions[0]?.baseHeld, "0");
     assert.ok(body.missing.includes("exact PnL (malformed trades)"));
     assert.ok(body.missing.includes("exact PnL (unknown trade costs excluded)"));
+    assert.equal(response.headers.get("x-bark-history-stale"), null);
+    assert.ok(!body.missing.includes("history (last verified view; freshness unknown)"));
+    // CLAUDE-server-api-005: a retained view is marked stale, as on the history routes.
+    rmSync(join(dir, "events.jsonl"));
+    const stale = await fetch("http://127.0.0.1:" + address.port + "/wallets/" + wallet, {
+      headers: { authorization: "Bearer " + readKey.key },
+    });
+    assert.equal(stale.status, 200);
+    assert.equal(stale.headers.get("x-bark-history-stale"), "true");
+    assert.equal(stale.headers.get("cache-control"), "no-store");
+    const retained = await stale.json() as { fills: number; missing: string[] };
+    assert.equal(retained.fills, 2);
+    assert.ok(retained.missing.includes("history (last verified view; freshness unknown)"));
   } finally {
     own.close();
   }

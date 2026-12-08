@@ -28,6 +28,11 @@ function observation(slot: number, blockTime: number, kind: "trade" | "launch" =
   };
 }
 
+/** The indexer's unknown-quote row: activity without a chart price. */
+function unpricedObservation(slot: number, blockTime: number) {
+  return { ...observation(slot, blockTime), payload: { price: null, baseSize: 1n, quoteSize: 1n, quoteMint: "unknown" } };
+}
+
 function fixture(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), "bark-history-window-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -45,7 +50,7 @@ function fixture(t: TestContext) {
   return {
     synthetic: true as const,
     store, path, fullReads: () => fullReads,
-    get(path: string) {
+    get(path: string, expected = 200) {
       let status = 0;
       let body = "";
       let headers: Record<string, string> = {};
@@ -64,7 +69,7 @@ function fixture(t: TestContext) {
         destroy() { response.emit("close"); },
       });
       server.emit("request", { method: "GET", url: path, headers: {} }, response);
-      assert.equal(status, 200);
+      assert.equal(status, expected, path);
       return { headers, body };
     },
   };
@@ -137,6 +142,42 @@ test("AUD-177: SVG and registered page continuation identify older complete cand
     }
   }
   assert.equal(h.fullReads(), 0);
+
+  // CLAUDE-server-api-004: unpriced trades are excluded from candles and counted on every chart route.
+  h.store.append([unpricedObservation(4, 250)]);
+  for (const path of [root + "/candles", root + "/chart.svg"]) {
+    assert.equal(h.get(path).headers["x-bark-history-unpriced-trades"], "1", path);
+  }
+  const counted = "chart (trades with an unknown price excluded: 1)";
+  assert.ok(JSON.parse(h.get(root).body).missing.includes(counted));
+  assert.ok(h.get(root + "/page").body.includes(counted));
+
+  // A second quote denomination makes the chart alone unavailable: no 500, the page keeps its panels.
+  h.store.append([{ ...observation(5, 300), payload: { price: 1, baseSize: 1n, quoteSize: 1n, quoteMint: "synthetic-quote", quoteDecimals: 6 } }]);
+  for (const path of [root + "/candles", root + "/chart.svg"]) {
+    const unavailable = h.get(path, 404);
+    assert.equal(unavailable.headers["x-bark-chart-unavailable"], "mixed-denominations", path);
+    assert.equal(unavailable.headers["cache-control"], "no-store", path);
+    assert.equal(JSON.parse(unavailable.body).error.code, "not_found", path);
+  }
+  const mixed = JSON.parse(h.get(root).body);
+  assert.deepEqual(mixed.page.candles, []);
+  assert.equal(mixed.page.identity.mint, mint);
+  assert.deepEqual(mixed.page.concentration, { holders: 1, top10Bps: 0, hhi: 0 });
+  assert.ok(mixed.missing.includes("chart (trades in more than one quote denomination; not merged into one series)"));
+  assert.ok(mixed.missing.includes("risk"));
+  assert.match(h.get(root + "/page").body, /not merged into one series/);
+
+  // A mint whose only trades are unpriced has no chart price, which is not "no trades".
+  const only = fixture(t);
+  only.store.append([unpricedObservation(9, 60)]);
+  for (const path of [root + "/candles", root + "/chart.svg"]) {
+    assert.equal(only.get(path, 404).headers["x-bark-chart-unavailable"], "unpriced-only", path);
+  }
+  const unpricedOnly = JSON.parse(only.get(root).body);
+  assert.deepEqual(unpricedOnly.page.candles, []);
+  assert.ok(unpricedOnly.missing.includes("chart (no trade with a known price is stored)"));
+  assert.match(only.get(root + "/page").body, /no trade with a known price is stored/);
 });
 
 
@@ -163,7 +204,17 @@ test("AUD-177: history budgets cap ordinary indexed pages and detached reads pre
 test("AUD-177: a temporarily unavailable journal leaves explicitly stale last-known history", t => {
   const h = fixture(t);
   h.store.append([observation(1, 60)]);
+  // CLAUDE-server-api-005: the other routes that read the retained view carry the same marker.
+  const viewRoutes = ["/launches", "/tokens/search", "/tokens/" + mint + "/metrics"];
+  for (const path of viewRoutes) assert.equal(h.get(path).headers["x-bark-history-stale"], undefined, path);
   rmSync(h.path);
+  for (const path of viewRoutes) {
+    const retained = h.get(path);
+    assert.equal(retained.headers["x-bark-history-stale"], "true", path);
+    assert.equal(retained.headers["cache-control"], "no-store", path);
+  }
+  assert.equal(JSON.parse(h.get("/launches").body).total, 1);
+  assert.equal(JSON.parse(h.get("/tokens/" + mint + "/metrics").body).trades, 1);
   const response = h.get("/tokens/" + mint + "/candles");
   const body = JSON.parse(response.body);
   assert.equal(body.stale, true);
