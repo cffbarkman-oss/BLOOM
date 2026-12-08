@@ -6,3 +6,8 @@ dist/
 .env.*
 !.env.example
 coverage/
+# Key material: Solana CLI keypair files and private key files are never committed.
+id.json
+*keypair*.json
+*.key
+*.pem
