@@ -2,9 +2,10 @@ import test, { it } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { benchmark, boundedCharge, minimumGross, networkCost, waterfall } from "../src/waterfall.js";
+import { benchmark, boundedCharge, minimumGross, networkCost, notionalWaterfall, waterfall } from "../src/waterfall.js";
 import { outcome } from "../src/outcome.js";
 import { grant, sheet, reviewQuote } from "./fixtures.synthetic.js";
+import { priceTerms } from "../src/terms.js";
 import { vectors } from "./vectors.synthetic.js";
 
 test("Tables A and B literal base units, allocation, exact witnesses and minimal inverse", () => {
@@ -125,4 +126,40 @@ it("Q03 reviewed quote floors notional rates and discloses the residual on servi
     assert.ok(row !== "unknown");
     assert.equal(row.amount.units, units);
   }
+});
+
+// rev12-w-002: a sheet with a 0% Bark service rate is priced on every notional (owner picks F1 B, F2, N6).
+// Expected values are floors written out here; they are not taken from notionalWaterfall.
+it("Q03 notional rule prices a zero Bark service rate on every notional", () => {
+  const withRates = (...bps: bigint[]) => ({ ...sheet(), stages: [sheet().stages[0].map((row, i) => ({ ...row, bps: bps[i] }))] });
+  assert.deepEqual(sheet().stages[0].map(row => row.category), ["service", "creator", "restrictedSupport", "venueOrLp"]);
+  const priced = notionalWaterfall(9_999n, withRates(0n, 30n, 0n, 12n));
+  assert.deepEqual([priced.total, priced.net, priced.disclosedResidual, priced.rows.map(row => row.units)],
+    [40n, 9_959n, 0n, [0n, 29n, 0n, 11n]]);
+  const largest = (1n << 64n) - 1n;
+  for (const rates of [[0n, 30n, 0n, 12n], [0n, 3n, 5n, 12n], [0n, 30n, 0n, 0n], [0n, 0n, 0n, 0n]]) {
+    const candidate = withRates(...rates);
+    for (const notional of [...Array.from({ length: 20_001 }, (_, i) => BigInt(i)), largest - 1n, largest]) {
+      const w = notionalWaterfall(notional, candidate);
+      const floors = rates.map(bps => notional * bps / 10_000n);
+      assert.deepEqual(w.rows.map(row => row.units), floors);
+      assert.equal(w.total, floors.reduce((sum, units) => sum + units, 0n));
+      assert.equal(w.net, notional - w.total);
+      assert.equal(w.disclosedResidual, 0n);
+    }
+  }
+  // A reviewed quote on such a sheet is issued and carries no residual.
+  const base = grant("zero-service", "op", 9_999n, 40n, 9_999n).review;
+  const terms = { ...base.terms, sheet: withRates(0n, 30n, 0n, 12n) };
+  const zero = priceTerms(terms);
+  assert.equal(zero.disclosedResidual, 0n);
+  assert.equal(zero.minimumReceipt.units, 9_959n);
+  assert.equal(zero.waterfall.service !== "unknown" && zero.waterfall.service.amount.units, 0n);
+  const { minimumReceipt, waterfall: charges, costs, totalPotentialDebit } = zero;
+  const review = reviewQuote({ ...base.quote, minimumReceipt, waterfall: charges, costs, totalPotentialDebit,
+    id: "zero-service-quote", idempotencyKey: "review-zero-service-quote" }, base.scope, terms);
+  assert.equal(review.disclosedResidual, 0n);
+  // With a positive service rate nothing changes: the residual still goes to the service row only.
+  const positive = notionalWaterfall(9_999n, sheet());
+  assert.deepEqual([positive.total, positive.disclosedResidual, positive.rows.map(row => row.units)], [79n, 3n, [62n, 2n, 4n, 11n]]);
 });

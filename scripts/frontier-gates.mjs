@@ -89,9 +89,11 @@ const section = `
 
 ${heading}
 
-The test-profile quote applies each basis-point rate to the original trade notional. Floor the total charge and each individual leg to whole base units. The difference between the total and the sum of those legs is at most one less than the number of positive-rate legs (zero for an empty allocation). Add this difference only to Bark’s designated service allocation and show it separately as \`disclosedResidual\`, already included in the service charge. A positive residual requires a Bark allocation.
+Status: candidate rule, not approved. A66 changed the test-profile quote from the ceiling-per-stage rule to the rule below. That changes fee amounts and the split, so it needs Charlie’s sign-off (review finding rev12-w-001). Until he decides, this is one candidate next to the ceiling rule, which the trunk extended with a per-row carry. Zero fees on launchpad and trading are the product goal from day one. The 0.68% gross rate has been under review since 7 Dec 2026 17:22 and is not an approved fee sheet.
 
-F5 credits the matched creator leg and preserves beneficiary shares, including exact fractional interests, across payout periods. The payout minimum applies when reserving a claim. The 0.68% gross rate remains provisional pending an approved fee sheet. G3 is pending external reviewer. The earlier ceiling and sequential examples below are historical comparison strategies.
+The test-profile quote applies each basis-point rate to the original trade notional and floors each leg to whole base units. When Bark’s service allocation has a positive rate, the total charge is the floor of the notional times the summed rate. The difference between that total and the sum of the legs is at most one less than the number of positive-rate legs. It is added only to the service allocation and shown separately as \`disclosedResidual\`, already included in the service charge. The service row can then exceed its own rate share by that difference (rev12-w-001). When the service rate is 0%, no residual is charged: the total is the sum of the floored legs, \`disclosedResidual\` is zero and no recipient is paid above its rate. A 0% Bark fee is valid on every notional.
+
+F5 credits the matched creator leg and preserves beneficiary shares, including exact fractional interests, across payout periods. The payout minimum applies when reserving a claim. G3 is pending external reviewer. The ceiling and sequential examples below are comparison strategies.
 `;
 const original = readFileSync(feeDoc, "utf8");
 const sectionStart = original.indexOf("\n\n" + heading + "\n");

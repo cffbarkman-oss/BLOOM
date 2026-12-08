@@ -30,17 +30,19 @@ export function notionalWaterfall(notional: bigint, sheet: FeeSheet) {
   amount(notional);
   sheet.stages.forEach(stageRate);
   const rates = sheet.stages.flat();
-  const total = notional * stageRate(rates) / denominator;
+  const ceiling = notional * stageRate(rates) / denominator;
   const rows = rates.map(({ category, bps }) => {
     const numerator = notional * bps;
     return { category, exactUnits: { numerator, denominator }, units: numerator / denominator };
   });
-  const disclosedResidual = total - rows.reduce((sum, row) => sum + row.units, 0n);
-  if (disclosedResidual > 0n) {
-    const service = rows.find(row => row.category === "service");
-    check(service && service.exactUnits.numerator > 0n, "residual requires Bark allocation");
-    service.units += disclosedResidual;
-  }
+  const floors = rows.reduce((sum, row) => sum + row.units, 0n);
+  // Only Bark's own positive-rate service row may take the rounding residual. A sheet without one
+  // (a 0% Bark fee) stays valid on every notional: the residual is then not charged at all, so the
+  // payer pays the sum of the floored legs and no recipient is paid above its own rate.
+  const service = rows.find(row => row.category === "service" && row.exactUnits.numerator > 0n);
+  const disclosedResidual = service ? ceiling - floors : 0n;
+  if (service) service.units += disclosedResidual;
+  const total = floors + disclosedResidual;
   return { ...evidence, total, net: notional - total, rows, disclosedResidual };
 }
 

@@ -28,13 +28,15 @@ export function splitFee(input: { readonly tradeNotional: bigint } | bigint, con
   const notional = input.tradeNotional;
   if (typeof notional !== "bigint" || notional < 0n) throw new RangeError("invalid trade notional");
   const share = (bps: number) => notional * BigInt(bps) / 10_000n;
-  const gross = share(totalPlatformFeeBps(config));
   const protocolBase = share(config.protocolFeeBps);
   const creator = share(config.creatorFeeBps);
   const referral = share(config.referralFeeBps);
-  const disclosedResidual = gross - protocolBase - creator - referral;
-  if (disclosedResidual && !config.protocolFeeBps) throw new RangeError("residual requires Bark allocation");
-  return { gross, protocol: protocolBase + disclosedResidual, creator, referral, disclosedResidual };
+  // Only a positive protocol rate may take the rounding residual. With a 0% protocol fee the
+  // residual is not charged: the gross is the sum of the floored legs, on every notional.
+  const disclosedResidual = config.protocolFeeBps
+    ? share(totalPlatformFeeBps(config)) - protocolBase - creator - referral : 0n;
+  const protocol = protocolBase + disclosedResidual;
+  return { gross: protocol + creator + referral, protocol, creator, referral, disclosedResidual };
 }
 
 function legacyCollectedFee(grossLamports: bigint, config: LaunchConfig): FeeSplit {

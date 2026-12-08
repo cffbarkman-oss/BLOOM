@@ -139,5 +139,25 @@ it("AUD-050 applies rates to explicit trade notional and discloses only Bark's r
     assert.ok(split.disclosedResidual >= 0n && split.disclosedResidual <= 2n);
     assertSplitBalances(split);
   }
-  assert.throws(() => splitFee({ tradeNotional: 9_999n }, config({ protocolFeeBps: 0 })), /residual/);
+});
+
+// rev12-w-002: a 0% protocol fee is a valid configuration on every notional (owner picks F1 B, F2, N6).
+// Expected values are written as floors of each leg, not taken from splitFee.
+it("AUD-050 zero protocol fee never refuses and charges only the floored legs", () => {
+  assert.deepEqual(splitFee({ tradeNotional: 9_999n }, config({ protocolFeeBps: 0 })), {
+    gross: 38n, creator: 29n, referral: 9n, protocol: 0n, disclosedResidual: 0n,
+  });
+  for (const rates of [{ protocolFeeBps: 0 }, { protocolFeeBps: 0, referralFeeBps: 0 },
+    { protocolFeeBps: 0, creatorFeeBps: 0 }, { protocolFeeBps: 0, creatorFeeBps: 0, referralFeeBps: 0 }]) {
+    const cfg = config(rates);
+    for (let notional = 0n; notional < 10_000n; notional++) {
+      const split = splitFee({ tradeNotional: notional }, cfg);
+      const creator = notional * BigInt(cfg.creatorFeeBps) / 10_000n;
+      const referral = notional * BigInt(cfg.referralFeeBps) / 10_000n;
+      assert.deepEqual(split, { gross: creator + referral, creator, referral, protocol: 0n, disclosedResidual: 0n });
+      assertSplitBalances(split);
+    }
+  }
+  const largest = (1n << 64n) - 1n;
+  assert.equal(splitFee({ tradeNotional: largest }, config({ protocolFeeBps: 0 })).gross, largest * 30n / 10_000n + largest * 10n / 10_000n);
 });
