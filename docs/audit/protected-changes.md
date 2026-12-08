@@ -233,3 +233,8 @@ traceability only. They cannot authorize any changed digest.
 | whole:packages/frontier-localnet/ | e88fd2f0a526665fa11aff5c53fe56612bb77aad566d3c8c9f1891faa7447383 | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
 | whole:programs/bark-liquidity-controller/ | a72f35ff04329016da3f9e104de270c2a8308b17c59057f1d00b7539659629af | self | A14c paired synthetic localnet settlement and F5 reconciliation | frontier review: pending |
 | whole:apps/web/ | 8a6378c8c321dda2d7096f28c171d4564d52610b13b001db9635d6e234a17fac | self | A38 contract-backed synthetic release screens and accessibility coverage | frontier review: pending |
+| whole:packages/launch/ | 45378dc782d6f14ad723e7738900fb1bd860601e94b7e71aa90d5d6b6270d430 | self | rf-ledger-curve claim owner lock and optional payout and surplus carry | frontier review: pending |
+| whole:packages/rewards/ | a8293731c58ce11bed7b636002a089dd1eddf73f39111380c7d198222d7560df | self | rf-ledger-curve optional referral split carry | frontier review: pending |
+| whole:packages/frontier-curve/ | 353f41698b516cfb28fd54bc5e673e8cb8c520fc4c9b15d77e605f554c49d53c | self | rf-ledger-curve completion latch and carried fee fractions | frontier review: pending |
+| whole:packages/frontier-fees/ | 95d0eb6009ace954335a16eafbeb6c72bd31b42999c9345ce9a48ca4a8992117 | self | rf-ledger-curve optional waterfall carry | frontier review: pending |
+| whole:packages/frontier-ledger/ | e75322779d5f8a6da83539f8aac676ff741b50bf91c25173f9224bc029dd6d60 | self | rf-ledger-curve held unmatched debits, custody-covered reservations and signed replay | frontier review: pending |
