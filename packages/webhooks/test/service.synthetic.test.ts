@@ -351,4 +351,31 @@ async function attemptTimeChecks(t: TestContext): Promise<void> {
     assert.equal(await service.runDue(53), 1);
     assert.equal(requests.at(-1)!.url, "https://receiver.example/two");
   });
+  await t.test("a reentrant clock cannot update, delete or add behind the subscription it is about to send to", async () => {
+    const urls: string[] = [];
+    let action: "update" | "delete" | "create" | "enqueue" | undefined;
+    const service = new WebhookService({ synthetic: true, allows: () => true,
+      transport: async request => { urls.push(request.url); return 204; } });
+    const { subscription } = service.create("alice", { ...input, url: "https://receiver.example/old" });
+    service.enqueue(event, 10);
+    const clock = (): number => {
+      if (action === "update") service.update("alice", subscription.id, { ...input, url: "https://receiver.example/new" });
+      if (action === "delete") service.delete("alice", subscription.id);
+      if (action === "create") service.create("alice", input);
+      if (action === "enqueue") service.enqueue({ ...event, id: "observation-reentrant" }, 10);
+      return 10;
+    };
+    for (const which of ["update", "delete", "create", "enqueue"] as const) {
+      action = which;
+      // Before the fix, update/delete succeeded inside the clock and the request still went to the old URL.
+      await assert.rejects(service.runDue(10, { clock }), WebhookInputError);
+      assert.deepEqual(urls, []);
+      assert.equal(service.get("alice", subscription.id)?.url, "https://receiver.example/old");
+      assert.equal(service.list("alice").length, 1);
+    }
+    action = undefined;
+    assert.equal(await service.runDue(10, { clock }), 1);
+    assert.deepEqual(urls, ["https://receiver.example/old"]);
+    assert.deepEqual(service.logs("alice", subscription.id)!.map(row => row.outcome), ["delivered"]);
+  });
 }

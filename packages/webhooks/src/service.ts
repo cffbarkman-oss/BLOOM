@@ -335,11 +335,14 @@ export class WebhookService {
   /** Time of one attempt: it signs the request, stamps the log and anchors the retry `due`. Without `clock` this is
    * the tick's `now` (previous behaviour). With a trusted host clock (integer epoch seconds, the same source as `now`)
    * it is read once per delivery, immediately before its permission check and send. A throwing, invalid or
-   * backwards reading rejects the tick before that send; the delivery stays due for the next tick. */
+   * backwards reading rejects the tick before that send; the delivery stays due for the next tick. The read runs under
+   * the permission guard, so a reentrant clock cannot create, update, delete, enqueue or prune behind the held row. */
   #attemptTime(now: number, clock: (() => number) | undefined): number {
     if (clock === undefined) return now;
     let at: number;
+    this.#checkingPermission = true;
     try { at = clock(); } catch { throw new WebhookInputError(); }
+    finally { this.#checkingPermission = false; }
     this.#time(at);
     return at;
   }
