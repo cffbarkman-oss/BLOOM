@@ -51,7 +51,7 @@ test("AUD-069: venue account reads honor supported program-owned layouts and rep
         assert.equal(request.method, "getTokenAccountBalance");
         value = { amount: "1", decimals: 0, uiAmount: 1, uiAmountString: "1" };
       }
-      return new Response(JSON.stringify({ synthetic: true, jsonrpc: "2.0", id: 1, result: { context: { slot: 1 }, value } }));
+      return new Response(JSON.stringify({ synthetic: true, jsonrpc: "2.0", id: request.id, result: { context: { slot: 1 }, value } }));
     },
   });
   const quotes = await readSolUsdcChainQuotes(rpc);
