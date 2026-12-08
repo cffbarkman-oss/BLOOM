@@ -212,3 +212,67 @@ Full table with quotes and statuses: [CHATGPT-HISTORY-DECISIONS.md](CHATGPT-HIST
 - r8 / r16: involve the owner only for genuine decisions; AUT-1 paused; T3-native work.
 - r14: standing PROMPTS ↔ CONTROL communication for routine engineering; agent text cannot impersonate owner decisions.
 - r17 and later survey: product work after cleanup; no money; nothing onto `main`.
+
+- 2026-12-08 00:13 (Charlie): ALL Claude work (implement, review, fix, specs) runs on Fable 5.2 at HIGH effort, not xhigh, not Opus. Enforced by ~/.local/bin/claude wrapper. Supersedes 2026-12-07 20:24.
+
+- 2026-12-08 10:02 (Charlie wants max throughput): unmerged-PR brake raised 10 -> 25.
+
+- 2026-12-08 10:30 (Charlie, supersedes 00:13): Claude work uses Fable 5.2 high (money/on-chain/hardest engineering) or Opus 5.5 high (specs, detail-heavy, rest), chosen per item. Reviews: Claude items reviewed by the same Claude model at high; OpenCode items reviewed by Gemini Argon, escalated to Opus high if they touch money/wallet/on-chain/auth. OpenCode tiers unchanged (Kimi hard, Qwen standard, MiniMax simple).
+
+- 2026-12-08 10:35 (Charlie): queue PRs are marked ready + labeled ready-to-merge when clean; only merge those. ci-01 added to fix the handoff-index gate.
+
+- 2026-12-08 11:27 (Charlie): NO duplicate work in BLOOM. Until the bark-recon -> BLOOM import is done, BLOOM only gets import planning/docs (docs/bark/...). Any code, fix or feature that exists or is planned in bark-recon is done in bark-recon only and arrives in BLOOM via the import. Before starting BLOOM work, check bark-recon (branches, PRs, queue) first. Queue enforces: BLOOM items with non-docs areas are held.
+
+- 2026-12-08 11:51 (Charlie): when Fable 5.2 usage is exhausted, Fable items (implement/review/fix) automatically run on Opus 5.5 high until the Fable limit resets; only if Opus is also limited does the Claude pool pause. Enforced in bqueue.py.
+
+## Owner decisions 8 Dec 2026 (queue, import, gates, zero-fee, devnet, register, runner)
+
+Source: Charlie, 8 Dec 2026 19:10 Europe/Stockholm ("approve the 8 Dec picks"), approving every pick in the doc "Bark owner decisions: 8 Dec" (https://claude.ai/artifact/AFE4uZ8abYzd8RvjPW7uXc). Picks: N1–N8 A · I1–I10 A · G1–G10 A · F1 B · F2–F3 A · F4 B · F5–F11 A · R1–R11 A · D1–D5 A · D6 B · D7–D8 A · Q1–Q3 A. These are product, process and engineering directions. They change no fee code by themselves. Mainnet, custody, real funds and the merge rule are unchanged.
+
+| # | Decision |
+| --- | --- |
+| N1 | bark-recon #18: waive the two gate-forced doc lines outside its areas; merge. |
+| N2 | bark-recon #20: waive the two test folders outside its areas and allow its one five-line `docs/review/attack-surface.md` regeneration. **One-off exception to Q2 (7 Dec 23:15), recorded as such.** |
+| N3 | bark-recon #21: merge now; execution-003 (keeper fires one token's order on another token's price) is tracked in a follow-up and is **never recorded as closed** until that follow-up merges. |
+| N4 / I4 | PRs that add protected-change rows use **Rebase and merge** (not squash, not merge commit) until R1 makes the history gates merge-aware. |
+| N5 | The execution-003 follow-up is queued now, released after #21 merges, CRITICAL on Fable, one at a time. |
+| N6 | prot-03 and prot-04 are released with a hard criterion: a 0% configuration stays valid on every path; no amount, rate or split changes. |
+| N7 | Slippage: cap at 10,000 bps everywhere (`parsePolicy` included), inside prot-01. |
+| N8 | T3 releases the next protected item automatically when the previous one merges (keeps Q4's one-at-a-time order). Charlie's merge of each PR stays the sign-off. |
+| I1–I3 | Import: root-level merge; keep history (the import PR merges with "Create a merge commit" only); make the history-gate lookups merge-aware (R1, CRITICAL) instead of a bypass or a regenerated baseline. |
+| I5 | After the import keep BLOOM's three required checks; add the eight recon checks as required once they are green on `main`. |
+| I6 | Take the recon root README.md, package.json and MIT LICENSE unchanged; ask the existing legal team now whether MIT at the root is fine next to BLOOM's retained research excerpts. Do the `.gitattributes` guard (R5) first. |
+| I7 | After the import, commit-scope checks each PR against its queue item's declared areas (gate inventory D5). |
+| I8 | Archive refs first, then close bark-recon #1–#10 unmerged, close #13, merge #14 before the freeze, fold #11/#12. |
+| I9 | bark-recon becomes read-only only after: import merged, recon checks green on BLOOM, one protected-path PR merged green in BLOOM, every recon PR closed or moved. Never delete it. |
+| I10 | T3 proposes the bark-recon trunk SHA to import once steps 1–5 are done; Charlie confirms it. |
+| G1 | A reviewed money-path change is recorded as a disposition naming the merged PR, with Charlie's merge as sign-off, labelled "same-model review plus owner sign-off, not an outside audit". |
+| G2–G6 | Gate redesign: one protected-changes file per protected scope; review registers pin by symbol (no line numbers, no totals); large inventories built in CI with a short committed acknowledgement list; no test totals in prose; runner-era registers (handoff index, frontier status) frozen byte for byte after ci-01 merges. |
+| G7 | The frontier-gates check accepts answered owner-question rows that cite a dated owner decision; review gates G1–G11 stay open. |
+| G8 | New "fixed" finding rows may cite a merged PR as provenance; existing rows are frozen. |
+| G9 | Research-map gates keep running through the import. |
+| G10 | Gate changes are made in bark-recon before the import, one gate family per PR; gates 11 and 39 as CRITICAL. |
+| F1 (B) | **0% is the default in every profile now**; 0.68% is kept only as a named "under review" profile. (Differs from the fees-01 report default.) |
+| F2 | Zero every Bark-controlled component (service, restricted support, referral); creator fee defaults to 0, creator-set fees decided with the revenue model; venue, LP and network fees are disclosed, not zeroed. |
+| F3 | Z37: `checkFee` treats 0 as a valid fee, not "no attribution". |
+| F4 (B) | Z12: keep a **medium** finding, reworded to say there is no fee-based sniper protection. Missing protection must never read as safety. (Differs from the report default.) |
+| F5 | An unreported venue fee shows as "unknown", never as 0 bps. |
+| F6 | Zero-fee profile: migration surplus goes protocol 0% / creator 100%. |
+| F7 | Retire legacy `launch.splitFee` (AUD-050) during the import; the F3 waterfall becomes the single fee path. |
+| F8 | Referral, cashback and restricted-support code is kept, no programme runs, no treasury backfill. |
+| F9 | No decaying anti-sniper fee in v1; sniper protection is solved without fees. |
+| F10 | Claim charges are 0 in the zero-fee profile; the cap mechanism stays. |
+| F11 | Zero-fee does not change the programs-008 fee-asset policy (Q11 a stands). |
+| F-all | **Implementing F1–F10 changes fee code and still needs Charlie's sign-off on the PR (his merge).** Until then no item changes fee amounts, rates or splits. |
+| R1–R5 | Devnet rehearsal: ≤1.5 SOL per run, ≤0.5 SOL per transaction, 2.0 SOL floor, plan file approved by digest; 0% Bark fees as configuration only; Meteora DBC → DAMM v2 devnet deployments invoked as deployed (no code copied) after legal confirms invocation, Raydium LaunchLab as fallback; devnet-scaled graduation target ≤0.5 SOL labelled "devnet-scaled: not Config A"; zero-amount claim drill. |
+| R6–R11 | It runs in BLOOM after the import, under the I7 commit rule, CRITICAL (Fable implements; fresh Fable + Opus reviewers; separate test-only money checks; Charlie signs off before the first `--send`). Evidence reviewed by Charlie plus one fresh Fable session; raw evidence outside the repo, redacted summary via docs PR. The wallet address is pinned as a constant in reviewed source. Register updates are not a prerequisite. |
+| D1–D5 | Register wording (BLOOM #59) approved. Answered assumptions keep resolving while `fenceRelease: false` and are retired only by the implementing item. Q03 (fees) and Q17 stay unanswered with notes. Rename `date` → `answeredOn` in gates-01. |
+| D6 (B) | Confirm five of the 6 Dec #19–#25 topic matches; leave Q11 (private alpha) and Q16 (incidents) unanswered until their full text is in DECISIONS.md. |
+| D7–D8 | Partial answers (Q05, Q07, Q12, Q15) are recorded as answered with open parts kept as open items. money-curve-012: an unset profile variable refuses (no fallback to "test"); fixed in gates-01. |
+| Q1 | The queue runner goes into a private `bark-queue` GitHub repo; runner changes go through a draft PR and fresh review (urgent fixes committed first, reviewed right after). |
+| Q2 | Queue all runner items queue-02 to queue-09; queue-02, queue-06 and queue-08 first. |
+| Q3 | Add `bqueue retry <id>` for transient failures; no automatic retries. |
+
+Effects on earlier rows (newest wins): 6 Dec #5 and the 0.68% gross figure stay under review and now live only as a named profile (F1); the Task 004 / #34 row is unchanged (recovery-01 is built in BLOOM after the import, Q6 b / R6); Q2's no-touch rule keeps applying except the N2 one-off.
+
+- 2026-12-08 19:10 (Charlie): every OpenCode item that touches money, wallet, on-chain or login/auth code gets the Gemini Argon review **plus** an extra Opus 5.5 high review (not instead of Argon). Claude lanes are prioritised; keep each pool busy while work exists.
