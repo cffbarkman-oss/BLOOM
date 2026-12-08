@@ -60,7 +60,7 @@ Private evaluation is invitation, then a controlled waitlist. Historic Phase Aâ€
 
 ## What this repo is doing now
 
-Living integration branch: `workstreams/ps04-integration-2026-10-26` (never stale `main`). Recent landed chart work: CP-C02, CP-C03 display clock (#45), CH03 log-scale guard (#46). Runtime contracts are pinned by chained `RUNTIME-ASSEMBLY-*.json` manifests. See [STATE.md](STATE.md) and [BACKLOG.md](BACKLOG.md).
+Living trunk: `main`, cut from `workstreams/ps04-integration-2026-10-26` (owner decision 7 Dec 2026 17:26 #2; the old `main` is archived as `archive/bloom-old-main`). Recent landed chart work: CP-C02, CP-C03 display clock (#45), CH03 log-scale guard (#46). Runtime contracts are pinned by chained `RUNTIME-ASSEMBLY-*.json` manifests. See [STATE.md](STATE.md) and [BACKLOG.md](BACKLOG.md).
 
 ## Research pointers
 
