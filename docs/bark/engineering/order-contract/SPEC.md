@@ -8,7 +8,7 @@ Implementation happens in bark-recon, not BLOOM (owner, 8 Dec 11:27).
 
 | Key | Source | Date |
 | --- | --- | --- |
-| BR | bark-recon `origin/frontier/round3b-2026-12` at `765cf3f47f51385c09d1f620fd9fd9e5d159d8cb`. Paths below are relative to it. | read 2026-12-08 |
+| BR | bark-recon `origin/frontier/round3b-2026-12` at `765cf3f47f51385c09d1f620fd9fd9e5d159d8cb`. Paths and line numbers below are for this commit. bark-recon #21 merged later the same day (`ed3e8fac`); where that changes a fact, the text says so. Re-check line numbers at your own base. | read 2026-12-08 |
 | R11 | `/home/bark/code/bark-queue/reports/2026-12-08/research-11-competitor-api-docs-survey.md` (netcup, not in git). §1 order types, §2 fees, §3 quotes, §4 safety. | 2026-12-08 |
 | JD | `/home/bark/code/bark-queue/reports/2026-12-08/res-jupiter-v2-delta.md` (netcup, not in git) | 2026-12-08 |
 | PD | `phase-a/launchpad/research/sources/pump-fun__pump-public-docs/` in this repo | pinned 2026-10-25, not re-checked |
@@ -18,6 +18,7 @@ Marks on venue facts:
 
 - **observed-doc**: read in vendor documentation on the date given. It is a vendor claim. No behaviour was tested.
 - **observed-capture**: recorded in BR from mainnet bytes on the date given. It can be out of date.
+- **IDL**: taken from the vendor SDK's IDL (4.3.1) as carried in BR. It names an instruction or field. It is not an observation of behaviour.
 - **unverified**: not established. The source and date say what was looked at. Unverified never means "works" or "safe".
 
 ## 1. Order contract
@@ -54,6 +55,8 @@ interface OrderTerms {                                 // frozen at consent
   allowedVenues: string[];
   createdAt: number;
   expiresAt?: number;                                  // required for every standing order
+  cancellation: { until: "signature" };                // v1 has one value (§1.4)
+  recovery: { unknownOutcome: "reconcile-no-retry"; replacement: "none" };   // v1 (§1.4)
   kind: Kind;
 }
 
@@ -63,20 +66,31 @@ type Kind =
   | { type: "conditional"; trigger: Trigger }
   | { type: "migration-wait" };
 
+type UsdBasis = { source: string; maxUsdAgeSeconds: number };   // named at consent
+type Op = "above" | "below";
+
 type Trigger =
-  | { on: "price"; op: "above" | "below"; price: Fraction; maxAgeSeconds: number }
-  | { on: "market-cap"; op: "above" | "below"; target: Atomic; unit: "quote-atomic" | "usd-micro";
+  | { on: "price"; op: Op; unit: "quote-per-asset"; price: Fraction; maxAgeSeconds: number }
+  | { on: "price"; op: Op; unit: "usd-micro-per-asset"; price: Fraction /* per atomic unit */; usd: UsdBasis;
+      maxAgeSeconds: number }
+  | { on: "market-cap"; op: Op; unit: "quote-atomic"; target: Atomic;
+      supplyBasis: "circulating" | "fdv"; maxAgeSeconds: number }
+  | { on: "market-cap"; op: Op; unit: "usd-micro"; target: Atomic; usd: UsdBasis;
       supplyBasis: "circulating" | "fdv"; maxAgeSeconds: number }
   | { on: "trailing"; distanceBps: number /* 1..10000, sell only */; maxAgeSeconds: number }
   | { on: "time"; at: number };
 
-interface MarketObservation {                          // what a keeper evaluates
-  mint: Mint;                                          // required
-  quoteMint: Mint;
-  venue: string;
-  pool: string;
-  price: Observed<Fraction>;
-}
+// What a keeper evaluates. Every observation is bound to a mint (§1.3 invariant 1).
+// USD per atomic asset = price × the USD rate of the quote mint.
+type KeeperObservation =
+  | { type: "price"; mint: Mint; quoteMint: Mint; venue: string; pool: string;
+      price: Observed<Fraction> }                       // quote per asset
+  | { type: "supply"; mint: Mint; basis: "circulating" | "fdv";
+      supply: Observed<{ atomic: Atomic; mintAuthority: "revoked" | "active" }> }
+  | { type: "usd-rate"; mint: Mint /* the quote mint */;
+      microUsdPerAtomic: Observed<Fraction> }
+  | { type: "migration"; mint: Mint; quoteMint: Mint;
+      migration: Observed<{ pool: string; at: number }> };
 ```
 
 ### 1.2 Meaning of the four kinds
@@ -85,19 +99,19 @@ interface MarketObservation {                          // what a keeper evaluate
 | --- | --- | --- |
 | market | Execute once, now, within the floor. | `Trigger {kind:"immediate"}`, `packages/orders/src/orders.ts:15-19` |
 | limit | Execute only at the limit price or better. Slippage never widens the limit. | None. BR's `price` trigger starts a market-style order. R11 §1 asks for this distinction. |
-| conditional | A condition starts a market-style attempt, bounded by the floor and slippage. | `price`, `time`, `trailing` (`orders.ts:15-45`, `keeper.ts:52-74`). No market-cap trigger. |
+| conditional | A met condition lets a market-style attempt start, bounded by the floor and slippage. | `price`, `time`, `trailing` (`orders.ts:15-45`, `keeper.ts:52-74`). No market-cap trigger. |
 | migration-wait | Execute once, after the token's verified migration to its AMM pool. | `{kind:"event", event:"migration"}` (`orders.ts:136-149`) |
 
 ### 1.3 Invariants
 
-1. **Mint binding.** `assetMint` is one of `inputMint` or `outputMint`. An observation is used only if its `mint` and `quoteMint` match the order. On a mismatch nothing fires and no state changes, including the trailing high-water mark.
-   - Gap today: `Order` has a `mint` (`orders.ts:32`) but `Market` has none (`orders.ts:47-55`). `tick` applies one snapshot to all orders (`keeper.ts:37`). This is finding **execution-003**. It is **open**. Its fix is queued as `exec-01-keeper-market-mint` (owner N3, N5) and it is not closed until that merges.
+1. **Mint binding.** `assetMint` is one of `inputMint` or `outputMint`. An observation is used only if its mint matches the order: price and migration observations match `assetMint` and `quoteMint`; supply matches `assetMint`; a USD rate matches `quoteMint` and comes from the source the order names. On a mismatch nothing fires and no state changes, including the trailing high-water mark.
+   - Gap today: `Order` has a `mint` (`orders.ts:32`) but `Market` has none, and neither does its `lastEvent` (`orders.ts:47-55`). `tick` applies one snapshot to all orders (`keeper.ts:37`). This is finding **execution-003**. It is **open**. Its fix is queued as `exec-01-keeper-market-mint` (owner N3, N5) and it is not closed until that merges.
 2. **Slippage** is an integer from 0 to 10,000 bps, everywhere (owner N7). Gap today: `parsePolicy` accepts up to 100,000 (`packages/execution/src/policy.ts:48`). The fix is assigned to `prot-01` (N7).
-3. **Minimum receipt** is above zero and is enforced inside the transaction, not only in Bark. `OrderEntry` already refuses `minOut <= 0` (`packages/orderentry/src/entry.ts:96-101`). So 10,000 bps never produces a zero floor.
+3. **Minimum receipt** is above zero and is enforced inside the transaction, not only in Bark. `OrderEntry` already refuses `minOut <= 0` (`packages/orderentry/src/entry.ts:96-101`). So 10,000 bps never produces a zero floor. The floor must hold for what the user receives, after fees. Until that is qualified for a venue path and side (§2.1), refuse consent for it.
 4. **Floor at execution** = the higher of the consented `minimumReceiptAtomic` and the fresh quote less `slippageBps`. A later quote never lowers the consented floor. For a stop, this means a fast fall can stop the exit from executing. Say so before consent. For exact-out, the receipt is `outAtomic`; slippage bounds the input and never lifts it above `maxInAtomic`.
 5. **Limit floor.** `limitPrice` is atomic quote per atomic asset. For exact-in: buy `minimumReceipt >= ceil(in × den / num)`; sell `minimumReceipt >= ceil(in × num / den)`. Round up. For exact-out: buy `maxInAtomic <= floor(out × num / den)`; sell `maxInAtomic <= floor(out × den / num)`. So a fill is never worse than the limit.
 6. **Evidence.** Missing, stale or invalid price, supply, migration or block height means wait or refuse. Never fire. BR already waits on an unusable price (`orders.ts:72-79`, `127-128`) and refuses unavailable gate values (`packages/execution/src/gates.ts:60-98`).
-7. **One attempt at a time.** The order is persisted as fired before any external effect. Today the keeper is pure and a still-open order fires again on every tick unless the caller marks it (`keeper.ts:37-87`).
+7. **One attempt at a time.** The order is persisted as `triggered` before the user is alerted, and as `fired` before a transaction is built or handed to a wallet. Today the keeper is pure and a still-open order fires again on every tick unless the caller marks it (`keeper.ts:37-87`).
 8. **Terms are immutable.** A change is a cancel plus a new consent.
 
 ### 1.4 States
@@ -109,13 +123,21 @@ Order states:
 | State | Meaning | Leaves to |
 | --- | --- | --- |
 | draft | Not consented | open (standing), fired (market), cancelled |
-| open | Consented, waiting | fired, cancelled (user), expired (`expiresAt`) |
-| fired | One attempt exists | done, needs-consent |
+| open | Consented, waiting for the condition | triggered, cancelled (user), expired (`expiresAt`) |
+| triggered | Condition met and user alerted. No quote and no attempt. Waits for the user. | fired (user opens it), cancelled (user), expired (`expiresAt`) |
+| fired | One attempt exists | done, needs-consent; triggered, cancelled or expired only if nothing was signed (below) |
 | needs-consent | Attempt ended without a full fill. Nothing more happens by itself. | a new order, or closed by the user |
 | done | Settlement shows a full fill | final |
-| cancelled, expired | Never fired | final |
+| cancelled, expired | Nothing was signed or sent | final |
 
-BR's `OrderStatus` has `open`, `fired`, `cancelled`, `expired` (`orders.ts:21`). `draft`, `needs-consent` and `done` are new.
+BR's `OrderStatus` has `open`, `fired`, `cancelled`, `expired` (`orders.ts:21`). `draft`, `triggered`, `needs-consent` and `done` are new.
+
+Waiting for the user (standing orders):
+
+- A `triggered` order has no quote, so nothing runs out while the user is away. It waits until the user acts or `expiresAt`.
+- When the user opens it, show the current price, whether the condition still holds, and the disclosures with a fresh quote. The user decides. The consented floor still applies. If evidence is missing, build nothing; the order stays `triggered`.
+- Leaving `fired` for `triggered`, `cancelled` or `expired` needs proof that nothing was signed: the transaction was never handed to a wallet, or the user declined it there. A quote that then runs out returns a standing order to `triggered`. A user cancel makes the attempt `rejected` and the order `cancelled`.
+- If the transaction was handed to a wallet and no answer came back, Bark does not know that nothing was sent. The order stays `fired` and shows **"Outcome unknown. Don't retry."**, even if the quote has run out. BR has no record of the handoff today; it is new work.
 
 Attempt states and what the order does:
 
@@ -126,8 +148,8 @@ Attempt states and what the order does:
 | unknown-pending-reconciliation | **"Outcome unknown. Don't retry."** | stays fired |
 | landed | Confirmed. Fill result comes from settlement. | done only if settlement is `filled` |
 | failed | Landed and reverted. Show fees paid. | needs-consent |
-| rejected | Refused before it was sent | needs-consent |
-| expired | Quote expired unsigned. Nothing was sent. | needs-consent |
+| rejected | Refused before it was sent | needs-consent. If the user declined in the wallet, a standing order goes back to triggered. If the user cancelled, cancelled. |
+| expired | Quote expired unsigned. Nothing was sent. | standing: triggered. market: needs-consent. Not after an unanswered wallet handoff (above). |
 
 Settlement is separate from "landed" (`packages/execution/src/settlement.ts:34-124`). `partial` goes to needs-consent with the remaining amount. `shortfall`, `excess-input` and `empty` go to needs-consent and are raised as faults, never shown as a normal fill.
 
@@ -136,7 +158,7 @@ Rules for unknown outcomes (AUD-006; DEC 6 Dec #7):
 - **Expiry alone never resolves it.** Neither the block height nor the order's `expiresAt` does. A missing chain status stays unknown (`order-state.ts:229-233`).
 - A replacement needs all of: proof it cannot still land; proof it did not already execute; the remaining quantity and cost shown; fresh consent. BR has no replacement path today (`replaceable: false`, `order-state.ts:42-43`, `172`). Keep it that way until the proof rule is built.
 - Cancel and order expiry only stop new attempts. They do not change an attempt that may be on chain.
-- A signature may have been broadcast even if no send was recorded. On the BR trunk, `expireStale` still expires `signed` records by height alone (`order-state.ts:254-272`). Open PR bark-recon #21 moves them to unknown instead. **This contract requires the #21 behaviour. It was not merged on 2026-12-08.**
+- A signature may have been broadcast even if no send was recorded, so block height must not expire a signed attempt. bark-recon #21 (merged 2026-12-08 19:45 UTC, `ed3e8fac`) does this: `expireStale` moves `signed` records past their height to unknown, not to expired (`order-state.ts:260-288` at `ed3e8fac`). This contract requires that behaviour.
 - `applyChainStatus` has no guard against pre-submission states (`order-state.ts:215-251`; test-gap report `research-02`, F2, 2026-12-08). The contract allows a chain status only for an attempt that has a signature.
 - BR treats `confirmed` as terminal (`order-state.ts:235-246`). Record and show which commitment level was seen. Do not call `confirmed` "finalized".
 
@@ -153,8 +175,8 @@ All are shown before the user consents. For a standing order they are shown when
 | Costs | Bark fee, venue platform, protocol, creator and LP fees, signature fee, priority fee, tip, rent. Each is a value or "unknown", with source and time. | §4 |
 | Minimum receipt | Atomic amount and display amount | `minimumReceiptAtomic` |
 | Expiry | Order expiry and, once quoted, the transaction's last valid block | `expiresAt` |
-| Cancellation | "You can cancel until you sign. After signing, Bark cannot cancel it." (`entry.ts:141-162`) | state |
-| Recovery | What "Outcome unknown. Don't retry." means and how to check the signature | §1.4 |
+| Cancellation | "You can cancel until you sign. After signing, Bark cannot cancel it." (`entry.ts:141-162`) | `cancellation`, state |
+| Recovery | What "Outcome unknown. Don't retry." means and how to check the signature | `recovery`, §1.4 |
 | Execution path | Venue, who submits, custody (§3), and that the order may never execute. No claim of MEV protection (R11 §4). | `allowedVenues` |
 
 If the total debit cannot be bounded, or the price or units are missing, consent is disabled. No invented all-in total (`docs/frontier/UI-SPEC.md:327` in BR).
@@ -167,22 +189,38 @@ BR's chat confirmation binds only chat, user, wallet, mint, side and amount (`pa
 
 **N** = native. **K** = Bark keeper must emulate it. **X** = not expressible. **U** = unverified.
 
-A **K** row means Bark watches and then asks the user to sign. A keeper holds no funds and no key. Unattended execution is **not** available under this spec (§3).
+The letter in brackets is the evidence for the cell:
+
+- **(d)** observed-doc, R11 or JD, 2026-12-08.
+- **(p)** vendor documentation pinned in PD, 2026-10-25, not re-checked.
+- **(c)** observed-capture in BR, 2026-11-08.
+- **(i)** IDL only. Not exercised.
+- **(u)** unverified: looked on 2026-12-08, not established. For a **K** cell: no native form is known.
+- **(s)** follows from signing: nothing can land without the user's signature.
+
+A **K** row means Bark watches, alerts the user and waits for the user to open the order and sign (§1.4). A keeper holds no funds and no key. Unattended execution is **not** available under this spec (§3).
 
 | Need | Jupiter Swap V2 | Jupiter Trigger V2 | pump.fun curve | PumpSwap |
 | --- | --- | --- | --- | --- |
-| Market, exact-in | N | X (price, trailing and DCA orders only) | N | N |
-| Market, exact-out | U | X | N | N |
-| Floor enforced in the transaction | N | X (output not guaranteed) | N | N |
-| Resting limit at the limit price or better | K | X (a trigger, not a guaranteed price) | K | K |
-| Price trigger in quote units | K | X (USD only) | K | K |
-| Price trigger in USD | K, with a named USD source | N, custodial | K | K |
-| Market-cap trigger | K (§2.6) | X natively (§2.6) | K | K |
-| Trailing stop | K | N, custodial | K | K |
-| Time trigger, one shot | K | U | K | K |
-| Migration-wait | K | U (none documented) | X (the curve closes) | K |
-| Order expiry in days | K | U | K (the transaction only has its blockhash) | K |
-| Cancel before execution | N (do not sign) | N, two steps from the vault | N (do not sign) | N (do not sign) |
+| Market buy, exact-in | N (c) | X (d) price, trailing and DCA orders only | N (i) | U (u) |
+| Market sell, exact-in | N (c) | X (d) | N (p) | U (u) |
+| Market buy, exact-out | U (u) | X (d) | N (p) | U (u) |
+| Market sell, exact-out | U (u) | X (d) | U (u) none found | U (u) none found |
+| Buy: minimum out or maximum cost checked in the transaction | U (u) | X (d) output not guaranteed | N (p), (i) | U (u) |
+| Buy: that bound includes all fees | U (u) | X (d) | U (u) | U (u) |
+| Sell: minimum out checked in the transaction | U (u) | X (d) | N (p) | U (u) |
+| Sell: that minimum is net of fees | U (u) | X (d) | U (u) | U (u) |
+| Resting limit at the limit price or better | K (d) | X (d) a trigger, not a guaranteed price | K (i) | K (u) |
+| Price trigger in quote units | K (d) | X (d) USD only | K (i) | K (u) |
+| Price trigger in USD, named USD source | K (d) | N (d) custodial | K (i) | K (u) |
+| Market-cap trigger (§2.6) | K (d) | X (d) not native | K (i) | K (u) |
+| Trailing stop | K (d) | N (d) custodial | K (i) | K (u) |
+| Time trigger, one shot | K (d) | U (u) | K (i) | K (u) |
+| Migration-wait | K (d) | U (u) none documented | X (p) the curve closes | K (u) |
+| Order expiry in days | K (d) | U (u) | K (i) only the blockhash | K (u) |
+| Cancel before execution | N (s) do not sign | N (d) two steps from the vault | N (s) do not sign | N (s) do not sign |
+
+**No path in this table is qualified for consent today.** Each has at least one unverified bound that §1.3 or §4 needs.
 
 Sources: R11 §1; JD "Delta" table; PD; BR paths in §2.2 to §2.5.
 
@@ -193,7 +231,7 @@ Sources: R11 §1; JD "Delta" table; PD; BR paths in §2.2 to §2.5.
 | path | `/order` + `/execute` (managed, transaction not modifiable) or `/build` (raw instructions, Metis only, no `/execute`) | observed-doc 2026-12-08 (R11 §1, JD) |
 | `inputMint`, `outputMint`, `owner` | `inputMint`, `outputMint`, `taker` | observed-capture 2026-11-08, `packages/venues/src/jupiter-swap-v2.ts:174-190` |
 | `amount` | `amount` + `swapMode` | `ExactIn` observed-capture as above. `ExactOut` support on current paths unverified (BR type only, 2026-12-08). |
-| floor | `slippageBps` in, `otherAmountThreshold` back | observed-capture as above. Bark must check the returned threshold is at least the floor of §1.3, and bind the reply to the request. |
+| floor | `slippageBps` in, `otherAmountThreshold` back | The fields: observed-capture as above. That the transaction enforces the threshold, and whether it is net of venue fees, is **unverified** (2026-12-08). Bark must check the returned threshold is at least the floor of §1.3, and bind the reply to the request. |
 | attempt expiry | `lastValidBlockHeight`; RFQ quotes also carry `expireAt` | observed-doc 2026-12-08 (JD) |
 | `recipient` other than owner | `receiver`; it disables the Dflow and OKX routers | observed-doc 2026-12-08 (JD) |
 | quote engines | Metis, JupiterZ (RFQ, market maker has last look), Dflow, OKX | observed-doc 2026-12-08 (R11 §1, §3; JD) |
@@ -225,11 +263,12 @@ Jupiter Trigger **V1** keeps orders on chain, with buy-below and sell-above only
 
 | Contract | Instruction | Mark and source |
 | --- | --- | --- |
-| buy, exact-out | `buy_v2` / `buy_v3` (`amount`, `maxSolCost`) | `_v3` layouts from SDK IDL 4.3.1, `packages/pumpfun/src/v3.ts:53-69`. Not exercised. `_v2` argument layouts unverified here (2026-12-08). |
+| buy, exact-out | `buy_v2` / `buy_v3` (`amount`, `maxSolCost`) | `_v3` layouts: IDL, `packages/pumpfun/src/v3.ts:53-69`. `_v2` argument layouts unverified here (2026-12-08). |
 | buy, exact-in | `buy_exact_quote_in_v2` / `_v3` (`spendableQuoteIn`, `minTokensOut`) | same |
 | sell, exact-in | `sell_v2` / `sell_v3` (`amount`, `minSolOutput`) | same |
 | sell, exact-out | none found | unverified (PD, BR, 2026-12-08) |
-| floor | `minTokensOut`, `minSolOutput`, `maxSolCost` | PD `docs/PUMP_PROGRAM_README.md.txt:187-191` for the older `buy`/`sell`. Whether `maxSolCost` and `spendableQuoteIn` include all fees in the v2/v3 forms is **unverified** (2026-12-08). Needed before `maxTotalDebit` can rely on them. |
+| floor | `minTokensOut`, `minSolOutput`, `maxSolCost` | observed-doc (pinned) for the older `buy`/`sell`: PD `docs/PUMP_PROGRAM_README.md.txt:187-191`. v2/v3 field names: IDL for v3, unverified for v2. |
+| fees and the floor | same fields | **Unverified** (2026-12-08): whether `maxSolCost` and `spendableQuoteIn` include all fees, and whether `min_sol_output` / `minSolOutput` is checked **net** of fees. Fees come out of sale proceeds (`curve.ts:261-266`), so a gross check would let the user receive less than the consented minimum. |
 | partial-fill flag on v3 buys | an option byte of unknown encoding | unverified, `v3.ts:7-9` |
 | expiry, limit, trigger | none in these instructions; only the blockhash | R11 §1; `v3.ts:53-58` |
 | quoting | constant product on virtual reserves; fees on top of a buy, out of a sell | observed-capture 2026-11-08, `packages/pumpfun/src/curve.ts:3-23`, `212-302` |
@@ -244,12 +283,14 @@ Jupiter Trigger **V1** keeps orders on chain, with buy-below and sell-above only
 
 | Contract | Instruction | Mark and source |
 | --- | --- | --- |
-| buy, exact-out | `buy` / `buy_v2` (base out, max quote in) | names and discriminators observed-capture 2026-11-08, `packages/pumpswap/src/programs.ts:20-46`; argument meaning inferred from event fields (`events.ts`), **unverified** for instructions. `buy_v2`: PD, pinned 2026-10-25. |
+| buy, exact-out | `buy` / `buy_v2` (base out, max quote in) | IDL: names and discriminators (`packages/pumpswap/src/programs.ts:6-8`, `20-46`). BR checked the IDL against one live pool and one live swap (2026-11-08), not each instruction; no buy was observed (`events.ts:7-11`). Argument meaning **unverified** (2026-12-08). `_v2` names also in PD, pinned 2026-10-25. |
 | buy, exact-in | `buy_exact_quote_in` / `_v2` (quote in, min base out) | same |
 | sell, exact-in | `sell` / `sell_v2` (base in, min quote out) | same |
+| sell, exact-out | none found | unverified (PD, BR, 2026-12-08) |
+| fees and the floor | minimum quote out, maximum quote in | **Unverified** (2026-12-08): whether the bound is checked net of fees. The sell event carries the minimum, the gross and the net amount (`events.ts:15-42`), not which one is compared. |
 | expiry, limit, trigger | none known | R11 §1, 2026-12-08 |
 | quoting | price on `vault amount + virtual_quote_reserves`, **signed**, may be negative | PD `README.md.txt` "September 30"; `packages/pumpswap/src/math.ts:34-59` |
-| pool identity | Check owner program, `baseMint` and `quoteMint` (`pool.ts:46-76`). pump and PumpSwap share instruction discriminators, so the program ID decides (`programs.ts:10-15`). | observed-capture 2026-11-08 |
+| pool identity | Check owner program, `baseMint` and `quoteMint`. pump and PumpSwap share instruction discriminators, so the program ID decides. | The check is BR code (`pool.ts:46-76`). The shared discriminators: IDL (`programs.ts:10-15`). |
 | venue fees | LP, protocol and coin-creator fees, read per pool and trade | 20 / 5 / 75 bps in `math.ts:50-54` is one capture, not a current schedule |
 
 BR decodes pump and PumpSwap data. No builder for their trade instructions was found in `packages/txbuilder/src` (search, 2026-12-08).
@@ -279,7 +320,7 @@ Facts (R11 finding F2; JD; observed-doc 2026-12-08): Jupiter Trigger V2 holds th
 
 | Option | Meaning | Cost |
 | --- | --- | --- |
-| **A. Never** | No custodial trigger modes. Bark's keeper watches the condition and asks the user to sign. | **Orders do not execute while the user is away.** Alerts can be late or missed. A stop is not protection. |
+| **A. Never** | No custodial trigger modes. Bark's keeper watches the condition and alerts the user. The order waits until the user opens it and signs, or until it expires. | **Orders do not execute while the user is away.** The price can move far past the trigger, and the consented floor may then stop the trade. Alerts can be late or missed. A stop is not protection. |
 | **B. Allow, opt-in** | Offered per order, off by default, behind a custody disclosure: who holds the funds, no guaranteed output, the slippage used, how to withdraw and what happens if the provider fails. | Conflicts with the VISION user-control principle and cannot show a minimum receipt. Needs legal review and a recovery design first. |
 | **C. Defer** | Define the types only. Offer no triggered orders until decided. | No stop or limit product in v1. |
 
@@ -300,17 +341,18 @@ Unattended execution without custody (for example a pre-signed durable-nonce tra
 
 Proposals only. Nothing is queued by this document. All touch execution or money paths: **Fable 5.2**. Protected files need a row in `docs/audit/protected-changes.md`, one item at a time.
 
-Already queued, do not duplicate: `rf-execution` (PR #21), `exec-01-keeper-market-mint` (execution-003), `prot-01` (slippage cap), `prot-07-jupiter-v2-binding` (reply binding and unknown fees).
+Already queued, do not duplicate: `exec-01-keeper-market-mint` (execution-003), `prot-01` (slippage cap), `prot-07-jupiter-v2-binding` (reply binding and unknown fees). `rf-execution` (PR #21) is merged.
 
-| id | areas | model | depends on |
-| --- | --- | --- | --- |
-| order-contract-types | `packages/orders/src/`, `packages/orders/test/` (terms, validation, order states) | Fable 5.2 | rf-execution, exec-01, prot-01 |
-| order-contract-consent | `packages/orderentry/`, `packages/execution/src/confirmation.ts` and its test (disclosures, hard debit bound) | Fable 5.2 | order-contract-types, prot-07 |
-| order-contract-market-cap | `packages/orders/`, `packages/runner/src/market.ts` (supply evidence, never fire on unknown) | Fable 5.2 | order-contract-types; approval of §2.6 definitions |
-| pump-order-qualification | new test-only checks for `packages/pumpfun/`, `packages/pumpswap/` (argument meaning, fee inclusion, synthetic migration, canonical pool); devnet or localnet | Fable 5.2 | none |
-| pump-order-adapter | `packages/txbuilder/`, `packages/pumpfun/`, `packages/pumpswap/` (unsigned instruction building only) | Fable 5.2 | order-contract-types, pump-order-qualification |
-| migration-observer | `packages/runner/`, `packages/pumpswap/` (verified migration event) | Fable 5.2 | exec-01, pump-order-qualification |
-| keeper-alert-and-sign | `packages/orders/src/keeper.ts`, `packages/runner/` | Fable 5.2 | order-contract-consent; **owner answer to §3 (option A)** |
+| id | repo | areas | model | depends on |
+| --- | --- | --- | --- | --- |
+| order-contract-types | bark-recon | `packages/orders/src/`, `packages/orders/test/` (terms, validation, observations, order states, wallet handoff record) | Fable 5.2 | exec-01, prot-01 |
+| order-contract-consent | bark-recon | `packages/orderentry/`, `packages/execution/src/confirmation.ts` and its test (disclosures, hard debit bound) | Fable 5.2 | order-contract-types, prot-07 |
+| order-contract-market-cap | bark-recon | `packages/orders/`, `packages/runner/src/market.ts` (supply evidence, never fire on unknown) | Fable 5.2 | order-contract-types; approval of §2.6 definitions |
+| jupiter-order-qualification | bark-recon | new test-only checks for `packages/venues/` (floor enforced, net of fees); unsigned transactions only, no signing or send | Fable 5.2 | prot-07 |
+| pump-order-qualification | bark-recon | new test-only checks for `packages/pumpfun/`, `packages/pumpswap/` (argument meaning, fee inclusion, net sell floor, synthetic migration, canonical pool); devnet or localnet | Fable 5.2 | none |
+| pump-order-adapter | bark-recon | `packages/txbuilder/`, `packages/pumpfun/`, `packages/pumpswap/` (unsigned instruction building only) | Fable 5.2 | order-contract-types, pump-order-qualification |
+| migration-observer | bark-recon | `packages/runner/`, `packages/pumpswap/` (verified migration event) | Fable 5.2 | exec-01, pump-order-qualification |
+| keeper-alert-and-sign | bark-recon | `packages/orders/src/keeper.ts`, `packages/runner/` | Fable 5.2 | order-contract-consent; **owner answer to §3 (option A)** |
 
 ## 6. Not covered
 
