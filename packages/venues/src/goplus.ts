@@ -37,8 +37,10 @@ export interface TokenSecurity {
   closable: AuthorityStatus;
   balanceMutable: AuthorityStatus;
   metadataMutable: AuthorityStatus;
-  transferFee: Record<string, unknown>;
-  transferHook: unknown[];
+  /** Raw fee structure. {} = observed, no fee. null = unknown: the provider sent no usable value. */
+  transferFee: Record<string, unknown> | null;
+  /** [] = observed, no hook. null = unknown: the provider sent no usable value. */
+  transferHook: unknown[] | null;
   /** GoPlus's own trust flag; 1 = trusted, 0 = not. */
   trusted: boolean;
   /** Raw payload for anything not yet modelled. */
@@ -59,8 +61,8 @@ interface RawSecurity {
   closable?: unknown;
   balance_mutable_authority?: unknown;
   metadata_mutable?: unknown;
-  transfer_fee?: Record<string, unknown>;
-  transfer_hook?: unknown[];
+  transfer_fee?: unknown;
+  transfer_hook?: unknown;
   trusted_token?: number;
   total_supply?: unknown;
   holder_count?: unknown;
@@ -100,8 +102,8 @@ export class GoPlusVenue {
       closable: normalizeAuthority(record.closable),
       balanceMutable: normalizeAuthority(record.balance_mutable_authority),
       metadataMutable: normalizeAuthority(record.metadata_mutable),
-      transferFee: record.transfer_fee ?? {},
-      transferHook: record.transfer_hook ?? [],
+      transferFee: observedTransferFee(record.transfer_fee),
+      transferHook: observedTransferHook(record.transfer_hook),
       trusted: record.trusted_token === 1,
       raw: record as Record<string, unknown>,
     };
@@ -125,6 +127,17 @@ function parseTotalSupply(value: unknown): TokenSecurity["totalSupply"] {
   const match = /^([0-9]+)(?:\.([0-9]+))?$/.exec(value);
   if (match === null || match[0] !== value) return null;
   return match[2] !== undefined && /[1-9]/.test(match[2]) ? value : BigInt(match[1]!);
+}
+
+/** An absent or malformed value is unknown (null). It is never read as "no fee". */
+function observedTransferFee(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+/** An absent or malformed value is unknown (null). It is never read as "no hook". */
+function observedTransferHook(value: unknown): unknown[] | null {
+  return Array.isArray(value) ? value : null;
 }
 
 function normalizeAuthority(value: unknown): AuthorityStatus {
@@ -177,7 +190,9 @@ export function securityFactors(security: TokenSecurity): SecurityFactor[] {
   authorityFactor("close-authority", "Account close authority", security.closable, 0.8);
   authorityFactor("balance-authority", "Balance mutation authority", security.balanceMutable, 0.95);
 
-  if (Object.keys(security.transferFee).length > 0) {
+  // Unknown (null) fee or hook evidence emits no factor here yet: packages/venues/test/providers.test.ts
+  // requires exactly the four authority factors for records without these keys.
+  if (security.transferFee !== null && Object.keys(security.transferFee).length > 0) {
     factors.push({
       id: "transfer-fee",
       label: "Transfer fee",
@@ -185,7 +200,7 @@ export function securityFactors(security: TokenSecurity): SecurityFactor[] {
       detail: "Token applies a fee on transfers; units are provider-reported and unverified",
     });
   }
-  if (security.transferHook.length > 0) {
+  if (security.transferHook !== null && security.transferHook.length > 0) {
     factors.push({
       id: "transfer-hook",
       label: "Transfer hook",

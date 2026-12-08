@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JupiterSwapVenue, describeRoute, parseQuote } from "../src/jupiter-swap.js";
+import { VenueUnavailableError } from "../src/types.js";
 
 const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -72,6 +73,17 @@ test("parses a multi-hop quote into typed steps", () => {
   assert.equal(quote.routePlan[2]?.outputMint, BONK);
   assert.equal(quote.priceImpactPct, 0);
   assert.equal(quote.slippageBps, 50);
+  // CLAUDE-decoders-012 (v1): a well-formed response keeps every reported value.
+  const { routePlan, ...reported } = quote;
+  assert.deepEqual(reported, {
+    inputMint: SOL, outputMint: BONK, inAmount: 1_000_000_000n, outAmount: 3_211_380_000_000n,
+    otherAmountThreshold: 3_195_323_100_000n, swapMode: "ExactIn", slippageBps: 50, priceImpactPct: 0,
+    swapUsdValue: 152.31, contextSlot: 466974104, timeTaken: 0.006,
+  });
+  assert.deepEqual(routePlan[0], {
+    ammKey: "7yD7gfXv49SFxhx9uTc11dEd7Nj98rGWeYMdZJgheZbG", label: "Kipseli", inputMint: SOL, outputMint: USDC,
+    inAmount: 1_000_000_000n, outAmount: 89_605_265n, percent: 100, updateContextSlot: 466974104,
+  });
 });
 
 test("describes the route for display", () => {
@@ -80,12 +92,12 @@ test("describes the route for display", () => {
   assert.match(text, /Kipseli, JupLend AMM, Scorch/);
 });
 
-test("sends the expected request parameters", async () => {
+test("sends the expected request parameters", async (t) => {
   let url = "";
   const venue = new JupiterSwapVenue({
     fetch: async (input) => {
       url = input;
-      return jsonResponse(LIVE_QUOTE);
+      return jsonResponse({ ...LIVE_QUOTE, slippageBps: 100 });
     },
   });
   await venue.quoteSolFor(BONK, 1_000_000_000n, 100);
@@ -93,10 +105,85 @@ test("sends the expected request parameters", async () => {
   assert.match(url, /outputMint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/);
   assert.match(url, /amount=1000000000/);
   assert.match(url, /slippageBps=100/);
+
+  // CLAUDE-decoders-012 (v1): the quote must describe the trade that was asked for.
+  const request = { inputMint: SOL, outputMint: BONK, amount: 1_000_000_000n };
+  const answer = (body: unknown) => new JupiterSwapVenue({ fetch: async () => jsonResponse(body) });
+
+  await t.test("a matching response is returned as parsed", async () => {
+    assert.deepEqual(await answer(LIVE_QUOTE).quote(request), parseQuote(LIVE_QUOTE));
+    assert.deepEqual(await answer(LIVE_QUOTE).quote({ ...request, slippageBps: 50, swapMode: "ExactIn" }), parseQuote(LIVE_QUOTE));
+  });
+
+  await t.test("a response for a different trade is refused", async () => {
+    for (const [field, body] of [
+      ["inputMint", { ...LIVE_QUOTE, inputMint: USDC }],
+      ["outputMint", { ...LIVE_QUOTE, outputMint: USDT }],
+      ["amount", { ...LIVE_QUOTE, inAmount: "999999999" }],
+      ["swapMode", { ...LIVE_QUOTE, swapMode: "ExactOut" }],
+      ["slippageBps", { ...LIVE_QUOTE, slippageBps: 500 }],
+    ] as const) {
+      await assert.rejects(answer(body).quote(request), (error: unknown) => {
+        assert.ok(error instanceof VenueUnavailableError, field);
+        assert.equal(error.venue, "jupiter-swap");
+        assert.equal(error.message, "quote: response " + field + " does not match the request");
+        return true;
+      });
+    }
+    // The default slippage the adapter sends (50) is bound as well as an explicit one.
+    await assert.rejects(answer(LIVE_QUOTE).quote({ ...request, slippageBps: 100 }), VenueUnavailableError);
+    await assert.rejects(answer(LIVE_QUOTE).quote({ ...request, swapMode: "ExactOut" }), VenueUnavailableError);
+  });
+
+  await t.test("an exact-out request binds its amount to the output", async () => {
+    const exactOut = { ...LIVE_QUOTE, swapMode: "ExactOut" };
+    const bound = await answer(exactOut).quote({ ...request, amount: 3_211_380_000_000n, swapMode: "ExactOut" });
+    assert.equal(bound.outAmount, 3_211_380_000_000n);
+    await assert.rejects(answer(exactOut).quote({ ...request, swapMode: "ExactOut" }), /amount does not match/);
+  });
+
+  await t.test("fields the response omits stay unavailable and are not copied from the request", async () => {
+    const bare = await answer({ inAmount: "1000000000", outAmount: "75000000" }).quote({ ...request, slippageBps: 100 });
+    const { routePlan, ...reported } = bare;
+    assert.deepEqual(routePlan, []);
+    assert.deepEqual(reported, {
+      inputMint: null, outputMint: null, inAmount: 1_000_000_000n, outAmount: 75_000_000n,
+      otherAmountThreshold: null, swapMode: null, slippageBps: null, priceImpactPct: null,
+      swapUsdValue: null, contextSlot: null, timeTaken: null,
+    });
+    await assert.rejects(answer({ inAmount: "1", outAmount: "75000000" }).quote(request), /amount does not match/);
+  });
 });
 
 test("handles an empty route without throwing", () => {
   const quote = parseQuote({ inputMint: SOL, outputMint: BONK, inAmount: "1", outAmount: "0" });
   assert.equal(quote.routePlan.length, 0);
   assert.equal(describeRoute(quote), "no route");
+  // CLAUDE-decoders-012 (v1): an observed zero stays zero; a missing value is null, never 0n, "" or ExactIn.
+  assert.equal(quote.outAmount, 0n);
+  assert.equal(quote.otherAmountThreshold, null);
+  assert.equal(quote.swapMode, null);
+  assert.equal(quote.slippageBps, null);
+  assert.equal(quote.priceImpactPct, null);
+  assert.equal(parseQuote({ ...LIVE_QUOTE, otherAmountThreshold: "0", priceImpactPct: "0", slippageBps: 0 }).otherAmountThreshold, 0n);
+  assert.equal(Reflect.apply(parseQuote, undefined, [{ ...LIVE_QUOTE, swapUsdValue: null }]).swapUsdValue, null);
+  // The two amounts are required, and malformed values are refused instead of read as zero.
+  const hop = LIVE_QUOTE.routePlan[0];
+  for (const malformed of [
+    undefined, null, [], "text",
+    {}, { inAmount: "1" }, { outAmount: "1" },
+    { inAmount: "", outAmount: "1" }, { inAmount: "1", outAmount: "" }, { inAmount: "-1", outAmount: "1" },
+    { inAmount: "1.5", outAmount: "1" }, { inAmount: "0x10", outAmount: "1" }, { inAmount: 1, outAmount: "1" },
+    { ...LIVE_QUOTE, otherAmountThreshold: "" }, { ...LIVE_QUOTE, otherAmountThreshold: "-1" },
+    { ...LIVE_QUOTE, inputMint: "" }, { ...LIVE_QUOTE, outputMint: 5 }, { ...LIVE_QUOTE, swapMode: "" },
+    { ...LIVE_QUOTE, slippageBps: -1 }, { ...LIVE_QUOTE, slippageBps: 0.5 }, { ...LIVE_QUOTE, slippageBps: "x" },
+    { ...LIVE_QUOTE, priceImpactPct: "" }, { ...LIVE_QUOTE, priceImpactPct: "NaN" }, { ...LIVE_QUOTE, swapUsdValue: "" },
+    { ...LIVE_QUOTE, routePlan: {} }, { ...LIVE_QUOTE, routePlan: [null] }, { ...LIVE_QUOTE, routePlan: [{ percent: 100 }] },
+    { ...LIVE_QUOTE, routePlan: [{ ...hop, swapInfo: { ...hop.swapInfo, inAmount: undefined } }] },
+    { ...LIVE_QUOTE, routePlan: [{ ...hop, swapInfo: { ...hop.swapInfo, outAmount: "" } }] },
+    { ...LIVE_QUOTE, routePlan: [{ ...hop, swapInfo: { ...hop.swapInfo, inputMint: undefined } }] },
+    { ...LIVE_QUOTE, routePlan: [{ ...hop, swapInfo: { ...hop.swapInfo, ammKey: "" } }] },
+  ]) {
+    assert.throws(() => Reflect.apply(parseQuote, undefined, [malformed]), VenueUnavailableError, JSON.stringify(malformed));
+  }
 });
