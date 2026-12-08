@@ -48,6 +48,50 @@ test("workflow rejects dependencies, bypasses and missing runtime coverage", () 
   reject("automatic", source, "- run: npm run test:system", "- run: npm run test:system\n        if: false");
 });
 
+test("every job is pinned to the exact netcup self-hosted runner labels", async t => {
+  const labels = ["self-hosted", "linux", "x64", "netcup"];
+  const pinned = "runs-on: [self-hosted, linux, x64, netcup]";
+  for (const [kind, read, count] of [["automatic", automatic, 4], ["optional", optional, 3]]) {
+    await t.test(kind + " workflow accepts the netcup labels on every job", () => {
+      const source = read();
+      assert.equal(source.split(pinned).length - 1, count);
+      for (const job of Object.values(validateWorkflowSchema(kind, source).jobs)) assert.deepEqual(job["runs-on"], labels);
+    });
+    await t.test(kind + " workflow rejects any other runner on any single job", () => {
+      const source = read();
+      const offsets = [];
+      for (let at = source.indexOf(pinned); at !== -1; at = source.indexOf(pinned, at + 1)) offsets.push(at);
+      assert.equal(offsets.length, count);
+      for (const replacement of [
+        "runs-on: ubuntu-latest",
+        "runs-on: [ubuntu-latest]",
+        "runs-on: self-hosted",
+        "runs-on: [self-hosted, linux, x64]",
+        "runs-on: [self-hosted, linux, netcup]",
+        "runs-on: [self-hosted, linux, x64, netcup, gpu]",
+        "runs-on: [netcup, self-hosted, linux, x64]",
+        "runs-on: [self-hosted, x64, linux, netcup]",
+        "runs-on: [self-hosted, linux, x64, netcup, netcup]",
+        "runs-on: [self-hosted, linux, arm64, netcup]",
+        "runs-on: [self-hosted, linux, x64, other]",
+        "runs-on: \"self-hosted\"",
+        "runs-on:\n      - self-hosted\n      - linux\n      - x64\n      - netcup\n      - extra",
+      ]) {
+        for (const at of offsets) {
+          const changed = source.slice(0, at) + replacement + source.slice(at + pinned.length);
+          assert.throws(() => validateWorkflowSchema(kind, changed), /CI schema mismatch|YAML line/, replacement);
+        }
+      }
+      // Removing the runner field from any one job also fails.
+      for (const at of offsets) {
+        const lineStart = source.lastIndexOf("\n", at) + 1;
+        const changed = source.slice(0, lineStart) + source.slice(at + pinned.length + 1);
+        assert.throws(() => validateWorkflowSchema(kind, changed), /CI schema mismatch|YAML line/);
+      }
+    });
+  }
+});
+
 test("workflow rejects history, cache and lockfile-preflight drift", () => {
   const source = automatic();
   reject("automatic", source, "fetch-depth: 0", "fetch-depth: 1");

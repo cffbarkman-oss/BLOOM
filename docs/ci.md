@@ -31,6 +31,14 @@ aggregate still exercises its complete gate list, including deliberate
 additional workspace, system and offline E2E checks. Splitting CI does not
 remove coverage from the local aggregate.
 
+Every automatic and manual job runs on the owner-approved self-hosted runner,
+`runs-on: [self-hosted, linux, x64, netcup]`, because GitHub-hosted Actions
+minutes were exhausted (runner move of 7 Dec 2026; job names, and so the
+required check names, are unchanged). The local workflow schema pins that exact
+label array, in that order, for every job: a job that moves to a hosted image
+such as `ubuntu-latest`, drops, adds or reorders a label, or loses its
+`runs-on` field fails the schema check.
+
 The workflow uses read-only repository permissions; normal checkout,
 setup-node caching and report upload are GitHub Actions infrastructure.
 No deploy, secret input, wallet, funded action or public-data probe runs
