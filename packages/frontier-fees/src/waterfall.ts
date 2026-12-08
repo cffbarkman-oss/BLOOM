@@ -30,7 +30,7 @@ export function notionalWaterfall(notional: bigint, sheet: FeeSheet) {
   amount(notional);
   sheet.stages.forEach(stageRate);
   const rates = sheet.stages.flat();
-  const ceiling = notional * stageRate(rates) / denominator;
+  const aggregate = notional * stageRate(rates) / denominator; // floor of the summed rates
   const rows = rates.map(({ category, bps }) => {
     const numerator = notional * bps;
     return { category, exactUnits: { numerator, denominator }, units: numerator / denominator };
@@ -40,7 +40,7 @@ export function notionalWaterfall(notional: bigint, sheet: FeeSheet) {
   // (a 0% Bark fee) stays valid on every notional: the residual is then not charged at all, so the
   // payer pays the sum of the floored legs and no recipient is paid above its own rate.
   const service = rows.find(row => row.category === "service" && row.exactUnits.numerator > 0n);
-  const disclosedResidual = service ? ceiling - floors : 0n;
+  const disclosedResidual = service ? aggregate - floors : 0n;
   if (service) service.units += disclosedResidual;
   const total = floors + disclosedResidual;
   return { ...evidence, total, net: notional - total, rows, disclosedResidual };
