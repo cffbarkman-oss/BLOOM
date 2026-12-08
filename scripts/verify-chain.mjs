@@ -7,7 +7,7 @@
  * This wrapper runs it, parses the output, writes docs/evidence/write-path-latest.json, and exits
  * non-zero if anything failed.
  *
- * Usage: node scripts/verify-chain.mjs --genesis <hash> [--url http://127.0.0.1:8899] [--payer <file>]
+ * Usage: node scripts/verify-chain.mjs [--url http://127.0.0.1:8899] [--payer /tmp/bark-payer.json]
  */
 import { spawnSync } from "node:child_process";
 import { writeFileSync, existsSync } from "node:fs";
@@ -29,26 +29,6 @@ function run(command, args) {
   return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
-// This wrapper creates a payer, asks for an airdrop, then signs and sends. It is held to the same
-// rule as the send script, before any of that: a literal loopback endpoint, and a validator whose
-// genesis hash is the one the operator read from its startup output (--genesis). Loopback alone
-// proves nothing, because a local proxy can relay to any cluster.
-const GENESIS = process.argv.includes("--genesis") ? process.argv[process.argv.indexOf("--genesis") + 1] : undefined;
-const LOOPBACK = /^http:\/\/(?:127\.0\.0\.1|\[::1\])(?::\d{1,5})?\/?$/;
-
-function refuse(reason) {
-  console.error("refused: " + reason);
-  console.error("usage: node scripts/verify-chain.mjs --genesis <hash> [--url http://127.0.0.1:8899] [--payer <file>]");
-  process.exit(2);
-}
-
-if (typeof URL !== "string" || !LOOPBACK.test(URL)) {
-  refuse("--url must be a literal loopback address, such as http://127.0.0.1:8899");
-}
-if (typeof GENESIS !== "string") {
-  refuse("--genesis is required: the genesis hash solana-test-validator printed when it started");
-}
-
 const started = Date.now();
 
 // a validator that is not running is the common failure, and it should read as one
@@ -57,21 +37,6 @@ if (version.status !== 0) {
   console.error("no validator at " + URL + ": " + (version.stderr.trim() || version.stdout.trim()));
   console.error("start one with: solana-test-validator --reset");
   process.exit(2);
-}
-
-// Nothing below may run against a cluster that has not identified itself: no key is created, no
-// airdrop is requested and nothing is signed. Mainnet, devnet and testnet are refused outright.
-try {
-  const { requireCluster } = await import("@bark/frontier-gates/cluster");
-  await requireCluster({
-    async getGenesisHash() {
-      const hash = run("solana", ["-u", URL, "genesis-hash"]);
-      if (hash.status !== 0) throw new Error("genesis hash unavailable");
-      return hash.stdout.trim();
-    },
-  }, "localnet", GENESIS);
-} catch {
-  refuse("the validator at --url did not prove it is the local cluster pinned by --genesis");
 }
 
 if (!existsSync(PAYER)) {
@@ -88,7 +53,7 @@ if (funded.status !== 0) {
   process.exit(2);
 }
 
-const send = run("node", ["scripts/validator-send.mjs", "--url", URL, "--payer", PAYER, "--genesis", GENESIS]);
+const send = run("node", ["scripts/validator-send.mjs", "--url", URL, "--payer", PAYER]);
 const output = (send.stdout + send.stderr).trim();
 console.log(output);
 

@@ -54,11 +54,7 @@ export function tick(orders: Order[], market: Market, state: KeeperState): TickR
         waiting += 1;
         continue;
       }
-      // Only the high-water mark is carried between ticks. The distance is read from the order
-      // every time, so a stop the user tightens or loosens applies from this tick on, and the
-      // reason below reports the distance that was actually used.
-      const carried = trailing[order.id];
-      const previous = { highWater: carried?.highWater ?? market.price, distanceBps: order.trailing.distanceBps };
+      const previous = trailing[order.id] ?? { highWater: market.price, distanceBps: order.trailing.distanceBps };
       const result = evaluateTrailing(previous, market.price);
       trailing[order.id] = result.updated;
       if (result.fire) {

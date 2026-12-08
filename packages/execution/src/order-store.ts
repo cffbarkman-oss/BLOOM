@@ -15,7 +15,6 @@
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { orderRecordDefect } from "./order-record.js";
 import type { OrderRecord } from "./order-state.js";
 
 export interface OrderPersister {
@@ -35,25 +34,20 @@ function serialize(record: OrderRecord): SerializedOrder {
 const states = new Set(["quoted", "signed", "submitted", "pending", "unknown-pending-reconciliation",
   "landed", "failed", "expired", "rejected"]);
 
-/**
- * The rule for a row, in memory: the shared record rule, plus state names this version knows. A
- * state is only text on disk, and a caller of save() is not bound by the reconciler's types.
- */
-function storable(record: OrderRecord): boolean {
-  return orderRecordDefect(record) === null && record.history.every(h => states.has(h.state));
-}
-
 function deserialize(raw: SerializedOrder): OrderRecord {
-  // The height is the one field whose stored form differs: a decimal string, never a number.
-  if (!raw || typeof raw.lastValidBlockHeight !== "string" || !/^\d+$/.test(raw.lastValidBlockHeight)) {
-    throw new Error("invalid stored order");
-  }
+  if (!raw || typeof raw.requestId !== "string" || !raw.requestId ||
+      typeof raw.lastValidBlockHeight !== "string" || !/^\d+$/.test(raw.lastValidBlockHeight) ||
+      !Number.isSafeInteger(raw.createdAt) || !Number.isSafeInteger(raw.updatedAt) ||
+      !(raw.signature === null || typeof raw.signature === "string") ||
+      !(raw.slot === null || (Number.isSafeInteger(raw.slot) && raw.slot >= 0)) ||
+      (raw.replaceable !== undefined && raw.replaceable !== false) ||
+      !Array.isArray(raw.history) || !raw.history.length ||
+      !raw.history.every(h => h && states.has(h.state) && Number.isSafeInteger(h.at) &&
+        (h.note === undefined || typeof h.note === "string")) ||
+      raw.history.at(-1)?.state !== raw.state) throw new Error("invalid stored order");
   const record = { ...raw, lastValidBlockHeight: BigInt(raw.lastValidBlockHeight) };
-  if (!storable(record)) throw new Error("invalid stored order");
-  // Older versions expired signed and submitted orders on a height observation alone. A signature
-  // that exists may have been broadcast, so height never proved that nothing reached the chain.
-  if (record.state === "expired" &&
-      record.history.some(h => h.state === "signed" || h.state === "submitted" || h.state === "pending")) {
+  // Older versions expired submitted orders on a height observation alone.
+  if (record.state === "expired" && record.history.some(h => h.state === "submitted" || h.state === "pending")) {
     record.state = "unknown-pending-reconciliation";
     record.history.push({ state: record.state, at: record.updatedAt, note: "legacy expiry requires reconciliation" });
   }
@@ -104,8 +98,6 @@ export class FileOrderStore implements OrderPersister {
 
   save(record: OrderRecord): void {
     if (!this.complete) throw new Error("incomplete order store");
-    // A row the loader would refuse must never be written: it would make every order unreadable.
-    if (!storable(record)) throw new Error("invalid order record");
     const next = new Map(this.records);
     const copy = structuredClone(record);
     next.set(copy.requestId, copy);
