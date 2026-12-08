@@ -7,7 +7,8 @@
  * engine - is how a product ends up with two components disagreeing about whether a position closed.
  *
  * Evaluation is pure: the keeper supplies the market, the order decides, and nothing here reads a
- * clock or a price feed.
+ * clock or a price feed. The market input names the one mint it was observed for, and an order
+ * for any other mint is refused rather than decided.
  */
 
 export type Side = "buy" | "sell";
@@ -45,6 +46,11 @@ export interface Order {
 }
 
 export interface Market {
+  /**
+   * The one mint every field of this input was observed for (CLAUDE-execution-003). An order for
+   * any other mint is refused: it must not fire, expire or move trailing state on this input.
+   */
+  mint: string;
   price?: number;
   priceObservedAt?: number;
   priceSlot?: number;
@@ -54,7 +60,7 @@ export interface Market {
   now: number;
 }
 
-export type Decision = "fire" | "wait" | "expire" | "cancelled";
+export type Decision = "fire" | "wait" | "expire" | "cancelled" | "refuse";
 
 export interface Evaluation {
   decision: Decision;
@@ -69,7 +75,18 @@ function validTime(value: number | undefined): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+/**
+ * Why this market input must not be used for this order, or null when it is the order's own mint.
+ * A missing or empty mint is refused as well: an input that names no mint speaks for no order.
+ */
+function mintRefusal(order: Order, market: Market): string | null {
+  if (typeof market.mint !== "string" || market.mint === "") return "market input names no mint";
+  if (market.mint !== order.mint) return "market input is for mint " + market.mint + ", not this order's mint";
+  return null;
+}
+
 export function usablePrice(order: Order, market: Market): market is Market & { price: number } {
+  if (mintRefusal(order, market) !== null) return false; // another mint's price is not this order's price
   if (market.price === undefined || !Number.isFinite(market.price) || market.price <= 0) return false;
   const limit = order.settings.maxPriceAgeSeconds;
   if (limit === undefined) return true; // Historical offline replay has no age policy.
@@ -116,6 +133,10 @@ export function evaluate(order: Order, market: Market): Evaluation {
   if (order.status !== "open") {
     return { decision: "cancelled", reason: "order is " + order.status };
   }
+  // Before expiry and before any trigger: an input for another mint decides nothing about this
+  // order, not even that it expired (CLAUDE-execution-003).
+  const refusal = mintRefusal(order, market);
+  if (refusal !== null) return { decision: "refuse", reason: refusal };
   if (order.expiresAt !== undefined && market.now > order.expiresAt) {
     return { decision: "expire", reason: "expired at " + order.expiresAt };
   }

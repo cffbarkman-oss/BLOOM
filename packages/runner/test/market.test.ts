@@ -31,7 +31,9 @@ function event(overrides: Partial<EventEnvelope> = {}): EventEnvelope {
 
 test("an empty store yields no price and no event", () => {
   const snapshot = marketFromStore(store(), MINT, NOW);
-  assert.deepEqual(snapshot, { now: NOW, migrationSupport: "unsupported" });
+  // CLAUDE-execution-003: the snapshot names the mint it was built for, even when it has nothing else
+  assert.deepEqual(snapshot, { mint: MINT, now: NOW, migrationSupport: "unsupported" });
+  assert.equal(marketFromStore(store(), "other", NOW).mint, "other");
 });
 
 test("the price is the most recent stored trade", () => {
