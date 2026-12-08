@@ -5,7 +5,7 @@ import {
   resolvePreferred, resolveToken, resolveWithOverrides,
 } from "../src/backpack.js";
 import { parseDexScreenerPairs, summariseDexVenues } from "../src/dexscreener-pairs.js";
-import { GoPlusVenue } from "../src/goplus.js";
+import { GoPlusVenue, securityFactors } from "../src/goplus.js";
 import { moonshotSold } from "../src/moonshot.js";
 import { isStale, PythVenue } from "../src/pyth.js";
 import { VenueUnavailableError } from "../src/types.js";
@@ -105,4 +105,41 @@ test("AUD-144: GoPlus holder counts accept only nonnegative safe integers", asyn
     assert.notEqual(result, null);
     assert.equal(result?.holderCount, expected, "holder_count " + String(input));
   }
+  // CLAUDE-decoders-011: an absent or malformed transfer fee or hook is unknown (null).
+  // Only an observed empty value means "none", and an observed value is kept as reported.
+  const revoked = { status: "0", authority: [] };
+  const read = async (fields: Record<string, unknown>) => {
+    const venue = new GoPlusVenue({
+      fetch: async () => Response.json({ synthetic: true, result: { m: {
+        mintable: revoked, freezable: revoked, closable: revoked, balance_mutable_authority: revoked,
+        trusted_token: 1, ...fields,
+      } } }),
+    });
+    const result = await venue.tokenSecurity("m");
+    assert.ok(result !== null && result !== undefined);
+    return result;
+  };
+  const absent = await read({});
+  assert.equal(absent.transferFee, null);
+  assert.equal(absent.transferHook, null);
+  for (const malformed of [null, "", "fee", 0, 1, true, []]) {
+    assert.equal((await read({ transfer_fee: malformed })).transferFee, null, "transfer_fee " + JSON.stringify(malformed));
+  }
+  for (const malformed of [null, "", "hook", 0, 1, true, {}, { length: 1 }]) {
+    assert.equal((await read({ transfer_hook: malformed })).transferHook, null, "transfer_hook " + JSON.stringify(malformed));
+  }
+  const none = await read({ transfer_fee: {}, transfer_hook: [] });
+  assert.deepEqual(none.transferFee, {});
+  assert.deepEqual(none.transferHook, []);
+  assert.deepEqual(securityFactors(none).map(({ id, severity }) => [id, severity]), [
+    ["mint-authority", 0], ["freeze-authority", 0], ["close-authority", 0], ["balance-authority", 0],
+  ]);
+  const fee = { synthetic: true, rate: "1" };
+  const hook = [{ synthetic: true, address: "hook-program" }];
+  const present = await read({ transfer_fee: fee, transfer_hook: hook });
+  assert.deepEqual(present.transferFee, fee);
+  assert.deepEqual(present.transferHook, hook);
+  assert.deepEqual(securityFactors(present).slice(4).map(({ id, severity }) => [id, severity]), [
+    ["transfer-fee", 0.5], ["transfer-hook", 0.7],
+  ]);
 });
