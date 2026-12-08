@@ -23,7 +23,7 @@
   },
   {
     "id": "AUD-006",
-    "status": "fixed (pending independent review)",
+    "status": "partially fixed: evidence adapter outstanding. The order state machine holds and refuses, but the two absence proofs (no matching debit, no matching credit) are values the caller supplies; nothing derives them from finalized chain history yet (docs/frontier/AUD-006-QUALIFICATION.json, finalized evidence)",
     "evidence": [
       "packages/execution/src/order-state.ts",
       "packages/execution/test/order-state.test.ts",
