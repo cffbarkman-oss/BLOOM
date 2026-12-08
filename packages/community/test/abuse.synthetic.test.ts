@@ -17,12 +17,10 @@ const policy: AbusePolicy = {
 };
 const text = (value: string): readonly MarkupNode[] => [{ kind: "text", text: value }];
 const prior = (value: string | null, overrides: Partial<AbusePrior> = {}): AbusePrior => ({
-  authorId: "synthetic-peer", at: 998, accountCreatedAt: 100,
-  content: value === null ? null : text(value), ...overrides,
+  authorId: "synthetic-peer", at: 998, accountCreatedAt: 100, content: value === null ? null : text(value), ...overrides,
 });
 const input = (value: string, overrides: Partial<AbuseInput> = {}): AbuseInput => ({
-  authorId: "synthetic-author", now: 1000, accountCreatedAt: 100, room: false,
-  content: text(value), prior: [], ...overrides,
+  authorId: "synthetic-author", now: 1000, accountCreatedAt: 100, room: false, content: text(value), prior: [], ...overrides,
 });
 const moderator = fixture.actor("synthetic-abuse-reviewer", [{ role: "bark-moderator" }]);
 
@@ -36,13 +34,15 @@ test("synthetic abuse corpus labels and repeat detection", () => {
 
 test("synthetic links use offline host hints, not safety verdicts", () => {
   assert.deepEqual(assessAbuse(input("https://" + corpus.shortenerHost + "/stub"), policy).reasons, ["link-shortener"]);
-  assert.deepEqual(assessAbuse(input("a link", { content: [{ kind: "link", text: "local", href: "https://" + corpus.similarHost + "/" }] }), policy).reasons,
-    ["lookalike-domain"]);
+  assert.deepEqual(assessAbuse(input("a link", { content: [{ kind: "link", text: "local", href: "https://" + corpus.similarHost + "/" }] }), policy).reasons, ["lookalike-domain"]);
   assert.deepEqual(assessAbuse(input("https://" + corpus.protectedHost + "/stub"), policy).reasons, []);
-  assert.deepEqual(assessAbuse(input("https://" + corpus.protectedHost + ".example.invalid"), policy).reasons,
-    ["lookalike-domain"]);
+  assert.deepEqual(assessAbuse(input("https://" + corpus.protectedHost + ".example.invalid"), policy).reasons, ["lookalike-domain"]);
   assert.deepEqual(assessAbuse(input("https://unrelated.invalid"), policy).reasons, []);
   assert.deepEqual(assessAbuse(input("https://sub." + corpus.protectedHost + "/stub"), policy).reasons, []);
+  // A subdomain reference compares on the label before its suffix, not on its leftmost label.
+  for (const reference of ["example.com", "app.example.com"])
+    assert.deepEqual(assessAbuse(input("official.examp1e.com"), { ...policy, protectedHosts: [reference] }).reasons, ["lookalike-domain"]);
+  assert.deepEqual(assessAbuse(input("app.unrelated.org"), { ...policy, protectedHosts: ["app.example.com"] }).reasons, []);
 });
 
 test("synthetic address lookalikes use distinct visible recent tokens", () => {
