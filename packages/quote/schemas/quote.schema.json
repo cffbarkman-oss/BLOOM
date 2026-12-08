@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "quote.schema.json",
   "title": "Quote",
-  "description": "JSON wire contract. Bigints are decimal strings; completeness is not economic validity.",
+  "description": "JSON wire contract. Bigints are nonnegative decimal strings (no field is signed) and fraction denominators are positive; completeness is not economic validity.",
   "allOf": [
     {
       "$ref": "#/$defs/DisclosureData"
@@ -57,7 +57,7 @@
         },
         "units": {
           "type": "string",
-          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+          "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
         }
       },
       "required": [
@@ -71,11 +71,11 @@
       "properties": {
         "numerator": {
           "type": "string",
-          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+          "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
         },
         "denominator": {
           "type": "string",
-          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+          "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
         }
       },
       "required": [
@@ -224,7 +224,7 @@
         },
         "lastValidBlockHeight": {
           "type": "string",
-          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+          "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
         }
       },
       "required": [
@@ -263,11 +263,11 @@
       "properties": {
         "expectedOut": {
           "type": "string",
-          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+          "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
         },
         "minOut": {
           "type": "string",
-          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+          "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
         },
         "slippageBps": {
           "type": "integer",
@@ -276,7 +276,7 @@
         },
         "totalLamports": {
           "type": "string",
-          "pattern": "^(0|-?[1-9][0-9]*)$(?![\\s\\S])"
+          "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
         },
         "sentence": {
           "type": "string",
