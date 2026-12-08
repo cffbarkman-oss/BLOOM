@@ -12,10 +12,11 @@
  *   - every embed is signed, so parameters cannot be edited in the URL bar
  *   - every partner is allowlisted before serving data
  *   - every partner can be switched off without a deploy, so one bad actor is contained
- *   - every embed expires, so a leaked signed URL stops working
+ *   - every embed expires within a bounded lifetime, so a leaked signed URL stops working soon
  *
- * Deliberately dependency-free and deterministic. This verifier is not a framing policy; the
- * future HTTP host must enforce framing independently. It must keep the signing material server-side.
+ * Deliberately dependency-free and deterministic. This verifier is not a framing policy: only the
+ * host's `Content-Security-Policy: frame-ancestors <partner origins>` response header enforces where
+ * the widget may be framed. It must keep the signing material server-side.
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -27,8 +28,14 @@ export interface EmbedPartner {
 }
 
 export interface EmbedPolicy {
+  /** HMAC-SHA-256 key material: at least 32 bytes of UTF-8 (256 bits). */
   secret: string;
   partners: Record<string, EmbedPartner>;
+  /**
+   * Longest accepted remaining lifetime, `expiresAt - nowSeconds`, as a positive safe integer of
+   * seconds. When omitted, a default of 3600 seconds applies (a proposed default, not an owner decision).
+   */
+  maxLifetimeSeconds?: number;
 }
 
 export interface EmbedRequest {
@@ -37,7 +44,11 @@ export interface EmbedRequest {
   theme: "light" | "dark";
   /** Exclusive expiry, an exact nonnegative Unix second. */
   expiresAt: number;
-  /** Observed framing origin, when known; absence does not establish permitted framing. */
+  /**
+   * Observed framing origin, when known. Advisory only: it is not signed, and its absence does not
+   * establish permitted framing. Hosts must send `Content-Security-Policy: frame-ancestors <partner
+   * origins>` to enforce where the widget is framed.
+   */
   origin?: string;
   signature?: string;
 }
@@ -51,6 +62,7 @@ export type EmbedFailure =
   | "malformed-signature"
   | "bad-signature"
   | "expired"
+  | "lifetime-too-long"
   | "unknown-partner"
   | "partner-disabled"
   | "origin-not-allowed"
@@ -60,6 +72,12 @@ export type EmbedFailure =
 export type EmbedResult = { ok: true } | { ok: false; reason: EmbedFailure };
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/** Minimum HMAC-SHA-256 key length in UTF-8 bytes (256 bits). */
+const MIN_SECRET_BYTES = 32;
+
+/** Remaining-lifetime cap when a policy omits one. Proposed default; the owner may change it. */
+const DEFAULT_MAX_LIFETIME_SECONDS = 3600;
 
 /** Inputs are plain decoded data records, not class instances or executable accessors. */
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -75,6 +93,10 @@ function ownValue(record: Record<string, unknown>, key: string): unknown {
 
 function isNonblankString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
+}
+
+function isStrongSecret(value: unknown): value is string {
+  return isNonblankString(value) && Buffer.from(value, "utf8").length >= MIN_SECRET_BYTES;
 }
 
 function isUnixSecond(value: unknown): value is number {
@@ -94,7 +116,10 @@ function isOrigin(value: unknown): value is string {
 }
 
 function isPolicy(value: unknown): value is EmbedPolicy {
-  if (!isRecord(value) || !isNonblankString(ownValue(value, "secret"))) return false;
+  if (!isRecord(value) || !isStrongSecret(ownValue(value, "secret"))) return false;
+  const maxLifetime = ownValue(value, "maxLifetimeSeconds");
+  if (maxLifetime !== undefined
+    && !(typeof maxLifetime === "number" && Number.isSafeInteger(maxLifetime) && maxLifetime > 0)) return false;
   const partners = ownValue(value, "partners");
   if (!isRecord(partners)) return false;
   for (const partnerId of Object.getOwnPropertyNames(partners)) {
@@ -123,8 +148,12 @@ export function canonicalPayload(request: Omit<EmbedRequest, "signature" | "orig
   return JSON.stringify([request.partnerId, request.mint, request.theme, request.expiresAt]);
 }
 
-/** Signs an embed request. Returns base64url without padding. */
+/**
+ * Signs an embed request. Returns base64url without padding. Throws when the secret is shorter
+ * than 32 bytes of UTF-8, so a weak key cannot sign either.
+ */
 export function signEmbed(request: Omit<EmbedRequest, "signature" | "origin">, secret: string): string {
+  if (!isStrongSecret(secret)) throw new RangeError("embed signing secret must be at least 32 bytes");
   return createHmac("sha256", secret).update(canonicalPayload(request)).digest("base64url");
 }
 
@@ -139,7 +168,12 @@ function signaturesMatch(expected: string, provided: string): boolean {
 /**
  * Validate decoded input and configuration before cryptographic verification. Invalid input
  * produces a fixed reason rather than a thrown exception or a coerced value. The clock is supplied
- * by the trusted server; an indeterminate observation is not a time value.
+ * by the trusted server; an indeterminate observation is not a time value. After the signature
+ * verifies, an expiry further ahead than the policy's lifetime cap is refused.
+ *
+ * The origin comparison is advisory: the origin is not signed and may be absent. A result of
+ * `ok` is not framing authorization; hosts must send `Content-Security-Policy: frame-ancestors
+ * <partner origins>` on the embed response to enforce placement.
  */
 export function verifyEmbed(request: unknown, policy: unknown, nowSeconds: unknown): EmbedResult {
   if (!isRecord(request)) return { ok: false, reason: "invalid-request" };
@@ -188,6 +222,9 @@ export function verifyEmbed(request: unknown, policy: unknown, nowSeconds: unkno
 
   if (expiresAt <= nowSeconds) {
     return { ok: false, reason: "expired" };
+  }
+  if (expiresAt - nowSeconds > (policy.maxLifetimeSeconds ?? DEFAULT_MAX_LIFETIME_SECONDS)) {
+    return { ok: false, reason: "lifetime-too-long" };
   }
 
   return { ok: true };
