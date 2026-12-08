@@ -9,8 +9,11 @@ import {
   type PaperOrderId, type PaperResult, type SimulatedResultsDisclosure,
 } from "./types.js";
 import { validId, validTime } from "./validation.js";
+import { requireSyntheticLeaderboardAccess, type SyntheticLeaderboardAccess } from "./leaderboard-access.js";
 
 export const PAPER_RECORD_SIMULATOR = "reference-naive" as const;
+const LEADERBOARD_MAX_ACCOUNTS = 128;
+const LEADERBOARD_MAX_ORDERS = 20_000;
 interface RecordContext extends PaperResult {
   readonly simulator: typeof PAPER_RECORD_SIMULATOR;
 }
@@ -62,6 +65,25 @@ export interface PaperAccountArchive extends RecordContext {
 export interface PaperAccountReset extends RecordContext {
   readonly account: PaperAccount;
   readonly archive: PaperAccountArchive;
+}
+
+/** Internal host-only input for the synthetic leaderboard. Only recorded
+ * completed orders and a whole local account/reset inventory are transferred;
+ * there are no balances, amounts, wallet addresses or market observations. */
+export interface PaperLeaderboardPrivateAccount {
+  readonly synthetic: true;
+  readonly simulated: true;
+  readonly creatorId: string;
+  readonly accountId: PaperAccountId;
+  readonly openedAtMs: number;
+  readonly resetFrom: PaperAccountId | null;
+  readonly status: PaperLedgerSnapshot["status"];
+  readonly fills: readonly {
+    readonly synthetic: true;
+    readonly simulated: true;
+    readonly quoteRequestId: string;
+    readonly filledAtMs: number;
+  }[];
 }
 
 export type PaperRecordsErrorCode =
@@ -117,6 +139,7 @@ export class PaperRecords {
   readonly #disclosure: SimulatedResultsDisclosure;
   readonly #records = new Map<PaperOrderId, PaperOrderRecord>();
   readonly #archives = new Map<PaperAccountId, PaperAccountArchive>();
+  readonly #accounts = new Set<PaperAccountId>();
 
   constructor(seed: number, configPath?: string | URL) {
     this.#ledger = new PaperLedger(seed, configPath);
@@ -133,11 +156,35 @@ export class PaperRecords {
   }
 
   createAccount(creatorId: string, atMs: number): PaperAccount {
-    return this.#ledger.createAccount(creatorId, atMs);
+    const account = this.#ledger.createAccount(creatorId, atMs);
+    this.#accounts.add(account.id);
+    return account;
   }
 
   snapshot(accountId: PaperAccountId): PaperLedgerSnapshot {
     return this.#ledger.snapshot(accountId);
+  }
+
+  /** Full local inventory, not a user-supplied candidate list. Restricted to
+   * synthetic host code; never forward this private projection through HTTP. */
+  syntheticLeaderboardInventory(access: SyntheticLeaderboardAccess): readonly PaperLeaderboardPrivateAccount[] {
+    requireSyntheticLeaderboardAccess(access);
+    // Bound all records, including cancelled/open/rejected orders and retired
+    // accounts, before reading any snapshots. Never rank a truncated subset.
+    if (this.#accounts.size > LEADERBOARD_MAX_ACCOUNTS || this.#records.size > LEADERBOARD_MAX_ORDERS) {
+      throw new RangeError("Synthetic paper leaderboard capacity exceeded; complete inventory required");
+    }
+    return [...this.#accounts].map(accountId => {
+      const { account, status, fills } = this.#ledger.snapshot(accountId);
+      return {
+        synthetic: true, simulated: true,
+        creatorId: account.creatorId, accountId, openedAtMs: account.openedAtMs,
+        resetFrom: account.resetFrom, status,
+        fills: fills.map(fill => ({
+          synthetic: true, simulated: true, quoteRequestId: fill.quoteRequestId, filledAtMs: fill.filledAtMs,
+        })),
+      };
+    });
   }
 
   #accountRecords(accountId: PaperAccountId): PaperOrderRecord[] {
@@ -286,6 +333,7 @@ export class PaperRecords {
     if (!validTime(atMs)) this.#fail("invalid-input", "Invalid reset time");
     this.#activeAt(accountId, atMs);
     const account = this.#ledger.resetAccount(accountId, atMs);
+    this.#accounts.add(account.id);
     for (const row of this.#accountRecords(accountId)) {
       if (row.status === "open") this.#finish(row, "cancelled", atMs, "account-reset");
     }

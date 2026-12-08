@@ -52,8 +52,11 @@ test("support and f1 are consistent with the cells", () => {
 test("brier score punishes confident mistakes hardest", () => {
   const good = brierScore([sample("a", 1, 0.9), sample("b", 0, 0.1)]);
   const bad = brierScore([sample("a", 1, 0.1), sample("b", 0, 0.9)]);
+  assert.ok(good !== null);
+  assert.ok(bad !== null);
   assert.ok(bad > good);
-  assert.ok(brierScore([sample("a", 1, 1), sample("b", 0, 0)]) === 0);
+  assert.equal(brierScore([sample("a", 1, 1), sample("b", 0, 0)]), 0);
+  assert.equal(brierScore([]), null, "no samples is no evidence, not a perfect score");
 });
 
 test("calibration compares predicted probability with observed rate", () => {

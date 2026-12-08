@@ -57,9 +57,9 @@ two-phase commit between decision and delivery or a retry queue — both real de
 
 ## Tests
 
-Five, all offline: a non-firing decision sends nothing, a firing one writes one line per channel,
-only named channels are used, a throwing channel is counted, and the file channel appends valid
-JSON.
+Six, all offline: a non-firing decision sends nothing, a firing one writes one line per channel,
+only named channels are used, a throwing channel is counted, the file channel appends valid
+JSON, and localized delivery preserves exact bigint base units and default English wording.
 
 ---
 
@@ -119,3 +119,26 @@ firstTouchCapacity: 100_000 })` keeps a per-rule count window of the most recent
 refresh first-touch retention; when an old marker expires, that mint may fire again. The engine
 uses indexed membership and returns owned snapshots from `engine.state()`. Duplicate or blank rule
 identifiers are rejected before event handling, so different definitions cannot share the history.
+
+## Locale selection
+
+The trusted host may pass an explicit supported locale to `deliver(..., channels, locale)`
+or to `createEngine({ rules, channels, locale })`. Without this preference
+the delivery text remains English. Quote sizes remain exact raw base-unit strings,
+with quote mint and precision labels; locale does not change any threshold or dispatch decision.
+
+Use the same explicit locale for both the structural venue signal
+(`graduationSignal(..., locale)` or `spreadAlert(..., locale)`) and its delivery
+context (`{ ..., locale }`). Caller-supplied text is interpolated opaquely rather
+than translated, and quiet signals are still not delivered.
+`liquidityDropAlert`/`LiquidityWatch` and `sentimentAlert` accept `locale` in
+their options; `parseTelegramCommand(text, locale)` localizes validation copy
+without altering recognition. Operational rule-suppression reasons used by
+dry-run aggregation remain stable diagnostics in English.
+
+The synthetic market-alert service stores its original English occurrence
+message and can localize a still-current, qualified fire for a recipient via
+`MarketAlertService.localizeFire(fire, locale)`. This does not change replay
+identity or allow delivery of revoked or tampered fires. Swedish catalogue
+entries are machine drafts awaiting human review. Neither localization nor
+synthetic delivery tests qualify real sources, destinations or sends.

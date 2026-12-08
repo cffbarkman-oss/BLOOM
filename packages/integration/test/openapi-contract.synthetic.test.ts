@@ -14,6 +14,8 @@ import { FileEventStore } from "@bark/runner";
 import { createServer, type ServerOptions } from "@bark/server";
 import { createFixture, draft, token, projectId, bigUnits, now, at } from "./fixtures/launchpad.synthetic.js";
 import { privacyFixture, privacyOwnerBinding, privacyReviewBinding } from "./fixtures/privacy-contract.synthetic.js";
+import { helpFixture, helpCases, helpAuthor, helpReviewer } from "./fixtures/help-content-contract.synthetic.js";
+import { rankingFixture, rankingCases } from "./fixtures/rankings-contract.synthetic.js";
 import { paperRecordsFixture } from "./fixtures/paper-records-contract.synthetic.js";
 import { walletTrackingFixture, trackingAddress } from "./fixtures/wallet-tracking-contract.synthetic.js";
 import { listingFixture, syntheticListingRequest, syntheticListingProject, listingBinding, listingRequesterBinding, listingAppealBinding, type ListingBinding } from "./fixtures/listing-contract.synthetic.js";
@@ -22,12 +24,16 @@ import { creatorFixture, creatorBinding, syntheticCreatorProject, syntheticCreat
 import { moderationOptions } from "./fixtures/moderation-contract.synthetic.js";
 import { searchFixture } from "./fixtures/search-contract.synthetic.js";
 import { notificationFixture } from "./fixtures/notifications-contract.synthetic.js";
+import { watchlistsFixture, syntheticWatchlistInput } from "./fixtures/watchlists-contract.synthetic.js";
 import { webhooksFixture } from "./fixtures/webhooks-contract.synthetic.js";
 import { socialFixture } from "./fixtures/social-contract.synthetic.js";
 import { marketFixture } from "./fixtures/market-contract.synthetic.js";
 import { legacyFixture } from "./fixtures/legacy-contract.synthetic.js";
+import { readExample, denialExample, draftExample, verifyDocExamples, type DocExample } from "./fixtures/api-docs-contract.synthetic.js";
 import { CommunityQueries, InMemoryCommunityRepository, ModerationWorkspace, PostingService, PreferenceStore, SocialBackend, type CommunityIdentity, type CommunityRecord, type RoleGrant } from "@bark/community";
 import { PrivateWatchlistStore } from "@bark/market";
+import { NotificationEngine } from "@bark/notify";
+import type { MarketAlertObservation } from "@bark/alerts";
 import { inMemoryCaseRepository } from "@bark/support";
 
 interface OperationDocument {
@@ -98,6 +104,14 @@ function trackingCases(local: ReturnType<typeof walletTrackingFixture>): ReadCas
   return [
     { path: "/v1/wallet-tracking", query: { limit: 1 }, token },
     { path: "/v1/wallet-tracking/:trackingId/activity", params: { trackingId: local.record.id }, query: { limit: 1 }, token },
+    { path: "/v1/wallet-tracking/:trackingId/portfolio", params: { trackingId: local.record.id }, token },
+    { path: "/v1/wallet-tracking/:trackingId/portfolio/history", params: { trackingId: local.record.id }, token },
+  ];
+}
+function watchlistCases(local: ReturnType<typeof watchlistsFixture>): ReadCase[] {
+  return [
+    { path: "/v1/alerts/watchlists", token },
+    { path: "/v1/alerts/watchlists/:watchlistId", params: { watchlistId: local.id }, token },
   ];
 }
 function webhookCases(local: ReturnType<typeof webhooksFixture>): ReadCase[] {
@@ -235,7 +249,7 @@ async function checkResponse(method: string, path: string, response: Response, s
   // These response policies are stated in the launchpad, marketplace,
   // intelligence, social and observability documentation. Legacy partial
   // history windows have conditional cache semantics, not a blanket rule.
-  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope ||
+  if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.rankingScope || route.helpContentScope ||
       route.requiredScope === "admin" || (path === "/health" && status === 200)) {
     assert.equal(response.headers.get("cache-control"), "no-store", method + " " + path);
   }
@@ -276,6 +290,7 @@ async function readCase(server: Server, value: ReadCase) {
     assert.equal(screen.action, "blocked");
     if (value.path.includes("/quote-review/") || value.path.includes("/claims/")) assert.equal(screen.state, "frontier-pending");
   }
+  return readExample(value, response, raw);
 }
 
 test("OpenAPI paths and registered server routes are identical, with matching policy and media types", () => {
@@ -308,6 +323,20 @@ test("OpenAPI paths and registered server routes are identical, with matching po
       assert.deepEqual(op["x-required-scopes"], admin
         ? ["admin", "privacy:principal", "privacy:review", ...(route.method === "POST" ? ["privacy:run"] : [])]
         : ["read", "privacy:principal", "privacy:owner", ...(route.method === "POST" ? ["privacy:write"] : [])]);
+      assert.ok(op.responses["403"]);
+      assert.ok(op.responses["501"]);
+      for (const response of Object.values(op.responses)) assert.equal(response.headers?.["Cache-Control"]?.required, true);
+    }
+    if (route.helpContentScope) {
+      assert.deepEqual(op["x-required-scopes"], ["read", "help:principal", "help:" + route.helpContentScope.split("+help-")[1]]);
+      assert.ok(op.responses["403"]);
+      assert.ok(op.responses["501"]);
+      if (route.method === "POST") assert.ok(op.responses["409"]);
+      for (const response of Object.values(op.responses)) assert.equal(response.headers?.["Cache-Control"]?.required, true);
+    }
+    if (route.rankingScope) {
+      assert.equal(route.method, "GET");
+      assert.deepEqual(op["x-required-scopes"], ["read", "ranking:principal"]);
       assert.ok(op.responses["403"]);
       assert.ok(op.responses["501"]);
       for (const response of Object.values(op.responses)) assert.equal(response.headers?.["Cache-Control"]?.required, true);
@@ -349,6 +378,7 @@ test("every registered GET succeeds on seed data via the standalone client and v
   }
   const tracking = walletTrackingFixture(now);
   const webhooks = webhooksFixture();
+  const watchlists = watchlistsFixture();
   const paper = paperRecordsFixture(now);
   const privacy = privacyFixture(now);
   social.keys.add({ id: "synthetic-privacy-review-key", hash: hashKey(privacyReviewToken), prefix: "synthetic",
@@ -361,11 +391,13 @@ test("every registered GET succeeds on seed data via the standalone client and v
     scopes: ["admin"], label: "synthetic listing contract", createdAt: now, expiresAt: null });
   const serviceServer = serverFor({ store, now: fixture.clock, keys: social.keys, social: social.social,
     market: market.market, intel: market.intel, launchpad: launchpad.launchpad, r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
-    notifications: notificationFixture(now).options("synthetic-system-key"), webhooks: webhooks.options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key"),
+    notifications: notificationFixture(now).options("synthetic-system-key"), webhooks: webhooks.options("synthetic-system-key"), watchlists: watchlists.options("synthetic-system-key"), search: searchFixture(now).options("synthetic-system-key"), walletTracking: tracking.options("synthetic-system-key"),
     moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
     creator: creatorFixture(fixture.clock, social.social.backend.workspace).options("synthetic-system-key"),
     support: supportFixture(fixture.clock).options("synthetic-system-key"),
     paperRecords: paper.options("synthetic-system-key"),
+    rankings: rankingFixture().options("synthetic-system-key"),
+    helpContent: helpFixture().options("synthetic-system-key"),
     privacy: { synthetic: true, backend: privacy.backend, bind: id => id === "synthetic-system-key" ? privacyOwnerBinding :
       id === "synthetic-privacy-review-key" ? privacyReviewBinding : null } });
   const listingServer = serverFor({ store, now: fixture.clock, keys: social.keys, listing: listing.options("synthetic-listing-contract-key", listingBinding) });
@@ -382,12 +414,14 @@ test("every registered GET succeeds on seed data via the standalone client and v
     path: r.path, params: { accountId: r.path.endsWith("/archive") ? paper.old.id : paper.account.id },
     query: { mode: "paper", ...(r.path.endsWith("/export") ? { format: "json" } : {}) }, token,
   }));
-  const serviceCases = [...paperCases, ...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases, ...privacyCases];
+  const serviceCases = [...helpCases, ...rankingCases, ...paperCases, ...social.cases, ...market.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...watchlistCases(watchlists), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases, ...privacyCases];
   const covered = [...legacy.cases, ...serviceCases, ...listingCases].map(c => c.path).sort();
   assert.deepEqual(covered, ROUTES.filter(r => r.method === "GET").map(r => r.path).sort());
-  for (const value of legacy.cases) await readCase(legacyServer, value);
-  for (const value of serviceCases) await readCase(serviceServer, value);
-  for (const value of listingCases) await readCase(listingServer, value);
+  const examples: DocExample[] = [];
+  for (const value of legacy.cases) examples.push(await readCase(legacyServer, value));
+  for (const value of serviceCases) examples.push(await readCase(serviceServer, value));
+  for (const value of listingCases) examples.push(await readCase(listingServer, value));
+  verifyDocExamples("reads", examples);
 });
 
 test("actual projection candles page through the standalone client and respect current listing visibility", async t => {
@@ -442,11 +476,15 @@ test("all registered POSTs are gated by the actual server; existing financial st
     } },
   });
   const unauth = transport(server);
+  const postDenials: DocExample[] = [];
+  const frontierDenials: DocExample[] = [];
   for (const route of ROUTES.filter(r => r.method === "POST")) {
     const concrete = route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id");
     const reply = await unauth(origin + concrete, { method: "POST" });
-    await checkResponse("POST", route.path, reply, 401);
+    const denied = await checkResponse("POST", route.path, reply, 401);
+    postDenials.push(denialExample(route.path, 401, denied, "unauthenticated-no-body"));
   }
+  verifyDocExamples("postDenials", postDenials);
   const auth = transport(server, token);
   const effects = ROUTES.filter(route => route.description.endsWith("(frontier pending)"));
   assert.deepEqual(effects.map(route => route.path).sort(), [
@@ -459,6 +497,7 @@ test("all registered POSTs are gated by the actual server; existing financial st
     const result = await auth(url, init);
     const body = await checkResponse(route.method, route.path, result, 501) as { error: { code: string } };
     assert.equal(body.error.code, "frontier-pending");
+    frontierDenials.push(denialExample(route.path, 501, body, "configured-frontier-denial"));
     const replay = await checkResponse(route.method, route.path, await auth(url, init), 501);
     assert.deepEqual(replay, body, "the denied result is replayed verbatim");
     const conflict = await checkResponse(route.method, route.path, await auth(url, { ...init,
@@ -490,15 +529,69 @@ test("all registered POSTs are gated by the actual server; existing financial st
     ["POST", "/v1/moderation/reports/:reportId/appeal", "/v1/moderation/reports/synthetic-id/appeal"],
     ["POST", "/v1/moderation/reports/:reportId/appeal-decision", "/v1/moderation/reports/synthetic-id/appeal-decision"],
     ["POST", "/v1/moderation/escalate-overdue", "/v1/moderation/escalate-overdue"],
-    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.webhookScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
+    ...ROUTES.filter(route => route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.webhookScope || route.watchlistScope || route.helpContentScope).map(route => [route.method, route.path, route.path.replace(/:[A-Za-z][A-Za-z0-9]*/g, "synthetic-id")] as const),
+    ["GET", "/v1/paper/leaderboard", "/v1/paper/leaderboard?period=day"],
+    ["GET", "/v1/creators/rankings", "/v1/creators/rankings"],
     ["GET", "/v1/wallet-tracking", "/v1/wallet-tracking"],
     ["GET", "/v1/wallet-tracking/:trackingId/activity", "/v1/wallet-tracking/" + "f".repeat(64) + "/activity"],
+    ["GET", "/v1/wallet-tracking/:trackingId/portfolio", "/v1/wallet-tracking/" + "f".repeat(64) + "/portfolio"],
+    ["GET", "/v1/wallet-tracking/:trackingId/portfolio/history", "/v1/wallet-tracking/" + "f".repeat(64) + "/portfolio/history"],
     ["POST", "/v1/wallet-tracking/track", "/v1/wallet-tracking/track"],
     ["POST", "/v1/wallet-tracking/:trackingId/delete", "/v1/wallet-tracking/" + "f".repeat(64) + "/delete"],
     ["POST", "/notifications/inbox/:notificationId/ack", "/notifications/inbox/" + "a".repeat(64) + "/ack"],
   ] as const) {
     const body = await checkResponse(method, path, await call(origin + url, { method }), 501) as { error: { code: string } };
     assert.equal(body.error.code, "not_implemented");
+    if (method === "POST" && path === "/orders") frontierDenials.push(denialExample(path, 501, body, "unconfigured-service-denial"));
+  }
+  verifyDocExamples("frontierDenials", frontierDenials);
+});
+
+test("help CRUD wire contract and read-client exclusions", async t => {
+  const local = helpFixture();
+  const reviewerToken = "bk_synthetic-help-review-contract";
+  const keys = new KeyStore([
+    { id: "synthetic-author-key", hash: hashKey(token), prefix: "synthetic", scopes: ["read"], label: "synthetic help author", createdAt: now, expiresAt: null },
+    { id: "synthetic-review-key", hash: hashKey(reviewerToken), prefix: "synthetic", scopes: ["read"], label: "synthetic help reviewer", createdAt: now, expiresAt: null },
+  ]);
+  const server = serverFor({ store: storeFor(t), now: fixture.clock, keys, helpContent: {
+    ...local.options("synthetic-author-key"), bind: id => id === "synthetic-author-key" ? helpAuthor :
+      id === "synthetic-review-key" ? helpReviewer : null,
+  } });
+  const path = "/v1/help-content";
+  const key = { slug: "synthetic-help-checklist", locale: "en" };
+  const concrete = path + "/" + key.slug;
+  const author = transport(server, token);
+  const reviewer = transport(server, reviewerToken);
+  const post = (suffix: string, url: string, body: unknown, status = 200, actor = author) =>
+    actor(origin + url, { method: "POST", body: JSON.stringify(body) })
+      .then(response => checkResponse("POST", path + suffix, response, status));
+  const draftCopy = { ...key, kind: "checklist", title: "Read a token page", body: "- Inspect the observation time" };
+  const draft = await post("/create", path + "/create", draftCopy) as { version: number; status: string };
+  assert.equal(draft.status, "draft");
+  const edited = await post("/:slug/update", concrete + "/update", { locale: key.locale, expectedVersion: draft.version,
+    title: "Read a token page", body: "- Check the source" }) as { version: number; status: string };
+  assert.equal(edited.status, "draft");
+  assert.equal(edited.version, draft.version + 1);
+  await post("/:slug/update", concrete + "/update", { locale: key.locale, expectedVersion: draft.version,
+    title: "Old revision", body: "- Check timestamps" }, 409);
+  const review = await post("/:slug/review", concrete + "/review", { locale: key.locale, expectedVersion: edited.version }) as { version: number; status: string };
+  assert.equal(review.status, "review");
+  await post("/:slug/publish", concrete + "/publish", { locale: key.locale, expectedVersion: review.version }, 403);
+  const publication = await post("/:slug/publish", concrete + "/publish", { locale: key.locale, expectedVersion: review.version }, 200, reviewer) as { version: number; status: string };
+  assert.equal(publication.status, "published");
+  const client = new BarkApiClient(origin, author);
+  const article = await client.request("GET /v1/help-content/:slug", { params: { slug: key.slug }, query: { locale: key.locale } });
+  assert.equal(article.status, "published");
+  assert.equal(Object.hasOwn(article, "authorId"), false);
+  assert.equal(Object.hasOwn(article, "reviewerId"), false);
+  const search = await client.request("GET /v1/help-content/search", { query: { locale: key.locale, q: "token page" } });
+  assert.deepEqual(search.items.map(row => row.slug), [key.slug]);
+  await post("/:slug/delete", concrete + "/delete", { locale: key.locale, expectedVersion: publication.version });
+  await checkResponse("GET", path + "/:slug", await author(origin + concrete + "?locale=en", { method: "GET" }), 404);
+  assert.equal((await client.request("GET /v1/help-content/search", { query: { locale: key.locale, q: "token page" } })).total, 0);
+  for (const route of ROUTES.filter(route => route.helpContentScope && route.method === "POST")) {
+    assert.equal(operationFor(route.method, route.path)!["x-client"], "excluded");
   }
 });
 
@@ -856,6 +949,81 @@ test("notification acknowledgement returns a documented owned result and is natu
   assert.equal(operationFor("POST", path)?.["x-client"], "excluded", "read/draft client cannot author an acknowledgement");
 });
 
+test("market alert notice links its observed candle through actual inbox contract and disappears on source tombstone", async t => {
+  const local = watchlistsFixture();
+  const source = local.backend;
+  const owner = local.binding.ownerId;
+  const rule = syntheticWatchlistInput.rules[0]!;
+  const { asset, sourceId, unit } = rule;
+  const observation = (closedAt: number, numerator: string): MarketAlertObservation => ({
+    synthetic: true, asset, sourceId, unit, metric: "price", intervalSeconds: 60, closedAt,
+    value: { numerator, denominator: "1" },
+    sourceHref: `/v1/market/${asset.address}/candles?chain=${asset.chain}&interval=1m&commitment=finalized&from=${closedAt - 60}&to=${closedAt}`,
+  });
+  source.ingest(observation(now - 60, "9007199254740993"), now - 60);
+  const [fire] = source.ingest(observation(now, "9007199254740994"), now);
+  assert.ok(fire);
+  const notifications = new NotificationEngine({ synthetic: true, maxEntries: 10,
+    retentionSeconds: 300, dedupeWindowSeconds: 0 }, undefined, source);
+  notifications.setPreference(owner, { category: "market-alert", channel: "in-app", enabled: true });
+  notifications.ingestMarketAlert(fire, now);
+  const id = "synthetic-watchlist-notification-reader";
+  const keys = new KeyStore([{ id, hash: hashKey(token), prefix: "synthetic",
+    scopes: ["read"], label: "synthetic fixture only", createdAt: now, expiresAt: null }]);
+  const server = serverFor({ store: storeFor(t), keys, now: () => now,
+    notifications: { synthetic: true, backend: notifications, bind: key => key === id ? { userId: owner, canWrite: true } : null } });
+  const call = transport(server, token);
+  const page = await checkResponse("GET", "/notifications/inbox", await call(origin + "/notifications/inbox"), 200);
+  const client = new BarkApiClient(origin, call);
+  const read = await client.request("GET /notifications/inbox", {});
+  assert.deepEqual(read, page);
+  assert.equal(read.items.length, 1);
+  const item = read.items[0]!;
+  assert.equal(item.category, "market-alert");
+  assert.equal(item.href, fire.sourceHref);
+  assert.equal(item.body, fire.message);
+  assert.match(item.body, /observed/i);
+  assert.ok(!JSON.stringify(item).includes(owner));
+  source.privacyPort().tombstone(owner);
+  assert.deepEqual((await client.request("GET /notifications/inbox", {})).items, []);
+  const ackPath = "/notifications/inbox/:notificationId/ack";
+  await checkResponse("POST", ackPath, await call(origin + ackPath.replace(":notificationId", item.id), { method: "POST" }), 404);
+});
+
+test("watchlist contract: observed rule metadata; read client excludes mutations", async t => {
+  const local = watchlistsFixture();
+  const keys = new KeyStore([{
+    id: "synthetic-watchlist-key", hash: hashKey(token), prefix: "synthetic",
+    scopes: ["read"], label: "synthetic watchlist contract", createdAt: now, expiresAt: null,
+  }]);
+  const server = serverFor({ store: storeFor(t), keys, now: fixture.clock, watchlists: local.options("synthetic-watchlist-key") });
+  const call = transport(server, token);
+  const path = "/v1/alerts/watchlists";
+  const recordPath = path + "/:watchlistId";
+  const created = await checkResponse("POST", path + "/create", await call(origin + path + "/create", {
+    method: "POST", body: JSON.stringify(syntheticWatchlistInput),
+  }), 200) as { synthetic: true; id: string; assets: unknown[]; rules: { id: string; condition: unknown }[] };
+  assert.equal(created.synthetic, true);
+  assert.deepEqual(created.assets, syntheticWatchlistInput.assets);
+  assert.deepEqual(created.rules.map(rule => rule.condition), syntheticWatchlistInput.rules.map(rule => rule.condition));
+  const concrete = origin + path + "/" + created.id;
+  const updatedInput = { ...syntheticWatchlistInput, rules: syntheticWatchlistInput.rules.slice(0, 1) };
+  const updated = await checkResponse("POST", recordPath + "/update", await call(concrete + "/update", {
+    method: "POST", body: JSON.stringify(updatedInput),
+  }), 200) as typeof created;
+  assert.equal(updated.id, created.id);
+  assert.equal(updated.rules.length, 1);
+  assert.notEqual(updated.rules[0]?.id, created.rules[0]?.id);
+  const read = await checkResponse("GET", recordPath, await call(concrete), 200);
+  assert.deepEqual(read, updated);
+  assert.ok(!JSON.stringify(read).includes(local.binding.ownerId));
+  const deleted = await checkResponse("POST", recordPath + "/delete", await call(concrete + "/delete", { method: "POST" }), 200);
+  assert.deepEqual(deleted, { synthetic: true, deleted: true, id: created.id });
+  await checkResponse("GET", recordPath, await call(concrete), 404);
+  for (const endpoint of [path + "/create", recordPath + "/update", recordPath + "/delete"])
+    assert.equal(operationFor("POST", endpoint)?.["x-client"], "excluded");
+});
+
 test("webhook management contract reveals a secret once and keeps delivery configuration private", async t => {
   const local = webhooksFixture();
   const keys = new KeyStore([{
@@ -931,7 +1099,8 @@ test("client draft replay preserves exact decimal amounts and maps actual server
   const args = { body: draft.body, query: { mode: "paper" }, idempotencyKey: "synthetic-replay-key" } as const;
   const first = await client.request("POST /launchpad/projects", args);
   assert.ok(recorded);
-  await checkResponse("POST", "/launchpad/projects", recorded, 201);
+  const draftBody = await checkResponse("POST", "/launchpad/projects", recorded, 201);
+  verifyDocExamples("draft", [draftExample(recorded, draftBody)]);
   const replay = await client.request("POST /launchpad/projects", args);
   assert.deepEqual(replay, first);
   assert.equal(setup.drafts.history(projectId).length, 1);
@@ -974,7 +1143,8 @@ test("seeded ordinary request variations preserve every registered route contrac
   ];
   const tracking = walletTrackingFixture(now);
   const webhooks = webhooksFixture();
-  const reads = new Map<string, ReadCase>([...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases].map(value => [value.path, value]));
+  const watchlists = watchlistsFixture();
+  const reads = new Map<string, ReadCase>([...helpCases, ...rankingCases, ...legacy.cases, ...market.cases, ...social.cases, ...launchCases, ...r1Cases, ...r2Cases, ...notificationCases, ...webhookCases(webhooks), ...watchlistCases(watchlists), ...searchCases, ...trackingCases(tracking), ...moderationCases, ...creatorCases, ...supportCases].map(value => [value.path, value]));
   let requestNow = now;
   const wasMetrics = process.env.BARK_METRICS_ENABLED;
   process.env.BARK_METRICS_ENABLED = "1";
@@ -982,7 +1152,9 @@ test("seeded ordinary request variations preserve every registered route contrac
   try {
     server = serverFor({ store, ...legacy.options, now: () => requestNow, keys: social.keys, market: market.market, intel: market.intel,
       r1: r1Fixture(launchpad, social.keys), r2: r2Fixture(market, social),
-      notifications: notificationFixture(now).options("synthetic-system-key"), webhooks: webhooks.options("synthetic-system-key"),
+      notifications: notificationFixture(now).options("synthetic-system-key"), webhooks: webhooks.options("synthetic-system-key"), watchlists: watchlists.options("synthetic-system-key"),
+      rankings: rankingFixture().options("synthetic-system-key"),
+      helpContent: helpFixture().options("synthetic-system-key"),
       search: searchFixture(now).options("synthetic-system-key"),
       walletTracking: tracking.options("synthetic-system-key"),
       moderation: moderationOptions(social.social.backend, "synthetic-system-key"),
@@ -1025,7 +1197,7 @@ test("seeded ordinary request variations preserve every registered route contrac
   for (const [index, route] of ROUTES.entries()) {
     requestNow += route.rateLimit.windowSeconds;
     const read = reads.get(route.path);
-    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.webhookScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope) ? token : route.socialScope
+    const credential = read?.token ?? ((route.launchpadScope || route.r1Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.rankingScope || route.helpContentScope) ? token : route.socialScope
       ? social.cases[0]!.token : legacy.token);
     await fc.assert(fc.asyncProperty(variations, async sample => {
       const actualMethod = sample.registeredMethod ? route.method : "PUT";

@@ -30,3 +30,12 @@ test("the deepest pair wins, and malformed pairs are ignored", () => {
   assert.equal(deepestLiquidityUsd([{ liquidity: { usd: 10 } }, { liquidity: { usd: 90 } }, { liquidity: {} }]), 90);
   assert.equal(deepestLiquidityUsd([]), null);
 });
+
+test("liquidity alert localizes the observed text only", () => {
+  const observation = { previousUsd: 10_000, currentUsd: 1_000 };
+  const english = liquidityDropAlert("MintA", observation)!;
+  const swedish = liquidityDropAlert("MintA", observation, { locale: "sv" })!;
+  assert.equal(english.message, "MintA liquidity fell 90.0% (from 10000 to 1000 USD)");
+  assert.equal(swedish.message, "MintA likviditet föll 90,0 % (från 10000 till 1000 USD)");
+  assert.deepEqual({ ...swedish, message: english.message }, english);
+});

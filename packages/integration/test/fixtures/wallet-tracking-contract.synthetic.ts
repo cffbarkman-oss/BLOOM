@@ -1,5 +1,5 @@
 /** In-process synthetic tracking fixture with an explicit private principal. */
-import { WalletTrackingStore } from "@bark/wallet-tracking";
+import { PortfolioStore, WalletTrackingStore } from "@bark/wallet-tracking";
 import { createProgramRegistry, FixtureReplaySource, type FixtureEvent } from "@bark/projection";
 import { eventId } from "@bark/stream";
 import { encodeBase58 } from "@bark/solana";
@@ -23,8 +23,20 @@ export function walletTrackingFixture(now: number) {
     payload: { type: "launch", creatorAddress: trackingAddress },
   };
   backend.refresh(new FixtureReplaySource([observation]));
+  const quoteMint = encodeBase58(new Uint8Array(32).fill(20));
+  const unknownMint = encodeBase58(new Uint8Array(32).fill(21));
+  const portfolio = new PortfolioStore({ tracking: backend, quoteMint, quoteDecimals: 9, staleSeconds: 60 });
+  const common = { synthetic: true as const, chain: "solana-localnet" as const, source: "synthetic-contract-source" };
+  portfolio.observeBalance({ ...common, address: trackingAddress, mint: trackingAddress, decimals: 6,
+    amountBaseUnits: 9007199254740993123n, observedAt: now - 9 });
+  portfolio.observeBalance({ ...common, address: trackingAddress, mint: unknownMint, decimals: "unknown",
+    amountBaseUnits: 7n, observedAt: now - 9 });
+  const observedAt = now - 8;
+  portfolio.observePrice({ ...common, mint: trackingAddress, decimals: 6, quoteMint, quoteDecimals: 9,
+    observedAt, numerator: 1_000_000n, denominator: 1n, candleClosed: true });
+  portfolio.recordClose(binding.userId, record.id, { ...common, mint: trackingAddress, quoteMint, quoteDecimals: 9, closedAt: observedAt });
   function options(credentialId: string): WalletTrackingOptions {
-    return { synthetic, backend, bind: id => id === credentialId ? binding : null };
+    return { synthetic, backend, portfolio, bind: id => id === credentialId ? binding : null };
   }
-  return { synthetic, backend, binding, options, record };
+  return { synthetic, backend, binding, options, record, portfolio };
 }

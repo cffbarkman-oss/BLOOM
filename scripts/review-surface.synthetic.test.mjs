@@ -61,3 +61,14 @@ test("synthetic surface extracts alias writes and transport/parser sites without
   assert.ok(result.parsers.has("JSON.parse"));
   assert.ok(result.env.has("SYNTHETIC_NAME"));
 });
+
+test("surface inventory distinguishes optional workflow declarations", () => {
+  const after = renderSurface({
+    ...synthetic,
+    workflow: "          SYNTHETIC_AUTOMATIC: inert\n",
+    optionalWorkflow: "          SYNTHETIC_MANUAL: inert\n",
+  });
+  assert.match(after, /SYNTHETIC_AUTOMATIC.*\.github\/workflows\/ci\.yml/);
+  assert.match(after, /SYNTHETIC_MANUAL.*\.github\/workflows\/ci-optional\.yml/);
+  assert.throws(() => checkSurface(renderSurface(synthetic), after), /stale or missing/);
+});

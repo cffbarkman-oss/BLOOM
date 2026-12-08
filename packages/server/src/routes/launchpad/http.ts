@@ -1,3 +1,5 @@
+import { translate } from "@bark/i18n";
+import { localizeStoredError } from "../../localized-error.js";
 import type { IncomingMessage } from "node:http";
 import { apiError, isExhausted, mapRequestError, rateLimitHeaders, LAUNCHPAD_MODES, IDEMPOTENCY_KEY_HEADER,
   type ErrorCode, type RouteMatch, type LaunchpadMode } from "@bark/api";
@@ -48,20 +50,20 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
 
       const state = consumeWindow(match, identity ? principalSubject(identity.principalId) : null, now, req);
       headers = { ...headers, ...rateLimitHeaders(state) };
-      if (isExhausted(state)) return error(429, "rate_limited", "launchpad rate limit exceeded");
+      if (isExhausted(state)) return error(429, "rate_limited", translate("error.launchpad-rate-limit-exceeded"));
 
       if (!options || !identity || !account || mode === undefined)
-        return error(401, "unauthorized", "launchpad credential or account binding is missing or invalid");
+        return error(401, "unauthorized", translate("error.launchpad-credential-or-account-binding-is-missing-or-invalid"));
       if (!match.route.launchpadScope || !identity.scopes.includes(match.route.launchpadScope))
-        return error(403, "unauthorized", "required launchpad scope is missing");
+        return error(403, "unauthorized", translate("error.required-launchpad-scope-is-missing"));
       if (typeof account.id !== "string" || account.id.trim() === "" ||
           typeof identity.beneficiaryId !== "string" || identity.beneficiaryId.trim() === "" ||
           (account.mode === "event" && (typeof account.eventId !== "string" || account.eventId.trim() === "")))
-        return error(401, "unauthorized", "launchpad account binding is invalid");
+        return error(401, "unauthorized", translate("error.launchpad-account-binding-is-invalid"));
       if (match.invalidParams || (match.params.projectId !== undefined && match.params.projectId.trim() === ""))
-        return error(400, "bad_request", "invalid project id");
+        return error(400, "bad_request", translate("error.invalid-project-id"));
       if (url.searchParams.getAll("mode").length !== 1 || url.searchParams.get("mode") !== mode)
-        return error(400, "mode-mismatch", "one mode matching the authenticated account is required");
+        return error(400, "mode-mismatch", translate("error.one-mode-matching-the-authenticated-account-is-required"));
       const context: AccountContext = {
         account: account.mode === "event" ? { mode: account.mode, id: account.id, eventId: account.eventId }
           : { mode: account.mode, id: account.id },
@@ -79,17 +81,19 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
         const keys = req.headersDistinct[IDEMPOTENCY_KEY_HEADER.toLowerCase()];
         const key = keys?.[0];
         if (keys?.length !== 1 || key === undefined || !/^[!-~]{1,128}$/.test(key) || key.includes(","))
-          return error(400, "bad_request", "a single Idempotency-Key is required");
+          return error(400, "bad_request", translate("error.a-single-idempotency-key-is-required"));
         const draft = match.route.path === "/launchpad/projects" ? parseDraftInput(body) : undefined;
         if (!draft) validateFrontierBody(match.route.path, body);
         const namespacedKey = namespace(context.account, key);
         const hash = fingerprint(match.route.path, match.params.projectId, body);
-        const uncertain = () => error(409, "reconciliation-required", "an earlier outcome may be unknown; do not retry");
+        const uncertain = () => error(409, "reconciliation-required", translate("error.an-earlier-outcome-may-be-unknown-do-not-retry"));
+        const localizePending = (body: unknown) => localizeStoredError(body, "frontier-pending",
+          frontierPending(match.route.path, "en").message, frontierPending(match.route.path).message);
         if (uncertainKeys.has(namespacedKey)) return uncertain();
         try {
           const reservation = options.idempotency.begin(namespacedKey, hash);
           if (reservation.state === "pending") return uncertain();
-          if (reservation.state === "conflict") return error(409, "idempotency-conflict", "key already used for a different request");
+          if (reservation.state === "conflict") return error(409, "idempotency-conflict", translate("error.key-already-used-for-a-different-request"));
           if (reservation.state === "completed") {
             const saved = reservation.response;
             // The store is trusted to return only a prior HTTP result for this reservation;
@@ -98,7 +102,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
                 saved.body === null || !("mode" in saved.body) || saved.body.mode !== mode)
               throw new Error("invalid stored launchpad response");
             JSON.stringify(saved.body);
-            return reply(saved.status, saved.body);
+            return reply(saved.status, saved.status === 501 ? localizePending(saved.body) : saved.body);
           }
           let response: LaunchpadResponse;
           if (draft !== undefined) {
@@ -109,12 +113,12 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
             }
             response = reply(201, { mode, ...safeView(result, context) });
           } else {
-            const pending = frontierPending(match.route.path);
+            const pending = frontierPending(match.route.path, "en");
             response = error(pending.status, pending.code, pending.message);
           }
           JSON.stringify(response.body);
           options.idempotency.complete(namespacedKey, hash, { status: response.status, body: response.body });
-          return response;
+          return response.status === 501 ? reply(response.status, localizePending(response.body)) : response;
         } catch {
           // Reservation or response storage may have failed after a draft write. Never run it again.
           uncertainKeys.add(namespacedKey);
@@ -122,7 +126,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
         }
       }
       const result = await readLaunchpad(options.ports, context, match.route.path, match.params, url);
-      if (!result.record || !sameAccount(identity, result)) return error(404, "not_found", "record not found");
+      if (!result.record || !sameAccount(identity, result)) return error(404, "not_found", translate("error.record-not-found"));
       return reply(200, { mode, ...safeView(result, context, match.params.projectId) });
     } catch (cause) {
       if (cause instanceof LaunchpadInputError)

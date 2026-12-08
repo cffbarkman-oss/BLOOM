@@ -1,13 +1,17 @@
 # Recon / frontier package boundary
 
 The recon tree owns interfaces, evidence contracts and fail-closed stubs.
-The Astra workstream on `frontier/round3-2026-12` owns implementations in
+The Astra workstream on the shared round-3 branch owns implementations in
 `packages/frontier-*`, program crates in `programs/*` and application
-composition in `apps/*`. Sol and Astra alternate commits on this shared branch. This makes
+composition in `apps/*`. Sol and Astra alternate runner-owned prompt commits
+on this history (continued on `frontier/round3b-2026-12`). This makes
 dependency inversion explicit: an implementation consumes the recon
 contract, not the other way around. See the
 [design index and shared seams](frontier/README.md) and the
-[frontier TODO registry](frontier-todos.md).
+[frontier TODO registry](frontier-todos.md). The
+[architecture diagram and ADR index](architecture.md) distinguish
+dependency direction, edit scope, runtime fences and review gates.
+See [ADR 0005](adr/0005-frontier-package-boundary.md) for the original boundary.
 
 ## Source imports
 
@@ -105,6 +109,12 @@ classified using the new policy.
 
 ## Commit scope (round 3)
 
+[ADR 0011](adr/0011-per-package-protected-regions.md) extends the earlier
+function-scoped protection decision with per-package seals and independent
+runner authorization. [ADR 0009](adr/0009-self-referencing-registers.md)
+describes stable introducing-commit references; [ADR 0012](adr/0012-skip-records.md)
+preserves unsuccessful attempts separately from handoffs.
+
 Commits after the round-2 tip `d7704ce` in the checked range must have a
 recognized subject and consistent single Prompt trailer (runner status
 commits may omit the trailer). A missing, conflicting or duplicate
@@ -170,10 +180,12 @@ not independent review or permission for a money-moving path.
 
 ## Owner decisions
 
-The recon-owned `@bark/frontier` exports `FrontierGate` and
+[ADR 0010](adr/0010-recon-owner-decision-fence.md) records the round-3 denial
+contract. The recon-owned `@bark/frontier` exports `FrontierGate` and
 `OwnerDecision` types. The [decision register](frontier/decisions.json)
-records Q01–Q17 and N1–N9 as unanswered with unknown (`null`) source
-and date. `OwnerQuestionN` is the separate N-question union used alongside
+still contains Q01–Q17 and N1–N9 as unanswered runtime metadata with
+unknown (`null`) source and date. This is not a claim about the separate
+owner process decisions below. `OwnerQuestionN` is the separate N-question union used alongside
 the existing Q-only `FrontierQuestion` at the recon fence; the pinned
 frontier assumption seam is unchanged. An answered record must have an explicit source,
 date and unique `decisionId` in the register; `isAnswered` reports
@@ -191,15 +203,35 @@ caller pins its expected decision ID; pinning is necessary, not sufficient,
 and the current fence denies even a match pending independent G6 review
 and explicit implementation authorization. Recon does not implement
 decision contents or use assumptions; these remain frontier concerns.
-N8 and N9 remain questions for the owner only.
+The owner approved N8 and N9 on 5 December 2026, as recorded in the
+[assumption register](frontier/ASSUMPTIONS.md). N8 permits independent
+test-only checking by a different model, never production imports;
+N9 permits the AUD-044 unattributed label with high severity and
+unsellable status retained. Q01–Q17 and N1–N7 remain unanswered.
+Neither decision releases the runtime fence. Review process and limits
+are in [ADR 0014](adr/0014-author-split-reviews.md).
 
 The offline `recon-fence-sites` gate checks the generated
 [call-site register](frontier/recon-fences.md), including prospective
 sources. Regenerate it with `node scripts/recon-fence-sites.mjs --write`
-when adding a fence. S86 installs no protected runtime calls; A06c and
-A07c own those changes under their audit and path authorization.
+when adding a fence. S86 installed no protected runtime calls; subsequent A06c and A07c
+integrations are recorded under their audit and path authorization.
+Use the generated inventory for current call sites.
 No default is promoted to an owner answer, and no pending stub or TODO
 is discharged by adding the API.
+
+## Evidence lanes and review
+
+[ADR 0013](adr/0013-recorded-corpus-lane.md) keeps recorded third-party
+devnet observations separate from synthetic/localnet tests and
+Bark-controlled qualification. No mainnet or funded action is authorized.
+See [recorded corpus](recorded-corpus.md) for the partial external hold
+and missing native comparisons.
+
+The [runner protocol](runbooks/runner-commit-protocol.md) and
+[CI policy](ci.md) describe the offline checks and manual optional lanes.
+[Gate status](frontier/GATES.md), [review findings](audit/R3-OPEN.md)
+and [frontier status](frontier/STATUS.md) remain separate from CI evidence.
 
 ## Verification
 

@@ -82,6 +82,7 @@ interface RequestOptions {
   readonly body?: unknown;
   readonly key?: string;
   readonly token?: string;
+  readonly acceptLanguage?: string;
 }
 
 export type Wire<T> = T extends bigint ? string : T extends object ? { [K in keyof T]: Wire<T[K]> } : T;
@@ -130,6 +131,7 @@ export async function startMarket(options: HarnessOptions = {}) {
     },
     async request<T = ApiError>(path: string, requestOptions: RequestOptions = {}) {
       const headers = new Headers();
+      if (requestOptions.acceptLanguage !== undefined) headers.set("Accept-Language", requestOptions.acceptLanguage);
       if (requestOptions.token !== undefined) headers.set("Authorization", "Bearer " + requestOptions.token);
       if (requestOptions.key !== undefined) headers.set("Idempotency-Key", requestOptions.key);
       let body: string | undefined;

@@ -37,8 +37,8 @@
     },
     {
       "command": "node scripts/dependency-check.mjs --check",
-      "proves": "root and recon have no external runtime dependency or reverse implementation dependency; isolated frontier/app closure is subject to the licence gate",
-      "fails": "an external recon runtime dependency, a recon-to-implementation declaration, an undocumented recon dev dependency, or unresolved external closure"
+      "proves": "root and recon have no external runtime dependency or reverse implementation dependency; all frontier/app direct declarations and external dependency closures match the checked register and package licence findings are absent",
+      "fails": "an external recon runtime dependency, a recon-to-implementation declaration, an undocumented recon dev dependency, an unreachable or unresolved external dependency, an unresolved licence finding, or a stale frontier/app dependency register"
     },
     {
       "command": "node scripts/licence-check.mjs --check",
@@ -47,7 +47,7 @@
     },
     {
       "command": "node scripts/sbom.mjs",
-      "proves": "a local CycloneDX software bill of materials can be generated from the workspace and lockfile",
+      "proves": "a deterministic local CycloneDX software bill of materials records every locked npm component, registry integrity and workspace consumer attribution",
       "fails": "missing or inconsistent package metadata or dependency relationships"
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "command": "node --test --test-reporter=tap scripts/supply-chain.test.mjs scripts/sbom.test.mjs scripts/security-scan.synthetic.test.mjs",
-      "proves": "supply-chain gate regression cases detect synthetic invalid metadata, provenance, sources and secret-shaped inputs",
+      "proves": "supply-chain gate regression cases detect synthetic invalid metadata, registry integrity and source drift, licence findings, stale dependency register, SBOM attribution errors and secret-shaped inputs",
       "fails": "a regression in an offline security gate or its failure handling"
     },
     {
@@ -121,6 +121,16 @@
       "fails": "an untagged or unknown item, or a stale registry"
     },
     {
+      "command": "node scripts/test-todos.mjs --check",
+      "proves": "TODO test declarations have registered blocker references and responsible owners, and their generated inventory is current",
+      "fails": "a missing or unknown reference, missing ownership, or stale inventory"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/test-todos.synthetic.test.mjs scripts/flaky.synthetic.test.mjs",
+      "proves": "synthetic TODO inventory and shuffled-suite outcome detector regressions are exercised offline without repeated workspace runs",
+      "fails": "inventory validation, shuffled ordering, identity or outcome comparison regressions"
+    },
+    {
       "command": "node scripts/handoff-index.mjs --check",
       "proves": "the wave and hardening handoff index matches recorded prompt metadata, test counts, known STOP notes and skip attempts",
       "fails": "a stale or missing handoff index entry"
@@ -176,9 +186,9 @@
       "fails": "a stale audit summary, machine-specific reference or absent historical header"
     },
     {
-      "command": "node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs",
-      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate",
-      "fails": "a regression in a documentation generator or check mode or protected-region gate regression"
+      "command": "node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs",
+      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, gate summary coverage and keyless manual lane controls pin the offline CI contract",
+      "fails": "a regression in a documentation generator, protected-region gate, workflow schema, gate summary or optional lane control"
     },
     {
       "command": "node scripts/migrations-check.mjs",
@@ -242,8 +252,8 @@
     },
     {
       "command": "npm test",
-      "proves": "all registered workspace tests run offline (including system tests); explicit TODOs remain unverified",
-      "fails": "any behaviour change the tests pin"
+      "proves": "all registered workspace tests run offline (including system tests and the default synthetic gate mutation controls); explicit TODOs remain unverified",
+      "fails": "any behaviour change the tests pin, a missing mutation case, stale gate guide or a missed default negative control"
     },
     {
       "command": "node scripts/validator.mjs",
@@ -267,8 +277,8 @@
     },
     {
       "command": "node scripts/verify-index.mjs --check",
-      "proves": "CI delegates to the same local runner and this document describes every effective gate",
-      "fails": "CI commands diverge from the local runner entry point, an aggregate gate is duplicated, or its description drifts"
+      "proves": "parsed CI YAML pins independent required jobs, cached install, both Node versions, read-only optional lanes and exact artifact paths; CI delegates to the same local runner and this document describes every effective gate",
+      "fails": "unsafe YAML or workflow shape, missing or extra command, unsupported input or artifact, aggregate runner drift, duplicate gate, or stale documentation"
     },
     {
       "command": "node scripts/commands-doc.mjs --check",
@@ -294,6 +304,21 @@
       "command": "node --test --test-reporter=tap scripts/gen-api-client.synthetic.test.mjs",
       "proves": "offline generation covers the declared read operation methods and refuses drift",
       "fails": "a generated method or drift-check regression"
+    },
+    {
+      "command": "node scripts/gen-api-docs.mjs --check",
+      "proves": "the Markdown API reference accurately regenerates from the checked OpenAPI contract and synthetic contract-test examples",
+      "fails": "missing or stale reference, missing or invalid example provenance, or generation failure"
+    },
+    {
+      "command": "node scripts/gen-api-changelog.mjs --check",
+      "proves": "the comparator-generated API change inventory matches the local base and current OpenAPI contracts",
+      "fails": "missing base evidence, missing or stale generated inventory, or comparison failure"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/gen-api-docs.synthetic.test.mjs scripts/gen-api-changelog.synthetic.test.mjs scripts/api-docs-gate.synthetic.test.mjs",
+      "proves": "offline synthetic regressions cover reference generation, availability labels, compatibility classification, drift rejection and gate registration",
+      "fails": "a documentation generation, classification, provenance, drift or gate registration regression"
     },
     {
       "command": "node scripts/plan-check.mjs",
@@ -394,6 +419,16 @@
       "command": "node --test --test-reporter=tap scripts/slo.synthetic.test.mjs",
       "proves": "synthetic SLO compiler fixtures match emitted metric, route and view registries; deterministic rule and panel rendering, runbook coverage and drift detection are exercised in temporary test directories only; operational artifacts are blocked by scope",
       "fails": "a compiler validation, deterministic output, missing or stale test artifact rejection, or alert runbook coverage assertion fails"
+    },
+    {
+      "command": "node scripts/i18n-check.mjs --check",
+      "proves": "Both catalogues contain exactly the literal runtime message IDs, matching placeholder contracts and the Swedish draft marker.",
+      "fails": "A missing or unused message, dynamic ID, malformed template, draft marker or placeholder drift."
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/i18n-check.synthetic.test.mjs",
+      "proves": "Catalogue inventory recognizes static runtime calls and rejects hidden or dynamic message IDs.",
+      "fails": "A regression in the source inventory or catalogue gate."
     }
   ]
 }

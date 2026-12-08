@@ -135,6 +135,7 @@ interface RequestOptions {
   readonly body?: unknown;
   readonly key?: string;
   readonly token?: string | null;
+  readonly acceptLanguage?: string;
 }
 interface HarnessOptions {
   readonly scopes?: readonly LaunchpadScope[];
@@ -208,6 +209,7 @@ export async function startLaunchpad(options: HarnessOptions = {}) {
     },
     async request<T = WireBody>(path: string, requestOptions: RequestOptions = {}) {
       const headers = new Headers();
+      if (requestOptions.acceptLanguage !== undefined) headers.set("Accept-Language", requestOptions.acceptLanguage);
       if (requestOptions.token !== null) headers.set("Authorization", "Bearer " + (requestOptions.token ?? credential));
       if (requestOptions.key !== undefined) headers.set("Idempotency-Key", requestOptions.key);
       let body: string | undefined;

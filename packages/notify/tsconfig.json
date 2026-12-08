@@ -10,6 +10,7 @@
     { "path": "../alerts" },
     { "path": "../community" },
     { "path": "../compliance" },
+    { "path": "../i18n" },
     { "path": "../ledger" },
     { "path": "../lifecycle" },
     { "path": "../projection" },

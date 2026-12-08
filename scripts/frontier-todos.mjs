@@ -7,13 +7,14 @@
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 
 // Item identities from wave-2 FRONTIER-WORK.md (2026-12-04). Questions are
 // from both BLOCKING-QUESTIONS registers and the merged frontier design index.
 // F4 inherits Q01 via F2; F11 also has a Q01-dependent Block 0 quote site.
 // F13, F16 and F17 have no numbered blocking question assigned. F15 has
 // site-specific questions for paper/evidence and support payment roles.
-const ITEMS = new Map([
+export const ITEMS = new Map([
   ["F1", ["Configuration A curve engine", "Q01, Q03", "frontier/curve-engine-and-final-fill.md"]],
   ["F2", ["Final fill against real provider integers", "Q01", "frontier/curve-engine-and-final-fill.md"]],
   ["F3", ["Fee waterfall and consent enforcement", "Q03", "frontier/fees-and-consent.md"]],
@@ -135,4 +136,4 @@ function main() {
   return 0;
 }
 
-process.exitCode = main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main();

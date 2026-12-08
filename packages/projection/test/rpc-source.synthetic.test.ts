@@ -365,7 +365,25 @@ test("RPC refresh reattempts unavailable transaction observations and replaces c
   assert.deepEqual(source.status().gaps, []);
 });
 
-test("RPC retry backoff is bounded and the rate limit applies to every request, including retries", async () => {
+test("RPC retry backoff is bounded and the rate limit applies to every request, including retries", async t => {
+  // Drive the transport's timers and monotonic clock together. The former
+  // wall-clock lower bound depended on real timer resolution and host load.
+  // Assert both sides of each deadline: a dispatch one millisecond early or
+  // one millisecond late is now a deterministic failure.
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 0 });
+  t.mock.method(performance, "now", () => Date.now());
+  const settle = () => new Promise<void>(resolve => setImmediate(resolve));
+  const advance = async (ms: number) => {
+    t.mock.timers.tick(ms);
+    await settle();
+  };
+  // Verify settlement before awaiting a refresh: a broken extra virtual wait
+  // must fail the test, not hang waiting for a timer we will never advance.
+  function track(promise: Promise<void>) {
+    let settled = false;
+    void promise.then(() => { settled = true; }, () => { settled = true; });
+    return { promise, settled: () => settled };
+  }
   const starts: { method: string; at: number }[] = [];
   let reads = 0;
   const source = new RpcEventSource(options({
@@ -377,19 +395,33 @@ test("RPC retry backoff is bounded and the rate limit applies to every request, 
       return envelope(method === "getSlot" ? 10 : []);
     },
   }));
-  await source.refresh();
-  assert.deepEqual(starts.map(call => call.method), ["getSlot", "getSlot", "getSlot", "getSlot", "getSignaturesForAddress"]);
-  // Timers may run late under load; enforce lower bounds only. Small tolerance for dispatch time.
+  const refresh = track(source.refresh());
+  await settle();
+  assert.deepEqual(starts, [{ method: "getSlot", at: 0 }]);
   for (const [index, delay] of [8, 12, 12, 4].entries()) {
-    assert.ok(starts[index + 1]!.at - starts[index]!.at >= delay - 1);
+    await advance(delay - 1);
+    assert.equal(starts.length, index + 1, "must not dispatch before the deadline");
+    await advance(1);
+    assert.equal(starts.length, index + 2, "must dispatch at the bounded deadline");
+    assert.equal(starts[index + 1]!.at - starts[index]!.at, delay);
   }
+  assert.equal(refresh.settled(), true, "refresh must settle after the final dispatch");
+  await refresh.promise;
+  assert.deepEqual(starts.map(call => call.method), ["getSlot", "getSlot", "getSlot", "getSlot", "getSignaturesForAddress"]);
   assert.deepEqual(source.status().gaps, []);
   assert.equal(source.status().headSlot, 10);
   let attempts = 0;
   const permanentlyUnavailable = new RpcEventSource(options({
     maxAttempts: 2, fetchImpl: async () => { attempts++; return envelope("synthetic HTTP failure", 503); },
   }));
-  await permanentlyUnavailable.refresh();
+  const unavailable = track(permanentlyUnavailable.refresh());
+  await settle();
+  assert.equal(attempts, 1);
+  await advance(0);
+  assert.equal(attempts, 3); // retry getSlot and initial getSignaturesForAddress
+  await advance(0);
+  assert.equal(unavailable.settled(), true, "exhausted retries must settle within the attempt bound");
+  await unavailable.promise;
   assert.equal(attempts, 4); // two attempts per call, then explicit gaps
   assert.equal(permanentlyUnavailable.status().gaps.length, 2);
 });

@@ -1,5 +1,5 @@
 /** Offline read tools. Legacy CLI and money-moving entrypoints are not imported. */
-import { serializeJson } from "./commands/shared.js";
+import { serializeJson } from "./commands/shared.js"; import { terminalText, withoutAssurance } from "./format.js";
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import { lstatSync } from "node:fs";
 import { loadHarnessConfig, loadScenarios, openSeedReadModel, ReadDataError, runHarness, type SeedDataset } from "@bark/harness";
@@ -107,9 +107,9 @@ function discoveryGroup(project: SeedProject): string {
 type Cell = string | number | null | undefined;
 type Table = readonly (readonly Cell[])[];
 function cell(value: Cell): string {
-  const text = String(value ?? "unknown").replace(/[\u0000-\u001f\u007f-\u009f]/g, " ");
-  // No assurance language, even when it appears in an imported record identifier.
-  return /safe|verified/i.test(text.normalize("NFKC")) ? "[omitted]" : text;
+  const text = terminalText(String(value ?? "unknown").normalize("NFKC"));
+  // No assurance language, even in an imported record identifier; negated cautions ("unsafe", "not verified") stay visible.
+  return withoutAssurance(text);
 }
 function printTable(rows: Table): void {
   const sanitized = rows.map(row => row.map(cell));

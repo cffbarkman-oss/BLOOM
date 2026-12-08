@@ -1,8 +1,99 @@
-# Shipping this into Bark
+# Bark architecture
 
-> Wave-2 update: the original integration sketch and suggested next steps below are historical.
-> Superseded for current package boundaries and project status by the [workspace package graph](#current-workspace-package-graph),
-> [package index](package-index.md), and [state of the project](state-of-the-project.md).
+Round-3 consolidation (2026-12-07). Start with the current boundary diagram,
+[package graph](#current-workspace-package-graph),
+[state of the project](state-of-the-project.md) and
+[ADR history](#architecture-decisions). The original integration sketch
+is retained below the generated graph for historical context only.
+
+## Round-3 boundaries and gates
+
+The arrows between npm workspaces show permitted dependency direction,
+not transaction routing or an assertion that every indicated edge exists.
+The separate program boundary represents local test composition, not
+a production deployment or npm dependency. Dotted links show checks
+or evidence relationships.
+
+```mermaid
+flowchart TD
+    subgraph Workspaces["npm workspaces (strict TypeScript ESM)"]
+        App["apps/* — UI and API composition"]
+        Impl["packages/frontier-* — isolated implementations"]
+        Recon["Recon packages — read/reference contracts and stubs"]
+        Contract["@bark/frontier — shared recon contract and decision fence"]
+        App --> Impl
+        App --> Recon
+        Impl -->|"recon public index only"| Recon
+        Recon --> Contract
+        Impl --> Contract
+    end
+    Prog["programs/* — controller, settlement, wallet receipt"]
+    Impl -.->|"localnet/test composition"| Prog
+    Import["Static import and dependency boundary gate"]
+    Import -.-> Workspaces
+    Scope["Commit scope and per-region digest gates"]
+    Scope -.-> Workspaces
+    Scope -.-> Prog
+    Fence["Owner-decision and frontier profile/assumption fences"]
+    Fence -.-> Contract
+    Fence -.-> Impl
+    Evidence["Synthetic and localnet tests / recorded third-party reads"]
+    Workspaces -.-> Evidence
+    Prog -.-> Evidence
+    CI["Offline CI: build, types, suites, supply chain, provenance"]
+    Evidence -.-> CI
+    Review["Independent reviews + G1–G11 evidence and signers (open)"]
+    CI -.->|"test evidence only"| Review
+```
+
+- **Dependency direction:** recon cannot depend on implementation packages
+  or apps, even for types or development dependencies. Frontier can consume
+  the public recon index, not private internals. Apps are the composition
+  layer. Recon retains zero third-party runtime dependencies; isolated
+  frontier/app dependencies are still subject to supply-chain checks.
+  See the [boundary rules](frontier-boundary.md).
+- **Edit and provenance boundaries:** Sol/Astra prompt scopes and named
+  region/per-package seals are separate from dependency direction.
+  Runner authorization, exact digest records and parent-edge checks
+  govern protected changes; candidate declarations are not authority.
+  See the [runner protocol](runbooks/runner-commit-protocol.md).
+- **Runtime authority:** the recon decision fence and frontier profile
+  guards deny pending effects. Unanswered questions and explicit
+  assumptions remain distinct. Test profiles permit labelled synthetic
+  scenarios, not production authority. See [decisions and assumptions](frontier/ASSUMPTIONS.md).
+- **Verification:** offline [CI](ci.md) exercises build, types, unit,
+  system and E2E suites, plus dependency, lockfile, licence, secret,
+  source, recorded-fixture and other checks in the
+  [verification manifest](verification.md). Network and localnet work
+  is opt-in. Synthetic/localnet evidence and recorded third-party
+  observations are not Bark-controlled qualification.
+- **Review and release:** the [gate register](frontier/GATES.md) lists
+  all G1–G11 as open. [Review findings](audit/R3-OPEN.md) and
+  [frontier status](frontier/STATUS.md) track different evidence:
+  bounded independent finding verdicts versus prompt dispositions.
+  Passing repository checks does not sign any qualification gate.
+
+## Architecture decisions
+
+Earlier ADRs remain in force except for the scoped extensions documented
+in the round-3 records:
+
+| ADR | Decision |
+| --- | --- |
+| [0001](adr/0001-zero-runtime-dependencies.md) | Zero external runtime dependencies in recon |
+| [0002](adr/0002-bigint-base-units.md) | Bigint base units with denomination |
+| [0003](adr/0003-append-only-stores.md) | Append-only histories and replay |
+| [0004](adr/0004-fail-closed-frontier-stubs.md) | Fail-closed frontier stubs |
+| [0005](adr/0005-frontier-package-boundary.md) | Separate implementation packages |
+| [0006](adr/0006-function-scoped-protection.md) | Function-scoped protection |
+| [0007](adr/0007-f17-keep-pending-review.md) | Retained F17 review requirement |
+| [0008](adr/0008-opt-in-network-sources.md) | Off-by-default network ingestion |
+| [0009](adr/0009-self-referencing-registers.md) | Stable register provenance |
+| [0010](adr/0010-recon-owner-decision-fence.md) | Recon owner-decision fence |
+| [0011](adr/0011-per-package-protected-regions.md) | Per-package protected regions and authorization |
+| [0012](adr/0012-skip-records.md) | Skip records and STOP taxonomy |
+| [0013](adr/0013-recorded-corpus-lane.md) | Separate recorded corpus lane |
+| [0014](adr/0014-author-split-reviews.md) | Author-split independent review |
 
 ## Current workspace package graph
 
@@ -19,8 +110,8 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 
 | Workspace package | Dependencies | Optional dependencies | Peer dependencies | Dev dependencies |
 | --- | --- | --- | --- | --- |
-| [@bark/alerts](../packages/alerts/package.json) | — | — | — | — |
-| [@bark/api](../packages/api/package.json) | — | — | — | — |
+| [@bark/alerts](../packages/alerts/package.json) | [@bark/compliance](../packages/compliance/package.json), [@bark/i18n](../packages/i18n/package.json) | — | — | — |
+| [@bark/api](../packages/api/package.json) | [@bark/i18n](../packages/i18n/package.json) | — | — | — |
 | [@bark/api-client](../packages/api-client/package.json) | — | — | — | — |
 | [@bark/auth](../packages/auth/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | — |
 | [@bark/authenticity](../packages/authenticity/package.json) | [@bark/txbuilder](../packages/txbuilder/package.json) | — | — | — |
@@ -51,16 +142,17 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/frontier-solana](../packages/frontier-solana/package.json) | [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/projection](../packages/projection/package.json) | — | — | [@bark/txbuilder](../packages/txbuilder/package.json) |
 | [@bark/frontier-wallet](../packages/frontier-wallet/package.json) | [@bark/frontier-compliance](../packages/frontier-compliance/package.json), [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/server](../packages/server/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/harness](../packages/harness/package.json) | — | — | — | [@bark/api](../packages/api/package.json), [@bark/community](../packages/community/package.json), [@bark/curve](../packages/curve/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/paper](../packages/paper/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json), [@bark/runner](../packages/runner/package.json), [@bark/server](../packages/server/package.json), [@bark/support](../packages/support/package.json) |
+| [@bark/i18n](../packages/i18n/package.json) | — | — | — | — |
 | [@bark/indexer](../packages/indexer/package.json) | [@bark/stream](../packages/stream/package.json) | — | — | — |
-| [@bark/integration](../packages/integration/package.json) | [@bark/authenticity](../packages/authenticity/package.json), [@bark/bags](../packages/bags/package.json), [@bark/chart](../packages/chart/package.json), [@bark/indexer](../packages/indexer/package.json), [@bark/labels](../packages/labels/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/orders](../packages/orders/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/pumpfun](../packages/pumpfun/package.json), [@bark/pumpswap](../packages/pumpswap/package.json), [@bark/runner](../packages/runner/package.json), [@bark/solana](../packages/solana/package.json), [@bark/stream](../packages/stream/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/txbuilder](../packages/txbuilder/package.json), [@bark/venues](../packages/venues/package.json) | — | — | [@bark/api](../packages/api/package.json), [@bark/api-client](../packages/api-client/package.json), [@bark/auth](../packages/auth/package.json), [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/messaging](../packages/messaging/package.json), [@bark/notify](../packages/notify/package.json), [@bark/paper](../packages/paper/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json), [@bark/rpc](../packages/rpc/package.json), [@bark/search](../packages/search/package.json), [@bark/server](../packages/server/package.json), [@bark/support](../packages/support/package.json), [@bark/wallet-tracking](../packages/wallet-tracking/package.json), [@bark/webhooks](../packages/webhooks/package.json) |
+| [@bark/integration](../packages/integration/package.json) | [@bark/authenticity](../packages/authenticity/package.json), [@bark/bags](../packages/bags/package.json), [@bark/chart](../packages/chart/package.json), [@bark/indexer](../packages/indexer/package.json), [@bark/labels](../packages/labels/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/orders](../packages/orders/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/pumpfun](../packages/pumpfun/package.json), [@bark/pumpswap](../packages/pumpswap/package.json), [@bark/runner](../packages/runner/package.json), [@bark/solana](../packages/solana/package.json), [@bark/stream](../packages/stream/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/txbuilder](../packages/txbuilder/package.json), [@bark/venues](../packages/venues/package.json) | — | — | [@bark/alerts](../packages/alerts/package.json), [@bark/api](../packages/api/package.json), [@bark/api-client](../packages/api-client/package.json), [@bark/auth](../packages/auth/package.json), [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/messaging](../packages/messaging/package.json), [@bark/notify](../packages/notify/package.json), [@bark/paper](../packages/paper/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json), [@bark/rpc](../packages/rpc/package.json), [@bark/search](../packages/search/package.json), [@bark/server](../packages/server/package.json), [@bark/support](../packages/support/package.json), [@bark/wallet-tracking](../packages/wallet-tracking/package.json), [@bark/webhooks](../packages/webhooks/package.json) |
 | [@bark/labels](../packages/labels/package.json) | [@bark/telemetry](../packages/telemetry/package.json) | — | — | — |
 | [@bark/launch](../packages/launch/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | — |
 | [@bark/ledger](../packages/ledger/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/launch](../packages/launch/package.json), [@bark/project](../packages/project/package.json), [@bark/rewards](../packages/rewards/package.json) |
 | [@bark/lifecycle](../packages/lifecycle/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/project](../packages/project/package.json) |
-| [@bark/market](../packages/market/package.json) | [@bark/compliance](../packages/compliance/package.json) | — | — | [@bark/api](../packages/api/package.json), [@bark/chart](../packages/chart/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/solana](../packages/solana/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/venues](../packages/venues/package.json) |
+| [@bark/market](../packages/market/package.json) | [@bark/compliance](../packages/compliance/package.json) | — | — | [@bark/alerts](../packages/alerts/package.json), [@bark/api](../packages/api/package.json), [@bark/chart](../packages/chart/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/solana](../packages/solana/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/venues](../packages/venues/package.json) |
 | [@bark/market-intel](../packages/market-intel/package.json) | [@bark/solana](../packages/solana/package.json), [@bark/stream](../packages/stream/package.json) | — | — | — |
 | [@bark/messaging](../packages/messaging/package.json) | [@bark/api](../packages/api/package.json), [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
-| [@bark/notify](../packages/notify/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/projection](../packages/projection/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
+| [@bark/notify](../packages/notify/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/i18n](../packages/i18n/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/projection](../packages/projection/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
 | [@bark/orderentry](../packages/orderentry/package.json) | — | — | — | — |
 | [@bark/orders](../packages/orders/package.json) | — | — | — | — |
 | [@bark/paper](../packages/paper/package.json) | [@bark/frontier](../packages/frontier/package.json) | — | — | [@bark/execution](../packages/execution/package.json), [@bark/orderentry](../packages/orderentry/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/project](../packages/project/package.json), [@bark/rewards](../packages/rewards/package.json) |
@@ -75,7 +167,7 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/runner](../packages/runner/package.json) | [@bark/chart](../packages/chart/package.json), [@bark/indexer](../packages/indexer/package.json), [@bark/stream](../packages/stream/package.json), [@bark/telemetry](../packages/telemetry/package.json), [@bark/tokenpage](../packages/tokenpage/package.json) | — | — | — |
 | [@bark/search](../packages/search/package.json) | [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/market](../packages/market/package.json), [@bark/messaging](../packages/messaging/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json) | — | — | — |
 | [@bark/series](../packages/series/package.json) | — | — | — | — |
-| [@bark/server](../packages/server/package.json) | [@bark/api](../packages/api/package.json), [@bark/auth](../packages/auth/package.json), [@bark/chart](../packages/chart/package.json), [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/execution](../packages/execution/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/labels](../packages/labels/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/messaging](../packages/messaging/package.json), [@bark/notify](../packages/notify/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/runner](../packages/runner/package.json), [@bark/search](../packages/search/package.json), [@bark/stream](../packages/stream/package.json), [@bark/telemetry](../packages/telemetry/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/wallet-tracking](../packages/wallet-tracking/package.json), [@bark/webhooks](../packages/webhooks/package.json) | — | — | [@bark/evidence](../packages/evidence/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/paper](../packages/paper/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json) |
+| [@bark/server](../packages/server/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/api](../packages/api/package.json), [@bark/auth](../packages/auth/package.json), [@bark/chart](../packages/chart/package.json), [@bark/community](../packages/community/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/execution](../packages/execution/package.json), [@bark/frontier](../packages/frontier/package.json), [@bark/i18n](../packages/i18n/package.json), [@bark/labels](../packages/labels/package.json), [@bark/market-intel](../packages/market-intel/package.json), [@bark/messaging](../packages/messaging/package.json), [@bark/notify](../packages/notify/package.json), [@bark/paper](../packages/paper/package.json), [@bark/pnl](../packages/pnl/package.json), [@bark/runner](../packages/runner/package.json), [@bark/search](../packages/search/package.json), [@bark/stream](../packages/stream/package.json), [@bark/telemetry](../packages/telemetry/package.json), [@bark/tokenpage](../packages/tokenpage/package.json), [@bark/wallet-tracking](../packages/wallet-tracking/package.json), [@bark/webhooks](../packages/webhooks/package.json) | — | — | [@bark/evidence](../packages/evidence/package.json), [@bark/ledger](../packages/ledger/package.json), [@bark/lifecycle](../packages/lifecycle/package.json), [@bark/market](../packages/market/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json), [@bark/quote](../packages/quote/package.json) |
 | [@bark/simulate](../packages/simulate/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/solana](../packages/solana/package.json) | — | — | — | — |
 | [@bark/stream](../packages/stream/package.json) | [@bark/chart](../packages/chart/package.json) | — | — | — |
@@ -83,9 +175,9 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 | [@bark/telemetry](../packages/telemetry/package.json) | [@bark/api](../packages/api/package.json), [@bark/support](../packages/support/package.json) | — | — | — |
 | [@bark/tokenpage](../packages/tokenpage/package.json) | [@bark/chart](../packages/chart/package.json) | — | — | — |
 | [@bark/txbuilder](../packages/txbuilder/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
-| [@bark/venues](../packages/venues/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/venues](../packages/venues/package.json) | [@bark/frontier](../packages/frontier/package.json), [@bark/i18n](../packages/i18n/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/wallet](../packages/wallet/package.json) | [@bark/solana](../packages/solana/package.json) | — | — | — |
-| [@bark/wallet-tracking](../packages/wallet-tracking/package.json) | [@bark/api](../packages/api/package.json), [@bark/notify](../packages/notify/package.json), [@bark/projection](../packages/projection/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
+| [@bark/wallet-tracking](../packages/wallet-tracking/package.json) | [@bark/api](../packages/api/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/notify](../packages/notify/package.json), [@bark/projection](../packages/projection/package.json), [@bark/solana](../packages/solana/package.json) | — | — | — |
 | [@bark/web](../apps/web/package.json) | [@bark/api-client](../packages/api-client/package.json), [@bark/community](../packages/community/package.json), [@bark/evidence](../packages/evidence/package.json), [@bark/frontier-gates](../packages/frontier-gates/package.json), [@bark/market](../packages/market/package.json), [@bark/paper](../packages/paper/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json) | — | — | — |
 | [@bark/webhooks](../packages/webhooks/package.json) | [@bark/alerts](../packages/alerts/package.json), [@bark/compliance](../packages/compliance/package.json), [@bark/market](../packages/market/package.json), [@bark/notify](../packages/notify/package.json), [@bark/project](../packages/project/package.json), [@bark/projection](../packages/projection/package.json) | — | — | — |
 
@@ -93,7 +185,14 @@ This is a package graph, not a runtime call graph or production-readiness claim.
 
 ---
 
-## The short version
+## Historical integration sketch
+
+The following original notes predate the frontier boundary and round-3
+process. They are not current integration recommendations, selected
+economic policies, provider approvals or evidence of readiness. Consult
+the current diagram and registers above instead.
+
+### The short version
 
 Vendor the four packages into Bark's monorepo, keep the package boundaries, and keep the rule
 that only one layer talks to the network.
@@ -121,7 +220,7 @@ Two rules make the layering worth having:
 
 ---
 
-## Why zero dependencies
+### Why zero dependencies
 
 The solana package has no runtime dependencies at all; the rest depend only on each other.
 
@@ -134,7 +233,7 @@ those belong to the execution layer, not to the decoding layer.
 
 ---
 
-## The explainability contract
+### The explainability contract
 
 This is a product requirement expressed as an API shape.
 
@@ -161,7 +260,7 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ---
 
-## Where each package plugs in
+### Where each package plugs in
 
 **Launchpad service**
 
@@ -196,9 +295,11 @@ computes. A score with no factors is a vendor opinion wearing a percentage sign.
 
 ---
 
-## Testing strategy
+### Testing strategy
 
-The suite is offline and deterministic: **4122 tests, no network**.
+The current generated source declaration inventory is **4309 tests, no network**.
+It excludes standalone script tests; use the test runner for actual counts.
+The following original three-tier sketch is historical.
 
 Three tiers:
 
@@ -213,7 +314,7 @@ When the protocol changes, tier 2 fails first. That is the point.
 
 ---
 
-## Suggested next steps
+### Suggested next steps (historical)
 
 1. **Model rent in PnL.** Fees and rent are both deducted from a trader's balance; on the
    captured trade rent was 265,403 lamports against 35,897,834 of fees. Reconcile from balance

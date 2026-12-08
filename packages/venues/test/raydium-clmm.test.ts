@@ -14,12 +14,16 @@ test("a 1544-byte CLMM pool decodes at the struct offsets", () => {
   bytes[233] = 9;
   bytes[234] = 6;
   bytes[235] = 10;
-  bytes[397] = 0;
+  // CLAUDE-decoders-009: status is byte 389. Byte 397 is the first reward's state.
+  bytes[389] = 5;
+  bytes[397] = 3;
   const pool = decodeRaydiumClmmPool(bytes);
   assert.equal(pool.mintDecimals0, 9);
   assert.equal(pool.mintDecimals1, 6);
   assert.equal(pool.tickSpacing, 10);
-  assert.equal(pool.status, 0);
+  assert.equal(pool.status, 5);
+  bytes[389] = 0;
+  assert.equal(decodeRaydiumClmmPool(bytes).status, 0);
 });
 
 test("wrong discriminator and wrong length are refused", () => {

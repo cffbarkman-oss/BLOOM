@@ -1,6 +1,7 @@
 # State of the project
 
-Current wave-1 and wave-2 consolidation (2026-12-04). Start here, then use the
+Round-3 consolidation (2026-12-07), through S129 on the runner-selected
+continuation of the round-3 branch. Start here, then use the
 [handoff index](handoff/INDEX.md), [package reference](package-index.md),
 [architecture graph](architecture.md) and [verification index](verification.md) to navigate the evidence.
 The commands at the end check the generated inventory and run the offline suites.
@@ -11,50 +12,89 @@ Code written and tests passing are distinct from independent review and producti
 ## What this is
 
 A research map for a Solana-first trading and intelligence platform, plus the code implementing the
-parts of the map that run without a deployment: decoders, launch economics, an event pipeline, an HTTP
-surface with authentication, and an evaluation harness.
+reference and development-time parts of that map: decoders, launch
+contracts, an event pipeline, an HTTP surface and evaluation harness,
+isolated frontier implementations, local program crates and fixture UI.
 
 The map is `docs/research/bark-map.md` - **75 findings, 3,160 lines, 7 classes of evidence** (on-chain
 data, shipped bundles, vendor docs, provider pricing, papers, audit reports, hiring pages), and a
-coverage audit of all 33 targets. The code is **69 packages and 4122 tests**, all offline, including explicitly
-pending TODO tests. The test runner reports actual pass, TODO and failure counts. Pump.fun is a reference venue only;
+coverage audit of all 33 targets. The workspace inventory is **70 packages and 4309 tests**
+(source declarations, including the app and pending TODOs; not Rust crates
+or standalone script tests). Actual offline runtime registrations and
+pass, TODO and failure counts come from the test runner. Pump.fun is a reference venue only;
 the product decision Q01 remains undecided. The
 [frontier designs](frontier/README.md) are constraints, not approval to implement financial effects.
 
 ---
 
-## What has recorded evidence
+## Round-3 status and evidence boundaries
 
-These are limited-scope fixture, historical observation and offline composition results, not current live qualification.
+The round-3 workstream extends recon and frontier on the shared draft
+history, now continued on `frontier/round3b-2026-12`. This is a local
+revision description, not a claim that a hosted PR has been retargeted.
 
-| Claim | Evidence |
+| Area | Recorded progress | Remaining limits |
+| --- | --- | --- |
+| Process and scope | S83–S87 register consistency, Node matrix, granular seals, decision fence and skip records; S99 runner authorization hardening | Static boundaries are not runtime sandboxing or authorship authentication. |
+| Recon and read surface | S102–S125 compliance refusal hooks, read-model API/client, synthetic dev host, ingest/replay, reference SQL, retention/restore, metrics, server and community hardening, paper views, i18n and operator tools | No operational database, provider, data policy or production traffic qualification. See individual [handoffs](handoff/INDEX.md). |
+| Frontier implementations | Curve, fees, ledger, reconciliation, migration, wallet and compliance contracts; synthetic composition and localnet scenarios | Required independent/native and owner-selected configuration evidence remains open. [Frontier status](frontier/STATUS.md) records each attempt and limitations. |
+| Programs and app | Localnet controller/settlement/wallet-receipt work, build and authority packet, fixture read contracts and browser checks | Localnet is synthetic. Native custody, funded use, external security and human accessibility reviews remain open. See [A34–A38 handoffs](handoff/INDEX.md). |
+| Recorded data | [S101/A33 corpus](recorded-corpus.md): 423 third-party devnet observations in an external hold, none admitted to Git | All held rows lack reconstructable execution state; no bound quote/outcome pairs or Bark-controlled qualification. No candidate selected. |
+| Repository verification | S126 TODO tracking and flake probes, S127 gate controls, S128 SBOM, S129 split CI and report artifacts | Local checks are not hosted-run attestations, measured production SLOs or review. |
+
+The [architecture](architecture.md) and its round-3 ADRs describe the
+boundary and process decisions. [Gate requirements](frontier/GATES.md)
+remain open G1–G11. [Q01–Q17 and N1–N7](frontier/ASSUMPTIONS.md) remain
+unanswered. N8 authorizes a different model's test-only independent
+checker; N9 authorizes the bounded AUD-044 unattributed label with
+high severity and unsellable status retained. Neither releases any
+runtime fence. No mainnet, real funds or devnet sending is authorized.
+
+The preceding S129 [handoff](handoff/wave4-129-ci-workflow-artifacts.md)
+records 4,413 workspace registrations (4,266 pass, 147 TODO, 0 fail),
+90/90 system tests (included in workspace), 19/19 offline E2E steps and
+80/80 aggregate checks on Node 22. These are measured results for that
+revision, not the source declaration count above. See the current
+[handoff index](handoff/INDEX.md) for subsequent actual counts and
+[CI policy](ci.md) for the two-Node matrix and dispatch-only lanes.
+Separate the advisory performance observations from passing check status.
+
+## Historical and fixture evidence
+
+These retained earlier observations and offline results predate or span
+round 3. They are not new live runs or current qualification.
+
+| Limited observation | Evidence |
 | --- | --- |
-| Decoders reproduce captured mainnet trades | fixture tests; PumpSwap matches to one lamport |
-| A real RPC transaction decodes end to end | pump.fun and PumpSwap log parsing, truncation-tolerant |
-| One mint's history survives graduation | a curve trade and an AMM trade form one continuous candle series |
-| The graduation boundary is derived, not guessed | create-pool event to marker, tested on a real capture |
-| The read path composes | 154 legacy routes; 9 launchpad scaffold routes, 9 marketplace/listing routes, and 3 intelligence read routes against local fakes (financial effects denied); `scripts/e2e.mjs`, 19 steps, offline |
+| Decoder matches on historical captured trades | fixture tests; PumpSwap matches to one lamport |
+| Historical captured RPC transaction decoded end to end | pump.fun and PumpSwap log parsing, truncation-tolerant |
+| One captured mint history spans graduation | a curve trade and an AMM trade form one continuous candle series |
+| Graduation marker derived for a captured example | create-pool event to marker, tested on a real capture |
+| The read path composes | 173 legacy routes; 9 launchpad scaffold routes, 9 marketplace/listing routes, and 3 intelligence read routes against local fakes (financial effects denied); `scripts/e2e.mjs`, 19 steps, offline |
 | The partial detector matrix reproduces offline | committed signal cache and `docs/evidence/matrix-172.json`; scored against rule-based labels, not human ground truth |
-| The pipeline is operable | scheduler with backoff, health with lag, key-gated metrics, graceful shutdown |
-| Authentication is real | hashed keys, scopes, per-key windows, strict bearer parsing |
-| Fee, reserve and migration arithmetic is exact | splits sum to the whole; dust assigned explicitly |
-| One live hop works | a real getAccountInfo returned owner=Tokenkeg at 172 ms (2026-11-19) |
-| Live indexing works | 25 mainnet transactions from a public RPC, 8 trades decoded at 83 ms each, no API key (docs/live-indexing.md) |
-| The write path ran on chain | a launch executed on a local validator: mint owned by Tokenkeg, authority None, supply in the pool (docs/write-path.md) |
-| The read path ran live | serve.mjs + RPC fetcher for ~40s: 7 events stored and served, first route p50/p99 recorded (docs/live-serve.md) |
+| Pipeline reference features tested offline | scheduler with backoff, health with lag, key-gated metrics, graceful shutdown |
+| Authentication reference features | hashed keys, scopes, per-key windows, strict bearer parsing |
+| Fee, reserve and migration fixture identities | splits sum to the whole; dust assigned explicitly |
+| Historical read of an account | a real getAccountInfo returned owner=Tokenkeg at 172 ms (2026-11-19) |
+| Historical short indexing probe | 25 mainnet transactions from a public RPC, 8 trades decoded at 83 ms each, no API key (docs/live-indexing.md) |
+| Earlier synthetic local validator scenario | a launch executed on a local validator: mint owned by Tokenkeg, authority None, supply in the pool (docs/write-path.md) |
+| Historical short live read probe | serve.mjs + RPC fetcher for ~40s: 7 events stored and served, first route p50/p99 recorded (docs/live-serve.md) |
 
 ## What is assumed, not verified
 
-The authoritative list, with the blocker for each and the action that would settle it, is
-docs/unverified.json rendered by scripts/unverified.mjs and written into the CI run summary.
+The [unverified inventory](unverified.md) records the earlier research
+claims and their outstanding evidence. Round-3 qualification and review
+residuals are tracked separately in the registers below.
 
-1. **No provider key has been used.** Helius, Birdeye and Jupiter's execution path are implemented
-   against documentation and fixtures, so managed latency is measured at the edge only. Settled by one
-   key serving getTokenLargestAccounts.
-2. **Nothing has run under load or for days.** The server serves a file store, and its p50/p99 come from
-   one localhost run. Settled by a deployment receiving real traffic.
-3. **The honeypot classifier has not faced a funded wallet.** Settled by a sell simulation from a wallet
-   with rent, on a live cluster.
+1. **Managed provider qualification is absent.** Documentation, fixtures
+   and bounded observations do not establish an approved operational
+   source, availability or managed latency (Q01/Q09).
+2. **Production load and sustained operation are unverified.** Synthetic
+   performance budgets and ingest soak/replay tests give local evidence,
+   not production traffic or availability (Q08/Q09).
+3. **Funded-use sellability is unverified.** Local refusal and simulation
+   tests do not prove live execution. Unattributed errors remain high
+   severity and unsellable; external security qualification is required.
 4. **Detector scoring exists; real-world accuracy is still unverified.** The dataset has 282 rule-based
    labels (235 decidable, 47 unclear; 27 early rows lack capture times) across five sources. The
    2026-11-23 evening matrix supersedes the earlier 174-record snapshot: 172 of 235 decidable records
@@ -84,7 +124,17 @@ docs/unverified.json rendered by scripts/unverified.mjs and written into the CI 
 - **marketplace and community** - market, community, messaging, support, evidence
 - **surface** - tokenpage, embed, wallet, cli
 - **reporting and simulation** - pnl (including reference reporting), paper (simulated only)
+- **read products and support** - api-client, i18n, compliance, notify, search,
+  wallet-tracking, webhooks
 - **test** - harness, integration (the seams, tested together)
+- **frontier implementation** - frontier-gates, frontier-curve, frontier-fees,
+  frontier-ledger, frontier-reconcile, frontier-migration,
+  frontier-settlement, frontier-liquidity, frontier-localnet,
+  frontier-solana, frontier-wallet, frontier-compliance, frontier-e2e;
+  gated implementations and tests, no enabled production path
+- **programs** - bark-liquidity-controller, bark-settlement,
+  bark-wallet-receipt (separate crates, local development evidence)
+- **app** - web (synthetic fixture and read-model composition)
 
 The [package index](package-index.md) records each package's purpose, public entrypoints, source
 test declarations, frontier markers and ranked-item links. The [wave 1 hardening inventory](wave1-hardening.md)
@@ -99,25 +149,41 @@ is unknown/unavailable, never a measured zero or a safety claim.
 
 ## Where the remaining work is, routed
 
-The claim ledger splits the 25 ranked items into **11 built, 8 partial-code, 5 partial-deploy and
-1 partial-human** - by who can unblock them, not by difficulty.
+The [research claim ledger](claims.md) splits the 25 ranked items into **11 built, 8 partial-code, 5 partial-deploy and
+1 partial-human** - as historical ranked claims, not an independent release assessment.
 
-| Blocker | Items | Time once supplied |
-| --- | --- | --- |
-| one API key | managed data slice | hours |
-| a funded wallet | honeypot check at signing | hours |
-| a deployment | live fills, real latency, production indexer | days |
-| a legal decision | tokenised assets | - |
-| **engineering** | chart renderer UI, order-entry UI, wallet wiring, fee-route program | weeks |
-| **a person / data access** | blind 30-record human audit and score the remaining 63 decidable records | weeks |
+| Required evidence or decision | Work it conditions |
+| --- | --- |
+| Q01, Q02, Q03 and related owner decisions | Venue binding, wallet model, fee policy; no candidate or economics selected |
+| Q05, Q06, Q07, Q08, Q09 and other applicable questions | Retention, roles, eligibility, database/isolation and source policy; no automatic defaults |
+| Independent native, matched and deployment-specific evidence | Curve/fill, migration, custody, accounting, signing, delivery and calibration |
+| Independent external/human, counsel and owner review | Security, accessibility, risk comprehension, legal eligibility and final release |
+| Permitted historical-data access and human labels | Blind 30-record detector audit and the remaining 63 decidable records |
 
-A separately approved read-only deployment would produce Bark's own traffic p50/p99 and
-indexer lag. The production stack (Q08), independent review and unresolved audit/frontier
-work remain boundary conditions, not cleared by the offline checks.
+The [frontier TODO registry](frontier-todos.md), [test TODO inventory](test-todos.md)
+and [review registers](audit/R3-OPEN.md) route unresolved work to the
+applicable owners and evidence. No funded devnet signer is configured;
+the round-3 safety boundary permits only read-only devnet or synthetic
+localnet/simulation. No qualification activity is implied by this list.
 
 ---
 
 ## Open audit and frontier work
+
+Current navigation: [unresolved original audit findings](audit/OPEN.md),
+[round-3 and F13 review findings](audit/R3-OPEN.md),
+[frontier review gates](frontier/GATES.md), and
+[frontier TODOs](frontier-todos.md).
+The round-3 inventory distinguishes bounded model-reviewed closures,
+reopened findings and unresolved work. All G1–G11 remain open. The
+independent Sol reviews of Astra work (S89–S98), Astra review of Sol
+work (A27), and S100 closure review do not substitute for required
+human, external or owner approval. Author fixes pending review remain
+unresolved; later code cannot silently close a finding.
+
+The generated block below retains the earlier WAVE2/FIX status
+classifications, including conservative F16 residuals, rather than
+replacing the current unresolved and review registers.
 
 <!-- audit-status:start -->
 Generated inventory from [WAVE2-STATUS](audit/WAVE2-STATUS.md),
@@ -140,15 +206,18 @@ tracks the unresolved implementation boundaries and their source/test sites.
 ## Verify it yourself
 
 ~~~text
-npm run typecheck            # all 69 package projects
+npm run typecheck            # all 70 package projects
 npm run build                # compile the workspace
-npm test                     # 4122 tests; actual pass/TODO/failure counts in the runner summary
-npm run test:system          # the seams, 82 tests (included in npm test)
+npm test                     # 4309 tests in source inventory; actual runtime counts in runner summary
+npm run test:system          # the seams, 90 tests (included in npm test)
 node scripts/e2e.mjs         # 19 steps across all packages
 node scripts/claims.mjs      # the ledger: built/partial/prose
 node scripts/index.mjs --check  # package index and README table are current
 node scripts/counts.mjs --check # prose counts are current; regenerate with --write
 node scripts/handoff-index.mjs --check # historical prompt metadata and test counts
+node scripts/frontier-status.mjs --check # frontier attempts, limitations and skips
+node scripts/audit-status.mjs --check # unresolved original audit findings
+node scripts/r3-audit-status.mjs --check # unresolved review findings
 node scripts/arch-graph.mjs --check # workspace dependency graph
 node scripts/project-docs.mjs --check # audit inventory, portable frontier links, historical headers
 npm run check                # aggregate offline verification

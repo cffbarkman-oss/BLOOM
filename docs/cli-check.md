@@ -127,3 +127,14 @@ The harness also checks the backup help and a refusal when the expected checkpoi
 is absent. The CLI tests independently exercise create, verify and restore
 through the executable, with exact JSON success records, typed refusals, strict
 flags and explicit test-profile gating. See the [operator runbook](runbooks/backup-restore.md).
+
+
+## Offline repository diagnostics
+
+The harness checks the JSON keys and nonzero exit status of `doctor` and
+`status` on a deliberately empty synthetic repository. Dedicated CLI tests
+also exercise help, strict option parsing, missing records, synthetic labels
+and offline read-only behavior. The core tests use populated and malformed
+synthetic repository trees to exercise both the normal and refusal paths.
+Run the commands from the repository root; they inspect recorded local
+evidence, not a live deployment or an independent gate decision.

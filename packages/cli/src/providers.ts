@@ -44,8 +44,8 @@ export function renderOrder(order: JupiterV2Order, currentBlockHeight: bigint | 
 /** Renders GoPlus security as named factors, worst first. */
 export function renderRisk(security: TokenSecurity, factors: SecurityFactor[]): string {
   const lines: string[] = [];
-  lines.push("mint       " + security.mint);
-  lines.push("token      " + (security.symbol ?? "?") + " / " + (security.name ?? "?"));
+  lines.push("mint       " + terminalText(security.mint));
+  lines.push("token      " + terminalText(security.symbol ?? "?") + " / " + terminalText(security.name ?? "?"));
   lines.push("holders    " + (security.holderCount === null ? "n/a" : security.holderCount.toLocaleString("en-US")));
   lines.push("trusted    " + (security.trusted ? "yes" : "no"));
   lines.push("");
@@ -58,8 +58,11 @@ export function renderRisk(security: TokenSecurity, factors: SecurityFactor[]): 
   for (const factor of sorted) {
     const marker = factor.severity === null ? " ?" : factor.severity >= 0.8 ? "!!" : factor.severity > 0 ? " !" : "  ";
     const severity = factor.severity === null ? "n/a" : formatPercent(factor.severity, 0);
-    lines.push("  " + marker + " " + severity.padStart(4) + "  " + factor.label);
-    lines.push("        " + factor.detail);
+    lines.push("  " + marker + " " + severity.padStart(4) + "  " + terminalText(factor.label));
+    lines.push("        " + terminalText(factor.detail));
   }
   return lines.join(String.fromCharCode(10));
 }
+
+// Imported here so the protected renderOrder region at the head of this file stays byte-identical.
+import { terminalText } from "./format.js";

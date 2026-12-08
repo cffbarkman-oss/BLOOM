@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { assertFixtureEvent, type FixtureEvent } from "@bark/projection";
 import { LIFECYCLE_EVENT_TYPES, lifecycleEventId, type LoggedLifecycleEvent } from "@bark/lifecycle";
 import type { Case, CaseEntry } from "@bark/support";
+import { validateAbuseAssessment } from "@bark/community";
 import type { SocialRecord, SocialModerationRecord, SocialModerationAction, Appeal } from "@bark/community";
 import type { ClaimFact } from "@bark/ledger";
 import type { NotificationEvent } from "./types.js";
@@ -141,6 +142,12 @@ export function supportNotificationEvent(record: CaseEntry, snapshot: Pick<Case,
 export function socialNotificationEvent(record: SocialRecord, audience: SourceAudience): NotificationEvent | null {
   switch (record.kind) {
     case "post":
+      // Heuristic-held content is pending review, even if a stale host
+      // audience still names recipients. No notice is fabricated.
+      if (Object.hasOwn(record, "abuse")) {
+        try { validateAbuseAssessment(record.abuse); } catch { return null; }
+        if (record.abuse.reasons.length) return null;
+      }
       // Do not enumerate followers or infer the audience from a public visibility label.
       return event("social", [record.id], record.id, "social", record.post.authorId, record.at, audience,
         recipient => recipient !== record.post.authorId && record.post.visibility !== "private");

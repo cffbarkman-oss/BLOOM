@@ -15,11 +15,16 @@ import { BPS_DENOMINATOR, mulDivCeil, mulDivFloor } from "@bark/solana";
  *    the state before the swap, not after. Reconstructing a trade from what
  *    looked like post-state reserves inverted the direction of every delta.
  *
- * With both in place the model reproduces captured trades to the lamport:
- * a 345,679,455 lamport sell is predicted as 345,679,456, and a buy's 19,063,707
- * base units are predicted as 19,063,708. The invariant
- * base x effectiveQuote holds across consecutive events to within 0.00024%
- * (the residue is LP fees accumulating in the pool).
+ * With both in place the model reproduces the captured trades exactly: the
+ * sell's 8,415,430,628 gross lamports and the buy's 19,063,707 base units.
+ * The invariant base x effectiveQuote holds across consecutive events to
+ * within 0.00024% (the residue is LP fees accumulating in the pool).
+ *
+ * Rounding, pinned to those captures in the tests:
+ *   - what the trader receives floors: floor(in x reserveOut / (reserveIn + in)).
+ *     The pool keeps the remainder, so its product never shrinks by rounding.
+ *   - what the trader pays for an exact output rounds up (ceiling).
+ *   - every fee rounds up.
  *
  * The virtual reserve is **signed**: the captured buy's pool runs at -9,398,851,
  * i.e. slightly less depth than its token account holds.
@@ -77,6 +82,12 @@ export interface GrossSplit {
   net: bigint;
   fees: AmmFees;
   intoPool: bigint;
+  /**
+   * Input that is not charged. Fees are ceilings on the net amount, so not
+   * every input equals net + fees for a whole net; the shortfall stays with
+   * the payer. net + fees.total + unspent is always exactly the input.
+   */
+  unspent: bigint;
 }
 
 /**
@@ -85,23 +96,25 @@ export interface GrossSplit {
  * The buy side charges fees on the net amount. Verified on a live buy: the
  * user paid 37,575,185,568 lamports and the protocol fee was
  * ceil(37,462,797,176 x 5 bps) = 18,731,399 - on the net, not the gross.
+ *
+ * Returns the largest net whose fees still fit: net + fees(net) <= gross. No
+ * part is ever negative, and the parts plus `unspent` sum to the input. An
+ * input too small to carry any net amount is returned whole as `unspent`.
  */
 export function splitFromGross(gross: bigint, fees: AmmFeeConfig): GrossSplit {
-  const totalBps = BigInt(fees.lpFeeBps + fees.protocolFeeBps + fees.coinCreatorFeeBps);
-  const denominator = BPS_DENOMINATOR + totalBps;
-  let net = mulDivFloor(gross, BPS_DENOMINATOR, denominator);
-
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const split = splitAmmFees(net, fees);
-    const diff = gross - (net + split.total);
-    if (diff === 0n) {
-      return { net, fees: split, intoPool: net + split.lp };
-    }
-    net += diff;
+  if (gross < 0n) {
+    throw new RangeError("gross must be non-negative");
   }
-
-  const split = splitAmmFees(net, fees);
-  return { net, fees: split, intoPool: net + split.lp };
+  const totalBps = BigInt(fees.lpFeeBps + fees.protocolFeeBps + fees.coinCreatorFeeBps);
+  // Ceilings only add to the fees, so the answer is never above this estimate
+  // and is reached within a few single steps down.
+  let net = mulDivFloor(gross, BPS_DENOMINATOR, BPS_DENOMINATOR + totalBps);
+  let split = splitAmmFees(net, fees);
+  while (net > 0n && net + split.total > gross) {
+    net -= 1n;
+    split = splitAmmFees(net, fees);
+  }
+  return { net, fees: split, intoPool: net + split.lp, unspent: gross - net - split.total };
 }
 
 export interface AmmSellQuote {
@@ -117,7 +130,10 @@ export interface AmmSellQuote {
 }
 
 export interface AmmBuyQuote {
+  /** What the user is charged: net plus every fee. Never more than the amount offered. */
   userQuoteIn: bigint;
+  /** Offered quote that is not charged (see GrossSplit.unspent). */
+  unspentQuote: bigint;
   /** What the pool's quote balance absorbs: net + LP fee. */
   quoteIntoPool: bigint;
   /** What the curve priced against: net, after every fee. */
@@ -138,6 +154,23 @@ export function spotPrice(reserves: PoolReserves): number {
   return Number(effectiveQuote(reserves)) / Number(reserves.base);
 }
 
+/** Pricing needs base on one side and positive effective quote depth on the other. */
+function assertPriceable(reserves: PoolReserves): bigint {
+  const effQuote = effectiveQuote(reserves);
+  if (reserves.base <= 0n || effQuote <= 0n) {
+    throw new RangeError("Pool has no priceable depth");
+  }
+  return effQuote;
+}
+
+/**
+ * Quotes a sell of an exact base amount.
+ *
+ * Refuses a sell whose gross proceeds exceed the real quote reserve. Pricing
+ * runs on effective depth, but only the real reserve can be paid out. The
+ * comparison uses gross, the amount this model takes from the quote reserve;
+ * it does not rely on the pool keeping the LP fee to make a sell fillable.
+ */
 export function quoteSell(
   reserves: PoolReserves,
   baseIn: bigint,
@@ -146,16 +179,17 @@ export function quoteSell(
   if (baseIn < 0n) {
     throw new RangeError("baseIn must be non-negative");
   }
-  const effQuote = effectiveQuote(reserves);
-  const k = reserves.base * effQuote;
+  const effQuote = assertPriceable(reserves);
   const newBase = reserves.base + baseIn;
-  const newEffQuote = k / newBase;
-  const grossQuote = effQuote - newEffQuote;
+  const grossQuote = mulDivFloor(baseIn, effQuote, newBase);
+  if (grossQuote > reserves.quote) {
+    throw new RangeError("Sell would pay out more quote than the pool holds");
+  }
   const split = splitAmmFees(grossQuote, fees);
 
   const reservesAfter: PoolReserves = {
     base: newBase,
-    quote: newEffQuote - reserves.virtualQuote,
+    quote: reserves.quote - grossQuote,
     virtualQuote: reserves.virtualQuote,
   };
   const priceBefore = spotPrice(reserves);
@@ -173,6 +207,7 @@ export function quoteSell(
   };
 }
 
+/** Quotes a buy for a quote amount that includes every fee. */
 export function quoteBuy(
   reserves: PoolReserves,
   userQuoteIn: bigint,
@@ -181,24 +216,21 @@ export function quoteBuy(
   if (userQuoteIn < 0n) {
     throw new RangeError("userQuoteIn must be non-negative");
   }
+  const effQuote = assertPriceable(reserves);
   const grossSplit = splitFromGross(userQuoteIn, fees);
   const split = grossSplit.fees;
   const quoteIntoPool = grossSplit.intoPool;
 
   // Pricing runs on the NET amount; the pool still absorbs net + LP fee.
-  // Verified to one lamport on a captured buy: feeding the pre+LP amount
-  // instead overstates the output by exactly the LP fee rate (0.25%).
-  const effQuote = effectiveQuote(reserves);
-  const k = reserves.base * effQuote;
-  const newEffQuote = effQuote + grossSplit.net;
-  const newBase = k / newEffQuote;
-  const baseOut = reserves.base - newBase;
+  // Verified exactly on a captured buy: feeding the net+LP amount instead
+  // overstates the output by the LP fee rate (0.25%).
+  const baseOut = mulDivFloor(reserves.base, grossSplit.net, effQuote + grossSplit.net);
 
   // The pool absorbs net + LP fee, while the curve advanced by net. The
   // difference is booked against the virtual reserve, which is exactly how a
   // signed offset can carry retained fees.
   const reservesAfter: PoolReserves = {
-    base: newBase,
+    base: reserves.base - baseOut,
     quote: reserves.quote + quoteIntoPool,
     virtualQuote: reserves.virtualQuote - split.lp,
   };
@@ -206,7 +238,8 @@ export function quoteBuy(
   const priceAfter = spotPrice(reservesAfter);
 
   return {
-    userQuoteIn,
+    userQuoteIn: userQuoteIn - grossSplit.unspent,
+    unspentQuote: grossSplit.unspent,
     quoteIntoPool,
     netQuote: grossSplit.net,
     fees: split,
@@ -218,19 +251,26 @@ export function quoteBuy(
   };
 }
 
-/** Quote required to buy an exact base amount, fees included. */
+/**
+ * Quote required to buy an exact base amount, fees included.
+ *
+ * The inverse of quoteBuy: the smallest net amount the curve needs for
+ * `baseOut`, rounded up, plus the LP, protocol and creator fees on that net,
+ * each rounded up exactly as splitAmmFees charges them. Spending the result
+ * through quoteBuy returns at least `baseOut`; one unit less does not.
+ */
 export function quoteBuyForBase(
   reserves: PoolReserves,
   baseOut: bigint,
   fees: AmmFeeConfig = DEFAULT_AMM_FEES,
 ): bigint {
-  const effQuote = effectiveQuote(reserves);
-  const k = reserves.base * effQuote;
-  const newBase = reserves.base - baseOut;
-  if (newBase <= 0n) {
+  if (baseOut < 0n) {
+    throw new RangeError("baseOut must be non-negative");
+  }
+  const effQuote = assertPriceable(reserves);
+  if (baseOut >= reserves.base) {
     throw new RangeError("Cannot buy the entire pool");
   }
-  const intoPool = k / newBase + 1n - effQuote;
-  const feeBps = BigInt(fees.protocolFeeBps + fees.coinCreatorFeeBps);
-  return mulDivFloor(intoPool, BPS_DENOMINATOR, BPS_DENOMINATOR - feeBps) + 1n;
+  const net = mulDivCeil(baseOut, effQuote, reserves.base - baseOut);
+  return net + splitAmmFees(net, fees).total;
 }

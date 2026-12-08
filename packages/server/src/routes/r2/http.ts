@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { CompliancePendingError } from "@bark/compliance";
 import type { IncomingMessage } from "node:http";
 import { apiError, isExhausted, LAUNCHPAD_MODES, mapRequestError, rateLimitHeaders, R2_DEFAULT_FLAGS,
@@ -39,12 +40,12 @@ export function createR2Handler(keys: KeyStore | undefined, options: R2Options |
     const reply = (status: number, body: unknown): LaunchpadResponse => ({ status, body,
       headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    if (isExhausted(window)) return error(429, "rate_limited", "view rate limit exceeded");
+    if (isExhausted(window)) return error(429, "rate_limited", translate("error.view-rate-limit-exceeded"));
     if (!verified?.ok)
-      return verified?.reason === "insufficient-scope" ? error(403, "unauthorized", "required scope missing")
-        : error(401, "unauthorized", "credential missing or invalid");
+      return verified?.reason === "insufficient-scope" ? error(403, "unauthorized", translate("error.required-scope-missing"))
+        : error(401, "unauthorized", translate("error.credential-missing-or-invalid"));
     // TODO(frontier: F14): real-purpose data, provider admission and public feature approval.
-    if (options?.synthetic !== true) return error(501, "not_implemented", "synthetic R2 service not configured");
+    if (options?.synthetic !== true) return error(501, "not_implemented", translate("error.synthetic-r2-service-not-configured"));
     try {
       const path = match.route.path;
       if (match.route.method !== "GET" || match.invalidParams || !Object.values(match.params).every(identifier))
@@ -78,14 +79,14 @@ export function createR2Handler(keys: KeyStore | undefined, options: R2Options |
         default: throw new R2ReadError("not_found");
       }
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
       if (cause instanceof R2ReadError) {
         switch (cause.code) {
-          case "not_implemented": return error(501, cause.code, "view capability not configured");
-          case "not_found": return error(404, cause.code, "record not available");
-          case "unauthorized": return error(403, cause.code, "view grant missing or invalid");
-          case "mode-mismatch": return error(400, cause.code, "mode does not match view binding");
-          case "bad_request": return error(400, cause.code, "invalid view request");
+          case "not_implemented": return error(501, cause.code, translate("error.view-capability-not-configured"));
+          case "not_found": return error(404, cause.code, translate("error.record-not-available"));
+          case "unauthorized": return error(403, cause.code, translate("error.view-grant-missing-or-invalid"));
+          case "mode-mismatch": return error(400, cause.code, translate("error.mode-does-not-match-view-binding"));
+          case "bad_request": return error(400, cause.code, translate("error.invalid-view-request"));
         }
       }
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);

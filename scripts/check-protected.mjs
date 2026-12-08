@@ -215,10 +215,12 @@ function approvalIn(markdown, approval) {
 
 // Validate both forms of approval against the introducing parent edges, not
 // merely against the presence of a commit object.
-export function approvalIntroducesDigest({ root, approval, entry, paths, commit, parents }) {
+export function approvalIntroducesDigest({ root, approval, entry, paths, commit, parents, mergedOnto = [] }) {
   if (commit === undefined) {
     if (approval.commit === "self") {
-      ({ commit, parents } = resolveSelfRow(root, CHANGES, markdown => approvalIn(markdown, approval)));
+      // Merge-aware: a row that a merge carried in resolves to the commit
+      // inside the merged side that added it (see register-self-row.mjs).
+      ({ commit, parents, mergedOnto } = resolveSelfRow(root, CHANGES, markdown => approvalIn(markdown, approval)));
     } else {
       const record = registerGit(root, ["show", "-s", "--format=%H%x00%P", approval.commit]).toString("ascii").trim().split("\0");
       if (record.length !== 2) throw new Error("invalid approval commit record");
@@ -232,7 +234,15 @@ export function approvalIntroducesDigest({ root, approval, entry, paths, commit,
     if (!entry.selector) return historicalWholeHash(root, entry.path, revision);
     return historicalRegionHash(root, entry, revision);
   };
-  return at(commit) === approval.hash && parents.every(parent => at(parent) !== approval.hash);
+  // The recorded digest must also be new to every branch the row was merged
+  // onto. Otherwise a merge could deliver a late row for an edit which that
+  // branch already had. A region whose file does not exist there (history
+  // imported under a merge) cannot have the digest; anything else unreadable
+  // still throws and fails closed.
+  const lacksDigest = revision =>
+    (Boolean(entry.selector) && readGitFile(root, revision, entry.file) === null) || at(revision) !== approval.hash;
+  return at(commit) === approval.hash && parents.every(parent => at(parent) !== approval.hash) &&
+    mergedOnto.every(lacksDigest);
 }
 
 export function checkProtected({ root, registry, findings, paths, approvals, commitExists,
@@ -338,10 +348,25 @@ function isAncestor(root, commit, head) {
 // every additional approval must use the self-reference convention.
 export function legacyApprovalPolicy(root, round2Tip = BARK_ROUND2_TIP) {
   if (!isAncestor(root, round2Tip, "HEAD")) return () => true; // isolated synthetic Git history
-  const migrations = registerGit(root, ["log", "--first-parent", "--reverse", "--format=%H",
-    round2Tip + "..HEAD", "--", REGISTRY]).toString("ascii").trim().split("\n").filter(Boolean);
-  if (!migrations.length) return approval => isAncestor(root, approval.commit, round2Tip);
-  const migration = migrations[0];
+  // The migration is the oldest registry change after round 2 on the
+  // first-parent history. If that change is a merge whose first parent has no
+  // registry at all (history imported under a merge commit), the registry came
+  // in through the one other parent that has it: continue the same lookup
+  // there. Any other merge is not followed and fails the trailer check below.
+  let migration;
+  for (let tip = "HEAD"; ;) {
+    const [oldest] = registerGit(root, ["log", "--first-parent", "--reverse", "--format=%H",
+      round2Tip + ".." + tip, "--", REGISTRY]).toString("ascii").trim().split("\n").filter(Boolean);
+    if (!oldest) return approval => isAncestor(root, approval.commit, round2Tip);
+    migration = oldest;
+    const parents = registerGit(root, ["show", "-s", "--format=%P", oldest]).toString("ascii").trim().split(" ").filter(Boolean);
+    if (parents.length < 2 || readGitFile(root, parents[0], REGISTRY) !== null) break;
+    const carriers = parents.slice(1).filter(parent => readGitFile(root, parent, REGISTRY) !== null);
+    if (carriers.length !== 1 || !isAncestor(root, round2Tip, carriers[0])) {
+      throw new Error("cannot identify S85 protected-region migration");
+    }
+    [tip] = carriers;
+  }
   const prompt = registerGit(root, ["show", "-s", "--format=%(trailers:key=Prompt,valueonly,unfold=true)",
     migration]).toString("ascii").trim();
   if (prompt !== "wave4-85") throw new Error("cannot identify S85 protected-region migration");

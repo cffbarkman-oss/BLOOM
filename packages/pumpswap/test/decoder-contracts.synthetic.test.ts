@@ -44,7 +44,7 @@ describe("synthetic PumpSwap decoder contracts", () => {
   it("keeps missing invocation context distinct from a decoded swap", () => {
     const log = "Program data: " + Buffer.from(fromHex(AMM_CAPTURE.sellEventHex)).toString("base64");
     // Synthetic pool registry: no assertion about a current venue account.
-    const options = { mintForPool: (pool: string) => pool === AMM_CAPTURE.pool ? "synthetic-mint" : undefined };
+    const options = { mintsForPool: (pool: string) => pool === AMM_CAPTURE.pool ? { baseMint: "synthetic-mint", quoteMint: "synthetic-quote" } : undefined };
     const parsed = decodePumpswapTransaction({ meta: { err: null, logMessages: syntheticAmmTrace.frame(log) } }, options);
     assert.equal(parsed.trades.length, 1);
     const unframed = decodePumpswapTransaction({ meta: { err: null, logMessages: [log] } }, options);

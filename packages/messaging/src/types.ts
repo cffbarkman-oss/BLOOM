@@ -1,4 +1,4 @@
-import type { CommunityIdentity, MarkupNode } from "@bark/community";
+import type { AbuseAssessment, AbusePolicy, Appeal, CommunityIdentity, MarkupNode } from "@bark/community";
 import type { Eligibility, RoomGate } from "./gates.js";
 
 export type RoomInput = RoomGate & { readonly title: string };
@@ -97,12 +97,25 @@ export interface MessagingOptions {
   readonly relationship: (identity: CommunityIdentity, peerId: string) => "friends" | "others" | "blocked" | "unknown";
   readonly eligibility: (room: Room, identity: CommunityIdentity, now: number) => Eligibility;
   readonly moderation?: (messageId: string) => boolean;
+  /** Optional per-request view of the same moderation decisions as
+   * `moderation`, read once for a whole list instead of once per message.
+   * Requires `moderation` for single-message checks. */
+  readonly moderationSnapshot?: () => (messageId: string) => boolean;
+  /** Trusted synthetic-only room-abuse policy; never a client setting.
+   * Missing account creation evidence is treated conservatively as unknown. */
+  readonly abuse?: AbusePolicy;
+  readonly accountCreatedAt?: (principalId: string) => number | null;
   /** Constructor-time trusted wiring; never part of the client service surface. */
   readonly captureModerationPort?: (port: MessageModerationPort) => void;
 }
 
 interface EventBase { readonly id: string; readonly at: number }
 interface ActorEvent extends EventBase { readonly actorId: string }
+interface AbuseWriteMetadata {
+  readonly synthetic: true;
+  readonly accountCreatedAt: number | null;
+  readonly assessment: AbuseAssessment;
+}
 
 /** Trusted raw journal, not the message feed or a staff export. */
 export type MessagingRecord =
@@ -111,7 +124,10 @@ export type MessagingRecord =
   | (ActorEvent & { readonly kind: "conversation"; readonly conversation: Conversation })
   | (ActorEvent & { readonly kind: "request"; readonly request: MessageRequest })
   | (ActorEvent & { readonly kind: "request-decision"; readonly request: MessageRequest; readonly conversation: Conversation | null })
-  | (ActorEvent & { readonly kind: "sent" | "edited"; readonly message: Message; readonly original: string })
-  | (ActorEvent & { readonly kind: "reverted"; readonly messageId: string; readonly targetRevision: number })
-  | (ActorEvent & { readonly kind: "deleted" | "restored"; readonly messageId: string })
+  | (ActorEvent & { readonly kind: "sent" | "edited"; readonly message: Message; readonly original: string; readonly abuse?: AbuseWriteMetadata })
+  | (ActorEvent & { readonly kind: "reverted"; readonly messageId: string; readonly targetRevision: number; readonly abuse?: AbuseWriteMetadata })
+  | (ActorEvent & { readonly kind: "restored"; readonly messageId: string; readonly abuse?: AbuseWriteMetadata })
+  | (ActorEvent & { readonly kind: "deleted"; readonly messageId: string })
+  | (ActorEvent & { readonly kind: "abuse-throttled"; readonly roomId: string; readonly assessment: AbuseAssessment })
+  | (ActorEvent & { readonly kind: "abuse-appeal"; readonly messageId: string; readonly appeal: Appeal })
   | (EventBase & { readonly kind: "expired"; readonly messageId: string });

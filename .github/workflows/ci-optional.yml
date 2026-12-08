@@ -1,0 +1,122 @@
+name: CI optional
+
+on:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: Select one optional lane
+        required: true
+        type: choice
+        options: [localnet, capture, drift]
+      program:
+        description: Public devnet program address for capture
+        required: false
+        type: string
+      signature:
+        description: Public devnet transaction signature for capture
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  localnet:
+    if: ${{ inputs.lane == 'localnet' }}
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: node scripts/lockfile-check.mjs
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/ci-optional.mjs localnet
+        env:
+          BARK_LOCALNET: "1"
+          BARK_FRONTIER_PROFILE: test
+
+  capture:
+    if: ${{ inputs.lane == 'capture' }}
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: node scripts/lockfile-check.mjs
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/ci-optional.mjs capture
+        env:
+          BARK_CAPTURE_ENABLED: "1"
+          BARK_RPC_URL: https://api.devnet.solana.com
+          BARK_CAPTURE_PROGRAM: ${{ inputs.program }}
+          BARK_CAPTURE_SIGNATURE: ${{ inputs.signature }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture-devnet
+          path: dist/ci-capture/devnet/*.recorded.json
+          if-no-files-found: error
+          retention-days: 7
+
+  drift:
+    if: ${{ inputs.lane == 'drift' }}
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: node scripts/lockfile-check.mjs
+      - run: npm ci
+      - run: npm run build
+      - run: mkdir -p dist && node scripts/program-drift.mjs > dist/program-drift.json
+        env:
+          BARK_DRIFT_ENABLED: "1"
+          BARK_DRIFT_DEVNET_RPC_URL: https://api.devnet.solana.com
+          BARK_MAINNET_READ: "0"
+          BARK_DRIFT_MAINNET_READ: "0"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program-drift-devnet
+          path: dist/program-drift.json
+          if-no-files-found: error
+          retention-days: 7

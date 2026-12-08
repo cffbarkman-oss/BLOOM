@@ -75,6 +75,21 @@ function compareSize(a: bigint, b: bigint): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+// The same conservative rule as reporting-cost.ts: only the wrapped native mint implies a precision.
+const NATIVE_SOL_MINT = "So11111111111111111111111111111111111111112";
+
+/**
+ * The quote identity of a fill is the pair (quoteMint, quoteDecimals); quote amounts can be netted
+ * or summed only inside one identity. An absent mint is an identity of its own and never matches a
+ * known mint. An unobserved precision (absent or null) never matches an observed one, except that
+ * the native mint establishes 9.
+ */
+function quoteIdentity(fill: Fill): string {
+  const decimals = fill.quoteDecimals ?? (fill.quoteMint === NATIVE_SOL_MINT ? 9 : null);
+  // The precision is the text after the last "|", so no mint spelling can forge another identity.
+  return (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|" + (decimals ?? "unobserved");
+}
+
 /**
  * Numeric positions order observations before any provisional tie break. Occurrence ordinals
  * are authoritative only within a shared transaction and source (checked separately).
@@ -124,6 +139,9 @@ function hasKnownOrder(a: Fill, b: Fill): boolean {
  * use timestamps and chain order within each timestamp. Unresolved ties get a deterministic fallback
  * for reproducible estimates, not evidence of chronology. Timestamp fallback is provisional
  * if it reverses known slot/transaction/occurrence order, or leaves order within a slot unknown.
+ *
+ * Fills quoted in more than one denomination are refused: cost in one asset cannot be subtracted
+ * from proceeds in another, and no conversion is attempted here.
  */
 export function computePosition(fills: Fill[], wallet: string, mint: string): Position {
   const relevant = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint);
@@ -141,6 +159,13 @@ export function computePosition(fills: Fill[], wallet: string, mint: string): Po
     if (fill.baseSize <= 0n) throw new PnlError("fill " + fill.id + " has a non-positive size");
     if (fill.quoteSize < 0n) throw new PnlError("fill " + fill.id + " has a negative quote amount");
     if (fill.quoteMint === "unknown") throw new PnlError("fill " + fill.id + " has an unknown quote denomination");
+  }
+  // One position has one unit. A result netted across quote assets would be a number in no unit,
+  // so it is refused like an unknown denomination, not returned with a flag.
+  const mixed = relevant.find((fill) => quoteIdentity(fill) !== quoteIdentity(relevant[0]!));
+  if (mixed !== undefined) {
+    throw new PnlError("fill " + mixed.id + " has a different quote denomination from fill " + relevant[0]!.id
+      + "; mixed quote denominations cannot be netted into one position");
   }
   const useSlots = relevant.every((fill) => isOrdinal(fill.slot));
   relevant.sort((a, b) => (useSlots ? 0 : a.at - b.at) || compareChainOrder(a, b) || compareProvisional(a, b));
@@ -238,6 +263,9 @@ export interface Portfolio {
  *
  * A mint with no price is reported as unvalued rather than valued at zero: a portfolio that silently
  * prices an asset at nothing will happily report a total loss.
+ *
+ * The totals are single numbers, so the wallet's fills must share one quote denomination. A wallet
+ * whose mints are quoted in different assets is refused instead of summed into a total in no unit.
  */
 export function portfolio(
   fills: Fill[],
@@ -246,6 +274,12 @@ export function portfolio(
 ): Portfolio {
   const mints = [...new Set(fills.filter((fill) => fill.wallet === wallet).map((fill) => fill.mint))].sort();
   const positions = mints.map((mint) => computePosition(fills, wallet, mint));
+  const first = fills.find((fill) => fill.wallet === wallet);
+  if (first !== undefined
+    && fills.some((fill) => fill.wallet === wallet && quoteIdentity(fill) !== quoteIdentity(first))) {
+    throw new PnlError("portfolio for " + wallet + " spans more than one quote denomination;"
+      + " its totals cannot be summed as one unit");
+  }
   let realized = 0n;
   let unrealized = 0n;
   const unvalued: string[] = [];

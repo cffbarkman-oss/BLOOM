@@ -1,10 +1,10 @@
 # Notification backend (synthetic only)
 
 `@bark/notify` is a private, local fixture backend for activity and status
-notifications. It is independent of the existing `@bark/alerts` market-rule
-engine: an alert rule match is not evidence of notification delivery, and
-legacy market alerts can contain trade-size observations that must not enter
-this content pipeline. The notification service reuses the existing safe
+notifications. The existing legacy transaction alert engine remains separate:
+a rule match is not evidence of notification delivery, and legacy trade-size
+observations must not enter this content pipeline. S118 adds an explicitly
+bound synthetic observed-market rule source, described below. The notification service reuses the existing safe
 webhook preview boundary, not legacy network senders.
 
 ## Configuration and boundaries
@@ -42,8 +42,8 @@ separate future work.
 Construct `NotificationEngine(parseNotificationConfig(config))` explicitly.
 The host may set a `Preference` for each `(userId, category, channel)` cell,
 then feed the normalized event adapters into `ingest(event, nowSeconds)`.
-There are seven categories (`launch`, `lifecycle`, `claims`, `social`, `support`,
-`moderation`, `wallet-activity`) and four channels (`in-app`, `email`, `push`, `webhook`). Missing
+There are eight categories (`launch`, `lifecycle`, `claims`, `social`, `support`,
+`moderation`, `wallet-activity`, `market-alert`) and four channels (`in-app`, `email`, `push`, `webhook`). Missing
 preferences are not opt-in. A preference's optional quiet window uses an IANA
 zone and local `HH:mm` endpoints; a daily digest uses one local delivery slot
 rather than aggregating or dropping individual message rows. Quiet hours can
@@ -51,6 +51,18 @@ postpone the digest slot. Spring-forward gaps resolve to the first valid
 minute after the gap; a repeated fall-back interval remains quiet from its
 first start through its last end. A digest uses its first occurrence on a
 repeated day. The model schedules **visibility/intents only**.
+
+The optional fourth constructor argument, `localeForRecipient(userId)`, is a
+trusted host lookup of the recipient's saved language preference. Server-owned
+title/body copy is rendered from stable message IDs in English or Swedish at
+synthetic notification intake. Regional tags such as `sv-SE` select Swedish;
+a missing, unsupported or unavailable preference defaults to English. The
+initiating request's language is not inherited by fanout recipients. Copy on
+already retained rows is immutable when language preferences change, just like
+other intake-time preferences. No new recipient identification or delivery
+authorization is inferred from a locale, and email/push/webhook intent rows
+remain disabled. Swedish catalogue copy is machine-drafted pending human
+review.
 
 | Normalized source | Notice eligibility | Content/link |
 | --- | --- | --- |
@@ -61,6 +73,7 @@ repeated day. The model schedules **visibility/intents only**.
 | Synthetic social journal | Host-filtered audience; visible activity or relevant relationship record | Actor/author profile view |
 | Synthetic moderation journal | Exact action/appeal association, affected principal only | Own moderation view |
 | Synthetic wallet activity | Default-off feature, current owned tracking generation and explicit user opt-in | Generic in-app notice, private tracking list |
+| Synthetic observed market alert (S118) | Explicit binding to the actual current owned market-rule firing and per-channel opt-in | Neutral observed-data status and relative candle/project source link |
 
 Source adapters accept a trusted synthetic `SourceAudience` bound to the
 source record. They do not enumerate followers, accounts, holders or wallet
@@ -79,6 +92,47 @@ single-process in-memory model, not a crash/restart or multi-worker durability
 guarantee (Q08). Disabling a cell cancels its pending intents, not past visible
 history. This is not approved erasure or legal retention behavior (Q05).
 
+## Observed market alerts
+
+The host may explicitly construct
+`NotificationEngine(config, walletAccess, marketAlerts)` with an actual
+`MarketAlertService` instance. Missing binding means no market notices,
+even with a saved preference. Supply actual retained firings through
+`ingestMarketAlert(fire, nowSeconds)`. A host-supplied generic event
+claiming the category must also resolve to the same current owned firing.
+The copy says “observed” and uses the canonical relative source link:
+the closed candle's read API (including its chain, time window and
+commitment), project/holders read, or the linked last known observation for
+a stale rule. Neither arbitrary message text, caller URLs nor asset
+recommendations enter the notice. The recipient's language affects only the
+localized inbox/email/push copy of the qualified firing; its retained identity,
+canonical English message and separate S117 occurrence receipt are unchanged.
+
+The in-app category and disabled email/push intents reuse normal
+per-recipient/per-rule/per-channel deduplication, retention, quiet hours and
+digest slots. Deleting or replacing a rule, a privacy tombstone, or loss of
+the retained firing's identity withdraws its visible and pending copies
+before reads and acknowledgements. Other users' items are unaffected.
+
+The opt-in market webhook channel instead admits a separate synthetic
+occurrence receipt for S117. It does **not** consume the disabled outbox.
+On intake, the user must have a current enabled immediate webhook preference
+and the current delivery time must be outside quiet hours. Intake suppressed
+by missing opt-in, quiet hours or daily digest is not revived by replay.
+The separate [webhook worker](webhooks.md) checks the original receipt,
+source access, current preference and current time at each attempt, including
+retries. A quiet/digest-disallowed attempt is cancelled, not deferred.
+This is only an opt-in synthetic process composition using an explicitly
+bound worker, not a notification scheduler or live delivery channel.
+
+Core watchlist exports/deletion use the S74 privacy adapter; revocation of
+the source withdraws derived market notices/receipts when
+local notification state is accessed. Notification preferences and bounded
+replay bookkeeping remain subject to the separate notifications privacy
+inventory and retention policy. No real-data processing, approved erasure,
+receiver deletion or durable recovery is claimed. All new market intake,
+opt-in and webhook publication stay Q05-gated outside the test profile.
+
 ## HTTP
 
 With `ServerOptions.notifications` explicitly configured (`synthetic: true`,
@@ -96,5 +150,6 @@ Unconfigured service returns 501, invalid credentials 401, missing grants
 Responses are no-store and use existing route windows. A cursor is only a
 page position, not authorization; an expired position restarts the own inbox
 page. The standalone read/draft client supports inbox reads only. The wallet category cannot create external intents and rechecks current
-tracking membership for inbox reads and acknowledgements. The outbox
+tracking membership for inbox reads and acknowledgements. Market items
+recheck current firing access and publication scope. The outbox
 has no HTTP route, destination configuration or delivery/dequeue operation.

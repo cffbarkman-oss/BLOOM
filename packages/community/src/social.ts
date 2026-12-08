@@ -3,13 +3,16 @@ import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, paginate } from "@bark/api";
 import { CompliancePendingError, reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
-import { requireRead } from "./moderation.js";
+import { assertTime, requireRead } from "./moderation.js";
+import { assertReason } from "./moderation-rules.js";
+import { assessAbuse, parseAbusePolicy, validateAbuseAssessment, abuseMetrics, abuseReviewExport,
+  pendingAbuseAppeal, type AbuseAssessment, type AbuseEvidence, type AbusePolicy, type AbusePrior } from "./abuse.js";
 import { conservativeContentDecision } from "./policy.js";
 import type { PageOptions } from "./queries.js";
 import { FileCommunityRepository, InMemoryCommunityRepository } from "./repository.js";
 import type { CommunityRepository } from "./repository.js";
 import { allowedHttpsUrl, InvalidContent, sanitize, validateAllowedHosts } from "./sanitize.js";
-import type { CommunityIdentity, MarkupNode } from "./types.js";
+import type { Appeal, AppealRecord, CommunityIdentity, MarkupNode } from "./types.js";
 import type { Follow, Friendship, FriendshipAction, Post, PrivacySettings, Profile, ProfileData, ProfileInput, SocialEditInput,
   SocialFeedKind, SocialLink, SocialPostInput, SocialRecord, SocialTarget, SocialVisibility, Visibility } from "./social-types.js";
 
@@ -23,6 +26,7 @@ const privateSettings: PrivacySettings = Object.freeze({
 const visibilities: readonly Visibility[] = ["public", "followers", "friends", "private"];
 const defaults: SocialVisibility = { isHidden: () => false };
 type Preference = Extract<SocialRecord, { kind: "preference" }>;
+type Hold = { readonly postId: string; readonly authorId: string; readonly evidence: AbuseEvidence };
 
 interface State {
   profiles: Map<string, ProfileData>;
@@ -31,6 +35,9 @@ interface State {
   friendships: Map<string, Friendship>;
   preferences: Map<string, Preference>;
   posts: Map<string, Post[]>;
+  holds: Map<string, Hold>;
+  abuseAppeals: Map<string, AppealRecord>;
+  guarded: boolean;
   lastAt: number;
 }
 
@@ -222,7 +229,7 @@ function transitionFriendship(s: State, actor: string, target: string, action: F
 function replay(records: readonly SocialRecord[]): State {
   const state: State = {
     profiles: new Map(), wallets: new Map(), follows: new Map(), friendships: new Map(),
-    preferences: new Map(), posts: new Map(), lastAt: 0,
+    preferences: new Map(), posts: new Map(), holds: new Map(), abuseAppeals: new Map(), guarded: false, lastAt: 0,
   };
   const ids = new Set<string>();
   for (const record of records) {
@@ -280,7 +287,7 @@ function replay(records: readonly SocialRecord[]): State {
       }
       case "post": {
         const { post, original } = record;
-        if (!state.profiles.has(post.authorId)) denied();
+        if (!state.profiles.has(post.authorId) || state.holds.has(post.id)) denied();
         const history = state.posts.get(post.id) ?? [];
         const prior = history.at(-1);
         const hosts = historicalHosts(post.content);
@@ -288,7 +295,33 @@ function replay(records: readonly SocialRecord[]): State {
           : postData(post.authorId, post.id, { kind: post.kind, text: original, link: post.link,
             evidenceReferences: post.evidenceReferences, visibility: post.visibility }, record.at, hosts, false);
         canonical = { ...base, kind: "post", post: next, original };
+        if (Object.hasOwn(record, "abuse")) {
+          const assessment = record.abuse;
+          validateAbuseAssessment(assessment);
+          // Room-only rate reasons cannot occur on a social thread. Even
+          // clean assessments mark adoption of the guard in this journal.
+          if (assessment.retryAfterSeconds !== null) invalid();
+          canonical = { ...canonical, abuse: assessment };
+          state.guarded = true;
+          if (assessment.reasons.length) state.holds.set(post.id, { postId: post.id, authorId: post.authorId,
+            evidence: { synthetic: true, id: record.id, at: record.at, assessment, appeal: "unfiled" } });
+        } else if (state.guarded) invalid();
         state.posts.set(post.id, [...history, next]);
+        break;
+      }
+      case "abuse-appeal": {
+        const { appeal } = record;
+        fields(appeal, ["id", "actionId", "appellantId", "reason", "createdAt"]);
+        identifier(appeal.id); identifier(appeal.actionId); identifier(appeal.appellantId);
+        assertReason(appeal.reason); assertTime(appeal.createdAt);
+        const held = [...state.holds.values()].find(item => item.evidence.id === appeal.actionId);
+        if (!held || record.id !== appeal.id || appeal.createdAt !== record.at ||
+            appeal.createdAt < held.evidence.at || held.authorId !== appeal.appellantId ||
+            held.evidence.appeal !== "unfiled") denied();
+        const evidence = pendingAbuseAppeal(held.evidence);
+        state.holds.set(held.postId, { ...held, evidence });
+        state.abuseAppeals.set(appeal.id, { state: "pending", appeal });
+        canonical = { ...base, kind: "abuse-appeal", synthetic: true, appeal };
         break;
       }
       default: return invalid();
@@ -302,6 +335,8 @@ export interface SocialOptions {
   /** Local synthetic structurally allowed hosts. No link safety or reputation verdict. */
   readonly allowedHosts?: readonly string[];
   readonly moderation?: SocialVisibility;
+  /** Explicit synthetic, host-owned parameters; Q04/Q07 policy remains pending. */
+  readonly abuse?: AbusePolicy;
 }
 
 /** Opaque list scope ties cursors to a principal and feed namespace, not a snapshot. */
@@ -314,12 +349,14 @@ export function socialFeedScope(viewerId: string, kind: SocialFeedKind, targetId
 export class SocialService {
   private readonly hosts: readonly string[];
   private readonly moderation: SocialVisibility;
+  private readonly abuse?: AbusePolicy;
   private writeFailed = false;
   constructor(private readonly repository: CommunityRepository<SocialRecord>, private readonly clock: () => number, options: SocialOptions = {}) {
     const hosts = options.allowedHosts ?? [];
     validateAllowedHosts(hosts);
     this.hosts = Object.freeze([...hosts]);
     this.moderation = options.moderation ?? defaults;
+    this.abuse = options.abuse === undefined ? undefined : parseAbusePolicy(options.abuse);
     this.state(); // refuse malformed historical state before serving reads
   }
 
@@ -385,8 +422,61 @@ export class SocialService {
   private postVisible(s: State, viewer: string, post: Post): boolean {
     // Historic structurally valid records remain replayable. Policy-held
     // revisions, like moderated revisions, cannot appear in a normal view.
-    return this.visible(s, viewer, post.authorId, post.visibility) && this.moderation.isHidden({ kind: "post", id: post.id }) === false &&
+    return !s.holds.has(post.id) && this.visible(s, viewer, post.authorId, post.visibility) && this.moderation.isHidden({ kind: "post", id: post.id }) === false &&
       contentAllowed(post.content, this.hosts);
+  }
+  private assess(s: State, post: Post): AbuseAssessment | undefined {
+    if (!this.abuse) {
+      if (s.guarded) return denied();
+      return undefined;
+    }
+    const policy = this.abuse;
+    const horizon = Math.max(policy.windowSeconds, policy.duplicateWindowSeconds);
+    const prior: AbusePrior[] = [];
+    for (const history of s.posts.values()) {
+      const current = history.at(-1)!;
+      if (current.id !== post.id && current.link.kind === post.link.kind && current.link.id === post.link.id &&
+          post.updatedAt - current.updatedAt < horizon && this.postVisible(s, post.authorId, current)) {
+        prior.push({ authorId: current.authorId, at: current.updatedAt, content: current.content, accountCreatedAt: null });
+      }
+    }
+    return assessAbuse({ now: post.updatedAt, authorId: post.authorId, accountCreatedAt: null,
+      prior, content: post.content, room: false }, policy);
+  }
+  private evidence(s: State): AbuseEvidence[] {
+    return [...s.holds.values()].map(item => item.evidence);
+  }
+  /** Trusted moderation queue, not a public feed or an automatic verdict. */
+  abuseMetrics(identity: CommunityIdentity) {
+    return abuseMetrics(identity, this.evidence(this.state()));
+  }
+  abuseReviewExport(identity: CommunityIdentity) {
+    return abuseReviewExport(identity, this.evidence(this.state()));
+  }
+  /** Only the affected owner can access their hold references and appeal state. */
+  ownAbuseHolds(identity: CommunityIdentity): readonly { readonly postId: string; readonly evidence: AbuseEvidence }[] {
+    const owner = this.actor(identity);
+    requireReconCompliance("privacy");
+    return structuredClone([...this.state().holds.values()].filter(item => item.authorId === owner)
+      .map(({ postId, evidence }) => ({ postId, evidence })));
+  }
+  ownAbuseAppeals(identity: CommunityIdentity): readonly AppealRecord[] {
+    const owner = this.actor(identity);
+    requireReconCompliance("privacy");
+    return structuredClone([...this.state().abuseAppeals.values()].filter(item => item.appeal.appellantId === owner));
+  }
+  /** Q07: only pending intake; do not manufacture a moderator action,
+   * reviewer assignment, adjudication or release of a heuristic hold. */
+  appealAbuse(identity: CommunityIdentity, id: string, holdId: string, reason: string): AppealRecord {
+    const owner = this.actor(identity);
+    requireReconCompliance("privacy");
+    identifier(id); identifier(holdId); assertReason(reason);
+    const s = this.state(), base = this.base(s);
+    const held = [...s.holds.values()].find(item => item.evidence.id === holdId);
+    if (!held || held.authorId !== owner || held.evidence.appeal !== "unfiled") return denied();
+    const appeal: Appeal = { id, actionId: holdId, appellantId: owner, reason, createdAt: base.at };
+    this.append({ id, at: base.at, kind: "abuse-appeal", synthetic: true, appeal });
+    return { state: "pending", appeal };
   }
   upsertProfile(identity: CommunityIdentity, input: ProfileInput): Profile {
     const owner = this.actor(identity), s = this.state();
@@ -496,7 +586,8 @@ export class SocialService {
     if (!s.profiles.has(authorId) || this.moderation.isPostingRestricted?.(authorId) === true) denied();
     const post = postData(authorId, "social-post-" + randomUUID(), input, base.at, this.hosts);
     requireReconCompliance("publication");
-    this.append({ ...base, kind: "post", post, original: input.text }, true);
+    const abuse = this.assess(s, post);
+    this.append({ ...base, kind: "post", post, original: input.text, ...(abuse ? { abuse } : {}) }, true);
     return structuredClone(post);
   }
 
@@ -504,11 +595,12 @@ export class SocialService {
     const authorId = this.actor(identity), s = this.state();
     identifier(postId);
     const previous = s.posts.get(postId)?.at(-1);
-    if (!previous || previous.authorId !== authorId || this.moderation.isPostingRestricted?.(authorId) === true) return denied();
+    if (!previous || previous.authorId !== authorId || s.holds.has(postId) || this.moderation.isPostingRestricted?.(authorId) === true) return denied();
     const base = this.base(s);
     const post = editData(previous, input, base.at, this.hosts);
     requireReconCompliance("publication");
-    this.append({ ...base, kind: "post", post, original: input.text }, true);
+    const abuse = this.assess(s, post);
+    this.append({ ...base, kind: "post", post, original: input.text, ...(abuse ? { abuse } : {}) }, true);
     return structuredClone(post);
   }
 
@@ -578,7 +670,9 @@ export class SocialService {
     identifier(target.id);
     const s = this.state();
     if (target.kind === "profile") return structuredClone(s.profiles.get(target.id)?.bio ?? null);
-    if (target.kind === "post") return structuredClone(s.posts.get(target.id)?.at(-1)?.content ?? null);
+    // The heuristic queue's evidence does not grant a new raw-content
+    // inspection or extend an earlier manual report to a held revision.
+    if (target.kind === "post") return s.holds.has(target.id) ? null : structuredClone(s.posts.get(target.id)?.at(-1)?.content ?? null);
     return invalid();
   }
 

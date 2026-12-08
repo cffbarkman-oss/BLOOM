@@ -33,6 +33,7 @@
     "@bark/venues": "0.1.0",
     "@bark/chart": "0.1.0",
     "@bark/pnl": "0.1.0",
-    "@bark/solana": "0.1.0"
+    "@bark/solana": "0.1.0",
+    "@bark/alerts": "0.1.0"
   }
 }

@@ -106,7 +106,7 @@ describe("synthetic PumpSwap layout drift", () => {
       meta: { err: null, fee: 0, preBalances: [], postBalances: [], logMessages },
       transaction: { message: { accountKeys: [], instructions: [] }, signatures: ["synthetic-signature"] },
     };
-    const normalized = decodePumpswapTransaction(tx, { mintForPool: () => fixture.address.toString() });
+    const normalized = decodePumpswapTransaction(tx, { mintsForPool: () => ({ baseMint: fixture.address.toString(), quoteMint: "So11111111111111111111111111111111111111112" }) });
     const parsed = parseAmmTransaction(tx);
     for (const swaps of [normalized.trades, parsed.swaps]) {
       assert.deepEqual(swaps.map(swap => swap.side), ["sell", "buy"]);

@@ -19,7 +19,14 @@ async function commandPnlcard(args: Args): Promise<void> {
       fail("pnlcard: no observed fills for this wallet; quote denomination unavailable", 2);
     }
     const unit = "quote units (" + quote.mint + "; precision " + (quote.decimals ?? "unknown") + ")";
-    const card = renderPnlCard(portfolio(fills, cardWallet), { unit });
+    // This command has no price source, so it passes no prices: held mints stay unvalued, the card
+    // shows unrealized PnL as unknown, and the same is said here in words.
+    const result = portfolio(fills, cardWallet);
+    const card = renderPnlCard(result, { unit });
+    if (result.unvalued.length > 0) {
+      process.stderr.write("pnlcard: no price source; unrealized PnL is unknown for "
+        + result.unvalued.length + " held mint(s)" + String.fromCharCode(10));
+    }
     const outAt = process.argv.indexOf("--out");
     if (outAt >= 0) {
       const out = process.argv[outAt + 1] ?? "";

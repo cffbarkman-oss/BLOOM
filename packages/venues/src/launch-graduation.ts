@@ -1,3 +1,4 @@
+import { translate, type Locale } from "@bark/i18n";
 import type { RaydiumLaunchPool } from "./raydium-launchlab.js";
 
 /**
@@ -57,12 +58,16 @@ export interface GraduationSignal {
  * (the caller stores the state), and an escalation from imminent to eligible fires again. Staying put
  * fires nothing. Repeating a level every poll is how a bot teaches its user to mute it.
  */
-export function graduationSignal(previous: GraduationState | null, current: GraduationState, progress: LaunchProgress): GraduationSignal {
+export function graduationSignal(previous: GraduationState | null, current: GraduationState, progress: LaunchProgress, locale: Locale = "en"): GraduationSignal {
   const percent = progress.progressPpm / 10_000;
-  const text = "funding " + percent.toFixed(3) + "% (" + progress.progressPpm + " ppm) - " + progress.realQuote + " of " + progress.targetQuote + " lamports";
-  if (current === "open") return { fire: false, state: current, text: null, reason: "below the imminent band" };
-  if (previous === current) return { fire: false, state: current, text: null, reason: "state unchanged" };
-  if (previous === "eligible" && current === "imminent") return { fire: false, state: current, text: null, reason: "regressed after eligibility; not re-alerted" };
-  if (current === "eligible") return { fire: true, state: current, text, reason: "fund-raising target met; eligible for migration, not migrated" };
-  return { fire: true, state: current, text, reason: "entered the imminent band" };
+  const text = translate("alert.graduation.observation", {
+    percent: locale === "en" ? percent.toFixed(3) :
+      new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(percent),
+    ppm: String(progress.progressPpm), realQuote: progress.realQuote.toString(), targetQuote: progress.targetQuote.toString(),
+  }, locale);
+  if (current === "open") return { fire: false, state: current, text: null, reason: translate("alert.graduation.below-band", {}, locale) };
+  if (previous === current) return { fire: false, state: current, text: null, reason: translate("alert.graduation.unchanged", {}, locale) };
+  if (previous === "eligible" && current === "imminent") return { fire: false, state: current, text: null, reason: translate("alert.graduation.regressed", {}, locale) };
+  if (current === "eligible") return { fire: true, state: current, text, reason: translate("alert.graduation.target-met", {}, locale) };
+  return { fire: true, state: current, text, reason: translate("alert.graduation.entered-band", {}, locale) };
 }

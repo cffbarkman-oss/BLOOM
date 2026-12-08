@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 /** Scoped, synthetic-only read adapter. No write, quote-computation or provider port is accepted. */
 import type { IncomingMessage } from "node:http";
@@ -65,29 +66,29 @@ export function createR1Handler(keys: KeyStore | undefined, options: R1Options |
       const verified = parsed.ok ? keys?.verify(parsed.key, { now, requiredScope: "read" }) : undefined;
       const state = consumeWindow(match, verified?.ok ? keySubject(verified.key.id) : null, now, req);
       headers = { ...headers, ...rateLimitHeaders(state) };
-      if (isExhausted(state)) return error(429, "rate_limited", "view rate limit exceeded");
+      if (isExhausted(state)) return error(429, "rate_limited", translate("error.view-rate-limit-exceeded"));
       if (!verified?.ok) {
         return verified?.reason === "insufficient-scope"
-          ? error(403, "unauthorized", "required read scope is missing")
-          : error(401, "unauthorized", "credential missing or invalid");
+          ? error(403, "unauthorized", translate("error.required-read-scope-is-missing"))
+          : error(401, "unauthorized", translate("error.credential-missing-or-invalid"));
       }
       // TODO(frontier: F14): reviewed purpose/eligibility/transport gates before any real collection.
       // No implicit fallback to existing launchpad, market, wallet or generic legacy routes.
-      if (options?.synthetic !== true) return error(501, "not_implemented", "synthetic R1 service not configured");
+      if (options?.synthetic !== true) return error(501, "not_implemented", translate("error.synthetic-r1-service-not-configured"));
       const identity = options.identity.authenticate(req.headers.authorization, now);
       const account = identity?.account;
       if (!account || !identity || identity.principalId !== verified.key.id ||
           !LAUNCHPAD_MODES.includes(account.mode) || typeof account.id !== "string" || account.id.trim() === "" ||
           typeof identity.beneficiaryId !== "string" || identity.beneficiaryId.trim() === "" ||
           (account.mode === "event" && (typeof account.eventId !== "string" || account.eventId.trim() === "")))
-        return error(401, "unauthorized", "account binding missing or invalid");
+        return error(401, "unauthorized", translate("error.account-binding-missing-or-invalid"));
       mode = account.mode;
-      if (!identity.scopes.includes("launchpad:read")) return error(403, "unauthorized", "required launchpad scope is missing");
+      if (!identity.scopes.includes("launchpad:read")) return error(403, "unauthorized", translate("error.required-launchpad-scope-is-missing"));
       if (match.route.method !== "GET" || match.invalidParams ||
           (match.params.projectId !== undefined && match.params.projectId.trim() === ""))
-        return error(400, "bad_request", "invalid view request");
+        return error(400, "bad_request", translate("error.invalid-view-request"));
       if (url.searchParams.getAll("mode").length !== 1 || url.searchParams.get("mode") !== mode)
-        return error(400, "mode-mismatch", "one mode matching the authenticated account is required");
+        return error(400, "mode-mismatch", translate("error.one-mode-matching-the-authenticated-account-is-required"));
       const context: AccountContext = {
         account: account.mode === "event" ? { mode: account.mode, id: account.id, eventId: account.eventId } : { mode: account.mode, id: account.id },
         beneficiaryId: identity.beneficiaryId,
@@ -136,11 +137,11 @@ export function createR1Handler(keys: KeyStore | undefined, options: R1Options |
             source({ kind: "claimStatus", record: await ports.readClaimStatus(context, projectId) }, context, projectId);
           return view(buildClaims(mode, await optionalPanel(claimStatus), await optionalPanel(receipts)));
         }
-        default: return error(404, "not_found", "view not available");
+        default: return error(404, "not_found", translate("error.view-not-available"));
       }
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
-      if (cause instanceof RecordNotAvailable) return error(404, "not_found", "record not available");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
+      if (cause instanceof RecordNotAvailable) return error(404, "not_found", translate("error.record-not-available"));
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, { ...(mode === undefined ? {} : { mode }), ...mapped.body });
     }

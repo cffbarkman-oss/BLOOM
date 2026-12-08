@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import {
@@ -75,11 +76,11 @@ export function createSearchHandler(keys: KeyStore | undefined, options: SearchO
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const forbidden = () => error(403, "unauthorized", "search read grant required");
-    const unauthorized = () => error(401, "unauthorized", "search read credential missing or invalid");
-    if (isExhausted(quota)) return error(429, "rate_limited", "search rate limit exceeded");
+    const forbidden = () => error(403, "unauthorized", translate("error.search-read-grant-required"));
+    const unauthorized = () => error(401, "unauthorized", translate("error.search-read-credential-missing-or-invalid"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.search-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
-    if (!configured) return error(501, "not_implemented", "synthetic search service is not configured");
+    if (!configured) return error(501, "not_implemented", translate("error.synthetic-search-service-is-not-configured"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     if (viewerId === null) return forbidden();
     try {

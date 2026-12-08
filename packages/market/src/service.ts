@@ -1,3 +1,5 @@
+import type { MarketAlertObservation } from "@bark/alerts";
+import { capturedAlertSourceId, capturedAlertValue, candleAlertValue, validateAlertRead, type MarketAlertRead } from "./alert-observations.js";
 import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Evidence, Coverage, EvidenceState } from "@bark/evidence";
 import type { Candle, Interval, Marker } from "@bark/chart";
@@ -370,6 +372,43 @@ export class MarketService {
     }
     return marketCopy({ synthetic: true, disclosure: DISPLAY_ONLY,
       candles: series.candles(request.interval, request.from, request.to), stats: series.stats24h(request.to) });
+  }
+
+  /** Host-only adapter. Read one already closed bucket from the chosen
+   * synthetic source track. The host supplies its accepted close watermark;
+   * neither wall-clock arrival nor a late candle update grants a second fire.
+   * Missing listings, ambiguous provenance and absent sources do not become
+   * zero readings or cross-track substitutions. No acquisition is performed.
+   * TODO(Q09): source identity, coverage and watermark qualification. */
+  alertObservation(request: MarketAlertRead, now: number): MarketAlertObservation | null {
+    requireReconCompliance("publication");
+    const interval = validateAlertRead(request, now);
+    const { asset, closedAt, intervalSeconds, metric, sourceId, unit } = request;
+    const from = closedAt - intervalSeconds;
+    const base = { synthetic: true as const, asset: { chain: asset.chain, address: asset.address },
+      closedAt, intervalSeconds, metric, sourceId, unit };
+    if (metric === "price" || metric === "volume") {
+      const commitment = sourceId === "market-candles-finalized" ? "finalized" :
+        sourceId === "market-candles-confirmed" ? "confirmed" : null;
+      if (commitment === null) return null;
+      const result = this.candles(asset, { interval, commitment, from, to: closedAt });
+      if (result?.synthetic !== true || result.candles.length !== 1) return null;
+      const candle = result.candles[0]!;
+      return { ...base, value: candleAlertValue(request, candle),
+        sourceHref: `/v1/market/${encodeURIComponent(asset.address)}/candles?chain=${encodeURIComponent(asset.chain)}&interval=${interval}&commitment=${commitment}&from=${from}&to=${closedAt}` };
+    }
+    if (metric !== "holders" && metric !== "liquidity") return null;
+    // Metric inputs are captured in the host's explicitly selected view
+    // track, not inferred from a partial holder-account scan or pool balance.
+    const row = this.candleTracks[this.options.commitment].get(candleAssetKey(asset));
+    if (this.candleSnapshotUnavailable || !row || !this.isListed(row) ||
+        !/^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$(?![\s\S])/.test(row.id)) return null;
+    const input = this.inputs.get(row.id);
+    const entry = metric === "holders" ? input?.ranking?.holders : input?.liquidityUsd;
+    if (!entry || capturedAlertSourceId(metric, entry) !== sourceId) return null;
+    assertEvidence(entry, value => Number.isFinite(value) && value >= 0);
+    return { ...base, value: capturedAlertValue(request, entry),
+      sourceHref: `/market/projects/${encodeURIComponent(row.id)}${metric === "holders" ? "/holders" : ""}` };
   }
 
   project(projectId: ProjectId): MarketProjectPage | null {

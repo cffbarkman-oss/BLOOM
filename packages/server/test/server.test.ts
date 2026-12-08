@@ -145,6 +145,19 @@ test("authenticated budgets belong to a verified caller and route, not anonymous
   assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "58", reset: "1060" });
   fixture.setTime(1_060);
   assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "59", reset: "1120" });
+  // CLAUDE-server-api-007: an anonymous flood larger than the process-wide ceiling is refused by
+  // its own route bucket and spends neither that ceiling nor the verified callers' share.
+  let refused = 0;
+  for (let i = 0; i < 6_100; i++) {
+    const flood = fixture.get("/health");
+    if (flood.status === 429) {
+      refused++;
+      assert.equal(flood.limit, "600");
+    }
+  }
+  assert.equal(refused, 6_100 - 600);
+  assert.deepEqual(fixture.get("/metrics", admin), { status: 200, limit: "60", remaining: "58", reset: "1120" });
+  assert.deepEqual(fixture.get("/trades"), { status: 200, limit: "120", remaining: "119", reset: "1120" });
 });
 
 test("launchpad and market responses follow the same route quota and clock contract", async (t) => {
@@ -398,8 +411,12 @@ test("the order route says whether a store exists, then whether the order does",
     assert.equal(record.state, "quoted");
     assert.equal(record.lastValidBlockHeight, "900719925474099", "bigints survive as exact strings");
 
+    // CLAUDE-server-api-008 (no-store part): an order record changes as the order progresses.
+    assert.equal(found.headers.get("cache-control"), "no-store");
+
     const unknown = await fetch("http://127.0.0.1:" + address.port + "/orders/nope", { headers: auth });
     assert.equal(unknown.status, 404);
+    assert.equal(unknown.headers.get("cache-control"), "no-store");
   } finally {
     own.close();
   }
@@ -449,14 +466,87 @@ test("a wallet route reports PnL it can prove and names labels it cannot supply"
       fills: number;
       realizedPnl: string;
       positions: Array<{ mint: string; baseHeld: string }>;
+      missing: string[];
     };
     assert.equal(body.fills, 2);
     assert.equal(body.realizedPnl, "500", "bigints survive as strings");
     assert.equal(body.positions[0]?.mint, MINT);
     assert.equal(body.positions[0]?.baseHeld, "0");
+    // One denomination, complete history: none of the denomination or oversell gaps is named.
+    assert.deepEqual(body.missing, ["labels (no label store on this server)", "unrealised PnL (no price source)"]);
   } finally {
     own.close();
   }
+
+  // CLAUDE-money-curve-004 / CLAUDE-server-api-006: quote assets are never netted or summed silently.
+  const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const SECOND = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
+  const THIRD = "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3";
+  const serve = async (rows: Array<[mint: string, side: "buy" | "sell", baseSize: bigint, quoteSize: bigint, quoteMint: string, quoteDecimals: number]>) => {
+    const filled = new FileEventStore(join(mkdtempSync(join(tmpdir(), "bark-wallet-quote-")), "e.jsonl"));
+    filled.append(rows.map(([mint, side, baseSize, quoteSize, quoteMint, quoteDecimals], n) => ({
+      id: "q" + n, kind: "trade", source: "pumpfun", mint, slot: n + 1, index: 0, blockTime: 1_700_000_000 + n,
+      payload: { price: 1, baseSize, quoteSize, quoteMint, quoteDecimals, trader: wallet, side },
+    }) as never));
+    const quoted = createServer({ keys: new KeyStore([readKey.record]), store: filled });
+    await new Promise<void>((resolve) => quoted.listen(0, "127.0.0.1", resolve));
+    try {
+      const port = quoted.address();
+      if (port === null || typeof port === "string") throw new Error("no port");
+      const response = await fetch("http://127.0.0.1:" + port.port + "/wallets/" + wallet, { headers: auth });
+      assert.equal(response.status, 200);
+      return (await response.json()) as {
+        fills: number;
+        realizedPnl: string;
+        positions: Array<{ mint: string; realizedPnl: string; oversold: boolean }>;
+        missing: string[];
+      };
+    } finally {
+      quoted.close();
+    }
+  };
+  const gaps = (body: { missing: string[] }) => body.missing.filter((entry) => /PnL \(/.test(entry));
+  const mixedMint = "exact PnL (mixed quote denominations)";
+  const oversold = "exact PnL (sells exceed recorded buys)";
+  const mixedTotal = "total PnL (positions in more than one quote denomination; not in a single unit)";
+  const unpriced = "unrealised PnL (no price source)";
+
+  // The review's scenario: 100 base bought for 1 SOL and sold for 150 USDC. Before: 200 with
+  // realizedPnl "-850000000" and no entry in `missing`. After: no position, no total, the gap named.
+  const solUsdc = await serve([
+    [MINT, "buy", 100n, 1_000_000_000n, UNREGISTERED, 9],
+    [MINT, "sell", 100n, 150_000_000n, USDC, 6],
+  ]);
+  assert.equal(solUsdc.fills, 2);
+  assert.deepEqual(solUsdc.positions, []);
+  assert.equal(solUsdc.realizedPnl, "0");
+  assert.deepEqual(gaps(solUsdc), [unpriced, mixedMint]);
+
+  // One mixed mint does not fail the request or hide the others: it is left out of the total, an
+  // oversold position is named, and so is a total that spans two quote assets.
+  const several = await serve([
+    [MINT, "buy", 100n, 1_000_000_000n, UNREGISTERED, 9],
+    [MINT, "sell", 100n, 150_000_000n, USDC, 6],
+    [SECOND, "buy", 100n, 1_000n, UNREGISTERED, 9],
+    [SECOND, "sell", 100n, 1_500n, UNREGISTERED, 9],
+    [THIRD, "buy", 10n, 50n, USDC, 6],
+    [THIRD, "sell", 20n, 200n, USDC, 6],
+  ]);
+  assert.equal(several.fills, 6);
+  assert.deepEqual(several.positions.map((position) => [position.mint, position.realizedPnl, position.oversold]),
+    [[THIRD, "50", true], [SECOND, "500", false]]);
+  assert.equal(several.realizedPnl, "550", "the mixed mint adds nothing; the wire contract still carries one total");
+  assert.deepEqual(gaps(several), [unpriced, mixedMint, oversold, mixedTotal]);
+
+  // Two mints in one denomination are summed as before, with no denomination entry.
+  const single = await serve([
+    [MINT, "buy", 100n, 1_000n, USDC, 6],
+    [MINT, "sell", 100n, 1_200n, USDC, 6],
+    [SECOND, "buy", 100n, 1_000n, USDC, 6],
+    [SECOND, "sell", 100n, 1_500n, USDC, 6],
+  ]);
+  assert.equal(single.realizedPnl, "700");
+  assert.deepEqual(gaps(single), [unpriced]);
 });
 
 test("wallet PnL uses indexed same-second order and discloses unresolved fill order", async (t) => {
@@ -532,6 +622,19 @@ test("wallet PnL skips malformed trade amounts and reports incomplete coverage",
     assert.equal(body.positions[0]?.baseHeld, "0");
     assert.ok(body.missing.includes("exact PnL (malformed trades)"));
     assert.ok(body.missing.includes("exact PnL (unknown trade costs excluded)"));
+    assert.equal(response.headers.get("x-bark-history-stale"), null);
+    assert.ok(!body.missing.includes("history (last verified view; freshness unknown)"));
+    // CLAUDE-server-api-005: a retained view is marked stale, as on the history routes.
+    rmSync(join(dir, "events.jsonl"));
+    const stale = await fetch("http://127.0.0.1:" + address.port + "/wallets/" + wallet, {
+      headers: { authorization: "Bearer " + readKey.key },
+    });
+    assert.equal(stale.status, 200);
+    assert.equal(stale.headers.get("x-bark-history-stale"), "true");
+    assert.equal(stale.headers.get("cache-control"), "no-store");
+    const retained = await stale.json() as { fills: number; missing: string[] };
+    assert.equal(retained.fills, 2);
+    assert.ok(retained.missing.includes("history (last verified view; freshness unknown)"));
   } finally {
     own.close();
   }

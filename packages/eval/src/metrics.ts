@@ -80,9 +80,13 @@ export function confusionMatrix(samples: Labeled[], threshold: Threshold): Confu
   };
 }
 
-/** Mean squared error of the score against the label. Lower is better calibrated. */
-export function brierScore(samples: Labeled[]): number {
-  if (samples.length === 0) return 0;
+/**
+ * Mean squared error of the score against the label. Lower is better calibrated.
+ *
+ * Null when there are no samples: a score nobody measured is not a perfect one.
+ */
+export function brierScore(samples: Labeled[]): number | null {
+  if (samples.length === 0) return null;
   let sum = 0;
   for (const sample of samples) {
     const error = sample.score - sample.label;

@@ -309,7 +309,11 @@ function readWorktreeFile(root, path, prospectivePaths) {
 }
 
 function validateSelfAuditRow(root, { row, finding }) {
-  const { commit, parents } = resolveSelfRow(root, WAVE, markdown => matchesAuditRow(markdown, row));
+  // Merge-aware: a row that a merge carried in resolves to the commit inside
+  // the merged side that added it. `mergedOnto` holds the first parent of each
+  // such merge; the finding file must be new to those as well, so a merge
+  // cannot deliver a late row for a change the branch merged into already had.
+  const { commit, parents, mergedOnto } = resolveSelfRow(root, WAVE, markdown => matchesAuditRow(markdown, row));
   // Use the catalog recorded at the introducing commit, not a later edit to
   // the finding's file list that could retroactively claim unrelated changes.
   const recorded = commit
@@ -322,7 +326,7 @@ function validateSelfAuditRow(root, { row, finding }) {
   const equal = (left, right) => left === null ? right === null : right !== null && left.equals(right);
   const changed = paths.some(path => {
     const after = commit ? readGitFile(root, commit, path) : readWorktreeFile(root, path, prospective);
-    return parents.every(parent => !equal(after, readGitFile(root, parent, path)));
+    return [...parents, ...mergedOnto].every(parent => !equal(after, readGitFile(root, parent, path)));
   });
   if (!changed) throw new Error(row.source + ": " + finding.id + " self reference has no change to a finding file in " + (commit ?? "the worktree"));
 }

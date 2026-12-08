@@ -33,3 +33,10 @@ test("delivery counts successes and failures and does not hide an exception", as
   assert.equal(bad.failed, 1);
   assert.equal((await deliverGraduation(quiet, { ...context, channels: ["telegram"] }, [ok])).attempted, false);
 });
+
+test("graduation delivery translates the wrapper but interpolates caller text opaquely", () => {
+  const message = graduationDelivery({ ...fired, text: "opaque {pool}" }, {
+    ...context, channels: ["telegram"], locale: "sv",
+  });
+  assert.equal(message?.message, "LaunchLab nära förestående: opaque {pool} (pool 114cttHr...)");
+});

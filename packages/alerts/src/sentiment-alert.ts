@@ -1,3 +1,5 @@
+import { translate, type Locale } from "@bark/i18n";
+
 /**
  * An alert on confident negative sentiment.
  *
@@ -22,6 +24,8 @@ export interface SentimentAlertOptions {
   minConfidence?: number;
   /** Minimum posts before an alert is allowed. Default 5. */
   minPosts?: number;
+  /** Trusted display preference; does not affect sentiment evaluation. */
+  locale?: Locale;
 }
 
 export interface SentimentAlert {
@@ -47,6 +51,9 @@ export function sentimentAlert(
   if (summary.score > -minScoreDrop) return null;
   if (summary.confidence < minConfidence) return null;
   if (summary.posts < minPosts) return null;
+  const locale = options.locale ?? "en";
+  const localizedFixed = (value: number): string => locale === "en" ? value.toFixed(2) :
+    new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   return {
     kind: "sentiment",
     mint,
@@ -54,6 +61,9 @@ export function sentimentAlert(
     confidence: summary.confidence,
     posts: summary.posts,
     authors: summary.authors,
-    message: mint + " sentiment " + summary.score.toFixed(2) + " across " + summary.posts + " posts by " + summary.authors + " authors (confidence " + summary.confidence.toFixed(2) + ")",
+    message: translate("alert.sentiment.summary", {
+      mint, score: localizedFixed(summary.score), confidence: localizedFixed(summary.confidence),
+      posts: String(summary.posts), authors: String(summary.authors),
+    }, locale),
   };
 }

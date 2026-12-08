@@ -299,3 +299,27 @@ test("known fingerprint fields do not exempt other shaped data", () => {
   assert.equal(scanText(path, "{" + field + ', "reason": "' + fingerprint + '"}').length, 1);
   assert.equal(scanText(fixture.path, "{" + field + "}").length, 1);
 });
+
+test("history blob reader bounds individual Git batches without losing later objects", () => {
+  const entries = Array.from({ length: 65 }, (_, i) => ({
+    synthetic: true, path: "history-" + i + ".synthetic.txt",
+    oid: createHash("sha1").update("synthetic blob " + i).digest("hex"),
+  }));
+  const batches = [];
+  const read = (args, input) => {
+    assert.deepEqual(args, ["cat-file", "--batch"]);
+    const ids = input.toString().trimEnd().split("\n");
+    assert.ok(ids.length <= 32, "one Git batch must be bounded");
+    batches.push(ids);
+    return Buffer.concat(ids.map(oid => {
+      const bytes = Buffer.from("synthetic payload " + entries.findIndex(entry => entry.oid === oid));
+      return Buffer.concat([Buffer.from(oid + " blob " + bytes.length + "\n"), bytes, Buffer.from("\n")]);
+    }));
+  };
+  const blobs = historyBlobs([...entries, entries[0]], read);
+  assert.deepEqual(batches.map(batch => batch.length), [32, 32, 1]);
+  assert.equal(blobs.size, entries.length);
+  for (const [i, entry] of entries.entries()) assert.equal(blobs.get(entry.oid).toString(), "synthetic payload " + i);
+  assert.throws(() => historyBlobs(entries, (args, input) =>
+    input.toString().includes(entries[64].oid) ? Buffer.from("incomplete") : read(args, input)), /Incomplete/);
+});

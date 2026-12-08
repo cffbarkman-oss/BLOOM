@@ -161,7 +161,9 @@ function collectParts(documents) {
     // Keep strict filename validation for every other Markdown document.
     const ownerFile = file === "VERIFY-24-29.md" ? "wave3-53-verify-ingest-read-paths.md"
       : file === "WAVE3-STATUS.md" || file === "WAVE3-REVIEW-CHECKLIST.md"
-        ? "wave3-79-wave3-consolidation.md" : undefined;
+        ? "wave3-79-wave3-consolidation.md"
+        : ["WAVE4-STATUS.md", "WAVE4-REVIEW-CHECKLIST.md", "PR-ROUND3.md"].includes(file)
+          ? "wave4-131-wave4-consolidation.md" : undefined;
     if (ownerFile) {
       const owner = documents.find(doc => doc.file === ownerFile);
       if (!owner || !owner.text.includes("](" + file + ")")) {

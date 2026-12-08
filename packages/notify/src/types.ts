@@ -1,6 +1,6 @@
 /** Only synthetic, closed event categories enter the local notification backend. */
 export const NOTIFICATION_CATEGORIES = Object.freeze([
-  "launch", "lifecycle", "claims", "social", "support", "moderation", "wallet-activity",
+  "launch", "lifecycle", "claims", "social", "support", "moderation", "wallet-activity", "market-alert",
 ] as const);
 export type NotificationCategory = typeof NOTIFICATION_CATEGORIES[number];
 export const NOTIFICATION_CHANNELS = Object.freeze(["in-app", "email", "push", "webhook"] as const);
@@ -23,7 +23,7 @@ export interface NotificationRule {
   readonly category: NotificationCategory;
   readonly title: string;
   readonly body: string;
-  readonly view: "project" | "lifecycle" | "claims" | "profile" | "support" | "moderation" | "wallet-tracking";
+  readonly view: "project" | "lifecycle" | "claims" | "profile" | "support" | "moderation" | "wallet-tracking" | "market-source";
 }
 
 /** Start inclusive, end exclusive; HH:mm civil times in an IANA time zone.

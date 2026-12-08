@@ -60,3 +60,11 @@ Eight tests cover a matching fire, wallet and token mismatch, the value threshol
 firing once per token while still firing for a different token, throttling that does not consume the
 marker, a rule with no channel, refusal of trending filters, and immutability of state when nothing
 fires.
+
+## Observed market-data watchlists (S118)
+
+The legacy trade-feed predicates above remain unchanged. The separate synthetic
+[market watchlists and threshold alerts](watchlists-price-alerts.md) backend
+evaluates observed closed buckets, supports private user-scoped lists and
+has no execution or order action. The new rules are not legacy transaction
+volume predicates, executable quotes, or trading triggers.

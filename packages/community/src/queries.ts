@@ -1,6 +1,7 @@
+import { abuseMetrics, abuseReviewExport } from "./abuse.js";
 import { createHash } from "node:crypto";
 import { clampLimit, paginate } from "@bark/api";
-import { reconCompliance } from "@bark/compliance";
+import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
 import type { EventEnvelope } from "@bark/stream";
 import { hasRole, isVisible, replayCommunity, requireRead } from "./moderation.js";
@@ -34,6 +35,8 @@ function page<T extends { id: string }>(items: T[], options: PageOptions): Page<
 function projectOf(record: CommunityRecord, state: CommunityState): string | undefined {
   switch (record.kind) {
     case "post": return record.post.projectId;
+    case "abuse-denied": return record.projectId;
+    case "abuse-appeal": return state.posts.get(record.appeal.actionId)?.projectId;
     case "moderation": return record.action.projectId;
     case "reversal": return state.actions.get(record.actionId)?.action.projectId;
     case "appeal": return state.actions.get(record.appeal.actionId)?.action.projectId;
@@ -104,7 +107,8 @@ export class CommunityQueries {
     const events: CommunityEvent[] = [];
     let sequence = 0;
     for (const record of records) {
-      if (projectOf(record, state) !== projectId) continue;
+      if (projectOf(record, state) !== projectId ||
+          (record.kind === "post" && state.abuseHolds.has(record.post.id))) continue;
       const recordedAt = record.kind === "post" ? record.post.createdAt : affectsPost(record, state);
       if (recordedAt === undefined) continue;
       const base = {
@@ -138,6 +142,31 @@ export class CommunityQueries {
     return page([...state.appeals.values()].filter(record => record.appeal.appellantId === identity.principalId &&
       state.actions.get(record.appeal.actionId)?.action.projectId === projectId)
       .map(record => ({ id: record.appeal.id, record })), options);
+  }
+
+  /** Host-only pending queue, no content, author or thread export. */
+  abuseMetrics(identity: CommunityIdentity) {
+    return abuseMetrics(identity, [...replayCommunity(this.repository.all()).abuseEvidence.values()]);
+  }
+
+  abuseReviewExport(identity: CommunityIdentity) {
+    return abuseReviewExport(identity, [...replayCommunity(this.repository.all()).abuseEvidence.values()]);
+  }
+
+  ownAbuseHolds(identity: CommunityIdentity, projectId: string) {
+    requireRead(identity); requireReconCompliance("privacy");
+    const state = replayCommunity(this.repository.all());
+    return [...state.abuseHolds.values()].filter(hold => {
+      const post = state.posts.get(hold.id);
+      return post?.projectId === projectId && post.authorId === identity.principalId;
+    });
+  }
+
+  ownAbuseAppeals(identity: CommunityIdentity, projectId: string) {
+    requireRead(identity); requireReconCompliance("privacy");
+    const state = replayCommunity(this.repository.all());
+    return [...state.abuseAppeals.values()].filter(record => record.appeal.appellantId === identity.principalId &&
+      state.posts.get(record.appeal.actionId)?.projectId === projectId);
   }
 
   /** Restricted audit pull. Local creators/moderators do not get bulk raw originals;

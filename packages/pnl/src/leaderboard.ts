@@ -6,17 +6,31 @@
  * disagree, and a wallet whose history is incomplete is marked rather than silently ranked.
  */
 
-import { computePosition, type Fill } from "./pnl.js";
+import { computePosition, type Fill, type Position } from "./pnl.js";
+
+const NATIVE_SOL_MINT = "So11111111111111111111111111111111111111112";
+
+/** The quote identity (quoteMint, quoteDecimals) of a fill, by the same rule computePosition applies. */
+function quoteIdentity(fill: Fill): string {
+  const decimals = fill.quoteDecimals ?? (fill.quoteMint === NATIVE_SOL_MINT ? 9 : null);
+  return (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|" + (decimals ?? "unobserved");
+}
 
 export interface WalletRank {
   wallet: string;
-  /** Sum of realized PnL across mints, in quote units. */
+  /** Sum of realized PnL across the mints whose position could be computed, in quote units. */
   realizedPnl: bigint;
   /** Quote units traded, buys and sells. */
   volume: bigint;
   trades: number;
   mints: number;
-  /** True when any mint has incomplete holdings history or ambiguous fill order, so PnL is provisional. */
+  /**
+   * True when the figures are provisional or not in one unit. The reasons are:
+   * - a mint has incomplete holdings history (oversold) or ambiguous fill order;
+   * - a mint's fills mix quote denominations, so its position is refused and adds no PnL;
+   * - the counted positions are quoted in more than one denomination.
+   * In the last two cases realizedPnl and volume are not amounts of any single quote asset.
+   */
   incomplete: boolean;
 }
 
@@ -40,10 +54,24 @@ export function walletLeaderboard(fills: Fill[], options: LeaderboardOptions = {
     let realizedPnl = 0n;
     let volume = 0n;
     let incomplete = false;
+    let countedQuote: string | undefined;
     for (const mint of mints) {
-      const position = computePosition(walletFills, wallet, mint);
+      const mintFills = walletFills.filter((fill) => fill.mint === mint);
+      const quote = quoteIdentity(mintFills[0]!);
+      let position: Position;
+      try {
+        position = computePosition(mintFills, wallet, mint);
+      } catch (error) {
+        // Only the mixed-denomination refusal is absorbed. Any other invalid fill fails as before.
+        if (mintFills.every((fill) => quoteIdentity(fill) === quote)) throw error;
+        incomplete = true;
+        continue;
+      }
       realizedPnl += position.realizedPnl;
       if (position.oversold || position.orderUnknown) incomplete = true;
+      // A counted mint has one quote identity. A sum over two of them is not in one unit.
+      if (countedQuote !== undefined && countedQuote !== quote) incomplete = true;
+      countedQuote = quote;
     }
     for (const fill of walletFills) volume += fill.quoteSize;
     ranks.push({ wallet, realizedPnl, volume, trades: walletFills.length, mints: mints.length, incomplete });

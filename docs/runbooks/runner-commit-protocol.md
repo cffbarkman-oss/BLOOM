@@ -3,7 +3,11 @@
 The runner owns the prompt commit. Keep the worktree and the runner's committed
 tree independently verifiable; do not try to predict the commit's hash or cite
 its parent as the commit introducing a new change. The former
-`r2-rebase(status)` metadata commits are no longer needed.
+`r2-rebase(status)` metadata commits are no longer needed for ordinary
+handoffs. See [ADR 0009](../adr/0009-self-referencing-registers.md),
+[ADR 0011](../adr/0011-per-package-protected-regions.md) and the
+[frontier boundary](../frontier-boundary.md) for the provenance and
+scope decisions.
 
 ## Before the runner commit
 
@@ -32,8 +36,8 @@ candidate tooling must still apply the runner's independent scope control.
 
 1. Write the numbered handoff with its actual prompt identity, explicit
    `Date: YYYY-MM-DD`, verification totals and one recorded disposition.
-   For Astra, use `Disposition: <result> — <reason>` and record blockers and
-   decisions explicitly. An optional `Gate: <gate>` handoff declaration must
+   Use `Disposition: <result> — <reason>` once and record blockers and
+   decisions explicitly (mark and continue when a sub-item is blocked). An optional `Gate: <gate>` handoff declaration must
    match the runner's Gate trailer.
 2. For an authorized protected change, use the literal `self` in the new
    [protected-change row](../audit/protected-changes.md), with its actual new
@@ -48,6 +52,7 @@ candidate tooling must still apply the runner's independent scope control.
    node scripts/handoff-index.mjs --write
    node scripts/frontier-status.mjs --write
    node scripts/audit-status.mjs --write
+   node scripts/r3-audit-status.mjs --write
    ```
 
    A new runner handoff is shown as `pending runner commit`. The frontier
@@ -64,6 +69,7 @@ candidate tooling must still apply the runner's independent scope control.
    node scripts/frontier-status.mjs --check
    node scripts/check-protected.mjs
    node scripts/audit-status.mjs --check
+   node scripts/r3-audit-status.mjs --check
    npm ci && npm run build && npm run typecheck && npm test && npm run test:system && node scripts/e2e.mjs && npm run check
    ```
 
@@ -86,10 +92,31 @@ the previous pending exception is deliberately no longer available.
 The `self` cells in audit/protected source registers stay literal, resolving
 to their exact row-introducing changes even after HEAD advances.
 
+## Skip-only commits and review
+
+A STOP-RECORDED prompt with a green allowed change is not a skipped
+attempt. If a failed attempt does not land, the runner follows
+[ADR 0012](../adr/0012-skip-records.md) and the
+[STOP taxonomy](../frontier/STOP-TAXONOMY.md): record its independently
+bound, reviewed redacted skip record in a sole-file commit. Then
+regenerate INDEX and STATUS separately. The ordinary introducing-HEAD
+exception cannot accept stale skip tables. A later retry cannot erase
+the earlier attempt or invent missing counts.
+
+Author work, passing checks, independent model review and release approval
+are distinct. Follow [ADR 0014](../adr/0014-author-split-reviews.md)
+for author-split reviews, [ADR 0010](../adr/0010-recon-owner-decision-fence.md)
+for decision fences and [ADR 0013](../adr/0013-recorded-corpus-lane.md)
+for recorded-data admission. A successful prompt does not close a
+gate. Use [CI](../ci.md), the [gate register](../frontier/GATES.md) and
+[review findings](../audit/R3-OPEN.md) to read the separate evidence.
+
+## Regression checks
+
 For offline regression coverage, run:
 
 ```sh
-node --test scripts/handoff-index.test.mjs scripts/frontier-status.synthetic.test.mjs scripts/check-protected.synthetic.test.mjs scripts/audit-status.test.mjs
+node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/frontier-status.synthetic.test.mjs scripts/check-protected.synthetic.test.mjs scripts/audit-status.test.mjs scripts/skip-record.synthetic.test.mjs
 ```
 
 These tests create isolated synthetic Git repositories, not commits in this

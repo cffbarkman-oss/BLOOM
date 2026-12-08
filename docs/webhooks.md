@@ -63,6 +63,12 @@ Use the exported adapters, not arbitrary caller-supplied payloads:
 - `alertFiredWebhookEvent`: known, non-duplicate fired rule outcome from the
   alert engine with trusted synthetic source binding and original event time;
   not a suppressed alert or a raw trade event.
+- S118 `WebhookService.enqueueMarketAlert(fire, now)`: with an explicit
+  `marketAlerts: notifications` engine binding, resolves the exact current
+  synthetic owner/rule firing and its notification preference receipt.
+  The event remains in the `alert.fired` scope, reserved source IDs
+  `market-alert:<hex>` mark only this new path. There is no generic adapter
+  fallback or user-supplied recipient/link/copy.
 
 The host supplies an exact source audience and a **current** view-access port.
 `WebhookService.enqueue(event, now)` fans out only to subscriptions whose
@@ -82,6 +88,22 @@ evidence):
 ```json
 {"synthetic":true,"deliveryId":"synthetic-delivery-id","eventId":"synthetic-event-id","kind":"project.observed","subjectId":"synthetic-project-id","observedAt":10}
 ```
+
+S118 market events use the same envelope with two additional signed fields,
+`message` (fixed neutral observed-market status) and `sourceHref` (relative
+read-only data source path). Legacy project/listing/alert envelope bytes do
+not change. The host must ingest the actual firing into its bound synthetic
+notification engine before enqueue, establishing an opted-in immediate
+webhook receipt; there is no external delivery from the disabled outbox.
+Missing opt-in, quiet-hours or digest suppression on original intake is
+not replayable later. The current preference, quiet hours, current owned
+firing and general host authorization are checked again at every attempt.
+An attempt outside the eligible time is cancelled, not deferred. Removing
+or replacing a rule, tombstoning the owner, or losing the retained occurrence
+withdraws queued payloads and private logs on inspection
+or worker processing. Already delivered or in-flight receiver copies cannot
+be erased by this process. The source link is a reference, not authorization
+to the destination view or a suggestion to trade.
 
 ## Signature and receiver obligations
 

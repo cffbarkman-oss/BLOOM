@@ -30,3 +30,12 @@ test("a narrow or invalid input is refused or silent", () => {
   assert.throws(() => spreadAlert(quotes(100, 100).slice(0, 1), 50, false), /two venues/);
   assert.throws(() => spreadAlert(quotes(100, 100), 0, false), /positive/);
 });
+
+test("spread observation text is localized without altering threshold crossing", () => {
+  const english = spreadAlert(quotes(100, 101), 50, false);
+  const swedish = spreadAlert(quotes(100, 101), 50, false, "sv");
+  assert.equal(english.text, "venue spread 100.0 bps (threshold 50): raydium-amm-v4 100.0000 vs orca-whirlpool 101.0000");
+  assert.equal(swedish.text, "skillnad mellan handelsplatser 100,0 bps (tröskelvärde 50): raydium-amm-v4 100,0000 mot orca-whirlpool 101,0000");
+  assert.deepEqual({ ...swedish, text: english.text, reason: english.reason }, english);
+  assert.equal(spreadAlert(quotes(100, 101), 50, true, "sv").fire, false);
+});

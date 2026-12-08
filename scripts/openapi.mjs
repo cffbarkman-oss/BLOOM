@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { ROUTES, WIRE_ROUTES, WIRE_SCHEMAS, IDEMPOTENCY_KEY_HEADER, MARKET_CANDLE_PATH, MARKET_CANDLE_IDENTIFIER_PATTERN, WEBHOOK_SUBSCRIPTION_ID_PATTERN } from "@bark/api";
+import { ROUTES, WIRE_ROUTES, WIRE_SCHEMAS, IDEMPOTENCY_KEY_HEADER, MARKET_CANDLE_PATH, MARKET_CANDLE_IDENTIFIER_PATTERN, WEBHOOK_SUBSCRIPTION_ID_PATTERN, WATCHLIST_ID_PATTERN, HELP_CONTENT_SLUG_PATTERN } from "@bark/api";
 import { breakingChanges, changelogCovers, contractDigest } from "./openapi-compat.mjs";
 import { resolveBaseRef } from "./base-ref.mjs";
 import { generateApiClient, renderClient } from "./gen-api-client.mjs";
@@ -17,9 +17,10 @@ const idempotency = { type: "string", minLength: 1, maxLength: 128, pattern: "^[
 // Use distinct named HTTP schemes for non-OAuth scopes; security arrays stay empty per OAS.
 const scopesFor = route => route.auth === "none" ? [] : [
   route.launchpadScope ?? route.requiredScope ?? route.marketScope ?? route.intelScope ?? route.r1Scope ?? route.r2Scope ??
-  (route.listingScope !== undefined || route.privacyScope?.startsWith("admin+") ? "admin" : route.privacyScope !== undefined || route.socialScope !== undefined || route.notifyScope !== undefined || route.webhookScope !== undefined || route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined || route.supportScope !== undefined || route.paperScope !== undefined ? "read" : route.method === "POST" ? "trade" : "read"),
+  (route.listingScope !== undefined || route.privacyScope?.startsWith("admin+") ? "admin" : route.privacyScope !== undefined || route.helpContentScope !== undefined || route.socialScope !== undefined || route.notifyScope !== undefined || route.webhookScope !== undefined || route.watchlistScope !== undefined || route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined || route.supportScope !== undefined || route.paperScope !== undefined ? "read" : route.method === "POST" ? "trade" : "read"),
   ...(route.socialScope !== undefined ? ["social:principal"] : []),
   ...(route.notifyScope !== undefined ? ["notification:principal"] : []),
+  ...(route.watchlistScope !== undefined ? ["watchlist:principal", ...(route.watchlistScope === "read+watchlist-write" ? ["watchlist:write"] : [])] : []),
   ...(route.webhookScope !== undefined ? ["webhook:principal", ...(route.webhookScope === "read+webhook-write" ? ["webhook:write"] : [])] : []),
   ...(route.searchScope !== undefined ? ["search:principal"] : []),
   ...(route.walletTrackingScope !== undefined ? ["wallet-tracking:principal"] : []),
@@ -38,6 +39,8 @@ const scopesFor = route => route.auth === "none" ? [] : [
     ...(route.supportScope.includes("-admin") ? ["support:admin"] : ["support:owner"]),
     ...(route.method === "POST" ? ["support:write"] : [])] : []),
   ...(route.creatorScope !== undefined ? ["creator:principal", ...(route.creatorScope === "read+creator-write" ? ["creator:write"] : [])] : []),
+  ...(route.rankingScope !== undefined ? ["ranking:principal"] : []),
+  ...(route.helpContentScope !== undefined ? ["help:principal", "help:" + route.helpContentScope.split("+help-")[1]] : []),
   ...(route.paperScope !== undefined ? ["paper:principal", ...(route.paperScope === "read+paper-write" ? ["paper:write"] : [])] : []),
   ...(route.privacyScope !== undefined ? ["privacy:principal",
     ...(route.privacyScope.startsWith("admin+") ? ["privacy:review"] : ["privacy:owner"]),
@@ -60,7 +63,7 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     const surface = surfaces[route.path];
     if (!shape || !surface || seen.has(route.path)) throw new Error("missing or duplicate wire/surface entry: " + route.path);
     seen.add(route.path);
-    const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.socialScope ?? route.r1Scope ?? route.r2Scope ?? route.notifyScope ?? route.webhookScope ?? route.searchScope ?? route.walletTrackingScope ?? route.moderationScope ?? route.creatorScope ?? route.supportScope ?? route.listingScope ?? route.paperScope ?? route.privacyScope;
+    const scope = route.launchpadScope ?? route.marketScope ?? route.intelScope ?? route.socialScope ?? route.r1Scope ?? route.r2Scope ?? route.notifyScope ?? route.webhookScope ?? route.watchlistScope ?? route.searchScope ?? route.walletTrackingScope ?? route.moderationScope ?? route.creatorScope ?? route.supportScope ?? route.listingScope ?? route.paperScope ?? route.rankingScope ?? route.privacyScope ?? route.helpContentScope;
     if (scope !== undefined) {
       const expectedStatus = route.launchpadScope !== undefined
         ? route.description.endsWith("(frontier pending)") ? "frontier-pending" : "scaffold"
@@ -74,7 +77,11 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     const path = route.path.replace(/:([A-Za-z][A-Za-z0-9]*)/g, "{$1}");
     const params = [...route.path.matchAll(/:([A-Za-z][A-Za-z0-9]*)/g)].map(match =>
       ({ name: match[1], in: "path", required: true, schema:
-        route.webhookScope !== undefined && match[1] === "subscriptionId"
+        route.helpContentScope !== undefined && match[1] === "slug"
+          ? { type: "string", minLength: 1, maxLength: 80, pattern: HELP_CONTENT_SLUG_PATTERN }
+        : route.watchlistScope !== undefined && match[1] === "watchlistId"
+          ? { type: "string", minLength: 36, maxLength: 36, pattern: WATCHLIST_ID_PATTERN }
+        : route.webhookScope !== undefined && match[1] === "subscriptionId"
           ? { type: "string", minLength: 36, maxLength: 36, pattern: WEBHOOK_SUBSCRIPTION_ID_PATTERN }
         : route.walletTrackingScope !== undefined && match[1] === "trackingId"
           ? { type: "string", pattern: "^[0-9a-f]{64}$" }
@@ -122,11 +129,11 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
         ...error("Credential missing or invalid"),
         headers: { "WWW-Authenticate": { required: true, schema: { type: "string", enum: ["Bearer"] } } },
       };
-      if (route.launchpadScope || route.marketScope === "admin" || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope || route.requiredScope)
+      if (route.launchpadScope || route.marketScope === "admin" || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.rankingScope || route.privacyScope || route.helpContentScope || route.requiredScope)
         responses["403"] = error("Required grant missing");
     }
     responses["404"] = error("Record not found or route disabled");
-    if (route.idempotencyRequired || (route.supportScope && route.method === "POST")) responses["409"] = error("Conflicting request or uncertain recorded outcome");
+    if (route.idempotencyRequired || ((route.supportScope || route.helpContentScope) && route.method === "POST")) responses["409"] = error("Conflicting request or uncertain recorded outcome");
     if (route.path === "/tokens/:mint" || route.path === "/tokens/:mint/page")
       responses["409"] = error("Token page identity mismatch");
     responses["429"] = {
@@ -145,16 +152,16 @@ export function generateOpenAPI(routes, wire, schemas, surfaces, version) {
     // surface, social.md, social-messaging.md and observability.md. A bounded
     // history window has a conditional policy instead (see its headers above).
     for (const [code, result] of Object.entries(responses)) {
-      if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.privacyScope ||
+      if (route.launchpadScope || route.marketScope || route.intelScope || route.socialScope || route.r1Scope || route.r2Scope || route.notifyScope || route.webhookScope || route.watchlistScope || route.searchScope || route.walletTrackingScope || route.moderationScope || route.creatorScope || route.supportScope || route.listingScope || route.paperScope || route.rankingScope || route.privacyScope || route.helpContentScope ||
           route.requiredScope === "admin" || (route.path === "/health" && code === "200")) {
         result.headers = { ...result.headers, "Cache-Control": { required: true,
           schema: { type: "string", const: "no-store" }, description: "Do not store this response." } };
       }
       // The process-wide limiter can return early before route dispatch. Only
       // a dispatched search response adds the referrer directive.
-      if (route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined || route.supportScope !== undefined || route.listingScope !== undefined || route.paperScope !== undefined || route.privacyScope !== undefined || route.webhookScope !== undefined) {
+      if (route.searchScope !== undefined || route.walletTrackingScope !== undefined || route.moderationScope !== undefined || route.creatorScope !== undefined || route.supportScope !== undefined || route.listingScope !== undefined || route.paperScope !== undefined || route.rankingScope !== undefined || route.privacyScope !== undefined || route.webhookScope !== undefined || route.watchlistScope !== undefined || route.helpContentScope !== undefined) {
         result.headers = { ...result.headers, "Referrer-Policy": { required: false,
-          schema: { type: "string", const: "no-referrer" }, description: route.webhookScope !== undefined ? "Webhook responses suppress referrer data." : route.privacyScope !== undefined ? "Privacy responses suppress referrer data." : route.searchScope !== undefined ? "Search responses suppress referrer data." : route.walletTrackingScope !== undefined ? "Wallet tracking responses suppress referrer data." : route.moderationScope !== undefined ? "Moderation responses suppress referrer data." : route.supportScope !== undefined ? "Support responses suppress referrer data." : route.listingScope !== undefined ? "Listing responses suppress referrer data." : route.paperScope !== undefined ? "Paper record responses suppress referrer data." : "Creator content responses suppress referrer data." } };
+          schema: { type: "string", const: "no-referrer" }, description: route.helpContentScope !== undefined ? "Help content responses suppress referrer data." : route.watchlistScope !== undefined ? "Watchlist responses suppress referrer data." : route.webhookScope !== undefined ? "Webhook responses suppress referrer data." : route.privacyScope !== undefined ? "Privacy responses suppress referrer data." : route.searchScope !== undefined ? "Search responses suppress referrer data." : route.walletTrackingScope !== undefined ? "Wallet tracking responses suppress referrer data." : route.moderationScope !== undefined ? "Moderation responses suppress referrer data." : route.supportScope !== undefined ? "Support responses suppress referrer data." : route.listingScope !== undefined ? "Listing responses suppress referrer data." : route.rankingScope !== undefined ? "Ranking responses suppress referrer data." : route.paperScope !== undefined ? "Paper record responses suppress referrer data." : "Creator content responses suppress referrer data." } };
       }
     }
     const operation = {

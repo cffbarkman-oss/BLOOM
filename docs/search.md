@@ -121,3 +121,14 @@ cross-service transaction. No automatic journal subscription, historical
 erasure, external corpus admission, qualification of source identity, or
 production latency guarantee is implied. The historical journal-backed
 social read implementation may be more expensive than the index itself.
+
+## Help-centre search (S122)
+
+The separately configured synthetic help service shares this index's tokenizer,
+postings and deterministic rank order through its dedicated search composition.
+Before indexing, select the current published revision in the requested locale.
+Editing or withdrawal cannot leave searchable prior copy.
+Neither editorial history nor draft seed files contribute terms, totals or
+suggestions. This is not a new project or community post source in `/v1/search`.
+The content endpoint, role boundary and independent review are described in
+[help content](help-content.md); non-test publication remains refused.

@@ -57,8 +57,16 @@ export interface GateContext {
  */
 export function evaluateGates(context: GateContext): Rejection[] {
   const rejections: Rejection[] = [];
+  // A missing, negative or non-bigint amount is unavailable evidence, never a pass:
+  // any comparison with undefined is false, which used to read as approval.
+  const amount = (value: unknown): value is bigint => typeof value === "bigint" && value >= 0n;
+  const unavailable = (gate: GateName, ...values: unknown[]): boolean => {
+    if (values.every(amount)) return false;
+    rejections.push({ gate, message: "amount unavailable or negative" });
+    return true;
+  };
 
-  if (context.sizeLamports <= 0n) {
+  if (!unavailable("amount-not-positive", context.sizeLamports) && context.sizeLamports <= 0n) {
     rejections.push({ gate: "amount-not-positive", message: "the order size is zero" });
   }
   const validObservation = (n: number) => Number.isSafeInteger(n) && n >= 0;
@@ -81,29 +89,41 @@ export function evaluateGates(context: GateContext): Rejection[] {
         "block height " + context.currentBlockHeight + " passed the last valid " + context.lastValidBlockHeight,
     });
   }
-  if (context.expectedOutLamports < context.minOutLamports) {
+  if (!unavailable("slippage", context.expectedOutLamports, context.minOutLamports) &&
+      context.expectedOutLamports < context.minOutLamports) {
     rejections.push({
       gate: "slippage",
       message: "quoted output is below the floor the user accepted",
     });
   }
-  if (context.feeLamports > context.maxFeeLamports) {
+  if (!unavailable("fee-above-limit", context.feeLamports, context.maxFeeLamports) &&
+      context.feeLamports > context.maxFeeLamports) {
     rejections.push({
       gate: "fee-above-limit",
       message: "fee " + context.feeLamports + " exceeds the limit " + context.maxFeeLamports,
     });
   }
-  if (context.sizeLamports > context.maxSizeLamports) {
+  if (!unavailable("size-above-limit", context.maxSizeLamports) && amount(context.sizeLamports) &&
+      context.sizeLamports > context.maxSizeLamports) {
     rejections.push({
       gate: "size-above-limit",
       message: "size " + context.sizeLamports + " exceeds the limit " + context.maxSizeLamports,
     });
   }
-  if (context.balanceLamports < context.requiredLamports) {
-    rejections.push({
-      gate: "insufficient-balance",
-      message: "balance covers size but not size plus fee",
-    });
+  // The requirement is derived here as size plus fee. A caller's requiredLamports
+  // may add rent or priority on top, but can never lower it below size plus fee.
+  if (!unavailable("insufficient-balance", context.balanceLamports, context.requiredLamports,
+      context.sizeLamports, context.feeLamports)) {
+    const sizePlusFee = context.sizeLamports + context.feeLamports;
+    const required = context.requiredLamports > sizePlusFee ? context.requiredLamports : sizePlusFee;
+    if (context.balanceLamports < required) {
+      rejections.push({
+        gate: "insufficient-balance",
+        message: context.balanceLamports < sizePlusFee
+          ? "balance covers size but not size plus fee"
+          : "balance covers size plus fee but not the stated requirement " + required,
+      });
+    }
   }
 
   return rejections;

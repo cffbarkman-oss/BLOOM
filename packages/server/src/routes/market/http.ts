@@ -1,3 +1,5 @@
+import { translate } from "@bark/i18n";
+import { localizeStoredError } from "../../localized-error.js";
 import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import type { IncomingMessage } from "node:http";
 import {
@@ -6,7 +8,7 @@ import {
   decodeCursor, encodeCursor, DEFAULT_LIMIT, MAX_CURSOR_LENGTH, MAX_LIMIT,
   type ErrorCode, type RouteMatch,
 } from "@bark/api";
-import { parseAuthorization, type KeyStore } from "@bark/auth";
+import { parseAuthorization, type KeyStore, type Verification } from "@bark/auth";
 import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason, MarketInterval, MarketCandleQuery, ObservedCandle } from "@bark/market";
 import { isInterval, INTERVAL_SECONDS } from "@bark/chart";
 import { readBody } from "../launchpad/body.js";
@@ -224,7 +226,7 @@ function checkedBody(body: unknown): unknown {
 
 /** Isolated listing/discovery adapter. The legacy POST trade gate does not apply here. */
 export function createMarketHandler(keys: KeyStore | undefined, options: MarketOptions | undefined,
-  consumeWindow: ConsumeRouteWindow) {
+  consumeWindow: ConsumeRouteWindow, clock?: () => number) {
   // A reservation or completion failure can leave a changed listing state.
   // Do not run the same uncertain key again during this process. TODO(Q08): durable store.
   const uncertainKeys = new Set<string>();
@@ -232,7 +234,7 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
     requestId: string): Promise<MarketResponse> => {
     const admin = match.route.marketScope === "admin";
     const parsed = admin ? parseAuthorization(req.headers.authorization) : null;
-    const identity = parsed?.ok ? keys?.verify(parsed.key, { now, requiredScope: "admin" }) : undefined;
+    const identity = adminKey(keys, parsed, now);
     const principalId = identity?.ok ? identity.key.id : null;
     const state = consumeWindow(match, principalId === null ? null : keySubject(principalId), now, req);
     const headers = { ...rateLimitHeaders(state), "cache-control": "no-store" };
@@ -242,17 +244,14 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
     const failure = (code: Parameters<typeof mapRequestError>[0] = "internal"): MarketResponse => ({
       ...mapRequestError(code, requestId), headers,
     });
-    if (isExhausted(state)) return error(429, "rate_limited", "market rate limit exceeded");
-    if (admin && (!identity?.ok || principalId === null || principalId.trim() === ""))
-      return identity?.ok === false && identity.reason === "insufficient-scope"
-        ? error(403, "unauthorized", "admin scope required")
-        : error(401, "unauthorized", "market credential is missing or invalid");
+    if (isExhausted(state)) return error(429, "rate_limited", translate("error.market-rate-limit-exceeded"));
+    if (admin && (!identity?.ok || principalId === null || principalId.trim() === "")) return adminRefusal(identity, error);
     const projectId = match.params.projectId;
     if (match.invalidParams || (projectId !== undefined && !identifier(projectId)))
-      return error(400, "bad_request", "invalid project id");
+      return error(400, "bad_request", translate("error.invalid-project-id"));
     const reply = (status: number, body: unknown): MarketResponse => ({ status, body: checkedBody(body), headers });
-    const missing = () => error(404, "not_found", "record not found");
-    const unconfigured = () => error(501, "not_implemented", "market service is not configured");
+    const missing = () => error(404, "not_found", translate("error.record-not-found"));
+    const unconfigured = () => error(501, "not_implemented", translate("error.market-service-is-not-configured"));
     try {
       if (match.route.method === "POST") {
         if (!admin || principalId === null || projectId === undefined || match.route.idempotencyRequired !== true)
@@ -260,9 +259,12 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
         const headerValues = req.headersDistinct[IDEMPOTENCY_KEY_HEADER.toLowerCase()];
         const key = headerValues?.[0];
         if (headerValues?.length !== 1 || key === undefined || !/^[!-~]{1,128}$/.test(key) || key.includes(","))
-          return error(400, "bad_request", "a single Idempotency-Key is required");
+          return error(400, "bad_request", translate("error.a-single-idempotency-key-is-required"));
         queryKeys(url, []);
         const { body } = await readBody(req);
+        // Verify the same key again on the host clock once the body has arrived (a key can expire during upload).
+        const current = clock === undefined ? identity : adminKey(keys, parsed, Math.max(now, clock()));
+        if (!current?.ok || current.key.id !== principalId) return adminRefusal(current, error);
         const path = match.route.path;
         let reason: DelistReason | undefined;
         if (path === "/market/projects/:projectId/admission") {
@@ -280,16 +282,22 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
         // Store neither the raw API credential nor raw idempotency header.
         const namespace = fingerprint("market:idempotency", principalId, key);
         const hash = fingerprint(path, projectId, body);
-        const uncertain = () => error(409, "reconciliation-required", "an earlier listing outcome may be unknown; do not retry");
+        const uncertain = () => error(409, "reconciliation-required", translate("error.an-earlier-listing-outcome-may-be-unknown-do-not-retry"));
+        // Keep stored idempotent errors canonical English; only presentation
+        // varies. The old correlation id and the exact denial survive replay.
+        const localizeListingResult = (status: number, body: unknown) => status === 404
+          ? localizeStoredError(body, "not_found", translate("error.record-not-found", {}, "en"), translate("error.record-not-found"))
+          : status === 409 ? localizeStoredError(body, "bad_request", translate("error.listing-state-conflicts-with-requested-change", {}, "en"),
+            translate("error.listing-state-conflicts-with-requested-change")) : body;
         if (uncertainKeys.has(namespace)) return uncertain();
         try {
           const reservation = options.idempotency.begin(namespace, hash);
           if (reservation.state === "pending") return uncertain();
-          if (reservation.state === "conflict") return error(409, "idempotency-conflict", "key already used for a different request");
+          if (reservation.state === "conflict") return error(409, "idempotency-conflict", translate("error.key-already-used-for-a-different-request"));
           if (reservation.state === "completed") {
             requireReconCompliance("listing");
             if (![200, 404, 409].includes(reservation.response.status)) throw new Error("invalid stored listing response");
-            return reply(reservation.response.status, reservation.response.body);
+            return reply(reservation.response.status, localizeListingResult(reservation.response.status, reservation.response.body));
           }
           let response: MarketResponse;
           try {
@@ -298,14 +306,14 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
             const result = reason === undefined
               ? await options.service.review(projectId, principalId, at)
               : await options.service.delist(projectId, reason, principalId, at);
-            response = result === null ? missing() : reply(200, result);
+            response = result === null ? error(404, "not_found", translate("error.record-not-found", {}, "en")) : reply(200, result);
           } catch (cause) {
             if (!(cause instanceof Error) || cause.name !== "ListingConflictError") throw cause;
-            response = error(409, "bad_request", "listing state conflicts with requested change");
+            response = error(409, "bad_request", translate("error.listing-state-conflicts-with-requested-change", {}, "en"));
           }
           options.idempotency.complete(namespace, hash, { status: response.status, body: response.body });
           requireReconCompliance("listing");
-          return response;
+          return { ...response, body: localizeListingResult(response.status, response.body) };
         } catch (cause) {
           uncertainKeys.add(namespace);
           if (cause instanceof CompliancePendingError) throw cause;
@@ -351,11 +359,27 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
       }
       return result === null ? missing() : reply(200, result);
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
       if (cause instanceof LaunchpadInputError || (cause instanceof Error && cause.name === "MarketInputError"))
         return failure(cause instanceof LaunchpadInputError ? cause.code : "bad_request");
       // Never echo raw provider data, credentials or input values.
       return failure();
     }
   };
+}
+
+/** Admin-scope key verification at `at`. The handler runs it at request start
+ * and again on the host clock after the request body has been awaited. */
+function adminKey(keys: KeyStore | undefined, parsed: ReturnType<typeof parseAuthorization> | null,
+  at: number): Verification | undefined {
+  return parsed?.ok ? keys?.verify(parsed.key, { now: at, requiredScope: "admin" }) : undefined;
+}
+
+/** The same refusal for a missing, invalid, expired or under-scoped admin key,
+ * whether it is found before or after the body is read. */
+function adminRefusal(result: Verification | undefined,
+  error: (status: number, code: ErrorCode, message: string) => MarketResponse): MarketResponse {
+  return result?.ok === false && result.reason === "insufficient-scope"
+    ? error(403, "unauthorized", translate("error.admin-scope-required"))
+    : error(401, "unauthorized", translate("error.market-credential-is-missing-or-invalid"));
 }

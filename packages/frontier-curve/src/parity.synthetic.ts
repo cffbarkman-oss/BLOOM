@@ -58,7 +58,8 @@ function policyQuote(entry: SyntheticEntry, ix: Trade, params: CurveParams, poli
   if (exceedsBudget && ix.mode === "partial-fill") debit = budget;
   const rawReceipt = rational(output * debit, input + debit * d);
   const receipt = exactOut ? ix.target : floor(rawReceipt);
-  const refused = amount === 0n || (buy && (inventory === 0n || exactOut && ix.target > inventory ||
+  // A sold-out position is a completed sale: the engine refuses both sides of it.
+  const refused = amount === 0n || inventory === 0n || (buy && (exactOut && ix.target > inventory ||
     exceedsBudget && ix.mode === "bounded-exact-in")) ||
     (!buy && (debit > sold || receipt > raised));
   if (refused) {

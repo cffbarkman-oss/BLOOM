@@ -185,6 +185,11 @@ test("social post notices need a current bound audience; no text, links or evide
   }, source("fixture-wallet-observation", "user-b")), null);
 });
 
+test("synthetic heuristic hold produces no social notice", () => {
+  const held = { ...post, abuse: { synthetic: true as const, reasons: ["mass-mention" as const], retryAfterSeconds: null } };
+  assert.equal(socialNotificationEvent(held, source(post.id, "user-a")), null);
+});
+
 const action: SocialModerationAction = {
   id: "fixture-action", target: { kind: "post", id: "fixture-post" },
   action: "hide", ground: "spam", reason: "Private moderator reason", createdAt: at,

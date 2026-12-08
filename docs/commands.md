@@ -43,6 +43,8 @@ script cannot trust.
 | seed | Inspect synthetic seed schema, configuration seed and sample counts |
 | moderation | Check a supplied synthetic moderation audit journal's chain and replay without writing |
 | frontier | Print the prompt-16 generated frontier TODO registry with item, site and blocking questions |
+| doctor | Check local Node engine, Git baseline, lockfile, data directory access and optional localnet validator |
+| status | Summarize recorded gate states, frontier prompts, unresolved audit findings, skips and latest handoffs |
 
 ## capture
 
@@ -440,3 +442,25 @@ Reads a stopped host-owned marked synthetic journal using the community append-o
 See the [read CLI schema contract](cli-schemas/README.md) for output scope and exit conventions.
 
 No data directory needed or accepted. Reads the generated registry, not a new scan, approval or release decision.
+
+## doctor
+
+    bark doctor --json
+
+**Flags:** --json · --synthetic
+
+**Exit codes:** 0 no required check failed (warnings possible) · 1 at least one required check failed · 2 usage error
+**JSON shape:** checked in the CLI harness
+
+Run from the repository root. Checks use only local metadata, manifests and the local origin/main Git ref; no fetch, install, validator launch, RPC, secret-file access or data writes. Lockfile consistency is a local structural check, not downloaded package verification. Warnings include absent optional tooling; each check includes a fix hint. --synthetic explicitly labels a fixture tree; neither success nor warnings qualify a gate or enable an execution profile.
+
+## status
+
+    bark status --json
+
+**Flags:** --json · --synthetic
+
+**Exit codes:** 0 all requested registers summarized · 1 one or more records unavailable or invalid · 2 usage error
+**JSON shape:** checked in the CLI harness
+
+Run from the repository root. Reads only local gate and status registers, not provider state or runner logs. Missing or malformed sections remain unknown (null), not zero. Counts describe recorded entries, not live verification, freshness, independent review or release readiness. Skip records remain separate from completed handoffs; --synthetic explicitly labels fixture data. No network or writes.

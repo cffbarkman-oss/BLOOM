@@ -20,6 +20,7 @@ const projectPath = join(ROOT, "packages/cli/src/project-cmd.ts");
 const readPath = join(ROOT, "packages/cli/src/read-cmd.ts");
 const replayPath = join(ROOT, "packages/cli/src/replay-cmd.ts");
 const backupPath = join(ROOT, "packages/cli/src/backup-cmd.ts");
+const operatorPath = join(ROOT, "packages/cli/src/operator-cmd.ts");
 const entryPath = join(ROOT, "packages/cli/src/entry.ts");
 const metaPath = join(ROOT, "docs/commands.json");
 const targetPath = join(ROOT, "docs/commands.md");
@@ -44,11 +45,13 @@ const replaySource = readFileSync(replayPath, "utf8");
 const replayUsage = usageCommands(replaySource, "REPLAY_USAGE");
 const backupSource = readFileSync(backupPath, "utf8");
 const backupUsage = usageCommands(backupSource, "BACKUP_USAGE");
-const usage = [...usageCommands(mainSource, "USAGE"), ...projectUsage, ...readUsage, ...replayUsage, ...backupUsage];
+const operatorSource = readFileSync(operatorPath, "utf8");
+const operatorUsage = usageCommands(operatorSource, "OPERATOR_USAGE");
+const usage = [...usageCommands(mainSource, "USAGE"), ...projectUsage, ...readUsage, ...replayUsage, ...backupUsage, ...operatorUsage];
 const meta = JSON.parse(readFileSync(metaPath, "utf8"));
 const problems = [];
 const entrySource = readFileSync(entryPath, "utf8");
-for (const name of [...projectUsage, ...readUsage, ...replayUsage, ...backupUsage]) {
+for (const name of [...projectUsage, ...readUsage, ...replayUsage, ...backupUsage, ...operatorUsage]) {
   if (!entrySource.includes('command === "' + name + '"')) problems.push("isolated command is not dispatched by CLI entry: " + name);
 }
 for (const name of usage.filter((name, i) => usage.indexOf(name) !== i)) problems.push("duplicate CLI usage command: " + name);
@@ -112,13 +115,24 @@ function checkGuard(name, guardedSource, sources) {
 }
 const replayModules = new Set(["replay-cmd.ts", "replay.ts", "replay-journal.ts", "replay-models.ts"]);
 const backupModules = new Set(["backup-cmd.ts", "backup.ts"]);
+const operatorModules = new Set(["operator-cmd.ts", "operator-doctor.ts", "operator-status.ts"]);
 const legacySources = readdirSync(join(ROOT, "packages/cli/src"), { recursive: true })
-  .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts" && !replayModules.has(name) && !backupModules.has(name))
+  .filter(name => name.endsWith(".ts") && name !== "project-cmd.ts" && name !== "read-cmd.ts" && name !== "entry.ts" && !replayModules.has(name) && !backupModules.has(name) && !operatorModules.has(name))
   .map(name => readFileSync(join(ROOT, "packages/cli/src", name), "utf8"));
 checkGuard("main.ts", mainSource, legacySources);
 checkGuard("project-cmd.ts", projectSource, [projectSource, entrySource]);
 checkGuard("replay-cmd.ts", replaySource, [replaySource]);
 checkGuard("backup-cmd.ts", backupSource, [backupSource]);
+checkGuard("operator-cmd.ts", operatorSource, [operatorSource]);
+const operatorGuardFlags = /const known = new Set\(\[([^\]]+)\]\)/.exec(operatorSource)?.[1].match(/--[a-z-]+/g) ?? [];
+for (const name of operatorUsage) {
+  const flags = new RegExp('"  bark-recon ' + name + ' ([^"]+)"').exec(operatorSource)?.[1].match(/--[a-z-]+/g) ?? [];
+  const docFlags = described.get(name)?.flags.flatMap(flag => flag.match(/--[a-z-]+/g) ?? []) ?? [];
+  const exits = Object.keys(described.get(name)?.exits ?? {});
+  if (JSON.stringify(flags.sort()) !== JSON.stringify(operatorGuardFlags.sort()) ||
+      JSON.stringify(flags) !== JSON.stringify(docFlags.sort()) ||
+      JSON.stringify(exits.sort()) !== JSON.stringify(["0", "1", "2"])) problems.push(name + " parser/usage/docs contract mismatch");
+}
 const replayUsageFlags = /"  bark-recon replay ([^"]+)"/.exec(replaySource)?.[1].match(/--[a-z-]+/g) ?? [];
 const replayGuardFlags = /const known = new Set\(\[([^\]]+)\]\)/.exec(replaySource)?.[1].match(/--[a-z-]+/g) ?? [];
 const replayDocFlags = described.get("replay")?.flags.flatMap(flag => flag.match(/--[a-z-]+/g) ?? []) ?? [];

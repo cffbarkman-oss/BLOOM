@@ -217,6 +217,19 @@ test("a mixed batch yields only its trades", () => {
     event({ signature: "sig-3", index: 1, id: "sig-3:1" }),
   ]);
   assert.equal(trades.length, 2);
+
+  // decoders-021: the indexer emits price null for an unknown quote. Skip that row, keep the rest.
+  const unpriced = event({
+    signature: "sig-4", id: "sig-4:0",
+    payload: { price: null, baseSize: 1n, quoteSize: 1n, quoteMint: "unknown" } as unknown as TradePayload,
+  });
+  const batch = [event(), unpriced, event({ signature: "sig-5", id: "sig-5:0", payload: { price: 2, baseSize: 1n, quoteSize: 2n } })];
+  const priced = tradesFromEvents(batch);
+  assert.deepEqual(priced.map((t) => t.price), [1.5, 2]);
+  assert.equal(batch.filter((e) => e.kind === "trade").length - priced.length, 1, "skipped count is trade events in minus trades out");
+  assert.throws(() => tradeFromEvent(unpriced), /non-positive price/, "a single unpriced trade is still refused");
+  assert.throws(() => tradesFromEvents([event(), event({ signature: "sig-6", id: "sig-6:0", payload: { price: 0, baseSize: 1n, quoteSize: 1n } })]),
+    /non-positive price/, "other invalid prices still fail the batch");
 });
 
 test("chart trade conversion preserves chain order for equal timestamps", () => {

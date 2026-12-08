@@ -127,6 +127,23 @@
       "basis": "decision-needed: Q05"
     },
     {
+      "store": "help-content",
+      "fields": [
+        "slug",
+        "locale",
+        "title",
+        "body",
+        "authorId",
+        "reviewerId",
+        "version",
+        "status",
+        "deletionMarker"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
       "store": "creator-content",
       "fields": [
         "ownerId",
@@ -424,6 +441,23 @@
       "basis": "decision-needed: Q05"
     },
     {
+      "store": "market-alert-watchlists",
+      "fields": [
+        "ownerId",
+        "watchlistId",
+        "assets",
+        "rules",
+        "seriesIdentity",
+        "observedValues",
+        "cooldown",
+        "fireOccurrences",
+        "privacyTombstone"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
       "store": "market-watchlists",
       "fields": [
         "accountId",
@@ -542,6 +576,17 @@
         "quote",
         "timestamp",
         "performanceDisclosure"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "paper-ranking-visibility",
+      "fields": [
+        "creatorId",
+        "visibility",
+        "pseudonym"
       ],
       "periodSeconds": null,
       "retain": "decision-needed",
@@ -735,6 +780,26 @@
         "error",
         "count",
         "operation"
+      ],
+      "periodSeconds": null,
+      "retain": "decision-needed",
+      "basis": "decision-needed: Q05"
+    },
+    {
+      "store": "wallet-portfolio",
+      "fields": [
+        "subjectId",
+        "trackingId",
+        "address",
+        "asOf",
+        "coverage",
+        "holdings",
+        "priceObservations",
+        "quoteMint",
+        "quoteDecimals",
+        "indicativeTotal",
+        "excludedCount",
+        "privacyTombstone"
       ],
       "periodSeconds": null,
       "retain": "decision-needed",

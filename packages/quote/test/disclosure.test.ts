@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createDisclosure, DisclosureValidationError, validateDisclosure } from "../src/index.js";
 import { syntheticQuote } from "./fixtures/quote.synthetic.js";
+import { clockReview, feeVectors, retryReview } from "../test-kit/vectors.synthetic.js";
 
 type Dict = Record<string, unknown>;
 function candidate(): Dict {
@@ -134,14 +135,97 @@ test("curve creation describes graduation funding as buyer-funded over time", ()
   assert.deepEqual(validateDisclosure(data), []);
 });
 
-test("structural validator never compares monetary amounts, expiry or attempt limits", () => {
+test("structural validator never compares monetary amounts, expiry or attempt limits", async t => {
+  // Well formed but mutually inconsistent: no receipt, a past expiry, no attempts and a
+  // fractional witness unrelated to its rounded amount. None of that is compared here.
   const data = candidate();
-  (data.minimumReceipt as Dict).units = -1n;
+  (data.minimumReceipt as Dict).units = 0n;
   (data.expiry as Dict).expiresAt = 0;
   (data.aggregateRetryBound as Dict).maxAttempts = 0;
   const fee = (data.waterfall as Dict).service as Dict;
-  (fee.exactUnits as Dict).denominator = 0n;
+  (fee.amount as Dict).units = 1n;
+  fee.exactUnits = { numerator: 10n ** 30n, denominator: 7n };
   assert.deepEqual(validateDisclosure(data), []);
+
+  // CLAUDE-money-curve-013: sign bounds are part of the shape. A negative amount or an
+  // undefined fraction must never validate as a disclosure a user could be shown.
+  const rejected = (path: string, value: bigint, message: string): void => {
+    const malformed = candidate();
+    const { parent, key } = location(malformed, path);
+    parent[key] = value;
+    assert.deepEqual(validateDisclosure(malformed), [{ path, message }], `${path}: ${value}`);
+    assert.throws(() => createDisclosure(malformed), DisclosureValidationError, `${path}: ${value}`);
+  };
+  const bigintPaths = scalarPaths("bigint");
+  const denominators = bigintPaths.filter(path => path.endsWith(".denominator"));
+  const unsigned = bigintPaths.filter(path => !denominators.includes(path));
+
+  await t.test("negative base units are rejected at every amount position", () => {
+    const units = unsigned.filter(path => path.endsWith(".units"));
+    for (const expected of ["minimumReceipt.units", "totalPotentialDebit.0.units", "totalPotentialDebit.1.units",
+      "waterfall.service.amount.units", "waterfall.spreadOrImpact.amount.units", "waterfall.financing.amount.units",
+      "costs.actualCost.0.units", "costs.potentialCost.0.units", "costs.recoverableReserve.0.units",
+      "gas.0.units", "reserve.recoverable.0.units", "minimums.0.units",
+      "aggregateRetryBound.totalPotentialDebit.0.units"]) {
+      assert.ok(units.includes(expected), expected);
+    }
+    for (const path of units) {
+      for (const value of [-1n, -5n, -(2n ** 64n)]) rejected(path, value, "expected a nonnegative bigint");
+    }
+  });
+
+  await t.test("zero and negative fraction denominators are rejected in every fee category", () => {
+    assert.equal(denominators.length, Object.keys(candidate().waterfall as Dict).length);
+    for (const path of denominators) {
+      for (const value of [0n, -1n, -3n]) rejected(path, value, "expected a positive bigint denominator");
+    }
+  });
+
+  await t.test("negative numerators, block heights and preview quantities are rejected", () => {
+    const others = unsigned.filter(path => !path.endsWith(".units"));
+    for (const expected of ["waterfall.service.exactUnits.numerator", "expiry.freshness.lastValidBlockHeight",
+      "orderEntryPreview.expectedOut", "orderEntryPreview.minOut", "orderEntryPreview.totalLamports"]) {
+      assert.ok(others.includes(expected), expected);
+    }
+    for (const path of others) rejected(path, -1n, "expected a nonnegative bigint");
+  });
+
+  await t.test("known zero stays valid wherever the field is not a denominator", () => {
+    const zeros = candidate();
+    for (const path of unsigned) {
+      const { parent, key } = location(zeros, path);
+      parent[key] = 0n;
+    }
+    assert.deepEqual(validateDisclosure(zeros), []);
+    assert.deepEqual(createDisclosure(zeros), zeros);
+  });
+
+  await t.test("a wrong type is still reported once, as a type issue", () => {
+    for (const path of ["minimumReceipt.units", denominators[0]]) {
+      const malformed = candidate();
+      const { parent, key } = location(malformed, path);
+      parent[key] = -1;
+      assert.deepEqual(validateDisclosure(malformed), [{ path, message: "expected bigint base units" }]);
+    }
+  });
+
+  await t.test("valid disclosures and the shipped synthetic vectors still return no issues", () => {
+    assert.deepEqual(validateDisclosure(candidate()), []);
+    assert.deepEqual(validateDisclosure(clockReview("bounds").context.quote), []);
+    for (const gas of [40n, 41n] as const) {
+      assert.deepEqual(validateDisclosure(retryReview("bounds", gas).context.quote), []);
+    }
+    for (const vector of [...feeVectors.common, ...feeVectors.illustrative]) {
+      const witnesses = [
+        ...("exact" in vector ? vector.exact ?? [] : []),
+        ...("lpExact" in vector && vector.lpExact ? [vector.lpExact] : []),
+      ];
+      for (const units of [vector.gross, vector.total, vector.net, ...vector.allocation]) assert.ok(units >= 0n, vector.id);
+      for (const witness of witnesses) {
+        assert.ok(witness.numerator >= 0n && witness.denominator > 0n, vector.id);
+      }
+    }
+  });
 });
 
 test("malformed scalars, blank text, invalid actions and empty debit arrays fail structurally", () => {
@@ -252,7 +336,7 @@ test("all numeric shape fields admit safe integer boundaries and reject non-inte
   }
 });
 
-test("all bigint fields preserve exact signed base units and fractions across bounded generated cases", () => {
+test("all bigint fields preserve exact unsigned base units and fractions and reject negatives across bounded generated cases", () => {
   const paths = scalarPaths("bigint");
   for (const expected of ["minimumReceipt.units", "waterfall.service.exactUnits.numerator",
     "waterfall.service.exactUnits.denominator", "expiry.freshness.lastValidBlockHeight",
@@ -262,21 +346,26 @@ test("all bigint fields preserve exact signed base units and fractions across bo
   // Powers of two and nearby values (including above Number.MAX_SAFE_INTEGER).
   // Use distinct amounts in neighboring fields to expose accidental field substitution.
   for (const bits of [0n, 8n, 32n, 53n, 54n, 64n, 128n, 256n]) {
-    for (const sign of [-1n, 1n]) {
-      const data = candidate();
-      const values = paths.map((path, index) => {
-        const { parent, key } = location(data, path);
-        const value = sign * ((1n << bits) + BigInt(index) - 1n);
-        parent[key] = value;
-        return value;
-      });
-      assert.deepEqual(validateDisclosure(data), []);
-      const reviewed = createDisclosure(data);
-      for (const [index, path] of paths.entries()) {
-        const { parent, key } = location(reviewed as unknown as Dict, path);
-        assert.equal(parent[key], values[index], `${path}: ${values[index]}`);
-      }
+    const data = candidate();
+    const values = paths.map((path, index) => {
+      const { parent, key } = location(data, path);
+      const value = (1n << bits) + BigInt(index);
+      parent[key] = value;
+      return value;
+    });
+    assert.deepEqual(validateDisclosure(data), []);
+    const reviewed = createDisclosure(data);
+    for (const [index, path] of paths.entries()) {
+      const { parent, key } = location(reviewed as unknown as Dict, path);
+      assert.equal(parent[key], values[index], `${path}: ${values[index]}`);
     }
+    // No bigint field of the contract is signed: the same magnitudes, negated, fail at every field.
+    for (const [index, path] of paths.entries()) {
+      const { parent, key } = location(data, path);
+      parent[key] = -values[index];
+    }
+    assert.deepEqual(validateDisclosure(data).map(issue => issue.path).sort(), [...paths].sort());
+    assert.throws(() => createDisclosure(data), DisclosureValidationError);
   }
 });
 

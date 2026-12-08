@@ -7,6 +7,7 @@
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "test-kit/**/*.ts"],
   "references": [
+    { "path": "../i18n" },
     { "path": "../frontier" },
     { "path": "../labels" },
     { "path": "../execution" },
@@ -34,6 +35,7 @@
     { "path": "../search" },
     { "path": "../wallet-tracking" },
     { "path": "../compliance" },
-    { "path": "../webhooks" }
+    { "path": "../webhooks" },
+    { "path": "../alerts" }
   ]
 }

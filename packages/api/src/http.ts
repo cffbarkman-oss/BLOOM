@@ -6,6 +6,8 @@
  * id that ties them to a server log.
  */
 
+import { translate } from "@bark/i18n";
+
 export type ErrorCode =
   | "bad_request"
   | "unauthorized"
@@ -37,17 +39,17 @@ export function apiError(code: ErrorCode, message: string, requestId: string): A
 
 /** Map boundary failures to public diagnostics without inspecting an exception's text or body. */
 const REQUEST_FAILURES = {
-  bad_request: { status: 400, message: "invalid request" },
-  invalid_cursor: { status: 400, message: "invalid cursor" },
-  "secret-fields-forbidden": { status: 400, message: "private key, seed phrase and signed transaction fields are forbidden" },
-  internal: { status: 500, message: "request failed" },
+  bad_request: { status: 400, message: () => translate("error.invalid-request") },
+  invalid_cursor: { status: 400, message: () => translate("error.invalid-cursor") },
+  "secret-fields-forbidden": { status: 400, message: () => translate("error.secret-fields-forbidden") },
+  internal: { status: 500, message: () => translate("error.request-failed") },
 } as const;
 
 export type RequestFailureCode = keyof typeof REQUEST_FAILURES;
 
 export function mapRequestError(code: RequestFailureCode, requestId: string): { status: number; body: ApiError } {
   const failure = REQUEST_FAILURES[code];
-  return { status: failure.status, body: apiError(code, failure.message, requestId) };
+  return { status: failure.status, body: apiError(code, failure.message(), requestId) };
 }
 
 export interface RateLimitState {
