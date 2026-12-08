@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { deriveAuditStatus, ownerFor, renderOpen, updateAuditStatus, validateAuditCommit } from "./audit-status.mjs";
+import { fileURLToPath } from "node:url";
+import {
+  deriveAuditStatus, frozenFixTable, ownerFor, pullRequestChecker, renderOpen, updateAuditStatus, validateAuditCommit,
+} from "./audit-status.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const finding = (id, extra = {}) => ({
@@ -105,7 +108,7 @@ test("owners follow assigned prompt and frontier boundaries", () => {
 test("check rejects drift in both generated outputs", () => {
   const root = mkdtempSync(join(tmpdir(), "audit-status.synthetic."));
   const path = name => join(root, "docs/audit", name);
-  const check = options => updateAuditStatus({ root, validateCommit: () => {}, ...options });
+  const check = options => updateAuditStatus({ root, validateCommit: () => {}, frozen: frozenFixTable(fixTable(fixed)), ...options });
   try {
     mkdirSync(path(""), { recursive: true });
     writeFileSync(path("findings.json"), JSON.stringify(findings));
@@ -214,17 +217,19 @@ function selfFixture(t) {
     finding("AUD-001", { files: [first + ":1"] }),
     finding("AUD-002", { files: [second + ":1"] }),
   ]));
-  repo.write(fix, fixTable("| AUD-001 | low | Example | open | Synthetic finding. |"));
+  const fixText = fixTable("| AUD-001 | low | Example | open | Synthetic finding. |");
+  const frozen = frozenFixTable(fixText);
+  repo.write(fix, fixText);
   repo.write(wave, waveTable("| AUD-001 | Open | — | Synthetic finding. |", "| AUD-002 | Open | — | Synthetic finding. |"));
   repo.write(first, "// Synthetic original.\n");
   repo.write(second, "// Synthetic original.\n");
   repo.commit("synthetic base");
-  const check = (write = false) => updateAuditStatus({ root: repo.root, write });
+  const check = (write = false) => updateAuditStatus({ root: repo.root, write, frozen });
   assert.deepEqual(check(true).drift, []);
   repo.commit("synthetic initial generated register");
   // Regenerate the outputs for a row that would not validate, so the commit
   // under test differs from a valid one only in its provenance.
-  const regenerate = () => updateAuditStatus({ root: repo.root, write: true, validateCommit: () => {} });
+  const regenerate = () => updateAuditStatus({ root: repo.root, write: true, validateCommit: () => {}, frozen });
   const rows = (first, second) => repo.write(wave, waveTable(
     first ? "| AUD-001 | Fixed | self | Synthetic first repair. |" : "| AUD-001 | Open | — | Synthetic finding. |",
     second ? "| AUD-002 | Fixed | self | Synthetic second repair. |" : "| AUD-002 | Open | — | Synthetic finding. |"));
@@ -381,4 +386,126 @@ test("audit self references carried by a merge still reject late, split, merge-w
   repo.branchAt("clean-trunk", base);
   repo.merge("valid");
   assert.deepEqual(repo.check().drift, []);
+});
+
+// Owner decision G8 (8 Dec 2026): rows after the frozen first table may cite a merged PR.
+const laterTable = (...rows) => "\n## Later\n\n" + fixTable(...rows).split("\n").slice(2).join("\n");
+
+test("rows after the frozen table may cite a merged pull request", () => {
+  const commits = [];
+  const fixes = fixTable(fixed, "| AUD-003 | low | Example | documented only | boundary |") + laterTable(
+    "| AUD-003 | low | Example | fixed | PR #12 |",
+    "| AUD-004 | low | Example | fixed | PR #13; synthetic remark |",
+    "| AUD-005 | low | Example | fixed | pushed abc5678 |");
+  const wave = waveTable(waveFixed, "| AUD-004 | Partial | def5678 | Local fix only. |");
+  const result = deriveAuditStatus(findings, fixes, wave, c => commits.push(c));
+  assert.deepEqual(result.findings.slice(0, 5).map(f => [f.status, f.commit]), [
+    ["fixed", "abc1234"], ["fixed", "def5678"], ["fixed", "PR #12"], ["fixed", "PR #13"], ["fixed", "abc5678"]]);
+  // A later row supersedes both the frozen FIX table and WAVE2-STATUS.
+  assert.equal(result.findings[3].statusSource, "docs/audit/FIX-STATUS.md:13");
+  assert.deepEqual(commits, ["abc1234", "def5678", "PR #12", "PR #13", "abc5678"]);
+  assert.doesNotMatch(renderOpen(result), /AUD-00[345] \|/);
+});
+
+test("malformed pull request references fail closed", () => {
+  const later = note => fixTable(fixed) + laterTable("| AUD-002 | low | Example | fixed | " + note + " |");
+  for (const note of ["PR 12", "PR #0", "PR #012", "PR #12x", "pr #12", "#12", "PR#12", "PR #12, PR #13",
+    "PR #12 synthetic", "pushed abc1234; PR #12", "merged in pull request 12", "PR #12345678"]) {
+    assert.throws(() => run(later(note)), /malformed PR reference \(AUD-002\)/, note);
+  }
+  // An open row cannot carry a malformed reference either, and the frozen table takes none.
+  assert.throws(() => run(fixTable(fixed) + laterTable("| AUD-002 | low | Example | open | see #12 |")), /malformed PR reference/);
+  assert.throws(() => run(fixTable(fixed, "| AUD-002 | low | Example | fixed | PR #12 |")), /malformed PR reference/);
+  assert.throws(() => run(later("synthetic merge")), /fixed row without a commit/);
+  assert.throws(() => run(fixTable(fixed), waveTable("| AUD-002 | Partial | PR #12 | Local test. |")), /invalid commit reference/);
+  // A row with a missing cell is a conflict, never a fix.
+  assert.equal(run(fixTable(fixed) + laterTable("| AUD-002 | low | fixed | PR #12 |")).findings[1].status, "conflict");
+});
+
+test("pull request references are checked with gh or reported as not verified offline", () => {
+  const oid = "a".repeat(39) + "0";
+  const calls = [];
+  const checker = ({ pr = { number: 12, state: "MERGED", mergeCommit: { oid } }, offline = false, ancestor = true } = {}) => {
+    const notices = [];
+    const check = pullRequestChecker("/synthetic", {
+      notices,
+      gh: args => {
+        calls.push(args.join(" "));
+        if (offline) throw new Error("synthetic: gh auth login");
+        if (args[0] === "repo") return "{}";
+        assert.deepEqual(args, ["pr", "view", "12", "--json", "number,state,mergeCommit"]);
+        if (!pr) throw new Error("synthetic: no pull request");
+        return JSON.stringify(pr);
+      },
+      git: args => {
+        assert.deepEqual(args, ["merge-base", "--is-ancestor", oid, "HEAD"]);
+        if (!ancestor) throw new Error("synthetic: not an ancestor");
+        return "";
+      },
+    });
+    return { check, notices };
+  };
+  const online = checker();
+  online.check("PR #12");
+  online.check("PR #12");
+  assert.deepEqual(calls.filter(call => call.startsWith("repo")).length, 1);
+  assert.deepEqual(online.notices, []);
+  assert.throws(() => checker({ pr: { number: 12, state: "OPEN", mergeCommit: null } }).check("PR #12"), /not a merged pull request/);
+  assert.throws(() => checker({ pr: { number: 12, state: "CLOSED", mergeCommit: { oid } } }).check("PR #12"), /not a merged pull request/);
+  assert.throws(() => checker({ pr: { number: 13, state: "MERGED", mergeCommit: { oid } } }).check("PR #12"), /not a merged pull request/);
+  assert.throws(() => checker({ pr: null }).check("PR #12"), /not a pull request of this repository/);
+  assert.throws(() => checker({ ancestor: false }).check("PR #12"), /not in this branch's history/);
+  const offline = checker({ offline: true });
+  offline.check("PR #12");
+  assert.deepEqual(offline.notices, ["PR #12: PR reference not verified (offline)"]);
+  assert.throws(() => offline.check("PR #12x"), /malformed PR reference/);
+  assert.throws(() => offline.check("12"), /malformed PR reference/);
+});
+
+test("the frozen table rejects edits while later rows pass", () => {
+  const root = mkdtempSync(join(tmpdir(), "audit-status.synthetic."));
+  const path = name => join(root, "docs/audit", name);
+  // No commit rows here, so the only reference reaches the default PR check (offline gh).
+  const original = fixTable("| AUD-001 | low | Example | open | pending |", "| AUD-003 | low | Example | documented only | boundary |");
+  const notices = [];
+  const check = text => {
+    writeFileSync(path("FIX-STATUS.md"), text);
+    return updateAuditStatus({ root, write: true, frozen: frozenFixTable(original), notices, gh: () => { throw new Error("synthetic offline"); } });
+  };
+  try {
+    mkdirSync(path(""), { recursive: true });
+    writeFileSync(path("findings.json"), JSON.stringify(findings));
+    writeFileSync(path("WAVE2-STATUS.md"), waveTable("| AUD-002 | Open | — | Local test. |"));
+    assert.equal(frozenFixTable(original).rows, 2);
+    assert.deepEqual(check(original).drift, []);
+    const later = check(original + laterTable("| AUD-003 | low | Example | fixed | PR #12 |"));
+    assert.equal(later.result.findings[2].commit, "PR #12");
+    assert.deepEqual(notices, ["PR #12: PR reference not verified (offline)"]);
+    for (const edited of [
+      original.replace("| pending |", "| pending. |"),
+      original.replace("documented only", "fixed"),
+      original.replace("| AUD-003 | low | Example | documented only | boundary |\n", ""),
+      original + "| AUD-004 | low | Example | open | appended |\n",
+      original.replace("| AUD-001 | low | Example | open | pending |\n", "") + "| AUD-001 | low | Example | open | pending |\n",
+      original.replace("| ID |", "|  ID |"),
+    ]) assert.throws(() => check(edited), /frozen status table changed/);
+    assert.throws(() => check("# Fix status\n"), /frozen status table is missing/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the repository's frozen commit rows stay unchanged", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const text = readFileSync(join(root, "docs/audit/FIX-STATUS.md"), "utf8");
+  assert.equal(frozenFixTable(text).rows, 78);
+  const commits = [];
+  // The pinned default digest: no frozen option is passed here.
+  const { drift, result } = updateAuditStatus({ root, validateCommit: commit => commits.push(commit) });
+  assert.deepEqual(drift, []);
+  assert.ok(commits.length >= 59 && commits.every(commit => /^[0-9a-f]{7}$/.test(commit) || commit === "self" || /^Prompt: /.test(commit)));
+  assert.ok(["b5578b9", "6dcc2fe", "772e090"].every(commit => commits.includes(commit)));
+  assert.equal(result.findings.find(f => f.id === "AUD-128").commit, "2036cd0");
+  assert.throws(() => updateAuditStatus({ root, validateCommit: () => {}, frozen: { ...frozenFixTable(text), rows: 77 } }),
+    /frozen status table changed/);
 });
