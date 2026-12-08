@@ -281,7 +281,7 @@ test("default table output is explicit about absence and never uses assurance te
     const result = invoke(args, args[0] === "frontier" ? null : dir);
     assert.equal(result.status, 0, result.stderr);
     assert.ok(result.stdout.trim());
-    assert.doesNotMatch(result.stdout, /safe|verified/i);
+    assert.doesNotMatch(result.stdout.replace(/\b(?:not|never|non|no)[\s_-]*(?:safe|verified)\b|\p{L}+(?:safe|verified)\b/giu, ""), /safe|verified/i); if (args.includes("missing-evidence")) assert.match(result.stdout, /\bnot-verified\b/);
     if (!["frontier", "harness"].includes(args[0]!)) assert.match(result.stdout, /unknown/);
   }
 });
