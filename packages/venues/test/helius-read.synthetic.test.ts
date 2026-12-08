@@ -176,7 +176,7 @@ test("S111 does not allow generic RPC submission or unknown methods", async () =
     return Response.json({ synthetic: true, jsonrpc: "2.0", id: 1, result: null });
   };
   const venue = new HeliusVenue({ baseUrl: devnet, apiKey: syntheticCredential, fetch });
-  for (const method of ["sendTransaction", "sendBundle", "requestAirdrop", "unknownMethod"]) {
+  for (const method of ["sendTransaction", "sendRawTransaction", "simulateTransaction", "sendBundle", "requestAirdrop", "unknownMethod"]) {
     await assert.rejects(venue.rpc.call(method));
   }
   assert.equal(requests, 0);
@@ -191,6 +191,10 @@ test("S111 rejected endpoint configuration and provider errors redact credential
         synthetic: true, jsonrpc: "2.0", id: request.id,
         error: { code: -32602, message: credentialMarker, data: { credential: credentialMarker } },
       });
+    }
+    if (request.method === "getTokenLargestAccounts") {
+      // A result with no `value`: malformed, not "this mint has no holders".
+      return Response.json({ synthetic: true, jsonrpc: "2.0", id: request.id, result: { credential: credentialMarker } });
     }
     return Response.json({ synthetic: true, credential: credentialMarker }, { status: 401 });
   };
@@ -220,6 +224,19 @@ test("S111 rejected endpoint configuration and provider errors redact credential
   await assert.rejects(venue.rpc.getSlot(), (error: unknown) => {
     assert.ok(error instanceof ReadTransportError);
     assert.deepEqual(error.toJSON(), { status: 200, code: -32602, host: new URL(devnet).host });
+    assert.ok(!String(error).includes(credentialMarker));
+    assert.ok(!JSON.stringify(error).includes(credentialMarker));
+    assert.ok(!error.stack?.includes(credentialMarker));
+    assert.equal(error.cause, undefined);
+    assert.equal(error.debugDetail(), undefined);
+    return true;
+  });
+  // CLAUDE-decoders-017: the shared RPC rejects a malformed result instead of returning [],
+  // and the typed error carries neither the credential nor the provider body.
+  await assert.rejects(venue.rpc.getTokenLargestAccounts("synthetic-mint"), (error: unknown) => {
+    assert.ok(error instanceof ReadTransportError);
+    assert.equal(error.message, "invalid response (code=0, status=unknown, host=" + new URL(devnet).host + ")");
+    assert.deepEqual(error.toJSON(), { status: null, code: 0, host: new URL(devnet).host });
     assert.ok(!String(error).includes(credentialMarker));
     assert.ok(!JSON.stringify(error).includes(credentialMarker));
     assert.ok(!error.stack?.includes(credentialMarker));
