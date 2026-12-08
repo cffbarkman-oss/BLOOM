@@ -201,16 +201,21 @@ export function parseApprovals(markdown) {
   return approvals;
 }
 
-function approvalIn(markdown, approval) {
+// The well-formed pending rows of a historical register, as cell arrays.
+function pendingRows(markdown) {
   const lines = normalize(markdown).split("\n");
   const start = lines.indexOf(HEADER);
-  if (start < 0 || lines[start + 1] !== "| --- | --- | --- | --- | --- |") return false;
-  return lines.slice(start + 2).some(line => {
-    if (!line.startsWith("|") || !line.endsWith("|")) return false;
+  if (start < 0 || lines[start + 1] !== "| --- | --- | --- | --- | --- |") return [];
+  return lines.slice(start + 2).flatMap(line => {
+    if (!line.startsWith("|") || !line.endsWith("|")) return [];
     const cells = line.slice(1, -1).split("|").map(cell => cell.trim());
-    return cells.length === 5 && cells[0] === approval.id && cells[1] === approval.hash &&
-      cells[2] === approval.commit && cells[3] === approval.reason && cells[4] === "frontier review: pending";
+    return cells.length === 5 && cells[4] === "frontier review: pending" ? [cells] : [];
   });
+}
+
+function approvalIn(markdown, approval) {
+  return pendingRows(markdown).some(cells => cells[0] === approval.id && cells[1] === approval.hash &&
+    cells[2] === approval.commit && cells[3] === approval.reason);
 }
 
 // Validate both forms of approval against the introducing parent edges, not
@@ -245,12 +250,136 @@ export function approvalIntroducesDigest({ root, approval, entry, paths, commit,
     mergedOnto.every(lacksDigest);
 }
 
+const ABSENT = "absent";
+const UNREADABLE = "unreadable";
+const EMPTY_WHOLE = digest(JSON.stringify([]));
+// One `git cat-file --batch-check` for many `<revision>:<path>` lookups. A
+// missing path is null; any other unexpected answer fails closed.
+function objectIds(root, specs) {
+  if (!specs.length) return [];
+  const lines = registerGit(root, ["cat-file", "--batch-check"], specs.join("\n") + "\n").toString("utf8").split("\n");
+  return specs.map((spec, i) => {
+    if (lines[i] === spec + " missing") return null;
+    const match = /^([0-9a-f]{40,64}) (?:blob|tree|commit) \d+$/.exec(lines[i]);
+    if (!match) throw new Error("invalid historical object lookup");
+    return match[1];
+  });
+}
+
+// True when `merge` adds a self row for this digest that no parent has: the
+// merge commit recorded its own resolution.
+function addsOwnRow(root, merge, parents, id, hash) {
+  const has = revision => {
+    const source = readGitFile(root, revision, CHANGES);
+    return source !== null && pendingRows(source.toString("utf8"))
+      .some(cells => cells[0] === id && cells[1] === hash && cells[2] === "self");
+  };
+  return has(merge) && !parents.some(has);
+}
+
+// A merge commit whose digest for an entry is that entry's accepted current
+// digest must be a faithful combination of its parents for that entry: every
+// parent whose digest differs from the merge base must end at the merge's
+// digest (and with no such parent, the merge keeps a parent's digest).
+// Otherwise its conflict resolution dropped or replaced a parent's change,
+// which only a self row added by the merge commit itself records. A carried
+// row of the dropped side is no record: its content is gone. Like the digest
+// check, this binds the state the gate accepts now; a merge whose content a
+// later recorded change replaced is history, as an unrecorded linear
+// intermediate state is. `accepted` lists { entry, hash } pairs.
+export function mergeResolutionErrors(root, since, accepted) {
+  if (!accepted.length) return [];
+  const merges = registerGit(root, ["rev-list", "--merges", "--parents", "HEAD", "--not", since])
+    .toString("ascii").trim().split("\n").filter(Boolean).map(line => {
+      const [merge, ...parents] = line.split(" ");
+      return { merge, parents };
+    });
+  if (!merges.length) return [];
+  // Equal Git objects have equal digests, so the object of the entry's file
+  // or directory keys the digest memo and skips merges that changed nothing.
+  // A wildcard scope has no single object and is computed at every revision.
+  // keys[i][j] is the object key of accepted entry i at revisions[j].
+  const lookup = entry => (entry.selector ? entry.file : entry.path).replace(/\/$/, "");
+  const wildcard = entry => lookup(entry).includes("*");
+  const objectKeys = revisions => {
+    const oids = objectIds(root, accepted.filter(({ entry }) => !wildcard(entry))
+      .flatMap(({ entry }) => revisions.map(revision => revision + ":" + lookup(entry))));
+    let next = 0;
+    return accepted.map(({ entry }) => revisions.map(revision =>
+      wildcard(entry) ? "revision " + revision : oids[next++] ?? "missing"));
+  };
+  const memo = accepted.map(() => []);
+  const digestAt = (index, revision, key) => {
+    const known = memo[index].find(([seen]) => seen === key);
+    if (known) return known[1];
+    const { entry } = accepted[index];
+    let value;
+    try {
+      if (!entry.selector) value = historicalWholeHash(root, entry.path, revision);
+      else if (key === "missing") value = ABSENT;
+      else value = regionHashSource(registerGit(root, ["cat-file", "blob", key]).toString("utf8"), entry);
+    } catch {
+      // A state that cannot be read (a selector that does not resolve yet)
+      // is a distinct state: it never equals an accepted digest, and as a
+      // parent that differs from the base it counts as a change.
+      value = UNREADABLE;
+    }
+    memo[index].push([key, value]);
+    return value;
+  };
+
+  const keys = objectKeys(merges.flatMap(({ merge, parents }) => [merge, ...parents]));
+  const held = [];
+  let offset = 0;
+  for (const record of merges) {
+    const at = offset;
+    offset += 1 + record.parents.length;
+    accepted.forEach(({ hash }, index) => {
+      const parentKeys = record.parents.map((parent, p) => keys[index][at + 1 + p]);
+      if (parentKeys.every(key => key === keys[index][at])) return;
+      if (digestAt(index, record.merge, keys[index][at]) === hash) held.push({ record, index, parentKeys });
+    });
+  }
+  for (const { record } of held) {
+    // Exit 1 with no output: the parents share no history (an import with
+    // unrelated histories), so every parent's content is its own change.
+    record.bases ??= registerGit(root, ["merge-base", "--all",
+      ...(record.parents.length > 2 ? ["--octopus"] : []), ...record.parents], undefined, [0, 1])
+      .toString("ascii").trim().split("\n").filter(Boolean);
+  }
+  const baseRevisions = held.flatMap(({ record }) => record.bases)
+    .filter((revision, i, list) => list.indexOf(revision) === i);
+  const baseKeys = objectKeys(baseRevisions);
+  const errors = [];
+  for (const { record: { merge, parents, bases }, index, parentKeys } of held) {
+    const { entry, hash } = accepted[index];
+    const parentDigests = parents.map((parent, p) => digestAt(index, parent, parentKeys[p]));
+    const baseDigests = bases.length
+      ? bases.map(base => digestAt(index, base, baseKeys[index][baseRevisions.indexOf(base)]))
+      : [entry.selector ? ABSENT : EMPTY_WHOLE];
+    const changed = parentDigests.filter(value => !baseDigests.includes(value));
+    if (changed.length ? changed.every(value => value === hash) : parentDigests.includes(hash)) continue;
+    if (addsOwnRow(root, merge, parents, entry.id, hash)) continue;
+    // A merge that keeps one parent's digest cannot add a self row for it (that
+    // parent already has the digest); the dropped change must instead be
+    // undone by a recorded commit on its own branch, or both changes kept and
+    // the combined digest recorded in the merge.
+    errors.push(entry.id + ": merge " + merge + " " + (parentDigests.includes(hash)
+      ? "drops a protected change of one parent" : "ends with a protected digest that no parent has") +
+      " and adds no self row for its digest (merge digest " + hash + "; " +
+      parents.map((parent, i) => "parent " + parent + " digest " + parentDigests[i]).join("; ") + ")");
+  }
+  return errors;
+}
+
 export function checkProtected({ root, registry, findings, paths, approvals, commitExists,
   requiredPaths = requiredWholePaths(paths), baselineRevision, legacyApprovalAllowed = () => true }) {
   const errors = [];
   const ids = new Set();
   const entries = new Map();
   const coverage = new Map();
+  // Entries whose current digest this check accepts, for the merge rule.
+  const accepted = [];
   function check(entry, compute, computeBaseline) {
     if (!entry.id || ids.has(entry.id) || !HASH.test(entry.sha256)) {
       errors.push("invalid or duplicate protection entry: " + entry.id);
@@ -271,8 +400,12 @@ export function checkProtected({ root, registry, findings, paths, approvals, com
         // commit below, even if their digest is not the current digest.
         if (!approval || (approval.commit !== "self" && !commitExists(approval.commit))) {
           errors.push(entry.id + ": protected digest changed (expected " + entry.sha256 + ", got " + actual + ")");
+          // An unrecorded current digest is already reported; the merge rule
+          // adds no second line for the same state.
+          return;
         }
       }
+      accepted.push({ entry, hash: actual });
     } catch (error) {
       errors.push(entry.id + ": " + error.message);
     }
@@ -325,6 +458,15 @@ export function checkProtected({ root, registry, findings, paths, approvals, com
       }
     } catch (error) {
       errors.push(approval.id + ": cannot validate " + label + " protected digest: " + error.message);
+    }
+  }
+  // The merge rule reads the Git history after the baseline revision, which
+  // the command line always supplies.
+  if (baselineRevision) {
+    try {
+      errors.push(...mergeResolutionErrors(root, baselineRevision, accepted));
+    } catch (error) {
+      errors.push("cannot check protected merge resolutions: " + error.message);
     }
   }
   return errors;
