@@ -32,6 +32,47 @@ prospective files, changed HEAD blobs and intermediate changed history
 against the configured base. It is offline, and does not check external
 stores, all refs, ignored untracked files or unreachable history.
 
+## Covered shapes and residual limits
+
+The scanner recognizes the repository's `bk_` API-key shape (32 base64url
+characters), PEM markers and established prefixes, long base58 runs, 32-44
+character base58 values in key/secret/seed assignments, key-like 64/128
+hex-character assignments, and 32/64-byte decimal array literals. A 32-byte
+array must be the complete input or have an adjacent key-like assignment; a
+64-byte array is reported wherever it appears. Consequently, an unlabelled
+nested 32-byte public key or account-data array is not reported, and neither
+are other array lengths, non-decimal bytes or out-of-range integers.
+
+Short base58 values outside those assignment contexts are deliberately not
+reported. Program IDs, mints, `pubkey`/`publicKey` and `ammKey` fields therefore
+stay quiet, but another public address assigned to a key-like name can still
+collide. Hex values without a recognized private-key/secret/seed assignment
+also stay quiet, including unlabelled private keys and ordinary digests.
+
+Credential-assignment checks cover simple, single-line literal values for
+password, private/API-key, client-secret, access/auth-token and
+authorization-style names. Empty values,
+obvious inert fixture placeholders, environment/template expressions, variable
+references and concatenated source expressions are not literal credentials and
+are skipped. Unquoted simple identifiers are also skipped. This avoids treating
+source code and documented placeholders as leaks, but means data flow is not
+followed and a real credential deliberately written in placeholder form can be
+missed. Scope-labelled `bk_` test fixtures receive the same placeholder
+exclusion; randomly shaped issued keys do not.
+
+URL checks require an explicit scheme, covering nonempty password userinfo and
+`api-key`, `api_key`, `apikey`, `token`, `access_token`, `refresh_token` and
+`auth_token` query values. Empty, placeholder and template values are skipped.
+Username-only userinfo, scheme-less URLs, URLs split across lines and unusual
+encodings can be missed. These are lexical checks only: the scanner does not
+decode key material, measure entropy, validate a credential or establish that
+an unmatched value is safe.
+
+The synthetic tests generate every positive credential shape at runtime and
+include negative controls for malformed shapes, placeholders, dynamic source
+expressions, public program IDs/mints and public-key fields. Generated values
+are never printed, persisted or tested against a service.
+
 ## Respond
 
 1. Stop publishing artifacts, opening reviews or distributing output

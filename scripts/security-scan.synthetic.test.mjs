@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -291,13 +291,128 @@ test("failure diagnostics expose rule and location only", () => {
   assert.equal(checkSecretScan(new Set(), passing, () => assert.fail("unexpected output")), 0);
 });
 
-test("known fingerprint fields do not exempt other shaped data", () => {
+test("known fingerprint fields and synthetic secret shapes stay scoped", async (t) => {
   const fingerprint = "a".repeat(64);
   const field = '"digest": "' + fingerprint + '"';
   const path = "config/secret-scan-allowlist.json";
   assert.deepEqual(scanText(path, "{" + field + "}"), []);
   assert.equal(scanText(path, "{" + field + ', "reason": "' + fingerprint + '"}').length, 1);
   assert.equal(scanText(fixture.path, "{" + field + "}").length, 1);
+
+  const kinds = (text) => scanText(fixture.path, text).map(({ kind }) => kind);
+  const named = (...parts) => parts.join("");
+  const assigned = (name, value) => name + ' = "' + value + '"';
+  const query = (name, value) => "https://rpc.synthetic.test/?" + name + "=" + value;
+  const base58 = (length) => {
+    const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    return Array.from(randomBytes(length), (byte) => alphabet[byte % alphabet.length]).join("");
+  };
+
+  await t.test("Bark API keys and malformed prefix lengths", () => {
+    const key = "bk_" + randomBytes(24).toString("base64url");
+    assert.deepEqual(kinds(key), ["api-prefix"]);
+    assert.deepEqual(kinds("bk_" + randomBytes(15).toString("base64url")), []);
+    assert.deepEqual(kinds("bk_read_" + "x".repeat(27)), []);
+    assert.deepEqual(kinds("x" + key), []);
+  });
+
+  await t.test("hex private keys stay distinct from ordinary digests", () => {
+    const hex32 = randomBytes(32).toString("hex");
+    const hex64 = randomBytes(64).toString("hex");
+    for (const text of [
+      assigned(named("private", "Key"), hex32),
+      JSON.stringify({ [named("secret", "Key")]: "0x" + hex64.toUpperCase() }),
+      assigned(named("signing", "Key"), hex64),
+    ]) assert.ok(kinds(text).includes("hex-key"));
+    for (const text of [
+      assigned("sha256", hex32),
+      JSON.stringify({ digest: hex64 }),
+      assigned(named("private", "Key"), hex32.slice(1)),
+    ]) assert.equal(kinds(text).includes("hex-key"), false);
+  });
+
+  await t.test("32 and 64 byte arrays work inline and across lines", () => {
+    for (const length of [32, 64]) {
+      const bytes = [...randomBytes(length)];
+      assert.deepEqual(kinds(JSON.stringify(bytes)), ["byte-array"]);
+      const json = JSON.stringify({ [named("key", "pair")]: bytes }, null, 2);
+      const findings = scanText(fixture.path, json).filter(({ kind }) => kind === "byte-array");
+      assert.equal(findings.length, 1);
+      assert.equal(findings[0].line, 2);
+    }
+    for (const length of [31, 33, 63, 65]) {
+      assert.equal(kinds(JSON.stringify([...randomBytes(length)])).includes("byte-array"), false);
+    }
+    const outOfRange = [...randomBytes(32)];
+    outOfRange[0] = 256;
+    assert.equal(kinds(JSON.stringify(outOfRange)).includes("byte-array"), false);
+    assert.deepEqual(kinds(JSON.stringify({ data: [...randomBytes(32)] })), []);
+  });
+
+  await t.test("literal credential assignments reject placeholders and code references", () => {
+    const value = "A9!" + randomBytes(18).toString("base64url");
+    const envReference = ["process", "env", "API_KEY"].join(".");
+    for (const text of [
+      assigned(named("pass", "word"), value),
+      assigned(named("api", "Key"), value),
+      JSON.stringify({ [named("client", "Secret")]: value }),
+      assigned(named("authorization"), "Bearer " + value),
+    ]) assert.ok(kinds(text).includes("credential-assignment"));
+    for (const text of [
+      assigned(named("pass", "word"), ""),
+      assigned(named("api", "Key"), "synthetic-key"),
+      assigned(named("api", "Key"), "${" + envReference + "}"),
+      named("api", "Key") + " = " + envReference,
+      named("authorization") + ': "Bearer " + token',
+      'credentials: "omit"',
+      '"' + named("pass", "word") + ':" + "fictional-sample"',
+    ]) assert.deepEqual(kinds(text), []);
+    const findings = scanText(fixture.path, assigned(named("pass", "word"), value));
+    assert.equal(JSON.stringify(findings).includes(value), false);
+  });
+
+  await t.test("credential-bearing URLs cover queries and userinfo", () => {
+    const value = "A9_" + randomBytes(18).toString("base64url");
+    for (const text of [
+      query(named("api", "key"), value),
+      query("token", value),
+      "https://" + ["user", "pass"].join(":") + "@rpc.synthetic.test/",
+    ]) assert.deepEqual(kinds(text), ["credential-url"]);
+    for (const text of [
+      query(named("api", "key"), ""),
+      query("token", "synthetic-query"),
+      "https://" + ["synthetic-user", "synthetic-password"].join(":") + "@provider.example.invalid/",
+      "https://rpc.synthetic.test/?program=" + base58(44),
+    ]) assert.deepEqual(kinds(text), []);
+  });
+
+  await t.test("short base58 requires key-like assignment context", () => {
+    for (const [name, value] of [
+      [named("api", "Key"), base58(32)],
+      [named("wallet", "Secret"), base58(43)],
+      [named("seed"), base58(44)],
+      [named("key", "pair"), base58(32)],
+    ]) assert.ok(kinds(JSON.stringify({ [name]: value })).includes("base58-key"));
+    const publicId = base58(44);
+    for (const text of [
+      publicId,
+      JSON.stringify({ programId: publicId }),
+      JSON.stringify({ mint: publicId }),
+      JSON.stringify({ pubkey: publicId }),
+      JSON.stringify({ ammKey: publicId }),
+      assigned("programId", publicId),
+    ]) assert.deepEqual(kinds(text), []);
+    for (const length of [31, 45]) {
+      assert.equal(kinds(assigned(named("api", "Key"), base58(length))).includes("base58-key"), false);
+    }
+  });
+
+  await t.test("allowlist validation accepts the new scoped finding kinds", () => {
+    const entries = ["base58-key", "credential-assignment", "credential-url"].map((kind) => ({
+      path: "fixtures/vector.json", kind, digest: "0".repeat(64), reason: "Synthetic test vector only.",
+    }));
+    assert.equal(validateAllowlist(entries).size, entries.length);
+  });
 });
 
 test("history blob reader bounds individual Git batches without losing later objects", () => {

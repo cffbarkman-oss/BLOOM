@@ -13,6 +13,8 @@ const shapes = [
   ["pem", /-----BEGIN [A-Z0-9][A-Z0-9 ]{0,80}-----/gi, true],
   ["api-prefix", /(?<![a-z0-9])(?:sk[-_]|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|ASIA)[a-z0-9_-]+/gi, true],
   ["api-prefix", /(?<![a-z0-9])(?:AIza|npm_|rk_live_|pk_live_)[a-z0-9_-]{12,}/gi, false],
+  // Bark issues bk_ plus 24 random bytes encoded as 32 base64url characters.
+  ["api-prefix", /(?<![a-z0-9])bk_[a-z0-9_-]{32}(?![a-z0-9_-])/gi, false],
 ];
 // A prose-length word run is too broad for scanning an entire repository.
 // Apply the support detector only to isolated words in a complete quoted value
@@ -20,13 +22,49 @@ const shapes = [
 // or a guarantee that unflagged material is safe.
 const wordRun = /^[\p{L}\p{M}]{2,16}(?:\s+[\p{L}\p{M}]{2,16}){11,23}$/u;
 const mnemonicCounts = new Set([12, 15, 18, 21, 24]);
-// A Solana CLI keypair file (and the same bytes pasted into source) is one
-// bracketed list of exactly 64 integers 0-255, on one line or across lines.
+// A seed or Solana CLI keypair file (and the same bytes pasted into source)
+// is one bracketed list of exactly 32 or 64 integers 0-255, on one line or
+// across lines. Other array lengths and out-of-range integers do not match.
 const byteValue = String.raw`(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)`;
-const byteArray = new RegExp(String.raw`\[\s*(?:${byteValue}\s*,\s*){63}${byteValue}\s*,?\s*\]`, "gu");
+const byteArray = new RegExp(String.raw`\[\s*(?:(?:${byteValue}\s*,\s*){31}|(?:${byteValue}\s*,\s*){63})${byteValue}\s*,?\s*\]`, "gu");
 // A 32- or 64-byte hex value assigned to a key-like name (PRIVATE_KEY=...,
 // "secretKey": "...", payer_key: 0x...). Plain digests elsewhere are not keys.
 const hexKey = /(?:^|[^\p{L}\p{N}])(?:(?:private|secret|signing|signer|payer|wallet|deployer|authority)[\s_-]*key|priv[_-]?key|secret|seed|keypair)["'`]?\s*[:=]\s*["'`]?(?:0x)?(?:[0-9a-f]{128}|[0-9a-f]{64})(?![0-9a-z])/giu;
+// Capture simple environment/source/JSON assignments without evaluating code.
+// A quoted value is a literal; an unquoted value must not look like a variable,
+// property access or call. The caller applies the credential-name and value
+// rules separately for generic credentials and short base58 key material.
+const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]*)\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|([^\s,;}\]"'`]+))/giu;
+const credentialName = /^(?:password|passphrase|passcode|mnemonic|seed[\s_-]*phrase|private[\s_-]*key|secret[\s_-]*key|api[\s_-]*key|client[\s_-]*secret|access[\s_-]*token|refresh[\s_-]*token|auth[\s_-]*token|bearer[\s_-]*token|authorization)$/iu;
+const base58Name = /key|secret|seed/iu;
+const publicBase58Name = /^(?:pub[\s_-]*key|public[\s_-]*key|amm[\s_-]*key)$/iu;
+const base58Short = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/u;
+// These are deliberately inert fixture/documentation words, not a host- or
+// path-based exemption. A credential remains suspicious on an example host.
+const placeholder = /^(?:(?:synthetic|fake|fixture|invented|fictional|fabricated|placeholder|example|test|demo|sample|marker|dummy|redacted|omitted)(?:[-_ ][a-z0-9]+)*|abc|null|undefined|none|\.\.\.|…)$/iu;
+const barkFixture = /^(?:synthetic|test|fixture|fake|demo|example|read|write|admin|trade)[-_][a-z0-9_-]+$/iu;
+const dynamicValue = /\$\{|\{\{|<[^>]+>|\$\(/u;
+const urlShape = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/giu;
+const userinfo = /^[a-z][a-z0-9+.-]*:\/\/[^/@?#\s]+:([^/@?#\s]*)@/iu;
+const credentialQuery = /[?&](?:api[-_]?key|apikey|token|access_token|refresh_token|auth_token)=([^&#\s]*)/giu;
+
+function literalCredential(value, quoted) {
+  const candidate = value.trim().replace(/^Bearer\s+/iu, "");
+  if (!candidate || !/[\p{L}\p{N}]/u.test(candidate) || placeholder.test(candidate) || dynamicValue.test(candidate)) return false;
+  // Quoted literals include arbitrary passwords. Bare values need punctuation
+  // so ordinary identifiers, property reads, calls and type annotations stay
+  // quiet; fixed hex/base58 shapes have their own rules.
+  return quoted || (candidate.length >= 8 &&
+    !/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(candidate) && !/[().[\]{}]/u.test(candidate));
+}
+
+function seedArrayContext(text, match) {
+  // A complete 32-byte array file can be a raw seed. Nested 32-byte arrays are
+  // common account/public-key data, so require an adjacent key-like assignment.
+  if (text.trim() === match[0].trim()) return true;
+  const prefix = text.slice(0, match.index);
+  return /(?:^|[^\p{L}\p{N}_$])["'`]?(?:[\p{L}_$][\p{L}\p{N}_$-]*(?:key|secret|seed)|keypair)["'`]?\s*[:=]\s*(?:[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu.test(prefix);
+}
 
 export function scanText(path, text) {
   const findings = [];
@@ -57,11 +95,31 @@ export function scanText(path, text) {
             ["config/secret-scan-allowlist.json", "config/forbidden-source-allowlist.json"].includes(path) &&
             /"digest"\s*:\s*"$/u.test(normalized.slice(0, match.index)) &&
             normalized[match.index + candidate.length] === '"') continue;
+        if (kind === "api-prefix" && /^bk_/iu.test(candidate) && barkFixture.test(candidate.slice(3))) continue;
         if (!useSupport || detectSecret(candidate)) report(kind, index + 1, line);
       }
     }
-    const assignment = /(?:^|[^\p{L}\p{N}])(?:mnemonic|seed[\s_-]*phrase)\s*[:=]\s*(.+)$/iu.exec(normalized);
-    const candidates = [normalized.trim(), ...(assignment ? [assignment[1].trim()] : []), ...Array.from(normalized.matchAll(/"([^"]+)"|'([^']+)'|`([^`]+)`/gu), (match) => match[1] ?? match[2] ?? match[3])];
+    for (const match of normalized.matchAll(assignment)) {
+      const name = match[2];
+      const value = match[4] ?? match[5] ?? "";
+      if (base58Name.test(name) && !publicBase58Name.test(name) && base58Short.test(value)) report("base58-key", index + 1, line);
+      if (credentialName.test(name) && literalCredential(value, match[4] !== undefined)) {
+        report("credential-assignment", index + 1, line);
+      }
+    }
+    for (const match of normalized.matchAll(urlShape)) {
+      const candidate = match[0];
+      const user = userinfo.exec(candidate);
+      const values = [
+        ...(user ? [user[1]] : []),
+        ...Array.from(candidate.matchAll(credentialQuery), (query) => query[1]),
+      ];
+      if (values.some((value) => value && !placeholder.test(value) && !dynamicValue.test(value))) {
+        report("credential-url", index + 1, line);
+      }
+    }
+    const mnemonicAssignment = /(?:^|[^\p{L}\p{N}])(?:mnemonic|seed[\s_-]*phrase)\s*[:=]\s*(.+)$/iu.exec(normalized);
+    const candidates = [normalized.trim(), ...(mnemonicAssignment ? [mnemonicAssignment[1].trim()] : []), ...Array.from(normalized.matchAll(/"([^"]+)"|'([^']+)'|`([^`]+)`/gu), (match) => match[1] ?? match[2] ?? match[3])];
     for (const candidate of candidates) {
       if (wordRun.test(candidate) && mnemonicCounts.has(candidate.split(/\s+/u).length) && detectSecret(candidate)) {
         report("seed-words", index + 1, line);
@@ -80,10 +138,13 @@ export function scanText(path, text) {
   // Key material shapes that span lines or need an assignment context. Only
   // the line number and a digest are kept; the value itself is never shown.
   const normalizedText = text.normalize("NFKC");
-  for (const [kind, pattern] of [["byte-array", byteArray], ["hex-key", hexKey]]) {
-    for (const match of normalizedText.matchAll(pattern)) {
-      report(kind, normalizedText.slice(0, match.index).split("\n").length, match[0]);
-    }
+  for (const match of normalizedText.matchAll(byteArray)) {
+    const length = (match[0].match(/\d+/g) ?? []).length;
+    if (length === 32 && !seedArrayContext(normalizedText, match)) continue;
+    report("byte-array", normalizedText.slice(0, match.index).split("\n").length, match[0]);
+  }
+  for (const match of normalizedText.matchAll(hexKey)) {
+    report("hex-key", normalizedText.slice(0, match.index).split("\n").length, match[0]);
   }
   return findings;
 }
@@ -96,7 +157,7 @@ export function validateAllowlist(entries) {
         Object.keys(entry).sort().join(",") !== "digest,kind,path,reason" ||
         typeof entry.path !== "string" || !entry.path || entry.path.includes("\\") || entry.path.startsWith("/") ||
         entry.path.split("/").some((part) => part === "" || part === "." || part === "..") ||
-        !["base58", "pem", "api-prefix", "seed-words", "binary", "byte-array", "hex-key"].includes(entry.kind) ||
+        !["base58", "base58-key", "pem", "api-prefix", "seed-words", "binary", "byte-array", "hex-key", "credential-assignment", "credential-url"].includes(entry.kind) ||
         typeof entry.reason !== "string" || entry.reason.trim().length < 12 ||
         typeof entry.digest !== "string" || !/^[0-9a-f]{64}$/u.test(entry.digest)) {
       throw new Error("Invalid secret-scan allowlist entry");
@@ -111,7 +172,7 @@ export function validateAllowlist(entries) {
 const approvalKey = (path, finding) => `${path}\0${finding.kind}\0${finding.digest}`;
 function shapedFilename(path) {
   return scanText("path.txt", path).some(({ kind }) =>
-    ["base58", "pem", "api-prefix", "seed-words"].includes(kind));
+    ["base58", "base58-key", "pem", "api-prefix", "seed-words", "byte-array", "hex-key", "credential-assignment", "credential-url"].includes(kind));
 }
 
 export function scanBytes(path, bytes, approvals) {
