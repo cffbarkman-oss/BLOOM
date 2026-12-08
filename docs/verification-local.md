@@ -102,10 +102,11 @@ history range is empty; the current-tree scan still runs. This is not a retrospe
 of all main commits. Unknown binary content fails closed unless an exact approval exists.
 
 The shape catalogue includes Bark `bk_` keys, key-like hex assignments, 32/64-byte arrays,
-literal credential assignments, credential-bearing URLs, and short base58 values only in
-key-like contexts. Public program IDs, mints and explicitly public key fields are not short
-base58 findings. Unlabelled nested 32-byte arrays, unassigned hex, dynamic source expressions,
-obvious placeholders and malformed or split URLs remain outside coverage; the
+literal credential assignments with separator- or camelCase-prefixed names, credential-bearing
+URLs, and short base58 values only in key-like contexts. Public program IDs, mints and explicitly
+public key fields are not short base58 findings. Unlabelled 32-byte arrays, unassigned hex,
+dynamic source expressions, obvious placeholders and malformed or split URLs
+remain outside coverage; the
 [secret-scan runbook](runbooks/secret-scan.md#covered-shapes-and-residual-limits) lists these
 choices and their false-negative risks. The rules can miss credentials and can flag ordinary
 data. A passing scan does not certify the repository or a deployment as secret-free.

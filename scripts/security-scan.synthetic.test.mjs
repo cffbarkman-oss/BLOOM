@@ -324,6 +324,7 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
       JSON.stringify({ [named("secret", "Key")]: "0x" + hex64.toUpperCase() }),
       assigned(named("signing", "Key"), hex64),
     ]) assert.ok(kinds(text).includes("hex-key"));
+    assert.deepEqual(kinds(named("SECRET", "KEY") + "=0" + hex32.slice(1)), ["hex-key"]);
     for (const text of [
       assigned("sha256", hex32),
       JSON.stringify({ digest: hex64 }),
@@ -332,13 +333,22 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
   });
 
   await t.test("32 and 64 byte arrays work inline and across lines", () => {
+    const bytes32 = [...randomBytes(32)];
+    assert.deepEqual(kinds(JSON.stringify(bytes32)), []);
+    assert.deepEqual(kinds(JSON.stringify([...randomBytes(64)])), ["byte-array"]);
     for (const length of [32, 64]) {
       const bytes = [...randomBytes(length)];
-      assert.deepEqual(kinds(JSON.stringify(bytes)), ["byte-array"]);
       const json = JSON.stringify({ [named("key", "pair")]: bytes }, null, 2);
       const findings = scanText(fixture.path, json).filter(({ kind }) => kind === "byte-array");
       assert.equal(findings.length, 1);
       assert.equal(findings[0].line, 2);
+    }
+    for (const name of ["key", "secret", "seed"]) {
+      assert.deepEqual(kinds(JSON.stringify({ [name]: bytes32 })), ["byte-array"]);
+    }
+    for (const constructor of ["Uint8Array.from", "new Uint8Array"]) {
+      const literal = "const seed = " + constructor + "([" + bytes32.join(",") + "]);";
+      assert.ok(kinds(literal).includes("byte-array"));
     }
     for (const length of [31, 33, 63, 65]) {
       assert.equal(kinds(JSON.stringify([...randomBytes(length)])).includes("byte-array"), false);
@@ -351,15 +361,21 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
 
   await t.test("literal credential assignments reject placeholders and code references", () => {
     const value = "A9!" + randomBytes(18).toString("base64url");
+    const uuidHex = randomBytes(16).toString("hex");
+    const uuid = [uuidHex.slice(0, 8), uuidHex.slice(8, 12), uuidHex.slice(12, 16), uuidHex.slice(16, 20), uuidHex.slice(20)].join("-");
     const envReference = ["process", "env", "API_KEY"].join(".");
     for (const text of [
       assigned(named("pass", "word"), value),
       assigned(named("api", "Key"), value),
       JSON.stringify({ [named("client", "Secret")]: value }),
       assigned(named("authorization"), "Bearer " + value),
+      named("HELIUS_API", "KEY") + "=" + uuid,
+      JSON.stringify({ [named("helius", "Api", "Key")]: uuid }),
+      JSON.stringify({ [named("db", "Password")]: value }),
     ]) assert.ok(kinds(text).includes("credential-assignment"));
     for (const text of [
       assigned(named("pass", "word"), ""),
+      assigned(named("not", "password"), value),
       assigned(named("api", "Key"), "synthetic-key"),
       assigned(named("api", "Key"), "${" + envReference + "}"),
       named("api", "Key") + " = " + envReference,

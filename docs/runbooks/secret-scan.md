@@ -38,10 +38,11 @@ The scanner recognizes the repository's `bk_` API-key shape (32 base64url
 characters), PEM markers and established prefixes, long base58 runs, 32-44
 character base58 values in key/secret/seed assignments, key-like 64/128
 hex-character assignments, and 32/64-byte decimal array literals. A 32-byte
-array must be the complete input or have an adjacent key-like assignment; a
-64-byte array is reported wherever it appears. Consequently, an unlabelled
-nested 32-byte public key or account-data array is not reported, and neither
-are other array lengths, non-decimal bytes or out-of-range integers.
+array must have an adjacent key-like assignment, including a plain `key`,
+`secret` or `seed` name; a 64-byte array is reported wherever it appears.
+Consequently, an unlabelled nested or standalone 32-byte public key or
+account-data array is not reported, and neither are other array lengths,
+non-decimal bytes or out-of-range integers.
 
 Short base58 values outside those assignment contexts are deliberately not
 reported. Program IDs, mints, `pubkey`/`publicKey` and `ammKey` fields therefore
@@ -51,11 +52,12 @@ also stay quiet, including unlabelled private keys and ordinary digests.
 
 Credential-assignment checks cover simple, single-line literal values for
 password, private/API-key, client-secret, access/auth-token and
-authorization-style names. Empty values,
+authorization-style names. A credential term can follow an underscore, hyphen
+or camelCase boundary, as in `HELIUS_API_KEY` and `dbPassword`. Empty values,
 obvious inert fixture placeholders, environment/template expressions, variable
 references and concatenated source expressions are not literal credentials and
-are skipped. Unquoted simple identifiers are also skipped. This avoids treating
-source code and documented placeholders as leaks, but means data flow is not
+are skipped. Unquoted letter/digit-only values are also skipped. This avoids
+treating source code and documented placeholders as leaks, but means data flow is not
 followed and a real credential deliberately written in placeholder form can be
 missed. Scope-labelled `bk_` test fixtures receive the same placeholder
 exclusion; randomly shaped issued keys do not.

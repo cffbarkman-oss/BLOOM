@@ -35,7 +35,8 @@ const hexKey = /(?:^|[^\p{L}\p{N}])(?:(?:private|secret|signing|signer|payer|wal
 // property access or call. The caller applies the credential-name and value
 // rules separately for generic credentials and short base58 key material.
 const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]*)\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|([^\s,;}\]"'`]+))/giu;
-const credentialName = /^(?:password|passphrase|passcode|mnemonic|seed[\s_-]*phrase|private[\s_-]*key|secret[\s_-]*key|api[\s_-]*key|client[\s_-]*secret|access[\s_-]*token|refresh[\s_-]*token|auth[\s_-]*token|bearer[\s_-]*token|authorization)$/iu;
+const credentialName = /(?:^|[_-])(?:password|passphrase|passcode|mnemonic|seed[\s_-]*phrase|private[\s_-]*key|secret[\s_-]*key|api[\s_-]*key|client[\s_-]*secret|access[\s_-]*token|refresh[\s_-]*token|auth[\s_-]*token|bearer[\s_-]*token|authorization)$/iu;
+const camelBoundary = /([\p{Ll}\p{N}])(?=\p{Lu})/gu;
 const base58Name = /key|secret|seed/iu;
 const publicBase58Name = /^(?:pub[\s_-]*key|public[\s_-]*key|amm[\s_-]*key)$/iu;
 const base58Short = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/u;
@@ -55,15 +56,14 @@ function literalCredential(value, quoted) {
   // so ordinary identifiers, property reads, calls and type annotations stay
   // quiet; fixed hex/base58 shapes have their own rules.
   return quoted || (candidate.length >= 8 &&
-    !/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(candidate) && !/[().[\]{}]/u.test(candidate));
+    /[^\p{L}\p{N}]/u.test(candidate) && !/[().[\]{}]/u.test(candidate));
 }
 
 function seedArrayContext(text, match) {
-  // A complete 32-byte array file can be a raw seed. Nested 32-byte arrays are
-  // common account/public-key data, so require an adjacent key-like assignment.
-  if (text.trim() === match[0].trim()) return true;
+  // Nested or standalone 32-byte arrays are common account/public-key data,
+  // so require an adjacent key-like assignment.
   const prefix = text.slice(0, match.index);
-  return /(?:^|[^\p{L}\p{N}_$])["'`]?(?:[\p{L}_$][\p{L}\p{N}_$-]*(?:key|secret|seed)|keypair)["'`]?\s*[:=]\s*(?:[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu.test(prefix);
+  return /(?:^|[^\p{L}\p{N}_$])["'`]?(?:(?:[\p{L}_$][\p{L}\p{N}_$-]*)?(?:key|secret|seed)|keypair)["'`]?\s*[:=]\s*(?:(?:new\s+)?[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu.test(prefix);
 }
 
 export function scanText(path, text) {
@@ -103,7 +103,7 @@ export function scanText(path, text) {
       const name = match[2];
       const value = match[4] ?? match[5] ?? "";
       if (base58Name.test(name) && !publicBase58Name.test(name) && base58Short.test(value)) report("base58-key", index + 1, line);
-      if (credentialName.test(name) && literalCredential(value, match[4] !== undefined)) {
+      if (credentialName.test(name.replace(camelBoundary, "$1_")) && literalCredential(value, match[4] !== undefined)) {
         report("credential-assignment", index + 1, line);
       }
     }
