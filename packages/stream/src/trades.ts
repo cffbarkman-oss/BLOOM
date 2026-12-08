@@ -48,7 +48,14 @@ export function tradeFromEvent(event: EventEnvelope<TradePayload>): Trade {
   };
 }
 
-/** Converts a batch in replay order, dropping non-trade events rather than failing the whole batch. */
+/**
+ * Converts a batch in replay order, dropping non-trade events rather than failing the whole batch.
+ * Unpriced trades (`price: null`, which the indexer emits when the quote is unknown) are skipped,
+ * not converted: they carry no chart price. A caller gets the skipped count as the number of
+ * trade events passed in minus the number of trades returned. Any other invalid trade, such as a
+ * non-positive price or base size, still fails the batch through tradeFromEvent.
+ */
 export function tradesFromEvents(events: EventEnvelope<TradePayload>[]): Trade[] {
-  return orderEvents(events.filter((e) => e.kind === "trade")).map(tradeFromEvent);
+  return orderEvents(events.filter((e) => e.kind === "trade" && (e.payload as { price: number | null }).price !== null))
+    .map(tradeFromEvent);
 }

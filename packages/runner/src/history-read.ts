@@ -18,6 +18,9 @@ export interface HistoryPage<T> {
 
 export interface CandleHistoryPage extends HistoryPage<Candle> {
   orderingUncertain: boolean;
+  /** Mint trades with an unknown quote price (`price: null`), excluded from every candle.
+   * Not part of `total`; zero means none were observed, not that the history is complete. */
+  unpricedTrades: number;
 }
 
 type IntervalSeries = {
@@ -32,10 +35,28 @@ type MintTrades = {
   orderingUncertain: number;
   subjectMismatch: number;
   invalidTrades: number;
+  unpricedTrades: number;
   denominations: Map<string, number>;
 };
 
 const intervals = Object.keys(INTERVAL_SECONDS) as Interval[];
+
+/** Why a mint has no single chartable series. The thrown error keeps the message
+ * "chart history unavailable" and carries `name: "ChartHistoryUnavailable"`,
+ * `code: "chart-history-unavailable"` and this `reason`, so a caller can answer
+ * "chart unavailable for this mint" instead of a server fault. */
+type ChartUnavailableReason = "invalid-history" | "mixed-denominations" | "unpriced-only";
+
+function chartUnavailable(reason: ChartUnavailableReason): Error & { code: "chart-history-unavailable"; reason: ChartUnavailableReason } {
+  return Object.assign(new Error("chart history unavailable"),
+    { name: "ChartHistoryUnavailable", code: "chart-history-unavailable" as const, reason });
+}
+
+/** The indexer emits `price: null` when the quote is unknown; such a row is unpriced, not malformed. */
+function unpriced(row: EventEnvelope): boolean {
+  const payload = row.payload as { price?: unknown } | null | undefined;
+  return typeof payload === "object" && payload !== null && payload.price === null;
+}
 
 function chartTrade(row: EventEnvelope): Trade {
   const payload = row.payload as TradePayload | { price: null };
@@ -70,7 +91,7 @@ function mintTrades(): MintTrades {
   return {
     rows: [], series: new Map(intervals.map(interval => [interval, {
       byBucket: new Map(), candles: [], dirty: new Set(), invalid: new Set(),
-    }])), orderingUncertain: 0, subjectMismatch: 0, invalidTrades: 0, denominations: new Map(),
+    }])), orderingUncertain: 0, subjectMismatch: 0, invalidTrades: 0, unpricedTrades: 0, denominations: new Map(),
   };
 }
 
@@ -142,6 +163,11 @@ export class HistoryReadIndex {
   private adjustTrade(data: MintTrades, event: EventEnvelope, delta: 1 | -1, modify: (rows: EventEnvelope[]) => void): void {
     if (transactionPosition(event) === "unknown-position") data.orderingUncertain += delta;
     if ("chain" in event && event.chain !== undefined && event.chain !== "solana") data.subjectMismatch += delta;
+    // Exclude and count unpriced rows: they establish activity but have no chart price.
+    if (unpriced(event)) {
+      data.unpricedTrades += delta;
+      return;
+    }
     let trade: Trade;
     try {
       trade = chartTrade(event);
@@ -220,8 +246,13 @@ export class HistoryReadIndex {
     if (pageSubject && (data?.subjectMismatch ?? 0) > 0) throw new PageIdentityMismatch();
     if (!isInterval(interval)) throw new Error("unsupported candle interval");
     const series = data?.series.get(interval);
-    if (data !== undefined && (data.invalidTrades > 0 || data.denominations.size > 1 ||
-        series === undefined || series.invalid.size > 0)) throw new Error("chart history unavailable");
+    if (data !== undefined) {
+      if (data.invalidTrades > 0 || series === undefined || series.invalid.size > 0) throw chartUnavailable("invalid-history");
+      // Never merge quote denominations into one price series (per-denomination charts are a later design).
+      if (data.denominations.size > 1) throw chartUnavailable("mixed-denominations");
+      // Observed trades with no priced row: an empty candle list would read as "no trades".
+      if (data.unpricedTrades > 0 && data.denominations.size === 0) throw chartUnavailable("unpriced-only");
+    }
     const rows = series?.candles ?? [];
     // Candle starts are stable positions in one mint/interval list. Stale positions restart.
     const time = Number(position);
@@ -237,6 +268,7 @@ export class HistoryReadIndex {
     const items = structuredClone(rows.slice(start, end));
     return {
       items, total: rows.length, orderingUncertain: (data?.orderingUncertain ?? 0) > 0,
+      unpricedTrades: data?.unpricedTrades ?? 0,
       ...(start > 0 && items[0] !== undefined ? { nextPosition: String(items[0].time) } : {}),
     };
   }
