@@ -232,10 +232,10 @@ function looksLikeHost(candidate: string, protectedHost: string): boolean {
   const labels = candidate.split("."), reference = protectedHost.split(".");
   // Embedded exact protected name or punycode in a candidate domain needs review.
   if (candidate.includes(protectedHost + ".") || labels.some(label => label.startsWith("xn--"))) return true;
-  // Compare corresponding registrant-like labels without inventing a PSL.
-  // Also detect the same label on a different suffix. Known legitimate
-  // suffixes must be supplied explicitly, and this never labels them safe.
-  const wanted = skeleton(reference[0]!);
+  // Compare corresponding registrant-like labels without inventing a PSL: the
+  // brand label is the one before the suffix, so app.example.com compares on
+  // example, also on a different suffix. Multi-label suffixes are not modelled.
+  const wanted = skeleton(reference.at(-2)!);
   return labels.slice(0, -1).some(label => {
     const seen = skeleton(label);
     return seen === wanted || nearLabel(seen, wanted);

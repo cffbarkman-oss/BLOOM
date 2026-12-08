@@ -42,12 +42,13 @@ export function scorePost(text: string): PostScore {
     const word = words[index] as string;
     const previous = [words[index - 1] ?? "", words[index - 2] ?? ""];
     const flipped = previous.some((word) => ["not", "no", "never", "isnt", "aint"].includes(word));
-    if (word in POSITIVE) {
+    // Own properties only: an inherited name such as "constructor" is not a lexicon word.
+    if (Object.hasOwn(POSITIVE, word)) {
       const value = POSITIVE[word] as number;
       score += flipped ? -value : value;
       hits.push((flipped ? "not-" : "") + word);
       negated ||= flipped;
-    } else if (word in NEGATIVE) {
+    } else if (Object.hasOwn(NEGATIVE, word)) {
       const value = NEGATIVE[word] as number;
       score += flipped ? value : -value;
       hits.push((flipped ? "not-" : "") + word);
