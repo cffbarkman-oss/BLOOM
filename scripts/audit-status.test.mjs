@@ -503,9 +503,17 @@ test("the repository's frozen commit rows stay unchanged", () => {
   // The pinned default digest: no frozen option is passed here.
   const { drift, result } = updateAuditStatus({ root, validateCommit: commit => commits.push(commit) });
   assert.deepEqual(drift, []);
-  assert.ok(commits.length >= 59 && commits.every(commit => /^[0-9a-f]{7}$/.test(commit) || commit === "self" || /^Prompt: /.test(commit)));
+  // Later tables may add merged `PR #<n>` references; the frozen rows keep their commits.
+  assert.ok(commits.length >= 59 && commits.every(commit => /^[0-9a-f]{7}$/.test(commit) || commit === "self" ||
+    /^Prompt: /.test(commit) || /^PR #[1-9][0-9]{0,6}$/.test(commit)));
   assert.ok(["b5578b9", "6dcc2fe", "772e090"].every(commit => commits.includes(commit)));
-  assert.equal(result.findings.find(f => f.id === "AUD-128").commit, "2036cd0");
+  assert.ok(result.findings.length > 0);
+  // Pin a frozen-table row directly: a later row may supersede AUD-128's derived status.
+  const frozenLines = text.split(/\r?\n/);
+  const frozenStart = frozenLines.findIndex(line => /^\|\s*ID\s*\|/.test(line.trim()));
+  const frozenEnd = frozenLines.findIndex((line, index) => index > frozenStart && !line.trim().startsWith("|"));
+  assert.ok(frozenLines.slice(frozenStart, frozenEnd).includes(
+    "| AUD-128 | medium | Legacy Pump.fun TradeEvent layout is unreachable | fixed | pushed 2036cd0 |"));
   assert.throws(() => updateAuditStatus({ root, validateCommit: () => {}, frozen: { ...frozenFixTable(text), rows: 77 } }),
     /frozen status table changed/);
 });
