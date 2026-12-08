@@ -80,6 +80,12 @@ function inScope(path, scope) {
 const REVIEW_SUBJECT = /^review\([^()]+\): /;
 const REVIEW_FIX_SUBJECT = /^fix\(review-[a-z0-9-]+\): /;
 const CI_SUBJECT = /^ci(?:\([^()]+\))?: /;
+// The queue item a non-lane commit names. A bare `ci: ` names none.
+const SUBJECT_ITEM = [/^fix\(review-([a-z0-9-]+)\): /, /^review\(([^()]+)\): /, /^ci\(([^()]+)\): /];
+// Owner pick A7 (8 Dec 2026 23:10): the queue runner writes each item's
+// declared areas here, outside every worktree and checkout on the server.
+export const RUNNER_AREAS_FILE = "/home/bark/code/bark-queue/state/commit-scope-areas.tsv";
+const ITEM_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 function classify({ subject, prompts, results }) {
   const text = subject ?? "";
@@ -170,21 +176,76 @@ export function buildScopeAuthorization({ acceptedPolicy = { version: 1, allow: 
   return result;
 }
 
+// No candidate-relative path, checkout file or symlink into the checkout may
+// provide runner input. The runner controls the path and bytes.
+function readOutsideWorktree(root, path) {
+  if (!isAbsolute(path)) throw new Error();
+  const actual = realpathSync(path);
+  const fromRoot = relative(realpathSync(root), actual);
+  if (fromRoot === "" || (fromRoot !== ".." && !fromRoot.startsWith(".." + sep) && !isAbsolute(fromRoot))) throw new Error();
+  const stat = lstatSync(actual);
+  if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error();
+  return readFileSync(actual, "utf8");
+}
+
 export function readExternalScopeAuthorization(root, manifestPath) {
-  // No candidate-relative path, checkout file or symlink into the checkout
-  // may provide runner authority. The runner controls the path and bytes.
   if (manifestPath === undefined) return { version: 1, allow: [] };
   try {
-    if (!isAbsolute(manifestPath)) throw new Error();
-    const actual = realpathSync(manifestPath);
-    const fromRoot = relative(realpathSync(root), actual);
-    if (fromRoot === "" || (fromRoot !== ".." && !fromRoot.startsWith(".." + sep) && !isAbsolute(fromRoot))) throw new Error();
-    const stat = lstatSync(actual);
-    if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error();
-    return JSON.parse(readFileSync(actual, "utf8"));
+    return JSON.parse(readOutsideWorktree(root, manifestPath));
   } catch {
     throw new Error("independent runner scope manifest must be readable JSON outside the worktree");
   }
+}
+
+// The queue's TSV form: a `#`-prefixed header naming `id` and `areas`
+// columns, comma-separated areas, a trailing `/` for a directory and `-` for
+// none. Any malformed header, row or duplicate id fails the whole file; an
+// item whose own areas are malformed maps to null, which every commit naming
+// that item fails on.
+export function parseCommitScopeAreas(text) {
+  const lines = text.split("\n").map(line => line.replace(/\r$/, ""));
+  const header = (lines[0] ?? "").replace(/^#/, "").split("\t").map(cell => cell.trim());
+  const idColumn = header.indexOf("id");
+  const areasColumn = header.indexOf("areas");
+  if (idColumn < 0 || areasColumn < 0) throw new Error("commit scope areas file needs id and areas columns");
+  const items = new Map();
+  for (const line of lines.slice(1)) {
+    if (!line.trim() || line.startsWith("#")) continue;
+    const cells = line.split("\t");
+    const id = cells[idColumn]?.trim();
+    const raw = cells[areasColumn]?.trim();
+    if (!id || !ITEM_ID.test(id) || raw === undefined) throw new Error("invalid commit scope areas row");
+    if (items.has(id)) throw new Error("duplicate commit scope areas item: " + id);
+    const areas = raw === "-" || raw === "" ? [] : raw.split(",").map(area => area.trim());
+    items.set(id, areas.every(area => validFile(area.endsWith("/") ? area.slice(0, -1) : area)) ? areas : null);
+  }
+  return items;
+}
+
+// Outside CI the areas are checked only when a file is named. In CI a
+// missing or unreadable file fails; it never means "not checked".
+export function readCommitScopeAreas(root, { file, ci = false, runnerFile = RUNNER_AREAS_FILE } = {}) {
+  const path = file ?? (ci ? runnerFile : undefined);
+  if (path === undefined) {
+    return { notice: "commit scope notice: item areas not checked (no BARK_COMMIT_SCOPE_AREAS_FILE outside CI)" };
+  }
+  let text;
+  try {
+    text = readOutsideWorktree(root, path);
+  } catch {
+    throw new Error("commit scope areas file must be a readable file outside the worktree: " + path);
+  }
+  return { areas: parseCommitScopeAreas(text) };
+}
+
+function itemAreaErrors(commit, paths, itemAreas) {
+  const item = SUBJECT_ITEM.map(pattern => pattern.exec(commit.subject ?? "")?.[1]).find(Boolean);
+  if (item === undefined) return [commit.id + ": subject names no queue item for the areas check"];
+  if (!itemAreas.has(item)) return [commit.id + ": queue item " + item + " is not in the areas file"];
+  const areas = itemAreas.get(item);
+  if (areas === null) return [commit.id + ": queue item " + item + " has malformed areas in the areas file"];
+  return paths.filter(path => !areas.some(area => area.endsWith("/") ? path.startsWith(area) : path === area))
+    .map(path => commit.id + ": " + path + " is outside the declared areas of queue item " + item);
 }
 
 function independentlyDeclared(entries, authorization) {
@@ -197,7 +258,7 @@ function astraOutside(path) {
     path.startsWith(".github/workflows/") || !path.includes("/"));
 }
 
-function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization }) {
+function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization, itemAreas }) {
   const { id, parents, prompts } = commit;
   // A merge commit (including GitHub's synthetic pull_request merge at
   // github.sha) has no runner subject or Prompt trailer. The first-parent
@@ -207,7 +268,10 @@ function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolic
   const kind = classify(commit);
   if (!kind) return [id + ": invalid round3 subject/Prompt classification"];
   if (!parents.length) return [id + ": round3 commit has no parent"];
-  if (kind === "review" || kind === "review-fix" || kind === "ci") return [];
+  if (kind === "review" || kind === "review-fix" || kind === "ci") {
+    // Without an areas file these subjects stay unchecked, as before.
+    return itemAreas ? itemAreaErrors(commit, [...new Set(changedPaths(parents[0], id))], itemAreas) : [];
+  }
   if (kind === "runner-skip") {
     const expected = "docs/frontier/skips/" + skipFileForPrompt(prompts[0]);
     if (parents.length !== 1 || JSON.stringify(changedPaths(parents[0], id)) !== JSON.stringify([expected])) {
@@ -280,7 +344,7 @@ function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolic
 }
 
 export function checkCommitScope({ commits, registry, changedPaths, readSource, readPolicy,
-  auditIds, protectedApproval, headPaths, validateRunnerSkip, scopeAuthorization = new Map() }) {
+  auditIds, protectedApproval, headPaths, validateRunnerSkip, scopeAuthorization = new Map(), itemAreas }) {
   const errors = [];
   const byFile = new Map();
   if (registry.version !== 1 || registry.normalization !== "CRLF-to-LF only" ||
@@ -307,7 +371,7 @@ export function checkCommitScope({ commits, registry, changedPaths, readSource, 
     const { id, parents, prompts } = commit;
     if (commit.round3) {
       checked++;
-      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization }));
+      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization, itemAreas }));
       continue;
     }
     if (!prompts.some(prompt => prompt.startsWith("wave3-"))) continue;
@@ -401,6 +465,10 @@ function main() {
     const jsonAt = (revision, path) => JSON.parse(readSource(revision, path));
     const external = readExternalScopeAuthorization(root, process.env.BARK_COMMIT_SCOPE_AUTHORIZATION_FILE);
     if (external?.synthetic === true) throw new Error("synthetic runner scope manifest is not authorization");
+    const { areas: itemAreas, notice } = readCommitScopeAreas(root, {
+      file: process.env.BARK_COMMIT_SCOPE_AREAS_FILE, ci: Boolean(process.env.GITHUB_ACTIONS),
+    });
+    if (notice) console.log(notice);
     const scopeAuthorization = buildScopeAuthorization({
       acceptedPolicy: jsonAt(ACCEPTED_SCOPE_SNAPSHOT, POLICY),
       acceptedCommits: ACCEPTED_SCOPE_COMMITS,
@@ -439,7 +507,7 @@ function main() {
       introducesDigest: args => approvalIntroducesDigest({ root, ...args }),
     });
     const { checked, errors } = checkCommitScope({
-      commits, registry, readSource, readPolicy, protectedApproval, scopeAuthorization,
+      commits, registry, readSource, readPolicy, protectedApproval, scopeAuthorization, itemAreas,
       auditIds: revision => new Set(jsonAt(revision, "docs/audit/findings.json").map(finding => finding.id)),
       validateRunnerSkip: (commit, path) => {
         const text = readSource(commit.id, path);

@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval,
-  buildScopeAuthorization, readExternalScopeAuthorization } from "./check-commit-scope.mjs";
+  buildScopeAuthorization, readExternalScopeAuthorization, parseCommitScopeAreas,
+  readCommitScopeAreas } from "./check-commit-scope.mjs";
 import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals } from "./check-protected.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
@@ -121,9 +122,9 @@ const next = (prompt, subject = prompt + "(synthetic): test") => ({
   id: one, parents: [base], prompts: [prompt], subject, round3: true,
 });
 function round3({ commits = [next("wave4-85")], paths = [file], allow = policy, changedPaths = () => paths,
-  sources = { [base]: initial, [one]: initial }, approved = false, scopeAuthorization = independent } = {}) {
+  sources = { [base]: initial, [one]: initial }, approved = false, scopeAuthorization = independent, itemAreas } = {}) {
   return checkCommitScope({
-    commits, registry,
+    commits, registry, itemAreas,
     changedPaths,
     readSource: id => sources[id],
     readPolicy: () => allow,
@@ -309,6 +310,79 @@ test("round3 still rejects loose fix or unscoped subjects", () => {
     "ordinary commit",
   ]) {
     assert.ok(round3({ commits: [{ ...valid, prompts: [""], subject }], paths: [implPath] }).errors.length, subject);
+  }
+});
+
+// Synthetic queue areas, in the runner's TSV form (owner picks I7 and A7).
+const areasTsv = "#id\tareas\n" +
+  "gate-synthetic\tscripts/check-synthetic.mjs,docs/synthetic/\n" +
+  "research-synthetic\t-\n" +
+  "broken-synthetic\tdocs/*.md\n";
+const itemAreas = parseCommitScopeAreas(areasTsv);
+const nonLane = subject => ({ ...next("wave4-85"), prompts: [""], subject });
+
+test("areas: review, fix(review-...) and ci commits stay inside the named item's areas", () => {
+  const inside = ["scripts/check-synthetic.mjs", "docs/synthetic/report.md"];
+  for (const subject of ["fix(review-gate-synthetic): synthetic", "ci(gate-synthetic): synthetic",
+    "review(gate-synthetic): synthetic"]) {
+    assert.deepEqual(round3({ commits: [nonLane(subject)], paths: inside, itemAreas }).errors, [], subject);
+    const outside = round3({ commits: [nonLane(subject)], paths: [...inside, "docs/synthetic.md"], itemAreas }).errors;
+    assert.deepEqual(outside, [one + ": docs/synthetic.md is outside the declared areas of queue item gate-synthetic"], subject);
+  }
+  // A directory area does not cover a sibling that only shares its prefix.
+  assert.equal(round3({ commits: [nonLane("ci(gate-synthetic): synthetic")],
+    paths: ["docs/synthetic-other/report.md", "scripts/check-synthetic.mjs.other"], itemAreas }).errors.length, 2);
+  // `-` declares no areas: every changed path is outside.
+  assert.equal(round3({ commits: [nonLane("ci(research-synthetic): synthetic")], paths: inside, itemAreas }).errors.length, 2);
+});
+
+test("areas: unknown, missing or malformed item fails; merges and lanes are unchanged", () => {
+  const paths = ["scripts/check-synthetic.mjs"];
+  assert.match(round3({ commits: [nonLane("fix(review-absent-synthetic): synthetic")], paths, itemAreas }).errors.join(),
+    /queue item absent-synthetic is not in the areas file/);
+  assert.match(round3({ commits: [nonLane("ci: synthetic")], paths, itemAreas }).errors.join(), /names no queue item/);
+  assert.match(round3({ commits: [nonLane("ci(broken-synthetic): synthetic")], paths: ["docs/a.md"], itemAreas }).errors.join(),
+    /malformed areas/);
+  // Merge commits stay exempt, with or without areas.
+  const merge = { ...nonLane("Merge pull request #16"), parents: [base, two] };
+  assert.deepEqual(round3({ commits: [merge], paths: ["docs/elsewhere.md"], itemAreas }).errors, []);
+  // Lane commits keep the lane grammar and are not read against item areas.
+  assert.deepEqual(round3({ paths: [file, "docs/review.md"], itemAreas }).errors, []);
+  // No areas file: the same commits keep today's behaviour.
+  assert.deepEqual(round3({ commits: [nonLane("ci: synthetic")], paths: ["docs/elsewhere.md"] }).errors, []);
+});
+
+test("areas file: parsed strictly and read only from outside the worktree", t => {
+  assert.deepEqual([...itemAreas], [["gate-synthetic", ["scripts/check-synthetic.mjs", "docs/synthetic/"]],
+    ["research-synthetic", []], ["broken-synthetic", null]]);
+  // The queue.tsv column order also parses; commented rows are skipped.
+  assert.deepEqual([...parseCommitScopeAreas("#id\trepo\tareas\r\n#off-synthetic\tr\tdocs/\nqueue-synthetic\tr\tdocs/a.md\n")],
+    [["queue-synthetic", ["docs/a.md"]]]);
+  for (const bad of ["", "#id\tpaths\n", "#id\tareas\nx-synthetic\n", "#id\tareas\nx-synthetic\ta\nx-synthetic\tb\n",
+    "#id\tareas\nbad id\tdocs/\n"]) {
+    assert.throws(() => parseCommitScopeAreas(bad), /commit scope areas/, JSON.stringify(bad));
+  }
+  const repo = createSyntheticRepo(t);
+  const dir = mkdtempSync(join(tmpdir(), "bark-commit-scope-areas.synthetic."));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const external = join(dir, "areas.synthetic.tsv");
+  writeFileSync(external, areasTsv);
+  repo.write("areas.synthetic.tsv", areasTsv);
+  const link = join(dir, "link.synthetic.tsv");
+  symlinkSync(join(repo.root, "areas.synthetic.tsv"), link);
+  assert.deepEqual(readCommitScopeAreas(repo.root, { file: external }).areas, itemAreas);
+  for (const denied of ["areas.synthetic.tsv", join(repo.root, "areas.synthetic.tsv"), link, join(dir, "absent.synthetic.tsv"), dir, ""]) {
+    assert.throws(() => readCommitScopeAreas(repo.root, { file: denied }), /outside the worktree/, denied);
+  }
+  // Outside CI with no file: one notice line and no areas.
+  const local = readCommitScopeAreas(repo.root, { runnerFile: external });
+  assert.equal(local.areas, undefined);
+  assert.match(local.notice, /^commit scope notice: item areas not checked/);
+  assert.doesNotMatch(local.notice, /\n/);
+  // In CI the runner file is read; missing or unreadable fails, never "not checked".
+  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true, runnerFile: external }).areas, itemAreas);
+  for (const runnerFile of [join(dir, "absent.synthetic.tsv"), join(repo.root, "areas.synthetic.tsv")]) {
+    assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, runnerFile }), /outside the worktree/);
   }
 });
 

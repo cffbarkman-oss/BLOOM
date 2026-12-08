@@ -1,0 +1,67 @@
+# Commit scope by queue item areas (gate 11)
+
+Owner picks I7 and A7 (8 Dec 2026). Script: `scripts/check-commit-scope.mjs`. Tests:
+`scripts/check-commit-scope.synthetic.test.mjs`. A green gate is never an approval.
+
+## What is checked
+
+Queue items commit with subjects that name the item:
+
+- `fix(review-<id>): ...`
+- `ci(<id>): ...`
+- `review(<id>): ...`
+
+For every such commit in the checked range (`base..HEAD`), the gate reads `<id>` from the subject,
+looks the item up in the areas file and checks every path the commit changes. A path passes when it
+equals one of the item's areas, or starts with an area that ends in `/` (a directory). The commit
+fails when:
+
+- a changed path is outside the item's areas (the error names the path and the item);
+- the item id is not in the areas file;
+- the subject names no item (for example a bare `ci: ...`);
+- the item's areas in the file are malformed (for example a glob such as `docs/*.md`).
+
+An item whose areas are `-` declares no areas, so every path it changes fails.
+
+## Input
+
+`BARK_COMMIT_SCOPE_AREAS_FILE`: an absolute path outside the candidate worktree, the same rule as
+`BARK_COMMIT_SCOPE_AUTHORIZATION_FILE`. A path inside the checkout, a relative path, or a symlink into
+the checkout is refused. The PR under check therefore cannot edit its own areas.
+
+The file is the queue runner's TSV: a header line starting with `#` that names an `id` and an `areas`
+column (other columns are ignored, so `queue.tsv` itself also parses), then one row per item with
+comma-separated areas. Later lines starting with `#` are skipped. A missing column, a row without an
+id or areas cell, or a duplicate id fails the whole file.
+
+- **In CI** (`GITHUB_ACTIONS` set): when the variable is unset, the gate reads the runner's file at
+  `/home/bark/code/bark-queue/state/commit-scope-areas.tsv` (the netcup self-hosted runner runs on
+  the same server). A missing or unreadable file fails the gate. It never falls back to "not
+  checked". The CI workflow already passes the PR base as `BARK_COMMIT_SCOPE_BASE`, so only the PR's
+  own commits are in range.
+- **Outside CI**, with the variable unset, the gate keeps its earlier behaviour (review, review-fix
+  and `ci` commits are not checked against areas) and prints one notice line. The runner's file is
+  not read by default here, because the local default base (`origin/main`) puts many pre-queue
+  commits in range. To check locally, set the variable and pass the PR base with `--base`.
+
+## What is not changed
+
+- Lane commits (`wave4-NN`, `astra-ANN`, `r2-rebase`, `r3-runner`) keep the lane grammar and its
+  scope exceptions. `docs/audit/commit-scope.json` is frozen.
+- Merge commits stay exempt, with or without an areas file.
+- Protected-path rows ("a protected edit arrives with its row") stay in gate 39
+  (`scripts/check-protected.mjs`). This gate does not duplicate them.
+
+## Remaining gaps (open)
+
+1. **A commit can name another item.** The gate trusts the subject for which item a commit belongs
+   to, so a commit could name another listed item and use that item's areas. Closing this needs the
+   runner to pass the PR's own item id, which is a further input.
+2. **Gate-forced edits outside the areas.** Some gates force a regenerated line in a document outside
+   an item's areas (for example `docs/frontier-todos.md` or `docs/audit/protected-changes.md`). On
+   the trunk, two `fix(review-rf-venue-quotes)` commits did this. Such a commit now fails unless the
+   item's areas list the file, so an owner waiver like N2 or A6 has to reach the runner's areas file.
+3. **The areas are read at check time.** If an item's areas change, or it leaves the queue files,
+   after its commits were made, the current file decides.
+4. **The file is trusted as written.** Whoever can edit the queue files on the server sets the areas.
+5. **Unique merge resolutions** are not checked (the existing merge exemption).
