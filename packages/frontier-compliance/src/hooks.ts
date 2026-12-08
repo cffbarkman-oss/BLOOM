@@ -17,7 +17,7 @@ export type MatrixSource = (hook: Hook, scope: unknown) => {
 } | undefined;
 
 export function requireHook(hook: Hook, scope: unknown, source?: MatrixSource): void {
-  if (requireAssumption("DECISION-Q05-COUNSEL").profile !== "test" || flagEnabled("F14")) requireDecision(requireAssumption("DECISION-Q05-COUNSEL").question);
+  if (requireAssumption("ASSUME-Q05-DENY-EFFECTFUL").profile !== "test" || flagEnabled("F14")) requireDecision(requireAssumption("ASSUME-Q05-DENY-EFFECTFUL").question);
   let evidence: ReturnType<MatrixSource>;
   try { evidence = source?.(hook, scope); } catch { throw Error("eligibility-unavailable"); }
   const context = evidence?.profile === "test" && evidence.synthetic === true

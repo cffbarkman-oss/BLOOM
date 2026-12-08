@@ -24,7 +24,7 @@ await requireCluster({
     return (await response.json()).result;
   },
 }, "devnet");
-requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
 
 // Hash the entire IDL, ignoring object field order and whitespace only.
 // Pins come from the JSON source files in the SDK tarballs' dist/index.js.map.

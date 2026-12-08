@@ -268,7 +268,8 @@
       "item": 21,
       "id": "D-21",
       "qid": "Q11",
-      "status": "answered",
+      "status": "unanswered",
+      "note": "Owner pick D6 (B), 8 Dec 2026 19:10: Q11 (private alpha) stays unanswered until the full text of the answer is in DECISIONS.md. The 6 Dec reply quoted in this row is kept as recorded and is not counted as an answer to Q11.",
       "source": "Charlie via T3",
       "date": "2026-12-06T22:26+01:00",
       "verbatim": "B, adopt the proposed private-alpha measures",
@@ -332,7 +333,8 @@
       "item": 25,
       "id": "D-25",
       "qid": "Q16",
-      "status": "answered",
+      "status": "unanswered",
+      "note": "Owner pick D6 (B), 8 Dec 2026 19:10: Q16 (incidents) stays unanswered until the full text of the answer is in DECISIONS.md. The 6 Dec reply quoted in this row is kept as recorded and is not counted as an answer to Q16.",
       "source": "Charlie via T3",
       "date": "2026-12-06T22:26+01:00",
       "verbatim": "B, eligibility and security gates with imminent user harm first in incidents",
@@ -366,7 +368,7 @@
       "source": "Charlie via T3",
       "date": "2026-12-05T18:32+01:00",
       "verbatim": "yes",
-      "rationale": "Independent test-only oracles authored by another model.",
+      "rationale": "Independent test-only oracles authored by another model. They are not qualification artefacts in themselves.",
       "retainedApprovals": []
     },
     {

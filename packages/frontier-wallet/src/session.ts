@@ -6,7 +6,7 @@ import { digest, publicBytes, verifies } from "./proof.js";
 
 export function qualificationOnly(): void {
   const assumption = requireAssumption("DECISION-Q02-WALLET-PILOT");
-  requireAssumption("DECISION-Q05-COUNSEL");
+  requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
   if (assumption.profile !== "test" && assumption.profile !== "devnet") requireDecision(requireAssumption("DECISION-Q02-WALLET-PILOT").question);
 }
 

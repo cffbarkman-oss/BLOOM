@@ -4,9 +4,9 @@ import { profile } from "@bark/frontier-gates/profile";
 import type { ConsentReservationStore } from "@bark/frontier-fees";
 
 if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
-requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
 requireAssumption("ASSUME-Q06-UNASSIGNED");
-requireAssumption("DECISION-Q08-FRONTIER-PACKAGES");
+requireAssumption("ASSUME-Q08-ACID-STORE");
 
 export const label = Object.freeze({ synthetic: true, profile: "test", genesis: "synthetic-f4" } as const);
 export type Label = typeof label;

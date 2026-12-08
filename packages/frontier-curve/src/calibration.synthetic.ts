@@ -2,8 +2,8 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { profile } from "@bark/frontier-gates/profile";
 import type { Path } from "./model.synthetic.js";
 
-if (profile !== "test") requireDecision(requireAssumption("DECISION-Q09-PROVIDER-EVALUATION").question);
-requireAssumption("DECISION-Q09-PROVIDER-EVALUATION");
+if (profile !== "test") requireDecision(requireAssumption("ASSUME-Q09-NO-CALIBRATION-SOURCE").question);
+requireAssumption("ASSUME-Q09-NO-CALIBRATION-SOURCE");
 
 export interface Sample {
   synthetic: true; profile: "test"; lane: "synthetic"; id: string; at: number;

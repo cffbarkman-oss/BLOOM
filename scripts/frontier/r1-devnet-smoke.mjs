@@ -8,7 +8,7 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 
 if (process.env.NODE_ENV === "production" || profile !== "devnet" || !flagEnabled("F12")) requireDecision(requireAssumption("DECISION-Q13-DARK-FIRST").question);
 requireAssumption("DECISION-Q13-DARK-FIRST");
-requireAssumption("DECISION-Q05-COUNSEL");
+requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
 await requireCluster({async getGenesisHash() {
   const response = await fetch("https://api.devnet.solana.com", {method:"POST", redirect:"error",
     signal:AbortSignal.timeout(10000), headers:{"content-type":"application/json"},

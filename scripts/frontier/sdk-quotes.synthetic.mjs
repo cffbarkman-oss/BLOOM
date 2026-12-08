@@ -12,7 +12,7 @@ import { profile } from "@bark/frontier-gates/profile";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 
 if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
-requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
 const dir = resolve(process.argv[2]);
 const unpack = (file, member) => execFileSync("tar", ["-xOf", resolve(dir, file), member], { encoding: "utf8", maxBuffer: 32 << 20 });
 const bnFile = "bn.js-5.2.2.tgz";

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { link, open, readFile, readdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
-if (profile !== "test") requireDecision(requireAssumption("DECISION-Q08-FRONTIER-PACKAGES").question);
+if (profile !== "test") requireDecision(requireAssumption("ASSUME-Q08-ACID-STORE").question);
 
 const decode = value => JSON.parse(value, (_, v) => v && typeof v === "object" && "integer" in v ? BigInt(v.integer) : v);
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");

@@ -2,7 +2,7 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { profile } from "@bark/frontier-gates/profile";
 
 if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
-requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
 
 export interface PauseLayout {
   executableHash: string;

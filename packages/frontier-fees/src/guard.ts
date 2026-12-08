@@ -2,9 +2,10 @@ import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisio
 import { profile } from "@bark/frontier-gates/profile";
 
 if (profile !== "test") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
-requireAssumption("DECISION-Q03-ROUNDING");
+// Fee rounding cites the recorded Q03 reply. The F1 zero-fee planning assumption belongs to the curve engine.
+requireAssumption("DECISION-Q03-EARNED-CLAIMS");
 requireAssumption("ASSUME-Q03-SYNTHETIC-FEE-SHEET");
-requireAssumption("DECISION-Q05-COUNSEL");
+requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
 
 export const evidence = Object.freeze({ synthetic: true, profile: "test", feeSheetStatus: "provisional" } as const);
 

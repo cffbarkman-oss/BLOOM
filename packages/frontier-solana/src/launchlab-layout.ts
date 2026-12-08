@@ -40,7 +40,7 @@ const layouts: ReadonlyMap<string, Layout> = new Map<string, Layout>([
 const unsupported = { status: "unsupported" } as const;
 
 export function inspectLaunchAccount(owner: string, data: Uint8Array) {
-  requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+  requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
   const bytes = Buffer.from(data);
   const layout = layouts.get(bytes.subarray(0, 8).toString("hex"));
   if (owner !== launchLab || !layout || bytes.length !== layout.size) return unsupported;

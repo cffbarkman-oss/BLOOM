@@ -44,7 +44,7 @@ Charlie via T3 · 2026-12-05T18:32+01:00
 
 > yes
 
-Independent test-only oracles authored by another model.
+Independent test-only oracles authored by another model. They are not qualification artefacts in themselves.
 
 ### N9
 
@@ -216,16 +216,6 @@ Product and research direction. Procurement, mainnet execution, custody and publ
 
 Still required — procurement, mainnet execution, custody, public release.
 
-### 21. D-21
-
-Charlie via T3 · 2026-12-06T22:26+01:00
-
-> B, adopt the proposed private-alpha measures
-
-Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.
-
-Still required — procurement, mainnet execution, custody, public release.
-
 ### 22. D-22
 
 Charlie via T3 · 2026-12-06T22:26+01:00
@@ -256,16 +246,6 @@ Product and research direction. Procurement, mainnet execution, custody and publ
 
 Still required — procurement, mainnet execution, custody, public release.
 
-### 25. D-25
-
-Charlie via T3 · 2026-12-06T22:26+01:00
-
-> B, eligibility and security gates with imminent user harm first in incidents
-
-Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.
-
-Still required — procurement, mainnet execution, custody, public release.
-
 ### 26. D-26
 
 Charlie via T3 · 2026-12-06T22:26+01:00
@@ -278,6 +258,8 @@ Still required — procurement, mainnet execution, custody, public release.
 
 ## Open
 
+- Item 21, D-21 (Q11): unanswered. Owner pick D6 (B), 8 Dec 2026 19:10: Q11 (private alpha) stays unanswered until the full text of the answer is in DECISIONS.md. The 6 Dec reply quoted in this row is kept as recorded and is not counted as an answer to Q11.
+- Item 25, D-25 (Q16): unanswered. Owner pick D6 (B), 8 Dec 2026 19:10: Q16 (incidents) stays unanswered until the full text of the answer is in DECISIONS.md. The 6 Dec reply quoted in this row is kept as recorded and is not counted as an answer to Q16.
 - Q17 — Specific next initiative, users, terms and acceptance criteria. Item 26 preserves interfaces only.
 - Qualified venue, deployment and quote-asset evidence for Q01.
 - Qualified providers and measured data coverage for Q09.

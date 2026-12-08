@@ -4,8 +4,8 @@ import { ListingWorkflow, type ListingRequest } from "@bark/market";
 import { InMemoryRepository } from "@bark/project";
 
 export function listingHistory() {
-  const { profile } = requireAssumption("DECISION-Q07-LISTING-APPEAL");
-  if (profile !== "test" || process.env.NODE_ENV === "production") requireDecision(requireAssumption("DECISION-Q07-LISTING-APPEAL").question);
+  const { profile } = requireAssumption("ASSUME-Q07-BARK-LAUNCHED-ONLY");
+  if (profile !== "test" || process.env.NODE_ENV === "production") requireDecision(requireAssumption("ASSUME-Q07-BARK-LAUNCHED-ONLY").question);
 
   const projectId = "fixture-oriole";
   const asset = { chain: "solana-localnet", address: "fixture-ORI" };

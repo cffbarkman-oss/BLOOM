@@ -16,7 +16,7 @@ const layouts = [
 
 export function decodeRaydiumArguments(program: string, data: Uint8Array, options?: PlannerOptions) {
   checkPlannerOptions(options);
-  requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+  requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
   const tag = Buffer.from(data.subarray(0, 8)).toString("hex");
   const layout = layouts.find(candidate => candidate.program === program && candidate.discriminator === tag);
   if (!layout || data.byteLength !== (layout.program === launchLab ? 32 : 24)) {
@@ -101,7 +101,7 @@ export interface UnqualifiedPartialPlan {
 
 function fixedPlan<K extends FixedRole["role"]>(action: Action, roles: readonly { role: K; signer: boolean; writable: boolean }[], indices: Readonly<Record<K, number>>,
   args: SwapArgs | TradeArgs): UnqualifiedPartialPlan {
-  requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+  requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
   for (const value of Object.values(args)) {
     if (typeof value !== "bigint" || value < 0n || value > 0xffffffffffffffffn) throw RangeError("Expected u64 argument");
   }
@@ -130,7 +130,7 @@ const swaps = new Map([
 ]);
 
 export function inspectLaunchSwap(program: string, data: Uint8Array, indices: readonly number[]) {
-  requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+  requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
   if (program !== launchLab || data.length !== 32) return { status: "unsupported" } as const;
   const bytes = Buffer.from(data);
   const action = swaps.get(bytes.subarray(0, 8).toString("hex"));

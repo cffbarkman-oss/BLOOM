@@ -6,7 +6,7 @@ import type { Projection } from "@bark/projection";
 import { DenyByDefaultFeeDestination, type FeeDestinationPort, type RightsContract } from "./destination.js";
 
 if (profile !== "test" || flagEnabled("F08")) requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
-requireAssumption("DECISION-Q01-VENUE-QUALIFICATION");
+requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
 requireAssumption("DECISION-Q01-CURVE-R");
 requireAssumption("DECISION-Q01-FUNDED-LAUNCH");
 

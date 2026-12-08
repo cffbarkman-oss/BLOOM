@@ -3,12 +3,19 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
 const directory = new URL("../../docs/frontier/", import.meta.url);
+const label = row => (row.item ? "Item " + row.item + ", " : "") + row.id + (row.qid && row.qid !== row.id ? " (" + row.qid + ")" : "");
 export function blockingQuestions() {
   const { numbering, decisions, open } = JSON.parse(readFileSync(new URL("owner/decisions.json", directory), "utf8"));
+  // Group by status first. Only an answered row with a source and a date is published as an answer;
+  // an unanswered row needs a note and is listed under Open. Any other state stops the report.
+  const answered = decisions.filter(row => row.status === "answered" && row.source === "Charlie via T3" && row.date);
+  const unanswered = decisions.filter(row => row.status === "unanswered" && typeof row.note === "string" && row.note.trim());
+  const unreadable = decisions.filter(row => !answered.includes(row) && !unanswered.includes(row));
+  if (unreadable.length) throw Error("Owner record rows without a recognised status: " + unreadable.map(row => row.id).join(", "));
   const lines = ["# Blocking questions", "", "Generated from [Charlie’s owner record](owner/decisions.json).", "", numbering];
   for (const [heading, rows] of [
-    ["Answered", decisions.filter(row => !row.retainedApprovals.length)],
-    ["Partly answered · separate approval required", decisions.filter(row => row.retainedApprovals.length)],
+    ["Answered", answered.filter(row => !row.retainedApprovals.length)],
+    ["Partly answered · separate approval required", answered.filter(row => row.retainedApprovals.length)],
   ]) {
     lines.push("", "## " + heading);
     for (const row of rows) {
@@ -17,7 +24,8 @@ export function blockingQuestions() {
       if (row.retainedApprovals.length) lines.push("", "Still required — " + row.retainedApprovals.join(", ") + ".");
     }
   }
-  return [...lines, "", "## Open", "", ...open.map(line => "- " + line), ""].join("\n");
+  return [...lines, "", "## Open", "", ...unanswered.map(row => "- " + label(row) + ": unanswered. " + row.note.trim()),
+    ...open.map(line => "- " + line), ""].join("\n");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
