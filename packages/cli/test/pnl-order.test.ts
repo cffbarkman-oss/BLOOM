@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const CLI = fileURLToPath(new URL("../src/main.js", import.meta.url));
 const fill = { synthetic: true, wallet: "wallet", mint: "mint", at: 1, baseSize: "10", quoteMint: "synthetic-quote" };
 
-function run(t: TestContext, command: string, fills: object[], args: string[]) {
+function spawn(t: TestContext, command: string, fills: object[], args: string[]) {
   const dir = mkdtempSync(join(tmpdir(), "bark-pnl-order-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const path = join(dir, "fills.synthetic.jsonl");
@@ -19,7 +19,11 @@ function run(t: TestContext, command: string, fills: object[], args: string[]) {
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
-  return result.stdout;
+  return result;
+}
+
+function run(t: TestContext, command: string, fills: object[], args: string[]) {
+  return spawn(t, command, fills, args).stdout;
 }
 
 test("leaderboard JSONL import preserves same-second transaction order", (t) => {
@@ -40,6 +44,17 @@ test("pnlcard JSONL import preserves numeric event order inside a transaction", 
   ], ["--wallet", fill.wallet]);
   assert.match(output, /Realized: \+50 quote units/);
   assert.doesNotMatch(output, /provisional/i);
+  // Nothing is held, so zero unrealized PnL is exact and needs no price.
+  assert.match(output, /Unrealized: 0 quote units/);
+
+  // The command has no price source. A held mint has unknown unrealized PnL, on the card and in words.
+  const held = spawn(t, "pnlcard", [
+    { ...fill, ...order, id: "sig:2", index: 2, side: "buy", quoteSize: "100" },
+  ], ["--wallet", fill.wallet]);
+  assert.match(held.stdout, /Unrealized: unknown</);
+  assert.doesNotMatch(held.stdout, /Unrealized: [+-]?\d/);
+  assert.doesNotMatch(held.stdout, /provisional/i);
+  assert.match(held.stderr, /no price source; unrealized PnL is unknown for 1 held mint\(s\)/);
 });
 
 test("pnlcard labels same-second legacy fills with unknown order as provisional", (t) => {
@@ -48,4 +63,13 @@ test("pnlcard labels same-second legacy fills with unknown order as provisional"
     { ...fill, id: "b", side: "sell", quoteSize: "150" },
   ], ["--wallet", fill.wallet]);
   assert.match(output, /provisional/i);
+  assert.match(output, /Unknown fill order</);
+
+  // CLAUDE-web-embed-cli-005: a sell with no recorded buy is provisional too, with its own reason.
+  const oversold = spawn(t, "pnlcard", [
+    { ...fill, id: "s", signature: "s", source: "pumpfun", slot: 1, transactionIndex: 0, index: 0, side: "sell", quoteSize: "150" },
+  ], ["--wallet", fill.wallet]);
+  assert.match(oversold.stdout, />Provisional PnL</, "was titled PnL with Realized: 0 and no marker");
+  assert.match(oversold.stdout, /Sells exceed recorded buys</);
+  assert.equal(oversold.stderr, "", "nothing is held, so there is no price caveat");
 });

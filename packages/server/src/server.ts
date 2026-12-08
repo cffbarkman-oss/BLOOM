@@ -899,7 +899,31 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     // counted as unattributed rather than silently dropped
     const extraction = fillsFromEvents([...store.snapshot()], address);
     const mints = [...new Set(extraction.fills.map((fill) => fill.mint))].sort();
-    const positions = mints.map((mint) => computePosition(extraction.fills, address, mint));
+    // Quote amounts add up only inside one quote identity (quoteMint, quoteDecimals), by the rule
+    // computePosition applies: an absent mint is its own identity and the native mint establishes 9.
+    const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }): string =>
+      (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|"
+        + (fill.quoteDecimals ?? (fill.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : "unobserved"));
+    const positions: ReturnType<typeof computePosition>[] = [];
+    let mixedQuoteMint = false;
+    let mixedQuoteTotal = false;
+    let totalQuote: string | undefined;
+    for (const mint of mints) {
+      const mintFills = extraction.fills.filter((fill) => fill.mint === mint);
+      const quote = quoteOf(mintFills[0]!);
+      try {
+        positions.push(computePosition(mintFills, address, mint));
+      } catch (error) {
+        // A mint traded against two quote assets has no PnL in any unit. It is left out and named
+        // below, so one such mint cannot fail the request. Any other failure is not absorbed.
+        if (mintFills.every((fill) => quoteOf(fill) === quote)) throw error;
+        mixedQuoteMint = true;
+        continue;
+      }
+      if (totalQuote !== undefined && totalQuote !== quote) mixedQuoteTotal = true;
+      totalQuote = quote;
+    }
+    // The wire contract carries one total. Across quote assets it is not in one unit; see `missing`.
     const realizedPnl = positions.reduce((sum, position) => sum + position.realizedPnl, 0n);
 
     // labels are served only when a store exists; null means "no store", never "unlabelled"
@@ -909,6 +933,9 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     else if (labels.coverage?.status === "partial") missing.push("labels (partial imported data)");
     missing.push("unrealised PnL (no price source)");
     if (positions.some((position) => position.orderUnknown)) missing.push("exact PnL (unknown fill order)");
+    if (mixedQuoteMint) missing.push("exact PnL (mixed quote denominations)");
+    if (positions.some((position) => position.oversold)) missing.push("exact PnL (sells exceed recorded buys)");
+    if (mixedQuoteTotal) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
     if (extraction.malformed > 0) missing.push("exact PnL (malformed trades)");
     if (extraction.unknownCost > 0) missing.push("exact PnL (unknown trade costs excluded)");
 
