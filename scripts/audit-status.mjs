@@ -27,9 +27,25 @@ const frozenFix = { rows: 78, sha256: "92efbec6abc239d8527b79b0ecd79c4792fc9c03c
 // Rows in a later FIX-STATUS table may open their note with a merged pull
 // request instead of a pushed commit. Any other mention of a pull request in
 // a FIX-STATUS note is malformed, so a typo cannot read as missing provenance.
-const prPattern = /^PR #[1-9][0-9]{0,6}$/;
-const prNote = /^(PR #[1-9][0-9]{0,6})(?:;|$)/;
+// Each reference names one repository, so it keeps its meaning after the
+// import into BLOOM: a bare `PR #<n>` is a bark-recon pull request (where this
+// table started), `PR bark-recon#<n>` says the same explicitly, and
+// `PR BLOOM#<n>` is a BLOOM pull request. Any other qualifier is rejected.
+const prRepositories = Object.freeze({
+  "": "cffbarkman-oss/bark-recon",
+  "bark-recon": "cffbarkman-oss/bark-recon",
+  BLOOM: "cffbarkman-oss/BLOOM",
+});
+const prShape = /^PR ([A-Za-z][\w.-]*)?#([1-9][0-9]{0,6})$/;
+const prNote = /^(PR (?:[A-Za-z][\w.-]*)?#[1-9][0-9]{0,6})(?:;|$)/;
 const prMention = /\bPR\b|\bpull(?: request)?\b|#[0-9]/i;
+
+/** The repository and number a well-formed reference names, or undefined. */
+function pullRequestTarget(reference) {
+  const match = prShape.exec(reference ?? "");
+  const repository = match && Object.hasOwn(prRepositories, match[1] ?? "") ? prRepositories[match[1] ?? ""] : undefined;
+  return repository ? { repository, number: match[2] } : undefined;
+}
 
 const assigned = new Map(Object.entries({
   42: [169, 170, 175],
@@ -103,8 +119,10 @@ function readRows(text, path, known) {
     const pullRequest = path === FIX && table > 1 ? prNote.exec(note)?.[1] : undefined;
     if (path === FIX && prMention.test(note) && !pullRequest)
       throw new Error(source + ": malformed PR reference (" + ids.join(", ") + "); a row after the frozen table opens its note with `PR #<n>`");
+    if (pullRequest && !pullRequestTarget(pullRequest))
+      throw new Error(source + ": unknown PR repository in " + pullRequest + " (" + ids.join(", ") + "); use `PR #<n>`, `PR bark-recon#<n>` or `PR BLOOM#<n>`");
     const rawCommit = path === FIX ? /^pushed ([0-9a-f]{7,64})(?:;|$)/.exec(note)?.[1] ?? pullRequest : cells[header.indexOf("Commit")];
-    const commit = commitPattern.test(rawCommit ?? "") || (path === FIX && prPattern.test(rawCommit ?? "")) ||
+    const commit = commitPattern.test(rawCommit ?? "") || (path === FIX && pullRequestTarget(rawCommit) !== undefined) ||
       (path === WAVE && (rawCommit === "self" || promptPattern.test(rawCommit ?? ""))) ? rawCommit : null;
     const status = cells.length !== header.length || !idPattern.test(cells[0]) ? "conflict" : classify(rawStatus, note);
     if ((status === "fixed" || fullFix.test(rawStatus) || residualFix.test(rawStatus) || /^fixed;/i.test(rawStatus)) && !commit) throw new Error(source + ": fixed row without a commit (" + ids.join(", ") + ")");
@@ -375,32 +393,34 @@ function checkFrozenFix(text, frozen) {
 }
 
 /**
- * Check `PR #<n>` references: with a working `gh`, the pull request must be
- * merged and its merge commit must be in this branch's history (it reached
- * the trunk this check runs on). Without `gh` (missing, logged out or no
- * network) each reference is reported as not verified; the row format was
- * already checked, so a malformed reference still fails.
+ * Check `PR #<n>` references: with a working `gh`, the pull request of the
+ * repository the reference names (pinned with `--repo`, never taken from the
+ * checkout) must be merged and its merge commit must be in this branch's
+ * history (it reached the trunk this check runs on). Without `gh` (missing,
+ * logged out or no network) each reference is reported as not verified; the
+ * row format was already checked, so a malformed reference still fails.
  */
 export function pullRequestChecker(root, {
   gh = args => execFileSync("gh", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60000 }).trim(),
   git = args => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(),
   notices = [],
 } = {}) {
-  let online;
+  const online = {};
   return reference => {
-    if (!prPattern.test(reference)) throw new Error("malformed PR reference " + reference);
-    const number = reference.slice("PR #".length);
-    if (online === undefined) {
-      try { gh(["repo", "view", "--json", "nameWithOwner"]); online = true; }
-      catch { online = false; }
+    const target = pullRequestTarget(reference);
+    if (!target) throw new Error("malformed PR reference " + reference);
+    const { repository, number } = target;
+    if (!Object.hasOwn(online, repository)) {
+      try { gh(["repo", "view", repository, "--json", "nameWithOwner"]); online[repository] = true; }
+      catch { online[repository] = false; }
     }
-    if (!online) {
+    if (!online[repository]) {
       notices.push(reference + ": PR reference not verified (offline)");
       return;
     }
     let pr;
-    try { pr = JSON.parse(gh(["pr", "view", number, "--json", "number,state,mergeCommit"])); }
-    catch { throw new Error("audit " + reference + " is not a pull request of this repository"); }
+    try { pr = JSON.parse(gh(["pr", "view", number, "--repo", repository, "--json", "number,state,mergeCommit"])); }
+    catch { throw new Error("audit " + reference + " is not a pull request of " + repository); }
     const oid = pr?.mergeCommit?.oid;
     if (pr?.number !== Number(number) || pr.state !== "MERGED" || typeof oid !== "string" || !/^[0-9a-f]{40,64}$/.test(oid))
       throw new Error("audit " + reference + " is not a merged pull request");
@@ -416,7 +436,7 @@ export function updateAuditStatus({ root = process.cwd(), write = false, validat
   checkFrozenFix(fixText, frozen);
   const checkPullRequest = pullRequestChecker(root, gh ? { gh, notices } : { notices });
   const checkCommit = validateCommit ?? ((commit, context) => commit === "self"
-    ? validateSelfAuditRow(root, context) : prPattern.test(commit) ? checkPullRequest(commit) : validateAuditCommit(root, commit));
+    ? validateSelfAuditRow(root, context) : pullRequestTarget(commit) ? checkPullRequest(commit) : validateAuditCommit(root, commit));
   const result = deriveAuditStatus(JSON.parse(original), fixText, read(WAVE), checkCommit);
   const outputs = [[CATALOG, JSON.stringify(result.findings, null, 2) + "\n"], [OPEN, renderOpen(result)]];
   const drift = [];

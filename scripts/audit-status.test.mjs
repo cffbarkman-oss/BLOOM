@@ -396,22 +396,30 @@ test("rows after the frozen table may cite a merged pull request", () => {
   const fixes = fixTable(fixed, "| AUD-003 | low | Example | documented only | boundary |") + laterTable(
     "| AUD-003 | low | Example | fixed | PR #12 |",
     "| AUD-004 | low | Example | fixed | PR #13; synthetic remark |",
-    "| AUD-005 | low | Example | fixed | pushed abc5678 |");
+    "| AUD-005 | low | Example | fixed | pushed abc5678 |",
+    "| AUD-006 | low | Example | fixed | PR BLOOM#14 |",
+    "| AUD-007 | low | Example | fixed | PR bark-recon#15 |");
   const wave = waveTable(waveFixed, "| AUD-004 | Partial | def5678 | Local fix only. |");
   const result = deriveAuditStatus(findings, fixes, wave, c => commits.push(c));
-  assert.deepEqual(result.findings.slice(0, 5).map(f => [f.status, f.commit]), [
-    ["fixed", "abc1234"], ["fixed", "def5678"], ["fixed", "PR #12"], ["fixed", "PR #13"], ["fixed", "abc5678"]]);
+  assert.deepEqual(result.findings.slice(0, 7).map(f => [f.status, f.commit]), [
+    ["fixed", "abc1234"], ["fixed", "def5678"], ["fixed", "PR #12"], ["fixed", "PR #13"], ["fixed", "abc5678"],
+    ["fixed", "PR BLOOM#14"], ["fixed", "PR bark-recon#15"]]);
   // A later row supersedes both the frozen FIX table and WAVE2-STATUS.
   assert.equal(result.findings[3].statusSource, "docs/audit/FIX-STATUS.md:13");
-  assert.deepEqual(commits, ["abc1234", "def5678", "PR #12", "PR #13", "abc5678"]);
-  assert.doesNotMatch(renderOpen(result), /AUD-00[345] \|/);
+  assert.deepEqual(commits, ["abc1234", "def5678", "PR #12", "PR #13", "abc5678", "PR BLOOM#14", "PR bark-recon#15"]);
+  assert.doesNotMatch(renderOpen(result), /AUD-00[34567] \|/);
 });
 
 test("malformed pull request references fail closed", () => {
   const later = note => fixTable(fixed) + laterTable("| AUD-002 | low | Example | fixed | " + note + " |");
   for (const note of ["PR 12", "PR #0", "PR #012", "PR #12x", "pr #12", "#12", "PR#12", "PR #12, PR #13",
-    "PR #12 synthetic", "pushed abc1234; PR #12", "merged in pull request 12", "PR #12345678"]) {
+    "PR #12 synthetic", "pushed abc1234; PR #12", "merged in pull request 12", "PR #12345678", "PR BLOOM #12",
+    "PR BLOOM#0", "BLOOM#12", "PR cffbarkman-oss/BLOOM#12"]) {
     assert.throws(() => run(later(note)), /malformed PR reference \(AUD-002\)/, note);
+  }
+  // Each reference names one known repository; an unknown one is rejected before any gh call.
+  for (const note of ["PR AstraSol#12", "PR bloom#12", "PR Bark-recon#12; remark", "PR constructor#12", "PR toString#12"]) {
+    assert.throws(() => run(later(note)), /unknown PR repository in PR \w[\w-]*#12 \(AUD-002\)/, note);
   }
   // An open row cannot carry a malformed reference either, and the frozen table takes none.
   assert.throws(() => run(fixTable(fixed) + laterTable("| AUD-002 | low | Example | open | see #12 |")), /malformed PR reference/);
@@ -432,8 +440,11 @@ test("pull request references are checked with gh or reported as not verified of
       gh: args => {
         calls.push(args.join(" "));
         if (offline) throw new Error("synthetic: gh auth login");
-        if (args[0] === "repo") return "{}";
-        assert.deepEqual(args, ["pr", "view", "12", "--json", "number,state,mergeCommit"]);
+        if (args[0] === "repo") {
+          assert.deepEqual(args, ["repo", "view", "cffbarkman-oss/bark-recon", "--json", "nameWithOwner"]);
+          return "{}";
+        }
+        assert.deepEqual(args, ["pr", "view", "12", "--repo", "cffbarkman-oss/bark-recon", "--json", "number,state,mergeCommit"]);
         if (!pr) throw new Error("synthetic: no pull request");
         return JSON.stringify(pr);
       },
@@ -453,13 +464,34 @@ test("pull request references are checked with gh or reported as not verified of
   assert.throws(() => checker({ pr: { number: 12, state: "OPEN", mergeCommit: null } }).check("PR #12"), /not a merged pull request/);
   assert.throws(() => checker({ pr: { number: 12, state: "CLOSED", mergeCommit: { oid } } }).check("PR #12"), /not a merged pull request/);
   assert.throws(() => checker({ pr: { number: 13, state: "MERGED", mergeCommit: { oid } } }).check("PR #12"), /not a merged pull request/);
-  assert.throws(() => checker({ pr: null }).check("PR #12"), /not a pull request of this repository/);
+  assert.throws(() => checker({ pr: null }).check("PR #12"), /not a pull request of cffbarkman-oss\/bark-recon/);
   assert.throws(() => checker({ ancestor: false }).check("PR #12"), /not in this branch's history/);
   const offline = checker({ offline: true });
   offline.check("PR #12");
   assert.deepEqual(offline.notices, ["PR #12: PR reference not verified (offline)"]);
   assert.throws(() => offline.check("PR #12x"), /malformed PR reference/);
   assert.throws(() => offline.check("12"), /malformed PR reference/);
+  assert.throws(() => offline.check("PR AstraSol#12"), /malformed PR reference/);
+
+  // The repository comes from the reference, never from the checkout: after the
+  // import a bare `PR #46` still means bark-recon's #46, and BLOOM's needs `PR BLOOM#46`.
+  const pinned = [];
+  const both = pullRequestChecker("/synthetic", {
+    gh: args => {
+      pinned.push(args.join(" "));
+      if (args[0] === "repo") return "{}";
+      return JSON.stringify({ number: 46, state: "MERGED", mergeCommit: { oid } });
+    },
+    git: () => "",
+  });
+  for (const reference of ["PR #46", "PR bark-recon#46", "PR BLOOM#46"]) both(reference);
+  assert.deepEqual(pinned, [
+    "repo view cffbarkman-oss/bark-recon --json nameWithOwner",
+    "pr view 46 --repo cffbarkman-oss/bark-recon --json number,state,mergeCommit",
+    "pr view 46 --repo cffbarkman-oss/bark-recon --json number,state,mergeCommit",
+    "repo view cffbarkman-oss/BLOOM --json nameWithOwner",
+    "pr view 46 --repo cffbarkman-oss/BLOOM --json number,state,mergeCommit",
+  ]);
 });
 
 test("the frozen table rejects edits while later rows pass", () => {
@@ -505,7 +537,7 @@ test("the repository's frozen commit rows stay unchanged", () => {
   assert.deepEqual(drift, []);
   // Later tables may add merged `PR #<n>` references; the frozen rows keep their commits.
   assert.ok(commits.length >= 59 && commits.every(commit => /^[0-9a-f]{7}$/.test(commit) || commit === "self" ||
-    /^Prompt: /.test(commit) || /^PR #[1-9][0-9]{0,6}$/.test(commit)));
+    /^Prompt: /.test(commit) || /^PR (?:bark-recon|BLOOM)?#[1-9][0-9]{0,6}$/.test(commit)));
   assert.ok(["b5578b9", "6dcc2fe", "772e090"].every(commit => commits.includes(commit)));
   assert.ok(result.findings.length > 0);
   // Pin a frozen-table row directly: a later row may supersede AUD-128's derived status.
