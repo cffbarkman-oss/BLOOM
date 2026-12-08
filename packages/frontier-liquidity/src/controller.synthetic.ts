@@ -52,10 +52,6 @@ export function verifySealedProgram(binding: Labels & { program: string; binaryH
 
 // The isolated run supplies an independent expected checkpoint for each admitted
 // effect. Each account set is one bank read. Coverage is scoped to an SPL fixture.
-// SPL credits into the custody accounts are permissionless and no controller instruction
-// removes them, so each balance is a floor: a surplus is reported as quarantined units
-// (never principal or earned fees, never netted against another account) and any
-// shortfall is refused.
 export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], prefixes: readonly Prefix[]) {
   labels(b);
   check(expected.length > 0 && prefixes.length === expected.length && b.principal > 0n &&
@@ -68,7 +64,6 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
   const bindingDigest = hash(JSON.stringify([b.genesis,b.program,b.binaryHash,b.state,b.principalMint,b.feeMint,
     b.fees,b.intake,b.principal.toString(),b.accrued.toString(),b.initialFeeBalance.toString()]));
   const refs: string[] = [];
-  const quarantinedSurplus: { position: bigint; feeReserve: bigint; intake: bigint; retired: bigint }[] = [];
   let previousClaim = 0n;
   const retired = new Set<string>();
   for (let i=0; i<expected.length; i++) {
@@ -96,20 +91,16 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
       return a.readBigUInt64LE(64);
     }
     const owner = custody.address.toString();
-    const position = balance(step.position,b.principalMint,owner) - b.principal;
-    const feeReserve = balance(b.fees,b.feeMint,owner) - (b.initialFeeBalance-step.claimed);
-    const intake = balance(b.intake,b.feeMint,receiver) - step.claimed;
-    check(position >= 0n && feeReserve >= 0n && intake >= 0n);
-    // Replacement moves the whole balance, so units in a retired vault arrived afterwards.
-    let stranded = 0n;
-    for (const old of retired) stranded += balance(old,b.principalMint,owner);
-    quarantinedSurplus.push({ position, feeReserve, intake, retired: stranded });
+    check(balance(step.position,b.principalMint,owner) === b.principal &&
+      balance(b.fees,b.feeMint,owner) === b.initialFeeBalance-step.claimed &&
+      balance(b.intake,b.feeMint,receiver) === step.claimed);
+    for (const old of retired) check(balance(old,b.principalMint,owner) === 0n);
     refs.push(hash(JSON.stringify([bindingDigest,i,prefix.slot,...prefix.accounts.map(a=>[a.address,a.owner,a.executable,hash(a.data)])])));
     previousClaim = step.claimed;
   }
   return { synthetic: true as const, profile, cluster: "localnet" as const, bindingDigest,
     pool: { chain: "synthetic-localnet", address: b.state }, coverage: "partial" as const,
-    principalCustodyRefs: refs, quarantinedSurplus, positionsOrLpRefs: expected.map(s=>s.position),
+    principalCustodyRefs: refs, positionsOrLpRefs: expected.map(s=>s.position),
     authorityAndRestrictionsRefs: [b.binaryHash,programData,custody.address.toString()],
     permittedFeeOnlyRightsRefs: [b.fees,b.intake], controlSnapshotRef: refs[refs.length-1],
     evidenceSetRef: hash(refs.join("")), policyVersion: "f7-localnet-v1" };

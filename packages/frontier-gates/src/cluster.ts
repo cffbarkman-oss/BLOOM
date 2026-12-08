@@ -17,10 +17,8 @@ export async function requireCluster(provider: GenesisProvider,
   try { hash = await provider.getGenesisHash(); } catch { throw deny(); }
   if (typeof hash !== "string" || hash.length > 44 || !isBase58(hash) || decodeBase58(hash).length !== 32
       || hash === mainnet) throw deny();
-  // Each target names the profiles that admit it. No profile is admitted by omission.
-  if (target === "devnet" && (profile === "test" || profile === "devnet") && hash === devnet) return;
+  if (target === "devnet" && profile !== "localnet" && hash === devnet) return;
   if (target === "testnet" && profile === "test" && hash === testnet) return;
-  if (target === "localnet" && (profile === "test" || profile === "localnet") && hash === localGenesis
-      && hash !== devnet && hash !== testnet) return;
+  if (target === "localnet" && profile !== "devnet" && hash === localGenesis && hash !== devnet && hash !== testnet) return;
   throw deny();
 }

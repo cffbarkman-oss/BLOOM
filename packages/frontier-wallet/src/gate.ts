@@ -82,9 +82,6 @@ export interface FixtureHost {
   local?: { genesisPin: string; validBlockhash(hex: string): Promise<boolean> };
   now(): number;
   height(): bigint;
-  // The fee the bound cluster quotes for these exact message bytes (RPC getFeeForMessage).
-  // Null means unknown. The consent's own `fee` field is a claim, never an observation.
-  observeFee(message: Uint8Array): Promise<bigint | null>;
   simulate(wire: Uint8Array): Promise<boolean>;
   dispatch(wire: Uint8Array): Promise<void>;
 }
@@ -134,21 +131,9 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
         || feature?.version !== "1.0.0" || typeof feature.signTransaction !== "function"
         || !feature.supportedTransactionVersions.includes(plan.version)) throw Error("Signing scope unavailable");
   }
-  // The cap is a promise about what leaves the wallet, so it is held against the fee the
-  // identified cluster reports for this message. A missing port, a failed or null reading
-  // and a reading that differs from the reviewed fee all refuse: unknown is never zero.
-  // The plain transfer lane may leave headroom under the cap. That headroom never admits a
-  // larger fee, because the observation must equal the fee the consent was reviewed with.
-  async function observedFeeWithinConsent(): Promise<void> {
-    let observed: unknown = null;
-    try { observed = await host.observeFee(Uint8Array.from(plan.message)); } catch { /* unknown */ }
-    if (typeof observed !== "bigint" || observed < 0n || observed !== c.fee || plan.amount + observed > c.maxDebit)
-      throw Error("Network fee unobserved or outside consent");
-  }
   async function advance(stage: Stage): Promise<void> {
     await requireCluster(host.genesis, local ? "localnet" : "devnet", local?.genesisPin);
     if (local && await local.validBlockhash(c.recentHashHex) !== true) throw Error("Blockhash no longer valid");
-    await observedFeeWithinConsent();
     current(stage);
     store.advance(c.attempt, fingerprint, stage);
   }

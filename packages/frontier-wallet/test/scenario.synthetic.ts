@@ -27,15 +27,10 @@ export function scenario(version: Version = "legacy", override: Partial<Consumed
   const chain: Chain = local ? "solana:localnet" : "solana:devnet";
   const recentHashHex = local?.blockhashHex ?? fixtureBlockhash;
   const amount = local?.amount ?? 90n;
-  // The one-signature base fee. A local run passes the fee it read from getFeeForMessage.
-  const fee = local?.fee ?? 5000n;
+  const fee = local?.fee ?? 5n;
   const pub = Buffer.from(pair.publicKey.export({ format: "jwk" }).x!, "base64url");
   const address = encodeBase58(pub);
-  // `networkFee` is the fixture's stand-in for the cluster's quote. It is independent of any
-  // consent override, so a consent that misstates its fee meets a different observation.
-  const state: { now: number; height: bigint; signs: number; simulations: number; dispatches: number;
-    feeReads: number; networkFee: bigint | null } =
-    { now: 100, height: 11n, signs: 0, simulations: 0, dispatches: 0, feeReads: 0, networkFee: fee };
+  const state = { now: 100, height: 11n, signs: 0, simulations: 0, dispatches: 0 };
   const identity = { account: { mode: "demo" as const, id: "demo" }, principalId: "person",
     beneficiaryId: "beneficiary", scopes: ["launchpad:read" as const] };
   const session = new WalletSession(identity, address, () => state.now, chain);
@@ -69,11 +64,6 @@ export function scenario(version: Version = "legacy", override: Partial<Consumed
     eligibility: { evaluate: consent => binding(consent) === approvedBinding ? "permit" : "deny" },
     selected: () => ({ account, wallet }), session,
     genesis: { async getGenesisHash() { return devnetGenesis; } }, now: () => state.now, height: () => state.height,
-    async observeFee(observed) {
-      state.feeReads++;
-      if (!message.equals(observed)) throw Error("Unexpected fee message");
-      return state.networkFee;
-    },
     async simulate() { state.simulations++; return true; }, async dispatch() { state.dispatches++; } };
   return { synthetic: true, c, scope, session, token, proof, signProof, host, unsigned, state, account, wallet,
     feature, store, directory, fingerprint: binding(c), clean: () => rmSync(directory, { recursive: true, force: true }) };

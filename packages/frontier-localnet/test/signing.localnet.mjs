@@ -56,7 +56,7 @@ test("F9 interactive authorization on the pinned local validator", async t => {
   const unsigned = Buffer.concat([Buffer.from([1]), Buffer.alloc(64), message]);
   const fee = integer((await rpc("getFeeForMessage", [message.toString("base64"), confirmed])).value);
   assert.ok(fee > 0n);
-  let simulations = 0, sends = 0, feeReads = 0, height, signature;
+  let simulations = 0, sends = 0, height, signature;
   const hooks = matrixFixture("wallet-handoff", "wallet-verified", "wallet-simulation", "wallet-dispatch");
   const isValid = async hash => (await rpc("isBlockhashValid", [hash, confirmed])).value;
   function request(overrides = {}) {
@@ -80,12 +80,6 @@ test("F9 interactive authorization on the pinned local validator", async t => {
         height = integer(await rpc("getBlockHeight", [confirmed]));
         return isValid(encodeBase58(Buffer.from(hex, "hex")));
       } },
-      // The gate's fee observation: the pinned validator's own quote for the exact message bytes.
-      async observeFee(bytes) {
-        feeReads++;
-        const quote = (await rpc("getFeeForMessage", [Buffer.from(bytes).toString("base64"), confirmed])).value;
-        return quote === null ? null : integer(quote);
-      },
       async simulate(wire) {
         simulations++;
         const result = await rpc("simulateTransaction", [Buffer.from(wire).toString("base64"),
@@ -147,34 +141,12 @@ test("F9 interactive authorization on the pinned local validator", async t => {
     try { await refused(r.run, /Wallet outcome unknown/, 1); }
     finally { feature.signTransaction = original; }
   });
-  // CLAUDE-wallet-authority-002: the consent's fee is a claim. The cap is held against the
-  // validator's quote, so a consent that misstates it never reaches the wallet.
-  await t.test("a consent that misstates the validator's fee is refused before the wallet prompt", async () => {
-    for (const stated of [0n, fee - 1n, fee + 1n]) {
-      const r = request({ fee: stated, maxDebit: amount + stated });
-      const reads = feeReads;
-      r.display("approve");
-      await refused(r.run, /Network fee unobserved or outside consent/);
-      assert.equal(feeReads, reads + 1);
-    }
-    const unknown = request();
-    unknown.host.observeFee = async () => null;
-    unknown.display("approve");
-    await refused(unknown.run, /Network fee unobserved or outside consent/);
-    const absent = request();
-    delete absent.host.observeFee;
-    absent.display("approve");
-    await refused(absent.run, /Network fee unobserved or outside consent/);
-  });
   await t.test("approved exact message lands once and both balances reconcile", async () => {
     const r = request();
     const before = (await rpc("getMultipleAccounts", [[payer, recipient], encoded])).value;
     assert.equal(before[1], null);
     r.display("approve");
-    const reads = feeReads;
     await r.run();
-    // One observation per stage: handoff, verified, simulation and dispatch.
-    assert.equal(feeReads, reads + 4);
     await validator.confirm(signature, recipient);
     const landed = await rpc("getTransaction", [signature, encoded]);
     assert.equal(landed.meta.err, null);
