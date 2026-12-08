@@ -222,7 +222,22 @@ function selfFixture(t) {
   const check = (write = false) => updateAuditStatus({ root: repo.root, write });
   assert.deepEqual(check(true).drift, []);
   repo.commit("synthetic initial generated register");
-  return { ...repo, catalog, wave, first, second, check };
+  // Regenerate the outputs for a row that would not validate, so the commit
+  // under test differs from a valid one only in its provenance.
+  const regenerate = () => updateAuditStatus({ root: repo.root, write: true, validateCommit: () => {} });
+  const rows = (first, second) => repo.write(wave, waveTable(
+    first ? "| AUD-001 | Fixed | self | Synthetic first repair. |" : "| AUD-001 | Open | — | Synthetic finding. |",
+    second ? "| AUD-002 | Fixed | self | Synthetic second repair. |" : "| AUD-002 | Open | — | Synthetic finding. |"));
+  const branchAt = (name, start) => repo.git("checkout", "--quiet", "-b", name, start);
+  // Always a real two-parent merge commit; the first parent is the branch merged into.
+  const merge = (branch, resolve) => {
+    repo.git("merge", "--no-ff", "--no-commit", branch);
+    resolve?.();
+    const commit = repo.commit("synthetic merge of " + branch);
+    assert.equal(repo.git("show", "-s", "--format=%P", commit).split(" ").length, 2);
+    return commit;
+  };
+  return { ...repo, catalog, wave, first, second, check, regenerate, rows, branchAt, merge };
 }
 
 test("audit self references validate worktree and runner commit without regeneration", t => {
@@ -254,4 +269,116 @@ test("audit self references reject each row if its own referenced finding did no
   repo.write(repo.second, "// Synthetic late repair.\n");
   repo.commit("synthetic later source change");
   assert.throws(() => repo.check(true), /AUD-002.*no change to a finding file/);
+});
+
+// The fork point, plus a trunk that moved on with an unrelated commit.
+function forkedTrunk(repo) {
+  const fork = repo.git("rev-parse", "HEAD");
+  repo.write("unrelated.synthetic.md", "Synthetic unrelated trunk change.\n");
+  return { fork, base: repo.commit("synthetic unrelated trunk change") };
+}
+
+test("audit self references validate after a squash, a rebase and two-parent merges of their row commits", t => {
+  const repo = selfFixture(t);
+  const { fork, base } = forkedTrunk(repo);
+  repo.branchAt("rows", fork);
+  repo.write(repo.first, "// Synthetic first repair.\n");
+  repo.rows(true, false);
+  assert.deepEqual(repo.check(true).drift, []);
+  const one = repo.commit("synthetic first repair with its row");
+  repo.write(repo.second, "// Synthetic second repair.\n");
+  repo.rows(true, true);
+  assert.deepEqual(repo.check(true).drift, []);
+  const two = repo.commit("synthetic second repair with its row");
+  const generated = repo.read(repo.catalog);
+  const valid = () => {
+    const { drift, result } = repo.check();
+    assert.deepEqual(drift, []);
+    assert.deepEqual(result.findings.map(f => [f.status, f.commit]), [["fixed", "self"], ["fixed", "self"]]);
+    assert.equal(repo.read(repo.catalog), generated);
+  };
+
+  // The shape GitHub checks out for a pull request and leaves on the trunk
+  // with "Create a merge commit": before this change every carried row failed.
+  repo.branchAt("merged", base);
+  repo.merge("rows");
+  valid();
+  repo.write("later.synthetic.md", "Synthetic later trunk change.\n");
+  repo.commit("synthetic later trunk change");
+  valid();
+
+  repo.branchAt("squashed", base);
+  repo.git("merge", "--squash", "rows");
+  repo.commit("synthetic squash of the row branch");
+  assert.equal(repo.git("show", "-s", "--format=%P", "HEAD"), base);
+  valid();
+
+  repo.branchAt("rebased", base);
+  repo.git("cherry-pick", one, two);
+  assert.equal(repo.git("rev-list", "--count", "--merges", base + "..HEAD"), "0");
+  valid();
+
+  // A long-lived branch: one row commit, a merge of the trunk into the
+  // branch, a second row commit, then a two-parent merge into the trunk.
+  repo.branchAt("long-lived", one);
+  repo.merge(base);
+  repo.git("cherry-pick", two);
+  repo.branchAt("long-lived-trunk", base);
+  repo.write("trunk.synthetic.md", "Synthetic further trunk change.\n");
+  repo.commit("synthetic further trunk change");
+  repo.merge("long-lived");
+  valid();
+});
+
+test("audit self references carried by a merge still reject late, split, merge-written and already-present repairs", t => {
+  const repo = selfFixture(t);
+  const { fork, base } = forkedTrunk(repo);
+  const rejected = /AUD-001 self reference has no change to a finding file/;
+
+  // The repair first, its row in a later commit of the merged side.
+  repo.branchAt("late", fork);
+  repo.write(repo.first, "// Synthetic first repair.\n");
+  repo.commit("synthetic repair without a row");
+  repo.rows(true, false);
+  repo.regenerate();
+  repo.commit("synthetic row after the repair");
+  repo.branchAt("late-trunk", base);
+  repo.merge("late");
+  assert.throws(() => repo.check(), rejected);
+
+  // The row first, its repair in a later commit of the merged side.
+  repo.branchAt("split", fork);
+  repo.rows(true, false);
+  repo.regenerate();
+  repo.commit("synthetic row before the repair");
+  repo.write(repo.first, "// Synthetic first repair.\n");
+  repo.commit("synthetic repair after the row");
+  repo.branchAt("split-trunk", base);
+  repo.merge("split");
+  assert.throws(() => repo.check(), rejected);
+
+  // A merge commit that writes the row itself while no finding file changes.
+  repo.branchAt("unrelated", fork);
+  repo.write("branch.synthetic.md", "Synthetic unrelated branch change.\n");
+  repo.commit("synthetic unrelated branch change");
+  repo.branchAt("merge-written-trunk", base);
+  repo.merge("unrelated", () => { repo.rows(true, false); repo.regenerate(); });
+  assert.throws(() => repo.check(), rejected);
+
+  // The trunk already has the repair without a row. Merging a branch that
+  // makes the same repair together with a row must not cover the trunk's own.
+  repo.branchAt("valid", fork);
+  repo.write(repo.first, "// Synthetic first repair.\n");
+  repo.rows(true, false);
+  assert.deepEqual(repo.check(true).drift, []);
+  repo.commit("synthetic first repair with its row");
+  repo.branchAt("unrecorded-trunk", base);
+  repo.write(repo.first, "// Synthetic first repair.\n");
+  repo.commit("synthetic trunk repair without a row");
+  repo.merge("valid");
+  assert.throws(() => repo.check(), rejected);
+  // The same branch merged onto a trunk without that repair is valid.
+  repo.branchAt("clean-trunk", base);
+  repo.merge("valid");
+  assert.deepEqual(repo.check().drift, []);
 });
