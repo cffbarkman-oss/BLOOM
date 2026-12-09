@@ -896,3 +896,79 @@ test("the S85 lookup follows only one merged side that contains round 2, onto a 
   mergeCommit(repo, "migration-side");
   assert.throws(() => legacyApprovalPolicy(repo.root, registered), /cannot identify S85 protected-region migration/);
 });
+
+test("a single-base merge after a rebase-merge that git merges cleanly passes, and a hand resolution that drops a change still fails", t => {
+  const f = gitFixture(t);
+  const { base } = forkedTrunk(f);
+  const dropped = /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/;
+  // Twelve lines, so that changes to the first and last lines are far
+  // enough apart for Git to merge them without a conflict.
+  const lines = ["// synthetic: true", ...Array.from({ length: 11 }, (_, i) => "// synthetic line " + i)];
+  const source = edits => lines.map((line, i) => edits[i] ?? line).join("\n") + "\n";
+  const recordedEdit = (name, start, edits) => {
+    branchAt(f, name, start);
+    f.write(protectedFile, source(edits));
+    appendRow(f, exec, scopeHash(f, exec));
+    return f.commit("synthetic package change with its row");
+  };
+  recordedEdit("twelve", base, {});
+  const rows = () => f.read(changesPath).slice(table.length);
+  const startRows = rows();
+  // PR p changes the first line; PR stacked is built on p and changes the
+  // last line. p is rebase-merged into the trunk (N4), so the trunk holds a
+  // copy of p's commit and p itself is not in the trunk.
+  const p = recordedEdit("p", "twelve", { 1: "// synthetic line 0; p" });
+  const pRow = rows().slice(startRows.length);
+  recordedEdit("stacked", "p", { 1: "// synthetic line 0; p", 11: "// synthetic line 10; stacked" });
+  const stackedRow = rows().slice(startRows.length + pRow.length);
+  branchAt(f, "trunk", "twelve");
+  f.write("later.synthetic.md", "Synthetic later trunk change.\n");
+  f.commit("synthetic later trunk change");
+  f.git("cherry-pick", p);
+  passes(f);
+  // The register is resolved by hand, keeping both rows, as a person would.
+  const registerBoth = () => f.write(changesPath, table + startRows + pRow + stackedRow);
+
+  // Shape 1: the trunk merges the stacked branch (also the pull-request
+  // checkout). One merge base, both parents changed, Git merges cleanly.
+  branchAt(f, "trunk-merges-stacked", "trunk");
+  const merge = mergeCommit(f, "stacked", registerBoth);
+  assert.equal(f.git("merge-base", "--all", merge + "^1", merge + "^2").split("\n").length, 1);
+  assert.equal(f.read(protectedFile), source({ 1: "// synthetic line 0; p", 11: "// synthetic line 10; stacked" }));
+  passes(f);
+  // Shape 2: the stacked branch's own update merge of the trunk, and the
+  // trunk's later merge of that branch.
+  branchAt(f, "stacked-update", "stacked");
+  mergeCommit(f, "trunk", registerBoth);
+  passes(f);
+  branchAt(f, "trunk-merges-update", "trunk");
+  mergeCommit(f, "stacked-update");
+  passes(f);
+  // Shape 3: the trunk records a later change far from p's line, and the
+  // original branch p then merges the trunk.
+  branchAt(f, "trunk-later", "trunk");
+  f.write(protectedFile, source({ 1: "// synthetic line 0; p", 11: "// synthetic line 10; trunk" }));
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic later trunk package change with its row");
+  const trunkLaterRows = rows();
+  branchAt(f, "p-update", "p");
+  mergeCommit(f, "trunk-later", () => f.write(changesPath, table + trunkLaterRows));
+  passes(f);
+
+  // The same single-base merge resolved by hand to the trunk's content drops
+  // the stacked branch's recorded change.
+  branchAt(f, "trunk-drops-stacked", "trunk");
+  mergeCommit(f, "stacked", () => {
+    registerBoth();
+    f.git("checkout", "trunk", "--", protectedFile);
+  });
+  fails(f, dropped);
+  // And the stacked branch's update merge that keeps only its own content
+  // drops the trunk's later change.
+  branchAt(f, "stacked-drops-trunk", "stacked");
+  mergeCommit(f, "trunk-later", () => {
+    f.write(changesPath, table + trunkLaterRows + stackedRow);
+    f.git("checkout", "stacked", "--", protectedFile);
+  });
+  fails(f, dropped);
+});

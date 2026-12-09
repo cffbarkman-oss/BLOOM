@@ -403,12 +403,17 @@ export function mergeResolutionErrors(root, since, checked, recorded = () => fal
       : [entry.selector ? ABSENT : EMPTY_WHOLE];
     const changed = parentDigests.filter(value => !baseDigests.includes(value));
     if (changed.length ? changed.every(value => value === mergeDigest) : keeps) continue;
-    // With several merge bases (a criss-cross history) a parent can hold a
-    // combination of the bases that equals none of them taken alone, so it
-    // counts as changed although Git's virtual base has it. Git's own merge
-    // decides then: a merge that keeps exactly what Git merged cleanly for
-    // this entry dropped nothing.
-    if (keeps && bases.length > 1 && parents.length === 2 &&
+    // Both parents can differ from the merge base although the merge dropped
+    // nothing: after a rebase-merge (N4) the trunk holds a copy of a branch's
+    // commit, and a branch stacked on the original (or the original after a
+    // later trunk change) changed the same entry at other lines. With several
+    // merge bases (a criss-cross history) a parent can also hold a
+    // combination of the bases that equals none of them taken alone. Git's
+    // own merge decides for every two-parent merge with a merge base: a merge
+    // that keeps exactly what Git merged cleanly for this entry dropped
+    // nothing. A conflict or a read error vouches for nothing (fails closed).
+    // Unrelated histories (no merge base) and octopus merges stay excluded.
+    if (keeps && bases.length > 0 && parents.length === 2 &&
         cleanMergeDigest(root, record.merged ??= gitMerge(root, parents), entry) === mergeDigest) continue;
     // A merge that keeps one parent's digest cannot record it (that parent
     // already has the digest); the dropped change must instead be undone by a
