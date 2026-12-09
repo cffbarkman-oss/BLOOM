@@ -138,14 +138,14 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 
 - **Question:** May Bark deploy its own copy of Uniswap v4 contracts on BSC testnet or on a local fork under the "non-production use" right of the BUSL-1.1 licence?
 - **Rests on:** The BUSL-1.1 text says: "The Licensor hereby grants you the right to copy, modify, create derivative works, redistribute, and make non-production use of the Licensed Work." Parameters: Licensor "Universal Navigation Inc."; Additional Use Grant "Any uses listed and defined at v4-core-license-grants.uniswap.eth"; Change Date "The earlier of 2027-06-15 or a date specified at v4-core-license-date.uniswap.eth"; Change License "MIT License" (**V**, `https://raw.githubusercontent.com/Uniswap/v4-core/main/licenses/BUSL_LICENSE`, accessed 2026-12-09).
-- **Why Bark needs it:** The BNB rehearsal plan uses local forks and BSC testnet (9 Dec P6).
+- **Why Bark needs it:** Owner P6 (9 Dec) sets the BNB rehearsal as local BSC forks from public bytecode, plus BSC-testnet rehearsals on PancakeSwap v2 and Infinity only. P6 does not list a Uniswap v4 testnet rehearsal. A Bark-deployed Uniswap v4 copy on testnet is therefore a new proposal and needs Charlie's sign-off; this question asks whether legal allows it at all.
 - **Gates:** A venue: BNB rehearsal (P6). Not the Solana devnet work.
 - **Options:** (a) Local fork and testnet use only, if legal confirms "non-production". (b) Read-only fork. (c) No Uniswap v4 deployment until legal answers.
 
 ### Q14. Calling the deployed Uniswap v4 contracts on mainnet (BNB report L1, second half)
 
 - **Question:** Does a call to the deployed Uniswap v4 PoolManager on BSC or Base, with no code copied, need the Additional Use Grant? Does it count as "production" use before the change date?
-- **Rests on:** The BUSL-1.1 text above (**V**). The grant text is at an ENS name whose contents were **not readable** (**R**, BNB report D15; **U** for the grant text).
+- **Rests on:** The BUSL-1.1 text above (**V**). The grant text is at an ENS name whose contents were **not readable** (**R**, BNB report D15; **U** for the grant text). ENS app pages, read 2026-12-09 (BNB report evidence index): `https://app.ens.domains/v4-core-license-grants.uniswap.eth` and `https://app.ens.domains/v4-core-license-date.uniswap.eth`. Both show "Registered"; the text records are not in the static HTML.
 - **Why Bark needs it:** Uniswap v4 is the main Base and BNB venue in the dossiers (**R**, `res-base-venue-dossiers.md` §3; `res-bnb-licence-artefacts.md` §3).
 - **Gates:** A venue: any Uniswap v4 read or trade on BNB or Base. Not gated on the Solana launchpad: 8 Dec evening B5 allows first trade and read through existing venues with their fees disclosed. Only Bark's own zero-fee launch contracts on those chains wait for the launchpad and an outside audit (B5). The answer to this question still decides between options (a) and (b) below.
 - **Options:** (a) Read-only calls through the deployed contract. (b) Trade only after the grant is confirmed. (c) Wait for the change date.
@@ -169,7 +169,7 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 ### Q17. PancakeSwap v2 core licence (BNB report L4)
 
 - **Question:** Which licence applies to the deployed PancakeSwap v2 factory and pair? Is a written clearance needed before any copy or invocation?
-- **Rests on:** The verified source has no licence header. The official core repositories return HTTP 404. The npm package `@pancakeswap-libs/pancake-swap-core@0.1.0` is GPL-3.0-or-later, but it is a different code version (0.2% fee formula against 0.25% on the deployed pair) (**R**, `res-bnb-licence-artefacts.md` §4.2–4.3, D1 and N6). **U**: not re-checked in this run.
+- **Rests on:** The verified source has no licence header. The official core repositories return HTTP 404 (GitHub REST `https://api.github.com/repos/pancakeswap/{pancake-smart-contracts,pancake-contracts,pancake-swap-core}`, read 2026-12-09; BNB report §4.1 and evidence index). The npm package `@pancakeswap-libs/pancake-swap-core@0.1.0` is GPL-3.0-or-later, but it is a different code version (0.2% fee formula against 0.25% on the deployed pair) (**R**, `res-bnb-licence-artefacts.md` §4.2–4.3, D1 and N6). **U**: not re-checked in this run.
 - **Why Bark needs it:** PancakeSwap v2 is a BNB venue in the dossiers and in the P6 rehearsal plan.
 - **Gates:** A venue: PancakeSwap v2 on BSC.
 - **Options:** (a) Invoke-only, with a written clearance for the deployed version. (b) Skip v2 and use v3 or Infinity instead, subject to their own clearance. (c) No copy of any v2 code.
@@ -193,7 +193,7 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 ### Q20. Clanker v5 deployed source: mixed licences (BNB report L7; Base dossier DV-04)
 
 - **Question:** The Clanker v5 contracts embed BUSL-1.1 and UNLICENSED library files. Can any part of the Clanker source be copied? Is reference through the ABI and the deployed contract the only route?
-- **Rests on:** Sourcify, 9 Dec (**R**, `res-bnb-licence-artefacts.md` §1): the BNB factory has MIT 61, BUSL-1.1 3 and UNLICENSED 1 files; the hook, Dividend Deployer, Dividend Implementation, Launch Operations, Launch Validation and Launch Buy Adapter also carry BUSL or UNLICENSED files. Base: the Clanker bundle is mixed (**R**, `res-base-venue-dossiers.md` DV-04, E9 Basescan verified source, 2026-12-09). Clanker's Base source repository LICENSE could not be retrieved (**R**, DV-04).
+- **Rests on:** Sourcify, 9 Dec (**R**, `res-bnb-licence-artefacts.md` §1; source endpoint `https://sourcify.dev/server/v2/contract/{56|97}/{address}?fields=sources`, read 2026-12-09): the BNB factory has MIT 61, BUSL-1.1 3 and UNLICENSED 1 files; the hook, Dividend Deployer, Dividend Implementation, Launch Operations, Launch Validation and Launch Buy Adapter also carry BUSL or UNLICENSED files. Base: the Clanker bundle is mixed (**R**, `res-base-venue-dossiers.md` DV-04, E9 Basescan verified source, 2026-12-09). The LICENSE of `clanker-devco/v4-contracts`, the repository the Base dossier checked, could not be retrieved (raw path 404; **R**, `res-base-venue-dossiers.md` DV-04 and Venue 1). That repository is v4. The v5 source repository is not linked in the docs (**unverified**). Base Basescan source: `https://basescan.org/address/<addr>#code` (dossier E9), read 2026-12-09.
 - **Why Bark needs it:** Clanker is a launch venue on both chains.
 - **Gates:** A venue: Clanker on Base and BNB. Any copy of Clanker code.
 - **Options:** (a) ABI and deployed-contract invocation only. (b) Copy only per-file-verified MIT files, after review. (c) No Clanker integration until clearance.
@@ -208,16 +208,16 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 
 ### Q22. Attribution wording (BNB report L9)
 
-- **Question:** What exact attribution text is required for each MIT item Bark references: the Clanker SDK, the Uniswap v4 SDK, the Four.meme docs and the Uniswap v4 periphery?
+- **Question:** Approve the attribution string for each of these four MIT items: (1) Clanker SDK `clanker-sdk` 5.1.1 (npm `license` MIT; the tarball has no LICENSE file, so no copyright line is stated); (2) Uniswap v4 SDK `@uniswap/v4-sdk` 2.4.7 ("Copyright (c) 2024 Uniswap Labs"); (3) Four.meme docs ("Copyright (c) 2026 four-meme-community"); (4) Uniswap v4 periphery ("Copyright 2023 Universal Navigation Inc."). The overall NOTICE wording, and whether attribution alone is enough, are asked in LEGAL-BRIEF Q1 and Q7 and are not repeated here.
 - **Rests on:** The MIT licence files named above (**V** for the Four.meme docs and the Clanker npm field; the others are **R**, BNB report §8).
-- **Why Bark needs it:** Attribution must be in the root NOTICE (LEGAL-BRIEF A2, with the draft in `NOTICE-DRAFT.md`).
+- **Why Bark needs it:** Attribution goes in the root NOTICE (LEGAL-BRIEF A2 and Q1). The draft NOTICE wording is referenced from the brief; it is not in the repository.
 - **Gates:** Any public step. Not the private merge (8 Dec evening B9).
 - **Options:** Legal supplies the wording, or the standard MIT notice is used for each package.
 
 ### Q23. Zora coins: invocation through the MIT SDK (Base)
 
 - **Question:** Is calling Zora's deployed coin contracts through the MIT SDK a permitted "use" for a commercial Bark product, given that the Zora licence bars copying and commercial use until its Open Date?
-- **Rests on:** The Zora coins licence (SPDX `ZORA-DELAYED-OSL-v1`) says: "Commercial Purpose" means "any use that generates, or is intended to generate, revenue", and it covers revenue from fees and "token issuance, staking incentives, or other monetization mechanisms" (**V**, `https://docs.zora.co/coins/license`, accessed 2026-12-09). "Open Date" is "the earlier of: (i) the third anniversary of the first public ...". The MIT SDK `@zoralabs/coins-sdk` 0.8.0 is **R** (report E14). The Zora protocol root LICENSE is MIT, 2023 Zora Labs (**V**, `https://raw.githubusercontent.com/ourzora/zora-protocol/main/LICENSE`).
+- **Rests on:** The Zora coins licence (SPDX `ZORA-DELAYED-OSL-v1`) says: "Commercial Purpose" means "any use that generates, or is intended to generate, revenue, monetary value, or other commercial benefit, whether through fees, subscriptions, token issuance, staking incentives, or other monetization mechanisms" (**V**, `https://docs.zora.co/coins/license`, accessed 2026-12-09). "Open Date" is "the earlier of: (i) the third anniversary of the first public ...". The MIT SDK `@zoralabs/coins-sdk` 0.8.0 is **R** (report E14). The Zora protocol root LICENSE is MIT, 2023 Zora Labs (**V**, `https://raw.githubusercontent.com/ourzora/zora-protocol/main/LICENSE`).
 - **Why Bark needs it:** Zora is a secondary Base venue. The dossier says "Any Bark product is commercial" (**R**, `res-base-venue-dossiers.md` §Zora).
 - **Gates:** A venue: Zora on Base. Watchlist only today.
 - **Options:** (a) Watchlist only. (b) Invocation after legal confirms the SDK route. (c) No Zora integration in v1.
@@ -232,7 +232,7 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 
 ### Q25. Flaunch and Virtuals: no licence found
 
-- **Question:** Flaunch's contract repository returned HTTP 404 on 2026-12-09, and Virtuals' licence was not found. May Bark use either with no licence it can read? What must be found before any use?
+- **Question:** Flaunch's contract repository returned HTTP 404 on 2026-12-09 (`https://github.com/flayerlabs/flaunch`), and Virtuals' licence was not found (`https://whitepaper.virtuals.io/`, both read 2026-12-09; Base dossier E15 and E17). May Bark use either with no licence it can read? What must be found before any use?
 - **Rests on:** Base dossiers DV-13 and DV-15 (**R**, `res-base-venue-dossiers.md`, 2026-12-09). The Flaunch SDK is MIT 0.17.1 (**R**, E16).
 - **Why Bark needs it:** Both are secondary Base venues.
 - **Gates:** A venue: Flaunch or Virtuals on Base. Watchlist only.
@@ -241,7 +241,7 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 ### Q26. Venue fees for a 0% configuration
 
 - **Question:** Is it lawful to show "0% Bark fee" next to venue fees that Bark does not control (Uniswap v4 protocol fee up to 0.1%, Clanker floors, Zora tax) when the total trader cost is not zero? Which wording avoids a misleading claim?
-- **Rests on:** The Base dossiers say no venue gives a 0% total trader cost by itself (**R**, `res-base-venue-dossiers.md` §Summary); Clanker's tax floor and fee floor are factory policy (**R**, DV-02). Owner F2 and F5 (8 Dec): venue, LP and network fees are disclosed, not zeroed; an unreported fee shows as "unknown" (**R**, `DECISIONS.md`).
+- **Rests on:** The Base dossiers say no venue gives a 0% total trader cost by itself (**R**, `res-base-venue-dossiers.md` §Summary); Clanker's tax floor and fee floor are factory policy (**R**, DV-02; `https://docs.clanker.world/references/core-contracts/v5.md` and `https://docs.clanker.world/general/creator-rewards-and-fees.md`, read 2026-12-09, dossier E1 and E3). The Uniswap v4 protocol fee of up to 0.1% is from `https://developers.uniswap.org/docs/get-started/concepts/fees` (dossier E5, read 2026-12-09). Zora tax: `https://docs.zora.co/coins` (dossier E13, read 2026-12-09). Owner F2 and F5 (8 Dec): venue, LP and network fees are disclosed, not zeroed; an unreported fee shows as "unknown" (**R**, `DECISIONS.md`).
 - **Why Bark needs it:** The zero-fee goal (7 Dec 17:22) is the product goal, and the disclosure wording is a consumer-law and advertising point.
 - **Gates:** Any public claim of zero fees, at public launch.
 - **Options:** (a) Say "Bark fee 0%" with a visible list of venue fees. (b) Say "no Bark fee" only where the total is shown. (c) Avoid the zero claim in public copy.
@@ -253,7 +253,7 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 ### Q27. Etherscan: "Personal & Research" and business use
 
 - **Question:** May Bark use Etherscan's free, Lite or Standard API for a production product that a business runs, given the "Personal & Research" limit? Does the Advanced plan cover that use, and on what terms?
-- **Rests on:** Etherscan API terms (**V**, `https://etherscan.io/apiterms`, accessed 2026-12-09): "The Free, Lite and Standard Plans are licensed for Personal & Research use only." Personal & Research use must be "not made on behalf of, or for the benefit of, a business, organisation or other third party". "Advanced and higher-plan customers may use API Content for Commercial Application use, subject to these Terms." The Advanced price ($299 a month) is from the data report (**R**, E2), not re-checked in this run. Base and BNB data endpoints are "Paid tier only" (**R**, data report B4, `https://docs.etherscan.io/supported-chains.md`).
+- **Rests on:** Etherscan API terms (**V**, `https://etherscan.io/apiterms`, accessed 2026-12-09): "The Free, Lite and Standard Plans are licensed for Personal & Research use only." "Personal & Research use" means use: by an individual for personal projects, non-commercial purposes, … or for developing, prototyping and testing an application before it is deployed commercially, provided that, in each case, the use does not generate revenue, does not support a revenue-generating product or service, and is not made on behalf of, or for the benefit of, a business, organisation or other third party. The revenue proviso is the clause this question turns on. "Advanced and higher-plan customers may use API Content for Commercial Application use, subject to these Terms." The Advanced price ($299 a month) is from the data report (**R**, E2), not re-checked in this run. Base and BNB data endpoints are "Paid tier only" (**R**, data report B4, `https://docs.etherscan.io/supported-chains.md`).
 - **Why Bark needs it:** Etherscan is the only free source of Base and BNB logs in the qualification work (**R**, data report E1, E7).
 - **Gates:** A data source: any production dependency on Etherscan.
 - **Options:** (a) Advanced plan, after Charlie approves the spend with the amount. (b) No Etherscan in the product; Sourcify and RPC only. (c) Qualification use only.
@@ -317,7 +317,7 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 ### Q35. Sourcify: public API terms
 
 - **Question:** What terms apply to Sourcify's public API for source code, ABI and deployer data on Base and BNB? May Bark use it in a product?
-- **Rests on:** Sourcify returned ABI, deployer and creation transaction for verified contracts (**R**, data report B6, 2026-12-09). Sourcify returned 404 for the Four.meme token on BSC (**R**, B6). The terms were **not read** in this run (**U**).
+- **Rests on:** Sourcify returned ABI, deployer and creation transaction for verified contracts (**R**, data report B6, 2026-12-09; endpoint `https://sourcify.dev/server/v2/contract/{8453|56}/{address}?fields=abi,deployment`, read 2026-12-09). Sourcify returned 404 for the Four.meme token on BSC (**R**, B6). The terms were **not read** in this run (**U**).
 - **Why Bark needs it:** It is the planned first source for ABI and verified source (**R**, data report E11).
 - **Gates:** A data source: verified source and ABI in any product.
 - **Options:** (a) Confirm terms, then use it. (b) Use it for qualification only. (c) Use on-chain reads only, with no verified-source lookup.
