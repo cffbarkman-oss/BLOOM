@@ -44,7 +44,9 @@ const mints = [];
 for (const entry of signatures) {
   if (mints.length >= want) break;
   let transaction = null;
-  try { transaction = await rpc("getTransaction", [entry.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }]); } catch { continue; }
+  // Version 1: most pump.fun traffic is v1, and a lower maximum gets -32015 for it.
+  // Only `Program data:` log lines are read below, and those are the same bytes in every format.
+  try { transaction = await rpc("getTransaction", [entry.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1 }]); } catch { continue; }
   if (transaction === null) continue;
   for (const log of transaction.meta?.logMessages ?? []) {
     if (!log.startsWith("Program data: ")) continue;

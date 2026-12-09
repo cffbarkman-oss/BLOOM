@@ -80,7 +80,13 @@ export interface RpcTransactionEvent extends RpcEventMetadata {
   readonly staticAccountKeys: readonly string[];
   /** Reported metadata only; not independently reconciled execution or settlement. */
   readonly execution: "reported-success" | "reported-failure" | "unknown";
+  /** The provider's reported format, present only when reported; absence is not "legacy". */
+  readonly transactionVersion?: RpcTransactionVersion;
 }
+
+/** Formats requested with maxSupportedTransactionVersion 1. Anything else is an explicit gap. */
+export type RpcTransactionVersion = "legacy" | 0 | 1;
+const READ_TRANSACTION_VERSION = 1;
 
 export interface RpcAccountEvent extends RpcEventMetadata {
   readonly kind: "account";
@@ -111,7 +117,7 @@ export interface RpcUnavailableInterval extends IntervalMetadata {
   readonly to: number | null;
   readonly status: "unavailable";
   readonly method: Method;
-  readonly reason: "read-failed" | "invalid-response" | "missing-result" | "inconsistent-observation";
+  readonly reason: "read-failed" | "invalid-response" | "missing-result" | "inconsistent-observation" | "unsupported-version";
   readonly error: PublicError | null;
 }
 
@@ -178,9 +184,16 @@ function signatures(value: unknown, limit: number, commitment: Commitment): Sign
   });
 }
 
-type TransactionFact = Pick<RpcTransactionEvent, "blockTime" | "staticAccountKeys" | "execution">;
+const versions: readonly unknown[] = ["legacy", 0, 1] satisfies readonly RpcTransactionVersion[];
+
+type TransactionFact = Pick<RpcTransactionEvent, "blockTime" | "staticAccountKeys" | "execution" | "transactionVersion">;
 function transaction(value: unknown, row: SignatureRow): TransactionFact {
   if (value === null) throw new ResultFailure("missing-result");
+  // Check the reported format before reading any field: a format this reader does not
+  // know is an explicit skip, never parsed as if it were legacy or v0.
+  if (record(value) && Object.hasOwn(value, "version") && !versions.includes(value.version)) {
+    throw new ResultFailure("unsupported-version");
+  }
   if (!record(value) || !slot(value.slot) || !time(value.blockTime) ||
       !record(value.transaction) || !identifiers(value.transaction.signatures, 256) ||
       !record(value.transaction.message) || !identifiers(value.transaction.message.accountKeys, 1024) ||
@@ -191,7 +204,8 @@ function transaction(value: unknown, row: SignatureRow): TransactionFact {
       (execution !== "unknown" && row.failed !== (execution === "reported-failure"))) {
     throw new ResultFailure("inconsistent-observation");
   }
-  return { blockTime: value.blockTime, staticAccountKeys: value.transaction.message.accountKeys, execution };
+  return { blockTime: value.blockTime, staticAccountKeys: value.transaction.message.accountKeys, execution,
+    ...(Object.hasOwn(value, "version") ? { transactionVersion: value.version as RpcTransactionVersion } : {}) };
 }
 
 function positions(value: unknown, wanted: ReadonlySet<string>): Map<string, number> {
@@ -362,7 +376,7 @@ export class RpcEventSource implements EventSource<RpcEvent, false> {
       }
       const blocks = new Map<number, ReadResult<Map<string, number>>>();
       for (const row of list.value) {
-        const read = await this.#request("getTransaction", [row.signature, { ...config, encoding: "json", maxSupportedTransactionVersion: 0 }],
+        const read = await this.#request("getTransaction", [row.signature, { ...config, encoding: "json", maxSupportedTransactionVersion: READ_TRANSACTION_VERSION }],
           value => transaction(value, row));
         if (!read.ok) {
           unavailable("getTransaction", read, row.slot);
@@ -371,7 +385,7 @@ export class RpcEventSource implements EventSource<RpcEvent, false> {
         let block = blocks.get(row.slot);
         if (block === undefined) {
           block = await this.#request("getBlock", [row.slot, {
-            ...config, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0,
+            ...config, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: READ_TRANSACTION_VERSION,
           }], value => positions(value, wantedBySlot.get(row.slot)!));
           blocks.set(row.slot, block);
           if (!block.ok) unavailable("getBlock", block, row.slot);

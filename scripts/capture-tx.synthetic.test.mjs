@@ -157,7 +157,7 @@ test("capture binds both getTransaction views, hashes opaque bytes, and preserve
     assert.equal(body.params.length, 2);
     assert.equal(body.params[0], signature);
     assert.equal(body.params[1].commitment, "finalized");
-    assert.equal(body.params[1].maxSupportedTransactionVersion, 0);
+    assert.equal(body.params[1].maxSupportedTransactionVersion, 1);
   }
   assert.equal(fixture.schemaVersion, 2);
   assert.equal(fixture.recorded, true);
@@ -489,6 +489,21 @@ test("v0 balance indices resolve using the full parsed account key order includi
   const fixture = await capture(stub(pair).fetchImpl);
   assert.equal(fixture.postTokenBalances[0].tokenAccount, loadedTokenAccount);
   validateRecordedFixture(fixture);
+});
+
+test("a v1 or unknown-format response is refused by name before a second read, never captured as v0", async () => {
+  for (const [version, message] of [
+    [1, /Error: Unsupported transaction version: v1 capture is not supported$/],
+    [2, /Error: Unsupported transaction version$/],
+    ["v1", /Error: Unsupported transaction version$/],
+  ]) {
+    const pair = responses();
+    for (const view of Object.values(pair)) view.version = version;
+    const { calls, fetchImpl } = stub(pair);
+    await assert.rejects(async () => capture(fetchImpl), message);
+    assert.equal(calls.length, 1, "refused on the first view, without the base64 read");
+    assert.equal(calls[0].body.params[1].maxSupportedTransactionVersion, 1);
+  }
 });
 
 test("capture writes only a complete validated fixture and cannot clobber a previous file", async (t) => {

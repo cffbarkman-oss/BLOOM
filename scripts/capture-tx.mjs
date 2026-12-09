@@ -41,7 +41,9 @@ async function getTransaction(url, fetchImpl, signature, encoding, id) {
       signal: AbortSignal.timeout(30_000),
       body: JSON.stringify({
         jsonrpc: "2.0", id, method: "getTransaction",
-        params: [signature, { encoding, commitment: "finalized", maxSupportedTransactionVersion: 0 }],
+        // Request v1 so a v1 transaction is returned (then refused by versionOf) instead of
+        // the provider's -32015 error, which hid most pump.fun traffic.
+        params: [signature, { encoding, commitment: "finalized", maxSupportedTransactionVersion: 1 }],
       }),
     });
     requireCapture(response.ok === true && response.redirected !== true, "Public RPC HTTP failure");
@@ -65,9 +67,12 @@ function blockTimeOf(result) {
   requireCapture(Number.isSafeInteger(result.blockTime) && !Object.is(result.blockTime, -0), "RPC block time is not a safe integer");
   return String(result.blockTime);
 }
+// The fixture schema and wire digest below read the legacy/v0 layout (signatures first).
+// v1 moves signatures to the end, so it is refused here rather than mis-parsed.
 function versionOf(result) {
   const version = result.version ?? null;
-  requireCapture(version === null || version === "legacy" || version === 0, "Unsupported transaction version");
+  requireCapture(version === null || version === "legacy" || version === 0,
+    version === 1 ? "Unsupported transaction version: v1 capture is not supported" : "Unsupported transaction version");
   return version;
 }
 function metadata(result) {
@@ -230,6 +235,7 @@ async function captureObservation({ cluster, signature, programId }, {
     const endpoint = endpointFor(cluster, env);
     requireCapture(isSignature(signature), "Expected a public transaction signature");
     const parsed = await getTransaction(endpoint, fetchImpl, signature, "jsonParsed", 1);
+    versionOf(parsed); // before any field is read, and before the second request
     const tx = parsed.transaction;
     requireCapture(isRecord(tx) && Array.isArray(tx.signatures) && tx.signatures[0] === signature &&
       tx.signatures.every(isSignature) && isRecord(tx.message), "Invalid parsed transaction or signature mismatch");

@@ -22,6 +22,8 @@ const identifier = value => typeof value === "string" && value.length > 0 && val
 const commitment = value => value === "confirmed" || value === "finalized";
 const statusCode = value => Number.isInteger(value) && value >= 100 && value <= 599;
 const has = (value, property) => Object.hasOwn(value, property);
+const readVersion = 1;
+const transactionVersions = ["legacy", 0, 1];
 
 /** Never copy an identifier, even if it is ostensibly public. Keep equality only. */
 function aliaser(kind) {
@@ -53,13 +55,14 @@ export function createRpcRecorder(fetchImpl, address) {
         requireShape(Number.isSafeInteger(config.limit) && config.limit >= 1 && config.limit <= 1000);
         return [account(target), { limit: config.limit, ...common,
           ...(config.before === undefined ? {} : { before: signature(config.before) }) }];
+      // Read paths request v1: a lower maximum makes the provider refuse every v1 transaction (-32015).
       case "getTransaction":
-        requireShape(config.encoding === "json" && config.maxSupportedTransactionVersion === 0);
-        return [signature(target), { encoding: "json", maxSupportedTransactionVersion: 0, ...common }];
+        requireShape(config.encoding === "json" && config.maxSupportedTransactionVersion === readVersion);
+        return [signature(target), { encoding: "json", maxSupportedTransactionVersion: readVersion, ...common }];
       case "getBlock":
         requireShape(slot(target) && config.transactionDetails === "signatures" && config.rewards === false &&
-          config.maxSupportedTransactionVersion === 0);
-        return [target, { ...common, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0 }];
+          config.maxSupportedTransactionVersion === readVersion);
+        return [target, { ...common, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: readVersion }];
       case "getAccountInfo":
         requireShape(config.encoding === "base64");
         return [account(target), { encoding: "base64", ...common }];
@@ -91,8 +94,11 @@ export function createRpcRecorder(fetchImpl, address) {
           record(result.transaction.message) && Array.isArray(result.transaction.message.accountKeys) &&
           result.transaction.message.accountKeys.length <= 1024);
         requireShape(result.meta === null || (record(result.meta) && has(result.meta, "err")));
+        // Keep only a known format label so a replay cannot pass an unknown format off as v0.
+        requireShape(!has(result, "version") || transactionVersions.includes(result.version));
         return {
           slot: result.slot, blockTime: result.blockTime,
+          ...(has(result, "version") ? { version: result.version } : {}),
           transaction: { signatures: result.transaction.signatures.map(signature), message: {
             accountKeys: result.transaction.message.accountKeys.map(account),
           } },

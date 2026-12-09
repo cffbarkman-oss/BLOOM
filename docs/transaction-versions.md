@@ -174,3 +174,19 @@ finding it required measuring the thing the map said was measurable and nobody h
 - **Log decoding is confirmed version-agnostic on real data**: the live run decoded v1 transactions
   through their `Program data` lines exactly as it decoded v0.
 
+
+---
+
+## Read paths request version 1
+
+Every read path asks the provider for `maxSupportedTransactionVersion: 1`. With `0`, the provider answers
+a v1 transaction with error -32015, so a reader silently misses most pump.fun traffic. Asking for 1 does
+not mean every reader parses v1; each one states what it does with the format it gets back:
+
+| Read path | v1 response |
+| --- | --- |
+| `RpcEventSource` (projection) | read from the provider's JSON, with `transactionVersion: 1`; any other reported format is an `unsupported-version` gap |
+| `scripts/record-rpc.mjs` | requires 1 in the request shape and refuses anything else; records only a known format label |
+| `scripts/capture-tx.mjs` (and `discover-tx`) | refused by name before the second read: the fixture's wire digest reads the legacy/v0 layout |
+| `scripts/sample-pump-launches.mjs` | read: it uses only `Program data:` log lines, which are the same in every format |
+| `scripts/frontier/raydium-parity.mjs` | refused: its key resolution is the legacy/v0 layout |

@@ -11,11 +11,30 @@ const fast = { minIntervalMs: 0, backoffMs: 0, maxAttempts: 1 };
 const address = "synthetic-watched-address";
 const forbiddenFetch: FetchLike = async () => { throw new Error("Unexpected I/O"); };
 
-const fixture = JSON.parse(readFileSync(new URL("../../test/fixtures/rpc-window.synthetic.json", import.meta.url), "utf8")) as {
+type ResponseFixture = {
   synthetic: true; address: string; responses: {
     method: string; params: unknown[]; status: number; body: Record<string, unknown>;
   }[];
 };
+const readFixture = (name: string) =>
+  JSON.parse(readFileSync(new URL("../../test/fixtures/" + name, import.meta.url), "utf8")) as ResponseFixture;
+const fixture = readFixture("rpc-window.synthetic.json");
+const v1Fixture = readFixture("rpc-v1-window.synthetic.json");
+const { createRpcRecorder } = await import(new URL("../../../../scripts/record-rpc.mjs", import.meta.url).href) as {
+  createRpcRecorder(fetchImpl: FetchLike, address: string): { fetchImpl: FetchLike; fixture(): ResponseFixture };
+};
+
+function replay(responses: ResponseFixture["responses"]): { fetchImpl: FetchLike; done(): number } {
+  let cursor = 0;
+  return {
+    fetchImpl: async (_url, init) => {
+      const expected = responses[cursor++]!;
+      assert.deepEqual(JSON.parse(init.body), { jsonrpc: "2.0", id: 1, method: expected.method, params: expected.params });
+      return { ok: true, status: expected.status, text: async () => JSON.stringify(expected.body) };
+    },
+    done: () => cursor,
+  };
+}
 
 function options(overrides: Partial<RpcEventSourceOptions> = {}): RpcEventSourceOptions {
   return { env: local, address, fetchImpl: forbiddenFetch, ...fast, ...overrides };
@@ -112,8 +131,8 @@ test("RPC refresh retains its original endpoint, commitment and requested addres
   const expected = [
     ["getSlot", [commitment]],
     ["getSignaturesForAddress", [address, { ...commitment, limit: 50 }]],
-    ["getTransaction", ["synthetic-signature", { ...commitment, encoding: "json", maxSupportedTransactionVersion: 0 }]],
-    ["getBlock", [5, { ...commitment, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0 }]],
+    ["getTransaction", ["synthetic-signature", { ...commitment, encoding: "json", maxSupportedTransactionVersion: 1 }]],
+    ["getBlock", [5, { ...commitment, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 1 }]],
     ["getAccountInfo", ["synthetic-account", { ...commitment, encoding: "base64" }]],
   ];
   for (let round = 0; round < 2; round++) {
@@ -454,4 +473,61 @@ test("RPC adapter validates bounded options and account snapshot data before pub
   await source.refresh();
   assert.deepEqual(source.read(), []);
   assert.deepEqual(source.status().gaps.map(gap => [gap.from, gap.to, gap.status]), [[6, 6, "unavailable"]]);
+});
+
+test("a v1 transaction is read with its reported format, and an unknown format is an explicit gap, never parsed as v0", async () => {
+  assert.equal(v1Fixture.synthetic, true);
+  const transport = replay(v1Fixture.responses);
+  const source = new RpcEventSource(options({ address: v1Fixture.address, fetchImpl: transport.fetchImpl }));
+  await source.refresh();
+  assert.equal(transport.done(), v1Fixture.responses.length);
+  const scope = { chain: "solana-localnet", commitment: "finalized", source: "rpc", synthetic: false, blockTime: 1800000020 };
+  assert.deepEqual(source.read().map(({ observedAt: _, ...event }) => event), [
+    { ...scope, slot: 20, kind: "transaction", signature: "synthetic-signature-v0", transactionIndex: 0,
+      staticAccountKeys: [address], execution: "reported-success", transactionVersion: 0 },
+    { ...scope, slot: 20, kind: "transaction", signature: "synthetic-signature-v1", transactionIndex: 1,
+      staticAccountKeys: ["synthetic-payer", address, "synthetic-program"], execution: "reported-success", transactionVersion: 1 },
+  ]);
+  assert.deepEqual(source.status().gaps, [{ chain: "solana-localnet", commitment: "finalized", from: 21, to: 21,
+    status: "unavailable", method: "getTransaction", reason: "unsupported-version", error: null }]);
+  // Without a reported version the event carries none: unreported is not "legacy".
+  const unreported = new RpcEventSource(options({ fetchImpl: fake({
+    getSlot: 5, getSignaturesForAddress: [row()], getTransaction: tx(), getBlock: { signatures: ["synthetic-signature"] },
+  }) }));
+  await unreported.refresh();
+  assert.equal(Object.hasOwn(unreported.read()[0]!, "transactionVersion"), false);
+  for (const version of [2, "1", "v1", null, -1]) {
+    const unknown = new RpcEventSource(options({ fetchImpl: fake({
+      getSlot: 5, getSignaturesForAddress: [row()], getTransaction: { ...tx(), version },
+    }) }));
+    await unknown.refresh();
+    assert.deepEqual(unknown.read(), []);
+    assert.deepEqual(unknown.status().gaps.map(gap => gap.status === "unavailable" ? gap.reason : null), ["unsupported-version"]);
+  }
+});
+
+test("the RPC recorder's shape check refuses a version-0 request before I/O and keeps only a known reported format", async () => {
+  let calls = 0;
+  const refusing = createRpcRecorder(async () => { calls++; throw new Error("Unexpected network request"); }, address);
+  const request = (method: string, params: unknown[]) => ({ method: "POST", redirect: "error" as const,
+    headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  for (const maxSupportedTransactionVersion of [0, 2, undefined, "1"]) {
+    await assert.rejects(refusing.fetchImpl(local.BARK_RPC_URL, request("getTransaction",
+      ["synthetic-signature", { commitment: "finalized", encoding: "json", maxSupportedTransactionVersion }])),
+    /Invalid RPC recording shape/);
+    await assert.rejects(refusing.fetchImpl(local.BARK_RPC_URL, request("getBlock",
+      [5, { commitment: "finalized", transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion }])),
+    /Invalid RPC recording shape/);
+  }
+  assert.equal(calls, 0);
+  assert.deepEqual(refusing.fixture().responses, []);
+
+  const recorder = createRpcRecorder(replay(v1Fixture.responses).fetchImpl, v1Fixture.address);
+  await new RpcEventSource(options({ address: v1Fixture.address, fetchImpl: recorder.fetchImpl })).refresh();
+  const recorded = recorder.fixture().responses.filter(entry => entry.method === "getTransaction");
+  assert.ok(recorded.every(entry => (entry.params[1] as Record<string, unknown>).maxSupportedTransactionVersion === 1));
+  assert.deepEqual(recorded.map(entry => {
+    const result = entry.body.result as Record<string, unknown> | undefined;
+    return result === undefined ? "no result" : result.version;
+  }), ["no result", 1, 0]);
 });
