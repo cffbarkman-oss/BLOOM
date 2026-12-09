@@ -259,6 +259,32 @@ test("combined tree: a GNU source-file header is a licence notice", t => {
   }
 });
 
+test("combined tree: a licence declared only in a copied package manifest is a licence notice", t => {
+  // BLOOM's raydium-sdk-V2-demo shape: a package.json copy declaring GPL-3.0,
+  // source excerpts, and no licence text.
+  const demo = "research/sources/synthetic-sdk-demo/";
+  for (const [path, value] of [
+    [demo + "package.json.txt", "{\n  \"name\": \"synthetic-demo\",\n  \"license\": \"GPL-3.0\",\n  \"files\": [\"LICENCE.md\"]\n}\n"],
+    ["research/x/programs/cp/Cargo.toml.txt", "[package]\nname = \"synthetic\"\nlicense = \"Apache-2.0\"\n"],
+    ["research/x/pyproject.toml.txt", "[project]\nname = \"synthetic\"\n[project.license]\ntext = \"GPL-3.0-only\"\n"],
+    ["research/x/setup.py.txt", "setup(name=\"synthetic\", license=\"AGPL-3.0\")\n"],
+    ["research/x/package.json/1-20.txt", "  \"licenses\": [{ \"type\": \"GPL-3.0\" }],\n"],
+  ]) {
+    const f = fixture(t);
+    text(f, path, value);
+    text(f, demo + "src/index.ts.txt", "export const synthetic = 1;\n");
+    assert.throws(() => licences.checkLicences(f.root), new RegExp(path.replace(/[.]/g, "\\.") + ": licence declaration in a copied package manifest outside a shipped dependency"), path);
+    register(f, [retained(path, "GPL-3.0-only")]);
+    assert.doesNotThrow(() => licences.checkLicences(f.root), path);
+  }
+  // A copy that names a licence file in a list but declares no licence, and a
+  // non-manifest file with a licence-like key, are not notices.
+  const g = fixture(t);
+  text(g, "research/y/package.json.txt", "{\n  \"name\": \"synthetic\",\n  \"files\": [\"LICENCE.md\"]\n}\n");
+  text(g, "research/y/settings.json", "{ \"license\": \"MIT\" }\n");
+  assert.doesNotThrow(() => licences.checkLicences(g.root));
+});
+
 test("combined tree: a register entry never covers an installable lock or requirement file", t => {
   // A registered directory holding a nested npm root with a GPL dependency.
   const f = fixture(t);
@@ -301,6 +327,9 @@ function bloomShape(f) {
   text(f, "requirements-bark-control-app.txt", "synthetic-crypto==1.0.0 \\\n    --hash=sha256:" + digest(0x2b) + "\n");
   text(f, "phase-a/launchpad/research/sources/synthetic-sdk/LICENSE.txt", GPL_TEXT);
   text(f, "phase-a/launchpad/research/sources/synthetic-sdk/package.json.txt", "{}\n");
+  // raydium-sdk-V2-demo: a manifest copy declaring GPL-3.0, no licence text.
+  text(f, "phase-a/launchpad/research/sources/synthetic-sdk-demo/package.json.txt", "{\n  \"name\": \"synthetic-demo\",\n  \"license\": \"GPL-3.0\"\n}\n");
+  text(f, "phase-a/launchpad/research/sources/synthetic-sdk-demo/src/index.ts.txt", "export const synthetic = 1;\n");
   text(f, "phase-a/launchpad/holder-comparison/source-excerpts/squads/LICENSE/1-661.txt", AGPL_TEXT);
   text(f, "phase-a/launchpad/qualification/source-excerpts/license.md/1-54.txt", NONCOMMERCIAL_TEXT);
   text(f, "phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt", "Synthetic notice\n");
@@ -324,6 +353,7 @@ test("combined tree: the BLOOM import shape fails until every item is declared o
     "requirements-bark-control-app.txt: synthetic-crypto==1.0.0 has no licence data",
     "engineering/ae-pilot/LICENSE.codex-sdk: licence text or notice",
     "phase-a/launchpad/research/sources/synthetic-sdk/LICENSE.txt: licence text or notice",
+    "synthetic-sdk-demo/package.json.txt: licence declaration in a copied package manifest",
     "squads/LICENSE/1-661.txt: licence text or notice",
     "qualification/source-excerpts/license.md/1-54.txt: licence text or notice",
     "chart-study/notices/NOTICE.txt: licence text or notice",
@@ -331,7 +361,7 @@ test("combined tree: the BLOOM import shape fails until every item is declared o
     "synthetic-codex/sdk: nested npm root without a readable package-lock.json",
     "synthetic-codex/sdk/python/pyproject.toml: unsupported package manifest",
   ]) assert.ok(message.includes(expected), expected);
-  assert.match(message, /^licence gate \(combined tree\): 11 issue\(s\)/);
+  assert.match(message, /^licence gate \(combined tree\): 12 issue\(s\)/);
 
   // What the import must add: licence declarations, Python licence data and
   // register entries (Charlie's merge). Then the gate and the SBOM pass.
@@ -346,6 +376,7 @@ test("combined tree: the BLOOM import shape fails until every item is declared o
     retained("phase-a/launchpad/holder-comparison/source-excerpts/squads/", "AGPL-3.0-only"),
     retained("phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt", "Apache-2.0"),
     retained("phase-a/launchpad/qualification/source-excerpts/", "LicenseRef-Synthetic-Noncommercial"),
+    retained("phase-a/launchpad/research/sources/synthetic-sdk-demo/", "GPL-3.0-only"),
     retained("phase-a/launchpad/research/sources/synthetic-sdk/", "GPL-3.0-only"),
   ]);
   const result = licences.checkLicences(f.root);

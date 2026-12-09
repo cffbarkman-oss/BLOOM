@@ -124,10 +124,16 @@ exact `name==version` pins with licence data in `<file>.licences.json`; a pin wi
 Other package manifests and lock files (for example Cargo, Go, Ruby, Composer, Yarn, pnpm, pyproject, Pipfile,
 conda `environment.yml` or `conda-lock.yml`, and `.in` requirement sources) fail as unsupported.
 Every file that carries a licence text or notice (by its name, or by a phrase that only occurs in licence texts
-and licence headers, including the GNU per-file source header) must be the root licence, sit in a vendored
-NOTICE directory, or be listed in the
+and licence headers, including the GNU per-file source header) or a licence declaration in a copied package
+manifest (`package.json.txt`, `Cargo.toml.txt`, `pyproject.toml.txt`, `setup.py.txt` and similar copies, or
+excerpts under a directory named like a manifest, with a `license` key, table, classifier or element) must be
+the root licence, sit in a vendored NOTICE directory, or be listed in the
 retained, not-shipped register `docs/licences-retained.json`. Anything else fails. The frontier dependency
 register's needs-review findings still describe the root workspace only.
+Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes
+unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate
+is therefore not proof that every retained excerpt is registered; register entries should cover whole source
+directories, not only the flagged notice file.
 
 ### Nested npm roots
 

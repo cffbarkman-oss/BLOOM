@@ -235,6 +235,23 @@ const LICENCE_TEXT = [
   /Business\s+Source\s+License\s+\d/,
   /SPDX-License-Identifier\s*:/,
 ];
+// A copied package manifest: a file named like a manifest with an added
+// suffix (package.json.txt, Cargo.toml.txt, setup.py.orig), or any file under
+// a directory named like one (the excerpt form package.json/1-20.txt). Real
+// manifests are read as dependencies above; a copy is research material, and
+// one that declares a licence is a licence notice (the GPL-3.0 declaration in
+// BLOOM's raydium-sdk-V2-demo/package.json.txt carries no licence text).
+const MANIFEST_STEM = "(?:package\\.json|bower\\.json|composer\\.json|Cargo\\.toml|pyproject\\.toml|setup\\.cfg|setup\\.py|Pipfile|pom\\.xml|[^/]+\\.gemspec|[^/]+\\.nuspec)";
+const MANIFEST_DIR = new RegExp("^" + MANIFEST_STEM + "$", "i");
+const MANIFEST_COPY_NAME = new RegExp("^" + MANIFEST_STEM + "\\.[^/]+$", "i");
+// A licence key or element: JSON "license"/"licenses", TOML/cfg/setup.py
+// license, license-file(s) or license-expression, a [project.license] table,
+// a "License ::" classifier, or a Maven <license(s)> element.
+const LICENCE_DECLARATION = /(?:^|[\s{,;(])["']?licen[cs]e(?:s|[-_](?:files?|expression))?["']?\s*[:=]|<licen[cs]es?>|^\s*\[(?:[\w.-]+\.)?licen[cs]e\]/im;
+function isManifestCopy(path) {
+  const parts = path.split("/");
+  return MANIFEST_COPY_NAME.test(parts.at(-1)) || parts.slice(0, -1).some((part) => MANIFEST_DIR.test(part));
+}
 const UNKNOWN_LICENCE = /^(?:unknown|none|n\/a|noassertion|unlicensed|unverified|tbd|todo)$/i;
 const VERSION_TEXT = /^[0-9A-Za-z][0-9A-Za-z.+!_-]{0,79}$/;
 const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -354,11 +371,17 @@ function namesLicence(path) {
   return parts.some((part) => LICENCE_NAME.test(part.split(".")[0]));
 }
 
+// What makes a file a licence notice by its content: licence text or a
+// licence header, a licence declaration in a copied manifest, or nothing
+// (undefined). The name is kept: the privacy data map pins the scope of
+// these fs calls.
 function carriesLicenceText(root, path) {
   const physical = join(root, path);
-  if (!lstatSync(physical).isFile()) return false;
+  if (!lstatSync(physical).isFile()) return undefined;
   const text = readFileSync(physical).toString("latin1");
-  return LICENCE_TEXT.some((marker) => marker.test(text));
+  if (LICENCE_TEXT.some((marker) => marker.test(text))) return "licence text or notice";
+  if (isManifestCopy(path) && LICENCE_DECLARATION.test(text)) return "licence declaration in a copied package manifest";
+  return undefined;
 }
 
 function nestedLockRows(dir, lock, issues) {
@@ -553,10 +576,11 @@ export function inspectCombinedTree(root) {
     else if (isUnsupportedManifest(path, name)) dependencyIssues.push(path + ": unsupported package manifest or lock file; its licences cannot be read");
     else if (isRequirements(path, name)) requirementFiles.push(path);
     else if (PYTHON_LICENCE_DATA.test(name)) licenceData.add(path);
-    if (!namesLicence(path) && !carriesLicenceText(root, path)) continue;
+    const kind = namesLicence(path) ? "licence text or notice" : carriesLicenceText(root, path);
+    if (kind === undefined) continue;
     if (ROOT_LICENCE.test(path)) notices.push({ path, accounted: "first-party root licence" });
     else if (vendored.some((vendor) => path.startsWith(vendor + "/"))) notices.push({ path, accounted: "vendored NOTICE inventory" });
-    else noticeIssues.push(path + ": licence text or notice outside a shipped dependency and not in " + RETAINED_REGISTER);
+    else noticeIssues.push(path + ": " + kind + " outside a shipped dependency and not in " + RETAINED_REGISTER);
   }
   for (const dir of [...lockDirs].sort(compareText)) {
     if (!nestedDirs.has(dir)) dependencyIssues.push(dir + "/package-lock.json: lock file without a nested npm root package.json");
@@ -655,10 +679,16 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "Other package manifests and lock files (for example Cargo, Go, Ruby, Composer, Yarn, pnpm, pyproject, Pipfile,",
     "conda `environment.yml` or `conda-lock.yml`, and `.in` requirement sources) fail as unsupported.",
     "Every file that carries a licence text or notice (by its name, or by a phrase that only occurs in licence texts",
-    "and licence headers, including the GNU per-file source header) must be the root licence, sit in a vendored",
-    "NOTICE directory, or be listed in the",
+    "and licence headers, including the GNU per-file source header) or a licence declaration in a copied package",
+    "manifest (`package.json.txt`, `Cargo.toml.txt`, `pyproject.toml.txt`, `setup.py.txt` and similar copies, or",
+    "excerpts under a directory named like a manifest, with a `license` key, table, classifier or element) must be",
+    "the root licence, sit in a vendored NOTICE directory, or be listed in the",
     "retained, not-shipped register `" + RETAINED_REGISTER + "`. Anything else fails. The frontier dependency",
-    "register's needs-review findings still describe the root workspace only.", "",
+    "register's needs-review findings still describe the root workspace only.",
+    "Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes",
+    "unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate",
+    "is therefore not proof that every retained excerpt is registered; register entries should cover whole source",
+    "directories, not only the flagged notice file.", "",
     "### Nested npm roots", "",
     ...tableOrNone(["| Manifest/lock path | Package | Version | Licence |", "| --- | --- | --- | --- |"],
       nested.map((row) => "| `" + cell(row.path) + "` | " + cell(row.name) + " | " + cell(row.version) + " | " + cell(row.licence) + " |"),
