@@ -43,7 +43,7 @@
 ### Q3. VAT on digital services sold to consumers
 
 - **Question:** How must VAT be charged on a paid digital subscription and on creator add-ons sold to consumers in the EU, including buyers outside Sweden? Does a non-EU seller need an EU VAT registration, and which one-stop scheme applies?
-- **Rests on:** Revenue report §2.1 and §2.3 list "VAT on digital services" as a legal question (**R**). The rule itself is **U**: not checked in this run.
+- **Rests on:** Revenue report §2.1 lists "VAT on digital services" as a legal question (**R**). The rule itself is **U**: not checked in this run.
 - **Why Bark needs it:** A price shown to a consumer must say whether VAT is included. A missing VAT rule changes the net amount Bark receives.
 - **Gates:** The first paid plan and creator add-ons. Not the free alpha.
 - **Options:** (a) Ask legal to confirm the VAT treatment and the registration route before pricing. (b) Sell first to one country only. (c) Defer paid sales.
@@ -147,7 +147,7 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 - **Question:** Does a call to the deployed Uniswap v4 PoolManager on BSC or Base, with no code copied, need the Additional Use Grant? Does it count as "production" use before the change date?
 - **Rests on:** The BUSL-1.1 text above (**V**). The grant text is at an ENS name whose contents were **not readable** (**R**, BNB report D15; **U** for the grant text).
 - **Why Bark needs it:** Uniswap v4 is the main Base and BNB venue in the dossiers (**R**, `res-base-venue-dossiers.md` §3; `res-bnb-licence-artefacts.md` §3).
-- **Gates:** A venue: any Uniswap v4 read or trade on BNB or Base, after the Solana launchpad ships (9 Dec P6, 8 Dec evening B5).
+- **Gates:** A venue: any Uniswap v4 read or trade on BNB or Base. Not gated on the Solana launchpad: 8 Dec evening B5 allows first trade and read through existing venues with their fees disclosed. Only Bark's own zero-fee launch contracts on those chains wait for the launchpad and an outside audit (B5). The answer to this question still decides between options (a) and (b) below.
 - **Options:** (a) Read-only calls through the deployed contract. (b) Trade only after the grant is confirmed. (c) Wait for the change date.
 
 ### Q15. The Uniswap grant and change date
@@ -372,6 +372,12 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 | TradingView service terms (Q38) | **U**: not read. |
 | Helius and QuickNode terms (Q37) | **U**: not read. |
 | Zora SDK MIT licence (Q23) | **R** only (report E14). |
+| Refund rules for creator add-ons (Q4) | **U**: no refund rule checked. |
+| Provider terms for resale of AI output (Q7) | **U**: no provider chosen and no terms read. |
+| Creator-paid promotion of the creator's own token (Q12) | **U**: no legal view requested before this pack. |
+| Venue-fee wording for a 0% configuration (Q26) | **U**: no consumer-law or advertising source read. The venue fee facts are **R** (Base dossiers). |
+| Etherscan keyless MCP terms (Q29) | **U**: the data report calls the Personal & Research terms "unverified but likely". |
+| Redistribution of derived market data (Q36) | **U**: the revenue report says the redistribution terms are "unknown". |
 
 ## Part 8. Sources
 
