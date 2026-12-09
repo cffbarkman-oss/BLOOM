@@ -13,7 +13,12 @@ Each record has `chainId`, `venue`, `role`, `address`, `source`, `accessedAt`, `
 - `deployer` is the deployer that Sourcify records. It is `unknown` when Sourcify has no deployment record (25 records). It is `n/a` when the address has no code. Etherscan creation lookups are not on the free plan for chains 56 and 8453, so they were not used.
 - `codeHash` is keccak256 of `eth_getCode` at `checkedAtBlock`. `null` means there is no code.
 - `proxy` holds the EIP-1967 implementation slot value and the decoded address, or a Safe singleton from slot 0. It is `null` when no proxy slot is set. A `null` proxy does not prove the contract cannot be changed in other ways.
-- `pinStatus = pinned` means the address is documented, has code and has verified source. Every other value says what is missing. **Missing evidence never means safe, and an unknown value is never 0.**
+- `pinStatus = pinned` means three things. The address comes from its cited source (a venue document or a recorded on-chain getter). It has code at `checkedAtBlock`. The code that runs has verified source (on Sourcify, or on Etherscan v2 where the status says `explorer-verified only`). A value of the form `pinned (…)` meets the same bar; the brackets only add context, such as the generation or "testnet only". Any value that does not start with `pinned` says what is missing or why the address must not be used. For example:
+  - `code present; source unverified` (Four.meme TokenManager V1, Flaunch Base Sepolia PoolSwap and FeeEscrow)
+  - `code present; implementation source unverified` (Four.meme TokenManager2, Helper3 and TRADING_FEES: only the proxy shells are verified)
+  - `role unverified (contract is Multicall3); do not use` (the Virtuals "sell order")
+
+  **Missing evidence never means safe, and an unknown value is never 0.**
 
 **Use rule (proposal):** a later adapter should pin the pair `{chainId, address, codeHash}` and re-read the proxy slot at use time. A changed code hash or implementation pauses that venue until a reviewed update lands (A8 / 6 Dec #4 pattern). Fees and authorities are read live, never from this file.
 
@@ -49,7 +54,7 @@ Each record has `chainId`, `venue`, `role`, `address`, `source`, `accessedAt`, `
 
 ## Coverage
 
-| Chain | Venues pinned (records) |
+| Chain | Venues covered (records; see each record's `pinStatus`) |
 | --- | --- |
 | Base 8453 | Clanker v5 (13), Uniswap v4 incl. protocol-fee contracts (14), Aerodrome Slipstream, three generations (15), Zora (4), Flaunch current generation (4), Virtuals (5), PancakeSwap v2 factory as context (1) |
 | Base Sepolia 84532 | Uniswap v4 (10), Clanker v4.0.0/v4.1.0 labelled "not v5" (2), Zora (2), Flaunch (4), undocumented PancakeSwap v2 factory (1) |
@@ -81,7 +86,7 @@ Not pinned:
 | DV-21 | The Uniswap v4 Base Sepolia addresses were docs-only. | **9 of 10 pinned:** code is present and Sourcify verifies the source. **ReservesLens `0x0000001b…865B` has no code on Base Sepolia,** although Uniswap lists it (open item O-4). Base Sepolia `protocolFeeController()` = 0, so testnet fee behaviour differs from Base mainnet. | `eth_getCode`; Sourcify; PoolManager views. |
 | T5 | PancakeSwap v2 factory bytecode on Base Sepolia, with unknown provenance. | **Provenance inferred, not confirmed.** Sourcify records deployer `0xDFA1A2Df…` on Base Sepolia and the same deployer for the documented Base mainnet factory at the same address (same account, same nonce). Pancake still does not document it, so it stays unofficial. | Sourcify exact_match on both chains; `feeToSetter()` = that deployer on Base Sepolia. |
 | T10 / D14 | Testnet contracts not on Sourcify. | **Explorer-verified:** BSC testnet PancakeRouter, Infinity Vault, Infinity Universal Router and test WBNB are source-verified on BscScan (via Etherscan v2). **Still unverified:** Four.meme TokenManager V1 (proxy and implementation) and the implementations behind TokenManager2, Helper3 and TRADING_FEES. | Etherscan v2 `getsourcecode`; Sourcify 404. |
-| W07 | Virtuals creator vault and sell wall. | **No code on Base** at the pinned block. Recorded as "do not use". The listed "sell order" `0xF8DD…809e` verifies as Multicall3, so its Virtuals role is unverified. | `eth_getCode`; Sourcify. |
+| W07 | Virtuals creator vault and sell wall. | **No code on Base** at the pinned block. Recorded as "do not use". The listed "sell order" `0xF8DD…809e` verifies as Multicall3, so its Virtuals role is unverified (status `role unverified (contract is Multicall3); do not use`). | `eth_getCode`; Sourcify. |
 
 ## Conflicts and gaps left open
 
@@ -107,8 +112,9 @@ Authority holders behind O-6:
 ## What stays unverified
 
 - The identities behind every Safe, EOA and relay listed under O-6, and the type of `0x75a9…8e`.
-- The implementation source of Four.meme TokenManager V1, TokenManager2, Helper3 and TRADING_FEES. Only the proxy shells are verified.
-- Flaunch Base Sepolia PoolSwap `0xB32a…5c5c` and FeeEscrow `0xF4AF…4FCa`: neither Sourcify nor Etherscan v2 has their source. The Flaunch Base ERC721 is a partial Sourcify `match` (W02).
+- Four.meme on BSC. For TokenManager2, Helper3 and TRADING_FEES only the proxy shells are verified, not the implementations (status `code present; implementation source unverified`). TokenManager V1 has neither its proxy nor its implementation verified (status `code present; source unverified`).
+- Flaunch Base Sepolia PoolSwap `0xB32a…5c5c` and FeeEscrow `0xF4AF…4FCa`: neither Sourcify nor Etherscan v2 has their source (status `code present; source unverified`). The Flaunch Base ERC721 is a partial Sourcify `match` (W02).
+- The Virtuals role of the "sell order" `0xF8DD…809e`, which is a Multicall3 (W07).
 - Base Sepolia Zora: which factory is canonical (O-1).
 - Which Universal Router is current on each chain (O-3).
 - Deployers missing from Sourcify (O-7).

@@ -11,7 +11,7 @@
     "deployer": "Deployer recorded by Sourcify, or \"unknown\" when Sourcify has none. Etherscan creation lookups are not on the free plan for 56 and 8453.",
     "codeHash": "keccak256 of eth_getCode at checkedAtBlock; null means no code.",
     "proxy": "EIP-1967 implementation slot value and decoded address, a Safe singleton, or null when no proxy slot is set. Null does not prove the contract is not upgradeable by other means.",
-    "pinStatus": "pinned = documented, code present, verified source. Other values say exactly what is missing. Missing evidence never means safe."
+    "pinStatus": "pinned = taken from its cited source (a venue document or a recorded on-chain getter), code present at checkedAtBlock, and verified source for the code that runs (Sourcify, or Etherscan v2 where it says \"explorer-verified only\"). \"pinned (...)\" meets the same bar; the brackets add context only. A value that does not start with \"pinned\" (for example \"code present; source unverified\", \"code present; implementation source unverified\", \"role unverified (contract is Multicall3); do not use\") says what is missing or why the address must not be used. Missing evidence never means safe."
   },
   "blocks": {
     "8453": {
@@ -1552,7 +1552,7 @@
         "readAt": "2026-12-09T14:17:58Z"
       },
       "explorer": null,
-      "pinStatus": "pinned (role unverified: contract is Multicall3)",
+      "pinStatus": "role unverified (contract is Multicall3); do not use",
       "notes": [
         "page shows no chain column; Base assumed (DV-22)",
         "Virtuals lists this as \"sell order\", but Sourcify names the verified contract Multicall3 (deployer 0xc31Cf116..., the Virtuals owner EOA per W05). Its role in Virtuals is unverified."
@@ -2113,7 +2113,7 @@
         "sourceVerified": false,
         "contractName": null
       },
-      "pinStatus": "pinned (source unverified)",
+      "pinStatus": "code present; source unverified",
       "notes": [
         "Not in Sourcify; Etherscan v2 (Base Sepolia) returns no verified source. Source unverified."
       ]
@@ -2148,7 +2148,7 @@
         "sourceVerified": false,
         "contractName": null
       },
-      "pinStatus": "pinned (source unverified)",
+      "pinStatus": "code present; source unverified",
       "notes": [
         "Not in Sourcify; Etherscan v2 (Base Sepolia) returns no verified source. Source unverified."
       ]
@@ -2943,7 +2943,7 @@
         "sourceVerified": false,
         "contractName": null
       },
-      "pinStatus": "pinned (source unverified)",
+      "pinStatus": "code present; source unverified",
       "notes": [
         "Proxy and implementation are both unverified (Sourcify 404; Etherscan v2 returns no source). Matches the res-fourmeme-authority-probe report."
       ]
@@ -2980,7 +2980,7 @@
         "readAt": "2026-12-09T14:17:11Z"
       },
       "explorer": null,
-      "pinStatus": "pinned (implementation source unverified)",
+      "pinStatus": "code present; implementation source unverified",
       "notes": [
         "Only the ERC1967 proxy shell is verified; the implementation has no verified source on Sourcify or BscScan (Etherscan v2). An implementation change must pause the venue (A8/N6)."
       ]
@@ -3017,7 +3017,7 @@
         "readAt": "2026-12-09T14:17:24Z"
       },
       "explorer": null,
-      "pinStatus": "pinned (implementation source unverified)",
+      "pinStatus": "code present; implementation source unverified",
       "notes": [
         "Only the ERC1967 proxy shell is verified; the implementation has no verified source on Sourcify or BscScan (Etherscan v2). An implementation change must pause the venue (A8/N6)."
       ]
@@ -3054,7 +3054,7 @@
         "readAt": "2026-12-09T14:17:09Z"
       },
       "explorer": null,
-      "pinStatus": "pinned (implementation source unverified)",
+      "pinStatus": "code present; implementation source unverified",
       "notes": [
         "Only the ERC1967 proxy shell is verified; the implementation has no verified source on Sourcify or BscScan (Etherscan v2). An implementation change must pause the venue (A8/N6)."
       ]
