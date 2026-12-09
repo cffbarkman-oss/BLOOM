@@ -44,6 +44,97 @@ setup-node caching and report upload are GitHub Actions infrastructure.
 No deploy, secret input, wallet, funded action or public-data probe runs
 automatically. No mainnet access is permitted.
 
+## Self-hosted runner execution policy (9 Dec 2026)
+
+Recorded on 9 Dec 2026 from the workflow files at commit `97d64975`. This
+section describes what the repository shows. It is not a security review, and
+it does not say the runner host is safe for untrusted code. Same-model review
+only; not an audit; nothing here is cleared for real funds.
+
+**Which jobs run there.** All eight automatic check runs (the `build`, `unit`,
+`system` and `gates` jobs on Node 22 and 24) and all three dispatch-only jobs
+(`localnet`, `capture`, `drift`) declare
+`runs-on: [self-hosted, linux, x64, netcup]`
+(`.github/workflows/ci.yml:13,41,69,98`;
+`.github/workflows/ci-optional.yml:26,54,90`). The workflow schema pins that
+label array (`scripts/ci-workflow-schema.mjs:95-99`). No job runs on a
+GitHub-hosted image.
+
+**PR code runs on the host.** On a `pull_request` event each automatic job
+checks out the event commit (`.github/workflows/ci.yml:25-29`) and then runs
+the PR's own code on the netcup host:
+
+- `npm ci` with the PR's lockfile, including the install scripts of its
+  dependencies (`ci.yml:36,64,92,121`);
+- the PR's build, `npm run build` (`ci.yml:37,65,93,122`);
+- its tests: `npm test` (`ci.yml:66`), `npm run test:system` and
+  `node scripts/e2e.mjs` (`ci.yml:94-95`);
+- the full aggregate `npm run check` (`ci.yml:124`), which includes the
+  `selftest` gate (`scripts/check-all.mjs:66`). `selftest` corrupts tracked
+  files of the checkout in place and restores them in a `finally` block
+  (`scripts/selftest.mjs:9-11,46-60`). A job killed between the write and the
+  restore can leave a mutated checkout on the host.
+
+On a pull request the jobs come from the workflow file in the PR's own
+revision, so a PR that edits `.github/workflows/*.yml` runs its edited jobs
+(GitHub's documented `pull_request` behaviour; not tested here:
+**unverified**). The schema gate (`scripts/ci-workflow-schema.mjs:199-214`,
+run by `scripts/verify-index.mjs`) then fails the `gates` job, but only after
+the changed jobs have run. The gate detects a changed workflow; it does not
+stop that workflow from running.
+
+**What PR code can reach.** The repository limits the job token to
+`permissions: contents: read` (`ci.yml:8-9`; `ci-optional.yml:20-21`). Beyond
+the token, a job's processes run with the runner account's own rights: the
+files that account can read, the network, the npm download cache that
+`actions/setup-node` keeps on the host (`ci.yml:31-34`), and any files left in
+the runner's work directory by earlier jobs. A self-hosted runner does not
+start each job on a clean machine. The repository does not describe the host
+side.
+
+Host observation, 9 Dec 2026 (process list on netcup; not pinned by the
+repository and not re-checked by any gate): the bark-recon runner installed
+under `/home/bark/actions-runners/bark-recon` runs as the `bark` account, the
+same account that runs the Bark queue and its worktrees. A second runner,
+`recon-2`, runs as a separate `bark-ci` account. Which runner takes a given job,
+and each runner's registered labels, are **unverified**. A job that lands on
+the `bark` runner can read whatever the `bark` account can read, including
+local configuration outside this repository. Treat any PR job as running with
+that account's file access.
+
+**Fork pull requests.** The automatic workflow triggers on `push` to `main` and
+on `pull_request` (`ci.yml:3-6`); it does not use `pull_request_target`. The
+schema pins the trigger set exactly (`scripts/ci-workflow-schema.mjs:137,
+203-208`), so adding `pull_request_target` or any other trigger fails the gate.
+The optional workflow is `workflow_dispatch` only
+(`ci-optional.yml:3-4`). Under `pull_request`, GitHub gives a run from a fork
+no repository secrets and a read-only token (GitHub's documented behaviour; not
+tested here). Whether fork PRs run workflows at all, and whether a run needs
+approval first, are repository or organisation settings that are not stored in
+the repository. Those settings, and the repository's visibility, are
+**unverified**. Until someone reads and records them, the fork-PR state is
+unknown, not "off".
+
+**Credentials.**
+
+- No workflow step references `secrets.*` or `github.token`, and no step
+  environment sets a credential (`ci.yml:125-127`; `ci-optional.yml:48-50,
+  76-80,112-116`). The schema pins every step, including its `env`
+  (`scripts/ci-workflow-schema.mjs:195-214`), so adding a secret fails the gate.
+- Both checkouts in every job use `persist-credentials: false`
+  (for example `ci.yml:20-29`), so the checkout token is not left in the
+  checkout's Git configuration for later steps. The schema pins this
+  (`scripts/ci-workflow-schema.mjs:107-108`), and `selftest` checks that a
+  persisted checkout credential fails the gate
+  (`scripts/selftest.mjs:646-649,662-665`).
+- The dispatch lanes use only the public devnet RPC root and pass the
+  `program` and `signature` inputs through the environment
+  (`ci-optional.yml:78-80,114`); both mainnet-read flags are set to `0`
+  (`ci-optional.yml:115-116`). No lane holds a key, seed or wallet credential.
+- The runner's own registration files and the GitHub-supplied job token live
+  on the host outside the repository. How the host protects them is
+  **unverified**.
+
 ## Required checks per draft PR
 
 For review purposes, the required contexts depend on the workflow present in the
