@@ -70,7 +70,7 @@ Common rules for every metric:
 | M08 | Support cases by category | count per category per wave | Cases opened in the support trail (vision module G). | Support records, category only. | TODO(Q05) | Category only in reports. | no target set |
 | M09 | Incidents by level | count by level (S1/S2 per `DRAFT-Q11-Q16.md` §3) | Incidents opened, and their level changes. | Incident log. | Per incident policy (TODO) | Summaries are redacted (`DRAFT-Q11-Q16.md` I28). | no target set |
 | M10 | WTP answers by arm | count per answer per arm; share of arm respondents | Section 3. Denominator: respondents in that arm. | Survey, keyed to the pseudonymous participant reference. | TODO(Q05) | Free text is optional and redacted before storage (section 3.4). | no target set |
-| M11 | Pro interest opt-ins by arm | count; share of participants shown the offer | Participants who ticked "tell me when Pro can be bought" ÷ participants shown the arm. | Opt-in flag. The contact detail goes to the waitlist store, not here. | TODO(Q05) | Opt-in flag only. No contact detail in survey data. | no target set |
+| M11 | Pro interest opt-ins by arm | count; share of participants shown the offer | Participants who ticked "tell me when Pro can be bought" ÷ participants shown the arm. | Waitlist record: opt-in flag and the arm shown (section 3.4). Contact detail stays in the waitlist store. | TODO(Q05) | Opt-in flag only. No contact detail in survey data. | no target set |
 | M12 | AI cost per active user per month | USD per active user per month; median and 90th percentile | Token counts per AI call × the provider price in force at the call (price version recorded). Denominator: active users (common rules) in the month. | Server-side meter in the AI path, counts only. No prompt or output stored in the meter. | TODO(Q05) | Pseudonymous account reference. No prompt content. | no target set |
 | M13 | Data cost per active user per month | USD per active user per month | Provider cost (RPC credits, market API units, from invoices or price pages) ÷ active users (common rules) in the month. Where a per-call count exists, allocate by call; otherwise pooled and labelled "pooled". | Provider invoices plus call counters. | TODO(Q05) | No addresses in the meter. | no target set |
 | M14 | AI calls per active user per week | count, median and 90th percentile | Denominator: active users (common rules) in the ISO week. | Call counter in M12. | As M12 | As M12. | no target set |
@@ -119,7 +119,7 @@ Screen 1 (before the price, same in both arms):
 
 > **Bark Pro is not for sale yet.** During the private alpha Bark takes no payment, and nothing you answer here commits you to pay.
 >
-> Bark Pro would add deeper research tools and a monthly research allowance. Bark's own fee on trades and launches is **[0%, pending the owner-approved fee profile]**, and Pro does not change that. Network and venue fees are shown on each screen.
+> Bark Pro would add deeper research tools and a monthly research allowance. Bark's own fee on trades and launches is **[fee figure: pending owner-approved profile]**, and Pro does not change that. Network and venue fees are shown on each screen.
 >
 > Warnings, evidence states, recovery and support stay free, with or without Pro.
 
@@ -153,7 +153,7 @@ Rules for the wording:
 
 - Answers are keyed to the wave's pseudonymous participant reference, never to a wallet address.
 - Free text is optional. Before it is stored, it is redacted for wallet addresses, names and contact details. The redaction is reviewed by a human, not only by a filter. A human therefore reads each free-text answer before storage. That is a new access path to participant text, and it is an open item in section 7 (item 1).
-- The opt-in flag (M11) is stored apart from any contact detail. Contact details belong to the waitlist store (`DRAFT-Q11-Q16.md` A13–A18).
+- **Opt-in join point (M11).** A ticked opt-in is written to the waitlist record, which holds the contact detail. At that moment the record also stores the arm the participant saw (price arm or no-price arm). No survey row carries an opt-in or a contact detail. M11 is counted per arm from the waitlist records, and only those counts (numerator and denominator) reach the report. The waitlist record is not yet specified (`DRAFT-Q11-Q16.md` §2.3, A12–A14; section 7). Its arm field and the survey store both need privacy-map rows before use.
 - Survey storage is a new store. It must be added to the privacy data map before it is used. The map is bark-recon `docs/privacy-data-map.md` (gate 48); BLOOM has no privacy map until the import (I7, I9). No survey is run until that row exists and Q05 has an answer.
 
 ### 3.5 Tools
@@ -175,7 +175,7 @@ Owner pick O6: "Metric targets are set after the first alpha cohort gives real n
 ### 4.2 What is not known
 
 - The AI provider and its price for Bark's use are **unknown** in this repository. Nothing in BLOOM measures them.
-- The per-user AI usage distribution is **unknown**. The 19 Oct study's section "Illustrative unit economics, not a forecast" (`docs/recovery/2026-10-19/06_BUSINESS_AND_COMPETITIVE_STRATEGY.md`, BLOOM, read 2026-12-09; unapproved; cited in `res-revenue-model-options` §2.2) models a stress case. With a $39 a month price, a $6,000 base cost and $15 per user of variable usage, the modelled count is **263 paid users** to cover those modelled costs. Its own base case needs 20 paid users. These are illustrative scenarios with stated assumptions. They are not a threshold at which margin collapses, and they are not measured values here.
+- The per-user AI usage distribution is **unknown**. The 19 Oct study's section "Illustrative unit economics, not a forecast" (`docs/recovery/2026-10-19/06_BUSINESS_AND_COMPETITIVE_STRATEGY.md`, BLOOM, read 2026-12-09; unapproved; cited in `res-revenue-model-options` §2.2) models a stress case. With a $39 a month price, a $6,000 base cost, $15 per user of variable usage and a 3% payment cost, the modelled count is **263 paid users** to cover those modelled costs (`ceil(6000 / (39 × 0.97 − 15)) = 263`; without the 3% payment cost it would be 250). Its own base case, with a $650 base cost, $4 per user of variable usage and the same 3% payment cost, needs **20 paid users** (`ceil(650 / (39 × 0.97 − 4)) = 20`). These are illustrative scenarios with stated assumptions. They are not a threshold at which margin collapses, and they are not measured values here.
 
 ### 4.3 Caps (proposal, not set here)
 
