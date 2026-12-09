@@ -4,12 +4,13 @@
 | --- | --- |
 | Date | 9 Dec 2026 (Europe/Stockholm) |
 | Status | **Draft question pack for Charlie to send to the existing legal team.** It asks questions. It gives no answers and no legal conclusions. |
-| Queue items | `legal-02-question-pack` (kind: docs). Continued by `legal-02-r2`, which adds the K7 and D3 questions and splits the pack so that each number asks one question. |
+| Queue items | `legal-02-question-pack` (kind: docs). Continued by `legal-02-r2`, which adds the K7, D3, M4 and M9 questions and splits the pack so that each number asks one question. |
 | Owner basis | 8 Dec evening B9: Charlie sends the legal questions; legal answers gate "anything that makes the repository or product public (private alpha onward), not the import between two private repositories", and the Meteora invocation answer gates the devnet rehearsal. 6 Dec #10 (use the existing legal team, now), #11 (factual reference with attribution and exact licence verification), #14 (first-party informational alerts allowed), #18 (conduct list), #19 (data providers). 7 Dec 17:22 (zero-fee goal; Vercel/Supabase evaluation only). |
 | 9 Dec morning picks | C7: queue the legal question pack now, docs only. C2: the private alpha stays free; the first paid product is "Bark Pro"; nothing is charged before a payment rail is decided at the public-launch gate. C5: an always-free list (warnings, evidence states, recovery, support, first-party alerts, creator AI assistance, basic trading and charting); a paid plan never gives rank, badges or trust signals. C6: a sponsored slot comes later, after launch. B3: one free Etherscan v2 key; research items may use it read-only within the free limits. |
 | 9 Dec afternoon picks | K7: this pack gets one MiCA question (crypto-asset offers and white papers when users launch tokens) and one AML/KYC/sanctions-screening question before Charlie sends it. Both are in Part 3, as two groups with one question per number (Q28–Q36). K8: no RPC-provider sign-ups now. |
-| 9 Dec evening picks | D3: this pack also asks about the free RPC providers' terms (Pocket, Sentio, Tenderly, dRPC, NodeFlare; PublicNode "no standalone resale") and the Virtuals licence gap. They are Q99–Q106 (Part 6.13) and Q68–Q72 (Part 5.14). **D3 is in the live copy only:** `/home/bark/bark-context/DECISIONS.md`, "Owner decisions 9 Dec 2026 evening". The in-repo `docs/bark/context/DECISIONS.md` did not have it on 9 Dec. |
-| Overlap | The twelve questions in [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md) (MIT at the root, Meteora, Squads, Raydium, pump.fun mirror, retained docs, Python dependencies, sign-off) are **not repeated** here. Where a question overlaps the brief or the Base licence register, Part 7 says so. |
+| 9 Dec evening picks | D3: this pack also asks about the free RPC providers' terms (Pocket, Sentio, Tenderly, dRPC, NodeFlare; PublicNode "no standalone resale") and the Virtuals licence gap. They are Q100–Q107 (Part 6.13) and Q68–Q72 (Part 5.14). |
+| 9 Dec night picks (M1–M14) | M2: Bark's own slot-stamped mint-account read is primary for mint authority and Token-2022 facts; GoPlus, RugCheck and Jupiter show as labelled second sources. M4: RugCheck becomes a second free Solana safety provider, shown as a labelled provider view; Bark's decoder takes facts only from its raw on-chain fields; "Its terms go into the legal pack; nothing user-facing uses it before legal answers (B9)." The RugCheck questions are Q108–Q115 (Part 6.14). M9: free keyless sources with unclear commercial terms "may be used for **internal research and qualification only**: nothing shown to users, every source recorded, no product code depending on them. Legal confirms each before private alpha (B9)." Applied in Parts 6.3, 6.4, 6.7, 6.8 and 6.13. |
+| Overlap | The twelve questions in [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md) (MIT at the root, Meteora, Squads, Raydium, pump.fun reconstruction, retained docs, Python dependencies, sign-off) are **not repeated** here. Where a question overlaps the brief or the Base licence register, Part 7 says so. |
 | Review kind | Same-model (Claude) research only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
 ## How to read this pack
@@ -21,7 +22,7 @@
   - **R** = quoted in a queue report (named in the row) and read on **2026-12-09**. Not re-fetched unless also tagged V. Treat it as the report's reading.
   - **L** = local read on **2026-12-09** of a file in this repository or in the live context copy (`/home/bark/bark-context/`), path named. Not fetched from the web.
   - **U** = unverified: not checked here, or the source could not be read.
-- Owner decisions are cited by date and row (for example "9 Dec morning C2"). They are local reads (**L**) of `docs/bark/context/DECISIONS.md`, except 9 Dec evening D3, which is in the live copy only.
+- Owner decisions are cited by date and row (for example "9 Dec morning C2"). They are local reads (**L**) of `docs/bark/context/DECISIONS.md`, after `origin/main` was merged into this branch on 9 Dec; that copy has the 9 Dec evening D rows and the 9 Dec night M rows (M1–M14).
 - Missing evidence is never treated as a yes. Where a term is unknown, the question says so.
 
 ---
@@ -147,7 +148,7 @@ EU texts for this Part (**V**). Each was fetched on 2026-12-09 with `curl -sL -H
   - Article 3(1), point (22): "'placing of crypto-assets' means the marketing, on behalf of or for the account of the offeror or a party related to the offeror, of crypto-assets to purchasers".
   - Article 4(1): "A person shall not make an offer to the public of a crypto-asset other than an asset-referenced token or e-money token in the Union unless that person: (a) is a legal person; (b) has drawn up a crypto-asset white paper in respect of that crypto-asset in accordance with Article 6; (c) has notified the crypto-asset white paper in accordance with Article 8; (d) has published the crypto-asset white paper in accordance with Article 9". Points (e) to (g) add the marketing communications and the Article 14 duties.
   - Article 4(2): points (b), (c), (d) and (f) do not apply to "an offer to fewer than 150 natural or legal persons per Member State where such persons are acting on their own account", to an offer whose "total consideration ... in the Union does not exceed EUR 1 000 000" over 12 months, or to an offer addressed solely to qualified investors.
-  - Article 4(3)(a): Title II does not apply where "the crypto-asset is offered for free". It is not offered for free "where the offeror of a crypto-asset receives from prospective holders of that crypto-asset any fees, commissions, or monetary or non-monetary benefits in exchange for that crypto-asset".
+  - Article 4(3)(a): Title II does not apply where "the crypto-asset is offered for free". The second subparagraph gives two conditions under which it is not offered for free: "a crypto-asset shall not be considered to be offered for free where purchasers are required to provide, or to undertake to provide, personal data to the offeror in exchange for that crypto-asset, or where the offeror of a crypto-asset receives from prospective holders of that crypto-asset any fees, commissions, or monetary or non-monetary benefits in exchange for that crypto-asset". The personal-data condition matters for Q30, Q35 and Q36, which ask what the launch flow may collect.
   - Article 4(4): the exemptions "shall not apply where the offeror, or another person acting on the offeror's behalf, makes known in any communication its intention to seek admission to trading".
   - Article 5(2): "When a crypto-asset is admitted to trading on the initiative of the operator of a trading platform and a crypto-asset white paper has not been published in accordance with Article 9 in the cases required by this Regulation, the operator of that trading platform for crypto-assets shall comply with the requirements set out in paragraph 1 of this Article."
   - Article 8(1): "Offerors, persons seeking admission to trading, or operators of trading platforms for crypto-assets other than asset-referenced tokens or e-money tokens shall notify their crypto-asset white paper to the competent authority of their home Member State."
@@ -307,7 +308,7 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
   - Four.meme docs: "Copyright (c) 2026 four-meme-community" (**V**, URL in 5.9; also **R**, BNB report §2).
   - Uniswap v4 periphery: "Copyright 2023 Universal Navigation Inc." (**V**, `https://raw.githubusercontent.com/Uniswap/v4-periphery/main/LICENSE`; also **R**, BNB report §3).
   - The question itself is BNB report §8 L9 (**R**).
-- **Why Bark needs it:** Attribution goes in the root NOTICE (LEGAL-BRIEF A2 and brief Q1). The overall NOTICE wording, and whether attribution alone is enough, are asked in brief Q1 and Q7 and are not repeated here. The draft NOTICE wording is referenced from the brief; it is not in the repository.
+- **Why Bark needs it:** Attribution goes in the root NOTICE (LEGAL-BRIEF A2 and brief Q1). The overall NOTICE wording, and whether attribution alone is enough, are asked in brief Q1 and Q7 and are not repeated here. The draft NOTICE wording is in [NOTICE-DRAFT.md](../recon-import/NOTICE-DRAFT.md) (LEGAL-BRIEF A2, point 2). The root `NOTICE` file itself does not exist yet (**L**, NOTICE-DRAFT.md "Status": "No root `NOTICE` exists and this item creates none").
 - **Gates:** Any public step. Not the private import (8 Dec evening B9).
 - **Options:** Legal supplies the wording, or the standard MIT notice is used for each package.
 - **Q59.** What attribution text should Bark use for the Clanker SDK, which states MIT but gives no copyright line?
@@ -399,140 +400,171 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 - **Q78.** Does a Bark token-inspection or explorer-style page "directly compete" with Etherscan's services, which the clause names as "Explorer Services"?
 - **Q79.** Would the clause still bind Bark after its use of the API ends?
 
-### 6.3 Etherscan keyless MCP server (Q80–Q81)
+### 6.3 Etherscan keyless MCP server (Q80–Q82)
 
 - **Rests on:** The keyless MCP "needs no API key and has limited tools and rate limits" (**R**, data report B4, `https://docs.etherscan.io/build-with-ai/mcp.md`, read 2026-12-09). The report says the Personal & Research terms apply to it, which it calls "unverified but likely" (**U**).
+- **Current status (9 Dec night M9):** M9 covers "Free keyless sources with unclear commercial terms": they "may be used for **internal research and qualification only**: nothing shown to users, every source recorded, no product code depending on them. Legal confirms each before private alpha (B9)." M9's list does not name the MCP server. It is keyless and its terms are unclear (above), so this pack treats it under M9, as its queue item (`legal-02-r2`) asks. 9 Dec morning B3 is about the free Etherscan key, not the keyless MCP server.
 - **Why Bark needs it:** It closes the free log gap for qualification (**R**, data report E7).
-- **Gates:** Qualification use only, never product code (**R**, data report E7). Whether even qualification use falls within "Personal & Research use" is **unverified** until Q77 and Q80 are answered, so this gate is not a safe path either.
-- **Options:** (a) Qualification only, once legal confirms Q77 and Q80. (b) Legal confirms the terms, then decide. (c) Do not use.
+- **Gates:**
+  - Q80–Q81: Bark's current research and qualification use (M9). Whether even that use falls within "Personal & Research use" is **unverified** until Q77 and Q80 are answered, so it is not a safe path either.
+  - Q82: any product dependency on the MCP server, private alpha onward (M9, 8 Dec evening B9).
+- **Options:** (a) Research and qualification only, once legal confirms Q77 and Q80. (b) Product use only after legal answers Q82. (c) Do not use.
 - **Q80.** Do the Etherscan API terms, including the "Personal & Research use" limit, apply to the keyless MCP server?
 - **Q81.** Do any other terms limit use of the keyless MCP server?
+- **Q82.** Under what terms, if any, may Bark use the keyless Etherscan MCP server in a product, from the private alpha onward?
 
-### 6.4 GeckoTerminal public API (Q82)
+### 6.4 GeckoTerminal public API (Q83)
 
 - **Rests on:** The API docs say it "is in its Beta release, and is subject to frequent changes" and is "limited to approximately 10 calls/minute" (**R**, data report B2, `https://api.geckoterminal.com/api/v2`, read 2026-12-09). "No explicit grant was found" for commercial use (**R**, B2). Top-holder lists are paid (**R**).
+- **Current status (9 Dec night M9):** M9 names the "GeckoTerminal public API": internal research and qualification only, nothing shown to users, every source recorded, no product code depending on it, until legal confirms it before private alpha (B9).
 - **Why Bark needs it:** The data report calls it the best free source for Four.meme, Uniswap v4, Zora, Virtuals and Aerodrome data (**R**, E6).
-- **Gates:** A data source: production market data on Base and BNB. Qualification sampling is not in question.
-- **Options:** (a) Qualification only. (b) Paid plan, with the price approved by Charlie first. (c) Another source.
+- **Gates:** A data source: any product dependency on the GeckoTerminal public API, private alpha onward (M9, 8 Dec evening B9). Research and qualification sampling under M9 is not in question.
+- **Options:** (a) Research and qualification only (M9). (b) Paid plan, with the price approved by Charlie first. (c) Another source.
 - **Note (not a legal question):** whether the beta status and the rate limit are acceptable for production is an engineering decision.
-- **Q82.** Does the keyless GeckoTerminal public API permit commercial production use?
+- **Q83.** Does the keyless GeckoTerminal public API permit commercial production use?
 
-### 6.5 CoinGecko API terms (Q83–Q86)
+### 6.5 CoinGecko API terms (Q84–Q87)
 
 - **Rests on:** From `https://www.coingecko.com/en/api_terms` (**R**, data report B2, read 2026-12-09): "The scope of use that is granted by our licence to you hereunder this API Terms will be dependent on the usage plan that you select"; "you are not permitted to sell, rent, lease, sub-license, re-distribute or syndicate access"; attribution "Powered by Coingecko". The keyless on-chain endpoints returned HTTP 401 (**R**). A later report could not get text from the terms page with a plain fetch on the same day (**R**, `res-evm-free-log-sources.md` §A3). Which Demo plan column includes commercial use is **U**.
 - **Why Bark needs it:** A market-data source for the token pages.
 - **Gates:** A data source: any CoinGecko use.
 - **Options:** (a) Demo plan, with attribution. (b) Paid plan, with the price approved by Charlie. (c) Do not use.
-- **Q83.** Does CoinGecko's free Demo plan allow Bark's commercial use?
-- **Q84.** May Bark display CoinGecko-derived data to its users?
-- **Q85.** What attribution text must Bark show (the terms name "Powered by Coingecko")?
-- **Q86.** Would a paid Bark data product that includes CoinGecko-derived data count as re-distributing or syndicating access?
+- **Q84.** Does CoinGecko's free Demo plan allow Bark's commercial use?
+- **Q85.** May Bark display CoinGecko-derived data to its users?
+- **Q86.** What attribution text must Bark show (the terms name "Powered by Coingecko")?
+- **Q87.** Would a paid Bark data product that includes CoinGecko-derived data count as re-distributing or syndicating access?
 
-### 6.6 DEX Screener API: "compete directly" (Q87–Q88)
+### 6.6 DEX Screener API: "compete directly" (Q88–Q89)
 
 - **Rests on:** DEX Screener API terms, "Last updated: August 18, 2023" (**R**, data report B3 and `res-evm-free-log-sources.md` §A3, `https://docs.dexscreener.com/api/api-terms-and-conditions.md`, read 2026-12-09): "The API Services may be used for both non-commercial and commercial purposes"; "Users cannot utilize the API Services to construct, enhance, or market a product or service whose primary purpose is to compete directly with DEX Screener's product"; "You are prohibited from … making the API Services, or any portion thereof, available for third parties". The paid tier price is not public (**U**).
 - **Why Bark needs it:** DEX Screener is the main fast discovery source (**R**, data report B3, E8).
 - **Gates:** A data source: DEX Screener in product code. Qualification use is allowed by the report.
 - **Options:** (a) Qualification only. (b) Ask DEX Screener for written permission. (c) Drop DEX Screener from the product.
-- **Q87.** Is a Bark token-discovery or inspection page a product "whose primary purpose is to compete directly with DEX Screener's product"?
-- **Q88.** Does showing DEX Screener data in Bark's product count as "making the API Services ... available for third parties"?
+- **Q88.** Is a Bark token-discovery or inspection page a product "whose primary purpose is to compete directly with DEX Screener's product"?
+- **Q89.** Does showing DEX Screener data in Bark's product count as "making the API Services ... available for third parties"?
 
-### 6.7 GoPlus security API (Q89)
+### 6.7 GoPlus security API (Q90)
 
 - **Rests on:** "1" means true; "0" means false; "No return means unknown" (**R**, data report B5, `https://docs.gopluslabs.io/reference/tokensecurityusingget_1.md`, read 2026-12-09). The marketing page calls it "an open, license-free Web3.0 security data API service" (**R**). Its terms are **U**.
+- **Current status (9 Dec night M9):** M9 names GoPlus: internal research and qualification only, nothing shown to users, every source recorded, no product code depending on it, until legal confirms it before private alpha (B9). On Solana, 9 Dec night M2 plans GoPlus as a labelled second source next to Bark's own mint-account read, and M3 shows its "malicious address" flag only as a labelled provider warning. Under M9, neither reaches users before legal confirms GoPlus.
 - **Why Bark needs it:** GoPlus supplies tax, honeypot and holder fields (**R**, data report E3).
-- **Gates:** A data source: GoPlus tax and safety fields in any product screen.
-- **Options:** (a) Ask GoPlus for written commercial terms. (b) Use GoPlus only as one source, with the states "unknown", "not detected" and "observed". (c) Do not use GoPlus in v1.
+- **Gates:** A data source: any product dependency on GoPlus, including its tax and safety fields on any product screen, private alpha onward (M9, 8 Dec evening B9).
+- **Options:** (a) Ask GoPlus for written commercial terms. (b) Use GoPlus only as one labelled source, with the states "unknown", "not detected" and "observed". (c) Do not use GoPlus in v1.
 - **Note (not a legal question):** rate limits and pricing are facts to obtain from GoPlus (**U**). Bark shows "no return" as unknown, never as safe (**L**, `VISION.md`, "Principles").
-- **Q89.** Under what terms may Bark use the GoPlus security API in a product?
+- **Q90.** Under what terms may Bark use the GoPlus security API in a product?
 
-### 6.8 Clanker public API (Q90)
+### 6.8 Clanker public API (Q91)
 
 - **Rests on:** The endpoints are "publicly accessible and require no authentication" (**R**, data report B8, `https://docs.clanker.world/api-reference/public.md`, read 2026-12-09). The data report found no published rate limit and no terms of service (**R**, E13). The Clanker API relays Codex data (**R**). "Aggregators do not route Clanker V5 pools" (**R**).
+- **Current status (9 Dec night M9):** M9 names "the Clanker public API": internal research and qualification only, nothing shown to users, every source recorded, no product code depending on it, until legal confirms it before private alpha (B9).
 - **Why Bark needs it:** Clanker is a launch venue on Base and BNB.
-- **Gates:** A data source: Clanker-specific facts (factories, fee configuration).
+- **Gates:** A data source: any product dependency on the Clanker public API, including Clanker-specific facts (factories, fee configuration), private alpha onward (M9, 8 Dec evening B9).
 - **Options:** (a) Use only for Clanker-specific facts, cross-checked on-chain. (b) Ask Clanker for terms. (c) No Clanker API.
 - **Note (not a legal question):** which Clanker facts need an on-chain cross-check is an engineering decision.
-- **Q90.** May Bark call the Clanker public API from a production product when no terms of use and no rate limit are published?
+- **Q91.** May Bark call the Clanker public API from a production product when no terms of use and no rate limit are published?
 
-### 6.9 Sourcify public API (Q91)
+### 6.9 Sourcify public API (Q92)
 
 - **Rests on:** Sourcify returned ABI, deployer and creation transaction for verified contracts (**R**, data report B6; endpoint `https://sourcify.dev/server/v2/contract/{8453|56}/{address}?fields=abi,deployment`, read 2026-12-09). Sourcify returned 404 for the Four.meme token on BSC (**R**, B6). Its terms were **not read** (**U**).
 - **Why Bark needs it:** It is the planned first source for ABI and verified source (**R**, data report E11).
 - **Gates:** A data source: verified source and ABI in any product.
 - **Options:** (a) Confirm terms, then use it. (b) Use it for qualification only. (c) Use on-chain reads only, with no verified-source lookup.
-- **Q91.** Under what terms may Bark use Sourcify's public API (source code, ABI and deployer data on Base and BNB) in a product?
+- **Q92.** Under what terms may Bark use Sourcify's public API (source code, ABI and deployer data on Base and BNB) in a product?
 
-### 6.10 Redistribution of derived market data (Q92–Q93)
+### 6.10 Redistribution of derived market data (Q93–Q94)
 
 - **Rests on:** The revenue report says reselling data derived from Helius, Birdeye or DEX Screener "depends on their redistribution terms, which are unknown" (**R**, `res-revenue-model-options.md` §2.4, finding R8). 9 Dec morning C2: API access to Bark's own data comes later, under module J. Module J (later ecosystem, team/API) needs a separate go or no-go (**L**, `VISION.md`, module J).
 - **Why Bark needs it:** An API on Bark's own launch data is the clean option the report recommends (**R**, §5.4).
 - **Gates:** A data source: any paid API. Not the v1 critical path.
 - **Options:** (a) Sell only Bark's first-party launch data, with evidence provenance. (b) Licensed feed for third-party data. (c) No data API in v1.
-- **Q92.** May Bark show or sell, in a paid API or data product, aggregated data derived from third-party sources (holder counts, prices, liquidity, pool lists)?
-- **Q93.** Does the answer differ for data that Bark computes itself from its own on-chain reads?
+- **Q93.** May Bark show or sell, in a paid API or data product, aggregated data derived from third-party sources (holder counts, prices, liquidity, pool lists)?
+- **Q94.** Does the answer differ for data that Bark computes itself from its own on-chain reads?
 
-### 6.11 Helius and QuickNode: derived-data terms (Q94–Q96)
+### 6.11 Helius and QuickNode: derived-data terms (Q95–Q97)
 
 - **Rests on:** Owner 6 Dec #19: evaluate Helius and QuickNode with AstraSol, outside the v1 critical path. Owner 7 Dec 16:44 #5: Charlie already has a Helius key; it is never copied into repos or context. Helius is one of the two paid services approved so far ("Approved today: Claude Ultra and Helius", **L**, `CLAUDE.md`, "Money, keys and networks"). **U**: neither provider's terms were read, and no key was used.
 - **Why Bark needs it:** Charlie holds a Helius key and Helius is an approved service, so Helius is the likely source of Bark's Solana reads. The provider choice itself stays outside the v1 critical path (6 Dec #19). Any product use or redistribution of their data needs these terms.
 - **Gates:** A data source: Solana reads in production, and any redistribution.
 - **Options:** (a) Read the terms, then decide on redistribution. (b) Keep derived data internal. (c) Choose another provider.
 - **Note (not a legal question):** paid-plan prices are facts to obtain from the providers (**U**).
-- **Q94.** Do Helius's terms allow Bark to show or redistribute data derived from Helius responses in its product or in a paid plan?
-- **Q95.** Do QuickNode's terms allow the same?
-- **Q96.** What do the two providers' terms allow for caching their responses?
+- **Q95.** Do Helius's terms allow Bark to show or redistribute data derived from Helius responses in its product or in a paid plan?
+- **Q96.** Do QuickNode's terms allow the same?
+- **Q97.** What do the two providers' terms allow for caching their responses?
 
-### 6.12 TradingView charts in a paid product (Q97–Q98)
+### 6.12 TradingView charts in a paid product (Q98–Q99)
 
 - **Rests on:** The revenue report cites a "TradingView library licence for a paid product" as a question (**R**, `res-revenue-model-options.md` §2.1, referencing the BLOOM strategy file `06_…STRATEGY.md:31`). The revenue report cites TradingView prices of €12.95 to €199.95 a month (**R**, revenue report §2.1, `https://www.tradingview.com/pricing/`). The Lightweight Charts Apache-2.0 licence is covered by brief Q10 (**L**, LEGAL-BRIEF Q10). **U**: TradingView's service terms were not read.
 - **Why Bark needs it:** Paid tiers may include charts. Basic charting is always free (9 Dec morning C5).
 - **Gates:** Public launch of a paid chart feature. The chart UI is paused (7 Dec 17:26 #4).
 - **Options:** (a) Apache-2.0 library only, without the TradingView name. (b) Own chart library. (c) No paid chart feature.
-- **Q97.** May a paid Bark product use the TradingView name?
-- **Q98.** Is the Apache-2.0 licence of the chart library (brief Q10) enough for a paid product, or do TradingView's service terms add limits?
+- **Q98.** May a paid Bark product use the TradingView name?
+- **Q99.** Is the Apache-2.0 licence of the chart library (brief Q10) enough for a paid product, or do TradingView's service terms add limits?
 
-### 6.13 Free public RPC endpoints (9 Dec evening D3) (Q99–Q106)
+### 6.13 Free public RPC endpoints (9 Dec evening D3) (Q100–Q107)
 
 - **Rests on (shared):**
   - `res-evm-free-log-sources.md` (**R**; all its pages accessed 2026-12-09): §A3 (terms, quoted), finding L3 (archive logs come only from Pocket and Sentio, "whose RPC terms were not found"), finding L4 ("PublicNode is the only source with an explicit production and display grant, and its archive tier needs a key (a sign-up, not allowed under K8)"; disposition "FM4 history is research evidence only"), finding L6 (use a pool of endpoints; no single free endpoint on the critical path), and the Evidence index (terms URLs, and the pages that were not readable).
   - Each terms page was fetched again for this pack (**V**; codes in each group below).
   - 9 Dec afternoon K8: no RPC-provider sign-ups now. 9 Dec night P9: a paid plan comes back to Charlie with a price only if free paths fail.
+- **Current status (9 Dec night M9):** M9 names "public RPCs such as Pocket and Sentio": internal research and qualification only, nothing shown to users, every source recorded, no product code depending on them, until legal confirms each before private alpha (B9). M9 does not name Tenderly, dRPC or NodeFlare. PublicNode is the one provider here with a written production and display grant (**R**, L4; Q100).
 - **Why Bark needs it:** Bark's EVM read layer for Base and BNB would use a pool of these free endpoints for live tailing and recent history (**R**, L1, L3, L6). The Four.meme upgrade and role history (FM4) was built from Pocket and Sentio archive data.
-- **Gates:** A data source: any product dependency on these endpoints. Today the FM4 history is research evidence only (**R**, L4). Whether research use is within each provider's terms is also **unverified**.
+- **Gates:** A data source: any product dependency on these endpoints, private alpha onward (M9 for Pocket and Sentio; 8 Dec evening B9). Today the FM4 history is research evidence only (**R**, L4). Whether research use is within each provider's terms is also **unverified**.
 - **Options:** (a) Research and qualification only until each provider's terms are confirmed in writing. (b) Product use only of endpoints with an explicit production grant (today only PublicNode, **R**, L4). (c) Ask each provider for written terms. (d) A paid plan, which comes back to Charlie with a price (P9); no sign-ups now (K8).
 
-**PublicNode (Q99–Q100).** Rests on (**V**, `https://www.publicnode.com/terms`): "You may access the Endpoints by automated means, including scripts, bots, indexers and AI agents, for development and production purposes." "Blockchain data returned by the Endpoints is not Service Content. You may use it in your own applications and services, including displaying it to your users, but you may not resell access to the Endpoints or such data as a standalone product, such as an RPC or data API service, without our prior written consent." "Higher Usage Limits, archive data and Yellowstone gRPC are available with an API key issued through the Allnodes dashboard." That key needs a sign-up, which K8 rules out now.
+**PublicNode (Q100–Q101).** Rests on (**V**, `https://www.publicnode.com/terms`): "You may access the Endpoints by automated means, including scripts, bots, indexers and AI agents, for development and production purposes." "Blockchain data returned by the Endpoints is not Service Content. You may use it in your own applications and services, including displaying it to your users, but you may not resell access to the Endpoints or such data as a standalone product, such as an RPC or data API service, without our prior written consent." "Higher Usage Limits, archive data and Yellowstone gRPC are available with an API key issued through the Allnodes dashboard." That key needs a sign-up, which K8 rules out now.
 
-- **Q99.** Does Bark's planned use, showing data read from PublicNode endpoints to its own users inside Bark's app, fall within PublicNode's grant?
-- **Q100.** Would a later Bark API or data product (module J; 9 Dec morning C2) that includes data first read from PublicNode be reselling "such data as a standalone product"?
+- **Q100.** Does Bark's planned use, showing data read from PublicNode endpoints to its own users inside Bark's app, fall within PublicNode's grant?
+- **Q101.** Would a later Bark API or data product (module J; 9 Dec morning C2) that includes data first read from PublicNode be reselling "such data as a standalone product"?
 
-**NodeFlare (Q101).** Rests on (**V**, `https://nodeflare.app/terms`, "Last updated: 15 October 2026"): "By creating an account or making any API request you agree to be bound by them." "Access is authenticated with an API key tied to your account and plan." Prohibited: "Reselling, sublicensing, or white-labelling API access without prior written permission from NodeFlare." and "Circumventing, disabling, or otherwise working around rate limits, usage quotas, or authentication mechanisms." The keyless limit of 17 heavy calls a day is observed from an error message, not documented on the pages read (**R**, §A1 and §A3).
+**NodeFlare (Q102).** Rests on (**V**, `https://nodeflare.app/terms`, "Last updated: 15 October 2026"): "By creating an account or making any API request you agree to be bound by them." "Access is authenticated with an API key tied to your account and plan." Prohibited: "Reselling, sublicensing, or white-labelling API access without prior written permission from NodeFlare." and "Circumventing, disabling, or otherwise working around rate limits, usage quotas, or authentication mechanisms." The keyless limit of 17 heavy calls a day is observed from an error message, not documented on the pages read (**R**, §A1 and §A3).
 
-- **Q101.** May Bark use NodeFlare's keyless public endpoint in a product, under terms that describe keyed, account-based access?
+- **Q102.** May Bark use NodeFlare's keyless public endpoint in a product, under terms that describe keyed, account-based access?
 
-**Pocket (Q102–Q103).** Rests on (**V**): `https://api.pocket.network` advertises "Free Public RPC Endpoints" and "No API key required." Its terms link `https://api.pocket.network/terms` returned HTTP 404. The Pocket Network Foundation's Terms of Use (`https://pocket.network/terms-of-use/`, "Last Revised: November 19, 2024") cover "each website that links to these Terms of Use together with our applications, APIs, and online services", and say its Services "are not intended to be utilized as a forum for self-promotion or for commercial gain by its users". The report found no clause on RPC data use, commercial use or attribution (**R**, §A3).
+**Pocket (Q103–Q104).** Rests on (**V**): `https://api.pocket.network` advertises "Free Public RPC Endpoints" and "No API key required." Its terms link `https://api.pocket.network/terms` returned HTTP 404. The Pocket Network Foundation's Terms of Use (`https://pocket.network/terms-of-use/`, "Last Revised: November 19, 2024") cover "each website that links to these Terms of Use together with our applications, APIs, and online services", and say its Services "are not intended to be utilized as a forum for self-promotion or for commercial gain by its users". The report found no clause on RPC data use, commercial use or attribution (**R**, §A3).
 
-- **Q102.** Do the Pocket Network Foundation's Terms of Use govern Bark's use of Pocket's free public RPC endpoints?
-- **Q103.** If they do, does the sentence that the Services are "not intended to be utilized ... for commercial gain by its users" bar Bark's product use?
+- **Q103.** Do the Pocket Network Foundation's Terms of Use govern Bark's use of Pocket's free public RPC endpoints?
+- **Q104.** If they do, does the sentence that the Services are "not intended to be utilized ... for commercial gain by its users" bar Bark's product use?
 
-**Sentio (Q104).** Rests on (**V**): `https://www.sentio.xyz/terms` serves a privacy notice ("This privacy notice for Sentio XYZ Inc. ..."), not terms for the public RPC. No RPC terms were found (**R**, §A3).
+**Sentio (Q105).** Rests on (**V**): `https://www.sentio.xyz/terms` serves a privacy notice ("This privacy notice for Sentio XYZ Inc. ..."), not terms for the public RPC. No RPC terms were found (**R**, §A3).
 
-- **Q104.** Which terms govern Bark's use of Sentio's public RPC endpoints (`bsc.rpc.sentio.xyz`, `base.rpc.sentio.xyz`)?
+- **Q105.** Which terms govern Bark's use of Sentio's public RPC endpoints (`bsc.rpc.sentio.xyz`, `base.rpc.sentio.xyz`)?
 
-**Tenderly (Q105).** Rests on: `https://tenderly.co/terms-of-service` returned HTTP 429 (**V**, HTTP 429; also **R**, Evidence index).
+**Tenderly (Q106).** Rests on: `https://tenderly.co/terms-of-service` returned HTTP 429 (**V**, HTTP 429; also **R**, Evidence index).
 
-- **Q105.** Which terms govern Bark's use of Tenderly's public Base gateway (`gateway.tenderly.co/public/base`)?
+- **Q106.** Which terms govern Bark's use of Tenderly's public Base gateway (`gateway.tenderly.co/public/base`)?
 
-**dRPC (Q106).** Rests on: `https://drpc.org/terms-of-service` returned HTTP 404 (**V**, HTTP 404; also **R**, Evidence index). The free plan's range limit is known only from an error message (**R**, §A2).
+**dRPC (Q107).** Rests on: `https://drpc.org/terms-of-service` returned HTTP 404 (**V**, HTTP 404; also **R**, Evidence index). The free plan's range limit is known only from an error message (**R**, §A2).
 
-- **Q106.** Which terms govern Bark's use of dRPC's public endpoint (`base.drpc.org`)?
+- **Q107.** Which terms govern Bark's use of dRPC's public endpoint (`base.drpc.org`)?
+
+### 6.14 RugCheck as a labelled Solana safety provider (9 Dec night M4) (Q108–Q115)
+
+- **Rests on:**
+  - 9 Dec night M4 (**L**): "RugCheck becomes a second free Solana safety provider, shown as a labelled provider view. Bark's decoder takes facts only from its raw on-chain fields. Its terms go into the legal pack; nothing user-facing uses it before legal answers (B9)." M2: GoPlus, RugCheck and Jupiter show as labelled second sources next to Bark's own slot-stamped mint-account read, and until private alpha these mainnet reads stay behind the `BARK_MAINNET_READ` opt-in. M3: a provider's "malicious address" flag shows only as a labelled provider warning, never as a Bark verdict.
+  - `res-safety-live-shape-verification.md` (**R**, read 2026-12-09; its requests ran 2026-12-09, 01:27–01:33 UTC):
+    - Source endpoints: `https://api.rugcheck.xyz/v1/tokens/<mint>/report` and `…/report/summary`, "Keyless, HTTP 200".
+    - Finding L11: "keyless; `x-rate-limit-limit: 15` (window **unverified**); reports up to 2.55 MB (needs a body-size bound); unknown mint → HTTP 400 (not 404); terms of use **not read**."
+    - Question Q-C, option (a): "as a labelled provider interpretation (risks, creator rug history, lockers). The decoder takes facts only from its raw on-chain fields, and the terms of use are checked first (B9 legal gate before anything public)." RugCheck is "the only source seen here with creator rug history (`"Creator history of rugged tokens"`, level `danger`, on the curve token) and Jupiter Lock coverage."
+    - Findings L5 and L7: RugCheck's top-level `transferFee` "is a wrong zero" for a token that charges 2.69%, and it lists an expired Jupiter lock. This is why Bark's decoder reads only the raw on-chain fields and why RugCheck's own risk data is shown as RugCheck's view, never as a Bark verdict.
+  - RugCheck's website (**V**, `curl -sL`, 2026-12-09): `https://rugcheck.xyz`, `https://rugcheck.xyz/terms`, `/terms-of-service`, `/tos`, `/legal` and `/privacy` all returned HTTP 200 with the same 4,656-byte page. It is a JavaScript app shell titled "RugCheck — Solana & Fogo Token Risk Scanner" and has no terms text in it. **No terms were found by `curl -sL`.** A browser, or a request to RugCheck, may find them (**U**).
+  - RugCheck's API description (**V**, `https://api.rugcheck.xyz/swagger/doc.json`, 2026-12-09): "The RugCheck API provides token scoring across multiple markets." Its `info` block has no `termsOfService` and no `license` field, and `contact` is empty. `GET /v1/tokens/{id}/report` declares no authentication and lists a 429 "Rate limit exceeded" response. The bulk endpoints and the separate `/v1/tokens/{id}/lockers` endpoint need an API key ("JWT token for authentication"). The token-verification request requires a `termsAccepted` field, so RugCheck seems to have terms of some kind. Their text and scope were not found (**U**). `https://api.rugcheck.xyz` itself returned HTTP 404.
+- **Why Bark needs it:** M4 makes RugCheck Bark's second free Solana safety provider, and it is the only source seen with creator rug history and Jupiter Lock coverage (**R**, Q-C). Nothing user-facing uses it before legal answers (M4). Creator rug history is about a creator's address, so data-protection rules may also bear on Q110 (**U**: not read).
+- **Gates:** A data source: any user-facing RugCheck use (risk data, creator rug history, locker data), and any product dependency on RugCheck, private alpha onward (M4, 8 Dec evening B9). Until private alpha, Solana mainnet reads also stay behind the `BARK_MAINNET_READ` opt-in (M2; 7 Dec 23:15 Q8).
+- **Options:** M4 has chosen RugCheck as a labelled provider view (report Q-C (a)); the options are about how. (a) Show it with the attribution, caching and rate limits that legal and RugCheck's terms set. (b) Ask RugCheck for written terms first, then show it. (c) If the terms do not allow it, show no RugCheck view and rely on Bark's own mint-account read, which M2 makes primary anyway.
+- **Q108.** May Bark show RugCheck's risk data (its risk list and score) to users as a labelled provider view?
+- **Q109.** May Bark's own decoder use the raw on-chain fields in RugCheck's report (for example `token_extensions`) in a product, where Bark shows the result as on-chain facts and not as RugCheck's view?
+- **Q110.** May Bark show RugCheck's creator rug history ("Creator history of rugged tokens") for a named creator address to users?
+- **Q111.** May Bark show RugCheck's locker data (locker program, locked share, unlock date), read from the keyless report, to users?
+- **Q112.** What attribution must Bark show next to RugCheck data?
+- **Q113.** Under what conditions, if any, may Bark cache or store RugCheck responses?
+- **Q114.** Do RugCheck's terms allow use in a product that a business runs, including a later paid plan?
+- **Q115.** Which rate limits or usage conditions bind Bark's use of the keyless report endpoint, given the observed `x-rate-limit-limit: 15` with an unverified window?
 
 ---
 
 ## Part 7. Not in this pack
 
-- **LEGAL-BRIEF Q1–Q12** (MIT at the root, Meteora DBC and DAMM v2, Squads, Raydium SDK and cp-swap, pump.fun mirror, retained docs and files, Chart and SDK notices, Python dependencies, sign-off). See [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md).
+- **LEGAL-BRIEF Q1–Q12** (MIT at the root, Meteora DBC and DAMM v2, Squads, Raydium SDK and cp-swap, pump.fun program code reconstruction, retained docs and files, Chart and SDK notices, Python dependencies, sign-off). See [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md).
 - **Base licence register BL1–BL6** (`docs/bark/knowledge/licences/base-venues.md` §12, merged to `main` on 9 Dec, after this pack was first drafted). The register asks that they be merged with the BNB L1–L9 questions. This round does not merge them. Overlaps: BL2 with Q44–Q47 and Q67; BL3 with Q63; BL5 with Q52, Q54 and Q70. Charlie may send them together with this pack.
 - **Business decisions, not legal questions:** the payment rail (revenue report Q5, decided at the public-launch gate), alpha pricing (revenue report Q6; the alpha is free, 9 Dec morning C2), and the choice between premium tiers and creator add-ons (revenue report §5). Charlie decides these from the revenue report (9 Dec night P10).
 - **Fee code:** none. No item here changes a fee amount, rate or split (7 Dec 17:22; 8 Dec F-all).
@@ -567,20 +599,21 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 | Venue-fee wording for a 0% configuration (Q73–Q74) | **U**: no consumer-law or advertising source read. The venue fee facts are **R** (Base dossiers). |
 | Etherscan Advanced price (Q76) | **R** only, not re-checked. |
 | Etherscan research use under the free key (Q77) | **U**: the proviso may exclude use for a business; option (c) in 6.1 is not a safe path until answered. |
-| Etherscan keyless MCP terms (Q80–Q81) | **U**: the data report calls the Personal & Research terms "unverified but likely". |
-| GeckoTerminal commercial use (Q82) | **R**: "No explicit grant was found". |
-| CoinGecko plan scope and terms text (Q83–Q86) | **R** from the data report; the Demo plan's commercial scope is **U**, and a plain fetch of the terms page gave no text (**R**). |
-| DEX Screener terms (Q87–Q88) | **R** only; the paid tier price is **U**. |
-| GoPlus terms, rate limits and pricing (Q89) | **U**. |
-| Clanker API terms (Q90) | **U**: none published, per the data report (**R**). |
-| Sourcify terms (Q91) | **U**: not read. |
-| Redistribution of derived market data (Q92–Q93) | **U**: the revenue report says the redistribution terms are "unknown". |
-| Helius and QuickNode terms and prices (Q94–Q96) | **U**: not read. |
-| TradingView service terms (Q97–Q98) | **U**: not read. |
-| PublicNode archive tier (Q99–Q100) | Needs an API key, which needs a sign-up; not used (K8). |
-| NodeFlare keyless quota (Q101) | Observed from an error message (**R**); not documented on the pages read. |
-| Pocket RPC-specific terms (Q102–Q103) | **U**: the `/terms` page returned 404; the foundation terms do not mention RPC data. |
-| Sentio, Tenderly and dRPC RPC terms (Q104–Q106) | **U**: Sentio's page is a privacy notice; Tenderly returned 429; dRPC returned 404. |
+| Etherscan keyless MCP terms and product use (Q80–Q82) | **U**: the data report calls the Personal & Research terms "unverified but likely". M9 does not name the MCP server; this pack treats it under M9 (Part 6.3). |
+| GeckoTerminal commercial use (Q83) | **R**: "No explicit grant was found". Research and qualification only until legal confirms (M9). |
+| CoinGecko plan scope and terms text (Q84–Q87) | **R** from the data report; the Demo plan's commercial scope is **U**, and a plain fetch of the terms page gave no text (**R**). |
+| DEX Screener terms (Q88–Q89) | **R** only; the paid tier price is **U**. |
+| GoPlus terms, rate limits and pricing (Q90) | **U**. Research and qualification only until legal confirms (M9). |
+| Clanker API terms (Q91) | **U**: none published, per the data report (**R**). Research and qualification only until legal confirms (M9). |
+| Sourcify terms (Q92) | **U**: not read. |
+| Redistribution of derived market data (Q93–Q94) | **U**: the revenue report says the redistribution terms are "unknown". |
+| Helius and QuickNode terms and prices (Q95–Q97) | **U**: not read. |
+| TradingView service terms (Q98–Q99) | **U**: not read. |
+| PublicNode archive tier (Q100–Q101) | Needs an API key, which needs a sign-up; not used (K8). |
+| NodeFlare keyless quota (Q102) | Observed from an error message (**R**); not documented on the pages read. |
+| Pocket RPC-specific terms (Q103–Q104) | **U**: the `/terms` page returned 404; the foundation terms do not mention RPC data. |
+| Sentio, Tenderly and dRPC RPC terms (Q105–Q107) | **U**: Sentio's page is a privacy notice; Tenderly returned 429; dRPC returned 404. Pocket and Sentio are research and qualification only until legal confirms (M9). |
+| RugCheck terms (Q108–Q115) | **U**: no terms text found by `curl -sL` on six rugcheck.xyz paths (one JavaScript shell for all) or in the API description (**V**). A `termsAccepted` field suggests terms exist (**V**); their text is **U**. The rate-limit window is **U** (**R**, L11). Nothing user-facing before legal answers (M4). |
 
 ## Part 9. Sources
 
@@ -612,30 +645,35 @@ Fetched with `curl -sL` on 2026-12-09 for this pack (**V**). HTTP 200 unless sta
 - https://api.github.com/repos/Virtual-Protocol/bondv5-trader (Q72)
 - https://raw.githubusercontent.com/Virtual-Protocol/bondv5-trader/main/README.md (Q72)
 - https://raw.githubusercontent.com/Virtual-Protocol/bondv5-trader/main/LICENSE: **HTTP 404** (Q72)
-- https://www.publicnode.com/terms (Q99–Q100)
-- https://nodeflare.app/terms (Q101)
-- https://api.pocket.network (Q102)
-- https://api.pocket.network/terms: **HTTP 404** (Q102)
-- https://pocket.network/terms-of-use/ (Q102–Q103)
-- https://www.sentio.xyz/terms (Q104)
-- https://tenderly.co/terms-of-service: **HTTP 429** (Q105)
-- https://drpc.org/terms-of-service: **HTTP 404** (Q106)
+- https://www.publicnode.com/terms (Q100–Q101)
+- https://nodeflare.app/terms (Q102)
+- https://api.pocket.network (Q103)
+- https://api.pocket.network/terms: **HTTP 404** (Q103)
+- https://pocket.network/terms-of-use/ (Q103–Q104)
+- https://www.sentio.xyz/terms (Q105)
+- https://tenderly.co/terms-of-service: **HTTP 429** (Q106)
+- https://drpc.org/terms-of-service: **HTTP 404** (Q107)
+- https://rugcheck.xyz, https://rugcheck.xyz/terms, https://rugcheck.xyz/terms-of-service, https://rugcheck.xyz/tos, https://rugcheck.xyz/legal and https://rugcheck.xyz/privacy: HTTP 200, one identical 4,656-byte JavaScript shell, **no terms text** (Q108–Q115)
+- https://api.rugcheck.xyz/swagger/doc.json (Q108–Q115)
+- https://api.rugcheck.xyz: **HTTP 404** (Q108–Q115)
 
 Quoted from the queue reports, read 2026-12-09 (**R**, not re-fetched unless listed above):
 
-- `/home/bark/code/bark-queue/reports/2026-12-09/res-revenue-model-options.md` (Q1–Q5, Q8–Q27, Q37–Q40, Q92–Q93, Q97–Q98)
+- `/home/bark/code/bark-queue/reports/2026-12-09/res-revenue-model-options.md` (Q1–Q5, Q8–Q27, Q37–Q40, Q93–Q94, Q98–Q99)
 - `/home/bark/code/bark-queue/reports/2026-12-09/res-bnb-licence-artefacts.md` (Q43–Q62; §1–§4, §7, §8)
-- `/home/bark/code/bark-queue/reports/2026-12-09/res-evm-free-data-qualification.md` (Q58, Q75–Q91; B2–B8, E1–E15)
+- `/home/bark/code/bark-queue/reports/2026-12-09/res-evm-free-data-qualification.md` (Q58, Q75–Q92; B2–B8, E1–E15)
 - `/home/bark/code/bark-queue/reports/2026-12-09/res-base-venue-dossiers.md` (Q44–Q45, Q54–Q55, Q63–Q74; DV-02, DV-04, E1–E17)
 - `/home/bark/code/bark-queue/reports/2026-12-09/res-base-watchlist-recheck.md` (Q66–Q72; W01, W03, W04, W11, W13)
-- `/home/bark/code/bark-queue/reports/2026-12-09/res-evm-free-log-sources.md` (Q83–Q88, Q99–Q106; §A1–§A3, L1, L3, L4, L6, Evidence index)
+- `/home/bark/code/bark-queue/reports/2026-12-09/res-evm-free-log-sources.md` (Q84–Q89, Q100–Q107; §A1–§A3, L1, L3, L4, L6, Evidence index)
+- `/home/bark/code/bark-queue/reports/2026-12-09/res-safety-live-shape-verification.md` (Q108–Q115; "Sources read", the RugCheck shape section, L5, L7, L11, Q-C)
 
 Read locally on 2026-12-09 (**L**):
 
-- `docs/bark/context/DECISIONS.md` (owner decisions to 9 Dec afternoon K1–K10, after the merge of `origin/main` into this branch) and the live copy `/home/bark/bark-context/DECISIONS.md` (9 Dec evening D3)
+- `docs/bark/context/DECISIONS.md` (owner decisions to 9 Dec night M1–M14, including 9 Dec evening D3, after the second merge of `origin/main` into this branch)
+- `docs/bark/recon-import/NOTICE-DRAFT.md` ("Status"; Q59–Q62)
 - `docs/bark/context/VISION.md` (Principles; modules A, D, J)
 - `CLAUDE.md` ("Product honesty"; "Money, keys and networks")
-- `docs/bark/recon-import/LEGAL-BRIEF.md` (A2, Q1, Q7, Q10)
+- `docs/bark/recon-import/LEGAL-BRIEF.md` (A2, Q1, Q7, the Q8 title, Q10)
 - `docs/bark/knowledge/licences/base-venues.md` ("Method", §7, §8, §12)
 
 Same-model review only. Not an audit, not legal advice. Nothing here is cleared for real funds.
