@@ -47,7 +47,7 @@ Path R is Metis only. It never uses `/execute`, so it has no `requestId`.
 | --- | --- | --- |
 | Bark fee | **0**. Bark **never sends `referralAccount` or `referralFee`**. | 8 Dec F1 (B), F2 |
 | Jupiter platform fee | Per Jupiter's schedule, from the response: `platformFee.feeBps`, `platformFee.amount`, `feeMint`. Schedule today: 0 (JUP buys, pegged pairs), 2 (SOL-stable), 5 (LST-stable), 10 (everything else), **50 for tokens under 24 hours old**. The fee token follows Jupiter's fee-mint priority (SOL first), so on a SOL buy it is the input mint and on a SOL sell it is the output mint. It is a venue fee from Bark's view. | 8 Dec F2 (disclosed, not zeroed) |
-| Gasless recoup | Top-level `feeBps` minus `platformFee.feeBps`. Present when Jupiter or a market maker pays gas and recoups it from the swap. | Jupiter order and gasless pages; 8 Dec F2 |
+| Gasless recoup | Top-level `feeBps` minus `platformFee.feeBps`. Present when Jupiter or a market maker pays gas and recoups it from the swap. Counted in the comparison only under C5g. | Jupiter order and gasless pages; 8 Dec F2 |
 | Pool / LP fees | Inside the quoted `outAmount`, not itemised (same as Path R) | 8 Dec F2, F5 |
 | Network fees and rent | `signatureFeeLamports`, `prioritizationFeeLamports` (includes Jito/Nozomi tips), `rentFeeLamports`. Each counts as a user cost **only** when its `*Payer` field equals the taker. | Jupiter order API reference |
 
@@ -67,11 +67,19 @@ Rule C2 (how "better" is measured; the exact meaning of "receives more" is Q1 be
 5. `NET_P = OUT_P − cost(SOL_P)` and `NETMIN_P = MIN_P − cost(SOL_P)`.
 6. Offer Path M only if `NET_M > NET_R` **and** `NETMIN_M ≥ NETMIN_R`.
 
-Rule C3 (VISION "missing evidence never implies safety"; 8 Dec F5): an unknown is never a win. Path M is **not** offered when any of these is true: the comparison is unknown (C2 step 4); any of `feeBps`, `platformFee`, `feeMint`, `outAmount`, `otherAmountThreshold`, a lamport field or its payer field is missing; or `requestId` is missing (section 3.3).
+Rule C3 (VISION "missing evidence never implies safety"; 8 Dec F5): an unknown is never a win. Path M is **not** offered when any of these is true: the comparison is unknown (C2 step 4); any of `feeBps`, `platformFee`, `feeMint`, `outAmount`, `otherAmountThreshold`, a lamport field or its payer field is missing; or `requestId` is missing (section 3.3); or the quote is gasless and C5g step 1 still applies.
 
 Rule C4 (8 Dec N7; Jupiter order API reference): both requests carry the user's own `slippageBps`, capped at 10,000. Bark does not let `/order` pick its own slippage for this comparison. This puts `/order` in `mode: "manual"`. The routing impact matrix lists no router that `slippageBps` disables (**unverified** beyond the published matrix).
 
 Rule C5 (VISION "missing evidence never implies safety"; 8 Dec F5; a test rule, not a new decision): before Path M is ever offered, a synthetic fixture test and later a recorded quote check confirm how `outAmount` relates to `platformFee.amount` for input-mint and output-mint fees. Until that is confirmed, the adapter computes `OUT_M` conservatively: if `feeMint` is the output mint and Jupiter's docs cannot show `outAmount` is net, subtract `platformFee.amount` once more from both `OUT_M` and `MIN_M` (overstate cost). For a fee in the input mint (SOL on a SOL buy), the same check confirms that the fee comes out of `amount`, so the user's debit stays `amount` and `outAmount` is the output of the smaller routed input; no extra subtraction applies (**unverified** until that check passes).
+
+Rule C5g (gasless recoup; same basis as C5): Jupiter's top-level `feeBps` is the total fee rate including the gasless recoup, but its docs say only that the platform fee is "included in the quote". Whether the recoup is already taken out of `outAmount` is **unverified**. So:
+
+1. Until the C5 fixture and recorded check also confirm how the recoup relates to `outAmount`, a **gasless Path M quote is not offered**. A quote is gasless when `feeBps > platformFee.feeBps`, or when `signatureFeePayer` is not the taker. This follows Jupiter's own advice on the gasless page ("Drop any quote where [signatureFeePayer and taker] differ").
+2. After that check, the recoup is counted **exactly once**:
+   - if the check shows the recoup is already out of `outAmount`: no extra subtraction; the recoup row is shown for disclosure only;
+   - if the check shows it is not: `RECOUP = ceil((feeBps − platformFee.feeBps) × BASE / 10,000)` in `feeMint`, where `BASE` is the gross amount the platform fee applies to (`outAmount + platformFee.amount` for an output-mint fee; `amount` for an input-mint fee). Convert `RECOUP` to output units as in C2 step 4 (rounded up), and subtract it once from both `OUT_M` and `MIN_M`.
+3. A gasless quote's lamport rows paid by someone other than the taker stay out of `SOL_M` (section 1.2). The recoup is how the user pays for them, so it is never also counted as a network fee.
 
 Rule C6 (8 Dec B3, "with the fee shown"): when Path M is offered, the consent screen shows its Jupiter platform fee (bps and amount in `feeMint`), any gasless recoup as its own row, and the net difference versus Path R ("you receive about N more after Jupiter's fee"). Path R stays visible and stays the default selection.
 
@@ -176,7 +184,7 @@ Unknown-outcome wording and the "cannot land and did not execute" proof come fro
 | `/order` returns `transaction: ""` with `errorCode` | Path M not offered. Path R shown if available. | C3 |
 | `/build` fails or Path R is unavailable | See Q2 (recommended: no Jupiter route; "Quotes unavailable. Try again shortly.") | B3 |
 | Rate limited (`429`) on either path | "Quotes are busy. Try again in N s." (N from `x-ratelimit-reset`) | B4, section 4 |
-| Gasless order (`signatureFeePayer` is not the taker) | Recoup row shown; comparison counts it | C2, C6 |
+| Gasless order (`signatureFeePayer` is not the taker, or `feeBps > platformFee.feeBps`) | Path M not offered until the C5g check passes; after it, the recoup row is shown and counted once | C5g, C6 |
 
 ## 4. Rate limits within the free tier (B4)
 
@@ -219,7 +227,10 @@ Proposed checks (synthetic only, test profile):
 - S1 to S4 above as fixtures: R wins with an input-mint (SOL) fee; M offered with the fee shown; M refused on a missing field; an output-mint (SOL) fee refused under C5's conservative rule (S4 a) and offered only once C5 is confirmed (S4 b).
 - A tie gives Path R. A missing `requestId`, expiry, `platformFee` or payer field each refuses Path M.
 - A Path M fixture with `referralAccount` set is refused under the zero profile (J1).
-- A gasless fixture (`feeBps` 12, `platformFee.feeBps` 5) shows a recoup row of 7 bps and counts it in `NET_M`.
+- Gasless fixtures (C5g; synthetic). Sell 1,000,000 TKN for SOL, `feeMint` = SOL (the output mint), `feeBps` 12, `platformFee.feeBps` 5, `platformFee.amount` 500,000 lamports, `outAmount` 999,500,000 lamports, `otherAmountThreshold` 989,505,000 lamports, `signatureFeePayer` not the taker. The recoup row shows 7 bps in every case.
+  - (i) C5g check not yet passed: Path M is **not** offered, whatever its `outAmount`.
+  - (ii) Check passed, platform fee confirmed net in `outAmount`, recoup confirmed **not** in it: `BASE` = 999,500,000 + 500,000 = 1,000,000,000; `RECOUP` = ceil(7 × 1,000,000,000 / 10,000) = 700,000 lamports; `OUT_M` = 999,500,000 − 700,000 = 998,800,000; `MIN_M` = 989,505,000 − 700,000 = 988,805,000. The signature lamports paid by Jupiter are not in `SOL_M`.
+  - (iii) Check passed, recoup confirmed already in `outAmount`: `OUT_M` = 999,500,000 and `MIN_M` = 989,505,000, with no extra subtraction. The recoup is subtracted at most once in every case.
 - The limiter never exceeds the configured rate in a simulated burst, and honours `x-ratelimit-reset`.
 - A Path R request never carries `platformFeeBps` > 0 or `feeAccount`; a Path M request never carries `referralAccount` or `referralFee`.
 
