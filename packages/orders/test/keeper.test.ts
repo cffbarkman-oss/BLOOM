@@ -135,6 +135,20 @@ test("expired orders are reported separately from fires", () => {
   assert.equal(result.fired.length, 0);
   assert.equal(result.expired.length, 1);
   assert.equal(result.expired[0]?.order.id, "old");
+
+  // research-02 F4: expired orders follow the same deterministic order as fires (creation time, then
+  // id). The input order (q, z, m), the id order (m, q, z) and the reverse (q, m, z) all differ from it.
+  const lapsed = tick(
+    [
+      order("q", { createdAt: 1_000, expiresAt: 1_050 }),
+      order("z", { createdAt: 500, expiresAt: 1_050 }),
+      order("m", { createdAt: 1_000, expiresAt: 1_050 }),
+    ],
+    { mint: MINT, now: 1_100 },
+    emptyState(),
+  );
+  assert.deepEqual(lapsed.fired, []);
+  assert.deepEqual(lapsed.expired.map((e) => e.order.id), ["z", "m", "q"], "expired by createdAt, then id");
 });
 
 test("closed orders are skipped entirely", async (t) => {
