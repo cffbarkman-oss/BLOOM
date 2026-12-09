@@ -130,7 +130,7 @@ Header: minimum receipt bound by the order/transaction slippage (≤ 10,000 bps,
 
 | # | Row | Number comes from | State (zero-fee profile) | Total? | Source |
 | --- | --- | --- | --- | --- | --- |
-| B1 | Bark fee (service + creator + restricted support) | On Bark's curve: the loaded profile's explicit rows, each with its recipient, even at 0. On an external venue: Bark attaches no attribution when `checkFee` returns 0 (F3); no Bark fee is added on top | configured 0 after zf-01; explicit zero rows, never hidden, never "unknown" for a known 0 | total (curve, deduct-from-input per sheet) / N/A proven (venue, no attribution) | ZF §1.1–1.2, Z13–Z19, Z37; FC §4.3; DEC F1 B, F2, F3 |
+| B1 | Bark fee (service + creator + restricted support) | On Bark's curve: the loaded profile's explicit rows, each with its recipient, even at 0. On an external venue: after zf-02, Bark attaches no attribution when `checkFee` returns 0 (F3). Today `checkFee` refuses 0 (section 8), so this rule is not yet in effect; no Bark fee is added on top | configured 0 after zf-01; explicit zero rows, never hidden, never "unknown" for a known 0 | total (curve, deduct-from-input per sheet) / N/A only after zf-02 (venue, no attribution); not proven today | ZF §1.1–1.2, Z13–Z19, Z37; FC §4.3; DEC F1 B, F2, F3 |
 | B2 | Venue / protocol fee | The venue response's fee field (e.g. Jupiter `feeBps`) or the on-chain program's fee config, at quote time. **Unreported → "unknown", never 0 bps.** The reference schedules in section 5 never feed this number | observed; unknown when unreported | total or receipt, per the venue's fee mode | DEC F5; ZF Z35; JV; FC §4.3 |
 | B3 | Pool (LP) fee | Pre-graduation Bark curve: `poolBps` from config (C1). After graduation or on an external pool: the pool's own on-chain fee config, with source. Not zeroed | configured (own curve) / observed (external) | per fee mode; never double-counted with B2 | ZF §3.2; DEC F2; INV Z50; FC §4.3 |
 | B4 | Venue creator fee (e.g. pump creator fee) | On-chain curve/pool fee fields. On holder-rewards coins the creator fee is set aside for holders, not a creator wallet — the recipient row must reflect the observed `is_holder_reward` flag | observed; unknown if not readable; **unavailable: venue program changed** on an unknown layout (pick A8) | receipt or total per venue mode | PUMP (holder rewards, fee sweeps; pinned 25 Oct 2026, unverified); FEE |
@@ -150,7 +150,7 @@ Same header rules as buy; the minimum receipt is in the quote asset.
 
 | # | Row | Number comes from | State (zero-fee profile) | Total? | Source |
 | --- | --- | --- | --- | --- | --- |
-| S1 | Bark fee | As B1. On Bark's curve, sell fees come from integer gross quote proceeds (floor output first per F1); explicit zero rows at 0% | configured 0 / N/A proven (venue, no attribution) | receipt (deduct-from-proceeds) per sheet | ZF §1.2; FC §4.3; DEC F1 B, F3 |
+| S1 | Bark fee | As B1. On Bark's curve, sell fees come from integer gross quote proceeds (floor output first per F1); explicit zero rows at 0% | configured 0 / N/A only after zf-02 (venue, no attribution); not proven today | receipt (deduct-from-proceeds) per sheet | ZF §1.2; FC §4.3; DEC F1 B, F3 |
 | S2 | Venue / protocol fee | As B2: observed venue response or chain; unreported → unknown, never 0 | observed / unknown | usually receipt; mode shown | DEC F5; ZF Z35; FC §4.3 |
 | S3 | Pool (LP) fee | As B3 | configured / observed | per fee mode | ZF §3.2; DEC F2 |
 | S4 | Venue creator fee | As B4 | observed / unknown; unavailable on an unknown pump layout (pick A8) | per venue mode | PUMP; FEE |
@@ -178,7 +178,7 @@ Header: recipient = the claimant's authority; asset = the fee mint, which stays 
 
 ### 3.5 Migrate
 
-**Contract gap:** `QuoteAction` has no `migrate` value today (QT, as read). Migration consent must still meet every header rule in section 1; adding the action label is a recon code change for the F3/import implementer, not this spec (section 10). Migration keeps the protected rights fixed before the first deposit, including migration, claims and recovery (DEC 6 Dec #2).
+**Contract gap:** `QuoteAction` has no `migrate` value today (QT, as read). Migration consent must still meet every header rule in section 1; adding the action label is a recon code change for the F3/import implementer, not this spec (section 10). Until a reviewed `migrate` label exists, migration may appear only on a preview-only surface, and effectful migration consent is refused. A migration debit must never be shown under `create` or `swap` (FC §4.2, OPEN F3-O6: "do not hide such a debit under swap or create"). Migration keeps the protected rights fixed before the first deposit, including migration, claims and recovery (DEC 6 Dec #2).
 
 | # | Row | Number comes from | State (zero-fee profile) | Total? | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -272,7 +272,7 @@ The screen reads the **loaded** configuration; it never hardcodes a rate. Mappin
 | F3 waterfall explicit zero rows (`stageRate`, `waterfall`, `priceTerms`) | B1, S1 | A 0% sheet is explicit `0n` rows with named recipients; an empty or unreadable sheet is unknown and refused (Z13–Z17). Known zero is "configured", never "unknown" (Z26–Z27 rule). |
 | `surplusProtocolBps` / `surplusCreatorBps` | M1 | 0 / 10,000 in the zero-fee profile (F6; Z09–Z10). |
 | `config/ledger.json` `claimChargeCapBps` 200; claim charge default 0 when built | C2, C3 | F10: charge 0, cap mechanism stays; cap is a ceiling, not a charge (ZF C4). Charge computation pending F5 → unavailable until built (INV Z55). |
-| `checkFee(v, 0)` → `{ ok: true, netBps: 0 }` (F3, zf-02) | B1, S1 on venue routes | 0 means "attach no attribution": the order carries no Bark referral fee (Z33–Z34, Z37). Venue fees remain the venue's own, disclosed (F2). |
+| `checkFee(v, 0)` (F3, zf-02). **Target after zf-02:** `{ ok: true, netBps: 0 }`. **Today, as read at `ed3e8fac`, it refuses 0 for every declared venue:** `packages/venues/src/attribution.ts` (`checkFee`, line 40 onward; the `link`, `referral` and `vault` cases reject 0); `packages/venues/test/attribution.test.ts` asserts `meteoraDbc 0 → ok:false` and `velocity 0 → ok:false` ("a vault has nothing to distribute at zero"). | B1, S1 on venue routes | After zf-02, 0 means "attach no attribution": the order carries no Bark referral fee (Z33–Z34, Z37). Until then, "no attribution" is not proven by this check and the screen must not present it as proven. Venue fees remain the venue's own, disclosed (F2). |
 | `parseOrder` / `renderOrder` missing `feeBps` (prot-07) | B2, S2 | Unreported venue fee renders "unknown", never "0 bps" (F5, Z35). Until prot-07 lands, the consent layer overrides the coerced 0 (JV, as read). |
 | `validateDisclosure` / `FeeAmount` | all rows | `"unknown"` stays separate from a `0n` amount (Z30, Z32); the nine waterfall categories are all present even when unknown (QT). |
 | `networkCost(limit, microPrice, fullMessageFee)` | L5–L6, B5–B6, S5–S6, C4–C5, M3–M4 | Priority = bounded `CU limit × price / 1e6`; `gas` is `"unknown"` when the message fee is null — rendered unknown, never 0 (WF, as read). The network row is `fullMessageFee`, which already includes the priority part, so the priority row is an itemisation and is never added on top (FC §4.3). |
@@ -296,7 +296,7 @@ Profile-switch note: earned carries are never dropped and never moved to protoco
 
 | Gap | As read at `ed3e8fac` (8 Dec 2026) | Owner |
 | --- | --- | --- |
-| No `migrate` action label in `QuoteAction` | QT `types.ts` | F3/import implementer; migration consent meanwhile uses the section 1 header under the existing labels or a preview-only surface |
+| No `migrate` action label in `QuoteAction` | QT `types.ts` | F3/import implementer. Meanwhile: preview-only migrate surface; effectful migration consent refused. Never hide a migration debit under `create` or `swap` (FC §4.2; OPEN F3-O6) |
 | `parseOrder` coerces missing `feeBps` to 0 | JV | prot-07 (F5); consent layer treats missing as unknown until then |
 | `parsePolicy` accepts slippage to 100,000 bps | EX | prot-01 (N7); consent layer refuses > 10,000 until then |
 | `computeWaterfall` / `consumeConsent` pending F3 (Q03) | QT stubs; ZF §2.10 | F3 implementation after Q03; effectful consent refused meanwhile |
