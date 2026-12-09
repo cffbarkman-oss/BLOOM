@@ -17,10 +17,16 @@ Commit your work first. The commit-scope gate reads committed history
 between the base and `HEAD`, not the index or the working tree.
 
 ```sh
-git fetch origin frontier/round3b-2026-12
-git fetch origin main        # default base of the secret scan and the changelog check
+git rev-parse --verify 'refs/remotes/origin/frontier/round3b-2026-12^{commit}'
+git rev-parse --verify 'refs/remotes/origin/main^{commit}'   # default base of the secret scan and the changelog check
 npm run build                # the OpenAPI checks import the built packages
 ```
+
+Both refs must resolve. Do not fetch or change Git state in a queue or
+read-only worktree: the runner or T3 refreshes these refs in the shared
+clone. If a ref is missing there, stop and report it. Only in a writable
+checkout of your own may you run
+`git fetch origin frontier/round3b-2026-12 main` first.
 
 Set the base on each command, as shown below. Do not `export` the
 variables in your shell: `BARK_BASE_REF` also moves the secret scan and
@@ -108,8 +114,12 @@ BARK_BASE_REF=origin/main node scripts/gen-api-changelog.mjs --check
 
 The gate classifies only commits that are not reachable from the
 round-2 tip `d7704ce`. Among those, these hand-written subjects are
-accepted. The first three also check the commit's changed paths against
-the first parent, as described in the next section.
+accepted. When an areas file is in use (always in CI; locally only when
+`BARK_COMMIT_SCOPE_AREAS_FILE` is set), the gate also checks that every
+path such a commit changes against its first parent lies inside the
+named item's areas, unless the commit is reachable from the trunk
+boundary (see the next section). Without an areas file these commits
+are accepted with no path check.
 
 | Subject | Use | Item named |
 | --- | --- | --- |
@@ -117,10 +127,11 @@ the first parent, as described in the next section.
 | `fix(review-<id>): <text>` | Fix made in response to a review | `<id>` (lowercase letters, digits and hyphens) |
 | `ci(<id>): <text>` | CI, workflow or docs change owned by a queue item | `<id>` |
 
-- A bare `ci: <text>` subject (no parentheses) is not in the table. It is
-  accepted only when no areas file is in use. Once one is in use, which is
-  always the case in CI, the gate rejects it because it names no queue
-  item. Use `ci(<id>): <text>` instead.
+- A bare `ci: <text>` subject (no parentheses) is not in the table. It
+  names no queue item. When an areas file is in use, which is always the
+  case in CI, the gate rejects it unless the commit is reachable from the
+  trunk boundary. Without an areas file it is accepted. Use
+  `ci(<id>): <text>` instead.
 - A merge commit (two or more parents, including GitHub's pull request
   merge commit) is not classified by this rule.
 - Any other subject fails classification. For example `docs(<id>): …`
@@ -128,8 +139,11 @@ the first parent, as described in the next section.
 - The `wave4-`, `astra-`, `r2-rebase` and `r3-runner` forms belong to the
   runner's commits, which carry a `Prompt` trailer. Do not write them by
   hand.
-- The `review`, `fix` and `ci` forms are checked for paths only. Protected
-  regions are checked by the protected-regions gate, not by this rule.
+- Beyond their subject, this gate checks the `review`, `fix` and `ci`
+  forms only against their item's areas, and only when an areas file is
+  in use and the commit is not reachable from the trunk boundary.
+  Otherwise it does not check their paths at all. Protected regions are
+  checked by the protected-regions gate, not by this rule.
 
 ## How the queue's areas file is used
 
@@ -139,22 +153,52 @@ comma-separated paths; a trailing `/` marks a directory, and `-` means
 none. A malformed header, row or duplicate `id` fails the whole file. An
 item whose own areas are malformed fails every commit that names it.
 
-For each `review(<id>)`, `fix(review-<id>)` and `ci(<id>)` commit, the
-gate requires every path the commit changes to fall inside that item's
-areas:
+When an areas file is in use, the gate requires every path that a
+`review(<id>)`, `fix(review-<id>)` or `ci(<id>)` commit changes to fall
+inside that item's areas, unless the commit is reachable from the trunk
+boundary below:
 
 - an item missing from the file fails;
-- a `ci:` subject, which names no item, fails once an areas file is in use;
+- a bare `ci:` subject, which names no item, fails;
 - in CI, a missing or unreadable file fails the gate.
 
 The runner, not the pull request, writes the file, so a pull request
-cannot widen its own scope. Two queue items never run on the same files
-at once, and a dated waiver adds only its exact paths to that item's row.
+cannot widen its own scope. A dated waiver adds only its exact paths to
+that item's row. The runner normally holds an item while its areas
+overlap a running item or an open pull request on the same base, so
+such items run one after another. There are exceptions: fold items
+(those matched by the runner's `overlap_ignore_running` setting) do not
+wait for running items, and an item can be set to ignore named open pull
+requests. The runner never runs two items whose areas both include
+`docs/audit/protected-changes.md` at once, folds included (O1).
+
+### Trunk boundary (gate-11c, owner pick P3)
+
+On the trunk since gate-11c (`202f4bc0`), `scripts/check-commit-scope.mjs`
+pins one boundary commit:
+
+```js
+export const AREAS_TRUNK_BOUNDARY = "4965d034b4962757ecf31c0f18ccea4a72919fbf";
+```
+
+- A commit reachable from the boundary, the boundary included, skips the
+  areas check and nothing else. Older trunk commits made under a waiver,
+  with a bare `ci:` subject (`6d2147e6`) or naming an item that is no
+  longer in the areas file (`ea295206`) therefore pass.
+- Every commit not reachable from the boundary is checked as above. That
+  includes every pull request commit that was not on the trunk at the
+  boundary.
+- No environment variable, flag or file moves the boundary. `--base` and
+  `--head` do not change it. Moving it is a reviewed code change.
+- The gate always reads the boundary commit. If it is missing, for
+  example in a shallow clone, the gate fails.
 
 ## Related
 
 - [Frontier boundary](../frontier-boundary.md) points here from its
   commit-scope section.
+- [Commit scope by queue item areas](../audit/commit-scope-areas.md)
+  describes the areas check and the trunk boundary.
 - [Verification index](../verification.md) lists the gates.
 - [Secret-scan runbook](secret-scan.md) explains why that scan keeps
   its base.
