@@ -503,7 +503,7 @@ function main() {
     });
     if (notice) console.log(notice);
     const commits = records.map(commit => ({
-      ...commit, round3: round3.has(commit.id), beforeAreasBoundary: !afterBoundary.has(commit.id),
+      ...commit, round3: round3.has(commit.id), beforeAreasBoundary: !afterBoundary.includes(commit.id),
     }));
     const scopeAuthorization = buildScopeAuthorization({
       acceptedPolicy: jsonAt(ACCEPTED_SCOPE_SNAPSHOT, POLICY),
@@ -573,8 +573,8 @@ function main() {
 // declared after main() and before the call below, which reads it.
 export const AREAS_TRUNK_BOUNDARY = "4965d034b4962757ecf31c0f18ccea4a72919fbf";
 
-// The commits reachable from `head` but not from the boundary, which stay
-// area-checked. A boundary object missing from the repository (for example in
+// The ids of commits reachable from `head` but not from the boundary (a
+// plain list, not stored), which stay area-checked. A boundary object missing from the repository (for example in
 // a shallow clone) fails closed instead of exempting or checking nothing.
 export function commitsAfterAreasBoundary({ head, boundary = AREAS_TRUNK_BOUNDARY, runGit = git }) {
   if (!/^[0-9a-f]{40}$/.test(boundary)) throw new Error("invalid areas trunk boundary");
@@ -585,7 +585,7 @@ export function commitsAfterAreasBoundary({ head, boundary = AREAS_TRUNK_BOUNDAR
     type = "";
   }
   if (type !== "commit") throw new Error("areas trunk boundary commit is missing: " + boundary);
-  return new Set(nulFields(runGit(["log", "-z", "--format=%H", head, "--not", boundary, "--"])));
+  return nulFields(runGit(["log", "-z", "--format=%H", head, "--not", boundary, "--"]));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

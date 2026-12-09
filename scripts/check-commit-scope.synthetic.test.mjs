@@ -418,16 +418,16 @@ test("owner pick P3: the boundary is a pinned commit, and a missing boundary fai
   repo.write("docs/elsewhere.md", "synthetic: true; two\n");
   const late = repo.commit("ci(gate-synthetic): the same change after the boundary");
   const after = commitsAfterAreasBoundary({ head: late, boundary: early, runGit });
-  assert.deepEqual([...after], [late]);
+  assert.deepEqual(after, [late]);
   const records = parseCommitRecords(Buffer.from(repo.git("log", "-z", COMMIT_FORMAT, start + "..HEAD")), { subjects: true })
-    .map(c => ({ ...c, round3: true, beforeAreasBoundary: !after.has(c.id) }));
+    .map(c => ({ ...c, round3: true, beforeAreasBoundary: !after.includes(c.id) }));
   const changedPaths = (parent, id) => repo.git("diff-tree", "--no-commit-id", "--name-only", "-z", "--no-renames", "-r", parent, id).split("\0").filter(Boolean);
   assert.deepEqual(round3({ commits: records, changedPaths, itemAreas }).errors,
     [late + ": docs/elsewhere.md is outside the declared areas of queue item gate-synthetic"]);
   // A boundary off head's history exempts only the history the two share.
   repo.git("checkout", "--quiet", "-b", "side-synthetic", start);
   const side = repo.commit("ci(gate-synthetic): unrelated side commit");
-  assert.deepEqual(commitsAfterAreasBoundary({ head: late, boundary: side, runGit }), new Set([late, early]));
+  assert.deepEqual(commitsAfterAreasBoundary({ head: late, boundary: side, runGit }), [late, early]);
   // A boundary object missing from the repository (a shallow clone in CI, or
   // a repository without the trunk) fails closed; it never exempts or skips.
   for (const missing of ["d".repeat(40), AREAS_TRUNK_BOUNDARY]) {
