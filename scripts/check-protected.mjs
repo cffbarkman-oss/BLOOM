@@ -279,6 +279,30 @@ function addsOwnRow(root, merge, parents, id, hash, recorded) {
   return recorded(id, hash) && has(merge) && !parents.some(has);
 }
 
+// Git's own merge of two parents, built on its recursive virtual base when
+// they have several merge bases: the result tree and the paths it left
+// conflicted. `git merge-tree` exits 1 when any path conflicts.
+function gitMerge(root, parents) {
+  const fields = registerGit(root, ["merge-tree", "--write-tree", "--name-only", "-z", ...parents], undefined, [0, 1])
+    .toString("utf8").split("\0");
+  if (!/^[0-9a-f]{40,64}$/.test(fields[0])) throw new Error("invalid merge tree");
+  const end = fields.indexOf("", 1);
+  return { tree: fields[0], conflicts: fields.slice(1, end < 0 ? fields.length : end) };
+}
+
+// The entry's digest in Git's own merge, or null when Git left it conflicted
+// or it cannot be read: only a clean automatic result can vouch for a merge.
+function cleanMergeDigest(root, merged, entry) {
+  if (merged.conflicts.some(path => entry.selector ? path === entry.file : includesPath(entry.path, path))) return null;
+  try {
+    if (!entry.selector) return historicalWholeHash(root, entry.path, merged.tree);
+    const blob = readGitFile(root, merged.tree, entry.file);
+    return blob === null ? ABSENT : regionHashSource(blob.toString("utf8"), entry);
+  } catch {
+    return null;
+  }
+}
+
 // A merge commit must be a faithful combination of its parents for every
 // protected entry: every parent whose digest differs from the merge base must
 // end at the merge's digest (and with no such parent, the merge keeps a
@@ -371,13 +395,21 @@ export function mergeResolutionErrors(root, since, checked, recorded = () => fal
     .filter((revision, i, list) => list.indexOf(revision) === i);
   const baseKeys = objectKeys(baseRevisions);
   const errors = [];
-  for (const { record: { merge, parents, bases }, index, mergeDigest, parentDigests, keeps } of held) {
+  for (const { record, index, mergeDigest, parentDigests, keeps } of held) {
+    const { merge, parents, bases } = record;
     const { entry } = checked[index];
     const baseDigests = bases.length
       ? bases.map(base => digestAt(index, base, baseKeys[index][baseRevisions.indexOf(base)]))
       : [entry.selector ? ABSENT : EMPTY_WHOLE];
     const changed = parentDigests.filter(value => !baseDigests.includes(value));
     if (changed.length ? changed.every(value => value === mergeDigest) : keeps) continue;
+    // With several merge bases (a criss-cross history) a parent can hold a
+    // combination of the bases that equals none of them taken alone, so it
+    // counts as changed although Git's virtual base has it. Git's own merge
+    // decides then: a merge that keeps exactly what Git merged cleanly for
+    // this entry dropped nothing.
+    if (keeps && bases.length > 1 && parents.length === 2 &&
+        cleanMergeDigest(root, record.merged ??= gitMerge(root, parents), entry) === mergeDigest) continue;
     // A merge that keeps one parent's digest cannot record it (that parent
     // already has the digest); the dropped change must instead be undone by a
     // recorded commit on its own branch, or both changes kept and the

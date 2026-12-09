@@ -707,6 +707,45 @@ test("a merge whose resolution drops a recorded change of a protected region fai
   fails(f, /pinned: merge [0-9a-f]{40} ends with a protected digest that no parent has/);
 });
 
+test("a criss-cross merge that git merges cleanly passes, and a hand resolution that drops a change still fails", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const other = "packages/execution/other.synthetic.ts";
+  validRowBranch(f, "side", fork, "side");
+  const sideRows = f.read(changesPath).slice(table.length);
+  branchAt(f, "trunk-other", base);
+  f.write(other, "// synthetic: true; trunk\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic trunk package change with its row");
+  const trunkRows = f.read(changesPath).slice(table.length);
+  const registerOnly = rows => () => f.write(changesPath, table + rows);
+  // Two merges of the same pair in parallel: both have the trunk and the
+  // side as merge bases, and neither is the other's ancestor.
+  branchAt(f, "merged-trunk", "trunk-other");
+  mergeCommit(f, "side", registerOnly(trunkRows + sideRows));
+  branchAt(f, "merged-side", "side");
+  mergeCommit(f, "trunk-other", registerOnly(trunkRows + sideRows));
+  f.write(protectedFile, "// synthetic: true; side after the update merge\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic side change with its row after the update merge");
+  const laterRows = f.read(changesPath).slice(table.length);
+  assert.equal(f.git("merge-base", "--all", "merged-trunk", "merged-side").split("\n").length, 2);
+
+  // Git merges the package cleanly (its virtual base is the first merge's
+  // content); only the register needs a hand resolution.
+  branchAt(f, "criss-cross", "merged-trunk");
+  mergeCommit(f, "merged-side", registerOnly(laterRows));
+  passes(f);
+  // The same merge resolved by hand to the first merge's content drops the
+  // side's later recorded change.
+  branchAt(f, "criss-cross-drop", "merged-trunk");
+  mergeCommit(f, "merged-side", () => {
+    registerOnly(laterRows)();
+    f.git("checkout", "merged-trunk", "--", protectedFile);
+  });
+  fails(f, /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/);
+});
+
 test("an import of unrelated histories that keeps one side's copy of a protected path fails", t => {
   const f = gitFixture(t);
   const source = f.git("rev-parse", "HEAD");
