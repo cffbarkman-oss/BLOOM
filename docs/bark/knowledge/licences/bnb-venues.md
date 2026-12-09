@@ -231,7 +231,7 @@ Cells not listed here carry over unchanged into §0.
 
 ---
 
-## 7. Findings and open items (report §7, kept as written)
+## 7. Findings and open items (from report §7, with the changes listed in §7.1)
 
 Ratings: F = how often the gap bites during BNB integration or licence gating (1–10). S = impact if unaddressed (1–10). Owner rule (29 Oct): F × S below 5 means file only. Every finding below scores 5 or more and is kept here.
 
@@ -252,6 +252,19 @@ Ratings: F = how often the gap bites during BNB integration or licence gating (1
 | N8 | **`@pancakeswap/infinity-sdk@2.0.0` is MIT on npm, with no repository and no gitHead.** Provenance cannot be tied to source. | npm registry | 3 | 3 | 9 | Do not use until a source repository is identified. |
 
 Dossier items D2, D5–D11, D12 (beyond N7) and D16 were not re-examined in the report. They are not restated in this register.
+
+### 7.1 Changes from report §7
+
+The F, S and F×S scores are the report's. The other cells are shortened into plain English, and their meaning is unchanged. N1, N2 and N6 now point to where this register makes the correction (§8, §4) instead of asking for it. The cells below say more than the report, or something different from it:
+
+| Row · column | Report §7 | This register | Why (decision or evidence) |
+| --- | --- | --- | --- |
+| D1 · Disposition | "Invoke-only (P7); core copy ✘; legal question L4" | Invocation rests on P6 and 6 Dec #4, not on a licence. ABI reference and copy pending L4. Core copy blocked. | No licence text exists for the core (§4). Of PancakeSwap v2, P7 names only the periphery a GPL venue. 6 Dec #11 needs an exactly verified licence for ABI reference (§6.2). |
+| D3 · Finding, Evidence, Disposition | TokenManager2 proxy layer only; "Read-only; trade only after P8 probe; legal question L6" | Adds TokenManagerHelper3 (also an EIP-1967 proxy whose implementation is not in Sourcify). Read-only cites M8. Trading also waits for the C1 gates (§2). | Helper3 was re-fetched for this register (2026-12-09, 18:16–18:18 UTC; §2, E-S). C1 (9 Dec ~12:30) and M8 (~17:30) came after the report. |
+| D14 · Disposition | Resolve from a free BscScan or Etherscan endpoint "only after Charlie approves the free sign-up"; until then unknown | Stays unknown. No Etherscan v2 query was made. A free-plan `getsourcecode` lookup for TM1 is a possible next step. | B3 (9 Dec ~12:30), after the report, settled the sign-up condition: one free Etherscan v2 key, read-only, within the free plan. |
+| D15 · Disposition | "Invoke-only; legal question L2 (grant text and date)" | Copy blocked. Read-only now (M8). Trading or any public use waits for L1 and L2 (B9). | M8 (9 Dec ~17:30) came after the report. L1 is the BUSL-1.1 invocation question (§6.2, §10). |
+| N3 · Disposition | No legal question | Adds legal question L8 | L8 is the Permit2 question in report §8 and §10 here. |
+| N8 · Disposition | Ends with "file" | "file" dropped | This register opens no GitHub issue (standing rule: do not invent GitHub Issues). The finding stays listed here. |
 
 ---
 
