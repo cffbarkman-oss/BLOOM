@@ -4,7 +4,7 @@ Queue item `spec-evm-finality-outcome`, written 9 Dec 2026. **Spec only.** It ch
 
 | Fact | Value |
 | --- | --- |
-| Builds on | The order contract [../order-contract/SPEC.md](../order-contract/SPEC.md) (§1.4 states and the B2 flow; §7 Q1–Q3) and the chain identity spec [../multichain/CHAIN-IDENTITY.md](../multichain/CHAIN-IDENTITY.md) (§4 finality vocabulary, FN-1 to FN-8), both on `main` at `eeb5aa55`. |
+| Builds on | The order contract [../order-contract/SPEC.md](../order-contract/SPEC.md) (§1.4 states and the B2 flow; §7 Q1–Q3) and the chain identity spec [../multichain/CHAIN-IDENTITY.md](../multichain/CHAIN-IDENTITY.md) (§4 finality vocabulary, FN-1 to FN-8; §5.2 here is the FN-8 nonce proof), both on `main` at `eeb5aa55`. |
 | Owner decisions applied | 6 Dec #7 (unknown outcome: prove it cannot still land **and** did not execute; expiry alone is not enough); 8 Dec B1 (no custody) and B2 (wallet never answers); 6 Dec #4 (keep finality and observation date; minimise unrelated wallet history); 9 Dec evening D1 (a detected EVM venue change pauses quotes and trading); P6 (BNB testnet rehearsals need a plan and Charlie's sign-off); F2, F5, F-all; VISION (missing evidence never means safe). |
 | What it adds | Per-chain finality stages and their user wording; the EVM form of the two B2 proofs; replacement and cancel handling; timing bounds; the mapping to the order contract's states; acceptance cases. |
 | Where code lands | BLOOM, after the bark-recon import (7 Dec 23:15 Q6 b; B8). It needs the EVM read client (`evm-02-finality-reads` in CHAIN-IDENTITY §5.2) and the order contract's `attempt-wallet-handoff` and `attempt-close-proof` work. Any EVM signing needs its own owner decision first (CHAIN-IDENTITY CI-4; survey Q1). |
@@ -143,7 +143,7 @@ What follows from P: a proof read must name one block by hash, not a tag; old st
 | R-6 | **Proofs do not depend on `eth_getLogs`.** Free endpoints refuse or cap it (BSC testnet: refused; Base Sepolia: 200-block cap; TS T2, T3). Proofs use block, nonce, code and receipt reads only. | TS |
 | R-7 | **Time compare is strict.** The deadline has passed only when `F.timestamp > deadline`, in whole seconds. Equal is not enough: both routers still execute when `block.timestamp == deadline`, and on Base five blocks share that second. | UR (`block.timestamp > deadline` reverts); PV2 (`deadline >= block.timestamp` passes); BD; P2 |
 | R-8 | **Keep little.** For transactions of the owner that do not match (§6.5), keep only hash, nonce, block, `to`, the 4-byte selector and the reason. No other wallet history is stored. | DEC 6 Dec #4 ("minimise unrelated wallet history") |
-| R-9 | **Evidence is saved** with the attempt: chain key, RPC source name (never a URL that carries a key), block numbers, hashes and timestamps of `S`, `Sf` and `F`, the nonces read, each identified transaction and its match reason, and the time of each read. | OC §1.4; DEC 6 Dec #4 |
+| R-9 | **Evidence is saved** with the attempt: chain key, RPC source name (never a URL that carries a key), block numbers, hashes and timestamps of `S`, `Sf`, `D`, `D+1` (§6.1) and `F`, the nonces read, each identified transaction and its match reason, and the time of each read. | OC §1.4; DEC 6 Dec #4 |
 
 ## 4. What Bark records before the wallet handoff
 
@@ -178,6 +178,7 @@ If any read fails, Bark does not hand the transaction to the wallet. The attempt
 
 ### 5.2 Nonce used at a finalized block (when the nonce is known)
 
+- This is CI FN-8: for EVM, "cannot still land" is proved by the account nonce at a `finalized` block being past the transaction's nonce, with no receipt for its hash. Q1 (§11) option A would amend FN-8.
 - Bark knows the attempt's nonce `n` only from the wallet's answer, on time or late: the hash, looked up with `eth_getTransactionByHash` (R-4: a `null` gives nothing), or a signed transaction.
 - **Proof.** At `F`, `eth_getTransactionCount(owner, {blockHash: F.hash}) > n`. Then nonce `n` is used in final history, and no transaction from `owner` with nonce `n` can ever be included ("nonce too low", XS).
 - Which transaction used `n` is found by §6.4. If it is the exact transaction or a speed-up of it (§6.5), chain status decides (landed or failed). If it is a different transaction (for example a wallet "cancel"), this attempt's transaction can never be included.
@@ -198,8 +199,11 @@ Whether "5.1 only" is enough for a close is **Q1** (§11). Until Charlie answers
 
 ### 6.1 The window
 
+- Proof 2 is read only once proof 1 holds at a finalized block `F` (§5.1). Its window is then fixed and does not grow.
 - Start: block `S` from §4. If `S` is no longer canonical when the proof is read (the block at `S.number` under `F` has another hash), the start falls back to `Sf` and `n0f`. `Sf` was already final, so it cannot move. If `Sf` data is missing, proof 2 is `unavailable`.
-- End: the block `F` at which proof 1 was read. When the user closes, both proofs are read again at a new `F'` (OC §1.4); proof 2 then covers `S` to `F'`.
+- End: block `D`, the last block with `timestamp ≤ deadline`. Bark finds it from block headers read by number between the start and `F` (for example by bisection on `timestamp`). It checks `D.timestamp ≤ deadline < (D+1).timestamp` and `(D+1).parentHash = D.hash`, and that `F` is still the block at `F.number` after these reads (R-1). `F.timestamp > deadline`, so `D` lies below `F` and is final.
+- Why `D` is enough: proof 1 needs the signed calldata to be known (§5.1 "Known deadline"), and every block after `D` has `timestamp > deadline` (§5.1 "Why it works"), so this attempt's transaction reverts in all of them, whatever its nonce, fee or hash. An owner transaction in a later block cannot be this attempt's trade. It is recorded as "after deadline, not a match" (§6.5). A user who trades the same token after the deadline can still close.
+- At close: OC §1.4 re-reads both proofs when the user closes. On EVM that re-read takes a new finalized block `F'` and confirms R-2, `F'.number ≥ F.number`, `F'.timestamp > deadline`, the §5.2 nonce if it was used, and that every evidence block (the start block, `D`, `D+1`, the block of each identified transaction; R-9) still has its recorded hash at its height under `F'`. A changed hash is a finality fault: halt and report (CI FN-4). The window is not extended to `F'`, and owner transactions after `D` are not searched again.
 
 ### 6.2 Only a plain EOA can be proven
 
@@ -213,7 +217,7 @@ Whether "5.1 only" is enough for a close is **Q1** (§11). Until Charlie answers
 Read `nF = eth_getTransactionCount(owner, {blockHash: F.hash})`. Let `k = nF − n0`.
 
 - **`k = 0`.** The plain EOA sent no transaction that was included between `S` and `F`. Proof 2 holds for the window. This needs only reads at `S` (done at handoff) and `F`.
-- **`k > 0`.** Every nonce from `n0` to `nF − 1` must be matched to **exactly one** identified, final transaction whose sender is `owner`. Base deposit transactions (type `0x7e`) count: they raise the sender's nonce (OD "Nonce Handling"). If any nonce has no identified transaction, or the source failed (R-3), proof 2 is `unavailable`. This check is what makes the list complete; it does not depend on trusting one source.
+- **`k > 0`.** Nonces are used in order: nonce `m + 1` can only be included after nonce `m` (XS). Bark matches the nonces `n0`, `n0 + 1`, … in that order, each to **exactly one** identified, final transaction whose sender is `owner`, until all `k` are matched or one is matched to a transaction in a block after `D`. That nonce and every higher one were used after the deadline and need no further search. Base deposit transactions (type `0x7e`) count: they raise the sender's nonce (OD "Nonce Handling"). If a nonce before that point has no identified transaction, or the source failed (R-3), proof 2 is `unavailable`. Where the source serves state at `D`, the nonce read at `D.hash` (as in the §6.4 nonce bisection) gives the window's count directly: every nonce from `n0` to that value minus one must be matched. This check is what makes the list complete; it does not depend on trusting one source.
 - **`k < 0`**, or `nF` below a nonce recorded earlier, cannot happen once the §6.1 check has passed (the start block is canonical under `F`). If it is seen, it is a fault: halt the attempt and report (CI FN-4).
 
 ### 6.4 Finding the owner's transactions when `k > 0`
@@ -221,7 +225,7 @@ Read `nF = eth_getTransactionCount(owner, {blockHash: F.hash})`. Let `k = nF −
 | Source | Works when | Limits (2026-12-09) |
 | --- | --- | --- |
 | Late answer | the wallet returned a hash | covers only that transaction |
-| Block scan: `eth_getBlockByNumber(n, true)` for every block in the window, keep transactions whose `from` is `owner` | the endpoint allows the call volume | Base: at least 20 minutes of 200 ms blocks, so more than 6,000 calls per check; the public endpoint returned HTTP 403 after about 40 quick calls (TS T3). BSC: a short window, but 10K requests per 5 min (TS §3). Feasibility on free endpoints is **unverified**. |
+| Block scan: `eth_getBlockByNumber(n, true)` for every block in the window, keep transactions whose `from` is `owner` | the endpoint allows the call volume | The window runs from the start to `D`, about deadline minus handoff. With the §8 deadline of at most 10 minutes that is up to about 3,000 Base blocks or about 1,300 BSC blocks, one call each. To place the first nonce after `D` (§6.3), the scan may go on past `D`, at most to `F`. Base: the public endpoint returned HTTP 403 after about 40 quick calls (TS T3). BSC: 10K requests per 5 min (TS §3). Feasibility on free endpoints is **unverified**. |
 | Nonce bisection: `eth_getTransactionCount` at block numbers inside the window to find where each nonce moved, then read that one block | the endpoint serves historical state for the whole window | BSC testnet public endpoint: no state 1,000 blocks back (P4). Base Sepolia answered a deep read, but that did not prove real history (P3). **Unverified** for mainnet. |
 | An indexer listing the owner's transactions | a qualified free source exists | None qualified. Per the queue's Etherscan note for this item (owner pick B3), the free Etherscan v2 plan answers only contract source and ABI calls for chains 8453 and 56 (not tested by this item). |
 
@@ -231,7 +235,7 @@ Until a source is qualified for a chain, the `k > 0` case is `unavailable` there
 
 OC §7 Q2 A (broad) applies, translated to EVM:
 
-| Identified final transaction from `owner` in the window | Result |
+| Identified final transaction from `owner` in the window (start to `D`) | Result |
 | --- | --- |
 | Its `{chainId, from, to, value, data}` equals `call` (it may differ in nonce, gas and fee fields, which the wallet sets) | It is this attempt's transaction, also after a "speed up". Record its hash. Chain status at `finalized` decides `landed` or `failed`; settlement decides the fill. Never closable. |
 | Its `to` is a contract on the venue path in `allowedVenues` (router, pool manager, Permit2), or the token contract of `assetMint` or `outputMint` | **Match.** The attempt stays unknown; the match is shown. |
@@ -239,6 +243,8 @@ OC §7 Q2 A (broad) applies, translated to EVM:
 | Bark cannot decode it, or its type is unknown (for example a future type `0x79`, §6.6) | **Match.** |
 | A zero-value transaction to `owner` itself with empty data (a wallet "cancel") | Not a match. It is evidence for §5.2. |
 | Anything else, decoded, touching neither token nor venue | Not a match. Keep only the R-8 fields. |
+
+Owner transactions in blocks after `D` are outside the window (§6.1). The nonce accounting may identify some of them (§6.3). Each is recorded as "after deadline, not a match", with the R-8 fields only. One whose `{chainId, from, to, value, data}` equals `call` is this attempt's transaction: chain status decides, and it must have failed; `status` 1 is a severe fault (§9).
 
 Transactions sent to the owner by others are not the owner's and are not checked, as in OC §1.4.
 
@@ -288,7 +294,7 @@ Order states (OC §1.4) are unchanged. Attempt states, EVM meaning:
 | pending | Receipt seen at `latest` or `safe`, not yet `finalized` | §2.3 stage text |
 | landed / failed | Receipt in a block at or below `finalized`, canonical; `status` 1 or 0. Only then. | "Final on Base." / "Final on BNB Chain." plus the result. `failed`: show the network fee paid. |
 | unknown-pending-reconciliation | Wallet timeout, error code `4100`, `4900` or anything unclear, a restart, the deadline passed at `latest` with no hash, or a non-final receipt whose block was reorged out | **"Outcome unknown. Don't retry."** |
-| closed-not-executed | §5 and §6 hold (per Q1), re-read at close, and the user closes | "Closed. Nothing was executed." |
+| closed-not-executed | §5 and §6 hold (per Q1), confirmed at close (§6.1), and the user closes | "Closed. Nothing was executed." |
 | expired | Quote ran out before the handoff | as OC |
 
 Added transitions for EVM:
@@ -304,7 +310,7 @@ Added transitions for EVM:
 
 Wording at close (EVM version of the OC §1.4 text):
 
-- Both 5.1 and 5.2: "This order can no longer trade. Its deadline <time> passed in a final <chain> block (<block>, source <rpc>), and your wallet has used this transaction's slot. Bark found no transaction from your wallet between <start> and <end> that touched this token. You can close it. A new order needs your consent again."
+- Both 5.1 and 5.2: "This order can no longer trade. Its deadline <time> passed in a final <chain> block (<block>, source <rpc>), and your wallet has used this transaction's slot. Bark found no transaction from your wallet between <start> and the deadline (<end>) that touched this token. You can close it. A new order needs your consent again."
 - 5.1 only (only if Q1 = A): the same first and third sentences, then: "If your wallet still sends the old transaction, it will fail and may charge a network fee (amount unknown)."
 
 The B1 rules (OC §3) are unchanged: the keeper holds no key, approval or signed transaction, and nothing executes without the user's signature.
@@ -321,8 +327,8 @@ All run on localnet, a local fork, or a testnet under the devnet rule and P6. No
 | EF-4 | Hash known with nonce `n`; a wallet cancel used `n` and is final; `F.timestamp > deadline`; every nonce in the window matched | Closable without the fee sentence. |
 | EF-5 | A speed-up (same `to`, `value`, `data`; new hash and fees) is final | Recorded as this attempt's transaction; landed or failed by its receipt; never closable. |
 | EF-6 | `k > 0` and one block or receipt read returns 403, 429, timeout or `missing trie node` | Proof 2 `unavailable`; stays unknown; "Bark cannot check right now." |
-| EF-7 | `k > 0`; an owner transaction calls the venue router with `assetMint` but other calldata | Match; stays unknown; the match is shown. |
-| EF-8 | `k > 0` but fewer owner-sent transactions are found than `k` (for example a sponsor's EIP-7702 authorization used a nonce) | Proof 2 `unavailable`. |
+| EF-7 | `k > 0`; an owner transaction in a block at or before `D` calls the venue router with `assetMint` but other calldata | Match; stays unknown; the match is shown. |
+| EF-8 | `k > 0` and a nonce has no identified owner-sent transaction before one is placed after `D` (for example a sponsor's EIP-7702 authorization used a nonce in the window) | Proof 2 `unavailable`. |
 | EF-9 | `owner` has code at `S` or `F` (Safe, ERC-4337 account, `0xef0100…` delegation) | Proofs `unavailable`. Under Q2 = A, consent is refused before any handoff. |
 | EF-10 | The RPC source's chain id or genesis hash differs from the registry | Every read from it is `unavailable`. |
 | EF-11 | The node cannot resolve `finalized`, or errors on it | `unavailable`. No use of `latest`, `safe`, a depth or `eth_getFinalizedHeader`. |
@@ -334,13 +340,14 @@ All run on localnet, a local fork, or a testnet under the devnet rule and P6. No
 | EF-17 | The chain's nonce model changed (for example Everest is active on Base) | Close proofs pause on that chain (U-1); attempts stay unknown. |
 | EF-18 | The only route uses an entry point without an on-chain deadline (Universal Router two-argument `execute`, or an unverified venue) | Consent refused; nothing built. |
 | EF-19 | A late hash arrives after `closed-not-executed` | Recorded; fault raised; chain status read; the user is told. |
-| EF-20 | At close, the new `F'` or any input differs from the proof (older `F'`, changed nonce, new owner transaction) | Proofs are redone at `F'`; if they fail, stays unknown. |
+| EF-20 | At close, `F'` is older than `F`, the R-2 check fails, or an evidence block (start, `D`, `D+1`, an identified transaction's block) has another hash under `F'` | Older `F'` or a failed check: stays unknown and is tried again. A changed hash: halt and report (EF-16). The window is not extended to `F'`. |
 | EF-21 | Wallet error `4001` and no hash | `rejected`. Error `4100`, `4900`, timeout or an unclear error: unknown. |
 | EF-22 | The `finalized` head is older than the §8 threshold | "Finality is delayed" text; still unknown; no fallback. |
 | EF-23 | The network fee of a late failed copy is unknown | Shown as "unknown", never 0. |
 | EF-24 | A Base deposit transaction (type `0x7e`) from `owner` is in the window | Counted in the nonce accounting and checked by §6.5. |
 | EF-25 | Proof evidence is saved | It holds every R-9 field and no unrelated wallet history beyond R-8; no RPC URL with a key. |
 | EF-26 | Any diff of the implementing items | Touches no fee amount, rate, split or fee test (F-all). |
+| EF-27 | Proof 1 holds with known calldata; after `D` and before the close, the owner sends a final transaction that trades the same token on the same venue | Recorded as "after deadline, not a match"; the close is allowed when the other proofs hold. |
 
 ## 11. Questions for Charlie
 
@@ -350,11 +357,11 @@ Two genuine decisions. Until answered, the strict option applies.
 
 | Option | Meaning | Cost |
 | --- | --- | --- |
-| **A. Yes, with a fee notice** | Close after §5.1 and §6 hold. Tell the user that a late copy can still be included and fail, charging a network fee. No trade can happen. | The user may later pay one network fee for a failed transaction. |
-| B. No: the nonce proof is needed too | Close only after §5.1, §5.2 and §6. | A wallet that never answered gives no nonce, so such attempts stay "Outcome unknown" for good on EVM. |
+| **A. Yes, with a fee notice** | Close after §5.1 and §6 hold. Tell the user that a late copy can still be included and fail, charging a network fee. No trade can happen. A changes "cannot still land" (6 Dec #7, B2) to "cannot still trade" on EVM, and amends CI FN-8, which proves "cannot still land" by the nonce (§5.2). | The user may later pay one network fee for a failed transaction. |
+| B. No: the nonce proof is needed too | Close only after §5.1, §5.2 and §6. B keeps 6 Dec #7, B2 and CI FN-8 as written. | A wallet that never answered gives no nonce, so such attempts stay "Outcome unknown" for good on EVM. |
 | C. Yes, without the notice | As A, but silent about the fee. | Hides a real, if small, cost. Against VISION. |
 
-**Recommendation: A.** B2 asks for proof that the transaction can no longer land and did not execute. On EVM the deadline is the only validity window there is, and it stops the trade in every later block. A keeps the "no double trade" guarantee and says plainly what is left. **Strict default until answered: B.**
+**Recommendation: A.** 6 Dec #7 and B2 ask for proof that the transaction can no longer land and did not execute. Under A it can still land and fail, so A reads "land" as "trade"; that is the decision asked for here. On EVM the deadline is the only validity window there is, and it stops the trade in every later block. A keeps the "no double trade" guarantee and says plainly what is left. **Strict default until answered: B.**
 
 **Q2. Which wallets may trade on Base and BNB in v1?** (§6.2)
 
@@ -390,7 +397,7 @@ Already asked elsewhere and not repeated here: whether EVM testnets count as dev
 
 | id | repo | what | tier | depends on |
 | --- | --- | --- | --- | --- |
-| `evm-attempt-proofs` | BLOOM, after the import | §4 records, §5 and §6 proofs, §9 states and transitions, EF-1 to EF-26; reads only, no signing or send | CRITICAL; Fable 5.2 plus a second reviewer from another Claude model | `evm-02-finality-reads` (CI §5.2), `attempt-wallet-handoff`, `attempt-close-proof` (OC §5); Q1, Q2 |
+| `evm-attempt-proofs` | BLOOM, after the import | §4 records, §5 and §6 proofs, §9 states and transitions, EF-1 to EF-27; reads only, no signing or send | CRITICAL; Fable 5.2 plus a second reviewer from another Claude model | `evm-02-finality-reads` (CI §5.2), `attempt-wallet-handoff`, `attempt-close-proof` (OC §5); Q1, Q2 |
 | `res-evm-owner-tx-source` | BLOOM (report only) | Qualify a free way to list an owner's final transactions in a window (§6.4) on Base Sepolia and BSC testnet: block-scan cost, historical-state depth, keyless indexers. No sign-ups, no keys, no spend (B7, K8). | research, standard | none |
 | `res-evm-wallet-qualification` | BLOOM (report only) | Which wallets keep calldata, never re-sign at a new nonce, return a hash, and what `4001` means. Read-only where possible; any send waits for the EVM testnet decision (TS Q1) and a P6-style plan. | research, standard | TS Q1 |
 | `res-evm-venue-deadlines` | BLOOM (report only) | Verify the deadline check (D-1) in the deployed bytecode of each Base and BNB venue entry point, with artefact hashes (CI PK-7). | research, standard | none |
