@@ -430,7 +430,7 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
       named("access", "_token") + ": " + jwt,
     ]) assert.ok(kinds(text).includes("credential-assignment"));
     // An earlier assignment on the same line does not swallow a later one: an
-    // unquoted value ends at `&` and cannot start with `{` or `[`.
+    // unquoted value ends at `&` or at a parenthesis, bracket or brace.
     for (const text of [
       'curl -d "user=alice&' + named("pass", "word") + "=" + value + '"',
       "grant_type=client_credentials&" + named("client", "_secret") + "=" + value,
@@ -438,7 +438,20 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
       "const c = {" + named("api", "Key") + ': "' + value + '"}',
       'x={"' + named("api", "Key") + '":"' + value + '"}',
       "auth: {" + named("pass", "word") + ': "' + value + '"}',
+      "client = Client(" + named("api", "_key") + '="' + value + '")',
+      "conn = psycopg2.connect(" + named("pass", "word") + '="' + value + '")',
+      "const c = createClient({" + named("api", "Key") + ':"' + value + '"})',
+      "headers = dict(" + named("Author", "ization") + '="Bearer ' + value + '")',
+      "let c = Config{" + named("api", "_key") + ': "' + value + '"}',
+      "let c = cache[" + named("api", "Key") + ': "' + value + '"]',
     ]) assert.deepEqual(kinds(text), ["credential-assignment"]);
+    // A callee or indexed name that the unquoted value runs into is code.
+    for (const text of [
+      named("api", "_key") + " = load_" + named("api", "_key") + "(config)",
+      named("pass", "word") + " = db_secrets[env]",
+      named("client", "_secret") + " = make_secret_box{ size: 32 }",
+      "conn = connect(" + named("pass", "word") + "=db_password)",
+    ]) assert.deepEqual(kinds(text), []);
     // A fixture word followed by random text is not a placeholder; short
     // words and numbers after it still are.
     const randomHex = randomBytes(16).toString("hex");

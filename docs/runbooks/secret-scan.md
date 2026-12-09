@@ -77,12 +77,23 @@ references and concatenated source expressions are not literal credentials and
 are skipped.
 
 An unquoted value (a header line, `curl -H "..."`, shell `export`, `.env` or
-YAML) ends at the first space, `&`, comma, semicolon, quote or closing bracket
-or brace, and it cannot start with an opening bracket or brace. An earlier
-assignment on the same line therefore does not hide a later one: form bodies
-(`curl -d "user=...&password=..."`, `grant_type=...&client_secret=...`),
-objects (`o={apiKey:"..."}`, `x={"apiKey":"..."}`) and YAML flow mappings
-(`auth: {password: "..."}`) are each checked at the later name. In turn, an
+YAML) ends at the first space, `&`, comma, semicolon, quote, opening
+parenthesis, bracket or brace, or closing bracket or brace, and it cannot start
+with a parenthesis, bracket or brace. An unquoted value that runs into an
+opening parenthesis, bracket or brace is read as a call or index expression
+(`password = load_password(cfg)`, `password = os.environ["X"]`) and is not
+checked. Form bodies (`curl -d "user=...&password=..."`,
+`grant_type=...&client_secret=...`), objects (`o={apiKey:"..."}`,
+`x={"apiKey":"..."}`), YAML flow mappings (`auth: {password: "..."}`) and calls
+(`client = Client(api_key="...")`, `psycopg2.connect(password="...")`,
+`createClient({apiKey:"..."})`, `dict(Authorization="Bearer ...")`) are
+therefore each checked at the later name. An earlier value still hides a later
+name on the same line when it reaches it through other characters, such as a
+colon or a closing parenthesis (`a=b:password="..."`), and a quoted value hides
+any assignment written inside it (`data="user=...&password=..."`; the `curl -d`
+form above has no name before its quote and is checked). A closing parenthesis
+stays in an unquoted value, so a keyword argument passed by name
+(`connect(password=db_password)`) is not reported. In turn, an
 unquoted value is cut at its first `&`, so an unquoted password containing `&`
 is checked only up to it, and a credential in a URL query after `&` is reported
 both as a credential URL and as a credential assignment. Names are read up to

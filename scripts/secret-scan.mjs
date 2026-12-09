@@ -32,14 +32,19 @@ const byteArray = new RegExp(String.raw`\[\s*(?:(?:${byteValue}\s*,\s*){31}|(?:$
 const hexKey = /(?:^|[^\p{L}\p{N}])(?:(?:private|secret|signing|signer|payer|wallet|deployer|authority)[\s_-]*key|priv[_-]?key|secret|seed|keypair)["'`]?\s*[:=]\s*["'`]?(?:0x)?(?:[0-9a-f]{128}|[0-9a-f]{64})(?![0-9a-z])/giu;
 // Capture simple environment/source/JSON assignments without evaluating code.
 // A quoted value is a literal; an unquoted value must not look like a variable,
-// property access or call. An unquoted value ends at the first space or `&`,
-// except that a leading `Bearer ` scheme word is kept (`Authorization: Bearer
-// <jwt>`), and it cannot start with `{` or `[`. So a form body
-// (`user=a&password=...`) or an object (`o={apiKey:"..."}`) still reaches the
-// later name. Names are read up to 64 characters, so long hyphenated or
+// property access or call. An unquoted value ends at the first space, `&`,
+// opening parenthesis, bracket or brace, or closing bracket or brace, except
+// that a leading `Bearer ` scheme word is kept (`Authorization: Bearer <jwt>`).
+// So a form body (`user=a&password=...`), an object (`o={apiKey:"..."}`) or a
+// call (`c = Client(api_key="...")`) still reaches the later name. The caller
+// skips an unquoted value that runs into an opener, as that is a call or index
+// expression. A closing parenthesis stays in the value, so a keyword argument
+// `f(password=db_password)` is not a literal. Names are read up to 64
+// characters, so long hyphenated or
 // base64url lines cost linear time. The caller applies the credential-name and
 // value rules separately for generic credentials and short base58 key material.
-const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]{0,63})\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|((?:Bearer\s+)?[^\s,;{}[\]"'`&][^\s,;}\]"'`&]*))/giu;
+const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]{0,63})\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|((?:Bearer\s+)?[^\s,;(){}[\]"'`&][^\s,;({}[\]"'`&]*))/giu;
+const codeOpener = new Set(["(", "[", "{"]);
 const credentialName = /(?:^|[_-])(?:password|passphrase|passcode|mnemonic|seed[\s_-]*phrase|private[\s_-]*key|secret[\s_-]*key|api[\s_-]*key|client[\s_-]*secret|access[\s_-]*token|refresh[\s_-]*token|auth[\s_-]*token|bearer[\s_-]*token|authorization)$/iu;
 const camelBoundary = /([\p{Ll}\p{N}])(?=\p{Lu})/gu;
 const base58Name = /key|secret|seed/iu;
@@ -129,6 +134,9 @@ export function scanText(path, text) {
     }
     for (const match of normalized.matchAll(assignment)) {
       const name = match[2];
+      // `x = load_key(...)` or `x = secrets[name]`: the unquoted value stops
+      // at the opener, and a callee or indexed name is not a literal.
+      if (match[5] !== undefined && codeOpener.has(normalized[match.index + match[0].length])) continue;
       const value = match[4] ?? match[5] ?? "";
       if (base58Name.test(name) && !publicBase58Name.test(name) && base58Short.test(value)) report("base58-key", index + 1, line);
       if (credentialName.test(name.replace(camelBoundary, "$1_")) && literalCredential(value, match[4] !== undefined)) {
