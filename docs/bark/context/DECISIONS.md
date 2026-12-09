@@ -376,3 +376,21 @@ Source: Charlie, 9 Dec 2026 about 12:30 Europe/Stockholm ("Approve all picks"), 
 | Settled | Approved as settled by T3: #57 relabelled `needs-attention`; the runner labels `ready-to-merge` only when CI fails on nothing but the trunk's known red gates (and keeps a PR `in-progress` while CI runs); bark-recon queue subjects limited to what gate 11 accepts; `bqueue start` in its own systemd scope; rev-bq-03 re-review of runner PR #1; BLOOM #66 and #68 `on-hold`; OpenCode paused until 14 Dec 01:02; #11 and #52 wait for their Fable reviews (P4); payment rail and the DBC fee floor deferred. |
 
 - 2026-12-09 12:30 (Charlie): with no Fable 5.2 usage left this week, new queue items that would run on Fable run on **Opus 5.5 high**; their second reviewer stays Fable (it runs on Opus while the Fable limit lasts, then on Fable). Items already marked Fable-only (P4 re-reviews) still wait for the reset.
+
+## Owner decisions 9 Dec 2026 (afternoon picks K1–K10)
+
+Source: Charlie, 9 Dec 2026 about 14:00 Europe/Stockholm ("I approve all picks"), approving option A of every question in the doc "Bark owner decisions: 9 Dec afternoon" (https://claude.ai/artifact/KRqJ5t6pNUeAka3AZ4TBZE; its Q1–Q10 are K1–K10 here) and its "Settled without you" list. They change no fee code. Mainnet, custody, real funds and the merge rule are unchanged.
+
+| # | Decision |
+| --- | --- |
+| K1 | BLOOM #84 (alpha metrics): the "interested in Bark Pro" opt-in is a separate, purpose-specific record with its own privacy-map row and notice; the alpha waitlist stays access-only. Settled together with legal Q05. |
+| K2 | Meteora DBC under zero Bark fees: the creator takes the whole non-protocol share, shown as "creator fee 0.20% (venue minimum)"; F2's creator default of 0 applies wherever a venue allows it; Bark's share stays 0 (C3). Condition: first read Raydium LaunchLab's real `trade_fee_rate` on devnet (read-only); if it is not higher than DBC's, the question comes back. Configuration only. |
+| K3 | OpenFour (Four.meme's newer product): the same gates as C1. Read-only now; trading only with a pinned authority disclosure on each token, the pause-on-change watcher and the P8 net-receipt preview, after CRITICAL review. |
+| K4 | Four.meme disclosure text (replaces the C1 wording): "Venue admin: a 3-of-7 multisig can upgrade this contract and withdraw the BNB and tokens held by the curve, with no delay." |
+| K5 | No equity, SAFE, convertible or token terms from grants, accelerators or funds for now. Only equity-free programmes, after their terms are verified. |
+| K6 | Equity-free grants: prepare now, apply later. One research item verifies the unreadable terms (Superteam Earn, Solana, BNB) and drafts applications; Charlie applies after the B9 legal answers. |
+| K7 | The legal question pack (BLOOM #85) gets one MiCA question (crypto-asset offers and white papers when users launch tokens) and one AML/KYC/sanctions-screening question before Charlie sends it. |
+| K8 | No RPC-provider sign-ups now. Measure on keyless public endpoints and the Etherscan key first (B7, P9); revisit only if free paths fail. |
+| K9 | bark-recon #48 (exec-01, merged before P4) gets a post-merge Fable review (`rev-fable-exec-01`) after the Fable reset; findings become normal follow-up PRs. |
+| K10 | Reboot for the pending kernel update tonight at a quiet point: T3 stops new starts about 30 minutes before, reboots, and checks that the runner, CI runners and agents are back. |
+| Settled | Approved as settled by T3: the staged `bark-agent` rollout (B1) without stopping the queue; the bark-agent token also covering bark-research; the Etherscan free-plan limits (B3); the rev-bq-03 runner fixes with rev-bq-04 queued; the CI areas-file test fix; fix items for BLOOM #84 and #85. |
