@@ -615,6 +615,109 @@ test("a merge whose resolution drops a recorded protected change fails until the
   passes(f);
 });
 
+test("a dropped merge stays red after later recorded changes and the trunk merge, and a deleted merge row records nothing", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const dropped = /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/;
+  const noParent = /whole:packages\/execution\/: merge [0-9a-f]{40} ends with a protected digest that no parent has/;
+  validRowBranch(f, "side", fork, "side");
+  const sideRows = f.read(changesPath).slice(table.length);
+  validRowBranch(f, "trunk-rows", base, "trunk");
+  const trunkRows = f.read(changesPath).slice(table.length);
+  const resolve = source => () => {
+    f.write(protectedFile, source);
+    f.write(changesPath, table + trunkRows + sideRows);
+  };
+
+  // The branch's update merge keeps its own change and drops the trunk's.
+  // A review-fix commit then records a new digest for the same package, and
+  // the trunk merges the branch: the drop is still in the history (L1).
+  branchAt(f, "update", "side");
+  mergeCommit(f, "trunk-rows", resolve("// synthetic: true; side\n"));
+  fails(f, dropped);
+  f.write(protectedFile, "// synthetic: true; side after a review fix\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic review fix with its row");
+  fails(f, dropped);
+  branchAt(f, "fixed-trunk", "trunk-rows");
+  mergeCommit(f, "update");
+  fails(f, dropped);
+
+  // A merge that keeps the baseline (dropping the side's change) and adds a
+  // row for that digest is red; deleting the row later does not clear it.
+  branchAt(f, "bogus-row", base);
+  mergeCommit(f, "side", () => {
+    f.write(protectedFile, "// synthetic: true\n");
+    f.write(changesPath, table + sideRows + approvalRow(exec, scopeHash(f, exec)));
+  });
+  fails(f, dropped);
+  f.write(changesPath, table + sideRows);
+  f.commit("synthetic deletion of the merge row");
+  fails(f, dropped);
+
+  // Both parents changed and the merge goes back to the baseline content with
+  // its own valid row; once that row is deleted the merge is unrecorded.
+  branchAt(f, "own-row", "trunk-rows");
+  mergeCommit(f, "side", () => {
+    resolve("// synthetic: true\n")();
+    appendRow(f, exec, scopeHash(f, exec));
+  });
+  passes(f);
+  f.write(changesPath, table + trunkRows + sideRows);
+  f.commit("synthetic deletion of the merge row");
+  fails(f, noParent);
+
+  // The merge resolves to the side's older recorded digest (S9): no parent
+  // has it, and the carried row of the older commit is no record of the merge.
+  branchAt(f, "side-later", "side");
+  f.write(protectedFile, "// synthetic: true; side later\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic later side change with its row");
+  const sideLaterRows = f.read(changesPath).slice(table.length);
+  branchAt(f, "older-side", "trunk-rows");
+  mergeCommit(f, "side-later", () => {
+    f.write(protectedFile, "// synthetic: true; side\n");
+    f.write(changesPath, table + trunkRows + sideLaterRows);
+  });
+  fails(f, noParent);
+});
+
+test("a merge whose resolution drops a recorded change of a protected region fails", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const edit = (name, start, value) => {
+    branchAt(f, name, start);
+    f.write(file, initial.replace("return 1", "return " + value));
+    appendRow(f, "pinned", regionHash(f.root, f.region));
+    f.commit("synthetic region change with its row");
+    return f.read(changesPath).slice(table.length);
+  };
+  const sideRows = edit("region-side", fork, 5);
+  const trunkRows = edit("region-trunk", base, 4);
+  passes(f);
+  const resolve = value => () => {
+    f.write(file, initial.replace("return 1", "return " + value));
+    f.write(changesPath, table + trunkRows + sideRows);
+  };
+  branchAt(f, "region-keep-trunk", "region-trunk");
+  mergeCommit(f, "region-side", resolve(4));
+  fails(f, /pinned: merge [0-9a-f]{40} drops a protected change of one parent/);
+  branchAt(f, "region-baseline", "region-trunk");
+  mergeCommit(f, "region-side", resolve(1));
+  fails(f, /pinned: merge [0-9a-f]{40} ends with a protected digest that no parent has/);
+});
+
+test("an import of unrelated histories that keeps one side's copy of a protected path fails", t => {
+  const f = gitFixture(t);
+  const source = f.git("rev-parse", "HEAD");
+  f.git("checkout", "--quiet", "--orphan", "host");
+  f.git("rm", "-r", "--quiet", "--force", ".");
+  f.write(protectedFile, "// synthetic: true; host copy\n");
+  f.commit("synthetic host root with its own copy");
+  mergeCommit(f, source, () => f.write(protectedFile, "// synthetic: true\n"), "--allow-unrelated-histories");
+  fails(f, /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/);
+});
+
 test("a clean merge of disjoint recorded changes reports only its unrecorded digest, which a later recorded change clears", t => {
   const f = gitFixture(t);
   const trunk = f.git("symbolic-ref", "--short", "HEAD");
