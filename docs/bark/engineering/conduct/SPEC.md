@@ -88,7 +88,7 @@ Rests on B11 (8 Dec evening) and 6 Dec #18. Missing evidence never implies safet
   2. neither lists the other (directly or through a chain) in `derivedFrom`;
   3. they are not both `reporter-supplied` by the same reporter or by linked reporter accounts;
   4. they are not two captures of the same underlying post, link or transaction (two screenshots of one message are one item).
-  5. they do not belong to the same **ground proof**. When a ground's test needs several records together (L8's two or more posts at one person, L9's repeated content, L10's records from several accounts, L11's duplicate reports), all the records that together meet the test count as **one** item. A lasting penalty needs a second item that is independent of that one under rules 1 to 4 and that a reviewer verifies against the same ground's test on its own (for harassment: a separate set of posts at a separate time, not a third post in the same thread). (B11: a lasting penalty needs more than a protective action, so one proof split into parts must not reach the lasting bar.)
+  5. they do not belong to the same **ground proof**. When a ground's test needs several records together, all the records that together meet the test count as **one** item. This covers every "plus" or "both" test in the table: L1's link plus the reviewer capture of where it leads, L2's and L3's post plus Bark's role record, L4's post plus the proof of payment, L5's claim plus the observed data that contradicts it. It also covers the multi-record tests: L8's two or more posts at one person, L9's repeated content, L10's records from several accounts, L11's duplicate reports. The parts of one ground proof are one item even when each part has its own digest (CE-S1) and a different `source` (CE-S2). A lasting penalty needs a second item that is independent of that one under rules 1 to 4 and that a reviewer verifies against the same ground's test on its own (for harassment: a separate set of posts at a separate time, not a third post in the same thread). (B11: a lasting penalty needs more than a protective action, so one proof split into parts must not reach the lasting bar.)
   Who must verify each of the two items is Q-C1.
 - **CE-S7.** Trading facts never count toward the level (CE-I1).
 
@@ -125,6 +125,14 @@ Tests the later code item must ship (written as test-only checks by a session th
 | T-I4 positive control | The same early whale **plus** one reviewer-verified phishing link it posted: protective action allowed. (Trading facts neither cause nor excuse misconduct.) |
 | T-I5 heuristics | No `abuse.ts` reason and no `lookalike.ts` match, alone or combined with trading facts, raises a case level. |
 | T-I6 native controls | `checkPlannerOptions` still throws for every enabled control after Q04 is recorded answered in the register. |
+
+The same test-only session also ships these B11 threshold checks (CE-S6 rule 5, CE-S8, CE-S9):
+
+| Test | What it checks |
+| --- | --- |
+| T-B1 fixture | One phishing link plus its reviewer capture (L1), both verified: the case reaches `reviewer-verified`, never `independently-corroborated`. Hiding the link is allowed; a posting ban or delisting is refused. |
+| T-B2 fixture | One undisclosed promotional post plus its on-chain proof of payment (L4), both verified: the case reaches `reviewer-verified`, never `independently-corroborated`. The label and warning are allowed; a posting ban or delisting is refused. |
+| T-B3 positive control | The T-B1 case plus a second, separately posted phishing link with its own capture, verified on its own and independent under CE-S6 rules 1 to 4: the case reaches `independently-corroborated` and a lasting penalty is allowed (subject to Q-C1 and Q-C3). |
 
 ## 5. Effects on a token or launch page, and who sees what
 
@@ -165,7 +173,7 @@ Suggested items (one draft PR each, Charlie merges each):
 | --- | --- | --- |
 | ce-01 | Grounds (CE-G1-G4), wire enums, generated docs. | STANDARD, Opus. |
 | ce-02 | Evidence items, corroboration levels, B11 thresholds, CE-I1-I4, replay compatibility (CE-R3). | CRITICAL (security and authority), two fresh reviewers from different Claude models (8 Dec evening C). |
-| ce-02t | Test-only checks T-I1 to T-I6, written by a session that did not write ce-02. | Same review as ce-02. |
+| ce-02t | Test-only checks T-I1 to T-I6 and T-B1 to T-B3, written by a session that did not write ce-02. | Same review as ce-02. |
 | ce-03 | Token and launch effects (CE-E1-E6), delist reason `conduct`. | CRITICAL; Fable if Q-C4 (a) is chosen, because blocking buys touches the execution path. |
 | ce-04 | HTTP routes for verifying evidence and applying effects. | CRITICAL (auth path). |
 | ce-05 | Creator and reporter notices. Check overlap with `spec-alerts-first-party` first. | STANDARD. |
