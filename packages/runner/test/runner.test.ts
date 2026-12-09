@@ -82,6 +82,19 @@ test("the store appends, reloads and preserves bigints", async (t) => {
     assert.deepEqual(fetchEvidence({ historyGaps: [
       { signature: "s", slot: 1, reason: "fetch-expired", message: "provider secret text", stack: "trace" },
     ] }, source), [{ source, signature: "s", slot: 1, reason: "fetch-expired" }]);
+    // Boundaries: slot 0 and attempts 0 are valid; a non-integer or past-safe-range number is not.
+    assert.deepEqual(fetchEvidence({ historyGaps: [
+      { signature: "z", slot: 0, reason: "fetch-expired", attempts: 0 },
+    ] }, source), [{ source, signature: "z", slot: 0, reason: "fetch-expired", attempts: 0 }]);
+    const boundaryRows: unknown[] = [
+      { slot: Number.MAX_SAFE_INTEGER + 1, reason: "fetch-unavailable" },
+      { slot: Number.NaN, reason: "fetch-unavailable" },
+      { slot: 5, reason: "fetch-unavailable", attempts: Number.MAX_SAFE_INTEGER + 1 },
+      { slot: 5, reason: "fetch-unavailable", signature: null },
+    ];
+    boundaryRows.forEach((row, index) => {
+      assert.deepEqual(fetchEvidence({ historyGaps: [row] }, source), [unknown], `boundary row ${index}`);
+    });
   });
 
   await t.test("F7: a fetch-unresolved journal reason is downgraded to an unknown fetch gap", () => {
