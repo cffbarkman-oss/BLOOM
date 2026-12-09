@@ -344,6 +344,26 @@
       "host": "www.w3.org",
       "reason": "W3C accessibility and web standards citations in frontier designs",
       "namedIn": "docs/frontier-source-register.md"
+    },
+    {
+      "host": "evil.example",
+      "reason": "Reserved example host used as a hostile-origin case in review findings; owner 9 Dec A3 (bark-recon #14) waiver.",
+      "namedIn": "docs/review/CLAUDE-community-intel.md"
+    },
+    {
+      "host": "api.jup.ag`",
+      "reason": "Host as the parser reads it with a trailing backtick from review finding evidence; owner 9 Dec A3 (bark-recon #14) waiver. Quirk entry: ci-urls-host-parse fixes the parser and removes it.",
+      "namedIn": "docs/review/CLAUDE-decoders.md"
+    },
+    {
+      "host": "api.mainnet-beta.solana.com`",
+      "reason": "Host as the parser reads it with a trailing backtick from review finding evidence; owner 9 Dec A3 (bark-recon #14) waiver. Quirk entry: ci-urls-host-parse fixes the parser and removes it.",
+      "namedIn": "docs/review/CLAUDE-money-ledger.md"
+    },
+    {
+      "host": "127.0.0.1:",
+      "reason": "Loopback host as the parser reads it with a trailing colon from review finding evidence; owner 9 Dec A3 (bark-recon #14) waiver. Quirk entry: ci-urls-host-parse fixes the parser and removes it.",
+      "namedIn": "docs/review/CLAUDE-programs.md"
     }
   ]
 }
