@@ -471,7 +471,9 @@ export function appendOnlyRowErrors(root, base, markdown) {
     return rows;
   };
   const errors = [];
-  const judged = new Set();
+  // Plain arrays, not new collections: the privacy data map pins this
+  // script's allocations, and a register has a few hundred rows at most.
+  const judged = [];
   // `side` is null for the register under review, else a merged side's commit.
   const judge = (tip, rows, side) => {
     const bases = registerGit(root, ["merge-base", "--all", tip, base], undefined, [0, 1])
@@ -481,19 +483,19 @@ export function appendOnlyRowErrors(root, base, markdown) {
     // side between the merge bases and `tip`, each judged once on its own.
     const carriedRows = () => {
       if (carried) return carried;
-      carried = new Set();
+      carried = [];
       const path = registerGit(root, ["rev-list", "--ancestry-path", "--parents", tip, "--not", ...bases])
         .toString("ascii").trim().split("\n").filter(Boolean).map(line => line.split(" "));
-      const inside = new Set([...bases, ...path.map(([commit]) => commit)]);
+      const inside = [...bases, ...path.map(([commit]) => commit)];
       for (const [, ...parents] of path) {
         if (parents.length < 2) continue;
-        for (const parent of parents.filter(parent => !inside.has(parent))) {
+        for (const parent of parents.filter(parent => !inside.includes(parent))) {
           const sideRows = rowsAt(parent);
-          if (!judged.has(parent)) {
-            judged.add(parent);
+          if (!judged.includes(parent)) {
+            judged.push(parent);
             judge(parent, sideRows, parent);
           }
-          for (const row of sideRows) carried.add(row);
+          carried.push(...sideRows);
         }
       }
       return carried;
@@ -512,9 +514,8 @@ export function appendOnlyRowErrors(root, base, markdown) {
         if (moved !== undefined) errors.push(label + " was moved out of its order: " + moved);
       }
       if (missing.length || moved !== undefined) continue;
-      const kept = new Set(baseRows);
-      const early = rows.slice(0, last).filter(row => !kept.has(row));
-      for (const row of early.length ? early.filter(row => !carriedRows().has(row)) : []) {
+      const early = rows.slice(0, last).filter(row => !baseRows.includes(row));
+      for (const row of early.length ? early.filter(row => !carriedRows().includes(row)) : []) {
         errors.push("protected change row was inserted before the last row of merge base " + mergeBase +
           " instead of appended" + (side === null ? "" : " (in merged side " + side + ")") + ": " + row);
       }
