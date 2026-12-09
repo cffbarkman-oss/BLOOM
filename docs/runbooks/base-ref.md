@@ -29,7 +29,7 @@ the changelog check, which should stay on `origin/main`.
 ## Commands
 
 ```sh
-# Full gate list, with commit scope measured from the trunk
+# All gates in order, with commit scope measured from the trunk
 BARK_COMMIT_SCOPE_BASE=origin/frontier/round3b-2026-12 npm run check
 
 # Commit scope alone, optionally with the queue's areas file
@@ -44,6 +44,18 @@ BARK_BASE_REF=origin/main node scripts/gen-api-changelog.mjs --check
 
 # Secret scan: CI's base, unchanged (see the secret-scan runbook before narrowing it)
 node scripts/secret-scan.mjs --check
+```
+
+`npm run check` (check-all) stops at the first red gate and runs nothing
+after it. Commit scope runs before protected-regions, so the first command
+covers it. On the trunk, protected-regions is red until its known line is
+cleared (PR #52), so that run never reaches audit-status or the gates after
+it. While it is red, also run the later gates on their own. `--from
+audit-status` starts at audit-status, so it skips the gates before it,
+which the first run already covered up to protected-regions:
+
+```sh
+BARK_COMMIT_SCOPE_BASE=origin/frontier/round3b-2026-12 node scripts/check-all.mjs --from audit-status
 ```
 
 Without `BARK_COMMIT_SCOPE_AREAS_FILE` the commit-scope gate prints a
@@ -96,8 +108,11 @@ the first parent, as described in the next section.
 | `review(<id>): <text>` | Review report | `<id>` |
 | `fix(review-<id>): <text>` | Fix made in response to a review | `<id>` (lowercase letters, digits and hyphens) |
 | `ci(<id>): <text>` | CI, workflow or docs change owned by a queue item | `<id>` |
-| `ci: <text>` (no parentheses) | CI change that names no item | none |
 
+- A bare `ci: <text>` subject (no parentheses) is not in the table. It is
+  accepted only when no areas file is in use. Once one is in use, which is
+  always the case in CI, the gate rejects it because it names no queue
+  item. Use `ci(<id>): <text>` instead.
 - A merge commit (two or more parents, including GitHub's pull request
   merge commit) is not classified by this rule.
 - Any other subject fails classification. For example `docs(<id>): …`
