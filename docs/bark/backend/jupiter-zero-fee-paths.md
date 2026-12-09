@@ -11,7 +11,7 @@ Same-model review only; not an audit; nothing here is cleared for real funds.
 | Source | What it gives | Read on |
 | --- | --- | --- |
 | https://developers.jup.ag/docs/swap/build | Router `/build`: Metis only; "Jupiter does not charge swap fees on `/build`"; `platformFeeBps` default `0`; `feeAccount`; `slippageBps` default 50; `blockhashSlotsToExpiry` default 150; "`/build` transactions cannot use `/execute`"; Router vs Meta-Aggregator table | 2026-12-09 |
-| https://developers.jup.ag/docs/swap/order-and-execute | Meta-Aggregator `/order` + `/execute`; platform-fee schedule; total `feeBps` vs `platformFee.feeBps`; referral rules and fallback; `/order` and `/execute` error codes; routing impact matrix; validity (`lastValidBlockHeight`, `expireAt`) | 2026-12-09 |
+| https://developers.jup.ag/docs/swap/order-and-execute | Meta-Aggregator `/order` + `/execute`; platform-fee schedule; total `feeBps` vs `platformFee.feeBps`; fee-mint priority (SOL, then stablecoins, LSTs, bluechips, others); referral rules and fallback; `/order` and `/execute` error codes; routing impact matrix; validity (`lastValidBlockHeight`, `expireAt`) | 2026-12-09 |
 | https://developers.jup.ag/docs/api-reference/swap/order | `/order` response schema: `otherAmountThreshold`, `signatureFeeLamports`, `prioritizationFeeLamports` ("includes priority fees and tips"), `rentFeeLamports`, the three `*Payer` fields, `gasless`, `platformFee`; `slippageBps` 0-10000; route steps carry no LP-fee field | 2026-12-09 |
 | https://developers.jup.ag/docs/swap/advanced/gasless | Gasless paths; recoup raises total `feeBps`; opt-out check `signatureFeePayer == taker` | 2026-12-09 |
 | https://developers.jup.ag/docs/transaction/submit | `/submit` needs a Jupiter tip of at least 0.001 SOL; the tip is flat | 2026-12-09 |
@@ -46,7 +46,7 @@ Path R is Metis only. It never uses `/execute`, so it has no `requestId`.
 | Fee component | Value on Path M | Source / rule |
 | --- | --- | --- |
 | Bark fee | **0**. Bark **never sends `referralAccount` or `referralFee`**. | 8 Dec F1 (B), F2 |
-| Jupiter platform fee | Per Jupiter's schedule, from the response: `platformFee.feeBps`, `platformFee.amount`, `feeMint`. Schedule today: 0 (JUP buys, pegged pairs), 2 (SOL-stable), 5 (LST-stable), 10 (everything else), **50 for tokens under 24 hours old**. It is a venue fee from Bark's view. | 8 Dec F2 (disclosed, not zeroed) |
+| Jupiter platform fee | Per Jupiter's schedule, from the response: `platformFee.feeBps`, `platformFee.amount`, `feeMint`. Schedule today: 0 (JUP buys, pegged pairs), 2 (SOL-stable), 5 (LST-stable), 10 (everything else), **50 for tokens under 24 hours old**. The fee token follows Jupiter's fee-mint priority (SOL first), so on a SOL buy it is the input mint and on a SOL sell it is the output mint. It is a venue fee from Bark's view. | 8 Dec F2 (disclosed, not zeroed) |
 | Gasless recoup | Top-level `feeBps` minus `platformFee.feeBps`. Present when Jupiter or a market maker pays gas and recoups it from the swap. | Jupiter order and gasless pages; 8 Dec F2 |
 | Pool / LP fees | Inside the quoted `outAmount`, not itemised (same as Path R) | 8 Dec F2, F5 |
 | Network fees and rent | `signatureFeeLamports`, `prioritizationFeeLamports` (includes Jito/Nozomi tips), `rentFeeLamports`. Each counts as a user cost **only** when its `*Payer` field equals the taker. | Jupiter order API reference |
@@ -71,7 +71,7 @@ Rule C3 (VISION "missing evidence never implies safety"; 8 Dec F5): an unknown i
 
 Rule C4 (8 Dec N7; Jupiter order API reference): both requests carry the user's own `slippageBps`, capped at 10,000. Bark does not let `/order` pick its own slippage for this comparison. This puts `/order` in `mode: "manual"`. The routing impact matrix lists no router that `slippageBps` disables (**unverified** beyond the published matrix).
 
-Rule C5 (VISION "missing evidence never implies safety"; 8 Dec F5; a test rule, not a new decision): before Path M is ever offered, a synthetic fixture test and later a recorded quote check confirm how `outAmount` relates to `platformFee.amount` for input-mint and output-mint fees. Until that is confirmed, the adapter computes `OUT_M` conservatively: if `feeMint` is the output mint and Jupiter's docs cannot show `outAmount` is net, subtract `platformFee.amount` once more (overstate cost).
+Rule C5 (VISION "missing evidence never implies safety"; 8 Dec F5; a test rule, not a new decision): before Path M is ever offered, a synthetic fixture test and later a recorded quote check confirm how `outAmount` relates to `platformFee.amount` for input-mint and output-mint fees. Until that is confirmed, the adapter computes `OUT_M` conservatively: if `feeMint` is the output mint and Jupiter's docs cannot show `outAmount` is net, subtract `platformFee.amount` once more from both `OUT_M` and `MIN_M` (overstate cost). For a fee in the input mint (SOL on a SOL buy), the same check confirms that the fee comes out of `amount`, so the user's debit stays `amount` and `outAmount` is the output of the smaller routed input; no extra subtraction applies (**unverified** until that check passes).
 
 Rule C6 (8 Dec B3, "with the fee shown"): when Path M is offered, the consent screen shows its Jupiter platform fee (bps and amount in `feeMint`), any gasless recoup as its own row, and the net difference versus Path R ("you receive about N more after Jupiter's fee"). Path R stays visible and stays the default selection.
 
@@ -81,35 +81,48 @@ Rule C7 (6 Dec #7, 8 Dec B2): switching paths, or a new comparison after a stale
 
 All numbers below are **synthetic**, chosen for easy arithmetic. They are not quotes, not observations, and not fee decisions. Units are shown as whole tokens and SOL for reading; the implementation works in atomic units (integers).
 
+On a SOL buy, Jupiter takes its fee in SOL, the input mint (fee-mint priority, SOL first). S1 and S2 follow that: the fee comes out of the 1 SOL input, the user's debit stays 1 SOL, and `outAmount` is the output of the smaller routed input (C5, input-mint case). On a SOL sell the fee is in SOL, the output mint, so C5's conservative subtraction applies (S4).
+
 **Example S1 (synthetic). Buy a token under 24 hours old with 1 SOL. Path R wins.**
 
 | | Path R | Path M |
 | --- | --- | --- |
-| Route output before Jupiter fee | 1,000,000 TKN | 1,002,000 TKN |
-| Jupiter platform fee | 0 | 50 bps = 5,010 TKN |
-| `OUT_P` | 1,000,000 | 996,990 |
+| Jupiter platform fee (`feeMint` = SOL, the input mint) | 0 | 50 bps = 0.005 SOL |
+| SOL routed after the fee | 1 SOL | 0.995 SOL |
+| Route rate (TKN per SOL routed) | 1,000,000 | 1,003,000 |
+| `OUT_P` (`outAmount`) | 1,000,000 TKN | 997,985 TKN |
 | User lamports: signature 0.000005 + priority 0.0001 + rent 0.002 | 0.002105 SOL | 0.002105 SOL |
 | `cost(SOL_P)` at Path R's rate (1,000,000 TKN per SOL) | 2,105 TKN | 2,105 TKN |
-| `NET_P` | **997,895** | 994,885 |
+| `NET_P` | **997,895** | 995,880 |
 
-Path M's route is better before its fee, but worse after it. Bark shows Path R only.
+Path M's route rate is 0.3% better, but its 0.5% fee is larger. Bark shows Path R only.
 
 **Example S2 (synthetic). Buy an older token with 1 SOL, slippage 100 bps. Path M is offered.**
 
 | | Path R | Path M |
 | --- | --- | --- |
-| Route output before Jupiter fee | 1,000,000 TKN | 1,010,000 TKN |
-| Jupiter platform fee | 0 | 10 bps = 1,010 TKN |
-| `OUT_P` | 1,000,000 | 1,008,990 |
-| `MIN_P` (100 bps slippage) | 990,000 | 998,900 |
+| Jupiter platform fee (`feeMint` = SOL, the input mint) | 0 | 10 bps = 0.001 SOL |
+| SOL routed after the fee | 1 SOL | 0.999 SOL |
+| Route rate (TKN per SOL routed) | 1,000,000 | 1,010,000 |
+| `OUT_P` (`outAmount`) | 1,000,000 TKN | 1,008,990 TKN |
+| `MIN_P` (`otherAmountThreshold`, 100 bps slippage, rounded down) | 990,000 | 998,900 |
 | `cost(SOL_P)` | 2,105 TKN | 2,105 TKN |
 | `NET_P` / `NETMIN_P` | 997,895 / 987,895 | **1,006,885 / 996,795** |
 
-Both conditions of C2 hold. Bark shows Path R as the default and offers Path M beside it: "Jupiter fee 0.10% (1,010 TKN). You receive about 8,990 TKN more after this fee." The user picks.
+Both conditions of C2 hold. Bark shows Path R as the default and offers Path M beside it: "Jupiter fee 0.10% (0.001 SOL). You receive about 8,990 TKN more after this fee." The user picks.
 
 **Example S3 (synthetic). Sell 1,000,000 TKN for SOL; Path M's response has no `platformFee`.**
 
 Path R: `OUT_R` 0.9900 SOL, user lamports 0.000105 SOL, `NET_R` 0.989895 SOL. Path M: `outAmount` 0.9950 SOL, `feeBps` 10, but `platformFee` is absent. Under C3 the fee split is unknown, so Path M is **not** offered, even though its headline number is higher. Bark shows Path R only.
+
+**Example S4 (synthetic). Sell 1,000,000 TKN of an older token for SOL, slippage 100 bps; fee in the output mint (C5).**
+
+Path R: `OUT_R` 0.990000 SOL, `MIN_R` 0.980100, user lamports 0.000105 SOL, so `NET_R` 0.989895 and `NETMIN_R` 0.979995. Path M response: `outAmount` 0.990500 SOL, `otherAmountThreshold` 0.980595, `platformFee` 10 bps = 0.000991 SOL, `feeMint` = SOL (the output mint), user lamports 0.000105 SOL. The output is SOL, so no conversion.
+
+| Path M under | `OUT_M` / `MIN_M` | `NET_M` / `NETMIN_M` | Result |
+| --- | --- | --- | --- |
+| (a) C5 not yet confirmed: subtract 0.000991 once more | 0.989509 / 0.979604 | 0.989404 / 0.979499 | `NET_M` < `NET_R`: Path M **not** offered |
+| (b) C5 confirmed that `outAmount` is net | 0.990500 / 0.980595 | **0.990395 / 0.980490** | Both C2 conditions hold: offered, "Jupiter fee 0.10% (0.000991 SOL). You receive about 0.0005 SOL more after this fee." |
 
 ## 2. Disclosure inputs for the consent screen
 
@@ -203,7 +216,7 @@ Current code, as read at bark-recon `09031a4f` (local `origin/main`, not fetched
 
 Proposed checks (synthetic only, test profile):
 
-- S1, S2 and S3 above as fixtures: R wins; M offered with fee shown; M refused on a missing field.
+- S1 to S4 above as fixtures: R wins with an input-mint (SOL) fee; M offered with the fee shown; M refused on a missing field; an output-mint (SOL) fee refused under C5's conservative rule (S4 a) and offered only once C5 is confirmed (S4 b).
 - A tie gives Path R. A missing `requestId`, expiry, `platformFee` or payer field each refuses Path M.
 - A Path M fixture with `referralAccount` set is refused under the zero profile (J1).
 - A gasless fixture (`feeBps` 12, `platformFee.feeBps` 5) shows a recoup row of 7 bps and counts it in `NET_M`.
