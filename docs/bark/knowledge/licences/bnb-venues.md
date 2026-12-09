@@ -3,8 +3,8 @@
 - **Status:** docs only. Research register, not a legal clearance, not a legal opinion, and not an outside audit. Same-model research for owner review (DECISIONS 9 Dec 2026 morning C7).
 - **Access date:** 2026-12-09 (UTC) for every fact unless a row says otherwise.
 - **Chains:** 56 = BNB Smart Chain mainnet. 97 = BSC testnet.
-- **Source of the facts:** the research report `res-bnb-licence-artefacts` (2026-12-09, sections 1–9 and Appendix A). That report used public reads only: Sourcify v2, npm registry, GitHub REST, raw GitHub files, official docs pages and public ENS pages. Its source-bundle hashes and npm integrity values are copied from it. The licence-file hashes in §0 were fetched and hashed for this register on 2026-12-09.
-- **Predecessor:** the dossier `res-bnb-venue-dossiers` (commit `d1d1ce5a`). Where this register differs from the dossier, the register is right and the corrections are listed in §4.
+- **Source of the facts:** the research report `res-bnb-licence-artefacts` (2026-12-09, sections 1–9 and Appendix A). That report used public reads only: Sourcify v2, npm registry, GitHub REST, raw GitHub files, official docs pages and public ENS pages. Its source-bundle hashes and npm integrity values are copied from it. The licence-file hashes in §0 were fetched and hashed for this register on 2026-12-09. Every source ID used in the tables is defined in §12 with its endpoint pattern and access date.
+- **Predecessor:** the dossier `res-bnb-venue-dossiers` (commit `d1d1ce5a`). Where this register differs from the dossier, the register is right and the corrections are listed in §8.
 - **Binding rules:**
   - 6 Dec #6 and #11: licence clearance first; record the licence and an artefact hash before any copy; factual references with attribution.
   - 8 Dec evening B9: legal answers gate public release, not private research. The Meteora invocation answer gates the devnet rehearsal (R1–R5).
@@ -29,14 +29,14 @@
 | Clanker v5 | Allowed, subject to the legal confirmation of invocation (R1, B9) | MIT files only | Blocked as a unit (BUSL-1.1 and UNLICENSED files in the deployed source) | N1, D13 |
 | Four.meme | Read-only only. Trading is not cleared (P8, C1) | MIT lite ABIs and interfaces, with attribution | Blocked (closed implementation) | D3 |
 | Uniswap v4 | Allowed, subject to the legal confirmation of invocation (R1) | MIT periphery files; v4-sdk MIT | Blocked for BUSL-1.1, GPL and AGPL files | D15, N2, N3, N5 |
-| PancakeSwap v2 | Allowed (mainnet and testnet factory and router) | Factual ABIs from Sourcify | Blocked: core licence unknown (D1); periphery GPL-3.0 | D1, D14 |
-| PancakeSwap Infinity | Allowed. GPL and AGPL files are invoke-only (P7) | Factual ABIs from Sourcify | Blocked: GPL-2.0, GPL-3.0 and AGPL files | D4 (restated as N4) |
+| PancakeSwap v2 | Pending L4 (mainnet factory and router; testnet router not in Sourcify, D14) | Pending L4. The posture key allows reference for MIT files only, and the verified factory has no licence | Blocked: core licence unknown (D1); periphery GPL-3.0 | D1, D14, L4 |
+| PancakeSwap Infinity | Pending L3. GPL and AGPL files are invoke-only (P7) | Pending L3. The posture key allows reference for MIT files only | Blocked: GPL-2.0, GPL-3.0 and AGPL files | D4 (restated as N4), L3 |
 
 ### Repository licence files (fetched 2026-12-09)
 
 | Licence file | URL (raw GitHub) | Result | What it says | sha256 of the fetched file |
 | --- | --- | --- | --- | --- |
-| Uniswap v4-core `licenses/BUSL_LICENSE` | `https://raw.githubusercontent.com/Uniswap/v4-core/main/licenses/BUSL_LICENSE` | HTTP 200, 4,392 bytes | BUSL-1.1. Licensor Universal Navigation Inc. Additional Use Grant: "Any uses listed and defined at `v4-core-license-grants.uniswap.eth`". Change Date: the earlier of 2027-06-15 or the date at `v4-core-license-date.uniswap.eth`. Change License: MIT. Non-production use is permitted without a grant. | `cd5241d8e1afe7098fa0f21059f7153348fdd25dbae5a8383a5f1dd2eb590321` |
+| Uniswap v4-core `licenses/BUSL_LICENSE` | `https://raw.githubusercontent.com/Uniswap/v4-core/main/licenses/BUSL_LICENSE` | HTTP 200, 4,392 bytes | BUSL-1.1. Licensor Universal Navigation Inc. Additional Use Grant: "Any uses listed and defined at `v4-core-license-grants.uniswap.eth`". Change Date: the earlier of 2027-06-15 or the date at `v4-core-license-date.uniswap.eth`. Also effective on the fourth anniversary of the first publicly available distribution of a specific version, whichever comes first; the Change Date may differ for each version (file lines 18–19, 29, 33). Change License: MIT. Non-production use is permitted without a grant. | `cd5241d8e1afe7098fa0f21059f7153348fdd25dbae5a8383a5f1dd2eb590321` |
 | Uniswap v4-periphery `LICENSE` | `https://raw.githubusercontent.com/Uniswap/v4-periphery/main/LICENSE` | HTTP 200, 1,074 bytes | MIT, "Copyright 2023 Universal Navigation Inc." | `66eb4bd7506d0a33cc953ed77c1fee2fe6a34d8c0ac40d4e852e6bfbf754f80e` |
 | Uniswap universal-router `LICENSE` | `https://raw.githubusercontent.com/Uniswap/universal-router/main/LICENSE` | HTTP 200, 35,149 bytes | GPL-3.0 full text | `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986` |
 | Uniswap permit2 `LICENSE` | `https://raw.githubusercontent.com/Uniswap/permit2/main/LICENSE` | HTTP 200, 1,069 bytes | MIT, "Copyright (c) 2022 Uniswap Labs" | `e0e163f93b3c53b5af417ba2395506ecc7c043b50481a15017f3a6b0875a5e78` |
@@ -58,7 +58,7 @@ Other repository facts (report §3–§5, GitHub API and raw reads on 2026-12-09
 
 ## 1. Clanker v5 (BNB, chain 56)
 
-Deployed addresses are from the report's Appendix A. Five of the eleven addresses were also re-read on 2026-12-09 from `docs.clanker.world/references/deployed-contracts.md`. The other six were checked on Sourcify only.
+Deployed addresses are from the report's Appendix A. Five of the eleven addresses (factory, hook, FeeEscrow, Dividend Implementation, Launch Buy Adapter) were also re-read on 2026-12-09 from `docs.clanker.world/references/deployed-contracts.md`. The other six were checked on Sourcify only.
 
 | Contract | Address | Sourcify matchId · verifiedAt (match type) | SPDX per file in verified source (files) | Source-bundle sha256 | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ BUSL-1.1 paths in the factory and hook: `lib/v4-core/src/libraries/CurrencyReser
 
 Posture: invoke, and SDK use under the MIT `license` field only. Reference allowed after legal review (L5). The tarball has no LICENSE file, so the MIT claim rests on package.json alone.
 
-**Posture summary (Clanker):** invoke allowed, subject to R1/B9. ABI reference allowed for MIT files. Copy as a unit is blocked: six deployed contracts carry BUSL-1.1 or UNLICENSED files. The dossier's "copy code ✔" is corrected (§4, N1).
+**Posture summary (Clanker):** invoke allowed, subject to R1/B9. ABI reference allowed for MIT files. Copy as a unit is blocked: six deployed contracts carry BUSL-1.1 or UNLICENSED files. The dossier's "copy code ✔" is corrected (§8, N1).
 
 ---
 
@@ -134,12 +134,12 @@ Posture: invoke, and SDK use under the MIT `license` field only. Reference allow
 | Factory (testnet, chain 97) | `0x6725F303b657a9451d8BA641348b6761A6CC7a17` | 31336867 · 2026-06-07T15:58:16Z (exact_match) | None (11 files) | `fef8711e87e685496c68cd3cf1af97af595bc890bfa65ab3625188f5b1cd06cd` | Invoke (rehearsal, P6). |
 | Router (testnet, chain 97) | `0xD99D1c33F9fC3444f8101754aBC46c52416550D1` | Not in Sourcify (chain 97) | — | none | **Unknown** (D14). |
 
-- **Core and periphery repositories:** the core repositories return 404 (§0). The periphery repository is GPL-3.0 (§0). The npm `pancakeswap-sdk` and `@pancakeswap/sdk` packages are MIT. Neither is the core.
+- **Core and periphery repositories:** the core repositories return 404 (§0). The periphery repository is GPL-3.0 (§0). The npm `pancake-swap-sdk@2.4.0` (MIT, no `gitHead`) and `@pancakeswap/sdk@5.9.4` (MIT, no `gitHead`) packages are MIT. Neither is the core.
 - **D1, core licence: still unknown.** The verified factory has no SPDX header. The official core repositories are 404, and the `pancakeswap` org listing has no v2 core repository.
 - **Rejected as evidence (N6):** `@pancakeswap-libs/pancake-swap-core@0.1.0` (npm) declares GPL-3.0-or-later with `gitHead` `1560df066029960e5caacff5082b014d5579d9c9` and `dist.integrity` `sha512-2jYiD1Ec3xAbP4JTa/Ozylx0xI4VwC7diCm5ak4AtGrIRhfRLSanaZSQdVpLigUnIFszma/4nVWtt3cup4Poxw==` (report: recomputed, match). It is a **different code version**. Its pair uses a 0.2% fee formula, and the deployed BSC pair uses 0.25% (verified flat file, lines 437–438). It is not evidence for the deployed core and must not be cited as clearance.
 - The dossier's "testnet factory exact_match" is confirmed. Its "testnet router unverified" is now "not in Sourcify (chain 97)".
 
-**Posture summary (PancakeSwap v2):** invoke allowed (mainnet and testnet factory and router). Factual ABI reference allowed (6 Dec #11). Core copy blocked (D1). Periphery copy blocked (GPL-3.0, P7).
+**Posture summary (PancakeSwap v2):** invoke pending L4 (mainnet factory and router; the testnet router is not in Sourcify, D14). ABI reference pending L4: the posture key allows reference for MIT files only, and the verified factory has no licence. Core copy blocked (D1). Periphery copy blocked (GPL-3.0, P7).
 
 ---
 
@@ -162,7 +162,7 @@ Posture: invoke, and SDK use under the MIT `license` field only. Reference allow
 - **Config:** `script/config/bsc-mainnet.json` in `infinity-periphery-bsc-base` (raw, 2026-12-09) lists the Pancake Permit2 address as key `permit2`.
 - **SDK:** `@pancakeswap/infinity-sdk@2.0.0` is MIT on npm, but has no `repository` field and no `gitHead`. Provenance is **unverified** (N8). Do not use it until a source repository is identified. `@pancakeswap/v3-sdk@3.10.4` is MIT on npm, with no repository field. Not used by the current plan.
 
-**Posture summary (Infinity):** invoke allowed for the Vault and the pool managers. GPL and AGPL files are never copied (P7). Factual ABI reference allowed. The Infinity Universal Router's deployed source is **not** GPL-2.0-only (N4). Treat it as invoke-only.
+**Posture summary (Infinity):** invoke pending L3 for the Vault and the pool managers. P7 makes these venues invoke-only; L3 asks whether that is acceptable under O7. ABI reference pending L3: the posture key allows reference for MIT files only. GPL and AGPL files are never copied (P7). The Infinity Universal Router's deployed source is **not** GPL-2.0-only (N4). Treat it as invoke-only, pending L3.
 
 ---
 
@@ -173,8 +173,8 @@ Posture: invoke, and SDK use under the MIT `license` field only. Reference allow
 | Clanker v5 | Allowed (B9/R1 invocation confirmation) | MIT files | Blocked as a unit (BUSL, UNLICENSED) | N1 |
 | Four.meme | Read-only only; trading not cleared (P8, C1) | MIT ABIs and interfaces, attributed | Blocked (closed implementation) | D3 |
 | Uniswap v4 | Allowed (R1 confirmation) | MIT periphery; v4-sdk MIT | Blocked (BUSL, GPL, AGPL) | D15, N2, N5 |
-| PancakeSwap v2 | Allowed | Factual ABIs | Blocked (core unknown; periphery GPL-3.0) | D1 |
-| PancakeSwap Infinity | Allowed (GPL and AGPL invoke-only) | Factual ABIs | Blocked (GPL-2.0, GPL-3.0, AGPL) | D4 / N4 |
+| PancakeSwap v2 | Pending L4 | Pending L4 (MIT files only in the key) | Blocked (core unknown; periphery GPL-3.0) | D1, L4 |
+| PancakeSwap Infinity | Pending L3 (GPL and AGPL invoke-only, P7) | Pending L3 | Blocked (GPL-2.0, GPL-3.0, AGPL) | D4 / N4, L3 |
 
 ---
 
@@ -184,12 +184,12 @@ Ratings: F = how often the gap bites during BNB integration or licence gating (1
 
 | # | Finding | Evidence (2026-12-09 unless stated) | F | S | F×S | Disposition |
 | --- | --- | --- | --- | --- | --- | --- |
-| D1 | **Pancake v2 core licence: UNKNOWN.** Verified factory and router have no SPDX. Official core repositories are 404. The npm GPL-3.0-or-later package is a different code version (§4). | Sourcify (§4); GitHub API; npm tarball vs. verified flat file | 8 | 7 | 56 | Invoke only (P7). Core copy blocked. Legal question L4. |
+| D1 | **Pancake v2 core licence: UNKNOWN.** Verified factory and router have no SPDX. Official core repositories are 404. The npm GPL-3.0-or-later package is a different code version (§4). | Sourcify (§4); GitHub API; npm tarball vs. verified flat file | 8 | 7 | 56 | Invoke and ABI reference pending L4. Core copy blocked. Legal question L4. |
 | D13 | **Clanker SDK licence: MIT per npm `package.json` only.** The tarball has no LICENSE. Repo LICENSE is 404. | npm `clanker-sdk@5.1.1` (integrity match); tarball listing; raw 404 | 3 | 4 | 12 | Record both facts. Legal question L5. |
 | D14 | **Unverified testnet and TM1 contracts: open.** TM1 `0xEC45…BfbC` not in Sourcify. Pancake testnet router `0xD99D…50D1` not in Sourcify (chain 97). Infinity testnet Vault and Universal Router not in Sourcify (chain 97). BscScan returned HTTP 403 to the report's host. | Sourcify v2 (chains 56 and 97) | 3 | 4 | 12 | Stays **unknown**. Verification needs a free Etherscan v2 key. DECISIONS 9 Dec morning B3 has Charlie sign up for it. Not done here. |
 | D15 | **Uniswap v4-core BUSL-1.1: copy blocked; grant and change date unknown.** The BUSL covers the deployed PoolManager (28 files) and the core libraries, not only the repo. | Raw `BUSL_LICENSE` (§0); ENS "Registered" for both names; Sourcify PoolManager | 5 | 7 | 35 | Invoke only. Legal question L2. Broadened from the dossier's D15. |
 | D3 | **Four.meme implementation licence: UNKNOWN.** Only the OpenZeppelin proxy layer is verified (MIT). Implementation is closed. The admin and upgrade surface is excluded from the docs. | Sourcify TM2 (8 MIT files); integration guide §8 lines 147–148 | 6 | 7 | 42 | Read-only. Trading only after P8. Legal question L6. |
-| N1 | **Dossier §1.2 is wrong: Clanker deployed source is NOT all MIT.** Factory: 61 MIT, 3 BUSL, 1 UNLICENSED. Hook, Dividend Deployer, Dividend Implementation, Launch Operations, Launch Validation and Launch Buy Adapter also carry BUSL or UNLICENSED files. | Sourcify v2 `sources` (2026-12-09) | 7 | 7 | 49 | Dossier corrected (§4 below). Copy blocked as a unit. The O7 licence gate must read these headers. |
+| N1 | **Dossier §1.2 is wrong: Clanker deployed source is NOT all MIT.** Factory: 61 MIT, 3 BUSL, 1 UNLICENSED. Hook, Dividend Deployer, Dividend Implementation, Launch Operations, Launch Validation and Launch Buy Adapter also carry BUSL or UNLICENSED files. | Sourcify v2 `sources` (2026-12-09) | 7 | 7 | 49 | Dossier corrected (§8 below). Copy blocked as a unit. The O7 licence gate must read these headers. |
 | N2 | **Uniswap v4 PoolManager and its core libraries are BUSL-1.1, not MIT.** Dossier §3.2 said the interfaces and libraries carry MIT SPDX. Interfaces may be MIT. The libraries and PoolManager are not. | Sourcify PoolManager (28 BUSL files) | 6 | 6 | 36 | Dossier corrected. Folded into D15. |
 | N3 | **Deployed Permit2 contracts carry AGPL-3.0-only solmate files, although the repositories are MIT.** Pancake self-deployed: 2 AGPL files. Uniswap canonical: 6. The repositories vendor solmate as a submodule, and solmate's licence is per file. | Sourcify (both Permit2s); raw Permit2 LICENSEs (§0); solmate LICENSE (§0) | 5 | 6 | 30 | Invoke only. No copy of solmate paths from the deployed source or the repositories. Legal question L8. |
 | N4 | **Infinity Universal Router deployed source is not GPL-2.0-only.** GPL-3.0-or-later 9 files, AGPL solmate 4 files, GPL-2.0-or-later 57 files. The repository has no LICENSE file. The dossier said GPL-2.0-or-later only (§5.2, D4). | Sourcify UR 6430807; raw 404 for `infinity-universal-router/LICENSE` | 5 | 6 | 30 | Invoke only (P7). Copy blocked. D4 restated. |
@@ -233,11 +233,11 @@ Dossier items D2, D5–D11, D12 (beyond N7) and D16 were not re-examined in the 
 These go to the existing legal team under B9. Charlie sends them. Nothing here is answered. The full pack is a separate item.
 
 - **L1.** Does BUSL-1.1 "non-production use" cover a Bark-deployed copy of the Uniswap v4 contracts on BSC testnet or a local fork (P6)? Does it cover invocation of the deployed PoolManager on mainnet before the change date?
-- **L2.** What do the ENS Additional Use Grant and the change date actually say? Is the change date earlier than 2027-06-15?
+- **L2.** What do the ENS Additional Use Grant and the change date actually say? Is the change date earlier than 2027-06-15? The fetched file also makes the change effective on the fourth anniversary of the first public distribution of each version, whichever comes first (lines 29 and 33). Which versions does that cover, and what is the earliest resulting change date?
 - **L3.** Is invocation of deployed GPL-2.0, GPL-3.0 and AGPL-3.0 contracts (ABI use, no code copied) acceptable under the licence gate (O7)?
 - **L4.** Which licence applies to the deployed PancakeSwap v2 factory and pair? Is written clearance needed before any copy?
 - **L5.** Is the MIT `license` field in the `clanker-sdk` package.json enough, with no LICENSE file in the tarball or repository? Should the publisher be asked for one?
-- **L6.** Four.meme: is attribution-only use of the MIT lite ABIs and interfaces correct? Do the docs licence or the terms restrict automated trading or the off-chain token API?
+- **L6.** Four.meme: is attribution-only use of the MIT lite ABIs and interfaces correct? Does the MIT docs licence say anything about the closed deployed implementation, and do Four.meme's terms restrict automated trading or the off-chain token API?
 - **L7.** The Clanker v5 source embeds BUSL-1.1 Uniswap v4-core library files and one UNLICENSED test file. Can any of it be copied, or is reference through ABIs and the deployed contract the only route?
 - **L8.** For the deployed Permit2 contracts, do invocations carry any obligation arising from the AGPL solmate files?
 - **L9.** What exact attribution text is required for the MIT artefacts referenced (Clanker SDK, Uniswap v4-sdk, Four.meme docs, Uniswap v4-periphery)?
@@ -248,3 +248,23 @@ These go to the existing legal team under B9. Charlie sends them. Nothing here i
 - No RPC call, no key, no sign-up, no spend, no devnet or mainnet transaction.
 - No licence gate rule. The `spec-bnb-licence-gate-rules` item belongs in bark-recon, under the 8 Dec 11:27 rule.
 - No fee code, amount, rate or split changes.
+
+---
+
+## 12. Evidence index (accessed 2026-12-09 UTC)
+
+All reads were public and unauthenticated, made on 2026-12-09 (UTC), with no keys, sign-ups or spend. The full evidence record is the report `res-bnb-licence-artefacts` (2026-12-09). It is kept outside this repository and is cited by section. Its scratch files are no longer available. The values in this register are the ones the report recorded, and each can be re-derived from the endpoints below. npm integrity values and Sourcify bundle hashes are carried from the report and not recomputed here (§9).
+
+| ID | Source | Endpoint pattern | Used for |
+| --- | --- | --- | --- |
+| E-S | Sourcify v2 | `https://sourcify.dev/server/v2/contract/{56}/{address}` and `…/{97}/{address}`, with `?fields=sources` (per-file SPDX) and `?fields=metadata` (compiler and licence field) | Match ids, verification dates, match types, file counts, SPDX counts, bundle hashes (§1–§5) |
+| E-N | npm registry | `https://registry.npmjs.org/<package>/latest` for `clanker-sdk`, `@uniswap%2fv4-sdk`, `@pancakeswap%2fsdk`, `@pancakeswap%2finfinity-sdk`, `pancake-swap-sdk`, `@pancakeswap%2fv3-sdk`, `@pancakeswap-libs%2fpancake-swap-core`. Tarballs were read and hashed, never executed | Licence fields, `gitHead`, integrity values (§1.1, §3, §4, §5, §7 N6 and N8) |
+| E-G | GitHub REST | `https://api.github.com/repos/pancakeswap/{pancake-smart-contracts,pancake-contracts,pancake-swap-core,pancake-swap-periphery,permit2,infinity-core,infinity-periphery,infinity-universal-router,infinity-core-bsc-base,infinity-periphery-bsc-base}`; `https://api.github.com/orgs/pancakeswap/repos?per_page=100`; `https://api.github.com/repos/pancakeswap/permit2/git/trees/main?recursive=1` | Repository existence, `spdx_id`, `license` (§0, §4, §5) |
+| E-L | Raw licence files | The raw GitHub URLs in the §0 table, fetched with `curl -sL` and hashed | Licence text and sha256 (§0). The Uniswap v4-core BUSL file was re-fetched for this register and matched its hash |
+| E-R | Raw Four.meme docs | `https://raw.githubusercontent.com/four-meme-community/fourmeme-docs/main/docs/integration-guide.md` (§8, lines 147–148) | §2 exclusions |
+| E-C | Raw PancakeSwap config | `https://raw.githubusercontent.com/pancakeswap/infinity-periphery-bsc-base/main/script/config/bsc-mainnet.json` (and the matching `infinity-core-bsc-base` file) | Pancake Permit2 address under key `permit2` (§5, N7) |
+| E-D | Official docs pages | `https://docs.clanker.world/references/deployed-contracts.md`; `https://developers.uniswap.org/docs/protocols/v4/deployments`; `https://developer.pancake.xyz/contracts/v2/addresses`; `https://developer.pancake.xyz/contracts/universal-router/addresses`; `https://developer.pancake.xyz/contracts/infinity/guides/perform-a-swap` | Address cross-checks (§1, §4, §5, N7) |
+| E-E | ENS app pages | `https://app.ens.domains/v4-core-license-grants.uniswap.eth`; `https://app.ens.domains/v4-core-license-date.uniswap.eth` | Registration status only. Text-record values were not readable (§3, §10 L2) |
+| E-B | BscScan (blocked) | `https://bscscan.com/address/{0x5c952063c7fc8610FFDB798152D69F0B9550762b, 0xEC4549caDcE5DA21Df6E6422d448034B5233bFbC, 0xD99D1c33F9fC3444f8101754aBC46c52416550D1}#code`. HTTP 403 to the report's host | Not used. The three contracts stay unknown (§2, §4, §9) |
+
+Section sources: §0 E-L and E-G. §1 E-S and E-D. §1.1 E-N. §2 E-S, E-R and E-B. §3 E-S, E-N, E-L and E-E. §4 E-S, E-N, E-G, E-D and E-B. §5 E-S, E-N, E-G, E-C and E-D. §7 as cited in each row.
