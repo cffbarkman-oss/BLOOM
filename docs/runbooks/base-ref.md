@@ -32,8 +32,13 @@ the changelog check, which should stay on `origin/main`.
 # All gates in order, with commit scope measured from the trunk
 BARK_COMMIT_SCOPE_BASE=origin/frontier/round3b-2026-12 npm run check
 
-# Commit scope alone, optionally with the queue's areas file
+# Commit scope alone, without item areas (prints a notice that areas are not checked)
 BARK_COMMIT_SCOPE_BASE=origin/frontier/round3b-2026-12 \
+  node scripts/check-commit-scope.mjs
+
+# Commit scope alone, with the queue's areas file: the only local run that checks item areas as CI does
+BARK_COMMIT_SCOPE_BASE=origin/frontier/round3b-2026-12 \
+  BARK_COMMIT_SCOPE_AREAS_FILE=/srv/bark-queue/commit-scope-areas.tsv \
   node scripts/check-commit-scope.mjs
 
 # OpenAPI compatibility against the trunk, as CI compares a pull request to its base
@@ -61,12 +66,15 @@ BARK_COMMIT_SCOPE_BASE=origin/frontier/round3b-2026-12 node scripts/check-all.mj
 Without `BARK_COMMIT_SCOPE_AREAS_FILE` the commit-scope gate prints a
 notice that item areas are not checked. Outside CI, it checks them only
 when you name the runner's copy of the areas file, which must be an
-absolute path outside the worktree.
+absolute path outside the worktree. On the queue host that copy is
+`/srv/bark-queue/commit-scope-areas.tsv` (see [CI](../ci.md)).
 
-Without the runner's `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE`, only the
-historical exceptions pinned in the checker apply. A new scope exception
-therefore fails locally. That is expected; the runner supplies the
-authorization in CI.
+Without `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE`, only the historical
+exceptions pinned in the checker apply, and a new scope exception fails.
+That is expected. No workflow in this repo sets this variable, so a new
+scope exception also fails in CI. Only the runner's own pre- and
+post-commit checks pass an authorization manifest; see the
+[runner commit protocol](runner-commit-protocol.md).
 
 ## Refresh the API changelog after a contract change
 
