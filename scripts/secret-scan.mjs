@@ -32,9 +32,11 @@ const byteArray = new RegExp(String.raw`\[\s*(?:(?:${byteValue}\s*,\s*){31}|(?:$
 const hexKey = /(?:^|[^\p{L}\p{N}])(?:(?:private|secret|signing|signer|payer|wallet|deployer|authority)[\s_-]*key|priv[_-]?key|secret|seed|keypair)["'`]?\s*[:=]\s*["'`]?(?:0x)?(?:[0-9a-f]{128}|[0-9a-f]{64})(?![0-9a-z])/giu;
 // Capture simple environment/source/JSON assignments without evaluating code.
 // A quoted value is a literal; an unquoted value must not look like a variable,
-// property access or call. The caller applies the credential-name and value
-// rules separately for generic credentials and short base58 key material.
-const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]*)\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|([^\s,;}\]"'`]+))/giu;
+// property access or call. An unquoted value ends at the first space, except
+// that a leading `Bearer ` scheme word is kept (`Authorization: Bearer <jwt>`).
+// The caller applies the credential-name and value rules separately for
+// generic credentials and short base58 key material.
+const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]*)\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|((?:Bearer\s+)?[^\s,;}\]"'`]+))/giu;
 const credentialName = /(?:^|[_-])(?:password|passphrase|passcode|mnemonic|seed[\s_-]*phrase|private[\s_-]*key|secret[\s_-]*key|api[\s_-]*key|client[\s_-]*secret|access[\s_-]*token|refresh[\s_-]*token|auth[\s_-]*token|bearer[\s_-]*token|authorization)$/iu;
 const camelBoundary = /([\p{Ll}\p{N}])(?=\p{Lu})/gu;
 const base58Name = /key|secret|seed/iu;
@@ -50,22 +52,34 @@ const dynamicValue = /\$\{|\{\{|<[^>]+>|\$\(/u;
 const urlShape = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/giu;
 const userinfo = /^[a-z][a-z0-9+.-]*:\/\/[^/@?#\s]+:([^/@?#\s]*)@/iu;
 const credentialQuery = /[?&](?:api[-_]?key|apikey|token|access_token|refresh_token|auth_token)=([^&#\s]*)/giu;
+// A JWT/JWS: three base64url segments, the header being base64url JSON (`eyJ`).
+// Long dotted property chains have no such header, so they stay quiet.
+const jwtShape = /^eyJ[A-Za-z0-9_-]{7,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$/u;
 
 function literalCredential(value, quoted) {
   const candidate = value.trim().replace(/^Bearer\s+/iu, "");
   if (!candidate || !/[\p{L}\p{N}]/u.test(candidate) || placeholder.test(candidate) || dynamicValue.test(candidate)) return false;
   // Quoted literals include arbitrary passwords. Bare values need punctuation
   // so ordinary identifiers, property reads, calls and type annotations stay
-  // quiet; fixed hex/base58 shapes have their own rules.
-  return quoted || (candidate.length >= 8 &&
+  // quiet; fixed hex/base58 shapes have their own rules. A bare JWT is
+  // checked before the dot exclusion that keeps property reads quiet.
+  return quoted || jwtShape.test(candidate) || (candidate.length >= 8 &&
     /[^\p{L}\p{N}]/u.test(candidate) && !/[().[\]{}]/u.test(candidate));
 }
 
+// A seed/secret/private-key callee such as `Keypair.fromSeed(` or
+// `createKeyPairFromPrivateKeyBytes(`, optionally wrapping the array once
+// (`new Uint8Array(`, `Uint8Array.from(`, `Buffer.from(`). A wrapper named
+// after a public key (`createWithSeed(new PublicKey([...]))`) does not count.
+const seedCall = /(?:seed|secret[\s_-]*key|private[\s_-]*key)(?:[\s_-]*bytes)?\s*\(\s*(?:(?:new\s+)?(?![\p{L}\p{N}_$.]*pub(?:lic)?[\s_-]*key\s*\()[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu;
+const seedAssignment = /(?:^|[^\p{L}\p{N}_$])["'`]?(?:(?:[\p{L}_$][\p{L}\p{N}_$-]*)?(?:key|secret|seed)|keypair)["'`]?\s*[:=]\s*(?:(?:new\s+)?[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu;
+
 function seedArrayContext(text, match) {
   // Nested or standalone 32-byte arrays are common account/public-key data,
-  // so require an adjacent key-like assignment.
-  const prefix = text.slice(0, match.index);
-  return /(?:^|[^\p{L}\p{N}_$])["'`]?(?:(?:[\p{L}_$][\p{L}\p{N}_$-]*)?(?:key|secret|seed)|keypair)["'`]?\s*[:=]\s*(?:(?:new\s+)?[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu.test(prefix);
+  // so require an adjacent key-like assignment or seed/private-key call. Only
+  // a bounded window before the array is read, so the cost stays linear.
+  const prefix = text.slice(Math.max(0, match.index - 256), match.index);
+  return seedAssignment.test(prefix) || seedCall.test(prefix);
 }
 
 export function scanText(path, text) {

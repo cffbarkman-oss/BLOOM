@@ -350,6 +350,19 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
       const literal = "const seed = " + constructor + "([" + bytes32.join(",") + "]);";
       assert.ok(kinds(literal).includes("byte-array"));
     }
+    // A 32-byte seed passed straight into a seed or private-key call, bare or
+    // wrapped once, on one line or across lines.
+    for (const call of ["Keypair.from" + "Seed(", "nacl.sign.keyPair.from" + "Seed(", "createKeyPairFrom" + "PrivateKeyBytes("]) {
+      for (const wrapper of ["", "new Uint8Array(", "Uint8Array.from(", "Buffer.from("]) {
+        assert.ok(kinds(call + wrapper + "[" + bytes32.join(",") + "]").includes("byte-array"));
+        assert.ok(kinds(call + "\n  " + wrapper + "[\n    " + bytes32.join(",\n    ") + "\n  ]").includes("byte-array"));
+      }
+    }
+    for (const text of [
+      "PublicKey.createWith" + "Seed(new PublicKey([" + bytes32.join(",") + "]), base, programId)",
+      "new PublicKey([" + bytes32.join(",") + "])",
+      "verify(Uint8Array.from([" + bytes32.join(",") + "]))",
+    ]) assert.deepEqual(kinds(text), []);
     for (const length of [31, 33, 63, 65]) {
       assert.equal(kinds(JSON.stringify([...randomBytes(length)])).includes("byte-array"), false);
     }
@@ -382,6 +395,25 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
       named("authorization") + ': "Bearer " + token',
       'credentials: "omit"',
       '"' + named("pass", "word") + ':" + "fictional-sample"',
+    ]) assert.deepEqual(kinds(text), []);
+    // Unquoted header, shell and YAML values: a leading Bearer scheme word is
+    // kept, and a JWT is a literal although it contains dots.
+    const jwt = ["eyJ" + randomBytes(12).toString("base64url"), randomBytes(24).toString("base64url"),
+      randomBytes(32).toString("base64url")].join(".");
+    const header = named("Author", "ization") + ": Bearer ";
+    for (const text of [
+      header + jwt,
+      header + value,
+      "curl -H \"" + header + jwt + "\" https://rpc.synthetic.test/",
+      "export " + named("ACCESS", "_TOKEN") + "=" + jwt,
+      named("access", "_token") + ": " + jwt,
+    ]) assert.ok(kinds(text).includes("credential-assignment"));
+    for (const text of [
+      header + "<token>",
+      header + "${token}",
+      header + "short",
+      named("access", "Token") + ": sessionStore.currentSession.accessToken",
+      named("access", "Token") + " = " + ["eyJ", "headerPart", "payloadPart"].join("."),
     ]) assert.deepEqual(kinds(text), []);
     const findings = scanText(fixture.path, assigned(named("pass", "word"), value));
     assert.equal(JSON.stringify(findings).includes(value), false);

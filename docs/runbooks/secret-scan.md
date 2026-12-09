@@ -39,10 +39,17 @@ characters), PEM markers and established prefixes, long base58 runs, 32-44
 character base58 values in key/secret/seed assignments, key-like 64/128
 hex-character assignments, and 32/64-byte decimal array literals. A 32-byte
 array must have an adjacent key-like assignment, including a plain `key`,
-`secret` or `seed` name; a 64-byte array is reported wherever it appears.
-Consequently, an unlabelled nested or standalone 32-byte public key or
+`secret` or `seed` name, or be passed straight into a call whose name ends in
+seed, secret key or private key (`Keypair.fromSeed(`,
+`createKeyPairFromPrivateKeyBytes(`), bare or wrapped once (`new Uint8Array(`,
+`Uint8Array.from(`, `Buffer.from(`). A 64-byte array is reported wherever it
+appears. Consequently, an unlabelled nested or standalone 32-byte public key or
 account-data array is not reported, and neither are other array lengths,
-non-decimal bytes or out-of-range integers.
+non-decimal bytes or out-of-range integers. A 32-byte seed is also missed when
+it is first stored under a name without key, secret or seed in it and then
+passed by name (`fromSeed(bytes)`), when it is wrapped twice, when the wrapper
+is named after a public key (`createWithSeed(new PublicKey([...]))`), or when
+the call or assignment starts more than 256 characters before the array.
 
 Short base58 values outside those assignment contexts are deliberately not
 reported. Program IDs, mints, `pubkey`/`publicKey` and `ammKey` fields therefore
@@ -56,8 +63,23 @@ authorization-style names. A credential term can follow an underscore, hyphen
 or camelCase boundary, as in `HELIUS_API_KEY` and `dbPassword`. Empty values,
 obvious inert fixture placeholders, environment/template expressions, variable
 references and concatenated source expressions are not literal credentials and
-are skipped. Unquoted letter/digit-only values are also skipped. This avoids
-treating source code and documented placeholders as leaks, but means data flow is not
+are skipped.
+
+An unquoted value (a header line, `curl -H "..."`, shell `export`, `.env` or
+YAML) ends at the first space, comma, semicolon, quote or closing bracket or
+brace. Only a leading `Bearer ` scheme word is kept, so
+`Authorization: Bearer <token>` is covered but other schemes such as `Basic`
+are not. An unquoted value is reported only if it is a JWT (three base64url
+segments, the first starting `eyJ`), or if it has at least 8 characters,
+including one that is neither a letter nor a digit, and no dot, parenthesis,
+bracket or brace. These unquoted values are therefore missed: values shorter
+than 8 characters; letter/digit-only values, such as a bare alphanumeric or hex
+API key in a `.env` line (hex is reported only at 64 or 128 characters under
+the private/signing/wallet-key, secret and seed names of the hex-key rule, not
+under API-key names); values containing a dot or bracket that are not JWTs,
+such as `DB_PASSWORD=Hunt3r.Z!q...`; and everything after the first space of a
+value.
+This avoids treating source code and documented placeholders as leaks, but means data flow is not
 followed and a real credential deliberately written in placeholder form can be
 missed. Scope-labelled `bk_` test fixtures receive the same placeholder
 exclusion; randomly shaped issued keys do not.
