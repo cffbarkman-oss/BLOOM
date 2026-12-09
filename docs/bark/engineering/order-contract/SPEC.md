@@ -2,6 +2,8 @@
 
 Status: design proposal, 2026-12-08. Docs only. It changes no code, adopts no venue and sets no fee. Nothing here is cleared for real funds.
 
+Updated 2026-12-09: owner picks B1 (no custody) and B2 (wallet never answers), 8 Dec 2026 23:10, are applied in §1.4 and §3. Both are decided and no longer open. New points that need Charlie are listed in §7.
+
 Implementation happens in bark-recon, not BLOOM (owner, 8 Dec 11:27).
 
 ## 0. Sources and evidence marks
@@ -116,7 +118,7 @@ type KeeperObservation =
 
 ### 1.4 States
 
-Two levels. The **order** is the user's standing instruction. An **attempt** is one transaction. It uses `OrderState` from `packages/execution/src/order-state.ts:22-31` and adds one state, `handed-off` (new work).
+Two levels. The **order** is the user's standing instruction. An **attempt** is one transaction. It uses `OrderState` from `packages/execution/src/order-state.ts:22-31` and adds two states, `handed-off` and `closed-not-executed` (new work).
 
 Order states:
 
@@ -124,7 +126,7 @@ Order states:
 | --- | --- | --- |
 | draft | Not consented | open (standing), fired (market), cancelled |
 | open | Consented, waiting for the condition | triggered, cancelled (user), expired (`expiresAt`) |
-| triggered | Condition met and user alerted. No quote and no attempt. Waits for the user. | fired (user opens it), cancelled (user), expired (`expiresAt`) |
+| triggered | Condition met and user alerted. No quote and no attempt. Waits for the user's signature (owner pick B1, §3). The user sees "Triggered: waiting for your signature." | fired (user opens it), cancelled (user), expired (`expiresAt`) |
 | fired | One attempt exists | done, needs-consent; triggered, cancelled or expired only if nothing was signed (below) |
 | needs-consent | Attempt ended without a full fill. Nothing more happens by itself. | a new order, or closed by the user |
 | done | Settlement shows a full fill | final |
@@ -146,9 +148,48 @@ Wallet handoff (`handed-off`):
 - A timeout, an unclear wallet error, a restart or a passed block height moves it to `unknown-pending-reconciliation`. It never becomes `expired`. `expireStale` must treat it as it treats `signed` since bark-recon #21.
 - While the wallet request is open, show "Waiting for your wallet. Don't retry." After that, show **"Outcome unknown. Don't retry."**
 - A late answer for the same request still counts. A late signature is recorded on the unknown attempt, which stays unknown until chain status resolves it. A late definite decline moves it to `rejected`.
-- **Open, not solved by this spec:** with no late answer there is no signature to look up. A replacement needs proof that the attempt cannot still land **and** did not already execute (DEC 6 Dec #7). A passed block height shows at most that the transaction Bark built can no longer land; whether a wallet can change it is unverified (2026-12-08). It does not show that nothing executed. No proof for that is designed or verified. So the attempt stays unresolved and the order stays `fired`, with no retry and no replacement. Whether the user may close it, or place a new order for the same asset meanwhile, is open for the owner.
+- With no late answer there is no signature to look up. That case follows the B2 flow below (decided: owner pick B2, 8 Dec 2026 23:10).
 - BR today: `OrderEntry` keeps a `signing` status when the wallet does not answer (`packages/orderentry/src/entry.ts:113-129`, `141-149`), in memory only. The reconciler has no equivalent. Such an attempt is still `quoted`, so `expireStale` closes it as `expired`, and a later chain status is ignored (`order-state.ts:232-234`, `267-288` at `ed3e8fac`). Saving the handoff is new work (§5, `attempt-wallet-handoff`). No wallet signing path may use this contract before it exists.
 - A new state name also fails closed on rollback: an older store refuses a state it does not know, instead of expiring the attempt (`order-store.ts:35-52` at `ed3e8fac`).
+
+Wallet never answers (**decided: owner pick B2, 8 Dec 2026 23:10**; builds on DEC 6 Dec #7):
+
+The attempt is `unknown-pending-reconciliation` and has no signature. Bark may let the user close it only when two proofs both hold. Until then there is no retry, no replacement and no close.
+
+- **Proof 1: it can no longer land.** The validity window has passed, checked at finality: the block height read at `finalized` commitment is above the attempt's `lastValidBlockHeight` (B2).
+  - Evidence: the RPC source, the commitment level, the block height and slot read, and the time, all saved with the attempt.
+  - The proof counts only for a transaction whose validity window Bark knows. Bark knows it if a late answer returned the signed transaction, or if the wallet path is qualified as never changing the blockhash. Whether any wallet changes the blockhash is **unverified** (2026-12-08). Until a path is qualified, proof 1 is not available, and the attempt stays unknown. This reading is **new: needs Charlie** (§7 Q1).
+  - Bark never builds a durable-nonce transaction for an order. Such a transaction has no validity window, so proof 1 could never hold (B1, B2).
+- **Proof 2: it did not execute.** No matching transaction from the user's address landed in the window (B2).
+  - The window starts at the slot of the blockhash Bark used and ends at the finalized slot where proof 1 was read.
+  - Evidence: a complete list of finalized signatures for `owner` across the whole window, read page by page from a named RPC, with the slot range covered, the number of signatures and the time. Each candidate is saved with the reason it did or did not match.
+  - A **matching transaction** is any finalized transaction in the window that `owner` signed and that either raised the owner's `outputMint` balance or called a program of a venue in `allowedVenues` with `assetMint`. A transaction Bark cannot parse counts as a match. This definition is **new: needs Charlie** (§7 Q2).
+  - If a page fails, or the source's history does not reach the start of the window, proof 2 is `unavailable`. It is never treated as "nothing found".
+- Both proofs are re-read at the moment the user closes. Missing, failed or stale evidence means the attempt stays unknown (VISION: missing evidence never implies safety).
+
+States and transitions:
+
+| From | Event | To |
+| --- | --- | --- |
+| unknown-pending-reconciliation | Proof 1 not yet, or its evidence is missing | stays unknown |
+| unknown-pending-reconciliation | Proof 2 finds the exact transaction Bark built (same message) | record its signature; chain status decides (landed, failed) |
+| unknown-pending-reconciliation | Proof 2 finds another matching transaction | stays unknown; the match is shown to the user |
+| unknown-pending-reconciliation | Proof 2 is `unavailable` | stays unknown |
+| unknown-pending-reconciliation | Both proofs hold, and the user chooses to close | `closed-not-executed` (new). The order goes to `needs-consent`. |
+| any state above | A late signature or signed transaction arrives | record it; chain status decides |
+| closed-not-executed | A late signature arrives | record it, raise a fault, check chain status and tell the user |
+
+After the close, the user sees the remaining quantity (the whole amount of this attempt, since nothing executed) and a fresh quote with all costs. A new order needs fresh consent (DEC 6 Dec #7, B2). Nothing is placed by itself. Whether other orders for the same asset may be placed while an attempt is unknown is **new: needs Charlie** (§7 Q3).
+
+What the user sees:
+
+| Situation | Wording |
+| --- | --- |
+| Proofs not yet complete | **"Outcome unknown. Don't retry."** "Bark is checking whether this transaction can still go through." |
+| Evidence unavailable | **"Outcome unknown. Don't retry."** "Bark cannot check right now. It will try again." |
+| A matching transaction found | **"Outcome unknown. Don't retry."** "A transaction from your wallet touched this token while this order was waiting. Bark cannot tell whether it was this order. Check your wallet history." The transaction signature is shown. |
+| Both proofs hold | "This transaction can no longer go through. Bark found no matching transaction from your wallet between <start> and <end>, checked at finality (source: <rpc>). You can close it. A new order needs your consent again." |
+| After close | "Closed. Nothing was executed." Then the remaining quantity, the fresh quote and its costs. |
 
 Attempt states and what the order does:
 
@@ -158,6 +199,7 @@ Attempt states and what the order does:
 | handed-off (new) | "Waiting for your wallet. Don't retry." | fired |
 | signed, submitted, pending | In progress | fired |
 | unknown-pending-reconciliation | **"Outcome unknown. Don't retry."** | stays fired |
+| closed-not-executed (new) | "Closed. Nothing was executed." Reached only by the B2 flow above. | needs-consent |
 | landed | Confirmed. Fill result comes from settlement. | done only if settlement is `filled` |
 | failed | Landed and reverted. Show fees paid. | needs-consent |
 | rejected | Never signed: stopped before the handoff, or declined in the wallet | needs-consent. If the user declined in the wallet, a standing order goes back to triggered. If the user cancelled, cancelled. |
@@ -168,7 +210,7 @@ Settlement is separate from "landed" (`packages/execution/src/settlement.ts:34-1
 Rules for unknown outcomes (AUD-006; DEC 6 Dec #7):
 
 - **Expiry alone never resolves it.** Neither the block height nor the order's `expiresAt` does. A missing chain status stays unknown (`order-state.ts:229-233`).
-- A replacement needs all of: proof it cannot still land; proof it did not already execute; the remaining quantity and cost shown; fresh consent. BR has no replacement path today (`replaceable: false`, `order-state.ts:42-43`, `172`). Keep it that way until the proof rule is built.
+- A replacement needs all of: proof it cannot still land; proof it did not already execute; the remaining quantity and cost shown; fresh consent. The proofs are the B2 flow above. BR has no replacement path today (`replaceable: false`, `order-state.ts:42-43`, `172`). Keep it that way until the B2 proofs are built.
 - Cancel and order expiry only stop new attempts. They do not change an attempt that may be on chain.
 - A signature may have been broadcast even if no send was recorded, so block height must not expire a signed attempt. bark-recon #21 (merged 2026-12-08 19:45 UTC, `ed3e8fac`) does this: `expireStale` moves `signed` records past their height to unknown, not to expired (`order-state.ts:260-288` at `ed3e8fac`). This contract requires that behaviour.
 - `rejected` is only for an attempt with no signature. BR's `markRejected` also accepts `signed` records (`order-state.ts:204-208`). The contract does not allow that: a sender's refusal does not prove the signature was not sent another way. A refused signed attempt goes to unknown and needs the replacement proofs above.
@@ -189,7 +231,7 @@ All are shown before the user consents. For a standing order they are shown when
 | Minimum receipt | Atomic amount and display amount | `minimumReceiptAtomic` |
 | Expiry | Order expiry and, once quoted, the transaction's last valid block | `expiresAt` |
 | Cancellation | "You can cancel until Bark sends the transaction to your wallet. After that Bark cannot cancel it; you can still decline in the wallet." (`entry.ts:151-162`: `cancel()` refuses from `signing`) | `cancellation`, state |
-| Recovery | What "Outcome unknown. Don't retry." means, how to check the signature, and that without a signature Bark may be unable to resolve it | `recovery`, §1.4 |
+| Recovery | What "Outcome unknown. Don't retry." means, how to check the signature, and that without a signature Bark can let the user close the attempt only after the two B2 proofs, which may never complete | `recovery`, §1.4 |
 | Execution path | Venue, who submits, custody (§3), and that the order may never execute. No claim of MEV protection (R11 §4). | `allowedVenues` |
 
 If the total debit cannot be bounded, or the price or units are missing, consent is disabled. No invented all-in total (`docs/frontier/UI-SPEC.md:327` in BR).
@@ -256,7 +298,7 @@ Gaps in BR: `parseOrder` turns a missing `feeBps`, slippage, threshold and netwo
 
 ### 2.3 Jupiter Trigger V2 (standing orders)
 
-Mapping only. **Not adopted.** See §3.
+Mapping only. **Not used: it takes custody** (decided: owner pick B1, 8 Dec 2026 23:10). See §3.
 
 | Contract | Venue | Mark and source |
 | --- | --- | --- |
@@ -270,7 +312,7 @@ Mapping only. **Not adopted.** See §3.
 | Bark fee | no integrator fees, no timeline | observed-doc 2026-12-08 (R11 §1, §2) |
 | tokens still on the bonding curve | unverified (not stated in R11 or JD, 2026-12-08) | |
 
-Jupiter Trigger **V1** keeps orders on chain, with buy-below and sell-above only and no partial fills (observed-doc 2026-12-08, R11 §1). Who controls the escrowed funds, and what floor it enforces, are unverified (2026-12-08). It is not mapped here and not adopted.
+Jupiter Trigger **V1** keeps orders on chain, with buy-below and sell-above only and no partial fills (observed-doc 2026-12-08, R11 §1). Who controls the escrowed funds, and what floor it enforces, are unverified (2026-12-08). It is not mapped here and not used. Until evidence shows it does not take custody, treat it as custodial (B1; VISION: missing evidence never implies safety).
 
 ### 2.4 pump.fun bonding curve
 
@@ -323,23 +365,38 @@ R11 finding F3: Jupiter's API takes a USD price only. Its frontend turns a marke
 
 `marketCapQuote` in BR is a fully diluted value from curve reserves in quote units (`curve.ts:144-147`). It covers the curve only.
 
-## 3. Owner decision ask: custody
+## 3. Custody
 
-**Not decided. Nothing is adopted.**
+**Decided: owner pick B1, 8 Dec 2026 23:10.** Bark never uses a venue mode that takes custody of a user's funds (for example Jupiter Trigger V2). Bark's keeper watches the condition and alerts. The order waits as "triggered" until the user signs or it expires. Bark says plainly that a stop is not protection. Unattended execution without custody would need its own decision.
 
 Facts (R11 finding F2; JD; observed-doc 2026-12-08): Jupiter Trigger V2 holds the user's funds in a custodial Privy vault, does not guarantee output, defaults to 20% slippage on stop-loss and buy-above orders, and accepts only USD price triggers. VISION says the user keeps control and an independent exit, and sees a minimum receipt before consent.
 
-**Question for Charlie: may Bark ever use a venue mode that takes custody of a user's funds to run an order (today: Jupiter Trigger V2)?**
+Rules:
 
-| Option | Meaning | Cost |
+1. **No custodial venue mode** on any path: today that rules out Jupiter Trigger V2 (§2.3). Jupiter Trigger V1 is treated as custodial until evidence shows otherwise (§2.3) (B1).
+2. **The keeper holds nothing.** No funds, no key, no signed transaction, no delegation or token approval. It reads observations, decides whether the condition is met, saves `triggered` and alerts (B1; §1.3 invariant 7).
+3. **Triggered means waiting for the user's signature.** The order stays `triggered` until the user opens it and signs, cancels, or `expiresAt` passes. The keeper does not fire again or build a transaction by itself (B1).
+4. **Expiry.** Every standing order has `expiresAt` (§1.1). It ends an `open` or `triggered` order as `expired`: nothing was signed or sent. Once a transaction is handed to a wallet, order expiry does not change the attempt (§1.4) (B1, DEC 6 Dec #7).
+5. **No unattended execution.** No pre-signed durable-nonce transaction, no on-chain delegation, no standing authority for Bark or a keeper. Any such design needs its own owner decision first (B1).
+6. **Plain wording.** Bark never calls a stop, trailing stop or limit "protection", "guaranteed" or "automatic" (B1).
+
+What B1 means for each order family:
+
+| Family | What the keeper does | What the user must know |
 | --- | --- | --- |
-| **A. Never** | No custodial trigger modes. Bark's keeper watches the condition and alerts the user. The order waits until the user opens it and signs, or until it expires. | **Orders do not execute while the user is away.** The price can move far past the trigger, and the consented floor may then stop the trade. Alerts can be late or missed. A stop is not protection. |
-| **B. Allow, opt-in** | Offered per order, off by default, behind a custody disclosure: who holds the funds, no guaranteed output, the slippage used, how to withdraw and what happens if the provider fails. | Conflicts with the VISION user-control principle and cannot show a minimum receipt. Needs legal review and a recovery design first. |
-| **C. Defer** | Define the types only. Offer no triggered orders until decided. | No stop or limit product in v1. |
+| market | Nothing. The user signs at once. | No change. It never routes through a custodial mode. |
+| limit | Watches the price for `assetMint` (§1.3 invariant 1). When the limit is reached it saves `triggered` and alerts. | A limit order is not a resting order at a venue. It is not filled while you are away. When you sign, the fill is still never worse than the limit (§1.3 invariant 5), so it may not execute at all. |
+| conditional: price (quote or USD) | Same, on the named unit and USD source. | The price can move past the trigger before you sign. |
+| conditional: market cap | Same, with the supply evidence of §2.6. | As for price. Unknown supply means no alert. |
+| conditional: trailing (sell only) | Tracks the high-water mark and alerts on the distance. | **A stop is not protection.** The price can fall far past the stop before you sign, and your minimum receipt may then stop the sale. |
+| conditional: time | Alerts at the time. | Nothing trades at that time unless you sign. |
+| migration-wait | Alerts on a verified migration (§2.5). | Nothing trades at migration unless you sign. |
 
-**Recommendation: A.** It keeps the VISION principles. It must be sold honestly as "alert, then you sign", never as an automatic stop.
+Wording before consent for every standing order (B1):
 
-Unattended execution without custody (for example a pre-signed durable-nonce transaction, or an on-chain delegation) would give Bark or a keeper standing authority to move funds. It is not designed, not verified and **not** part of option A. It would need its own design and owner decision.
+> "Bark does not trade for you. When your condition is met, Bark alerts you and the order waits for your signature. Nothing happens until you sign. Alerts can be late or missed. A stop is not protection: the price can move past your stop before you sign, and your minimum receipt can then stop the trade. This order ends at <expiresAt> if you have not signed."
+
+Wording in the triggered state: "Triggered: waiting for your signature. Expires <expiresAt>." When it expires: "Expired. Nothing was signed or sent."
 
 ## 4. Fees and costs
 
@@ -366,8 +423,43 @@ Already queued, do not duplicate: `exec-01-keeper-market-mint` (execution-003), 
 | pump-order-qualification | bark-recon | new test-only checks for `packages/pumpfun/`, `packages/pumpswap/` (argument meaning, fee inclusion, net sell floor, synthetic migration, canonical pool); devnet or localnet | Fable 5.2 | none |
 | pump-order-adapter | bark-recon | `packages/txbuilder/`, `packages/pumpfun/`, `packages/pumpswap/` (unsigned instruction building only; pool owner and mint binding, §2.5) | Fable 5.2 | order-contract-types, pump-order-qualification |
 | migration-observer | bark-recon | `packages/runner/`, `packages/pumpswap/` (verified migration event) | Fable 5.2 | exec-01, pump-order-qualification, pump-order-adapter (pool binding) |
-| keeper-alert-and-sign | bark-recon | `packages/orders/src/keeper.ts`, `packages/runner/` | Fable 5.2 | order-contract-consent; **owner answer to §3 (option A)** |
+| keeper-alert-and-sign | bark-recon | `packages/orders/src/keeper.ts`, `packages/runner/` (B1 rules of §3: alert, wait as `triggered`, expiry, no custody) | Fable 5.2 | order-contract-consent |
+| attempt-close-proof | bark-recon | `packages/execution/src/` (the two B2 proofs and the `closed-not-executed` state), `packages/execution/test/`, `docs/audit/protected-changes.md`; reads only, no signing or send | Fable 5.2 | attempt-wallet-handoff; Charlie's answers to §7 Q1 and Q2 |
 
 ## 6. Not covered
 
 OCO/OTOCO legs, DCA, partial-fill continuation, copy or sniper execution (deferred, DEC 6 Dec #14), multi-hop pump swaps, cross-chain orders, and any screen design.
+
+## 7. Questions for Charlie
+
+Custody (B1) and the wallet that never answers (B2) are decided and are not asked again. These three points are new details of the B2 flow (§1.4). Until they are answered, the strictest option applies: proof 1 needs a known window (Q1 A), matches are broad (Q2 A), and no other order for the same asset and side is offered while an attempt is unknown (Q3 A).
+
+**Q1. When does Bark know the validity window, if a wallet may change the transaction?**
+
+| Option | Meaning | Cost |
+| --- | --- | --- |
+| **A. Known only** | Proof 1 counts only if a late answer returned the signed transaction, or the wallet path is qualified as never changing the blockhash. Otherwise the attempt stays unknown. | Strict. Some attempts may stay unknown for good on unqualified wallets. Needs a wallet qualification item. |
+| B. Bark's window plus a wait | Also accept Bark's own `lastValidBlockHeight` after a fixed wait (for example 24 hours) with the proof 2 scan run up to the time of closing. | Closes more attempts, but rests on an assumption about wallets that is not verified. |
+| C. User accepts the risk | Let the user close after a warning that the old transaction might still go through. | Weakest. Close to "expiry alone resolves it", which 6 Dec #7 rules out. |
+
+**Recommendation: A.** It follows B2 as written and never treats missing evidence as safety.
+
+**Q2. What counts as a "matching transaction" for proof 2?**
+
+| Option | Meaning | Cost |
+| --- | --- | --- |
+| **A. Broad (as in §1.4)** | Any finalized transaction the owner signed in the window that raised the owner's `outputMint` balance or called an allowed venue with `assetMint`. Unparsed counts as a match. | Safe. The user's own other trades in that token in the window block the close. |
+| B. Exact only | Only a transaction with the exact message Bark built. | Misses a transaction the wallet changed (fees, blockhash). Could allow a double trade. |
+| C. Broad, then the user decides | As A, but the user may mark each listed match as "not this order" and then close. | Faster for active traders. It rests on the user's word, not on chain evidence. |
+
+**Recommendation: A.** C could follow later with Charlie's approval if A blocks too often in the private alpha.
+
+**Q3. While an attempt is unknown, may the user place other orders for the same asset?**
+
+| Option | Meaning | Cost |
+| --- | --- | --- |
+| A. Block | No new order for the same asset and side until the attempt is resolved or closed. | Safest against a double trade. May lock a user out of a token for a long time. |
+| **B. Warn and bound** | Allow it, with the warning "An earlier order for this token may still go through", and count the unknown attempt's `maxTotalDebit` as already spent when checking the balance. | The user can act, and the worst case stays bounded and shown. |
+| C. Allow freely | No link between orders. | The user may not see that both can execute. |
+
+**Recommendation: B.** B2 limits replacing the unknown order, not every other order. B keeps the user in control and shows the worst case.
