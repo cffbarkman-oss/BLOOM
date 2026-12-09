@@ -57,7 +57,7 @@ Why each group is in scope:
 - **C1** is the 6 Dec #14 example "your claim is available". **C2** is today's neutral notice and stays as it is.
 - **L1–L3** tell a creator about their own launch: publication, graduation, migration, and stops that need review (VISION module A; module G "one support trail for uncertain funding, trades, migration and claims").
 - **S1–S2** are module G support status, already built.
-- **M1–M3** tell the affected user that a moderation action or decision touched them, so they can use the free appeal (6 Dec #12; B11 keeps lasting penalties appealable).
+- **M1–M3** tell the affected user that a moderation action or decision touched them, so they can open Moderation and see their options. Appeal rights come from the moderation rules, not from the alert: 6 Dec #12 gives listing moderation (M3) one free independent appeal; B11 keeps lasting penalties appealable and says nothing about protective actions. So only M3 mentions the free appeal.
 
 ### 1.2 Out of scope
 
@@ -88,7 +88,8 @@ The order states are `quoted`, `signed`, `submitted`, `unknown-pending-reconcili
 | --- | --- | --- |
 | A chain status with `confirmationStatus: "finalized"` and `err: null` is observed for the order's signature | O1 `order-finalized` | `landed` alone is **not** enough. `applyChainStatus` sets `landed` for `confirmed` **or** `finalized` (`order-state.ts:242,250-253`). The record does not keep which one it saw. Worse, once an order is `landed`, a later status is ignored (`order-state.ts:232-234`), so the record can never move from confirmed to finalized. A finality source is therefore needed: either the reconciler records the observed commitment level, or a separate finality check feeds the adapter. The implementation item picks one. |
 | A chain status with `confirmationStatus: "finalized"` and a non-null `err` | O2 `order-reverted` | `failed` means "landed and reverted" (`order-state.ts:9`, `243-247`). As with O1, the record does not say whether it was confirmed or finalized. |
-| A transition to `unknown-pending-reconciliation` | O3 `order-outcome-unknown` | Set when a status is missing or malformed (`order-state.ts:236-239`) and when a signed order passes its block height (`order-state.ts:275-282`). The order is marked `replaceable: false` (`order-state.ts:179`). Order entry refuses to cancel while signing, signed or submitted, citing "Outcome unknown. Don't retry." (`packages/orderentry/src/entry.ts:151-162`). |
+| The order is in `unknown-pending-reconciliation` **and** an observed block height is above its `lastValidBlockHeight` (`order-state.ts:50`) | O3 `order-outcome-unknown` | Two paths reach this: a signed order passes its block height (`expireStale`, `order-state.ts:275-282`), or a null or malformed status is seen for an order whose block height has already passed (`order-state.ts:236-239`). The order is marked `replaceable: false` (`order-state.ts:179`). Order entry refuses to cancel while signing, signed or submitted, citing "Outcome unknown. Don't retry." (`packages/orderentry/src/entry.ts:151-162`). `applyChainStatus` ignores its block-height argument (`order-state.ts:224`), so the adapter compares the poller's observed height with `lastValidBlockHeight` itself. O3 is a warning, never a B2 proof (O4). |
+| A null or malformed status while the block height has **not** passed | none | A signature status is normally null for a short time right after sending, and any null status moves a `submitted` or `pending` order to `unknown-pending-reconciliation` (`order-state.ts:236-239`). Alerting then would raise "Outcome unknown. Don't retry." on most ordinary orders and weaken the warning. The order view shows "unknown" with the same wording, so nothing is hidden. If the order is still unresolved once the height passes, O3 is sent then. |
 | A B2 proof record: the transaction can no longer land (validity window passed, checked at finality) **and** did not execute (no matching transaction on the user's address in that window) | O4 `order-attempt-closable` | **No such record exists at `31f73c49`.** `replaceable?: false` notes that "absence after submission requires a separate owner-approved receipt" (`order-state.ts:45-46`). O4 is emitted only from that receipt, never from a timer, an expiry or a missing status. |
 | `pending` (processed, not confirmed) | none | Shown in the order view, not alerted. |
 | `landed` or `failed` seen only at `confirmed` | none | Shown in the order view as "confirmed, not final". No alert, because 6 Dec #14's example is "finalized". |
@@ -165,7 +166,7 @@ The copy is fixed text with no inserted values. Swedish is drafted later and nee
 
 | ID | Title | Body |
 | --- | --- | --- |
-| O1 | Transaction finalized | Your transaction is finalized on chain. Open the order to see what you received. |
+| O1 | Transaction finalized | Your transaction is finalized on chain. Open the order to see the result. |
 | O2 | Transaction failed on chain | Your transaction is finalized on chain, but it failed. The trade did not happen. Network costs may still apply. Open the order for details. |
 | O3 | Outcome unknown. Don't retry. | We cannot yet tell whether your transaction landed. Do not place it again. We keep checking. Open the order for its status. |
 | O4 | Earlier order can be closed | Your earlier order can no longer land, and it did not execute. You can close it. A new order needs your fresh confirmation. |
@@ -178,11 +179,11 @@ The copy is fixed text with no inserted values. Swedish is drafted later and nee
 | L3 | Launch needs review | A step of your launch needs review. Do not retry it. Open the launch to see what is known. |
 | S1 | Support replied | Support case status changed. |
 | S2 | Support case updated | Support case status changed. |
-| M1 | Moderation action | Moderation status changed. You can appeal once for free. |
+| M1 | Moderation action | Moderation status changed. Open Moderation to see your options. |
 | M2 | Moderation decision | Moderation status changed. |
 | M3 | Listing moderation | A moderation decision affects your launch's listing. You can appeal once for free. |
 
-O2 mentions network costs because a reverted transaction still pays them (`order-state.ts:9`, "funds moved, the trade did not happen"). It states no amount (H8). M1 and M3 mention the free appeal (6 Dec #12). S1 and S2 keep today's copy, because case text is never rendered (`sources.ts:125-129`).
+O2 mentions network costs because a reverted transaction still pays them (`order-state.ts:9`, "funds moved, the trade did not happen"). It states no amount (H8). M3 mentions the free appeal, which 6 Dec #12 grants for listing moderation. M1 covers social and project-chat moderation, where no free appeal has been granted, so it promises none. S1 and S2 keep today's copy, because case text is never rendered (`sources.ts:125-129`).
 
 ## 4. Delivery for the private alpha
 
@@ -190,11 +191,11 @@ O2 mentions network costs because a reverted transaction still pays them (`order
 | --- | --- | --- |
 | D1 | **In-app pull only.** The inbox is read through `GET /notifications/inbox` and acknowledged through the ack route. No email, push, webhook or Telegram. The disabled outbox rows stay disabled. A queued row is never described as sent. | **new: needs Charlie** (Q4). Matches the current code (`delivery.ts:10`; `docs/notifications.md:25-27`) and the report's G9. |
 | D2 | **Opt-in.** A user turns each category on. A missing preference is not opt-in (`engine.ts:266-269`). | 6 Dec #14; 6 Dec #10 (Q05 privacy with the legal team) |
-| D3 | **Safety kinds are on by default.** O3, O4 and O5 are visible in the inbox even without a saved preference, and a user cannot turn them off. Turning off the `orders` category hides only O1, O2 and O6. | 6 Dec #7 (show "Outcome unknown. Don't retry."); B1; B2 |
+| D3 | **Safety kinds and preferences.** Proposal: O3, O4 and O5 are visible in the inbox even without a saved preference, and a user cannot turn them off; turning off the `orders` category hides only O1, O2 and O6. This overrides the engine rule that a missing preference is not permission (`engine.ts:158-162`, `engine.ts:266-269`). 6 Dec #7, B1 and B2 decide what the order view shows, not notification consent. Until Charlie answers, the engine's current opt-in rule applies to O3, O4 and O5 too, and the order view stays the record. | **new: needs Charlie** (Q5) |
 | D4 | **Durable inbox.** An alert that is not yet acknowledged survives a process restart and a deploy. Its replay identity also survives, so a restart never shows one occurrence twice or loses it. The engine today keeps everything in memory (`engine.ts:81-84`). | **new: needs Charlie** (Q1) |
 | D5 | **Dedupe per kind and occurrence.** Today's dedupe key is (user, category, subject, channel) (`engine.ts:286`). For orders that would hide O1 if it came within the window after O3 on the same order. The key must include the alert kind, and a newer state replaces an older one (H10). Two distinct orders never mute each other: the subject is the order's request ID, not the token or project. | 6 Dec #7; VISION |
 | D6 | **Stable identity and time.** The event ID is a hash of the source identity: request ID, alert kind and signature for orders (`sources.ts:78`). `observedAt` is the original observation time in whole seconds. Order records keep milliseconds (`order-state.ts:109`, `Date.now()`), so the adapter divides by 1000 and rounds down. Retry time is never used (`types.ts:10-11`). | Existing engine contract |
-| D7 | **Quiet hours never hide a safety kind.** O3, O4 and O5 are visible at once, even inside quiet hours or with a daily digest. Today the inbox hides a row until its quiet hours end (`engine.ts:331`). A user who opens the app at night must still see "Outcome unknown. Don't retry." before placing a new order. | 6 Dec #7; B1; B2 |
+| D7 | **Quiet hours and safety kinds.** Proposal: O3, O4 and O5 are visible at once, even inside quiet hours or with a daily digest. Today the inbox hides a row until its quiet hours end (`engine.ts:331`). Reason: a user who opens the app at night should still see "Outcome unknown. Don't retry." before placing a new order. Until Charlie answers, the engine's current quiet-hour rule applies. | **new: needs Charlie** (Q5; see also Q3) |
 | D8 | **Quiet hours for other kinds.** For the in-app inbox, quiet hours and the digest do not apply. They apply only to interruptive channels, which are off for the alpha. | **new: needs Charlie** (Q3) |
 | D9 | **Retention.** The retention period is a Q05 legal question. The synthetic 7-day value is not a policy (`docs/notifications.md:12-17`). An alert expires no earlier than its source state is resolved: O3 and O5 stay until superseded or acknowledged. | 6 Dec #10 (legal team, now); 6 Dec #7 |
 | D10 | **Account scope.** A user sees only alerts bound to them. A foreign or unavailable item returns the same 404 (`docs/notifications.md:148-149`). | Existing engine contract; 6 Dec #21 / 9 Dec O6 (private alpha access) |
@@ -215,11 +216,12 @@ Every test runs offline on synthetic or localnet records. Each test is written s
 2. O2 says the trade did not happen and states no amount.
 
 ### O3 `order-outcome-unknown`
-1. A `null` status, a malformed status, and a signed order past its block height each produce O3 (`order-state.ts:236-239`, `275-282`).
-2. O3's title is exactly "Outcome unknown. Don't retry."
-3. O3 is visible during quiet hours, with a daily digest set, and with no saved preference (D3, D7).
-4. O3 followed by O1 within the dedupe window shows O1. O3 is marked superseded, not deleted silently (H10, D5).
-5. O3 has no action other than a link to the order view (H4).
+1. A signed order past its block height (`expireStale`, `order-state.ts:275-282`) produces O3. A `null` or malformed status seen for an order whose observed block height is above its `lastValidBlockHeight` produces O3 (`order-state.ts:236-239`).
+2. A `null` or malformed status seen **before** the order's block height passes produces no O3. The order view shows "unknown". If the order is still unresolved when a later poll observes a height above `lastValidBlockHeight`, exactly one O3 is produced then.
+3. O3's title is exactly "Outcome unknown. Don't retry."
+4. Visibility without a saved preference and during quiet hours follows Charlie's answer to Q5 (D3, D7). Until then, the engine's current preference and quiet-hour rules apply.
+5. O3 followed by O1 within the dedupe window shows O1. O3 is marked superseded, not deleted silently (H10, D5).
+6. O3 has no action other than a link to the order view (H4).
 
 ### O4 `order-attempt-closable`
 1. With no B2 proof record, nothing produces O4: not block height, not a timeout, not a missing status, not a wallet timeout.
@@ -231,7 +233,7 @@ Every test runs offline on synthetic or localnet records. Each test is written s
 1. A keeper `fired` result produces O5 for the order's owner, and the order moves to "triggered, waiting for signature". No transaction is built, signed or sent by the keeper.
 2. O5's body contains "Nothing has been traded" and "A stop is not protection".
 3. An order that waits because no usable price exists produces no alert.
-4. O5 is visible during quiet hours.
+4. O5's visibility during quiet hours follows Charlie's answer to Q5 (D7).
 
 ### O6 `order-trigger-expired`
 1. A keeper `expired` result produces O6.
@@ -261,7 +263,7 @@ Every test runs offline on synthetic or localnet records. Each test is written s
 1. A social or project-chat action on a user produces M1 for that user only. The reporter and the moderator get nothing.
 2. A reversal or appeal decision produces M2 for the affected user only.
 3. A recorded `remove-from-listing` or `label` decision produces M3 for the launch creator. A report or an escalation produces nothing.
-4. M1 and M3 bodies mention the free appeal.
+4. M3's body mentions the free appeal. M1's body promises no appeal.
 
 ### All kinds
 1. Every devnet, localnet or synthetic alert shows the H9 label.
@@ -282,7 +284,7 @@ Paths are bark-recon paths at `31f73c49`. The root-level import keeps them (8 De
 | File | Change | Tier |
 | --- | --- | --- |
 | `packages/notify/src/types.ts` | Add the `orders` category and an alert `kind` field on `NotificationEvent` and `InboxItem`. | STANDARD |
-| `packages/notify/src/engine.ts` | Rules per kind; dedupe key with the kind; "latest state wins" supersede (H10, D5); safety kinds visible without preference and during quiet hours (D3, D7). | STANDARD |
+| `packages/notify/src/engine.ts` | Rules per kind; dedupe key with the kind; "latest state wins" supersede (H10, D5); safety-kind visibility without preference and during quiet hours as Charlie decides in Q5 (D3, D7). | STANDARD |
 | `packages/notify/src/sources.ts` | New adapters: `orderNotificationEvent`, `conditionalOrderNotificationEvent`, `claimAvailabilityNotificationEvent` (off until F5), `listingModerationNotificationEvent`, `chatModerationNotificationEvent`. Per-type mapping in `lifecycleNotificationEvent` with the finality check (L2). | STANDARD |
 | `packages/notify/src/store.ts` (new) | Durable inbox and replay store (D4), if Q1 is answered (a). | STANDARD |
 | `packages/i18n/locales/en.json`, `sv.json` | Copy from section 3.1. | STANDARD |
@@ -317,7 +319,7 @@ The engine keeps alerts in memory only (`engine.ts:81-84`). A restart loses ever
 
 ### Q3. Do quiet hours apply to the in-app inbox?
 
-Safety kinds O3, O4 and O5 are always visible (D7). This question is about the other kinds.
+Q5 decides whether safety kinds O3, O4 and O5 bypass quiet hours (D7). This question is about the other kinds.
 
 - (a) No. The in-app inbox is pull-only and does not interrupt anyone, so every item shows at once. Quiet hours apply only to interruptive channels later.
 - (b) Yes, as the engine does today: rows stay hidden until quiet hours end.
@@ -332,6 +334,16 @@ Safety kinds O3, O4 and O5 are always visible (D7). This question is about the o
 - (c) In-app, plus Telegram through the existing `packages/alerts` sender.
 
 **Recommendation: (a).** It matches the code today (`delivery.ts:10`) and needs no new legal answer, provider or spend. Revisit with numbers from the first alpha cohort (9 Dec O6).
+
+### Q5. Can a user turn off the safety alerts O3, O4 and O5, and do they bypass quiet hours?
+
+The engine treats a missing preference as no permission (`engine.ts:158-162`, `engine.ts:266-269`), and its privacy questions are still with the legal team (6 Dec #10; `docs/notifications.md:14-16`). 6 Dec #7, B1 and B2 decide what Bark shows about an order, not whether an alert about it is sent. D3 and D7 wait for this answer.
+
+- (a) Always on. O3, O4 and O5 show without a saved preference, cannot be turned off, and ignore quiet hours and the digest.
+- (b) On by default. O3, O4 and O5 show without a saved preference and ignore quiet hours, but a user can turn them off. The order view stays the record either way.
+- (c) Opt-in like every other category. No safety exception; quiet hours apply as for other kinds. The order view is the record.
+
+**Recommendation: (b).** These alerts are about the user's own order, shown only inside the app, so they reveal nothing the order view does not already show. Showing them by default protects a user who never visited the settings from placing a second trade. Letting the user turn them off keeps the engine's consent model, and the legal team can confirm the default with the other Q05 privacy answers.
 
 ---
 
