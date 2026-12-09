@@ -8,6 +8,7 @@
 | BLOOM read | `main` at `2ec567a45e0d52dd804cae93a3126fb35618520d` |
 | bark-recon read | `origin/frontier/round3b-2026-12` at `97d64975` (local remote-tracking ref, read with `git show`; nothing fetched or changed) |
 | Evidence pack | `res-import-licence-inventory` (queue report, 8 Dec 2026; BLOOM `d94fce84`, recon `765cf3f4`). Every BLOOM licence file it lists was re-checked at `2ec567a4` for this brief: all 18 are still present with the same first lines. |
+| Q8 and Q9 revised | 9 Dec 2026, queue item `legal-01b-q8-q9-evidence`. Evidence: `res-licence-evidence-gaps` (queue report, 9 Dec 2026, web reads 01:10–01:45 UTC; `/home/bark/code/bark-queue/reports/2026-12-09/res-licence-evidence-gaps.md` on netcup, §1 rows A–H, §2 findings 1–7, §4) and its reviewed re-check [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) (9 Dec 2026, 12:41–12:44 UTC). Key upstream facts read again on 9 Dec 2026 at 14:52 UTC (public `curl`, no keys). The A1 licence table and B3 were updated to match. The other ten questions are unchanged. |
 | Owner basis | 6 Dec #6 (programme-specific licence clearance), #10 (use the existing legal team, now), #11 (factual reference with attribution and exact licence verification); 8 Dec I1–I3 (root-level import), I6 (take recon's root files unchanged; ask legal now), R1–R5 (devnet rehearsal); 8 Dec evening B9 (what the legal answers gate; Charlie sends the twelve questions); 9 Dec O7 (licence gate and "retained, not shipped" register). Lines: `docs/bark/context/DECISIONS.md:40,44,45,242,244,267,304,325`. |
 | Review kind | Same-model (Claude) review only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
@@ -34,8 +35,11 @@ Part A is written for the legal team and can be forwarded as is. Part B is for C
 | GPL-3.0 | Raydium SDK V2 and its demo package |
 | AGPL-3.0 | Squads v4 program excerpts |
 | Apache-2.0 | Raydium cp-swap program excerpts; TradingView Lightweight Charts; OpenAI Codex SDK |
-| MIT | Meteora cp-amm SDK, dockview core, two quarantined trading-app evaluations, a third-party mirror of pump.fun program code, fancy-canvas (declared only) |
-| No licence retained (unknown) | Raydium IDL files, pump.fun public docs, 18 web-doc captures, 3 OpenAI docs-page captures, the full licence texts of the Raydium SDK demo and of the archived Codex 0.164.0 SDK sources |
+| MIT | Meteora cp-amm SDK, dockview core, two quarantined trading-app evaluations, a third-party reconstruction of pump.fun program code (MIT from the person who rebuilt it; upstream now gone, Q8), fancy-canvas (declared only) |
+| MIT or CC-BY-4.0 (the upstream states both) | 14 Raydium docs source files (Q9) |
+| GPL-3.0, text not kept beside the files | 2 Solana docs source files (Q9) |
+| Meteora Terms of Service (no licence; restricts reproduction) | 1 Meteora docs source file (Q9) |
+| No licence found or retained (unknown) | Raydium IDL files, pump.fun public docs, 1 Raydium upgrade notice, 3 OpenAI docs-page captures, the full licence texts of the Raydium SDK demo (none exists upstream either) and of the archived Codex 0.164.0 SDK sources |
 
 bark-recon itself retains no third-party program code. It keeps six layout-only IDL JSON files from Meteora's npm SDK packages and from Raydium's docs repository, each with an MIT notice (`packages/bags/idl/LICENSE`, `packages/bags/idl/NOTICE`, `packages/venues/idl/LICENSE.raydium-docs-v1`, `packages/venues/idl/NOTICE`, `packages/frontier-solana/LICENSE.raydium-docs-v1`).
 
@@ -138,32 +142,53 @@ Bark's own decoders were written by the team. Whether any were written with thes
 
 **Bark proposes.** Keep the licence texts where they are and add a line for each in the root `NOTICE` ([NOTICE-DRAFT.md](NOTICE-DRAFT.md)). The 6 Dec #6 per-program clearance record (Q6) also covers cp-swap.
 
-#### Q8. pump.fun program code from a third-party mirror
+#### Q8. pump.fun program code: a third-party reconstruction whose upstream is gone
 
 | Files | Count | Licence | Upstream |
 | --- | ---: | --- | --- |
-| `docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/source/` (licence, README, SECURITY, 4 Rust excerpts) | 7 in `source/`, 9 in the folder | MIT, "Copyright (c) 2026 Shaw" (`LICENSE.txt:1-3`) | `lalalune/pumpfun-source` at `507ac062` (`FETCH-RECEIPT.json:2-3`), a mirror, **not** an official pump.fun repository |
+| `docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/source/` (licence, README, SECURITY, 4 Rust excerpts) | 7 in `source/`, 9 in the folder | MIT, "Copyright (c) 2026 Shaw" (`LICENSE.txt:1-3`). The grant is from the person who rebuilt the code, not from pump.fun. | `lalalune/pumpfun-source` at `507ac062` (`FETCH-RECEIPT.json:2-3`). **Not** an official pump.fun repository. **Unavailable**: HTTP 404 on 9 Dec 2026. |
 
-Whether the mirror's author had the right to licence pump.fun program code is **unverified**.
+What the evidence shows. Sources: `res-licence-evidence-gaps` §1 row D and finding 1, and its re-check in [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) §1 row D, §3 and §5. All read 9 Dec 2026. The key facts were read again at 14:52 UTC for this revision.
 
-**Question.** May Bark rely on the mirror's MIT licence, or does keeping or using these excerpts need pump.fun's own permission?
+- **A reconstruction, not pump.fun's source.** The kept README says "Reconstructed Rust source for the Pump.fun Solana programs, plus the captured on-chain binaries" (`source/README.md.txt:3-4`) and "None of the four core programs is byte-identical to its deployed binary yet." (:6). An earlier draft of this question called the repository a "mirror". That label was wrong.
+- **No official source found.** The `pump-fun` GitHub organisation has five public repositories: `pump-public-docs`, `transfer-hook-authority`, `react-native-pager-view`, `pump-segments-sdk` and `pump-fun-skills` (`api.github.com/orgs/pump-fun/repos`). By name, none holds program source. Only `pump-public-docs` was opened (Q9), so this is **unverified** beyond the names.
+- **The upstream is gone.** The GitHub API, the repository page and the raw `LICENSE` at the pinned commit all return HTTP 404. Why is **unknown**. Nobody contacted the author.
+- **What still shows the licence.** (1) Bark's kept copy. All 7 files match the sha256 and git blob hashes recorded when they were fetched (`EVIDENCE.json`; recomputed 9 Dec 2026). (2) A Wayback Machine snapshot of the repository page, dated 1 Nov 2026. It shows "MIT License" and the description "Reverse engineering the pump.fun smart contracts" (`http://web.archive.org/web/20261101041035/https://github.com/lalalune/pumpfun-source`, HTTP 200 on 9 Dec 2026). The snapshot is a web page, not a copy of the code.
+- Whether any Bark code was written from these excerpts is **unverified**.
 
-**Bark proposes.** Treat the licence as "unknown, mirror declaration not verified" in the register until you answer (O7: unknown fails). Use the excerpts only as research data, and never copy them into Bark code.
+**Question.** (a) The MIT grant comes from the person who rebuilt the code from pump.fun's deployed programs, not from pump.fun. Does it give Bark any rights in this code, or does keeping or using it need pump.fun's own permission? (b) May Bark keep the 7 files as research evidence in a private repository, and later in a public one? (c) Now that the upstream is gone, is the hash-checked copy plus the archive snapshot enough record of the licence?
 
-#### Q9. Retained docs and files with no licence text
+**Bark proposes.** Keep the files byte for byte, as research data only, and never copy them into Bark code. Record them in the "retained, not shipped" register as "reconstruction; MIT from the reconstructor; upstream unavailable". The licence check treats that as unknown, so it fails until you answer (O7: unknown fails). Keep the archive URL with the record. Whether the files are removed from BLOOM before the import is an open owner point (`res-licence-evidence-gaps` §4 Q1). Nothing changes until Charlie decides. No contact with pump.fun or the author is planned unless you ask for it.
 
-| Files | Count | Licence evidence | Upstream |
-| --- | ---: | --- | --- |
-| `phase-a/launchpad/research/public-docs/` (Raydium, Meteora and Solana docs-site captures) | 18 | Request receipts only; site terms **unverified** | public docs sites |
-| `phase-a/launchpad/research/sources/pump-fun__pump-public-docs/` | 3 | none retained; **unverified** | `pump-fun/pump-public-docs` at `639b87fb` |
-| `phase-a/launchpad/research/sources/raydium-io__raydium-idl/` (includes a 147 KB launchpad IDL) | 3 | none retained; **unverified** | `raydium-io/raydium-idl` at `e7e0c96f` |
-| Raydium SDK V2 demo (Q6) | 8 | GPL-3.0 declared, text not retained | see Q6 |
-| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/` (OpenAI Codex TypeScript SDK: `package.json` and 3 source files) | 4 | Apache-2.0 declared in `sdk/typescript/package.json:17`; **no licence text in that folder** | `openai/codex` (release 0.164.0, per the folder name and `sources/PACKAGE-VERSIONS.json`); see Q10 |
-| same `sources/` folder: `codex-sdk.md`, `models.md`, `speed.md` (OpenAI Codex docs-page captures) | 3 | none retained; site terms **unverified** | OpenAI docs site (`learn.chatgpt.com`, per each file's line 3) |
+#### Q9. Retained docs and repository files: licence status per group
 
-**Question.** May Bark keep these as quoted research evidence with source URL, date and hash? Where the licence is unknown, what attribution, licence lookup or removal do you require?
+**A correction first.** The 18 files in `phase-a/launchpad/research/public-docs/` are **not** captures of websites, as an earlier draft said. Each one is a source file fetched from a public GitHub repository at a pinned commit (`PUBLIC-HTTP-RECEIPTS.json:119-410`, the `requested_url` and `final_url` fields). The direct requests to the websites were blocked and kept no bytes (:5-94). So Bark looked up each repository's licence. Whether any website terms also apply is part of the question.
 
-**Bark proposes.** Look up each upstream licence and record it, or record "unknown" where it cannot be found (6 Dec #11: factual reference with attribution and exact licence verification). Keep unknown items listed in the register (O7) and follow your answer before any public step (B9).
+Sources for rows 1–7: `res-licence-evidence-gaps` §1 (row letter in brackets) and findings 2–7, and its re-check in [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) §1 and §3 (same letters). All read 9 Dec 2026. The licence files, the Raydium licence page and the Meteora terms were read again at 14:52 UTC for this revision. All 32 files in rows 1–7 match their upstream file at the pinned commit byte for byte (sha256, re-fetched 9 Dec 2026; [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) §2 rows 1–32). Apart from the demo's `package.json` (row 2), none of them contains a licence, copyright or Creative Commons statement (case-insensitive text search of the kept files, 9 Dec 2026).
+
+Status words: **unknown** means no licence grant was found upstream; it never means "safe". **Declared** means a licence is named only in a package file, with no licence file upstream. **Conflicting** means two upstream statements disagree. **Restricted** means upstream terms limit reuse.
+
+| # | Files | Count | Upstream (pin) | Licence evidence (9 Dec 2026) | Status |
+| --- | --- | ---: | --- | --- | --- |
+| 1 (A) | `phase-a/launchpad/research/sources/raydium-io__raydium-idl/` (includes a 147 KB launchpad IDL) | 3 | `raydium-io/raydium-idl` at `e7e0c96f` (also today's head) | No licence file at the pin or at the head. The GitHub licence field is empty (`null`). The README is one line: `# raydium-idl`. One file, the cp-swap IDL, is also published byte for byte in `raydium-io/raydium-docs-v1` at `2d040c47` (the row 4 repository). Whether a docs-v1 licence covers it is **unverified**. The launchpad IDL matches neither published docs-v1 version, so where it came from is **unverified** (LICENCE-EVIDENCE rows A′–A‴). | **Unknown** |
+| 2 (B) | `phase-a/launchpad/research/sources/raydium-io__raydium-sdk-V2-demo/` (see Q6) | 8 | `raydium-io/raydium-sdk-V2-demo` at `003d9045` | `package.json:5` says `"license": "GPL-3.0"`, at the pin and on `master`. No `LICENSE` file at either. Licence field `null`. Raydium's licence page lists the demo as "See repo `LICENSE`" (`docs.raydium.io/resources/license`, source `resources/license.mdx:31`), but that file does not exist. The full GPL-3.0 text is kept next to it, in the SDK folder (Q6). | **Declared** GPL-3.0; no licence text upstream |
+| 3 (C) | `phase-a/launchpad/research/sources/pump-fun__pump-public-docs/` | 3 | `pump-fun/pump-public-docs` at `639b87fb` | No licence, notice or terms file at the pin or at the head. Licence field `null`. pump.fun's website terms were **not read**. | **Unknown** |
+| 4 (E) | `phase-a/launchpad/research/public-docs/raydium-*.txt`, except the upgrade notice | 14 | `raydium-io/raydium-docs-v1` at `36823847`, the source of docs.raydium.io | Two statements in the same repository, the same at the pin and today. `LICENSE`: MIT, "Copyright (c) 2023 Mintlify". `resources/license.mdx`, also live at `docs.raydium.io/resources/license`: "Unless an individual page states otherwise, the prose, code samples, and examples on this site are made available under **Creative Commons Attribution 4.0** (CC-BY-4.0)" (:49). Under "You should" it asks for visible attribution to "Raydium documentation" with a link back to `docs.raydium.io` (:57-59). None of the 14 kept pages names a licence of its own (text search above). The same page says, about Raydium's programs and SDK, "The canonical text is the `LICENSE` file in each repository" (:7). Bark keeps no attribution notice for these files; the receipts hold URLs only. | **Conflicting**: MIT or CC-BY-4.0 |
+| 5 (F) | `phase-a/launchpad/research/public-docs/raydium-upgrade-notice.txt` | 1 | `raydium-io/raydium-docs` at `09d705ff` | No licence file. Licence field `null`. Raydium's CC-BY statement names "This documentation set" (row 4), not this repository. | **Unknown** |
+| 6 (G) | `phase-a/launchpad/research/public-docs/meteora-config-source.txt` | 1 | `MeteoraAg/docs` at `c4cf8143`, the source of docs.meteora.ag | No licence file. Meteora's Terms of Service in the same repository (`resources/legal/terms-of-service.mdx`) define the "Site" as meteora.ag "and each of their subdomains" (:10). Section 5.1(b) gives no right to "reproduce, distribute, or otherwise commercialise any elements of the Materials without our prior written consent" (:84). This is separate from the Meteora program licence in Q2–Q4. | **Restricted** by the Meteora Terms of Service |
+| 7 (H) | `phase-a/launchpad/research/public-docs/solana-authority-source.txt` and `solana-transactions-index-source.txt` | 2 | `solana-foundation/solana-com` at `82302aeb` | `LICENSE` at the pin is the GNU GPL v3 (674 lines). Licence field `GPL-3.0`. The README states no separate licence for the docs. The GPL text is not kept beside the two files. | **GPL-3.0** (copyleft) |
+| 8 | `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/` (OpenAI Codex TypeScript SDK: `package.json` and 3 source files) | 4 | `openai/codex` (release 0.164.0, per the folder name and `sources/PACKAGE-VERSIONS.json`) | Apache-2.0 declared in `sdk/typescript/package.json:17`. **No licence text in that folder** (see Q10). Not part of the 9 Dec re-check. | Apache-2.0 declared; text not in the folder |
+| 9 | same `sources/` folder: `codex-sdk.md`, `models.md`, `speed.md` (OpenAI Codex docs-page captures) | 3 | OpenAI docs site (`learn.chatgpt.com`, per each file's line 3) | None retained. Site terms **unverified**. Not part of the 9 Dec re-check. | **Unknown** |
+
+**Question.**
+- (a) Rows 1, 3, 5 and 9 (no grant found). May Bark keep these as quoted research evidence with source, commit and hash? Does the lack of any grant mean all rights are reserved? What do you require: attribution, the upstream's permission, or removal?
+- (b) Row 2. Is the `package.json` line enough to treat the demo as GPL-3.0? May the GPL-3.0 text kept in the SDK folder serve for it?
+- (c) Row 4. Which statement governs, MIT or CC-BY-4.0, and what attribution do you require? Does the CC-BY page also cover IDL JSON files published in that repository (the cp-swap IDL in row 1, and the docs-v1 IDL files in recon that Q7 lists under MIT)?
+- (d) Row 6. Do Meteora's Terms of Service reach a copy taken from its public GitHub docs repository? If so, must the file go, or is written consent needed?
+- (e) Row 7. Must the GPL-3.0 text and notices be added beside the two Solana files?
+- (f) Row 8 is the same question as the last one in Q10.
+
+**Bark proposes.** Keep every file unchanged until you answer; they are hash-pinned evidence. Record each group in the "retained, not shipped" register with the status shown, never as "safe" (6 Dec #11: factual reference with attribution and exact licence verification). Unknown items fail the licence check (O7). Add the attribution or licence texts you require, for example a CC-BY attribution line for row 4 or the GPL text beside row 7, in a later change. Remove what you say must go before any public step (B9). No contact with Raydium, Meteora or pump.fun is planned unless you ask for it; any contact is Charlie's decision (`res-licence-evidence-gaps` §4 Q2).
 
 #### Q10. Chart and SDK components (Apache-2.0, MIT)
 
@@ -238,7 +263,12 @@ All three are hash-pinned in `requirements-bark-control-app.txt` and installed o
 
 ### B3. Unverified items (explicit)
 
-- Upstream licences not retained in the repository: raydium-idl, pump-fun public docs, docs-site terms (including the 3 OpenAI docs-page captures), the Apache-2.0 text for `codex-release-0.164.0/`, and whether the pump.fun mirror had the right to licence the code.
+- Q8 and Q9 (sources: `res-licence-evidence-gaps` "Unverified" line; [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) §6; read 9 Dec 2026):
+  - Whether "no licence grant upstream" means all rights reserved, for raydium-idl, pump-fun public docs and the Raydium upgrade notice, and whether a `package.json` line is enough for the Raydium SDK demo.
+  - Whether Meteora's Terms of Service reach a copy taken from its GitHub docs repository.
+  - Which docs-v1 statement governs (MIT or CC-BY-4.0), and whether it covers IDL JSON. Which upstream the kept 147 KB launchpad IDL came from.
+  - pump.fun website terms and the OpenAI docs-site terms (not read). The Apache-2.0 text for `codex-release-0.164.0/` (not in that folder).
+  - Whether the reconstructor's MIT grant covers code that reproduces pump.fun's deployed programs, and why the upstream repository became unavailable (no contact made). The four other public `pump-fun` repositories were checked by name only.
 - Whether any Bark code was derived from the Squads, Raydium SDK or pump.fun excerpts.
 - Whether any served page embeds Lightweight Charts or fancy-canvas code.
 - The recon commit read here (`97d64975`) is the local remote-tracking ref, not freshly fetched. The root files and licence notices quoted here match the inventory's reading at `765cf3f4`.
