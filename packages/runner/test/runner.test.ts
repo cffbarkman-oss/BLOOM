@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { FileEventStore } from "../src/store.js";
 import { fetchEvidence, pageFromStore, runOnce, type HistoryBatch } from "../src/runner.js";
+import { startScheduler } from "../src/scheduler.js";
 import { marketFromStore } from "../src/market.js";
 import type { RpcTransaction } from "@bark/indexer";
 import type { EventEnvelope } from "@bark/stream";
@@ -121,6 +122,34 @@ test("the store appends, reloads and preserves bigints", async (t) => {
       { source: "pumpfun", slot: null, reason: "fetch-unavailable" },
     ]);
     assert.equal(raw.includes("provider exception text"), false);
+  });
+
+  // F9 stop-with-failed-write: when the retained fetch-gap evidence cannot be written, stop must
+  // reject with the distinct evidence fault instead of reporting a clean shutdown.
+  await t.test("F9: stop rejects with the evidence fault when retained fetch-gap evidence cannot be written", async () => {
+    const path = storePath();
+    const store = new FileEventStore(path);
+    // Obstruct the history-gaps sidecar so the evidence write fails with EISDIR.
+    mkdirSync(path + ".history-gaps.jsonl");
+    const handle = startScheduler({
+      store,
+      // synthetic provider failure carrying one synthetic fetch gap
+      fetchBatch: async () => {
+        throw Object.assign(new Error("synthetic provider down"), {
+          historyGaps: [{ signature: "synthetic-gap-sig", slot: 7, reason: "fetch-unavailable", attempts: 1 }],
+        });
+      },
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      sleep: () => new Promise<void>(() => {}),
+    });
+    // One macrotask drains the rejected fetch and its failed evidence write; the injected sleep never wakes.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(handle.status().failures, 1);
+    await assert.rejects(handle.stop(), { message: "indexer stopped with unpersisted history evidence" });
+    assert.equal(handle.status().running, false);
+    assert.equal(store.size(), 0);
   });
 });
 
