@@ -6,7 +6,7 @@
 | Status | **Draft question pack for Charlie to send to the existing legal team.** It asks questions. It gives no answers and no legal conclusions. |
 | Queue item | `legal-02-question-pack` (kind: docs) |
 | Owner basis | 8 Dec 2026 evening B9 (`docs/bark/context/DECISIONS.md`): Charlie sends the legal questions; legal answers gate public steps and the Meteora devnet calls, not the private merge. 6 Dec #10 (use the existing legal team, now). 6 Dec #11 (factual reference with attribution and exact licence verification). 6 Dec #14 (first-party informational alerts allowed). 6 Dec #18 (conduct list). 6 Dec #19 (data providers). 7 Dec 17:22 (zero-fee goal; Vercel/Supabase evaluation only). |
-| Basis note | The queue item cites "Owner decisions 9 Dec 2026 (morning picks A1-C7)". That section is not in the live context copy read for this run, so this pack relies on the 8 Dec evening B9 row. |
+| Basis note | Owner decisions 9 Dec 2026 (morning picks), C7: queue the legal question pack now, docs only. C2: the private alpha stays free; the first paid product is "Bark Pro"; nothing is charged before a payment rail is decided. C5: an always-free list (warnings, evidence states, recovery, support, first-party alerts, creator AI assistance, basic trading and charting); a paid plan never gives rank, badges or trust signals. C6: a sponsored slot comes later, after launch. The 8 Dec evening B9 row still governs: legal answers gate public steps, not the private merge. |
 | Overlap | The twelve questions in [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md) (MIT at the root, Meteora, Squads, Raydium, pump.fun mirror, retained docs, Python dependencies, sign-off) are **not repeated** here. Where a Base or BNB question overlaps the brief, this pack says so. |
 | Review kind | Same-model (Claude) research only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
@@ -109,7 +109,7 @@
 - **Question:** What label, placement and wording are required for a paid "Sponsored" slot in Sweden and the EU? Is the word "Sponsored" enough, or must the paying party also be named?
 - **Rests on:** Revenue report §2.3 and §6 Q4: option (b) is "a separate 'Sponsored' slot with conduct review, never in organic, trending or risk surfaces" (**R**). Advertising disclosure rules are **U**: not read in this run.
 - **Why Bark needs it:** A paid slot that looks like organic content breaks the honesty rules (VISION, "Product honesty"; 6 Dec #18).
-- **Gates:** The sponsored slot. The revenue report recommends it only after launch and only if Charlie approves Q4 (**R**, §5.3).
+- **Gates:** The sponsored slot, at public launch or later. Owner 9 Dec C6 (**R**, `DECISIONS.md`): one separate, clearly labelled "Sponsored" slot, conduct-reviewed, never in organic, trending or risk surfaces, after launch.
 - **Options:** (a) "Sponsored" label on the slot and the paying party named. (b) Label only. (c) No sponsored slot.
 
 ### Q11. Crypto-asset marketing rules for promoting third-party tokens
