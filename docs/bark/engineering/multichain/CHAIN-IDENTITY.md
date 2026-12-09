@@ -133,10 +133,22 @@ Chain strings in use across recon fixtures and tests today (counted with `git gr
 - `createVenueRegistry` (`:219-227`) keys an entry **without** `chain` by `programId`, exactly as today. It keys an entry **with** an EVM chain by `JSON.stringify([chain, canonicalAddress])`, the same key format the projection already uses for projects (`projection.ts:354`). It rejects an EVM entry whose address is not canonical, and still rejects empty and duplicate keys.
 - One lookup helper, `lookupVenue(registry, event)`, replaces the three direct `get(event.programId)` calls (`projection.ts:366`, `pipeline.ts:203`, `pipeline.ts:402-403` filter). For an event whose chain parses as EVM it uses the composite key only. For every other event it calls `registry.get(event.programId)` exactly as today. So the raw-`Map` fixture at `packages/integration/test/fixtures/launchpad.synthetic.ts:138-140` keeps working, an EVM event can never match a Solana entry, and a Solana event can never match a composite key (composite keys start with `[`).
 - `ProgramRegistry` in `pipeline.ts:24` follows the same rule.
-- An EVM event whose chain string is not a registry key is recorded as unavailable ("chain not in registry"), the same way an unknown program is today (`projection.ts:238-240`). It is never folded as Solana.
+- **Chain admission rule (exact).** At admission (`assertFixtureMetadata`, `source.ts:86-89`, and the EVM envelope check in M4), and so **before** the project key is computed at `projection.ts:354`, an event's `chain` string must be one of:
+  1. a registry key (1.1), compared byte-exact; or
+  2. a string on the **frozen legacy Solana list**: a literal list in the chain module of the chain strings that reach projection admission at the import commit. The implementing item builds it with `git grep` over every package that feeds `@bark/projection` and commits it as a literal. At `97d64975` it holds at least `solana`, `solana-localnet`, `solana-devnet`, `solana:localnet`, `localnet`, `simulation`, `synthetic-chain`, `synthetic-localnet`, `different-localnet` and `synthetic-other-chain`. Strings on the list keep today's Solana behaviour (Q2 a).
+
+  Anything else is refused before the project key is built: no project, no binding, no `tokenId`. The replay records it in a replay-level list of refused events with the reason "chain not in registry", so the refusal stays visible as `unavailable` and is never dropped silently. This check must come before `fold`, because `fold` sets `tokenId` before it checks the venue (`projection.ts:236-240`). A string that names an EVM network but is not a registry key (for example `base`, `bsc`, `bnb`, `ethereum`, `Base`, or a registry key with added spaces) is never on the legacy list. The legacy list can only shrink, or grow through a reviewed PR that shows the new string is a Solana or synthetic fixture chain. Basis: CI-1 (a string not in the registry is "unknown chain", never a default); VISION (unknown is not a value); Q2 a.
+- So `"base"` and `"eip155:8453"` can never both reach `projection.ts:354`: `"base"` is refused at admission, and only `"eip155:8453"` makes a project key.
 - `decodeVenueInstruction` (`:194-216`) and `migrationDestination` (`:185-191`) stay Solana-only. EVM decoders are separate `VenueDefinition` entries supplied by the EVM package (§3).
 
 **M4. Event location fields for EVM.** `FixtureObservation` and `EventEnvelope` use `slot` and `signature` (`stream/src/events.ts:27,34`). EVM events must not overload them. An EVM observation carries `blockNumber`, `blockHash`, `transactionHash` and `logIndex` in an EVM-only envelope variant; its `id` keeps the deterministic pattern (`events.ts:23`) with the tx hash in place of the signature. The block hash is required: it is how a reorg is detected (§4).
+
+**M4 address admission (EVM).** Admission of an EVM event does more than today's non-empty text check (`source.ts:88`). For every address field used as identity or as a lookup key (`mint`, `programId`, `pool`, and the venue contract address), it runs `canonicalAddress(chain, value)` from M0:
+- A value that fails the format check (`0x` + 40 hex), or fails the checksum rule of AD-3 / Q4, refuses the event with the reason "invalid address", before the project key is computed.
+- A valid value is replaced by its lowercase canonical form **before** `projection.ts:354` builds the key and before `lookupVenue` runs. The value as received is kept beside it as evidence (`receivedAddress`), so the original case can still be shown and audited.
+- Solana events are not touched by this step; their addresses stay byte-exact (AD-1).
+
+So `0xAbC…` and `0xabc…` on the same chain produce one project key and one venue match. Basis: AD-1; AD-3; VISION (identity must be exact).
 
 **M5 (optional, later).** Only if a stored record must carry its own chain (for example a persisted snapshot that leaves the adapter context), add `chain` to that record in one mechanical PR that updates fixtures but no assertion logic. Not needed for the read-only data layer.
 
@@ -195,7 +207,8 @@ Chain notes:
 - **AC-2** `canonicalAddress` is idempotent and family-correct: property tests show EVM case variants map to one key, and no Solana string is ever altered.
 - **AC-3** Two assets with the same address string on `eip155:8453` and `eip155:56` (for example the Permit2 address) have different keys everywhere: venue lookup, project binding (`projection.ts:354`), market search and service maps.
 - **AC-4** An EVM event never resolves to a chain-less (Solana) registry entry, even if its address string equals a Solana entry's program id; a Solana event never resolves to a composite key.
-- **AC-5** An event whose chain is not in the registry is recorded as unavailable with the reason "chain not in registry", never folded.
+- **AC-5** An event whose chain is neither a registry key nor on the frozen legacy Solana list (M3) is refused before the project key is built and is recorded as unavailable with the reason "chain not in registry", never folded. In particular an event with chain `"base"`, `"bsc"` or `"Base"` creates no project, no binding and no `tokenId`, while the same event with `"eip155:8453"` does.
+- **AC-5b** Two EVM events on the same chain whose `mint` (or `programId`, or `pool`) differ only in letter case produce one project key at `projection.ts:354` and resolve to the same venue entry; the received form is kept as evidence. A malformed EVM address, or a mixed-case address with a bad checksum, is refused with "invalid address" and creates no project.
 - **AC-6** No EVM observation is shown or stored as `finalized` unless read at the `finalized` tag; a simulated reorg in a fixture turns affected observations into `reorged` with both hashes.
 - **AC-7** The dependency-boundary check fails a test PR that adds viem or `@bark/evm` to any money-core or Solana package, and passes on the real tree.
 - **AC-8** No diff in the identity items touches a fee amount, rate, split, fee type or fee test (F-all).
@@ -207,10 +220,10 @@ Chain notes:
 | --- | --- | --- | --- | --- |
 | 1 | `chain-01-registry` | M0: chain registry module, per-family address canonical form, asset keys, property tests | STANDARD; Opus 5.5 high | import merged; Q1, Q2, Q4 answered |
 | 2 | `chain-02-venues-adapter-chain` | M1: `VenueAdapter.chain`, constructor option with Solana default, provider name tables, cross-chain key tests in market/runner/tokenpage | STANDARD; Opus 5.5 high | 1 |
-| 3 | `chain-03-projection-keying` | M3: optional `VenueDefinition.chain`, composite keys, `lookupVenue` in projection and pipeline | STANDARD; Opus 5.5 high (projection feeds money views, so a second reviewer is advised) | 1 |
+| 3 | `chain-03-projection-keying` | M3: optional `VenueDefinition.chain`, composite keys, `lookupVenue` in projection and pipeline, chain admission rule with the frozen legacy list (AC-5) | STANDARD; Opus 5.5 high (projection feeds money views, so a second reviewer is advised) | 1 |
 | 4 | `chain-04-asset-native` | M2: `native` asset variant, EVM decimals-as-evidence variant | STANDARD; Opus 5.5 high | 1 |
 | 5 | `evm-01-package` | §3: `packages/evm/` with pinned viem, supply-chain records, dependency-boundary CI check (PK-1 to PK-4) | STANDARD plus supply-chain checks; Opus 5.5 high | 1; legal not needed for a private repo (B9) |
-| 6 | `evm-02-finality-reads` | §4 and M4: read-only RPC client with tags, EVM envelope variant, reorg detection, unavailable on missing tags | STANDARD; Opus 5.5 high | 3, 5; Q3 answered |
+| 6 | `evm-02-finality-reads` | §4 and M4: read-only RPC client with tags, EVM envelope variant with address admission (AC-5b), reorg detection, unavailable on missing tags | STANDARD; Opus 5.5 high | 3, 5; Q3 answered |
 | 7 | `evm-03-data-adapters` | survey F2–F4: DexScreener, Birdeye, GoPlus for `base` and `bsc`, read-only, unknown never safe | hard (Kimi K3.1 Pro) with Gemini Argon review | 2; B7 (free tiers first) |
 
 Execution, wallets, signing and Bark's own EVM launch contracts are **not** in this sequence. They are later CRITICAL builds (B5: own contracts only after the Solana launchpad ships, with an outside audit).
