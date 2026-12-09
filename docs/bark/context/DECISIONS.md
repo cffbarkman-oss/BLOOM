@@ -394,3 +394,18 @@ Source: Charlie, 9 Dec 2026 about 14:00 Europe/Stockholm ("I approve all picks")
 | K9 | bark-recon #48 (exec-01, merged before P4) gets a post-merge Fable review (`rev-fable-exec-01`) after the Fable reset; findings become normal follow-up PRs. |
 | K10 | Reboot for the pending kernel update tonight at a quiet point: T3 stops new starts about 30 minutes before, reboots, and checks that the runner, CI runners and agents are back. |
 | Settled | Approved as settled by T3: the staged `bark-agent` rollout (B1) without stopping the queue; the bark-agent token also covering bark-research; the Etherscan free-plan limits (B3); the rev-bq-03 runner fixes with rev-bq-04 queued; the CI areas-file test fix; fix items for BLOOM #84 and #85. |
+
+## Owner decisions 9 Dec 2026 evening (D1–D6, CI runners, allowance)
+
+Source: Charlie, 9 Dec 2026 about 15:40 Europe/Stockholm ("I approve all picks"), approving option A of every question in the doc "Bark owner decisions: 9 Dec evening" (https://claude.ai/artifact/5SYKLEygpYjT6QwvByvxbS) and its "Settled without you" list, plus three directions in the same message. They change no fee code. Mainnet, custody, real funds and the merge rule are unchanged.
+
+| # | Decision |
+| --- | --- |
+| D1 | After a detected Four.meme (or any EVM venue) upgrade, read-only data (prices, charts, history) resumes right away with the banner "upgraded at <time>, under review". Quotes and trading stay paused until a CRITICAL-reviewed re-baseline merges. An authority change (owner, Safe owners or threshold, roles) pauses read-only coverage too. |
+| D2 | The pinned Four.meme / OpenFour disclosure (replaces K4): "Venue admin: a 3-of-7 multisig can upgrade this contract, withdraw the BNB and tokens held by the curve, and block buys and sells, with no delay." |
+| D3 | The legal question pack (BLOOM #85) also asks about the free RPC providers' terms (Pocket, Sentio, Tenderly, dRPC, NodeFlare; PublicNode "no standalone resale") and the Virtuals licence gap, before Charlie sends it. |
+| D4 | T3 applies the free CPU fixes and brings an exact price for a larger netcup server. Nothing is bought without Charlie's yes. |
+| D5 | Charlie adds **Actions: read** to the `bark-agent` fine-grained token, so agents can read CI logs and artifacts (read-only). |
+| D6 | T3 removes leftover temp folders of finished items from RAM-backed `/tmp`; the runner sweeps such folders once they are 24 h idle. |
+| GitHub | GitHub's own (hosted) runners are not used: the monthly GitHub usage limit is reached and Charlie does not add more. All CI runs on Bark's self-hosted runners on netcup (owner, 9 Dec ~15:40). |
+| Allowance | **No Claude allowance may go unused before a weekly reset.** Use it for real value (more lanes, higher reasoning effort, work that otherwise waits), never to burn it. Run as many Claude lanes as the server takes without slowing the work; reduce lanes if it slows (owner, 9 Dec ~15:40). T3's implementation until 10 Dec 06:55: 10 Claude lanes, Opus and Fable at **xhigh** (temporarily lifting the 8 Dec 10:30 "high" rule until the reset), each agent limited to 8 CPUs, OpenCode-tier items waiting for the 14 Dec OpenCode reset run on Opus with a Fable second review. |
