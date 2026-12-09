@@ -6,7 +6,7 @@ Queue item `spec-evm-finality-outcome`, written 9 Dec 2026. **Spec only.** It ch
 | --- | --- |
 | Builds on | The order contract [../order-contract/SPEC.md](../order-contract/SPEC.md) (§1.4 states and the B2 flow; §7 Q1–Q3) and the chain identity spec [../multichain/CHAIN-IDENTITY.md](../multichain/CHAIN-IDENTITY.md) (§4 finality vocabulary, FN-1 to FN-8; §5.2 here is the FN-8 nonce proof), both on `main` at `eeb5aa55`. |
 | Owner decisions applied | 6 Dec #7 (unknown outcome: prove it cannot still land **and** did not execute; expiry alone is not enough); 8 Dec B1 (no custody) and B2 (wallet never answers); 6 Dec #4 (keep finality and observation date; minimise unrelated wallet history); 9 Dec evening D1 (a detected EVM venue change pauses quotes and trading); P6 (BNB testnet rehearsals need a plan and Charlie's sign-off); F2, F5, F-all; VISION (missing evidence never means safe). |
-| What it adds | Per-chain finality stages and their user wording; the EVM form of the two B2 proofs; replacement and cancel handling; timing bounds; the mapping to the order contract's states; acceptance cases. |
+| What it adds | Per-chain finality stages and their user wording; the EVM form of the two B2 proofs; token approvals; replacement and cancel handling; timing bounds; the mapping to the order contract's states; acceptance cases. |
 | Where code lands | BLOOM, after the bark-recon import (7 Dec 23:15 Q6 b; B8). It needs the EVM read client (`evm-02-finality-reads` in CHAIN-IDENTITY §5.2) and the order contract's `attempt-wallet-handoff` and `attempt-close-proof` work. Any EVM signing needs its own owner decision first (CHAIN-IDENTITY CI-4; survey Q1). |
 | Review tier when built | CRITICAL (wallet outcome, recovery, money path): Fable 5.2 implements, two reviewers from different Claude models, separate test-only checks, Charlie's merge is the sign-off. |
 
@@ -42,8 +42,10 @@ All web pages and RPC probes were read on **2026-12-09** (UTC). Pages were fetch
 | E5792 | EIP-5792 (`wallet_sendCalls`): https://eips.ethereum.org/EIPS/eip-5792 |
 | EO | ethereum.org, "Transactions" (nonce): https://raw.githubusercontent.com/ethereum/ethereum-org-website/dev/public/content/developers/docs/transactions/index.md |
 | GE | go-ethereum, `core/txpool/legacypool/legacypool.go` (`PriceBump: 10`) and `cmd/utils/flags.go` (`txpool.pricebump`), branch `master` |
-| UR | Uniswap Universal Router source, `contracts/UniversalRouter.sol`, branch `main`: https://raw.githubusercontent.com/Uniswap/universal-router/main/contracts/UniversalRouter.sol (GPL-3.0-or-later; described here, not copied) |
-| PV2 | PancakeSwap v2 router source, `contracts/PancakeRouter.sol`, branch `master`: https://raw.githubusercontent.com/pancakeswap/pancake-swap-periphery/master/contracts/PancakeRouter.sol (GPL; described only, P7) |
+| UR | Uniswap Universal Router source, `contracts/UniversalRouter.sol`, branch `main`: https://raw.githubusercontent.com/Uniswap/universal-router/main/contracts/UniversalRouter.sol; token payments in `contracts/modules/Permit2Payments.sol` (`payOrPermit2Transfer` calls Permit2 `transferFrom` from the caller) and `contracts/base/Dispatcher.sol` (`PERMIT2_PERMIT` command), same branch (GPL-3.0-or-later; described here, not copied) |
+| PV2 | PancakeSwap v2 router source, `contracts/PancakeRouter.sol`, branch `master`: https://raw.githubusercontent.com/pancakeswap/pancake-swap-periphery/master/contracts/PancakeRouter.sol (GPL; described only, P7). Its token swaps pull the input with `safeTransferFrom(path[0], msg.sender, …)`. |
+| E20 | ERC-20 token standard, status Final: https://raw.githubusercontent.com/ethereum/ercs/master/ERCS/erc-20.md (`approve` "overwrites the current allowance with `_value`"; `allowance`; `Approval` event) |
+| P2A | Uniswap Permit2, `src/AllowanceTransfer.sol`, branch `main`: https://raw.githubusercontent.com/Uniswap/permit2/main/src/AllowanceTransfer.sol (`approve(token, spender, amount, expiration)` set by `msg.sender`; `permit` by signature; `transferFrom` spends the caller's allowance; described, not copied) |
 | TS | Queue report `res-evm-testnet-survey` (`/home/bark/code/bark-queue/reports/2026-12-09/`, netcup, not in git), probes 01:16–01:21 UTC |
 | DV | Queue report `res-base-venue-dossiers` (same folder), DV-16 and "Base finality and RPC" |
 | BD-D | Queue report `res-bnb-venue-dossiers` (same folder), §1.4 and D11 |
@@ -70,8 +72,9 @@ The B2 flow in OC §1.4 was written for Solana. Its two proofs rest on Solana fa
 | Commitment | `processed`, `confirmed`, `finalized` | Block tags `latest`, `safe`, `finalized` (EA). Their meaning and timing differ per chain (§2). |
 | Replacement | Not possible: a new blockhash makes a new transaction | A second transaction with the **same sender and nonce** and a higher fee replaces a pending one ("speed up", "cancel" in wallets). (BV "Replacement"; GE) |
 | Who can act for the account | Only the key holder | Also code: a smart-contract account, or an EOA with an EIP-7702 delegation, can be called by others without moving the account nonce (E7702; §6.2). |
+| Token allowance | No separate step in OC §1.4: the trade transaction itself carries the owner's signature | Paying with an ERC-20 (every sell; a buy paid in a token) needs an allowance for the venue's spender first, set by its **own transaction** with its own nonce. The PancakeSwap v2 router pulls the input from the caller with `transferFrom` (PV2); the Universal Router pulls it through Permit2, which needs an ERC-20 allowance to Permit2 and a Permit2 allowance to the router (UR, P2A). So a first sell is two or three wallet requests (§4.1). (spec: E20; source: PV2, UR, P2A, read 2026-12-09) |
 
-So the EVM form of B2 needs a deadline that the contract enforces, a finalized block to read it at, and nonce accounting for proof 2. A missing piece means the proof is `unavailable` and the attempt stays unknown.
+So the EVM form of B2 needs a deadline that the contract enforces, a finalized block to read it at, nonce accounting for proof 2, and approvals kept outside the trade's nonce window (§4.1). A missing piece means the proof is `unavailable` and the attempt stays unknown.
 
 ## 2. Finality stages per chain and their wording
 
@@ -143,7 +146,7 @@ What follows from P: a proof read must name one block by hash, not a tag; old st
 | R-6 | **Proofs do not depend on `eth_getLogs`.** Free endpoints refuse or cap it (BSC testnet: refused; Base Sepolia: 200-block cap; TS T2, T3). Proofs use block, nonce, code and receipt reads only. | TS |
 | R-7 | **Time compare is strict.** The deadline has passed only when `F.timestamp > deadline`, in whole seconds. Equal is not enough: both routers still execute when `block.timestamp == deadline`, and on Base five blocks share that second. | UR (`block.timestamp > deadline` reverts); PV2 (`deadline >= block.timestamp` passes); BD; P2 |
 | R-8 | **Keep little.** For transactions of the owner that do not match (§6.5), keep only hash, nonce, block, `to`, the 4-byte selector and the reason. No other wallet history is stored. | DEC 6 Dec #4 ("minimise unrelated wallet history") |
-| R-9 | **Evidence is saved** with the attempt: chain key, RPC source name (never a URL that carries a key), block numbers, hashes and timestamps of `S`, `Sf`, `D`, `D+1` (§6.1) and `F`, the nonces read, each identified transaction and its match reason, and the time of each read. | OC §1.4; DEC 6 Dec #4 |
+| R-9 | **Evidence is saved** with the attempt: chain key, RPC source name (never a URL that carries a key), block numbers, hashes and timestamps of `S`, `Sf`, `D`, `D+1` (§6.1) and `F`, the nonces read, the approval records (§4.1), each identified transaction and its match reason, and the time of each read. | OC §1.4; DEC 6 Dec #4 |
 
 ## 4. What Bark records before the wallet handoff
 
@@ -158,9 +161,20 @@ The order contract saves `handed-off` before the wallet is called (OC §1.4). Fo
 | `Sf` = number, hash of the `finalized` block, and `n0f` = nonce at `Sf` | same reads at `Sf` | fallback window start if `S` is later reorged out (§6.1) |
 | `call` = `{chainId, from: owner, to, value, data}` exactly as Bark built it | built by Bark | defines "the exact transaction Bark built" (§6.5) |
 | `deadline` (Unix seconds) and the router entry point | built by Bark | proof 1 (§5.1) |
+| `approvals` | each spender on the path with its allowance read at `{blockHash: S.hash}`; each approval Bark built for this order (§4.1) with its `call`, and its hash, nonce and block once known | §4.1 rule A-2; §6.5 |
 | wallet method | `eth_sendTransaction` through the wallet provider ("signs and submits", returns a hash; ES, E1193) | §9: other methods, such as `wallet_sendCalls` (E5792, returns a batch id), are not qualified |
 
 If any read fails, Bark does not hand the transaction to the wallet. The attempt stays `quoted` and then expires as in OC §1.4. Nothing was sent, so nothing is unknown.
+
+### 4.1 Token approvals
+
+A Solana trade needs no approval step, so OC does not cover it. On EVM it sits before the trade (§1) and must stay out of the trade's proof window.
+
+- **Rule A-1. An approval is its own wallet request.** Bark builds it as ERC-20 `approve(spender, amount)` on the input token (E20) or as Permit2 `approve(token, spender, amount, expiration)` (P2A). `spender` is the venue contract on the pinned path (the router, or Permit2), never a Bark address: the keeper holds no token approval (OC §3). It is shown and consented to as its own step (token, spender, amount). Before the wallet call Bark saves the approval's `call` `{chainId, from, to, value, data}`; its hash, nonce and block are added when known. An approval is not an order attempt: it moves no tokens and never makes an order `done` or `closed-not-executed`.
+- **Rule A-2. The trade waits until the approvals are in.** Bark hands off the trade only when, at `S` (§4), the allowance read at `{blockHash: S.hash}` covers the trade's input amount for every spender on the path, and every approval of this order whose hash Bark knows has its receipt in a block at or below `S` and a nonce below `n0`. So §6.3 never counts it. Bark never requests the approval and the trade back to back: a wallet that queued both would put the approval at `n0`, inside the window, where its `to` (the token contract) makes it a §6.5 match, and the attempt could never close.
+- **Approval not in.** While A-2 does not hold (for example the approval has no hash, timed out, or has no receipt at or below `S`), the trade is not handed off. The trade attempt stays `quoted` and expires as in §4: no trade was sent, so no trade outcome is unknown. The approval shows the §2.3 stage text ("Sent. Not in a block yet. Don't retry."). It needs no B2 proof: it moves no tokens, and a repeat of the same call sets the same allowance again (E20 "overwrites the current allowance").
+- **Approval inside the window.** An approval of this order can still lie inside the window: after the fallback to `Sf` (§6.1), or when its hash never arrived and an older allowance already covered the trade. §6.5 records it as "this order's approval, not a match" when its call equals a recorded approval `call` and its receipt shows no `Transfer` of `assetMint` or `outputMint` to or from `owner`. An approval whose amount the user changed in the wallet differs from the recorded `call` and counts as a match there (fails safe; which wallets allow that is **unverified**, §12).
+- **Signed permits.** An allowance given by an off-chain signature (Permit2 `permit`, the Universal Router `PERMIT2_PERMIT` command; P2A, UR) uses another wallet method, which §4 does not qualify. Not used in v1.
 
 ## 5. Proof 1: it can no longer trade
 
@@ -180,6 +194,8 @@ If any read fails, Bark does not hand the transaction to the wallet. The attempt
 
 - This is CI FN-8: for EVM, "cannot still land" is proved by the account nonce at a `finalized` block being past the transaction's nonce, with no receipt for its hash. Q1 (§11) option A would amend FN-8.
 - Bark knows the attempt's nonce `n` only from the wallet's answer, on time or late: the hash, looked up with `eth_getTransactionByHash` (R-4: a `null` gives nothing), or a signed transaction.
+- **Rule N-1. Read the hash at once.** As soon as a hash arrives, Bark reads the transaction by hash and saves its `nonce`, `to`, `value` and `data` with the attempt (R-9), and keeps trying until it has them. The same read gives the calldata for §5.1 "Known deadline". A transaction that a wallet "cancel" replaced never lands in a block, so after the cancel is included its nonce and calldata can come only from a source that saw it while it was pending. Candidate sources, all **unverified** (not tested, 2026-12-09): `eth_getTransactionByHash` sent through the wallet's own EIP-1193 provider (`request`, E1193), since the submission path "still sees your transaction" (BO "Mempool Visibility"); on BNB Smart Chain, a public node that the pending transaction reached (not read or tested).
+- **Base.** Base nodes do not gossip pending transactions: a node that is not the sequencer only forwards what it receives (BO "Mempool Visibility"). The public endpoints serve neither the `txpool` methods nor `base_transactionStatus` (BO; BS). So a Base endpoint that the wallet did not submit through does not hold the pending transaction. If the user cancels before Bark has read the hash, `n` and the calldata are never learned from such an endpoint: proof 5.2 is `unavailable`, and proof 5.1 holds only on a wallet path qualified as keeping `to`, `value` and `data` (§5.1).
 - **Proof.** At `F`, `eth_getTransactionCount(owner, {blockHash: F.hash}) > n`. Then nonce `n` is used in final history, and no transaction from `owner` with nonce `n` can ever be included ("nonce too low", XS).
 - Which transaction used `n` is found by §6.4. If it is the exact transaction or a speed-up of it (§6.5), chain status decides (landed or failed). If it is a different transaction (for example a wallet "cancel"), this attempt's transaction can never be included.
 - It adds to §5.1; it does not replace it. A copy of the same calldata signed with another nonce is not covered by `n`. Whether any wallet does that is **unverified**; the deadline covers it either way.
@@ -193,7 +209,7 @@ If any read fails, Bark does not hand the transaction to the wallet. The attempt
 | 5.1 and 5.2 | "This order can no longer trade, and this transaction can no longer be included." | none known for this nonce |
 | 5.2 only | Not enough. Without the deadline, a copy at another nonce is not excluded. | open |
 
-Whether "5.1 only" is enough for a close is **Q1** (§11). Until Charlie answers, the strict option applies: a close needs 5.1 **and** 5.2. In practice a wallet that never answers gives no nonce, so on EVM such an attempt stays unknown until Q1 is answered.
+Whether "5.1 only" is enough for a close is **Q1** (§11). Until Charlie answers, the strict option applies: a close needs 5.1 **and** 5.2. In practice a wallet that never answers gives no nonce, and neither does a hash that a cancel replaced before Bark read it (§5.2 N-1), so on EVM such an attempt stays unknown until Q1 is answered.
 
 ## 6. Proof 2: it did not execute
 
@@ -233,11 +249,12 @@ Until a source is qualified for a chain, the `k > 0` case is `unavailable` there
 
 ### 6.5 What counts as a match on EVM
 
-OC §7 Q2 A (broad) applies, translated to EVM:
+OC §7 Q2 A (broad) applies, translated to EVM. The first row that fits decides:
 
 | Identified final transaction from `owner` in the window (start to `D`) | Result |
 | --- | --- |
 | Its `{chainId, from, to, value, data}` equals `call` (it may differ in nonce, gas and fee fields, which the wallet sets) | It is this attempt's transaction, also after a "speed up". Record its hash. Chain status at `finalized` decides `landed` or `failed`; settlement decides the fill. Never closable. |
+| Its `{chainId, from, to, value, data}` equals the recorded `call` of an approval of this order (§4.1), and its receipt shows no `Transfer` of `assetMint` or `outputMint` to or from `owner` | Not a match: "this order's approval". Keep only the R-8 fields. |
 | Its `to` is a contract on the venue path in `allowedVenues` (router, pool manager, Permit2), or the token contract of `assetMint` or `outputMint` | **Match.** The attempt stays unknown; the match is shown. |
 | Its receipt shows an ERC-20 `Transfer` of `assetMint` or `outputMint` to or from `owner` | **Match.** |
 | Bark cannot decode it, or its type is unknown (for example a future type `0x79`, §6.6) | **Match.** |
@@ -259,7 +276,7 @@ Transactions sent to the owner by others are not the owner's and are not checked
 | Topic | Rule | Basis |
 | --- | --- | --- |
 | Bark builds no replacement or cancel | v1 keeps `replacement: "none"` (OC §1.1, §1.4). A Bark-built cancel (a zero-value self-transfer at nonce `n`) would be a new signing path and needs its own owner decision. | OC; B1, B2 |
-| The user may speed up or cancel in the wallet | Both reuse nonce `n` with a higher fee. A speed-up keeps `to`, `value` and `data`, so §6.5 records it as this attempt's transaction. A cancel uses `n` for a self-transfer, so §5.2 holds once it is final. | BT, BV ("A later transaction with the same sender and nonce can replace a pending transaction") |
+| The user may speed up or cancel in the wallet | Both reuse nonce `n` with a higher fee. A speed-up keeps `to`, `value` and `data`, so §6.5 records it as this attempt's transaction. A cancel uses `n` for a self-transfer, so §5.2 holds once it is final, **if** Bark read `n` by hash before the cancel replaced the transaction (§5.2 N-1). The cancelled transaction never lands. On Base a read endpoint the wallet did not submit through does not hold it (doc: BO, BS), so a cancel before Bark's read leaves `n` and the calldata unknown, and the attempt stays unknown under the strict default (EF-30). | BT, BV ("A later transaction with the same sender and nonce can replace a pending transaction"); BO; BS |
 | Fee bump needed to replace | go-ethereum's default is 10% (`PriceBump: 10`). Base runs `base-reth-node` and BNB runs its own client; their values are **unverified**. Bark does not depend on the number. | GE; BD |
 | A replaced transaction is not "dropped" | Until a final block uses its nonce, any signed copy may still be included. Bark never treats "not found" as dropped (R-4). | R-4 |
 | Base validity transactions | Base lets a sender submit a signed transaction with predicates, including a required `block_number` upper bound within 60 s, through `base_sendRawTransactionValidity`. The bound is held off chain ("validity criteria are not recorded onchain"). A copy of the same signed transaction sent another way would, by inference, carry no bound (**unverified**). Not a B2 proof; not used in v1. | BV |
@@ -286,11 +303,11 @@ Order states (OC §1.4) are unchanged. Attempt states, EVM meaning:
 
 | Attempt state (OC §1.4) | EVM meaning | User sees |
 | --- | --- | --- |
-| quoted | Calldata with a deadline built (D-1); §4 reads not yet done or failed | "Quote ready" |
+| quoted | Calldata with a deadline built (D-1); §4 reads not yet done or failed, or an approval not yet in (§4.1 A-2) | "Quote ready" |
 | handed-off | §4 saved, then `eth_sendTransaction` called (E1193) | "Waiting for your wallet. Don't retry." |
 | rejected | The wallet rejected with code `4001` "User Rejected Request" and no hash ever arrived (E1193). A late hash still counts (OC §1.4). Which wallets return `4001` only when nothing was signed is **unverified** (wallet qualification, §13). | as OC |
 | signed | Only if the wallet returns a signed transaction. `eth_sendTransaction` signs and sends in one step and returns a hash (ES), so most attempts go straight to `submitted`. Behaviour per wallet is **unverified**. | In progress |
-| submitted | The wallet returned a hash | "Sent. Not in a block yet. Don't retry." |
+| submitted | The wallet returned a hash; Bark reads it by hash at once (§5.2 N-1) | "Sent. Not in a block yet. Don't retry." |
 | pending | Receipt seen at `latest` or `safe`, not yet `finalized` | §2.3 stage text |
 | landed / failed | Receipt in a block at or below `finalized`, canonical; `status` 1 or 0. Only then. | "Final on Base." / "Final on BNB Chain." plus the result. `failed`: show the network fee paid. |
 | unknown-pending-reconciliation | Wallet timeout, error code `4100`, `4900` or anything unclear, a restart, the deadline passed at `latest` with no hash, or a non-final receipt whose block was reorged out | **"Outcome unknown. Don't retry."** |
@@ -324,7 +341,7 @@ All run on localnet, a local fork, or a testnet under the devnet rule and P6. No
 | EF-1 | The deadline has passed at `latest` but not at `finalized` | Proof 1 does not hold. "Outcome unknown. Don't retry." |
 | EF-2 | `F.timestamp == deadline` | Proof 1 does not hold (R-7). |
 | EF-3 | No hash ever arrived; the wallet path is qualified as keeping `to`, `value` and `data`; `F.timestamp > deadline`; plain EOA; `k = 0`; all reads at one finalized hash | Strict default: stays unknown. With Q1 = A: closable, with the network-fee sentence. If the wallet path is not qualified: stays unknown under any answer (§5.1 "Known deadline"). |
-| EF-4 | Hash known with nonce `n`; a wallet cancel used `n` and is final; `F.timestamp > deadline`; every nonce in the window matched | Closable without the fee sentence. |
+| EF-4 | Hash known, and `n` and the calldata were read by hash and saved before the cancel (§5.2 N-1); a wallet cancel used `n` and is final; `F.timestamp > deadline`; every nonce in the window matched | Closable without the fee sentence. |
 | EF-5 | A speed-up (same `to`, `value`, `data`; new hash and fees) is final | Recorded as this attempt's transaction; landed or failed by its receipt; never closable. |
 | EF-6 | `k > 0` and one block or receipt read returns 403, 429, timeout or `missing trie node` | Proof 2 `unavailable`; stays unknown; "Bark cannot check right now." |
 | EF-7 | `k > 0`; an owner transaction in a block at or before `D` calls the venue router with `assetMint` but other calldata | Match; stays unknown; the match is shown. |
@@ -348,6 +365,9 @@ All run on localnet, a local fork, or a testnet under the devnet rule and P6. No
 | EF-25 | Proof evidence is saved | It holds every R-9 field and no unrelated wallet history beyond R-8; no RPC URL with a key. |
 | EF-26 | Any diff of the implementing items | Touches no fee amount, rate, split or fee test (F-all). |
 | EF-27 | Proof 1 holds with known calldata; after `D` and before the close, the owner sends a final transaction that trades the same token on the same venue | Recorded as "after deadline, not a match"; the close is allowed when the other proofs hold. |
+| EF-28 | A first sell needs an approval. The wallet returned the approval's hash, but its receipt is not yet in a block at or below `S`, or the allowance read at `S.hash` is short | The trade is not handed off (A-2): no approval and trade back to back. The attempt stays `quoted` and expires; no trade outcome is unknown. |
+| EF-29 | An approval of this order lies inside the window (after the fallback to `Sf`, or its hash never arrived); its call equals the recorded approval `call` and its receipt has no `Transfer` of either token | Not a match: "this order's approval". With a changed amount, or with such a `Transfer`, it is a match and the attempt stays unknown. |
+| EF-30 | Base. The wallet returned hash `h`; the user cancelled in the wallet before Bark's read by hash returned the transaction; the cancel is final; Bark's endpoints do not hold pending transactions | `n` and the calldata are never learned. Proof 5.2 `unavailable`. Q1 = B (strict default): stays unknown. Q1 = A: closable with the fee sentence only on a qualified wallet path (§5.1 "Known deadline"), otherwise stays unknown. `h` is never treated as dropped. |
 
 ## 11. Questions for Charlie
 
@@ -358,7 +378,7 @@ Two genuine decisions. Until answered, the strict option applies.
 | Option | Meaning | Cost |
 | --- | --- | --- |
 | **A. Yes, with a fee notice** | Close after §5.1 and §6 hold. Tell the user that a late copy can still be included and fail, charging a network fee. No trade can happen. A changes "cannot still land" (6 Dec #7, B2) to "cannot still trade" on EVM, and amends CI FN-8, which proves "cannot still land" by the nonce (§5.2). | The user may later pay one network fee for a failed transaction. |
-| B. No: the nonce proof is needed too | Close only after §5.1, §5.2 and §6. B keeps 6 Dec #7, B2 and CI FN-8 as written. | A wallet that never answered gives no nonce, so such attempts stay "Outcome unknown" for good on EVM. |
+| B. No: the nonce proof is needed too | Close only after §5.1, §5.2 and §6. B keeps 6 Dec #7, B2 and CI FN-8 as written. | A wallet that never answered gives no nonce, and neither does a Base transaction cancelled before Bark read it (EF-30), so such attempts stay "Outcome unknown" for good on EVM. |
 | C. Yes, without the notice | As A, but silent about the fee. | Hides a real, if small, cost. Against VISION. |
 
 **Recommendation: A.** 6 Dec #7 and B2 ask for proof that the transaction can no longer land and did not execute. Under A it can still land and fail, so A reads "land" as "trade"; that is the decision asked for here. On EVM the deadline is the only validity window there is, and it stops the trade in every later block. A keeps the "no double trade" guarantee and says plainly what is left. **Strict default until answered: B.**
@@ -385,6 +405,9 @@ Already asked elsewhere and not repeated here: whether EVM testnets count as dev
 | How `wallet_sendCalls` (E5792, returns a batch id, not a hash) and smart accounts could be proven | not designed (Q2) |
 | Mainnet timings for Base and BNB | docs only; probes were testnet only |
 | Whether free endpoints allow the §6.4 block scan or serve historical state on mainnet | testnet probes only (P3, P4; TS) |
+| Which sources return a pending transaction by hash (the wallet's own EIP-1193 provider; public BSC nodes), and that a Base endpoint the wallet did not submit through never does | BO and BS docs only; nothing tested (§5.2 N-1) |
+| Which spender each deployed venue path needs (router or Permit2), and that venue tokens' `approve` behaves as ERC-20 | PV2, UR and P2A source only; deployed bytecode and tokens not read |
+| Which wallets let the user change an approval's amount | no wallet tested (§4.1) |
 | Base clients follow the OP Stack rules for unsafe reorgs and deposit nonces | OP spec read, Base clients not |
 | BNB block timestamps never go below the parent's | Ethereum rule (XS) and P4 only; BNB header check not read |
 | A published bound for how long Base finality can stall | none found in BF |
@@ -397,7 +420,7 @@ Already asked elsewhere and not repeated here: whether EVM testnets count as dev
 
 | id | repo | what | tier | depends on |
 | --- | --- | --- | --- | --- |
-| `evm-attempt-proofs` | BLOOM, after the import | §4 records, §5 and §6 proofs, §9 states and transitions, EF-1 to EF-27; reads only, no signing or send | CRITICAL; Fable 5.2 plus a second reviewer from another Claude model | `evm-02-finality-reads` (CI §5.2), `attempt-wallet-handoff`, `attempt-close-proof` (OC §5); Q1, Q2 |
+| `evm-attempt-proofs` | BLOOM, after the import | §4 records and §4.1 approval rules, §5 and §6 proofs, §9 states and transitions, EF-1 to EF-30; reads only, no signing or send | CRITICAL; Fable 5.2 plus a second reviewer from another Claude model | `evm-02-finality-reads` (CI §5.2), `attempt-wallet-handoff`, `attempt-close-proof` (OC §5); Q1, Q2 |
 | `res-evm-owner-tx-source` | BLOOM (report only) | Qualify a free way to list an owner's final transactions in a window (§6.4) on Base Sepolia and BSC testnet: block-scan cost, historical-state depth, keyless indexers. No sign-ups, no keys, no spend (B7, K8). | research, standard | none |
-| `res-evm-wallet-qualification` | BLOOM (report only) | Which wallets keep calldata, never re-sign at a new nonce, return a hash, and what `4001` means. Read-only where possible; any send waits for the EVM testnet decision (TS Q1) and a P6-style plan. | research, standard | TS Q1 |
+| `res-evm-wallet-qualification` | BLOOM (report only) | Which wallets keep calldata, never re-sign at a new nonce, return a hash, and what `4001` means; whether the wallet's provider returns a pending transaction by hash (§5.2 N-1); whether it lets the user change an approval's amount (§4.1). Read-only where possible; any send waits for the EVM testnet decision (TS Q1) and a P6-style plan. | research, standard | TS Q1 |
 | `res-evm-venue-deadlines` | BLOOM (report only) | Verify the deadline check (D-1) in the deployed bytecode of each Base and BNB venue entry point, with artefact hashes (CI PK-7). | research, standard | none |
