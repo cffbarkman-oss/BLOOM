@@ -677,6 +677,12 @@ export function legacyApprovalPolicy(root, round2Tip = BARK_ROUND2_TIP) {
 
 function main() {
   try {
+    // `--base <ref>` names the rows base directly (as the commit-scope gate's
+    // flag does); otherwise the environment decides, as below.
+    const args = process.argv.slice(2);
+    if (!(args.length === 0 || args.length === 2 && args[0] === "--base" && args[1] && !args[1].startsWith("-"))) {
+      throw new Error("usage: check-protected.mjs [--base <ref>]");
+    }
     const root = process.cwd();
     const json = path => JSON.parse(read(root, path).toString("utf8"));
     const registry = json(REGISTRY);
@@ -701,7 +707,7 @@ function main() {
     // The same base precedence as the commit-scope gate (CI sets
     // BARK_COMMIT_SCOPE_BASE to the pull request's base); a base that does not
     // resolve fails closed.
-    const baseName = process.env.BARK_COMMIT_SCOPE_BASE ?? process.env.BARK_BASE_REF ?? "origin/main";
+    const baseName = args[1] ?? process.env.BARK_COMMIT_SCOPE_BASE ?? process.env.BARK_BASE_REF ?? "origin/main";
     try {
       const base = registerGit(root, ["rev-parse", "--verify", "--quiet", "--end-of-options", baseName + "^{commit}"])
         .toString("ascii").trim();

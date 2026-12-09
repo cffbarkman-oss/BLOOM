@@ -67,15 +67,12 @@ function gitFixture(t, extraPaths = []) {
   return { ...repo, ...f };
 }
 
-// CI's own BARK_COMMIT_SCOPE_BASE names a real commit, never a synthetic one:
-// the rows base is the given synthetic base, or else origin/main.
-function cliCheck(root, base) {
-  const env = { ...process.env };
-  delete env.BARK_COMMIT_SCOPE_BASE;
-  delete env.BARK_BASE_REF;
-  if (base !== undefined) env.BARK_COMMIT_SCOPE_BASE = base;
-  return spawnSync(process.execPath, [fileURLToPath(new URL("./check-protected.mjs", import.meta.url))], {
-    cwd: root, encoding: "utf8", env,
+// The rows base is always given with --base, which takes precedence over the
+// base CI sets in the environment (a real commit, never a synthetic one): the
+// given synthetic base, or else the fixture's origin/main.
+function cliCheck(root, base = "origin/main") {
+  return spawnSync(process.execPath, [fileURLToPath(new URL("./check-protected.mjs", import.meta.url)), "--base", base], {
+    cwd: root, encoding: "utf8",
   });
 }
 
