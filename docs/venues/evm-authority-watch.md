@@ -427,7 +427,12 @@ venue whose baseline lists that dependency. Four.meme classic and OpenFour
 share one owner Safe (`0x161dd0cf…5b71`, `res-openfour-terms` section 2.1):
 both baselines list it, so a change to any of its items, or a Safe transaction
 that section 4.6 pauses on, pauses both venues, each with the step's pause
-kind.
+kind. They also share the trade gate `0x0e562459…018f`: TM2 slot `0x170`
+points at it, and Safe transaction #168 (2026-12-03, block 137,149,884) set
+OpenFour FeeRouter to the same gate with `0xffb9a536`
+(`res-fourmeme-safe-nonce-history` section 3 and SN1). Both baselines list
+the gate's items (sections 8.1 and 8.2), so a change to the gate's slots,
+code or owner pauses both venues.
 
 ### 4.6 Safe-executed transactions (P-8)
 
@@ -479,18 +484,39 @@ review X4). Rule P-8 closes that gap:
      the baseline lists in `plainUpgradeProxies` (section 7.2). A proxy is
      listed only when the authority table of a reviewed baseline PR (the
      probe's simulations for a first baseline, section 5.2 item 3 for a
-     re-baseline) shows that its current implementation's `upgradeTo` writes
-     the implementation slot and runs no code of the new implementation. For
-     TM2 the evidence is `res-fourmeme-impl-bytecode` Q1, which reads TM1,
-     Helper3 and TRADING_FEES as the same pattern (bytecode reading, not source
-     verification); the first baseline PR re-derives it for each proxy it
-     lists, OpenFour's included.
+     re-baseline) shows that its current implementation's `upgradeTo` makes
+     no `DELEGATECALL` into the new implementation, calls it only by
+     `STATICCALL` (the UUPS `proxiableUUID()` check), and writes only the
+     implementation slot. That `STATICCALL` runs the new implementation's
+     `proxiableUUID()` against the new implementation's own storage, in a
+     static context that can write no state; a wrong answer reverts the
+     upgrade. It is standard OpenZeppelin 4.x UUPS behaviour, so it does not
+     stop a proxy being listed. For TM2 the evidence is
+     `res-fourmeme-impl-bytecode` Q1 ("new impl must answer `proxiableUUID()`",
+     implementation-slot `SSTORE`; the `DELEGATECALL` is described only for
+     `upgradeToAndCall`) and `rev-fourmeme-impl-bytecode` Q1 (`proxiableUUID`
+     `STATICCALL` at `0x3bb3`, slot `SSTORE` at `0x4a8c`, `DELEGATECALL` at
+     `0x4c89`). Q1 reads TM1, Helper3 and TRADING_FEES as the same pattern
+     (bytecode reading, not source verification). The first baseline PR
+     re-derives, for each proxy it lists (OpenFour's included), that no path
+     of `upgradeTo` reaches a `DELEGATECALL` into the new implementation.
+     `upgradeToAndCall` is never upgrade-only (below).
   2. For each call, the address it passes equals that proxy's implementation
      slot at the step's block B, and the slot's value at block B−1 differs.
   3. No other watch item of any venue that lists this Safe changed in block
-     B. The proxies' implementation slots of point 2 and the implementation
-     code-hash items that read through them (section 7.1, `addressFromItem`)
-     are the only exceptions.
+     B. The only exceptions are:
+     - the proxies' implementation slots of point 2 and the implementation
+       code-hash items that read through them (section 7.1,
+       `addressFromItem`);
+     - the `nonce()` item (`safe-nonce`, section 7.1) of the Safe that ran
+       the step, in each venue that lists that Safe, when the nonce at B
+       minus the nonce at B−1 equals exactly the number of that Safe's steps
+       that this section classified in block B. Every Safe execution moves
+       its nonce, so without this exception no Safe step could pass. If the
+       nonce moved by more steps than were found and classified in block B,
+       the missing steps are undecodable (see Authority, below) and this step
+       is `authority`. The nonce of any other Safe changing in block B is not
+       an exception.
 
   Points 2 and 3 are shown by reading the items at B−1 and at B, each pinned
   by hash and within the batch bounds. Both blocks must be inside the host's
@@ -1032,7 +1058,7 @@ interface RebaselineRecord {           // section 5.2 (D1 of 9 Dec evening, res-
   readonly authorityTable: readonly {
     readonly contract: EvmAddress;
     readonly gate: "upgrade" | "withdraw" | "trade-block" | "role";
-    readonly result: string;           // e.g. "upgradeTo: owner only; writes only the implementation slot"
+    readonly result: string;           // e.g. "upgradeTo: owner only; STATICCALL proxiableUUID() only, no DELEGATECALL; writes only the implementation slot"
     readonly simulatedAt: BlockRef;
   }[];
   readonly safeTransactions: readonly SafeExecutionCheck[]; // the step(s) that made the change; may be undecoded, with the reason
@@ -1329,10 +1355,23 @@ implementations are not source-verified (Sourcify 404), so every getter name
 below is "signature-database match, not verified source" or comes from the
 OpenFour docs' interface files.
 
+OpenFour FeeRouter uses the same trade gate as Four.meme classic. Safe
+transaction #168 (2026-12-03 07:27, block 137,149,884) ran
+`OF.FeeRouter.0xffb9a536(TradeGate)` and granted OPERATOR on the gate to the
+operator EOA `0x5c2356f0…5e2a` (`res-fourmeme-safe-nonce-history` section 3,
+Appendix A row 168, SN1). `0xffb9a536` is the selector that set TM2 slot
+`0x170` in #165. Which storage slot or getter holds FeeRouter's gate
+pointer, and what FeeRouter does with the gate, are unread (no OpenFour
+bytecode reading exists yet). The OpenFour baseline PR names the slot or
+getter; if it cannot, the pointer is listed as a coverage gap, never as a
+pass.
+
 | Items | Class | Reason |
 | --- | --- | --- |
 | For Registry, Core and FeeRouter: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` | pause | as P-1, P-2, P-3 (K3) |
 | Owner Safe: the same items as section 8.1, including P-8 | pause / P-8 | shared with Four.meme classic (section 4.5) |
+| FeeRouter trade-gate pointer (set by `0xffb9a536`; the getter or slot named by the OpenFour baseline PR; a wiring getter or slot) | pause (authority) | wiring: Safe transaction #168 pointed it at the trade gate (SN1); a change points FeeRouter at a contract the baseline does not watch (what FeeRouter does with the gate is unread) |
+| Trade gate proxy `0x0e562459…018f`, the same items as section 8.1: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` | pause | shared with Four.meme classic (section 4.5); Safe transaction #168 and SN1; BC-P8 |
 | Registry entries that name Core and Tools | pause | wiring (integrators read Core and Tools from the Registry) |
 | Core's configured signer and protocol pause flag, if exposed | signer: flag; pause flag: halt | token creation gate; `cfg.paused` |
 | FeeRouter `rebate()`, treasury and fee-config getters (partner share, protocol fee) | flag | fee disclosure; the protocol fee rate is unverified, so "unknown", never 0 (fee pick 5) |
@@ -1387,7 +1426,9 @@ a transaction to any public network.
    `authority` pause (section 4.8, authority wins), and display reads are
    refused. A third case configures a decode source, and the step decodes as
    a single `upgradeTo(<new address>)` call from the owner Safe to TM2, a
-   listed plain-upgrade proxy, with nothing else changed in block N+1: the
+   listed plain-upgrade proxy, with nothing else watched changed in block
+   N+1 except the owner Safe's `nonce()` item, which moved by exactly that
+   one step (section 4.6 point 3): the
    `SafeExecutionCheck` has `upgradeOnly: true` and `pauseKind: "upgrade"`,
    and the status is an `upgrade` pause with the banner, display reads
    allowed (D1, section 4.6). Test 24 (g) to (l) vary this case.
@@ -1517,8 +1558,13 @@ a transaction to any public network.
     the same rule. Pause kind (section 4.6): (g) the only call is
     `upgradeTo` on TM2, sent directly or as the only inner call of the pinned
     `MultiSendCallOnly`, it matches TM2's implementation-slot change in that
-    block, and nothing else watched changed: `upgrade` pause, display reads
-    allowed with the banner. (h) The same with `upgradeToAndCall` and empty
+    block, and nothing else watched changed except the owner Safe's
+    `nonce()` item: the test asserts that the nonce item differs between
+    B−1 and B by exactly 1, and that the step is still `upgrade`; the result
+    is an `upgrade` pause, display reads allowed with the banner. Variants of
+    (g) that give `authority`: the nonce moves by 2 in block B and the decode
+    source lists only the `upgradeTo` step; the fee-recipient Safe's nonce
+    also moves in block B. (h) The same with `upgradeToAndCall` and empty
     call data: `authority`. (i) `upgradeTo` on TM2 bundled in one multiSend
     with `ffb9a536` setting TM2 slot `0x170` (the 2026-12-03 shape):
     `authority`; `upgradeTo` alone while another transaction changed slot
@@ -1528,16 +1574,26 @@ a transaction to any public network.
     from the implementation slot at that block, or to a proxy not in
     `plainUpgradeProxies`, or with block B−1 outside the host's state window:
     `authority`. (l) Cases (g) to (i) on OpenFour, with a fixture baseline
-    that lists OpenFour Core in `plainUpgradeProxies`: (g) gives an `upgrade`
-    pause with the banner on OpenFour, and Four.meme classic, which shares the
-    Safe, pauses with the same kind (section 4.5); (h), and an OpenFour
+    that lists OpenFour Core in `plainUpgradeProxies`: (g), in which the
+    shared owner Safe's `nonce()` item moves by exactly 1 in both venues'
+    baselines, gives an `upgrade` pause with the banner on OpenFour, and
+    Four.meme classic, which shares the Safe, pauses with the same kind
+    (section 4.5); (h), and an OpenFour
     `upgradeTo` bundled with any other call to a watched contract (for
     example a FeeRouter configuration call), give `authority`.
 25. **Fee collectors.** A known collector's `_feeCollectors` value changes
     from true to false: pause. An unknown new collector is invisible to the
     sweep, and the status lists the "other fee collectors" coverage gap.
-26. **Shared Safe.** A change to the owner Safe's threshold, or a P-8 pause
-    on it, pauses both Four.meme classic and OpenFour on BNB.
+26. **Shared Safe and shared trade gate.** A change to the owner Safe's
+    threshold, or a P-8 pause on it, pauses both Four.meme classic and
+    OpenFour on BNB. The trade gate `0x0e562459…018f` (section 4.5, Safe
+    transaction #168, SN1): (a) its implementation slot changes: both venues
+    pause and latch as `upgrade`; (b) its `owner()` changes: both pause as
+    `authority`; (c) OpenFour FeeRouter's trade-gate pointer changes (a
+    fixture baseline that names its slot or getter): OpenFour pauses as
+    `authority`; (d) with a fixture OpenFour baseline that names no slot or
+    getter for that pointer, an `observed` OpenFour status lists the
+    trade-gate pointer coverage gap.
 27. **No first-sight trust for tokens.** A token whose runtime code hash
     matches no pinned template is `unavailable` (`venue-program-changed`) on
     its first quote, and stays so on every later quote; the watcher records
@@ -1647,7 +1703,7 @@ closed by this document.
 | W3 (frequent upgrades; pause is after the fact) | Probe review | Sections 4.4, 4.7, 6.1 (timing line) |
 | W4, X3 (fee-collector set) | Probe review | Section 8.1, test 25 |
 | W5, X7 (TOKEN_SWAP, WHITE_LIST, Helper3 wiring, TM1) | Probe review | Section 8.1, test 28 |
-| K3 (OpenFour) | Owner pick | Sections 4.5, 4.6 (D1 upgrade rule), 4.8, 6.2b, 8.2, tests 24 (l), 26 |
+| K3 (OpenFour) | Owner pick | Sections 4.5 (shared Safe and shared trade gate, Safe transaction #168, SN1), 4.6 (D1 upgrade rule), 4.8, 6.2b, 8.2, tests 24 (l), 26 |
 | FM2 (instant UUPS upgrades; logic already changed once) | Four.meme probe | Sections 3, 4, 8.1 |
 | FM5 (second authority tier; 7702-delegated owners) | Four.meme probe | Sections 4.2, 6.2, 8.1 |
 | FM6 (fees mutable at any block) | Four.meme probe | Sections 4.1 (flag and re-disclose), 8.1 |
