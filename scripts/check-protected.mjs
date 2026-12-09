@@ -281,10 +281,14 @@ function addsOwnRow(root, merge, parents, id, hash, recorded) {
 
 // Git's own merge of two parents, built on its recursive virtual base when
 // they have several merge bases: the result tree and the paths it left
-// conflicted. `git merge-tree` exits 1 when any path conflicts.
+// conflicted. `git merge-tree` exits 1 when any path conflicts. Git's merge
+// follows merge rules in `.gitattributes` (for example `merge=union`), and the
+// checked-out copy belongs to the change under review, so the attributes are
+// read from the empty tree instead: the plain text merge is the only judge.
 function gitMerge(root, parents) {
-  const fields = registerGit(root, ["merge-tree", "--write-tree", "--name-only", "-z", ...parents], undefined, [0, 1])
-    .toString("utf8").split("\0");
+  const emptyTree = registerGit(root, ["hash-object", "-t", "tree", "--stdin"], "").toString("ascii").trim();
+  const fields = registerGit(root, ["--attr-source=" + emptyTree, "merge-tree", "--write-tree", "--name-only", "-z",
+    ...parents], undefined, [0, 1]).toString("utf8").split("\0");
   if (!/^[0-9a-f]{40,64}$/.test(fields[0])) throw new Error("invalid merge tree");
   const end = fields.indexOf("", 1);
   return { tree: fields[0], conflicts: fields.slice(1, end < 0 ? fields.length : end) };

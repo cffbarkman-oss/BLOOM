@@ -972,3 +972,47 @@ test("a single-base merge after a rebase-merge that git merges cleanly passes, a
   });
   fails(f, dropped);
 });
+
+test("a merge cannot pass as git's clean merge through merge attributes it commits itself", t => {
+  const f = gitFixture(t);
+  const { base } = forkedTrunk(f);
+  const dropped = /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/;
+  const three = middle => ["// synthetic: true", ...middle, "// synthetic end"].join("\n") + "\n";
+  branchAt(f, "three", base);
+  f.write(protectedFile, three(["// synthetic middle"]));
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic package change with its row");
+  const rows = () => f.read(changesPath).slice(table.length);
+  const startRows = rows();
+  // The trunk deletes the middle line with its row; the side edits the same
+  // line with its row. Git leaves this conflicted.
+  branchAt(f, "trunk-deletes", "three");
+  f.write(protectedFile, three([]));
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic deletion with its row");
+  const trunkRow = rows().slice(startRows.length);
+  branchAt(f, "side-edits", "three");
+  f.write(protectedFile, three(["// synthetic middle; side"]));
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic edit with its row");
+  const sideRow = rows().slice(startRows.length);
+  passes(f);
+
+  // The merge keeps the side's content, dropping the trunk's recorded
+  // deletion, and fails ...
+  const keepSide = () => {
+    f.write(changesPath, table + startRows + trunkRow + sideRow);
+    f.git("checkout", "side-edits", "--", protectedFile);
+  };
+  branchAt(f, "drops-deletion", "trunk-deletes");
+  mergeCommit(f, "side-edits", keepSide);
+  fails(f, dropped);
+  // ... also when the merge commits a union merge rule, under which Git's
+  // merge of the two parents would be exactly the side's content.
+  branchAt(f, "union-drops-deletion", "trunk-deletes");
+  mergeCommit(f, "side-edits", () => {
+    keepSide();
+    f.write(".gitattributes", "packages/** merge=union\n");
+  });
+  fails(f, dropped);
+});
