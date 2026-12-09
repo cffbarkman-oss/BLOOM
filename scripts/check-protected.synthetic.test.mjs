@@ -1120,6 +1120,20 @@ test("a trunk update merge and the pull-request merge checkout may interleave th
   mergeCommit(f, "branch-first");
   passes(f, trunkTip);
 
+  // A head that inserted its row before a row of its own merge base is
+  // refused in GitHub's merge checkout as well, where the head is the merged
+  // side: Git merges the two registers cleanly, and the merged side is
+  // judged against its own merge base.
+  branchAt(f, "inserts", fork);
+  f.write(file, initial.replace("return 1", "return 5"));
+  setRows(f, [approvalRow("pinned", regionHash(f.root, f.region)), first]);
+  f.commit("synthetic region change with an inserted row");
+  const inserted = /protected change row was inserted before the last row of merge base [0-9a-f]{40} instead of appended/;
+  onlyRowError(f, inserted, trunkTip);
+  f.git("checkout", "--quiet", "--detach", trunkTip);
+  mergeCommit(f, "inserts");
+  onlyRowError(f, new RegExp(inserted.source + " \\(in merged side [0-9a-f]{40}\\): \\| pinned \\|"), trunkTip);
+
   branchAt(f, "drops-trunk-row", "pr");
   mergeCommit(f, trunk, () => setRows(f, [first, prRow]));
   fails(f, deletedRow, trunkTip);

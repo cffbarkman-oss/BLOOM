@@ -452,18 +452,17 @@ function tableRows(markdown) {
 // A row that is new since the merge base must follow the merge base's last
 // row. Merge-aware: a merge combines two registers, so rows that a merged
 // side carries (a parent of a merge between the merge base and HEAD that is
-// not itself a descendant of the merge base, for example the branch's own
-// rows when it merges the trunk, or GitHub's pull-request merge checkout) may
-// stand between the merge base's rows; they still never displace or change
-// one. With no merge base (unrelated histories, the shape of an import) no
-// row predates the history under review, and history imported under a merge
-// is not judged again. Unreadable history throws and fails closed.
+// not itself a descendant of the merge base: the branch's own side when it
+// merges the trunk, or the pull-request head in GitHub's merge checkout) may
+// stand between the merge base's rows; they never displace or change one.
+// Each merged side is judged in turn against its own merge bases with `base`,
+// so a row that side inserted instead of appending is still reported. With no
+// merge base (unrelated histories, the shape of an import) no row predates
+// the history under review, and history imported under a merge is not judged
+// again. Unreadable history throws and fails closed.
 export function appendOnlyRowErrors(root, base, markdown) {
   const head = tableRows(markdown);
   if (head === null) return ["protected changes table is missing or malformed"];
-  const bases = registerGit(root, ["merge-base", "--all", "HEAD", base], undefined, [0, 1])
-    .toString("ascii").trim().split("\n").filter(Boolean);
-  if (!bases.length) return [];
   const rowsAt = revision => {
     const blob = readGitFile(root, revision, CHANGES);
     if (blob === null) return [];
@@ -471,36 +470,57 @@ export function appendOnlyRowErrors(root, base, markdown) {
     if (rows === null) throw new Error("cannot read the protected changes table at " + revision);
     return rows;
   };
-  const path = registerGit(root, ["rev-list", "--ancestry-path", "--parents", "HEAD", "--not", ...bases])
-    .toString("ascii").trim().split("\n").filter(Boolean).map(line => line.split(" "));
-  const inside = new Set([...bases, ...path.map(([commit]) => commit)]);
-  const carried = new Set();
-  for (const [, ...parents] of path) {
-    if (parents.length < 2) continue;
-    for (const parent of parents) if (!inside.has(parent)) for (const row of rowsAt(parent)) carried.add(row);
-  }
   const errors = [];
-  for (const mergeBase of bases) {
-    const baseRows = rowsAt(mergeBase);
-    if (!baseRows.length) continue;
-    const label = "protected change row of merge base " + mergeBase;
-    const missing = baseRows.filter(row => !head.includes(row));
-    for (const row of missing) errors.push(label + " was deleted or rewritten: " + row);
-    if (missing.length) continue;
-    let last = -1;
-    const moved = baseRows.find(row => (last = head.indexOf(row, last + 1)) < 0);
-    if (moved !== undefined) {
-      errors.push(label + " was moved out of its order: " + moved);
-      continue;
-    }
-    const kept = new Set(baseRows);
-    for (const row of head.slice(0, last)) {
-      if (!kept.has(row) && !carried.has(row)) {
+  const judged = new Set();
+  // `side` is null for the register under review, else a merged side's commit.
+  const judge = (tip, rows, side) => {
+    const bases = registerGit(root, ["merge-base", "--all", tip, base], undefined, [0, 1])
+      .toString("ascii").trim().split("\n").filter(Boolean);
+    let carried;
+    // Read only when a row stands before a base row: the rows of every merged
+    // side between the merge bases and `tip`, each judged once on its own.
+    const carriedRows = () => {
+      if (carried) return carried;
+      carried = new Set();
+      const path = registerGit(root, ["rev-list", "--ancestry-path", "--parents", tip, "--not", ...bases])
+        .toString("ascii").trim().split("\n").filter(Boolean).map(line => line.split(" "));
+      const inside = new Set([...bases, ...path.map(([commit]) => commit)]);
+      for (const [, ...parents] of path) {
+        if (parents.length < 2) continue;
+        for (const parent of parents.filter(parent => !inside.has(parent))) {
+          const sideRows = rowsAt(parent);
+          if (!judged.has(parent)) {
+            judged.add(parent);
+            judge(parent, sideRows, parent);
+          }
+          for (const row of sideRows) carried.add(row);
+        }
+      }
+      return carried;
+    };
+    for (const mergeBase of bases) {
+      const baseRows = rowsAt(mergeBase);
+      if (!baseRows.length) continue;
+      const label = "protected change row of merge base " + mergeBase;
+      const missing = baseRows.filter(row => !rows.includes(row));
+      let last = -1;
+      const moved = missing.length ? undefined : baseRows.find(row => (last = rows.indexOf(row, last + 1)) < 0);
+      // A merged side's deleted or moved rows count only where they are
+      // still missing or moved in the register under review (judged there).
+      if (side === null) {
+        for (const row of missing) errors.push(label + " was deleted or rewritten: " + row);
+        if (moved !== undefined) errors.push(label + " was moved out of its order: " + moved);
+      }
+      if (missing.length || moved !== undefined) continue;
+      const kept = new Set(baseRows);
+      const early = rows.slice(0, last).filter(row => !kept.has(row));
+      for (const row of early.length ? early.filter(row => !carriedRows().has(row)) : []) {
         errors.push("protected change row was inserted before the last row of merge base " + mergeBase +
-          " instead of appended: " + row);
+          " instead of appended" + (side === null ? "" : " (in merged side " + side + ")") + ": " + row);
       }
     }
-  }
+  };
+  judge("HEAD", head, null);
   return errors;
 }
 
