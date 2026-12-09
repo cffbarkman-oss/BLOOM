@@ -324,3 +324,30 @@ Source: Charlie, 9 Dec 2026 00:16 Europe/Stockholm ("Approve all picks"), approv
 | O6 | Private alpha: two questions. T3 drafts the access measures (invite, waitlist, eligibility; B10) for Charlie's approval. Metric targets are set after the first alpha cohort gives real numbers; until then metrics are recorded and labelled "no target set". |
 | O7 | After the import the licence gate covers the whole combined tree and fails closed. Retained research excerpts are listed by path and licence in a "retained, not shipped" register that only Charlie's merge changes; anything unknown fails. Built in bark-recon before the import (G10); legal answers (B9) then decide which retained items may stay. |
 | Settled | Approved as settled by T3: D1 by A1 (exec-01 records the execution digest); w-001 tests in fold-12b (A4); BLOOM #66 follows B1/B2; the #11/#12 review questions by A2–A8, B11, C; fold items skip the overlap wait and record the combined digest in their merge commit; the runner's session resume and cron watchdog; BACKLOG.md rewritten backend-first with the chart-UI items listed as paused. |
+
+## Owner decisions 9 Dec 2026 02:00 (server audit follow-ups)
+
+Source: Charlie, 9 Dec 2026 about 01:50 Europe/Stockholm, answering T3's server audit.
+
+- **Idle sessions and the Codex watcher:** close the 14 idle tmux sessions from earlier lanes and stop `usage-watch` (`recon-jobs/auto-reset.sh`, the Codex usage-reset watcher; Codex was dropped 7 Dec). Done 01:52; scrollback saved under `~/code/recon-jobs/tmux-archive/2026-12-09/`.
+- **bq2-004 (who may write the areas file):** Charlie delegated the choice to T3 ("whatever gives the most high-quality engineering at high speed and volume"). T3 moved the three GitHub Actions runners to a new user `bark-ci` (no sudo, cannot read `/home/bark`), under `/srv/actions-runners/`. The queue runner publishes a read-only copy of the areas file at `/srv/bark-queue/commit-scope-areas.tsv`; the runner services set `BARK_COMMIT_SCOPE_AREAS_FILE` to it, and the runner restores the copy and logs a warning if anyone else edits it. Before this, CI ran PR code as `bark`, which has password-free sudo and holds the Claude and GitHub credentials. Agents still run as `bark`; separating them is a later infra item.
+- **OpenCode paused until 14 Dec (weekly limit):** OpenCode-tier items that do not need an OpenCode model run on **Haiku 5.5** in their own 3-lane pool (Claude account limits; Haiku review, plus an extra Opus review on money, wallet, on-chain, auth and runner paths). Items that need the stronger OpenCode models (hard tier; curve, fees, ledger, launch, execution, orders and pump-quote tests; the secret scan) wait for the OpenCode reset. No OpenCode extra usage is bought.
+
+## Owner decisions 9 Dec 2026 (night picks P1–P12)
+
+Source: Charlie, 9 Dec 2026 about 02:45 Europe/Stockholm ("Approve all picks"), approving option A of every question in the doc "Bark owner decisions: 9 Dec" (https://claude.ai/artifact/AAKLSRKqkExoZ7rjvsGK92). They change no fee code. Mainnet, custody, real funds and the merge rule are unchanged.
+
+| # | Decision |
+| --- | --- |
+| P1 | bark-recon #11: one-off, generator-only commit of `docs/claims.md` in the fold (same kind of exception as N2/A6). P1b: when O16 is decided, keep the merged fail-closed refusal (money-curve-001) and make the test-only oracle follow it. |
+| P2 | Gate 11 keeps checking `review(...)` commits. #14 merges before #50 (I8). If #14 must wait, the runner adds #14's lane ids to the areas file. |
+| P3 | The runner writes each dated waiver's exact paths into that item's row of the areas file. A follow-up (gate-11c) skips the areas check for commits reachable from one fixed trunk boundary commit, done before the import PR's CI runs. |
+| P4 | During the Fable fallback: gate, docs and runner items reviewed Opus + Opus count as clean. Items touching money, wallet, on-chain programs or authority get one extra Fable review after the Fable reset (10 Dec 07:02) and stay `in-progress` until it is clean. |
+| P5 | Fold items skip the overlap wait; other items still wait for a running fold on the same protected file (O1). |
+| P6 | BNB rehearsal: local BSC forks from public bytecode and verified source, plus BSC-testnet rehearsals on PancakeSwap v2 and Infinity. No spend, no sign-ups. Read-only qualification is the fallback for closed Four.meme parts. Any first send needs an R1–R6-style plan and Charlie's sign-off. |
+| P7 | GPL venues (PancakeSwap v2 periphery, Infinity): invoke only; no GPL code copied into Bark. |
+| P8 | Four.meme: read-only coverage now (fees unknown, never 0); trading only after a read-only authority probe and a net-receipt preview pass CRITICAL review. |
+| P9 | BNB event data: qualify free third-party RPC endpoints plus DexScreener/GeckoTerminal free tiers in one measured research item. A paid plan comes back to Charlie with a price only if free paths fail. |
+| P10 | Revenue model: one Opus research item compares premium tiers, AI-intelligence plans, creator tools, API access and partner rebates, with numbers. Charlie decides from that report. No fee code changes. |
+| P11 | bark-recon #52 merges as is (after its P4 Fable review). A protected follow-up (Fable, two reviewers) records the creating key on each order and returns the same 404 to every other key; server-api-008 stays open until it merges. |
+| P12 | Gate 39 stays fail-closed (a dropped protected change keeps it red for good). Merge #52 first so the trunk check is green. Until then a PR whose protected-regions output shows a line the trunk does not is blocking. An acknowledgement-row item is ordered only if a drop ever reaches the trunk. |
