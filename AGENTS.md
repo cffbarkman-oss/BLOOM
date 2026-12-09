@@ -1,94 +1,53 @@
-# Current operating context (December 2026)
+# Bark: operating rules (owner decisions to 7 Dec 2026; the latest dated decision wins)
 
-Netcup is the primary Bark engineering environment. The HP stays as backup only. The pipeline is: PROMPTS writes a spec → the implementer opens a PR with a summary → Sol review and/or Opus review → at most two fix rounds → CONTROL final-checks → the PR waits for Charlie to merge.
+Read first: `docs/bark/context/README.md` (vision, decisions log, roles, backlog), then the task.
+History: `docs/history/` holds the old overlays, Workflow V2 and the cutover. History never overrides this file.
+"Bloom" / "BLOOM" is the old technical name of Bark. This file is the active rule set. Owner decision of 7 Dec 2026 17:26 (see `docs/bark/context/DECISIONS.md`) retired the V2 cutover; no cutover gate has to pass before these rules apply.
 
-Role packages live in [docs/bark/workflow-v2/roles/](docs/bark/workflow-v2/roles/). Also read [AUTHORITY.md](docs/bark/workflow-v2/AUTHORITY.md), [TASK-PROTOCOL.md](docs/bark/workflow-v2/TASK-PROTOCOL.md), [WORKER-CONTRACT.md](docs/bark/workflow-v2/WORKER-CONTRACT.md) and [REVIEW-PROTOCOL.md](docs/bark/workflow-v2/REVIEW-PROTOCOL.md). Models: PROMPTS and CONTROL and Opus review use `claude-opus-5-5`; implementers and the Sol review seat use `claude-sonnet-5-5`. Do not use stale `origin/main` as the implementation base.
+## Priority and scope
+- Bark is the priority. AstraSol is a separate project. Bark does not touch AstraSol code, services or keys unless Charlie assigns a task that names it, and never copies its source.
+- Bark builds and owns the intelligence it ships. It uses AstraSol only through an approved, versioned interface, never on the v1 critical path. Base and BNB support are Bark's own work.
+- Engineering order: backend first, UI after most backend work. Product order: launchpad, then marketplace, then the wider Home of DeFi.
+- FootballOS and unrelated projects are out of scope.
 
-The historical body below is retained for provenance. Where it conflicts with this section on location, models, git (implementer PRs), merge authority or review seats, this section governs.
+## Authority
+- Charlie decides product, architecture, permissions, money and release. He is the only one who merges, the named human reviewer, and the payments owner up to devnet.
+- An outside security audit and Charlie's approval are required before mainnet or any real funds.
+- Agents never merge, never approve an owner-merge ask, and never push to `main` or the integration branch.
+- Agents may message each other about routine engineering. An agent message never stands in for an owner decision or grants protected authority.
+- Bark Research findings are proposals until Charlie or PROMPTS adopts them.
+- Material product decisions go to Charlie with the exact decision needed. Ask only for genuine decisions.
 
-# Bark Workflow V2 — current migration context
+## Pipelines (netcup is primary, the HP is backup; owner decision 7 Dec 2026)
+- T3 loop (hard work): PROMPTS spec -> implementer draft PR -> review -> at most 2 fix rounds (plus 1 CI-red fix) -> CONTROL final check -> Charlie merges.
+- Batch lanes (volume, at most 3): 15-20 prompts from the current trunk head -> one draft PR per batch -> mark-blocked-and-continue -> sliced Claude review -> fixes -> Charlie merges. No stacking.
+- Draft PRs only. One owner per file (commit-scope gate). Bounded tasks in isolated branches. Worktrees are not a security boundary.
+- Pacing: stop starting batch lanes at 75% of weekly Claude usage and keep the rest for hard work and fixes. The old per-session limits no longer apply. There is no arbitrary execution-time ceiling.
 
-Read [CURRENT-STATE.json](docs/bark/workflow-v2/CURRENT-STATE.json), then [AUTHORITY.md](docs/bark/workflow-v2/AUTHORITY.md), [KNOWLEDGE.md](docs/bark/workflow-v2/KNOWLEDGE.md), [TASK-PROTOCOL.md](docs/bark/workflow-v2/TASK-PROTOCOL.md), [WORKER-CONTRACT.md](docs/bark/workflow-v2/WORKER-CONTRACT.md) and [REVIEW-PROTOCOL.md](docs/bark/workflow-v2/REVIEW-PROTOCOL.md). Retrieve only relevant specifications and source evidence. The [owner master acceptance checklist](docs/bark/workflow-v2/sources/OWNER-MASTER-ACCEPTANCE-CHECKLIST.txt) and later owner instructions govern final acceptance; nonconflicting earlier mandates remain binding.
+## Models and review (same-model review, recorded as such)
+- Seats: PROMPTS, specs and CONTROL = Opus 5.5. Normal implementation and normal review = Opus 5.5 (xhigh) or an OpenCode Go Plus model by tier (Kimi K3.1 Pro hard, Qwen4 Max standard, MiniMax M4 simple); Claude Sonnet 5.5 is no longer used (owner decision 7 Dec 2026 20:24). Money, wallet and on-chain implementation and review = Fable 5.2 (xhigh), fallback Opus 5.5 xhigh. Fable 5.2 and Opus 5.5 run at xhigh, including fix rounds (owner decision 7 Dec 2026 20:24); max is not used. Script triage with Haiku is proposed, not decided. A change to the table is an owner decision.
+- ROUTINE: self-review, CI and CONTROL.
+- STANDARD: one fresh reviewer session that is not the author (Opus 5.5 xhigh, or Gemini 4 Argon on OpenCode Go for OpenCode-implemented items).
+- CRITICAL (money, curve, fees, ledger, settlement, wallet or signing, authority, on-chain programs, auth or security): two fresh sessions independent of the author (Fable 5.2 xhigh for money, wallet and on-chain, or Opus 5.5 xhigh as fallback, plus a second session), money checks written separately from the implementer session (test-only), CONTROL, and Charlie's named sign-off.
+- All review is Claude-only. It is recorded as same-model review and does not replace the outside audit at the real-funds gate.
+- A reviewer never reviews its own authorship. Fresh session per PR; no chat memory.
+- Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone. Money and security invariants override.
+- Do not design for rare or future cases nobody asked about. Mandatory safety and recovery cases stay.
 
-V2 remains inactive until the recorded CUTOVER.md gates and effective event pass. This entrypoint does not transfer authority, resume historical feature tasks, dispatch workers, authorize a merge or release, or replace a current explicit owner reservation. During migration, perform only owner-authorized preservation/construction/review and expressly admitted finite pilots. Stop on uncertain ownership or operation effects; preserve files and reconcile receipts instead of replaying.
+## Money, keys and networks
+- Devnet and localnet only. Mainnet reads: public read-only data through `BARK_MAINNET_READ=1` on the runner.
+- Devnet signing is allowed only with the capped test wallet (`FFJ3...pv`, loaded from `BARK_DEVNET_KEYPAIR` outside the repo, cap 10 devnet SOL, start at 5, no auto top-up, cluster checked by genesis hash). Agents never see mainnet keys or seed phrases.
+- Mainnet, real funds, custody or live trading: not until the outside security audit and Charlie approve.
+- Secrets rule: never print, echo, log or commit a secret. Load the Helius key only with `set -a; . ~/.config/bark/helius.env; set +a`. Never print the Claude Code token. Batch lanes get no GitHub admin token and no mainnet key. The repository secret scan is part of the checks.
+- New paid services or spend need Charlie's approval with the amount. Approved today: Claude Ultra and Helius.
+- No mainnet or public deployment. Devnet, localnet and private test deploys are allowed under the devnet rule.
+- New dependencies only in a scoped PR that passes the supply-chain checks (licence, lockfile, SBOM). Recon packages keep zero runtime dependencies.
+- Do not change global Claude settings or widen permissions beyond the task.
 
-PROMPTS is the approved single planning hub; the owner retains final product, architecture, permissions, financial and release decisions. CONTROL alone verifies and integrates under the approved contract. Implementors receive current PROMPTS assignments by manual owner dispatch, use one canonical Issue and exclusive base/specification/scope-bound reservation, leave changes uncommitted, and submit a full durable handoff. No ordinary worker commit, push, PR, merge or deployment. Reviewers and Opus repairs return to CONTROL; Grok research remains proposal evidence. No direct agent-chat contact without specific owner authorization.
+## Product honesty
+- Missing evidence is never "safe". Unknown, unavailable and checked are distinct. Every mock is visibly labelled. A PR that weakens this is CRITICAL.
 
-AstraSol, FootballOS and unrelated projects remain excluded. Worktrees do not isolate credentials; use only the qualified least-privilege profile. No new external financial commitment, sensitive permission expansion, production change, signing or trading without its required owner approval. No arbitrary model-usage or execution-time ceiling is introduced; source freshness and one-shot recovery checks remain.
-
-## Preserved historical instruction body
-
-The exact earlier body follows for provenance. Its old queues, automatic-continuation instructions, time ceilings, palette/priorities and coordinator appointments are historical where superseded; they do not authorize replay or override current owner instructions. Unchanged preservation and project-isolation protections remain.
-
-> **AE-PILOT-01 explicit activation:** [verified immutable source and receipt](docs/bark/engineering/2026-10-26-ae-pilot/RECEIPT.json). AE01–AE05 isolated SDK/recovery pilot is approved, including minimum reversible project-local dependency/configuration after compatibility, integrity and enforced isolation checks. This narrowly supersedes older no-install/planning-only wording for this pilot. Existing resources, no spending/credential/global/financial/merge/deploy gates remain. AE06/AE07 and permanent adoption remain inactive. Product owners/review continue; canonical queue remains PS10 TASK-REGISTER.
-
-> **PS10 current authority — 26 October 2026:** [Exact source and receipt](docs/bark/workstreams/2026-10-26-ps10/RECEIPT.json), [active queue/leases](docs/bark/workstreams/2026-10-26-ps10/TASK-REGISTER.json). The owner removes product/architecture/engineering work-time ceilings, suballocations and the23:43:19UTC stop; these older limits below are historical and must not stop current authorized work. Preserve historical usage. Continue approved useful offline product work with the same existing resources/settings, exclusive ownership, independent review and meaningful tests. No new spend, financial SDK/provider/chain/signing/custody/funds, P1/P2/Q1-Q6implementation, public deployment/merge/publication, hiring/outreach/participants, redesign or protected-project changes. Qualified security verdict still needs actual specialist appointment. Do not replay history or reopen settled product decisions.
-
-> **PS05 clarification to PS04:** [Exact receipt](docs/bark/workstreams/2026-10-26-ps04/PS05-RECEIPT.json). Owner reports a hired legal team; legal work is owner/legal-team owned, with no legal research/tasks or unrelated product block. No clearance/entity/release is inferred. Keep all PS04 caps/usage/owners unchanged. At each completion/blockage inspect the full approved first-release map plus accepted reuse/ownership, keep one or two concrete eligible successors, and continue within the remaining lane allowance. No additional financial policies are approved merely by discussion.
-
-> **PS04 — new A1/B1 authority, 26 October 2026 after11:43:19UTC:** Read [the exact receipt](docs/bark/workstreams/2026-10-26-ps04/RECEIPT.json), [lane register](docs/bark/workstreams/2026-10-26-ps04/TASK-REGISTER.json) and [attributable usage ledger](docs/bark/workstreams/2026-10-26-ps04/USAGE-LEDGER.json). New separate ceilings: FOUR aggregate product hours including focused independent review; EIGHT aggregate architecture/design-review hours; TWELVE combined, counting each contributor separately with conservative elapsed intervals and no transfers/resets. All work stops by23:43:19UTC or earlier cap. This supersedes the ended overnight stop only for explicitly admitted PS04 tasks; old checkpoints/budgets remain history. Reuse the same two implementers, coordinator and product reviewer; no new contexts/resources/settings. Architecture preparation is allowed, but no qualified external Solana/security reviewer is appointed: no AI/security verdict or P1/P2 implementation. B1 dedicated reserve/replenishment is planning direction only, no amount/funding/spend. Existing no-financial-execution/no-install/no-signing/no-spend/no-deploy/no-merge/protected-project rules remain.
-
-> **26 October 11:34 UTC PS03-A checkpoint:** [N48 evidence-only result](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS03-A/RESULT.json). Correct wallet state after reload; browser request provenance/retry absent. Runtime persistence was not admitted and is deferred for time/completeness; prior46acceptedruntime scopes unchanged. Absolute11:43:19UTC stop/$0/no financial stages remain; no clock reset.
-
-> **26 October 10:54 UTC continuation checkpoint:** [Current inspected ready frontier closed](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/CONTINUATION-EXECUTION-CHECKPOINT.json):46 scoped items accepted plus review coordination,480 local Node checks. This preserves unused allowance and grants no financial stage / new clock. A new concrete eligible gap before original 11:43:19 UTC may be admitted under the existing window; do not manufacture tasks or restart excluded work. Earlier checkpoint notes remain history.
-
-> **26 October08:23UTC continuation:** PS02-A admitted asN43, read-only legacy appearance inspection. See [packet](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS02-A/RECEIPT.json) and current register. The prior stopped checkpoint is historical. Same11:43:19UTC deadline/$0/no financial stages; reuse existing implementation/review contexts.
-
-> **26 October08:14:30UTC checkpoint:** current offline ready queue is closed; see [execution receipt](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/EXECUTION-CHECKPOINT.json). All41 scoped items accepted; no new stage/clock. Original11:43:19UTC deadline and all boundaries below remain. New concrete eligible work requires current admission; do not manufacture tasks or restart financial qualification.
-
-## New owner-authorized offline window — 26 October 2026
-
-The owner separately authorized a nine-hour local, synthetic development window, **02:43:19–11:43:19 UTC on 26 October 2026**, with **$0 additional spending**. Read [the window authority](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/README.md), [current window register](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/TASK-REGISTER.json), and [PS01 coordination receipt](docs/bark/phase-a/2026-10-25/overnight/2026-10-26/inbox/PS01/RECEIPT.json). The historical Phase-A queue remains exhausted and unchanged; it does not block this separate authorized window. Keep a small dependency-aware rolling frontier, exclusive file ownership and independent acceptance. At most two implementers plus the coordinator and existing independent reviewer are active; use existing contexts. Preserve accepted work and route corrections to its owner.
-
-This window admits offline UI, mock interactions, deterministic state/recovery and appropriate tests. It does not activate financial Q1–Q6/P1/P2, install/execute unadmitted SDKs, call providers/chains, sign, move funds, grant custody, spend, hire, deploy publicly or merge. Reuse reference packets PS01-R and PS01-S are study-only/deferred, not tool or component admission. Stop at the fixed deadline or genuine current-authority/resource exhaustion, preserving exact state; do not invent work or claim unattended execution beyond observed evidence. Later explicit owner steering governs. All older sections below remain historical where superseded.
-
-## Latest owner direction — launchpad first, 2026-10-25
-
-Read [the canonical launchpad-first amendment](docs/bark/amendments/2026-10-25-launchpad-first/README.md) and [current task register](docs/bark/phase-a/2026-10-25/TASK-REGISTER.json). Initial Solana launchpad ships first; token discovery/buying/selling marketplace follows. The far-future research/tools store remains planning only; its catalogue/seller/split history does not govern current token marketplace. Integrated recovery/support Option2 stays within existing user-control/external-execution permissions; no15%/85% token fee/haircut or new permission is inferred. Home of DeFi and Intelligence+Social architecture remain. Night Orchard/Obsidian & Champagne are selected; no palette-choice blocker remains. The bounded provider-neutral LOCAL MOCK launchpad slice is authorized inside the original five-engineering-day/$0 Phase-A cap; no live operation or unlimited PhaseB-F activation. Historical PhaseF shipping deferral and intelligence-first order are superseded only as stated. WORKING owns bounded engineering coordination/integration, PROMPTS planning/major proposals, owner material product/spend/architecture/permission/release decisions. No CONTROL daily micromanagement or protected-resource access. Reuse/tool evidence and independent acceptance remain required. Ultrafast intent is retained but effective speed/inheritance is unobservable; no silent model/tier change or direct API fallback. Earlier dated notes below are historical where explicitly superseded.
-
-## Current bounded Phase-A continuation — 2026-10-25
-
-For the isolated Phase-A review branch, read [the current operating policy](docs/bark/phase-a/2026-10-25/OPERATING-POLICY.md), [owner style/routing overlay](docs/bark/phase-a/2026-10-25/OWNER-STYLE-AND-ROUTING.md), [Paper Moon correction](docs/bark/phase-a/2026-10-25/OWNER-STYLE-CORRECTION.md) and [task register](docs/bark/phase-a/2026-10-25/TASK-REGISTER.json). Later explicit owner direction permits bounded parallel evaluation (one coordinator, at most two evaluators and one read-only reviewer), superseding the original sequential-only limit. The original five-engineering-day/$0 cap and all exclusions remain. Supported per-task model/effort requests do not prove effective settings or Fast. Night Orchard is selected; final palette is open, and the current style task changes colour only. No Phase B–F, protected AstraSol/CONTROL access, merge or deployment is authorized. Historical instructions and original settings below remain preserved; dated explicit supersessions govern only their stated scope.
-
-## Current owner authorization — complete-history gate and bounded Phase A, 2026-10-25
-
-Read `docs/bark/CURRENT-PLAN.json` and `docs/bark/amendments/2026-10-25-complete-history/PHASE-A-AUTHORIZATION.md` first. The owner conditionally authorizes bounded Phase A in Bark - WORKING AFTER full-history handoff fixes and its verification receipt. **149 is not the full decision history**: read `docs/bark/amendments/2026-10-25-complete-history/HISTORY-COVERAGE.md` and exact pre-149 source approvals before implementing affected policy. The two new archives preserve earlier decisions, experiments and paused Mac source. No blanket activation until the gate is satisfied. This dated scope supersedes earlier preflight-only wording solely for the authorized checkpoint; all excluded activities and protected ownership remain. Historical bodies below are retained, not deleted.
-
-## Owner-approved Bark direction and preflight-only authority — 2026-10-25
-
-Read `docs/bark/CURRENT-PLAN.json` and `docs/bark/APPROVAL-2026-10-25.md` first. The owner approved the Bark production strategy and private documentation synchronization plus existing WORKING read-only preflight. Bark is now primary; the older AstraSol-waiting/CONTROL-priority gate is superseded for Bark. AstraSol/CONTROL access and duplicate shared intelligence remain prohibited. Bark/Ruff naming and launchpad/marketplace Phase F govern current planning.
-
-This is not permission to implement, install, spend, provision, trade, merge or deploy. Preserve all paused/uncommitted product work. Historical operating instructions below are retained as evidence; on the specific name/priority/approval/stage conflicts, the dated owner approval governs. Perform only the bounded preflight, then report the concrete next authorization required.
-
-# Bloom operating instructions for Codex
-
-> **Current owner authorization and direction — 2026-10-23:** Read [the current baseline and supersession map](docs/OWNER_DIRECTION_2026-10-23.md) before applying older product or access statements below. The owner approved the first-build planning package and now authorizes documentation sync plus isolated checkout preparation only (Stage A). Implementation, installations, service startup, spending, merges, deployments and resuming other chats remain unauthorized. This bounded owner-requested preservation work does not assert AstraSol readiness or authorize access to AstraSol/CONTROL. Preserve their priority, isolation and non-duplication boundaries. Older research-only Assistant, unresolved free/paid access, narrow Solana-only milestone and delayed-community/launchpad statements are historical where explicitly superseded by the current map; their present no-live-execution boundary remains in force.
-
-
-Read `CLAUDE.md`, `docs/FOUNDATION.md`, `docs/DECISIONS.md` and `docs/MIGRATION_HANDOFF.md` before work. Preserve the existing product and safety rules in CLAUDE.md; references to Claude as implementer now apply to Codex. Charles remains the decision authority. The original file is retained as historical guidance, not discarded during migration.
-
-**Owner clarification — 2026-10-19:** also read [current owner direction](docs/OWNER_DIRECTION_2026-10-19.md). Home of DeFi and Option B (Intelligence + Social Foundation) are confirmed strategy; implementation is not authorized. Bloom-owned community profiles/publishing/groups/chats/reputation/moderation are distinct from AstraSol-owned social intelligence. Community reputation, verified performance and paid subscription are separate. AI access/packaging is reopened; earlier free-summary/premium-only wording and locked mockups are historical, not current policy. Preserve the Assistant's research-only boundary and approved token-page behavior. Historical AstraSol maturity descriptions are not current readiness evidence. This bounded documentation authorization does not establish a fresh CONTROL waiting state; do not message other chats or change CONTROL.
-
-## Priority and isolation
-
-AstraSol is the absolute first priority. Bloom development is permitted only during a freshly confirmed genuine AstraSol waiting/data-collection period with no useful AstraSol work. An old waiting statement is insufficient. Obtain current priority state from CONTROL; do not inspect or modify the AstraSol repository, services or experiment to determine it. Pause Bloom when AstraSol becomes actionable, preserving current progress without expanding scope.
-
-The approved repository/context preservation task is distinct from continuing Bloom feature work. This migration does not authorize scaffolding, live integrations, dependencies, deployment, an intelligence launch or autonomous ongoing work. FootballOS is outside the AstraSol/Bloom automation.
-
-## Product and decision boundaries
-
-Bloom owns its human-facing UX, specifications and mock interfaces. Do not duplicate AstraSol-owned discovery, market, smart-wallet, social, risk/safety, historical/outcome, reasoning, temporal or regime intelligence. Future sharing requires stable validated capability, a real second consumer and explicit authorization; do not refactor AstraSol early for Bloom.
-
-Keep synthetic data visibly labeled. Missing evidence never implies safety. Keep fact, interpretation, risk and prediction distinct; cite available evidence and explain coverage/freshness limits. Attribution confidence is not a clean developer-history claim. Unavailable and unknown are distinct. Preserve the approved section order and risk-coverage semantics.
-
-Material product decisions go to Charles. Final brand/visual approval, grading methodology, premium pricing/packaging/access, immature engine ownership, source-match and developer-history methods, shared-intelligence timing, roadmap detail and launch criteria remain unresolved. Do not treat the static locked Assistant state as an approved pricing/access policy. Preserve the specified Assistant no-execution boundary.
-
-No paid provisioning, deployment, custody, live trading, signing or access to seed phrases/private keys is authorized. Explain precise user decisions and provide copy-paste instructions when needed; use actual observed option numbers rather than inventing UI choices.
-
-## Coordination and review
-
-Use bounded tasks, one owner per edited file and isolated branches/workspaces for future implementation. CONTROL integrates; Charles reviews material product/architecture choices. Initially, merges require Charles's approval through CONTROL and deployment remains separate.
-
-The delivered Tab 5 and Tab 6 review documents are historical artifacts: preserve them byte-for-byte. Their findings concern earlier revisions. `docs/DECISIONS.md` records subsequent reconciliation; the pending/not-opened status in `docs/PARALLEL_WORK.md` is stale, not an instruction to restart completed reviews.
-
-This repository currently contains documentation and static HTML/PNG mockups, not an application. Do not invent build/test scripts or install an app framework during environment setup. Verify file integrity, document consistency and visual artifacts as appropriate. Review mock disclosures, unknown/unavailable states, coverage denominators, confidence language, evidence and interaction limitations as well as appearance.
+## Preservation and git
+- Never delete branches. Close superseded PRs only after a value check and an archive ref (`archive/<name>`), and with Charlie's OK.
+- Delivered review documents stay byte-for-byte.
+- The living base is the integration trunk named in `docs/bark/context/DECISIONS.md`. Open PRs against it, never against a stale branch.

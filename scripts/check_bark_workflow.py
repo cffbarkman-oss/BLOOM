@@ -118,11 +118,10 @@ for row in baseline['files']:
     assert len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256'], 'Approved design source changed: '+row['path']
 assert hashlib.sha256((DOC/'requests/DESIGN-PILOT-APPROVAL-SCOPE.txt').read_bytes()).hexdigest()=='ed1df4ea661a6e6c0fab048d0ce74d9abbd929519cd95f0c509022431e031135'
 assert hashlib.sha256((DOC/'design-pilot/CREATOR-ROADMAP-PROPOSAL-SPEC.md').read_bytes()).hexdigest()=='08507d1206fc24ef033b7ee74445ec11ad25923ca7bf4cd811cd7ab913bad20c'
-roster=json.loads((DOC/'WORKER-ROSTER.json').read_text())
-assert roster['target_implementors']==13 and len(roster['workers'])==13
-assert len({w['id'] for w in roster['workers']})==13
-assert [w['model'] for w in roster['workers']].count('DeepSeek-V4.1-Flash-1017')==5
-assert [w['model'] for w in roster['workers']].count('claude-sonnet-5-5')==6
+# The 13-worker / DeepSeek roster is retired (owner decision 7 Dec 2026 17:26); WORKER-ROSTER.json stays only as history.
+from bark_rules_contract import check_rules
+_errors=check_rules(ROOT)
+assert not _errors, 'Current rules contract failed: '+'; '.join(_errors)
 review=(DOC/'REVIEW-PROTOCOL.md').read_text()
 assert 'Rate each bug from 1 to 10 on how often it would happen and how bad it would be. If the two scores multiplied are below 5, just file it as an issue and leave the code alone.' in review
 assert 'Do not design for rare or future cases nobody asked about.' in review
@@ -130,10 +129,10 @@ assert all(d['source'] and d['owner_authority'] and d['rationale'] and d['status
 
 patterns=[rb'gh[pousr]_[A-Za-z0-9]{30,}',rb'github_pat_[A-Za-z0-9_]{30,}',rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',rb'\bsk-[A-Za-z0-9_-]{32,}']
 # Test fixtures construct example secrets in fragments; no real secret value is logged.
-for parent in [DOC,ROOT/'docs/bark/knowledge']:
+for parent in [DOC,ROOT/'docs/bark/knowledge',ROOT/'docs/bark/context',ROOT/'docs/history']:
     for path in parent.rglob('*'):
         if path.is_file():
             raw=path.read_bytes()
             assert not any(re.search(p,raw) for p in patterns), 'Credential pattern in '+str(path.relative_to(ROOT))
-print('PASS: source hashes, 149 exact owner answers, 31 packages, 6 cross-checks, workflow provenance and bounded credential scan')
+print('PASS: source hashes, 149 exact owner answers, 31 packages, 6 cross-checks, workflow provenance, current rules contract and bounded credential scan')
 print('Does not establish completeness of inaccessible chats, effective agent permissions, hosted branch enforcement, product acceptance or activation.')
