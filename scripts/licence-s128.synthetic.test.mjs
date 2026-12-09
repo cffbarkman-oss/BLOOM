@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -90,4 +91,220 @@ test("licence needs-review report identifies unavailable evidence and bounds mal
   assert.doesNotMatch(findings[0].issues.join(" "), /unexpected markdown/);
   assert.match(findings[1].issues.join(" "), /installed manifest unavailable/);
   assert.throws(() => licences.checkLicences(f.root), /missing or disallowed licence|missing locked package installation/);
+});
+
+// ---------------------------------------------------------------------------
+// Combined tree (owner pick O7). Licence texts are assembled at run time so
+// this file never carries one, and the tree gate never flags it.
+const words = (...parts) => parts.join(" ");
+const GPL_TEXT = words("GNU", "GENERAL", "PUBLIC", "LICENSE") + "\n" + words("Version", "3,", "29", "June", "2007") + "\n";
+const AGPL_TEXT = words("GNU", "AFFERO", "GENERAL", "PUBLIC", "LICENSE") + "\n" + words("Version", "3,", "19", "November", "2007") + "\n";
+const MIT_TEXT = "Synthetic copyright line\n\n" + words("Permission", "is", "hereby", "granted,", "free", "of", "charge,", "to", "any", "person") + " obtaining a copy\n";
+const NONCOMMERCIAL_TEXT = "# Synthetic\n" + words("In", "order", "to", "get", "any", "license", "under", "these", "terms,") + " you must agree.\n";
+const integrity = "sha512-" + Buffer.alloc(64, 7).toString("base64");
+const digest = (byte) => Buffer.alloc(32, byte).toString("hex");
+
+function text(f, path, value) {
+  mkdirSync(dirname(join(f.root, path)), { recursive: true });
+  writeFileSync(join(f.root, path), value);
+}
+
+// A nested npm root shaped like BLOOM's phase-a / ae-pilot roots; null means "no licence field".
+function nestedRoot(f, dir, { licence = "MIT", depLicence = "Apache-2.0", name = "synthetic-nested" } = {}) {
+  const manifest = { name, private: true, version: "0.0.1", ...(licence === null ? {} : { license: licence }), devDependencies: { "synthetic-tool": "5.0.0" } };
+  const top = { name, version: "0.0.1", ...(licence === null ? {} : { license: licence }), devDependencies: { "synthetic-tool": "5.0.0" } };
+  f.write(dir + "/package.json", manifest);
+  f.write(dir + "/package-lock.json", {
+    name, version: "0.0.1", lockfileVersion: 3, requires: true,
+    packages: {
+      "": top,
+      "node_modules/synthetic-tool": {
+        version: "5.0.0", resolved: "https://registry.npmjs.org/synthetic-tool/-/synthetic-tool-5.0.0.tgz", integrity, dev: true,
+        ...(depLicence === null ? {} : { license: depLicence }),
+      },
+    },
+  });
+}
+
+function register(f, entries) {
+  f.write(licences.RETAINED_REGISTER, { description: "synthetic", entries });
+}
+
+const retained = (path, licence) => ({ path, licence, source: "https://example.invalid/synthetic", reason: "Synthetic retained research excerpt." });
+
+test("combined tree: a nested npm root with an allow-listed licence passes", t => {
+  const f = fixture(t);
+  nestedRoot(f, "phase-x");
+  const result = licences.checkLicences(f.root);
+  assert.deepEqual(result.nested.map(row => [row.path, row.licence]), [
+    ["phase-x/package.json", "MIT"],
+    ["phase-x/node_modules/synthetic-tool", "Apache-2.0"],
+  ]);
+  assert.match(licences.renderLicences(result), /`phase-x\/node_modules\/synthetic-tool` \| synthetic-tool \| 5\.0\.0 \| Apache-2\.0/);
+});
+
+test("combined tree: nested roots with an unknown, missing or GPL licence fail", t => {
+  for (const [options, expected] of [
+    [{ depLicence: null }, /phase-x\/node_modules\/synthetic-tool lockfile licence: missing/],
+    [{ depLicence: "GPL-3.0-only" }, /phase-x\/node_modules\/synthetic-tool lockfile licence: GPL-3\.0-only/],
+    [{ licence: null }, /phase-x\/package\.json manifest licence: missing/],
+    [{ licence: "LicenseRef-Synthetic" }, /phase-x\/package\.json manifest licence: LicenseRef-Synthetic/],
+  ]) {
+    const f = fixture(t);
+    nestedRoot(f, "phase-x", options);
+    assert.throws(() => licences.checkLicences(f.root), expected);
+  }
+});
+
+test("combined tree: nested lock drift, a missing lock and unsupported manifests fail", t => {
+  const f = fixture(t);
+  nestedRoot(f, "phase-x");
+  f.write("phase-x/package.json", { name: "synthetic-nested", private: true, version: "0.0.1", license: "MIT", devDependencies: { "synthetic-tool": "6.0.0" } });
+  assert.throws(() => licences.checkLicences(f.root), /phase-x: manifest\/lock mismatch in devDependencies/);
+  rmSync(join(f.root, "phase-x/package-lock.json"));
+  assert.throws(() => licences.checkLicences(f.root), /phase-x: nested npm root without a readable package-lock\.json/);
+  rmSync(join(f.root, "phase-x"), { recursive: true });
+  text(f, "tools/Cargo.toml", "[package]\nname = \"synthetic\"\n");
+  assert.throws(() => licences.checkLicences(f.root), /tools\/Cargo\.toml: unsupported package manifest/);
+});
+
+test("combined tree: a GPL text outside the register fails; the same text in the register passes", t => {
+  const f = fixture(t);
+  const path = "research/sources/synthetic-sdk/LICENSE.txt";
+  text(f, path, GPL_TEXT);
+  assert.throws(() => licences.checkLicences(f.root), /research\/sources\/synthetic-sdk\/LICENSE\.txt: licence text or notice outside a shipped dependency/);
+  // Content, not only the name, is detected.
+  rmSync(join(f.root, path));
+  text(f, "research/sources/synthetic-sdk/terms.md", GPL_TEXT);
+  assert.throws(() => licences.checkLicences(f.root), /synthetic-sdk\/terms\.md: licence text or notice/);
+  register(f, [retained("research/sources/synthetic-sdk/terms.md", "GPL-3.0-only")]);
+  const result = licences.checkLicences(f.root);
+  assert.deepEqual(result.retained.map(row => row.path), ["research/sources/synthetic-sdk/terms.md"]);
+  assert.match(licences.renderLicences(result), /`research\/sources\/synthetic-sdk\/terms\.md` \| GPL-3\.0-only \| https:\/\/example\.invalid\/synthetic/);
+});
+
+test("combined tree: prose that only names a licence is not a licence text", t => {
+  const f = fixture(t);
+  text(f, "docs/notes.md", "The SDK declares GPL-3.0 and the program repository a noncommercial licence.\n");
+  assert.doesNotThrow(() => licences.checkLicences(f.root));
+});
+
+test("combined tree: register entries fail closed on unknown licence, stale path, overlap and gate inputs", t => {
+  const f = fixture(t);
+  text(f, "research/a/LICENSE", MIT_TEXT);
+  for (const [entries, expected] of [
+    [[retained("research/a/LICENSE", "unknown")], /unknown fails closed/],
+    [[retained("research/a/LICENSE", "MIT"), retained("research/missing.txt", "MIT")], /research\/missing\.txt\): path does not exist/],
+    [[retained("research/", "MIT"), retained("research/a/LICENSE", "MIT")], /duplicate or overlapping entries/],
+    [[retained("research/a/LICENSE", "MIT"), retained("package.json", "MIT")], /covers package\.json, which the gate must inspect/],
+    [[retained("research/../research/a/LICENSE", "MIT")], /invalid path/],
+    [[{ ...retained("research/a/LICENSE", "MIT"), source: "http://example.invalid/x" }], /source must be an https URL/],
+    [[{ ...retained("research/a/LICENSE", "MIT"), reason: "" }], /reason required/],
+    [[retained("research/a/LICENSE/", "MIT")], /expected a real directory/],
+  ]) {
+    register(f, entries);
+    assert.throws(() => licences.checkLicences(f.root), expected);
+  }
+  register(f, [retained("research/", "MIT")]);
+  assert.doesNotThrow(() => licences.checkLicences(f.root));
+});
+
+test("combined tree: a Python pin without licence data fails closed", t => {
+  const f = fixture(t);
+  text(f, "requirements-synthetic.txt", "# synthetic\nsynthetic-crypto==1.2.3 \\\n    --hash=sha256:" + digest(0x1a) + "\nsynthetic_parser==2.0\n");
+  assert.throws(() => licences.checkLicences(f.root), /synthetic-crypto==1\.2\.3 has no licence data \(requirements-synthetic\.licences\.json\)/);
+  const data = (licence) => f.write("requirements-synthetic.licences.json", { packages: [
+    { name: "synthetic-crypto", version: "1.2.3", licence, source: "https://example.invalid/pypi/synthetic-crypto" },
+    { name: "synthetic-parser", version: "2.0", licence: "BSD-3-Clause", source: "https://example.invalid/pypi/synthetic-parser" },
+  ] });
+  data("Apache-2.0 OR BSD-3-Clause");
+  assert.throws(() => licences.checkLicences(f.root), /synthetic-crypto==1\.2\.3 licence data licence: Apache-2\.0 OR BSD-3-Clause \(not allow-listed\)/);
+  data("Apache-2.0");
+  const result = licences.checkLicences(f.root);
+  assert.deepEqual(result.python.map(row => [row.name, row.version, row.licence, row.hashes.length]), [
+    ["synthetic-crypto", "1.2.3", "Apache-2.0", 1], ["synthetic_parser", "2.0", "BSD-3-Clause", 0],
+  ]);
+  text(f, "requirements-synthetic.txt", "synthetic-crypto>=1.2\n");
+  assert.throws(() => licences.checkLicences(f.root), /1 unsupported requirement line/);
+});
+
+test("combined tree: Git-ignored files are outside the tree, tracked ones are inside", t => {
+  const f = fixture(t);
+  text(f, ".gitignore", "node_modules/\nscratch/\n");
+  text(f, "scratch/LICENSE", GPL_TEXT);
+  const git = (...args) => assert.equal(spawnSync("git", ["-C", f.root, ...args], { stdio: "ignore" }).status, 0);
+  git("init", "-q");
+  assert.doesNotThrow(() => licences.checkLicences(f.root));
+  text(f, "kept/LICENSE", GPL_TEXT);
+  assert.throws(() => licences.checkLicences(f.root), /kept\/LICENSE: licence text or notice/);
+});
+
+// BLOOM's layout at the import (synthetic copies; the paths follow the
+// res-import-licence-inventory report of 8 Dec 2026).
+function bloomShape(f) {
+  nestedRoot(f, "phase-a", { licence: null, name: "synthetic-phase-a" });
+  nestedRoot(f, "engineering/ae-pilot", { licence: null, name: "synthetic-ae-pilot" });
+  text(f, "engineering/ae-pilot/LICENSE.codex-sdk", "Synthetic\n" + words("Apache", "License") + "\n" + words("Version", "2.0,", "January", "2004") + "\n");
+  text(f, "requirements-bark-control-app.txt", "synthetic-crypto==1.0.0 \\\n    --hash=sha256:" + digest(0x2b) + "\n");
+  text(f, "phase-a/launchpad/research/sources/synthetic-sdk/LICENSE.txt", GPL_TEXT);
+  text(f, "phase-a/launchpad/research/sources/synthetic-sdk/package.json.txt", "{}\n");
+  text(f, "phase-a/launchpad/holder-comparison/source-excerpts/squads/LICENSE/1-661.txt", AGPL_TEXT);
+  text(f, "phase-a/launchpad/qualification/source-excerpts/license.md/1-54.txt", NONCOMMERCIAL_TEXT);
+  text(f, "phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt", "Synthetic notice\n");
+  text(f, "docs/bark/engineering/received/sources/synthetic-codex/LICENSE", MIT_TEXT);
+  f.write("docs/bark/engineering/received/sources/synthetic-codex/sdk/package.json", { name: "@synthetic/sdk", version: "1.0.0", license: "Apache-2.0" });
+  text(f, "docs/bark/engineering/received/sources/synthetic-codex/sdk/python/pyproject.toml", "[project]\n");
+}
+
+test("combined tree: the BLOOM import shape fails until every item is declared or registered", t => {
+  const f = fixture(t);
+  bloomShape(f);
+  let message = "";
+  try {
+    licences.checkLicences(f.root);
+  } catch (error) {
+    message = error.message;
+  }
+  for (const expected of [
+    "phase-a/package.json manifest licence: missing",
+    "engineering/ae-pilot/package.json manifest licence: missing",
+    "requirements-bark-control-app.txt: synthetic-crypto==1.0.0 has no licence data",
+    "engineering/ae-pilot/LICENSE.codex-sdk: licence text or notice",
+    "phase-a/launchpad/research/sources/synthetic-sdk/LICENSE.txt: licence text or notice",
+    "squads/LICENSE/1-661.txt: licence text or notice",
+    "qualification/source-excerpts/license.md/1-54.txt: licence text or notice",
+    "chart-study/notices/NOTICE.txt: licence text or notice",
+    "synthetic-codex/LICENSE: licence text or notice",
+    "synthetic-codex/sdk: nested npm root without a readable package-lock.json",
+    "synthetic-codex/sdk/python/pyproject.toml: unsupported package manifest",
+  ]) assert.ok(message.includes(expected), expected);
+  assert.match(message, /^licence gate \(combined tree\): 11 issue\(s\)/);
+
+  // What the import must add: licence declarations, Python licence data and
+  // register entries (Charlie's merge). Then the gate and the SBOM pass.
+  nestedRoot(f, "phase-a", { name: "synthetic-phase-a" });
+  nestedRoot(f, "engineering/ae-pilot", { name: "synthetic-ae-pilot" });
+  f.write("requirements-bark-control-app.licences.json", { packages: [
+    { name: "synthetic-crypto", version: "1.0.0", licence: "BSD-3-Clause", source: "https://example.invalid/pypi/synthetic-crypto" },
+  ] });
+  register(f, [
+    retained("docs/bark/engineering/received/sources/", "Apache-2.0"),
+    retained("engineering/ae-pilot/LICENSE.codex-sdk", "Apache-2.0"),
+    retained("phase-a/launchpad/holder-comparison/source-excerpts/squads/", "AGPL-3.0-only"),
+    retained("phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt", "Apache-2.0"),
+    retained("phase-a/launchpad/qualification/source-excerpts/", "LicenseRef-Synthetic-Noncommercial"),
+    retained("phase-a/launchpad/research/sources/synthetic-sdk/", "GPL-3.0-only"),
+  ]);
+  const result = licences.checkLicences(f.root);
+  assert.equal(result.nested.length, 4);
+  assert.deepEqual(result.retainedManifests.map(row => row.path), [
+    "docs/bark/engineering/received/sources/synthetic-codex/sdk/package.json",
+    "docs/bark/engineering/received/sources/synthetic-codex/sdk/python/pyproject.toml",
+  ]);
+  const extra = licences.combinedDependencies(f.root);
+  assert.deepEqual(extra.nested.map(row => row.dir), ["engineering/ae-pilot", "phase-a"]);
+  assert.deepEqual(extra.python.map(row => row.name), ["synthetic-crypto"]);
+  // A retained entry may never hide a shipped nested root's licence.
+  nestedRoot(f, "phase-a", { name: "synthetic-phase-a", depLicence: "GPL-3.0-only" });
+  assert.throws(() => licences.combinedDependencies(f.root), /phase-a\/node_modules\/synthetic-tool lockfile licence: GPL-3\.0-only/);
 });

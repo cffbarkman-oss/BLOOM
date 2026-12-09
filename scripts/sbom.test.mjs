@@ -198,3 +198,55 @@ test("SBOM writer refuses an output directory symlink and replaces rather than f
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+// Combined tree (owner pick O7): nested npm roots and Python pins.
+function nestedLock(licence = "Apache-2.0") {
+  return {
+    synthetic: true, lockfileVersion: 3,
+    packages: {
+      "": { name: "synthetic-nested", version: "0.0.1", license: "MIT", devDependencies: { "nested-tool": "5.0.0" } },
+      "node_modules/nested-tool": external("5.0.0", { dev: true, license: licence }),
+    },
+  };
+}
+const pythonPin = (extra = {}) => ({
+  path: "requirements-synthetic.txt", name: "Synthetic_Crypto", version: "1.0.0", licence: "BSD-3-Clause",
+  source: "https://example.invalid/pypi/synthetic-crypto", hashes: [{ alg: "sha256", content: "ab".repeat(32) }], ...extra,
+});
+
+test("SBOM inventories nested npm roots and Python pins of combined trees", () => {
+  const bom = generateSBOM(fixture(), { nested: [{ dir: "phase-x", lock: nestedLock() }], python: [pythonPin()] });
+  const nestedRoot = componentAt(bom, "phase-x");
+  assert.equal(nestedRoot.type, "application");
+  assert.deepEqual(properties(bom, "phase-x", "nested-root"), ["phase-x"]);
+  assert.deepEqual(properties(bom, "phase-x/node_modules/nested-tool", "lockfile-path"), ["phase-x/node_modules/nested-tool"]);
+  assert.deepEqual(properties(bom, "phase-x/node_modules/nested-tool", "direct-consumer"), ["phase-x"]);
+  assert.deepEqual(componentAt(bom, "phase-x/node_modules/nested-tool").licenses, [{ expression: "Apache-2.0" }]);
+  assert.deepEqual(edge(bom, "phase-x"), ["npm:phase-x/node_modules/nested-tool"]);
+  const python = bom.components.find(component => component["bom-ref"] === "pypi:requirements-synthetic.txt#synthetic-crypto");
+  assert.equal(python.purl, "pkg:pypi/synthetic-crypto@1.0.0");
+  assert.deepEqual(python.licenses, [{ expression: "BSD-3-Clause" }]);
+  assert.deepEqual(python.hashes, [{ alg: "SHA-256", content: "ab".repeat(32) }]);
+  assert.ok(edge(bom, "root").includes("npm:phase-x"));
+  assert.ok(edge(bom, "root").includes("pypi:requirements-synthetic.txt#synthetic-crypto"));
+  const refs = new Set([bom.metadata.component, ...bom.components].map(component => component["bom-ref"]));
+  assert.equal(bom.dependencies.length, refs.size);
+  for (const dependency of bom.dependencies) assert.ok(dependency.dependsOn.every(ref => refs.has(ref)));
+});
+
+test("SBOM refuses nested roots and Python pins without licence data", () => {
+  const lock = nestedLock();
+  delete lock.packages["node_modules/nested-tool"].license;
+  assert.throws(() => generateSBOM(fixture(), { nested: [{ dir: "phase-x", lock }] }), /missing licence: phase-x\/node_modules\/nested-tool/);
+  assert.throws(() => generateSBOM(fixture(), { python: [pythonPin({ licence: "unknown" })] }), /missing licence: requirements-synthetic\.txt: Synthetic_Crypto/);
+  assert.throws(() => generateSBOM(fixture(), { python: [pythonPin(), pythonPin()] }), /duplicate Python pin/);
+});
+
+test("SBOM refuses workspace links and invalid locations in a nested root", () => {
+  const lock = nestedLock();
+  lock.packages["node_modules/@synthetic/one"] = { resolved: "packages/one", link: true };
+  assert.throws(() => generateSBOM(fixture(), { nested: [{ dir: "phase-x", lock }] }), /invalid workspace link: phase-x/);
+  for (const dir of ["", "packages/one", "a/../b"]) {
+    assert.throws(() => generateSBOM(fixture(), { nested: [{ dir, lock: nestedLock() }] }), /invalid nested npm root/);
+  }
+});
