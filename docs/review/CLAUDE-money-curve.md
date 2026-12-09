@@ -37,6 +37,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 
 ### CLAUDE-money-curve-001: Fee rounding erodes earned creator and beneficiary claims; no carry exists (owner decision 5)
 
+**Fix status:** fixed in bark-recon #19.
+
 - **Severity:** medium
 - **Location:**
   - `packages/frontier-curve/src/engine.ts:55` (`splitFee`, allocation at lines 59-62)
@@ -66,6 +68,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 
 ### CLAUDE-money-curve-002: F1 engine has no completion latch; sells from the sold-out state withdraw the graduation backing and reopen the sale
 
+**Fix status:** fixed in bark-recon #19.
+
 - **Severity:** medium
 - **Location:** `packages/frontier-curve/src/engine.ts:167-181` (sell branch; the only refusal is `oversell` at line 177). Compare the buy branch at `:149` (`sale closed`).
 - **What is wrong:** `quote()` refuses a buy when `remaining === 0n` but has no matching rule for sells. The state type has no completed or graduated flag. From the terminal state (all sale inventory sold, backing at or above the net quote target) a sell is quoted normally, and the returned state accepts buys again.
@@ -85,6 +89,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 
 ### CLAUDE-money-curve-003: `ClaimLedger` lets a bucket's owner be replaced after funds accrue, and accrues into buckets with no owner
 
+**Fix status:** fixed in bark-recon #19.
+
 - **Severity:** medium
 - **Location:** `packages/launch/src/claims.ts:46-51` (`setPolicy`), `:54-59` (`accrue`)
 - **What is wrong:** The comment on `setPolicy` says the policy "Must be set before anything accrues into it". Neither half is enforced. `setPolicy` overwrites an existing policy unconditionally, including for a bucket with a balance. `accrue` does not check that a policy exists. The class's stated invariant is that a claim "can only be paid to the address the policy names"; that holds only while the policy cannot change.
@@ -97,6 +103,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
   - `Missing expected exception: accrued 1000 into a bucket that has no policy`
 
 ### CLAUDE-money-curve-004: PnL nets fills quoted in different assets as one unit; the server wallet route and leaderboard publish the result unflagged
+
+**Fix status:** fixed in bark-recon #28.
 
 - **Severity:** medium
 - **Location:** `packages/pnl/src/pnl.ts:128-129` (`computePosition` selects by wallet and mint only), `:166-196` (FIFO loop); `packages/pnl/src/leaderboard.ts:45-48`; caller `packages/server/src/server.ts:900-913`
@@ -192,6 +200,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 
 ### CLAUDE-money-curve-011: Cost model enters an unknown sender price as $0 in the monthly total
 
+**Fix status:** fixed in bark-recon #25.
+
 - **Severity:** low
 - **Location:** `packages/costs/src/costs.ts:108-114`; dead branch at `:132`
 - **What is wrong:** When `senderTpsPeak` exceeds the largest published tier, the sender line is added with `usdPerMonth: 0` and basis `"estimate"`, and that zero flows into the total. The price is unknown ("enterprise pricing is negotiated"), not zero. Separately, `basis: wallet.withinFreeTier ? "published" : "published"` has identical arms, so wallet cost outside the free tier is always labelled published.
@@ -214,6 +224,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 - **Test:** none (low).
 
 ### CLAUDE-money-curve-013: Quote disclosure validator accepts negative base units and zero denominators
+
+**Fix status:** fixed in bark-recon #27.
 
 - **Severity:** low
 - **Location:** `packages/quote/src/disclosure.ts:71-73` (bigint check is type-only), `:104`, `:107`

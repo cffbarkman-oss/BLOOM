@@ -24,6 +24,8 @@ I found no production sender wired to the execution, order or entry libraries. T
 
 ### CLAUDE-execution-001
 
+**Fix status:** fixed in bark-recon #21.
+
 **Severity:** high
 
 **Location:** `packages/execution/src/order-state.ts:254-272`, `packages/execution/src/order-state.ts:275-278`, `packages/execution/src/order-store.ts:50`
@@ -46,6 +48,8 @@ node --test review-tests/execution/CLAUDE-execution-001.review.test.mjs
 ```
 
 ### CLAUDE-execution-002
+
+**Fix status:** fixed in bark-recon #21.
 
 **Severity:** high
 
@@ -70,6 +74,8 @@ node --test review-tests/execution/CLAUDE-execution-002.review.test.mjs
 
 ### CLAUDE-execution-003
 
+**Fix status:** fixed in bark-recon #48.
+
 **Severity:** high
 
 **Location:** `packages/orders/src/keeper.ts:37-81`, `packages/orders/src/orders.ts:47-55`
@@ -93,6 +99,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-004
 
+**Fix status:** fixed in bark-recon #39.
+
 **Severity:** medium
 
 **Location:** `packages/execution/src/gates.ts:58-108`
@@ -110,6 +118,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 **Test:** not required (medium). Reproduced by direct call.
 
 ### CLAUDE-execution-005
+
+**Fix status:** fixed in bark-recon #21.
 
 **Severity:** medium
 
@@ -129,6 +139,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-006
 
+**Fix status:** fixed in bark-recon #39.
+
 **Severity:** medium
 
 **Location:** `packages/orderentry/src/entry.ts:118-130`
@@ -147,6 +159,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-007
 
+**Fix status:** partly fixed in bark-recon #39 (partial quotes and a missing height fail closed); `preview` still takes a separate `expectedOutAtQuote`, open.
+
 **Severity:** medium
 
 **Location:** `packages/orderentry/src/entry.ts:85-115`, `packages/orderentry/src/entry.ts:47-63`
@@ -164,6 +178,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 **Test:** not required (medium). Reproduced by direct call.
 
 ### CLAUDE-execution-008
+
+**Fix status:** fixed in bark-recon #39.
 
 **Severity:** medium
 
@@ -185,6 +201,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 **Test:** not required (medium). The binding case was reproduced; the other three points are from reading the code.
 
 ### CLAUDE-execution-009
+
+**Fix status:** fixed in bark-recon #21.
 
 **Severity:** medium
 
@@ -319,6 +337,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 **Related seeds:** R3-G11-009 (adjacent)
 
 ### CLAUDE-execution-017
+
+**Fix status:** fixed in bark-recon #23.
 
 **Severity:** info
 

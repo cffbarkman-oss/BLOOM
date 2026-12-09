@@ -23,6 +23,8 @@ No file was added under `review-tests/web-embed-cli/`, because tests are require
 ## Findings
 
 ### CLAUDE-web-embed-cli-001
+
+**Fix status:** partly fixed in bark-recon #33; `providers.ts:38` (protected `renderOrder` region) is open, held as prot-07-jupiter-v2-binding.
 **Severity:** medium
 
 **Location:** `packages/cli/src/providers.ts:38`; `packages/cli/src/commands/pool.ts:69`; `packages/cli/src/pool.ts:25-45`; `packages/cli/src/render.ts:42-46`, `:59-65`, `:73-90`; `packages/cli/src/commands/launchlab.ts:79`
@@ -44,6 +46,8 @@ No file was added under `review-tests/web-embed-cli/`, because tests are require
 **Test:** none required (medium).
 
 ### CLAUDE-web-embed-cli-002
+
+**Fix status:** fixed in bark-recon #33.
 **Severity:** medium
 
 **Location:** `packages/cli/src/render.ts:24`, `:28`; `packages/cli/src/commands/watch.ts:23`; `packages/cli/src/providers.ts:49`, `:63-64`
@@ -95,6 +99,8 @@ No file was added under `review-tests/web-embed-cli/`, because tests are require
 **Test:** none required (medium).
 
 ### CLAUDE-web-embed-cli-005
+
+**Fix status:** fixed in bark-recon #28.
 **Severity:** medium
 
 **Location:** `packages/cli/src/commands/pnlcard.ts:22`; `packages/pnl/src/card.ts:32-39`, `:44` (outside slice); compare `packages/pnl/src/leaderboard.ts:46`
@@ -161,6 +167,8 @@ No file was added under `review-tests/web-embed-cli/`, because tests are require
 **Test:** none required (low).
 
 ### CLAUDE-web-embed-cli-009
+
+**Fix status:** fixed in bark-recon #24.
 **Severity:** low
 
 **Location:** `packages/cli/src/operator-status.ts:308`
@@ -215,6 +223,8 @@ No file was added under `review-tests/web-embed-cli/`, because tests are require
 **Test:** none required (low).
 
 ### CLAUDE-web-embed-cli-012
+
+**Fix status:** fixed in bark-recon #33.
 **Severity:** low
 
 **Location:** `packages/cli/src/read-cmd.ts:112`
@@ -260,6 +270,8 @@ No file was added under `review-tests/web-embed-cli/`, because tests are require
 **Test:** none required.
 
 ### CLAUDE-web-embed-cli-015
+
+**Fix status:** fixed in bark-recon #36.
 **Severity:** info
 
 **Location:** `packages/embed/src/embed.ts:41`, `:97`, `:123`, `:156`, `:164`, `:189`

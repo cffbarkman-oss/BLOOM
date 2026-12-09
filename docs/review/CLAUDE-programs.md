@@ -35,6 +35,8 @@ Limits of this review: the SBF programs were not executed on a validator here. T
 
 ### CLAUDE-programs-001: Any account can strand the fee lot in the paired settlement fixture
 
+**Fix status:** fixed in bark-recon #20.
+
 **Severity:** high (logic flaw in a synthetic localnet fixture; no funds at risk at this head)
 
 **Location:**
@@ -68,6 +70,8 @@ not ok 3 - one stranded unit cannot leave a later sealed claim short
 
 ### CLAUDE-programs-002: One beneficiary can block every later claim in the settlement chain
 
+**Fix status:** fixed in bark-recon #20.
+
 **Severity:** medium
 
 **Location:**
@@ -96,6 +100,8 @@ not ok 2 - a change to the first destination account cannot block the second ben
 
 ### CLAUDE-programs-003: A one-unit token transfer permanently voids the principal witness
 
+**Fix status:** fixed in bark-recon #20.
+
 **Severity:** medium (fail-closed; a liveness defect, not an unsafe acceptance)
 
 **Location:** `packages/frontier-liquidity/src/controller.synthetic.ts:94` to `:96`; compare `programs/bark-liquidity-controller/controller.localnet.c:50` (`qty < s->floor`)
@@ -122,6 +128,8 @@ not ok 4 - an unsolicited one-unit credit does not void the principal witness
 ```
 
 ### CLAUDE-programs-004: The "loopback" validator serves RPC, PubSub and the faucet on all interfaces
+
+**Fix status:** fixed in bark-recon #20.
 
 **Severity:** medium (the only finding with exposure on the real host today)
 

@@ -25,6 +25,8 @@
 
 ### CLAUDE-server-api-001
 
+**Fix status:** fixed in bark-recon #39.
+
 **Severity:** high
 
 **Location:** `packages/messaging/src/service.ts:520-525`, `:774`, `:857`, `:447-449`; `packages/messaging/src/moderation.ts:97-113`, `:215`, `:251`, `:280-281`
@@ -44,6 +46,8 @@ Command: `node --test review-tests/server-api/CLAUDE-server-api-001.review.test.
 Failing line: `error: 'one 10-item page ran 1000 full journal replays through moderation (1425 ms)'` (timing varies by run).
 
 ### CLAUDE-server-api-002
+
+**Fix status:** fixed in bark-recon #26.
 
 **Severity:** high
 
@@ -65,6 +69,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-003
 
+**Fix status:** fixed in bark-recon #39.
+
 **Severity:** medium
 
 **Location:** `packages/messaging/src/moderation.ts:264-275`, `:297-311`, `:315-333`
@@ -82,6 +88,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 **Test:** not required at this severity.
 
 ### CLAUDE-server-api-004
+
+**Fix status:** fixed in bark-recon #31 (runner part) and #35 (HTTP part).
 
 **Severity:** medium
 
@@ -101,6 +109,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-005
 
+**Fix status:** partly fixed in bark-recon #35 (HTTP stale marker); the store tail bound is open.
+
 **Severity:** medium
 
 **Location:** `packages/runner/src/store.ts:113`, `:220-222`; `packages/server/src/server.ts:896`, `:937-955`, `:985-992`, `:1002-1005`
@@ -118,6 +128,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 **Test:** not required at this severity.
 
 ### CLAUDE-server-api-006
+
+**Fix status:** fixed in bark-recon #28.
 
 **Severity:** medium (known residual of a partial audit item; still live on this route)
 
@@ -137,6 +149,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-007
 
+**Fix status:** fixed in bark-recon #35.
+
 **Severity:** medium
 
 **Location:** `packages/server/src/server.ts:490-494`; `packages/server/src/rate-limit.ts:117-132`; `packages/api/src/limit-policy.ts:240`
@@ -154,6 +168,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 **Test:** not required at this severity.
 
 ### CLAUDE-server-api-008
+
+**Fix status:** partly fixed in bark-recon #35 (no-store part); binding orders to the creating key is open (prot-01).
 
 **Severity:** low
 
@@ -203,6 +219,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-011
 
+**Fix status:** partly fixed in bark-recon #37 (finished deliveries evicted, pending-only capacity); per-owner caps are open.
+
 **Severity:** low
 
 **Location:** `packages/webhooks/src/service.ts:135`, `:247`
@@ -218,6 +236,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 **Related seeds:** none
 
 ### CLAUDE-server-api-012
+
+**Fix status:** fixed in bark-recon #37.
 
 **Severity:** low
 
@@ -250,6 +270,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 **Related seeds:** none
 
 ### CLAUDE-server-api-014
+
+**Fix status:** fixed in bark-recon #38.
 
 **Severity:** info
 

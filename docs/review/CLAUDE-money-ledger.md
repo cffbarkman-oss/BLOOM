@@ -33,6 +33,8 @@ Review only. Nothing was fixed. The only files written are this report and `revi
 
 ### CLAUDE-money-ledger-001 — Unexplained vault debit with no bound reservation is neither recorded nor held
 
+**Fix status:** fixed in bark-recon #19.
+
 - **Severity:** high
 - **Location:** `packages/frontier-ledger/src/session.ts:370` (`settle`), `packages/frontier-ledger/src/session.ts:412` (`recordExpense`)
 - **What is wrong:** `settle` looks up the reservation by `claimKey` and runs `check(claim, "no reserved claim")` before the mismatch branch. `check` throws a `RangeError`; nothing is pushed to `faults`, the effect is not committed, and `held` stays `false`. The same ordering exists in `recordExpense`, where a debit under any intent other than the reserved budget is refused as `"unreserved expense"`. A finalized, matched, complete, in-scope observation that units left `p.vault` is therefore discarded whenever it does not name an existing reservation. The mismatch branch just below (lines 373–378 and 413–419) does record and quarantine, but only for debits that name a reservation.
@@ -46,6 +48,8 @@ Review only. Nothing was fixed. The only files written are this report and `revi
 
 ### CLAUDE-money-ledger-002 — History wrapper drops evidence that carries a negative integer
 
+**Fix status:** fixed in bark-recon #19.
+
 - **Severity:** medium
 - **Location:** `packages/frontier-ledger/src/replay.ts:33`, `packages/frontier-ledger/src/replay.ts:65`
 - **What is wrong:** `encode` writes every bigint as `{"integer":"<n>"}`, including negatives, but `decode` accepts only `/^(0|[1-9][0-9]*)$/`. In `append`, `decode(payload)` runs outside the `try`, before `apply` and before `record`. A command containing any negative bigint therefore throws `RangeError: invalid encoded integer` out of `append`: the session never sees it and no frame is written. `Delivery.otherDeltas` is `readonly bigint[]` (`session.ts:69`) and deltas are signed by nature.
@@ -58,6 +62,8 @@ Review only. Nothing was fixed. The only files written are this report and `revi
   - Key failing line: `append() did not return an outcome for the observation: threw invalid encoded integer`
 
 ### CLAUDE-money-ledger-003 — Reservation checks aggregate backing only; first claimant can take others' backing
+
+**Fix status:** fixed in bark-recon #19.
 
 - **Severity:** medium
 - **Location:** `packages/frontier-ledger/src/session.ts:278`

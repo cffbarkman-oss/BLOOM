@@ -23,6 +23,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-001: an address that spells "safe" or "scam" removes the evidence about it
 
+**Fix status:** fixed in bark-recon #26.
+
 - **Severity:** high
 - **Location:** `packages/evidence/src/evidence.ts:47-55`, `packages/evidence/src/bundle.ts:79-80`, `packages/evidence/src/holders.ts:113`, `packages/server/src/routes/intel/read.ts:10-24`, `packages/market/src/views.ts:89`
 - **What is wrong:** `FORBIDDEN = /safe|clean|trusted|scam/i` is meant to stop Bark's own wording from rating a token. `copyNeutral` applies it to every string, including mints, wallet and token-account addresses, pool IDs and project IDs. These are chosen by outside parties.
@@ -40,6 +42,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-002: no evidence scores as "low" risk
 
+**Fix status:** partly fixed in bark-recon #26 (a missing top-10 share no longer scores 0%); `assessRisk({})` still scores low, open.
+
 - **Severity:** medium
 - **Location:** `packages/market-intel/src/risk.ts:80-81`, `packages/market-intel/src/risk.ts:164-165`, `packages/market-intel/src/dev.ts:102`
 - **What is wrong:** With no inputs, `assessRisk` returns a benign verdict. A missing top-10 share is read as 0%. A creator with no known launches gets collapse rate 0, which is scored as a clean history.
@@ -50,6 +54,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 - **Test:** not required
 
 ### CLAUDE-community-intel-003: the link hold is bypassed by markup, invisible characters or a bare domain
+
+**Fix status:** fixed in bark-recon #26.
 
 - **Severity:** medium
 - **Location:** `packages/community/src/policy.ts:96-100`, `packages/community/src/sanitize.ts:8`
@@ -62,6 +68,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-004: owner decision 12's material-error correction is not implemented
 
+**Fix status:** fixed in bark-recon #26 (`ListingWorkflow.correct`; no HTTP route and no legacy `ListingService` change yet).
+
 - **Severity:** medium
 - **Location:** `packages/market/src/listing-workflow.ts:9-18`, `packages/market/src/listing-workflow.ts:339`, `packages/market/src/listing-workflow.ts:372`, `packages/market/src/listing.ts:114`
 - **What is wrong:** Decision 12 (6 Dec) gives listing moderation one free independent appeal **plus** material-error correction. Here an appeal can only return to `rejected` or `removed`. `reconsideration-requested` has no follow-on transition. `submit` conflicts on any existing id, project or asset, and the legacy service refuses to reopen a delisting.
@@ -72,6 +80,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 - **Test:** not required
 
 ### CLAUDE-community-intel-005: the support secret screen accepts numbered or comma-separated seed phrases
+
+**Fix status:** partly fixed in bark-recon #26 (list-form seed phrases detected); a pasted transaction signature is still rejected, open.
 
 - **Severity:** medium
 - **Location:** `packages/support/src/secrets.ts:9`, `packages/support/src/secrets.ts:18-35`, `packages/support/src/case.ts:184`
@@ -95,6 +105,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-007: the word "constructor" turns sentiment into NaN
 
+**Fix status:** fixed in bark-recon #30.
+
 - **Severity:** low
 - **Location:** `packages/market-intel/src/sentiment.ts:45-54`
 - **What is wrong:** `word in POSITIVE` also matches inherited object properties.
@@ -106,6 +118,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-008: lookalike-domain check compares the wrong label for subdomain references
 
+**Fix status:** fixed in bark-recon #30.
+
 - **Severity:** low
 - **Location:** `packages/community/src/abuse.ts:230-243`
 - **What is wrong:** The brand label is taken as `reference[0]`, which for `app.bark.fi` is `app`.
@@ -116,6 +130,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 - **Test:** not required
 
 ### CLAUDE-community-intel-009: token name and symbol accept zero-width and bidirectional controls
+
+**Fix status:** fixed in bark-recon #22.
 
 - **Severity:** low
 - **Location:** `packages/project/src/validate.ts:89-95`, `packages/project/src/validate.ts:264-266`
@@ -138,6 +154,8 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 - **Test:** not required
 
 ### CLAUDE-community-intel-011: smaller observations
+
+**Fix status:** partly fixed in bark-recon #25 (eval part only); the other notes are open.
 
 - **Severity:** info
 - **Location and notes** (code reading, not separately reproduced):

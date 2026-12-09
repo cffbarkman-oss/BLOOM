@@ -33,6 +33,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-001: Launch watcher reports a CreateEvent emitted by any program
 
+**Fix status:** fixed in bark-recon #18.
+
 - **Severity:** high
 - **Location:** `packages/pumpfun/src/watch.ts:92`, `packages/pumpfun/src/watch.ts:98`
 - **What is wrong:** `PumpLaunchWatcher.handle` decodes every `Program data:` line without checking which program emitted it. The other pump.fun parsers use `programDataLines` for this; the watcher does not.
@@ -45,6 +47,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
   - Fails with `forged launch was delivered to onLaunch`.
 
 ### CLAUDE-decoders-002: pump.fun buy quote fills past curve completion
+
+**Fix status:** fixed in bark-recon #18.
 
 - **Severity:** high
 - **Location:** `packages/pumpfun/src/curve.ts:179` (`applyBuy`), `packages/pumpfun/src/curve.ts:216` (`quoteBuy`), `packages/pumpfun/src/curve.ts:305` (`quoteBuyForTokens`)
@@ -59,6 +63,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-003: PumpSwap `quoteBuyForBase` omits the LP fee
 
+**Fix status:** fixed in bark-recon #18.
+
 - **Severity:** high
 - **Location:** `packages/pumpswap/src/math.ts:222`, `packages/pumpswap/src/math.ts:234-235`
 - **What is wrong:** The required quote is computed as `net / (1 - protocol - creator)`. Everywhere else in the module, and in the captured buy, all three fees (LP included) are added **on top of** net: `gross = net + ceil(lp) + ceil(protocol) + ceil(creator)`.
@@ -71,6 +77,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
   - Fails with `cost 37481537636 buys 19016198 < requested 19063707 (chain charged 37575185568)`.
 
 ### CLAUDE-decoders-004: SOL-base PumpSwap pools are indexed inverted
+
+**Fix status:** fixed in bark-recon #18.
 
 - **Severity:** high
 - **Location:** `packages/pumpswap/src/decode-transaction.ts:35`, `packages/pumpswap/src/decode-transaction.ts:113-132`
@@ -85,6 +93,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-005: PumpSwap trades carry no quote mint, so curve-to-AMM history breaks
 
+**Fix status:** fixed in bark-recon #18.
+
 - **Severity:** high
 - **Location:** `packages/pumpswap/src/decode-transaction.ts:23-31` (no `quoteMint` field), `packages/pumpswap/src/decode-transaction.ts:126-133`; masking test path `packages/integration/src/scenario.ts:301`, `:316`
 - **What is wrong:** `decodePumpfunTransaction` stamps `quoteMint` (wrapped SOL); `PumpswapTrade` has no quote identity. `@bark/chart` refuses to mix `quoteMint` values, including a value mixed with `undefined`.
@@ -98,6 +108,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-006: `splitFromGross` does not sum to the input and goes negative on tiny inputs
 
+**Fix status:** fixed in bark-recon #18.
+
 - **Severity:** medium
 - **Location:** `packages/pumpswap/src/math.ts:89-107`
 - **What is wrong:** The `net += diff` loop can oscillate. After eight tries it returns a split without checking `net + fees == gross`.
@@ -107,6 +119,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 - **Related seeds:** none
 
 ### CLAUDE-decoders-007: Quote outputs round up by one unit, and tests allow it
+
+**Fix status:** fixed in bark-recon #18.
 
 - **Severity:** medium
 - **Location:** `packages/pumpfun/src/curve.ts:187`, `packages/pumpfun/src/curve.ts:278`, `packages/pumpswap/src/math.ts:152`, `packages/pumpswap/src/math.ts:194`; tolerances at `packages/pumpfun/test/curve.test.ts:63-65`, `:83`, `packages/pumpswap/test/math.test.ts:25`, `packages/pumpswap/test/buy.test.ts:60`
@@ -125,6 +139,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-008: PumpSwap sell quote can pay out more quote than the pool holds
 
+**Fix status:** fixed in bark-recon #18.
+
 - **Severity:** medium
 - **Location:** `packages/pumpswap/src/math.ts:141-173`
 - **What is wrong:** `grossQuote` is derived from effective depth (real plus virtual) and never compared with the real quote reserve.
@@ -134,6 +150,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 - **Related seeds:** none
 
 ### CLAUDE-decoders-009: Raydium CLMM `status` is read from the wrong offset
+
+**Fix status:** fixed in bark-recon #29.
 
 - **Severity:** medium
 - **Location:** `packages/venues/src/raydium-clmm.ts:80`; `packages/venues/test/raydium-clmm.test.ts:17`
@@ -145,6 +163,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-010: Any PumpSwap pool creation is labelled "graduated"
 
+**Fix status:** fixed in bark-recon #18.
+
 - **Severity:** medium
 - **Location:** `packages/pumpswap/src/markers.ts:73-90`
 - **What is wrong:** Every CreatePool event becomes `kind: "graduation"`. Neither the pool `index` nor the creator (the pump.fun migration authority) is checked. For two unknown mints it picks base as "the token".
@@ -155,6 +175,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-011: Missing GoPlus transfer-fee or hook data reads as "none"
 
+**Fix status:** partly fixed in bark-recon #29 (three GoPlus states kept); the severity-null factor for an unknown fee or hook is open.
+
 - **Severity:** medium
 - **Location:** `packages/venues/src/goplus.ts:103-104`, `packages/venues/src/goplus.ts:180-195`
 - **What is wrong:** Absent `transfer_fee` and `transfer_hook` become `{}` and `[]`, and no factor is emitted. Authority fields in the same function correctly become `unknown`.
@@ -164,6 +186,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 - **Related seeds:** none
 
 ### CLAUDE-decoders-012: Jupiter orders and quotes are not bound to the request
+
+**Fix status:** partly fixed in bark-recon #29 (Jupiter v1 half); the v2 half (`jupiter-swap-v2.ts`) is open, held as prot-07-jupiter-v2-binding.
 
 - **Severity:** medium
 - **Location:** `packages/venues/src/jupiter-swap-v2.ts:190`, `packages/venues/src/jupiter-swap-v2.ts:227-272`, `packages/venues/src/jupiter-swap.ts` (`quote`, `parseQuote`)
@@ -184,6 +208,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 - **Related seeds:** none
 
 ### CLAUDE-decoders-014: `SolanaRpc` will send and retry write methods
+
+**Fix status:** fixed in bark-recon #41 (allow-list in `call()`) and #47 (also in `callOnce()`).
 
 - **Severity:** medium
 - **Location:** `packages/solana/src/rpc.ts:80-82`, `packages/solana/src/rpc.ts:140-162`
@@ -215,6 +241,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-017: Malformed RPC results become empty observations
 
+**Fix status:** fixed in bark-recon #41 (envelope and result shapes) and #47 (reply id must match the request id).
+
 - **Severity:** low
 - **Location:** `packages/solana/src/rpc.ts:201`, `:241`, `:317`, `:334`
 - **What is wrong:** `SolanaRpc` does not validate the JSON-RPC envelope or result shape, and several helpers default a missing `value` to `[]` or `null`.
@@ -245,6 +273,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-020: Provider adapters invent decimals and splice raw ids into paths
 
+**Fix status:** fixed in bark-recon #34.
+
 - **Severity:** low
 - **Location:** `packages/venues/src/dexscreener.ts:123`, `:143`, `:101`; `packages/venues/src/birdeye.ts:102`, `:118`; `packages/venues/src/fomo.ts:91`, `:78`; `packages/venues/src/pumpfun.ts:129`, `:81`, `:92`
 - **What is wrong:** Unknown decimals become `0` or `6`. `mint` is concatenated into URL paths unencoded, in two adapters alongside a bearer token.
@@ -254,6 +284,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 - **Related seeds:** none
 
 ### CLAUDE-decoders-021: One unpriced trade fails the whole chart batch
+
+**Fix status:** fixed in bark-recon #31.
 
 - **Severity:** low
 - **Location:** `packages/stream/src/trades.ts:35`, `:52-54`; producer type `packages/indexer/src/indexer.ts` (`DecodedTrade` with `price: null`)

@@ -38,6 +38,8 @@ Tests are mandatory only for critical and high findings. I wrote failing tests f
 
 ### CLAUDE-wallet-authority-001: an unset `BARK_FRONTIER_PROFILE` is treated as the `test` profile
 
+**Fix status:** fixed in bark-recon #20.
+
 **Severity:** medium
 
 **Location:**
@@ -67,6 +69,8 @@ not ok 2 - the F9 wallet rehearsal does not reach signing or dispatch in an unco
 **Test:** `review-tests/wallet-authority/CLAUDE-wallet-authority-001.review.test.mjs` (fails 2 of 2)
 
 ### CLAUDE-wallet-authority-002: the F9 gate never observes the network fee, so the consent cap is checked against a self-declared number
+
+**Fix status:** fixed in bark-recon #20.
 
 **Severity:** medium
 
@@ -125,6 +129,8 @@ not ok 4 - chooseProvider never prefers a provider of unknown custody over a sel
 **Test:** `review-tests/wallet-authority/CLAUDE-wallet-authority-003.review.test.mjs` (fails 4 of 4)
 
 ### CLAUDE-wallet-authority-004: `verifyClaim` reports a self-asserted claim over any mint as valid when the creator is not pinned
+
+**Fix status:** fixed in bark-recon #20.
 
 **Severity:** medium
 

@@ -24,6 +24,8 @@
 
 ### CLAUDE-gates-docs-001
 
+**Fix status:** fixed in bark-recon #21 (same code as CLAUDE-execution-002).
+
 **Severity:** high
 
 **Location:** `scripts/validator-send.mjs:17-18`, `scripts/validator-send.mjs:31-32`, `scripts/validator-send.mjs:67-73`, `scripts/verify-chain.mjs:56`
@@ -46,6 +48,8 @@ error: 'signed transaction was submitted to a mainnet endpoint; RPC calls: getLa
 ```
 
 ### CLAUDE-gates-docs-002
+
+**Fix status:** fixed in bark-recon #39.
 
 **Severity:** high
 
