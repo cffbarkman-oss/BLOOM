@@ -42,7 +42,9 @@ const publicBase58Name = /^(?:pub[\s_-]*key|public[\s_-]*key|amm[\s_-]*key)$/iu;
 const base58Short = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/u;
 // These are deliberately inert fixture/documentation words, not a host- or
 // path-based exemption. A credential remains suspicious on an example host.
-const placeholder = /^(?:(?:synthetic|fake|fixture|invented|fictional|fabricated|placeholder|example|test|demo|sample|marker|dummy|redacted|omitted)(?:[-_ ][a-z0-9]+)*|abc|null|undefined|none|\.\.\.|…)$/iu;
+// Well-known default password words count only as the whole value, so
+// `operator:secret@` is inert while `secret-` plus random text is not.
+const placeholder = /^(?:(?:synthetic|fake|fixture|invented|fictional|fabricated|placeholder|example|test|demo|sample|marker|dummy|redacted|omitted)(?:[-_ ][a-z0-9]+)*|secret|password|passwd|pass|changeme|abc|null|undefined|none|\.\.\.|…)$/iu;
 const barkFixture = /^(?:synthetic|test|fixture|fake|demo|example|read|write|admin|trade)[-_][a-z0-9_-]+$/iu;
 const dynamicValue = /\$\{|\{\{|<[^>]+>|\$\(/u;
 const urlShape = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/giu;

@@ -64,9 +64,14 @@ exclusion; randomly shaped issued keys do not.
 
 URL checks require an explicit scheme, covering nonempty password userinfo and
 `api-key`, `api_key`, `apikey`, `token`, `access_token`, `refresh_token` and
-`auth_token` query values. Empty, placeholder and template values are skipped.
-Username-only userinfo, scheme-less URLs, URLs split across lines and unusual
-encodings can be missed. These are lexical checks only: the scanner does not
+`auth_token` query values. Empty, placeholder and template values are skipped
+on any host; there is no host exemption. The well-known default words
+`secret`, `password`, `passwd`, `pass` and `changeme` (any case) count as
+placeholders only when they are the whole value, in URLs and in credential
+assignments alike, so `operator:secret@` is skipped while `secret-` followed by
+other text is not. A live credential that is exactly one of those words is
+therefore missed. Username-only userinfo, scheme-less URLs, URLs split across
+lines and unusual encodings can be missed. These are lexical checks only: the scanner does not
 decode key material, measure entropy, validate a credential or establish that
 an unmatched value is safe.
 

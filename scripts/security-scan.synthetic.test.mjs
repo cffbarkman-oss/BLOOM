@@ -389,16 +389,24 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
 
   await t.test("credential-bearing URLs cover queries and userinfo", () => {
     const value = "A9_" + randomBytes(18).toString("base64url");
+    const userinfo = (password, host = "rpc.synthetic.test/") => "https://" + ["user", password].join(":") + "@" + host;
     for (const text of [
       query(named("api", "key"), value),
       query("token", value),
-      "https://" + ["user", "pass"].join(":") + "@rpc.synthetic.test/",
+      userinfo(value),
+      // Default words are inert only as the whole value, on any host.
+      userinfo(named("sec", "ret-") + randomBytes(8).toString("hex"), "127.0.0.1:8899"),
     ]) assert.deepEqual(kinds(text), ["credential-url"]);
     for (const text of [
       query(named("api", "key"), ""),
       query("token", "synthetic-query"),
       "https://" + ["synthetic-user", "synthetic-password"].join(":") + "@provider.example.invalid/",
       "https://rpc.synthetic.test/?program=" + base58(44),
+      ...["sec" + "ret", "pass" + "word", "pass" + "wd", "pass", "change" + "me", "SEC" + "RET"].flatMap((word) => [
+        "http://" + ["operator", word].join(":") + "@127.0.0.1:8899",
+        query("token", word),
+        assigned(named("pass", "word"), word),
+      ]),
     ]) assert.deepEqual(kinds(text), []);
   });
 
