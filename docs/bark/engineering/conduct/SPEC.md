@@ -16,7 +16,7 @@ Words used below:
 - **Ground**: one named reason in the moderation taxonomy (`MODERATION_GROUNDS`).
 - **Evidence item**: one captured piece of evidence with its own digest.
 - **Protective action**: an effect that shields users and is easy to undo: hide a link, hide a post, show a warning, throttle reports.
-- **Lasting penalty**: an effect on a person or project that stays until an appeal or a correction removes it: delisting, a posting or launching ban, loss of the right to report.
+- **Lasting penalty**: an effect on a person or project that stays until an appeal or a correction removes it: delisting, a posting ban, a launch ban (Q-C7), loss of the right to report.
 - **Trading fact**: anything that describes only how, when or how much someone traded or holds (see CE-I1).
 
 ## 1. What the code does today (as read, not run)
@@ -88,6 +88,7 @@ Rests on B11 (8 Dec evening) and 6 Dec #18. Missing evidence never implies safet
   2. neither lists the other (directly or through a chain) in `derivedFrom`;
   3. they are not both `reporter-supplied` by the same reporter or by linked reporter accounts;
   4. they are not two captures of the same underlying post, link or transaction (two screenshots of one message are one item).
+  5. they do not belong to the same **ground proof**. When a ground's test needs several records together (L8's two or more posts at one person, L9's repeated content, L10's records from several accounts, L11's duplicate reports), all the records that together meet the test count as **one** item. A lasting penalty needs a second item that is independent of that one under rules 1 to 4 and that a reviewer verifies against the same ground's test on its own (for harassment: a separate set of posts at a separate time, not a third post in the same thread). (B11: a lasting penalty needs more than a protective action, so one proof split into parts must not reach the lasting bar.)
   Who must verify each of the two items is Q-C1.
 - **CE-S7.** Trading facts never count toward the level (CE-I1).
 
@@ -102,7 +103,7 @@ Rests on B11 (8 Dec evening) and 6 Dec #18. Missing evidence never implies safet
 
 ### 3.4 Lasting penalties and the published list
 
-- **CE-S14.** A lasting penalty may only cite conduct that happened after the conduct-list version in force was shown to that person (for a creator, accepted at launch). Protective actions apply regardless, because they protect users from imminent harm (6 Dec #25: imminent user harm first). (6 Dec #18 "published conduct list".)
+- **CE-S14 (new: needs Charlie, Q-C6).** Recommended: a lasting penalty may only cite conduct that happened after the conduct-list version in force was shown to that person (for a creator, accepted at launch). Protective actions apply regardless, because they protect users from imminent harm (6 Dec #25: imminent user harm first). 6 Dec #18 says the list is published but says nothing about timing, so the timing rule itself is a new choice.
 - **CE-S15.** The public conduct page text is not written here. Anything that makes the list public waits for the legal answers (8 Dec evening B9).
 
 ## 4. The invariant: speed, wallet size or buying early alone is never misconduct
@@ -134,8 +135,8 @@ Rests on B11 and 6 Dec #18, with the user-exit principle from VISION ("The user 
 - **CE-E1 Hidden link (protective).** The link is replaced by a placeholder: "Link hidden: reported as phishing and checked by a Bark reviewer." It is not clickable and the URL is not shown. Other content in the post stays.
 - **CE-E2 Warning (protective).** A banner on the token or launch page. It names the ground, the level (`reviewer-verified` or `independently-corroborated`), the date, and the appeal status. It always carries: "This is not a safety rating. No warning does not mean safe."
 - **CE-E3 Hidden post (protective).** Existing `hide` action.
-- **CE-E4 Delisting (lasting).** The token is removed from Bark's discovery, search and launch promotion, with a new delist reason `conduct` next to the four in `listing.ts:7`. The token page stays reachable by direct link and shows the delisting notice. What happens to new buys through Bark is Q-C4.
-- **CE-E5 Bans (lasting).** Posting ban (existing `restrict-posting` for profiles) and a new launch ban (cannot start a new launch on Bark).
+- **CE-E4 Delisting (lasting).** The token is removed from Bark's discovery, search and launch promotion, with a new delist reason `conduct` next to the four in `listing.ts:7`. **New: needs Charlie (Q-C7):** recommended, the token page stays reachable by direct link and shows the delisting notice. What happens to new buys through Bark is Q-C4.
+- **CE-E5 Bans (lasting).** Posting ban (existing `restrict-posting` for profiles). **New: needs Charlie (Q-C7):** recommended, a launch ban (cannot start a new launch on Bark) as a further lasting penalty for creators.
 - **CE-E6 No money effect.** No conduct effect changes any fee, claim, balance, payout, or a holder's ability to sell, withdraw or claim. Earned creator and holder claims stay. (6 Dec #5; VISION independent exit; 7 Dec 17:22 H17 and F-all: no fee change.) Any later wish to freeze claims is a separate owner decision and money-path work.
 - **CE-E7 Third-party conduct.** Whether a token or launch can be penalised for someone else's conduct is Q-C3.
 
@@ -153,7 +154,7 @@ Reporter identity and evidence ids already stay in the private journal (`moderat
 ## 6. Delivery shape (proposal for T3; not queued by this document)
 
 - **CE-R1 Where.** New feature work, so it is built in BLOOM after the import (7 Dec 23:15 Q6 b; 8 Dec 11:27), at the same paths as below (8 Dec I1).
-- **CE-R2 Prerequisites.** gates-01 records Q04 as answered (8 Dec D1-D5); answers to Q-C1 to Q-C5; a reviewer roster wired through `ReviewerAssignment` (Q06; Charlie is the named human reviewer up to devnet, 7 Dec 16:44 #2).
+- **CE-R2 Prerequisites.** gates-01 records Q04 as answered (8 Dec D1-D5); answers to Q-C1 to Q-C7; a reviewer roster wired through `ReviewerAssignment` (Q06; Charlie is the named human reviewer up to devnet, 7 Dec 16:44 #2).
 - **CE-R3 Replay.** The new policy version is written only on new decisions. Replay still accepts the old `conservative-Q04-local-v1` version and old `escalated: policy-pending (Q04)` decisions on token and launch targets, so existing journals stay valid (`moderation-workspace.ts:15`, `:278-281`, `:315-317`).
 - **CE-R4 Off by default.** Token and launch effects stay off until a config switch is turned on, and the switch is refused outside test, localnet and devnet until Charlie approves release (6 Dec #24 gated milestones; devnet-only rule).
 - **CE-R5 Generated documents.** Adding grounds and actions changes generated files (`docs/api-reference.md`, `docs/openapi.json`, `packages/api-client/src/generated.ts`). While the #11/#12 folds are open, no item may touch them (7 Dec 23:15 Q2, 8 Dec evening A5). After the import this no longer applies.
@@ -230,3 +231,15 @@ Each is new and needs Charlie. Nothing in sections 2 to 7 that depends on them i
 - (b) A reviewer capture with digest and time counts as one verified item for protective actions only; a lasting penalty needs at least one item from `bark-journal`, `bark-observed-data` or `onchain-public-read`.
 - (c) A reviewer capture counts for both protective actions and lasting penalties.
 - **Recommendation: (b).** Under (a), impersonation of outside projects and undisclosed paid promotion could almost never be acted on, since they mostly happen off Bark. Under (c) a lasting penalty could rest only on screenshots, which are easy to fake.
+
+**Q-C6. From when can conduct lead to a lasting penalty?** (CE-S14)
+- (a) Only conduct after the person was shown the conduct-list version in force (creators accept it at launch; other users see it when they sign up or first post). Protective actions apply regardless.
+- (b) Any conduct after the list is published, whether or not that person was shown it.
+- (c) No timing rule: any verified conduct, even from before the list was published, can lead to a lasting penalty.
+- **Recommendation: (a).** It gives fair notice before a lasting penalty at little cost (one screen at sign-up or launch), while protective actions still stop imminent harm at once (6 Dec #25). (b) has no fixed date yet, because publishing the list waits for the legal answers (B9). (c) penalises people for rules they could not have read.
+
+**Q-C7. Which lasting penalties exist for a token, launch or creator?** (CE-E4, CE-E5)
+- (a) A delisted token page stays reachable by direct link with the delisting notice, and a launch ban (cannot start a new launch on Bark) is added as a lasting penalty for creators, under the same two-item bar and appeal (CE-S9, CE-S10).
+- (b) The delisted page stays reachable by direct link, but there is no launch ban: posting bans and delisting only.
+- (c) The delisted page is removed except for the notice and the holder exit (sell, claim, support), and a launch ban is added.
+- **Recommendation: (a).** Holders need the page to read the notice, sell and claim (VISION independent exit; CE-E6). Without a launch ban, a creator delisted for running a drainer can simply launch again. (c) hides price and history from holders who still need them.
