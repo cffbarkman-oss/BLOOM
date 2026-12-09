@@ -50,3 +50,14 @@ docs-protected-merge-rule (O1), gate-licence-combined-scope (O7, before the impo
 ## Paused: chart UI (UI comes later, 7 Dec 17:26 #4)
 
 CH46-A11Y, CH03-PCT, CH01-BARS, CH02-SYNTHETIC, CH04-COMPARE, CH05-STUDIES, CH11-PRIVACY, CH12-DRAWINGS (descriptions in git history of this file, 4 Dec). CH03-SUBSECOND landed; CH03-DST is BLOOM #50 (on hold). DOCS-RESTORE and STATE-REFRESH are folded into the context-pack refresh items.
+
+## Added 9 Dec 2026 12:40 (queue batch 12, 45 items; owner picks A1–C7)
+
+Executable list: `bqueue status`. Fable-class items run on Opus 5.5 high (second reviewer Fable); OpenCode-tier items on Haiku 5.5.
+
+- **P0, open PRs:** fold-14-r3b-waivers (#14, A3), ci-urls-host-parse, gate-licence-r2 (#56, A4).
+- **P1, Base/BNB and Four.meme (B5–B8, P6–P9, C1):** rev-fourmeme-authority-probe (+ Fable second), spec-evm-venue-authority-watch, res-fourmeme-impl-bytecode, res-evm-free-log-sources, res-evm-address-pin, res-base-licence-register, res-bnb-licence-register, spec-evm-fee-disclosure, spec-evm-finality-outcome, res-openfour-terms, res-evm-data-costs, res-base-watchlist-recheck, res-evm-source-coverage-sample, res-bsc-testnet-read-path.
+- **P1, revenue and product (C2–C7):** res-launch-venue-fee-config, spec-alpha-wtp-metrics, legal-02-question-pack, spec-entitlements-free-floor, res-grants-programmes.
+- **P1, licences (O7, B9):** licence-evidence-record, legal-01b-q8-q9-evidence, licence-retained-register-rows, bags-venues-idl-notice-ccby, spec-bnb-licence-gate-rules.
+- **P1, review follow-ups after the folds:** pumpswap-01, oracle-01, oracle-02 (after fold-11b); exec-aud006, ledger-trade-witness-required, reconcile-alert-outcome, test-solana-01, web-01, localnet-02, localnet-03, localnet-12-rerun (after fold-12b); prot-12 (after prog-01).
+- **P2, CI and docs:** secrets-03-url-error-redaction, test-runner-01-evidence-faults, research-14-hosted-ci-durations, docs-06-base-ref-recipes, docs-05c-readme-example-boundary.
