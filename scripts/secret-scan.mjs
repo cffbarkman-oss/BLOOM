@@ -44,7 +44,7 @@ const hexKey = /(?:^|[^\p{L}\p{N}])(?:(?:private|secret|signing|signer|payer|wal
 // base64url lines cost linear time. The caller applies the credential-name and
 // value rules separately for generic credentials and short base58 key material.
 const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]{0,63})\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|((?:Bearer\s+)?[^\s,;(){}[\]"'`&][^\s,;({}[\]"'`&]*))/giu;
-const codeOpener = new Set(["(", "[", "{"]);
+const codeOpener = /^[([{]$/u;
 const credentialName = /(?:^|[_-])(?:password|passphrase|passcode|mnemonic|seed[\s_-]*phrase|private[\s_-]*key|secret[\s_-]*key|api[\s_-]*key|client[\s_-]*secret|access[\s_-]*token|refresh[\s_-]*token|auth[\s_-]*token|bearer[\s_-]*token|authorization)$/iu;
 const camelBoundary = /([\p{Ll}\p{N}])(?=\p{Lu})/gu;
 const base58Name = /key|secret|seed/iu;
@@ -136,7 +136,7 @@ export function scanText(path, text) {
       const name = match[2];
       // `x = load_key(...)` or `x = secrets[name]`: the unquoted value stops
       // at the opener, and a callee or indexed name is not a literal.
-      if (match[5] !== undefined && codeOpener.has(normalized[match.index + match[0].length])) continue;
+      if (match[5] !== undefined && codeOpener.test(normalized.charAt(match.index + match[0].length))) continue;
       const value = match[4] ?? match[5] ?? "";
       if (base58Name.test(name) && !publicBase58Name.test(name) && base58Short.test(value)) report("base58-key", index + 1, line);
       if (credentialName.test(name.replace(camelBoundary, "$1_")) && literalCredential(value, match[4] !== undefined)) {
