@@ -85,6 +85,8 @@ commit 91e696ee)
            phase-a/launchpad/qualification/source-excerpts/
   Licence: Meteora Non-commercial Licence (text retained as license.md.txt
            and license.md/1-54.txt)
+  Required Notice: All underlying software code is subject to the licence
+           set out at https://github.com/MeteoraAg/dynamic-bonding-curve
   Status:  held for legal review
   [LEGAL: LEGAL-BRIEF.md Q2; keep, remove or clear.]
 

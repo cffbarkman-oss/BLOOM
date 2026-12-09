@@ -64,7 +64,7 @@ Paths are in the BLOOM repository unless marked "recon". "Pinned" means the upst
 
 **Question.** After the merge, the MIT file is the only root licence of a repository that also keeps the third-party texts listed below. Is that acceptable if a root `NOTICE` says the MIT covers only Bark's own work and that the retained files keep their own licences? What exact wording do you approve?
 
-**Bark proposes.** Keep `LICENSE` unchanged (I6) and add the scoped `NOTICE` in [NOTICE-DRAFT.md](NOTICE-DRAFT.md). If you do not accept a root MIT next to this material, the owner's fallback is to keep recon's files under a `recon/` sub-folder, so that its MIT applies only there (`docs/bark/recon-import/IMPORT-PLAN.md:165,420`).
+**Bark proposes.** Keep `LICENSE` unchanged (I6) and add the scoped `NOTICE` in [NOTICE-DRAFT.md](NOTICE-DRAFT.md). If you do not accept a root MIT next to this material, an alternative layout keeps recon's files under a `recon/` sub-folder, so that its MIT applies only there (`docs/bark/recon-import/IMPORT-PLAN.md:165,420`); the owner would decide that.
 
 #### Q2. Meteora DBC program excerpts
 
