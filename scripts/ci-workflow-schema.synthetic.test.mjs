@@ -48,6 +48,99 @@ test("workflow rejects dependencies, bypasses and missing runtime coverage", () 
   reject("automatic", source, "- run: npm run test:system", "- run: npm run test:system\n        if: false");
 });
 
+test("every job is pinned to the exact netcup self-hosted runner labels", async t => {
+  const labels = ["self-hosted", "linux", "x64", "netcup"];
+  const pinned = "runs-on: [self-hosted, linux, x64, netcup]";
+  for (const [kind, read, count] of [["automatic", automatic, 4], ["optional", optional, 3]]) {
+    await t.test(kind + " workflow accepts the netcup labels on every job", () => {
+      const source = read();
+      assert.equal(source.split(pinned).length - 1, count);
+      for (const job of Object.values(validateWorkflowSchema(kind, source).jobs)) assert.deepEqual(job["runs-on"], labels);
+    });
+    await t.test(kind + " workflow rejects any other runner on any single job", () => {
+      const source = read();
+      const offsets = [];
+      for (let at = source.indexOf(pinned); at !== -1; at = source.indexOf(pinned, at + 1)) offsets.push(at);
+      assert.equal(offsets.length, count);
+      for (const replacement of [
+        "runs-on: ubuntu-latest",
+        "runs-on: [ubuntu-latest]",
+        "runs-on: self-hosted",
+        "runs-on: [self-hosted, linux, x64]",
+        "runs-on: [self-hosted, linux, netcup]",
+        "runs-on: [self-hosted, linux, x64, netcup, gpu]",
+        "runs-on: [netcup, self-hosted, linux, x64]",
+        "runs-on: [self-hosted, x64, linux, netcup]",
+        "runs-on: [self-hosted, linux, x64, netcup, netcup]",
+        "runs-on: [self-hosted, linux, arm64, netcup]",
+        "runs-on: [self-hosted, linux, x64, other]",
+        "runs-on: \"self-hosted\"",
+        "runs-on:\n      - self-hosted\n      - linux\n      - x64\n      - netcup\n      - extra",
+      ]) {
+        for (const at of offsets) {
+          const changed = source.slice(0, at) + replacement + source.slice(at + pinned.length);
+          assert.throws(() => validateWorkflowSchema(kind, changed), /CI schema mismatch|YAML line/, replacement);
+        }
+      }
+      // Removing the runner field from any one job also fails.
+      for (const at of offsets) {
+        const lineStart = source.lastIndexOf("\n", at) + 1;
+        const changed = source.slice(0, lineStart) + source.slice(at + pinned.length + 1);
+        assert.throws(() => validateWorkflowSchema(kind, changed), /CI schema mismatch|YAML line/);
+      }
+    });
+  }
+});
+
+test("automatic CI cancels only an older run of the same PR", async t => {
+  const block = "concurrency:\n  group: ci-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n";
+  const group = "  group: ci-${{ github.event.pull_request.number || github.ref }}\n";
+  const cancel = "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n";
+  await t.test("the exact block passes", () => {
+    const source = automatic();
+    assert.equal(source.split(block).length - 1, 1);
+    assert.deepEqual(validateWorkflowSchema("automatic", source).concurrency, {
+      group: "ci-${{ github.event.pull_request.number || github.ref }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
+    });
+  });
+  await t.test("a missing block fails", () => {
+    reject("automatic", automatic(), block, "");
+  });
+  await t.test("an unconditional or reversed cancel fails", () => {
+    const source = automatic();
+    for (const replacement of [
+      "  cancel-in-progress: true\n",
+      "  cancel-in-progress: \"true\"\n",
+      "  cancel-in-progress: false\n",
+      "  cancel-in-progress: ${{ github.event_name != 'pull_request' }}\n",
+      "  cancel-in-progress: ${{ github.event_name == 'push' }}\n",
+      "  cancel-in-progress: ${{ true }}\n",
+      "",
+    ]) reject("automatic", source, cancel, replacement);
+  });
+  await t.test("a different group fails", () => {
+    const source = automatic();
+    for (const replacement of [
+      "  group: ci-${{ github.ref }}\n",
+      "  group: ci\n",
+      "  group: ${{ github.event.pull_request.number || github.ref }}\n",
+      "  group: ci-${{ github.ref || github.event.pull_request.number }}\n",
+      "  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n",
+      "  group: ci-${{ github.event.pull_request.number || github.sha }}\n",
+      "",
+    ]) reject("automatic", source, group, replacement);
+    reject("automatic", source, block, "concurrency: ci-${{ github.event.pull_request.number || github.ref }}\n");
+    reject("automatic", source, block, block + "  extra: true\n");
+  });
+  await t.test("the block cannot move into a job or onto the manual workflow", () => {
+    const source = automatic();
+    const nested = block.split("\n").map(line => line && "    " + line).join("\n");
+    reject("automatic", source, block + "\njobs:\n  build:\n", "\njobs:\n  build:\n" + nested);
+    reject("optional", optional(), "jobs:", block + "\njobs:");
+  });
+});
+
 test("workflow rejects history, cache and lockfile-preflight drift", () => {
   const source = automatic();
   reject("automatic", source, "fetch-depth: 0", "fetch-depth: 1");

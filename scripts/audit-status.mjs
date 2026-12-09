@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Derive local audit dispositions from the ordered status tables, not the review narrative. */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +19,33 @@ const commitPattern = /^[0-9a-f]{7,64}$/;
 const promptPattern = /^Prompt: wave3-(\d{2})$/;
 const handoffPattern = /^wave3-(\d{2})-[\w-]+\.md$/;
 const severities = ["critical", "high", "medium", "low", "info"];
+// Owner decision G8 (8 Dec 2026): first-parent commit provenance does not
+// survive the BLOOM import merge. The first FIX-STATUS table holds the rows
+// recorded before that decision; they stay exactly as they are. The sha256
+// covers that table's lines (header, separator and rows) joined with "\n".
+const frozenFix = { rows: 78, sha256: "92efbec6abc239d8527b79b0ecd79c4792fc9c03c9c800c0d647b617b235340e" };
+// Rows in a later FIX-STATUS table may open their note with a merged pull
+// request instead of a pushed commit. Any other mention of a pull request in
+// a FIX-STATUS note is malformed, so a typo cannot read as missing provenance.
+// Each reference names one repository, so it keeps its meaning after the
+// import into BLOOM: a bare `PR #<n>` is a bark-recon pull request (where this
+// table started), `PR bark-recon#<n>` says the same explicitly, and
+// `PR BLOOM#<n>` is a BLOOM pull request. Any other qualifier is rejected.
+const prRepositories = Object.freeze({
+  "": "cffbarkman-oss/bark-recon",
+  "bark-recon": "cffbarkman-oss/bark-recon",
+  BLOOM: "cffbarkman-oss/BLOOM",
+});
+const prShape = /^PR ([A-Za-z][\w.-]*)?#([1-9][0-9]{0,6})$/;
+const prNote = /^(PR (?:[A-Za-z][\w.-]*)?#[1-9][0-9]{0,6})(?:;|$)/;
+const prMention = /\bPR\b|\bpull(?: request)?\b|#[0-9]/i;
+
+/** The repository and number a well-formed reference names, or undefined. */
+function pullRequestTarget(reference) {
+  const match = prShape.exec(reference ?? "");
+  const repository = match && Object.hasOwn(prRepositories, match[1] ?? "") ? prRepositories[match[1] ?? ""] : undefined;
+  return repository ? { repository, number: match[2] } : undefined;
+}
 
 const assigned = new Map(Object.entries({
   42: [169, 170, 175],
@@ -62,6 +90,7 @@ function readRows(text, path, known) {
   const rows = [];
   let header;
   let section = 0;
+  let table = 0;
   const lines = text.split(/\r?\n/);
   for (const [offset, line] of lines.entries()) {
     if (/^#{1,6}\s/.test(line)) { header = undefined; section++; }
@@ -70,6 +99,7 @@ function readRows(text, path, known) {
     const cells = line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(s => s.trim());
     if (cells[0] === "ID") {
       header = cells;
+      table++;
       if (!header.includes("Status") || (path === FIX ? !header.includes("Note") : !header.includes("Commit")))
         throw new Error(source + ": missing status or commit column");
       continue;
@@ -86,14 +116,19 @@ function readRows(text, path, known) {
     if (ids.length === 0) throw new Error(source + ": cannot map row to audit ID");
     const rawStatus = cells[header.indexOf("Status")] ?? "";
     const note = cells[path === FIX ? header.indexOf("Note") : header.length - 1] ?? "";
-    const rawCommit = path === FIX ? /^pushed ([0-9a-f]{7,64})(?:;|$)/.exec(note)?.[1] : cells[header.indexOf("Commit")];
-    const commit = commitPattern.test(rawCommit ?? "") ||
+    const pullRequest = path === FIX && table > 1 ? prNote.exec(note)?.[1] : undefined;
+    if (path === FIX && prMention.test(note) && !pullRequest)
+      throw new Error(source + ": malformed PR reference (" + ids.join(", ") + "); a row after the frozen table opens its note with `PR #<n>`");
+    if (pullRequest && !pullRequestTarget(pullRequest))
+      throw new Error(source + ": unknown PR repository in " + pullRequest + " (" + ids.join(", ") + "); use `PR #<n>`, `PR bark-recon#<n>` or `PR BLOOM#<n>`");
+    const rawCommit = path === FIX ? /^pushed ([0-9a-f]{7,64})(?:;|$)/.exec(note)?.[1] ?? pullRequest : cells[header.indexOf("Commit")];
+    const commit = commitPattern.test(rawCommit ?? "") || (path === FIX && pullRequestTarget(rawCommit) !== undefined) ||
       (path === WAVE && (rawCommit === "self" || promptPattern.test(rawCommit ?? ""))) ? rawCommit : null;
     const status = cells.length !== header.length || !idPattern.test(cells[0]) ? "conflict" : classify(rawStatus, note);
     if ((status === "fixed" || fullFix.test(rawStatus) || residualFix.test(rawStatus) || /^fixed;/i.test(rawStatus)) && !commit) throw new Error(source + ": fixed row without a commit (" + ids.join(", ") + ")");
     if (path === WAVE && rawCommit && rawCommit !== "—" && !commit)
       throw new Error(source + ": invalid commit reference");
-    for (const id of ids) rows.push({ id, section, source, status, rawStatus, note, commit, line: line.trim() });
+    for (const id of ids) rows.push({ id, section, table, source, status, rawStatus, note, commit, line: line.trim() });
   }
   if (!rows.length) throw new Error(path + ": audit status table is missing");
   // Also check explicit cross-references outside tables, including scope notes.
@@ -108,7 +143,11 @@ export function deriveAuditStatus(findings, fixText, waveText, validateCommit) {
   if (!known.size || known.size !== findings.length ||
       findings.some(f => !idPattern.test(f.id) || !severities.includes(f.severity) || typeof f.moneyMoving !== "boolean"))
     throw new Error("audit findings require unique IDs, known severity and explicit moneyMoving flags");
-  const rows = [...readRows(fixText, FIX, known), ...readRows(waveText, WAVE, known)];
+  // Rows after the frozen FIX-STATUS table are the newest records: read them
+  // after WAVE2-STATUS so that a later disposition supersedes both files.
+  const fixes = readRows(fixText, FIX, known);
+  const rows = [...fixes.filter(row => row.table === 1), ...readRows(waveText, WAVE, known),
+    ...fixes.filter(row => row.table > 1)];
   for (const commit of new Set(rows.map(row => row.commit).filter(commit => commit && commit !== "self"))) validateCommit?.(commit);
   // Unlike an ordinary commit reference, "self" depends on each individual
   // row's introduction and the finding-specific changed paths. Never dedupe
@@ -309,7 +348,11 @@ function readWorktreeFile(root, path, prospectivePaths) {
 }
 
 function validateSelfAuditRow(root, { row, finding }) {
-  const { commit, parents } = resolveSelfRow(root, WAVE, markdown => matchesAuditRow(markdown, row));
+  // Merge-aware: a row that a merge carried in resolves to the commit inside
+  // the merged side that added it. `mergedOnto` holds the first parent of each
+  // such merge; the finding file must be new to those as well, so a merge
+  // cannot deliver a late row for a change the branch merged into already had.
+  const { commit, parents, mergedOnto } = resolveSelfRow(root, WAVE, markdown => matchesAuditRow(markdown, row));
   // Use the catalog recorded at the introducing commit, not a later edit to
   // the finding's file list that could retroactively claim unrelated changes.
   const recorded = commit
@@ -322,17 +365,79 @@ function validateSelfAuditRow(root, { row, finding }) {
   const equal = (left, right) => left === null ? right === null : right !== null && left.equals(right);
   const changed = paths.some(path => {
     const after = commit ? readGitFile(root, commit, path) : readWorktreeFile(root, path, prospective);
-    return parents.every(parent => !equal(after, readGitFile(root, parent, path)));
+    return [...parents, ...mergedOnto].every(parent => !equal(after, readGitFile(root, parent, path)));
   });
   if (!changed) throw new Error(row.source + ": " + finding.id + " self reference has no change to a finding file in " + (commit ?? "the worktree"));
 }
 
-export function updateAuditStatus({ root = process.cwd(), write = false, validateCommit } = {}) {
+/** The first status table of a FIX-STATUS text: its row count and the sha256 of its lines. */
+export function frozenFixTable(text) {
+  const lines = text.split(/\r?\n/);
+  let start = 0;
+  while (start < lines.length && !/^\|\s*ID\s*\|/.test(lines[start].trim())) start++;
+  if (start === lines.length) throw new Error(FIX + ": frozen status table is missing");
+  let end = start;
+  while (end < lines.length && lines[end].trim().startsWith("|")) end++;
+  const block = lines.slice(start, end);
+  return { rows: block.length - 2, sha256: createHash("sha256").update(block.join("\n")).digest("hex") };
+}
+
+function checkFrozenFix(text, frozen) {
+  // Any edit, addition, removal or reordering inside the first table fails;
+  // a changed disposition is recorded as a new row in a later table.
+  const actual = frozenFixTable(text);
+  if (actual.rows !== frozen.rows || actual.sha256 !== frozen.sha256)
+    throw new Error(FIX + ": the frozen status table changed (pinned " + frozen.rows + " rows, sha256 " +
+      frozen.sha256 + "; found " + actual.rows + " rows, sha256 " + actual.sha256 +
+      "); leave existing rows as they are and record new dispositions in a later table");
+}
+
+/**
+ * Check `PR #<n>` references: with a working `gh`, the pull request of the
+ * repository the reference names (pinned with `--repo`, never taken from the
+ * checkout) must be merged and its merge commit must be in this branch's
+ * history (it reached the trunk this check runs on). Without `gh` (missing,
+ * logged out or no network) each reference is reported as not verified; the
+ * row format was already checked, so a malformed reference still fails.
+ */
+export function pullRequestChecker(root, {
+  gh = args => execFileSync("gh", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60000 }).trim(),
+  git = args => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(),
+  notices = [],
+} = {}) {
+  const online = {};
+  return reference => {
+    const target = pullRequestTarget(reference);
+    if (!target) throw new Error("malformed PR reference " + reference);
+    const { repository, number } = target;
+    if (!Object.hasOwn(online, repository)) {
+      try { gh(["repo", "view", repository, "--json", "nameWithOwner"]); online[repository] = true; }
+      catch { online[repository] = false; }
+    }
+    if (!online[repository]) {
+      notices.push(reference + ": PR reference not verified (offline)");
+      return;
+    }
+    let pr;
+    try { pr = JSON.parse(gh(["pr", "view", number, "--repo", repository, "--json", "number,state,mergeCommit"])); }
+    catch { throw new Error("audit " + reference + " is not a pull request of " + repository); }
+    const oid = pr?.mergeCommit?.oid;
+    if (pr?.number !== Number(number) || pr.state !== "MERGED" || typeof oid !== "string" || !/^[0-9a-f]{40,64}$/.test(oid))
+      throw new Error("audit " + reference + " is not a merged pull request");
+    try { git(["merge-base", "--is-ancestor", oid, "HEAD"]); }
+    catch { throw new Error("audit " + reference + " merge commit " + oid + " is not in this branch's history"); }
+  };
+}
+
+export function updateAuditStatus({ root = process.cwd(), write = false, validateCommit, frozen = frozenFix, gh, notices = [] } = {}) {
   const read = path => readFileSync(join(root, path), "utf8");
   const original = read(CATALOG);
+  const fixText = read(FIX);
+  checkFrozenFix(fixText, frozen);
+  const checkPullRequest = pullRequestChecker(root, gh ? { gh, notices } : { notices });
   const checkCommit = validateCommit ?? ((commit, context) => commit === "self"
-    ? validateSelfAuditRow(root, context) : validateAuditCommit(root, commit));
-  const result = deriveAuditStatus(JSON.parse(original), read(FIX), read(WAVE), checkCommit);
+    ? validateSelfAuditRow(root, context) : pullRequestTarget(commit) ? checkPullRequest(commit) : validateAuditCommit(root, commit));
+  const result = deriveAuditStatus(JSON.parse(original), fixText, read(WAVE), checkCommit);
   const outputs = [[CATALOG, JSON.stringify(result.findings, null, 2) + "\n"], [OPEN, renderOpen(result)]];
   const drift = [];
   for (const [path, content] of outputs) {
@@ -344,7 +449,7 @@ export function updateAuditStatus({ root = process.cwd(), write = false, validat
       else drift.push(path + " is stale; run node scripts/audit-status.mjs --write");
     }
   }
-  return { drift, result };
+  return { drift, result, notices };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
@@ -354,7 +459,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     process.exitCode = 2;
   } else {
     try {
-      const { drift, result } = updateAuditStatus({ write: mode === "--write" });
+      const { drift, result, notices } = updateAuditStatus({ write: mode === "--write" });
+      for (const notice of notices) console.warn("audit-status: " + notice);
       if (drift.length) throw new Error(drift.join("\n"));
       const counts = result.findings.reduce((groups, f) => {
         groups[f.status] = (groups[f.status] ?? 0) + 1;

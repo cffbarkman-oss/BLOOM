@@ -80,9 +80,13 @@ test("each missing wallet or account capability refuses before prompt", async t 
 });
 
 test("consent digest, signer scope, time, height, genesis and SOL bounds fail closed", async t => {
+  // The cap case is taken from the fixture's own amount and fee, so it stays one lamport
+  // under the boundary whatever fee the fixture quotes.
+  const { minReceipt: amount, fee, maxDebit: cap } = setup(t).c;
+  assert.equal(cap, amount + fee);
   for (const override of [{ messageDigest: "unknown" }, { sessionId: "other" }, { principal: "other" },
     { operation: "" }, { issuedAt: 101 }, { expiresAt: 100 }, { lastValidHeight: 10n }, { genesis: "unknown" },
-    { maxDebit: 94n }, { minReceipt: 91n }, { minReceipt: 0n }, { recipient: "other" }, { fee: -1n }]) {
+    { maxDebit: amount + fee - 1n }, { minReceipt: 91n }, { minReceipt: 0n }, { recipient: "other" }, { fee: -1n }]) {
     const s = setup(t, "legacy", override);
     await assert.rejects(rehearse(s.host, s.store, s.unsigned));
     assert.equal(s.state.signs, 0);
@@ -91,6 +95,67 @@ test("consent digest, signer scope, time, height, genesis and SOL bounds fail cl
   s.host.genesis = { async getGenesisHash() { return "unknown"; } };
   await assert.rejects(rehearse(s.host, s.store, s.unsigned));
   assert.equal(s.state.signs, 0);
+
+  // CLAUDE-wallet-authority-002. The consent's fee is a claim. The gate holds the cap against
+  // the fee the cluster quotes for the exact message, and these cases fail if that check goes.
+  const feeRefusal = { message: "Network fee unobserved or outside consent" };
+  const stages = ["handoff", "verified", "simulation", "dispatch"];
+  const committed = (s: ReturnType<typeof setup>) => readdirSync(join(s.directory, "reserved")).sort();
+
+  await t.test("an absent, failed, unknown, malformed or different fee observation refuses before the wallet prompt", async t => {
+    const faults: Record<string, (s: ReturnType<typeof setup>) => void> = {
+      "no port": s => { Reflect.deleteProperty(s.host, "observeFee"); },
+      "port throws": s => { s.host.observeFee = () => { throw Error("RPC down"); }; },
+      "port rejects": s => { s.host.observeFee = async () => { throw Error("RPC down"); }; },
+      "unknown": s => { s.state.networkFee = null; },
+      "undefined": s => { s.host.observeFee = async () => undefined as unknown as bigint; },
+      "number equal to the reviewed fee": s => { s.host.observeFee = async () => Number(s.c.fee) as unknown as bigint; },
+      "decimal string echo of the consent": s => { s.host.observeFee = async () => String(s.c.fee) as unknown as bigint; },
+      "negative": s => { s.state.networkFee = -1n; },
+      "one lamport above": s => { s.state.networkFee = fee + 1n; },
+      "one lamport below": s => { s.state.networkFee = fee - 1n; },
+      "zero": s => { s.state.networkFee = 0n; },
+    };
+    for (const [name, fault] of Object.entries(faults)) {
+      const s = setup(t);
+      fault(s);
+      await assert.rejects(rehearse(s.host, s.store, s.unsigned), feeRefusal, name);
+      assert.deepEqual([s.state.signs, s.state.simulations, s.state.dispatches], [0, 0, 0], name);
+      assert.deepEqual(committed(s), ["binding"], name);
+    }
+  });
+
+  await t.test("a consent cannot vouch for its own fee, with or without headroom under the cap", async t => {
+    // Each consent is self-consistent (amount + stated fee fits its cap); the cluster quotes `fee`.
+    for (const override of [{ fee: 0n, maxDebit: amount }, { fee: 0n }, { fee: fee - 1n, maxDebit: amount + fee - 1n },
+      { fee: fee - 1n }, { fee: fee + 1n, maxDebit: amount + fee + 1n }, { fee: fee + 1n, maxDebit: 2n * cap }]) {
+      const s = setup(t, "legacy", override);
+      assert.equal(s.state.networkFee, fee);
+      await assert.rejects(rehearse(s.host, s.store, s.unsigned), feeRefusal);
+      assert.deepEqual([s.state.feeReads, s.state.signs, s.state.simulations, s.state.dispatches], [1, 0, 0, 0]);
+    }
+  });
+
+  await t.test("the fee is observed for the exact message at every stage and a moved fee stops the attempt there", async t => {
+    const steady = setup(t);
+    await rehearse(steady.host, steady.store, steady.unsigned);
+    assert.deepEqual([steady.state.feeReads, steady.state.signs, steady.state.simulations, steady.state.dispatches], [4, 1, 1, 1]);
+    assert.deepEqual(committed(steady), ["binding", ...stages].sort());
+    // The fee moves at the read that guards `stage`. Index 1 is the read after the wallet
+    // signed: the attempt stops before simulation, and index 3 stops it before dispatch.
+    for (const [index, stage] of stages.entries()) {
+      const s = setup(t);
+      const observe = s.host.observeFee;
+      s.host.observeFee = async message => {
+        const quoted = await observe(message);
+        return s.state.feeReads === index + 1 ? fee + 1n : quoted;
+      };
+      await assert.rejects(rehearse(s.host, s.store, s.unsigned), feeRefusal, stage);
+      assert.deepEqual([s.state.feeReads, s.state.signs, s.state.simulations, s.state.dispatches],
+        [index + 1, index >= 1 ? 1 : 0, index >= 3 ? 1 : 0, 0], stage);
+      assert.deepEqual(committed(s), ["binding", ...stages.slice(0, index)].sort(), stage);
+    }
+  });
 });
 
 test("lost acknowledgment at every stage permits only status lookup", async t => {

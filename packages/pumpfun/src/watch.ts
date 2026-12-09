@@ -1,4 +1,4 @@
-import { LogsSubscriber, type WebSocketLike } from "@bark/solana";
+import { LogsSubscriber, programDataLines, type WebSocketLike } from "@bark/solana";
 import { PUMP_PROGRAM_ID, PUMP_ROUTER_PROGRAM_ID } from "./programs.js";
 import { decodePumpEvent } from "./events.js";
 import { toCreate, type PumpCreate } from "./parse.js";
@@ -17,7 +17,17 @@ import { toCreate, type PumpCreate } from "./parse.js";
  * One subscription per program, deliberately. Public endpoints reject a
  * multi-address subscription outright ("Only 1 address supported"), and a
  * silently half-working feed is worse than two explicit ones.
+ *
+ * A subscription that mentions the pump program delivers the logs of the whole
+ * transaction, and any program in it can print CreateEvent bytes. Only a data
+ * line emitted while the pump program itself is the active invocation counts
+ * as a launch. The router is a caller, not an emitter: watching it widens the
+ * subscription, never the set of programs whose events are believed. This is
+ * attribution within the delivered trace; it does not authenticate the RPC
+ * endpoint that delivered it.
  */
+
+const EVENT_PROGRAM = PUMP_PROGRAM_ID.toBase58();
 
 export interface LaunchWatcherOptions {
   url?: string;
@@ -89,13 +99,14 @@ export class PumpLaunchWatcher {
     if (err !== null) {
       return null;
     }
-    for (const line of logs) {
-      if (!line.startsWith("Program data: ")) {
+    for (const line of programDataLines(logs)) {
+      // Unattributed and foreign lines are not pump events, whatever their bytes say.
+      if (line.programId !== EVENT_PROGRAM) {
         continue;
       }
       let decoded: ReturnType<typeof decodePumpEvent>;
       try {
-        decoded = decodePumpEvent(Buffer.from(line.slice(14), "base64"));
+        decoded = decodePumpEvent(Buffer.from(line.encoded, "base64"));
       } catch {
         this.onError?.(new Error("incomplete pump event"));
         continue;

@@ -92,5 +92,10 @@ synthetic offline regression testing, not independent legal advice or a
 source audit. Registry hashes do not establish publisher authenticity, and an
 SBOM does not establish absence of vulnerabilities. Non-npm assets and
 external Rust/Solana/validator/browser toolchains are not represented by the
-npm lock; review their separate notices and toolchain evidence. No owner
-decision, frontier gate, independent review or qualification status changes.
+npm lock; review their separate notices and toolchain evidence. The
+[toolchain binaries inventory](frontier/DEPENDENCIES.md#toolchain-binaries)
+records observed SHA-256 digests, versions and path patterns for the
+operator-installed Solana CLI, Agave test validator and platform-tools
+binaries on host netcup; the offline npm gates do not verify those files.
+No owner decision, frontier gate, independent review or qualification status
+changes.

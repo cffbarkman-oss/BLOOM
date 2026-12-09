@@ -92,6 +92,22 @@ export function parseWorkflowYaml(source) {
   return parsed;
 }
 
+/** Owner-approved runner move (7 Dec 2026): every CI job runs on the netcup
+ * self-hosted runner. Pin the exact label array, in order: a job that moves to
+ * a hosted image, drops or adds a label, or reorders the labels fails the gate.
+ */
+const runnerLabels = Object.freeze(["self-hosted", "linux", "x64", "netcup"]);
+
+/** ci-03 (9 Dec 2026): a newer commit on a PR cancels that PR's older automatic
+ * run; a push to main is never cancelled in progress. Pin the exact group and
+ * the event-conditional cancel: any other group, an unconditional
+ * `cancel-in-progress: true`, or a missing block fails the gate.
+ */
+const supersededRunConcurrency = () => ({
+  group: "ci-${{ github.event.pull_request.number || github.ref }}",
+  "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
+});
+
 export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'`;
 
 const run = (command, env) => env ? { run: command, env } : { run: command };
@@ -118,7 +134,7 @@ function upload(name, path, automatic) {
 
 function automaticJob(steps) {
   return {
-    "runs-on": "ubuntu-latest",
+    "runs-on": [...runnerLabels],
     "timeout-minutes": 30,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
     steps: [...setup("${{ matrix.node }}"), ...steps],
@@ -130,6 +146,7 @@ function expectedAutomatic() {
     name: "CI",
     on: { push: { branches: ["main"] }, pull_request: null },
     permissions: { contents: "read" },
+    concurrency: supersededRunConcurrency(),
     jobs: {
       build: automaticJob([run("npm run typecheck")]),
       unit: automaticJob([run("npm test")]),
@@ -149,7 +166,7 @@ function expectedAutomatic() {
 function optionalJob(lane, steps) {
   return {
     if: "${{ inputs.lane == '" + lane + "' }}",
-    "runs-on": "ubuntu-latest",
+    "runs-on": [...runnerLabels],
     "timeout-minutes": 10,
     steps: [...setup(22), ...steps],
   };

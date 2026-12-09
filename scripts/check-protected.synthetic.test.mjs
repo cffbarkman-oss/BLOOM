@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy } from "./check-protected.mjs";
+import { checkProtected, parseApprovals, regionHash, wholeHash, requiredWholePaths, WHOLE_PATHS, legacyApprovalPolicy, repoPaths } from "./check-protected.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
 const file = "packages/example/src/source.synthetic.ts";
@@ -306,4 +306,713 @@ test("explicit legacy approvals freeze at the synthetic S85 migration snapshot",
   f.write(file, initial.replace("return 1", "return 5"));
   const later = f.commit("synthetic later change");
   assert.ok(!policy({ ...approval, commit: later }));
+});
+
+// Merge-aware provenance. Every branch below lives in one synthetic tmpdir
+// repository; a "trunk" is whichever branch a merge is committed on.
+const exec = "whole:packages/execution/";
+const curveFile = "packages/frontier-curve/fixture.synthetic.ts";
+const curve = "whole:packages/frontier-curve/";
+const registryPath = "docs/audit/protected-regions.json";
+const scopeHash = (f, id) => wholeHash(f.root, id.slice("whole:".length), repoPaths(f.root));
+const appendRow = (f, id, hash) => f.write(changesPath, f.read(changesPath) + approvalRow(id, hash));
+const branchAt = (f, name, start) => f.git("checkout", "--quiet", "-b", name, start);
+function mergeCommit(f, branches, resolve, ...flags) {
+  // --no-ff: always a real merge commit, as GitHub's "Create a merge commit"
+  // and its pull-request checkout produce. The first parent is the branch
+  // merged into.
+  try { f.git("merge", "--no-ff", "--no-commit", ...flags, ...[branches].flat()); }
+  catch (error) { assert.ok(resolve, "unexpected synthetic merge conflict: " + error.message); }
+  resolve?.();
+  const merge = f.commit("synthetic merge of " + [branches].flat().join(" and "));
+  assert.equal(f.git("show", "-s", "--format=%P", merge).split(" ").length, [branches].flat().length + 1);
+  return merge;
+}
+function passes(f) {
+  const check = cliCheck(f.root);
+  assert.equal(check.status, 0, check.stderr);
+}
+function fails(f, pattern) {
+  const check = cliCheck(f.root);
+  assert.notEqual(check.status, 0);
+  assert.match(check.stderr, pattern);
+}
+// The fork point, plus a trunk that moved on with an unrelated commit.
+function forkedTrunk(f) {
+  const fork = f.git("rev-parse", "HEAD");
+  f.write("unrelated.synthetic.md", "Synthetic unrelated trunk change.\n");
+  return { fork, base: f.commit("synthetic unrelated trunk change") };
+}
+// One valid commit: a protected package edit together with its own row.
+function validRowBranch(f, name, start, marker = name) {
+  branchAt(f, name, start);
+  f.write(protectedFile, "// synthetic: true; " + marker + "\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  return f.commit("synthetic edit with its row");
+}
+
+test("self rows from a row branch validate after a squash, a rebase and a two-parent merge", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  branchAt(f, "rows", fork);
+  f.write(file, initial.replace("return 1", "return 4"));
+  appendRow(f, "pinned", regionHash(f.root, f.region));
+  const first = f.commit("synthetic region change with its row");
+  f.write(protectedFile, "// synthetic: true; changed\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  const second = f.commit("synthetic package change with its row");
+  passes(f);
+
+  // The shape GitHub checks out for a pull request and leaves on the trunk
+  // with "Create a merge commit": before this change every carried row failed.
+  branchAt(f, "merged", base);
+  mergeCommit(f, "rows");
+  passes(f);
+  f.write("later.synthetic.md", "Synthetic later trunk change.\n");
+  f.commit("synthetic later trunk change");
+  passes(f);
+  // A further valid row on top of the merge keeps the carried rows valid.
+  f.write(protectedFile, "// synthetic: true; changed after the merge\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  passes(f);
+  f.commit("synthetic package change after the merge");
+  passes(f);
+
+  branchAt(f, "squashed", base);
+  f.git("merge", "--squash", "rows");
+  f.commit("synthetic squash of the row branch");
+  assert.equal(f.git("show", "-s", "--format=%P", "HEAD"), base);
+  passes(f);
+
+  branchAt(f, "rebased", base);
+  f.git("cherry-pick", first, second);
+  assert.equal(f.git("rev-list", "--count", "--merges", base + "..HEAD"), "0");
+  passes(f);
+});
+
+test("a long-lived branch with several row commits and its own recorded merge validates after a two-parent merge", t => {
+  const f = gitFixture(t, [curveFile]);
+  const trunk = f.git("symbolic-ref", "--short", "HEAD");
+  branchAt(f, "long-lived", trunk);
+  f.write(protectedFile, "// synthetic: true; branch change\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic branch package change");
+  f.write(file, initial.replace("return 1", "return 4"));
+  appendRow(f, "pinned", regionHash(f.root, f.region));
+  f.commit("synthetic branch region change");
+  const branchRows = f.read(changesPath);
+
+  // Meanwhile the trunk records a change in another package and one in the
+  // package the branch also changed.
+  f.git("checkout", "--quiet", trunk);
+  f.write(curveFile, "// synthetic: true; trunk change\n");
+  appendRow(f, curve, scopeHash(f, curve));
+  f.write("packages/execution/trunk.synthetic.ts", "// synthetic: true; trunk addition\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic trunk changes with their rows");
+  const trunkRows = f.read(changesPath).slice(table.length);
+  passes(f);
+
+  // The branch merges the trunk. Both register tails conflict; the merged
+  // package has a digest neither side recorded, so the merge is red until the
+  // merge commit itself records it.
+  branchAt(f, "unrecorded-merge", "long-lived");
+  mergeCommit(f, trunk, () => f.write(changesPath, branchRows + trunkRows));
+  fails(f, /whole:packages\/execution\/: protected digest changed/);
+  f.git("checkout", "--quiet", "long-lived");
+  mergeCommit(f, trunk, () => {
+    f.write(changesPath, branchRows + trunkRows);
+    appendRow(f, exec, scopeHash(f, exec));
+  });
+  passes(f);
+  f.write(protectedFile, "// synthetic: true; branch change after its merge\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic later branch package change");
+  passes(f);
+
+  f.git("checkout", "--quiet", trunk);
+  f.write("unrelated.synthetic.md", "Synthetic unrelated trunk change.\n");
+  f.commit("synthetic unrelated trunk change");
+  mergeCommit(f, "long-lived");
+  passes(f);
+  assert.equal(parseApprovals(f.read(changesPath)).size, 6);
+});
+
+test("rows carried by a merge still fail when late, split from their edit, re-baselined, reworded or ambiguous", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const notIntroduced = /whole:packages\/execution\/: self approval did not introduce the recorded protected digest/;
+  const ambiguous = /whole:packages\/execution\/: cannot validate self approval protected digest: self row has no unambiguous introducing change/;
+
+  // A row added later, in the merged side, to cover an earlier edit.
+  branchAt(f, "late", fork);
+  f.write(protectedFile, "// synthetic: true; late\n");
+  f.commit("synthetic edit without a row");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic row after the edit");
+  branchAt(f, "late-trunk", base);
+  mergeCommit(f, "late");
+  fails(f, notIntroduced);
+
+  // A row and its edit in different commits, row first.
+  branchAt(f, "split", fork);
+  f.write(protectedFile, "// synthetic: true; split\n");
+  const splitHash = scopeHash(f, exec);
+  f.write(protectedFile, "// synthetic: true\n");
+  appendRow(f, exec, splitHash);
+  f.commit("synthetic row before the edit");
+  f.write(protectedFile, "// synthetic: true; split\n");
+  f.commit("synthetic edit after the row");
+  branchAt(f, "split-trunk", base);
+  mergeCommit(f, "split");
+  fails(f, notIntroduced);
+
+  // A merged side that moves the registered baseline digest instead of adding a row.
+  branchAt(f, "rebaseline", fork);
+  f.write(protectedFile, "// synthetic: true; rebaselined\n");
+  const moved = structuredClone(f.registry);
+  moved.wholePaths.find(entry => entry.id === exec).sha256 = scopeHash(f, exec);
+  f.write(registryPath, JSON.stringify(moved));
+  f.commit("synthetic edit hidden by a moved baseline digest");
+  branchAt(f, "rebaseline-trunk", base);
+  mergeCommit(f, "rebaseline");
+  fails(f, /whole:packages\/execution\/: registered baseline digest disagrees with baseline commit/);
+
+  // A valid row whose text the merge commit rewrites is a new row written by
+  // the merge, and the merge did not change the digest.
+  const valid = validRowBranch(f, "valid", fork);
+  branchAt(f, "reworded-trunk", base);
+  mergeCommit(f, "valid", () => f.write(changesPath, f.read(changesPath).replace("Synthetic reason", "Synthetic reworded reason")));
+  fails(f, notIntroduced);
+
+  // Two merged sides that both carry the row: no single side introduced it.
+  for (const arm of ["arm-one", "arm-two"]) {
+    branchAt(f, arm, valid);
+    f.write(arm + ".synthetic.md", "Synthetic unrelated branch change.\n");
+    f.commit("synthetic unrelated branch change");
+  }
+  branchAt(f, "octopus-trunk", base);
+  mergeCommit(f, ["arm-one", "arm-two"]);
+  fails(f, ambiguous);
+
+  // A row the trunk dropped cannot come back through a merge of a branch that
+  // still has it: its commit is already trunk history.
+  branchAt(f, "dropping-trunk", base);
+  f.git("cherry-pick", valid);
+  passes(f);
+  const droppedRows = f.read(changesPath);
+  branchAt(f, "stale", "dropping-trunk");
+  f.write("stale.synthetic.md", "Synthetic unrelated branch change.\n");
+  f.commit("synthetic unrelated branch change");
+  f.git("checkout", "--quiet", "dropping-trunk");
+  f.write(protectedFile, "// synthetic: true; replaced\n");
+  f.write(changesPath, table + approvalRow(exec, scopeHash(f, exec)));
+  f.commit("synthetic replacement that drops the earlier row");
+  passes(f);
+  mergeCommit(f, "stale", () => f.write(changesPath, droppedRows + f.read(changesPath).slice(table.length)));
+  fails(f, ambiguous);
+});
+
+test("an evil merge fails, and no later row or parallel copy of an edit covers an unrecorded change", t => {
+  const f = gitFixture(t, [curveFile]);
+  const { fork, base } = forkedTrunk(f);
+  validRowBranch(f, "valid", fork);
+
+  // The merge commit changes the merged package again and records nothing.
+  branchAt(f, "evil-trunk", base);
+  mergeCommit(f, "valid", () => f.write(protectedFile, "// synthetic: true; changed inside the merge\n"));
+  fails(f, /whole:packages\/execution\/: protected digest changed/);
+  // A row committed afterwards is a late row for the merge's edit.
+  appendRow(f, exec, scopeHash(f, exec));
+  fails(f, /whole:packages\/execution\/: self approval did not introduce the recorded protected digest/);
+  f.commit("synthetic row after the evil merge");
+  fails(f, /whole:packages\/execution\/: self approval did not introduce the recorded protected digest/);
+
+  // The merge commit changes a protected package that neither side touched.
+  branchAt(f, "evil-other-trunk", base);
+  mergeCommit(f, "valid", () => f.write(curveFile, "// synthetic: true; changed inside the merge\n"));
+  fails(f, /whole:packages\/frontier-curve\/: protected digest changed/);
+
+  // The trunk already has the edit without a row. Merging a branch that makes
+  // the same edit together with a row must not launder the trunk's edit.
+  branchAt(f, "unrecorded-trunk", base);
+  f.write(protectedFile, "// synthetic: true; valid\n");
+  f.commit("synthetic trunk edit without a row");
+  fails(f, /whole:packages\/execution\/: protected digest changed/);
+  mergeCommit(f, "valid");
+  fails(f, /whole:packages\/execution\/: self approval did not introduce the recorded protected digest/);
+});
+
+test("a nested merge cannot launder a branch's unrecorded edit through a row branch that makes the same edit", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const notIntroduced = /whole:packages\/execution\/: self approval did not introduce the recorded protected digest/;
+  validRowBranch(f, "valid", fork);
+  // Branch X holds the edit without a row and merges the row branch (X is the
+  // first parent). The trunk then merges X: the row is carried two levels
+  // deep, and X's own first parent already had the digest.
+  branchAt(f, "unrecorded-x", base);
+  f.write(protectedFile, "// synthetic: true; valid\n");
+  f.commit("synthetic branch edit without a row");
+  mergeCommit(f, "valid");
+  fails(f, notIntroduced);
+  branchAt(f, "nested-trunk", base);
+  f.write("nested.synthetic.md", "Synthetic unrelated trunk change.\n");
+  f.commit("synthetic unrelated trunk change");
+  mergeCommit(f, "unrecorded-x");
+  fails(f, notIntroduced);
+});
+
+test("a merge whose resolution drops a recorded protected change fails until the merge records its own digest", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const dropped = /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent and adds no self row for its digest/;
+  const sideSource = "// synthetic: true; side\n";
+  const trunkSource = "// synthetic: true; trunk\n";
+  validRowBranch(f, "side", fork, "side");
+  const sideRows = f.read(changesPath).slice(table.length);
+  validRowBranch(f, "trunk-rows", base, "trunk");
+  const trunkRows = f.read(changesPath).slice(table.length);
+  passes(f);
+  const resolve = source => () => {
+    f.write(protectedFile, source);
+    f.write(changesPath, table + trunkRows + sideRows);
+  };
+
+  // The conflict resolution keeps the trunk's recorded change and drops the
+  // merged side's, whose row stays (F3, S9b) ...
+  branchAt(f, "keep-trunk", "trunk-rows");
+  mergeCommit(f, "side", resolve(trunkSource));
+  fails(f, dropped);
+  // ... or keeps the side's and drops the trunk's.
+  branchAt(f, "keep-side", "trunk-rows");
+  mergeCommit(f, "side", resolve(sideSource));
+  fails(f, dropped);
+  // A merge that goes back to the baseline content drops the side's change too.
+  branchAt(f, "keep-baseline", base);
+  mergeCommit(f, "side", () => f.write(protectedFile, "// synthetic: true\n"));
+  fails(f, dropped);
+
+  // The same drop inside a branch's update merge (the branch is the first
+  // parent) fails there and still fails once the trunk merges that branch.
+  branchAt(f, "update", "side");
+  mergeCommit(f, "trunk-rows", resolve(sideSource));
+  fails(f, dropped);
+  branchAt(f, "updated-trunk", "trunk-rows");
+  mergeCommit(f, "update");
+  fails(f, dropped);
+
+  // An honest resolution that combines both changes records its own digest
+  // in the merge commit and passes, also after the trunk merges it.
+  branchAt(f, "recorded", "side");
+  mergeCommit(f, "trunk-rows", () => {
+    resolve("// synthetic: true; side and trunk\n")();
+    appendRow(f, exec, scopeHash(f, exec));
+  });
+  passes(f);
+  branchAt(f, "recorded-trunk", "trunk-rows");
+  mergeCommit(f, "recorded");
+  passes(f);
+});
+
+test("a dropped merge stays red after later recorded changes and the trunk merge, and a deleted merge row records nothing", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const dropped = /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/;
+  const noParent = /whole:packages\/execution\/: merge [0-9a-f]{40} ends with a protected digest that no parent has/;
+  validRowBranch(f, "side", fork, "side");
+  const sideRows = f.read(changesPath).slice(table.length);
+  validRowBranch(f, "trunk-rows", base, "trunk");
+  const trunkRows = f.read(changesPath).slice(table.length);
+  const resolve = source => () => {
+    f.write(protectedFile, source);
+    f.write(changesPath, table + trunkRows + sideRows);
+  };
+
+  // The branch's update merge keeps its own change and drops the trunk's.
+  // A review-fix commit then records a new digest for the same package, and
+  // the trunk merges the branch: the drop is still in the history (L1).
+  branchAt(f, "update", "side");
+  mergeCommit(f, "trunk-rows", resolve("// synthetic: true; side\n"));
+  fails(f, dropped);
+  f.write(protectedFile, "// synthetic: true; side after a review fix\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic review fix with its row");
+  fails(f, dropped);
+  branchAt(f, "fixed-trunk", "trunk-rows");
+  mergeCommit(f, "update");
+  fails(f, dropped);
+
+  // A merge that keeps the baseline (dropping the side's change) and adds a
+  // row for that digest is red; deleting the row later does not clear it.
+  branchAt(f, "bogus-row", base);
+  mergeCommit(f, "side", () => {
+    f.write(protectedFile, "// synthetic: true\n");
+    f.write(changesPath, table + sideRows + approvalRow(exec, scopeHash(f, exec)));
+  });
+  fails(f, dropped);
+  f.write(changesPath, table + sideRows);
+  f.commit("synthetic deletion of the merge row");
+  fails(f, dropped);
+
+  // Both parents changed and the merge goes back to the baseline content with
+  // its own valid row; once that row is deleted the merge is unrecorded.
+  branchAt(f, "own-row", "trunk-rows");
+  mergeCommit(f, "side", () => {
+    resolve("// synthetic: true\n")();
+    appendRow(f, exec, scopeHash(f, exec));
+  });
+  passes(f);
+  f.write(changesPath, table + trunkRows + sideRows);
+  f.commit("synthetic deletion of the merge row");
+  fails(f, noParent);
+
+  // The merge resolves to the side's older recorded digest (S9): no parent
+  // has it, and the carried row of the older commit is no record of the merge.
+  branchAt(f, "side-later", "side");
+  f.write(protectedFile, "// synthetic: true; side later\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic later side change with its row");
+  const sideLaterRows = f.read(changesPath).slice(table.length);
+  branchAt(f, "older-side", "trunk-rows");
+  mergeCommit(f, "side-later", () => {
+    f.write(protectedFile, "// synthetic: true; side\n");
+    f.write(changesPath, table + trunkRows + sideLaterRows);
+  });
+  fails(f, noParent);
+});
+
+test("a merge whose resolution drops a recorded change of a protected region fails", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const edit = (name, start, value) => {
+    branchAt(f, name, start);
+    f.write(file, initial.replace("return 1", "return " + value));
+    appendRow(f, "pinned", regionHash(f.root, f.region));
+    f.commit("synthetic region change with its row");
+    return f.read(changesPath).slice(table.length);
+  };
+  const sideRows = edit("region-side", fork, 5);
+  const trunkRows = edit("region-trunk", base, 4);
+  passes(f);
+  const resolve = value => () => {
+    f.write(file, initial.replace("return 1", "return " + value));
+    f.write(changesPath, table + trunkRows + sideRows);
+  };
+  branchAt(f, "region-keep-trunk", "region-trunk");
+  mergeCommit(f, "region-side", resolve(4));
+  fails(f, /pinned: merge [0-9a-f]{40} drops a protected change of one parent/);
+  branchAt(f, "region-baseline", "region-trunk");
+  mergeCommit(f, "region-side", resolve(1));
+  fails(f, /pinned: merge [0-9a-f]{40} ends with a protected digest that no parent has/);
+});
+
+test("a criss-cross merge that git merges cleanly passes, and a hand resolution that drops a change still fails", t => {
+  const f = gitFixture(t);
+  const { fork, base } = forkedTrunk(f);
+  const other = "packages/execution/other.synthetic.ts";
+  validRowBranch(f, "side", fork, "side");
+  const sideRows = f.read(changesPath).slice(table.length);
+  branchAt(f, "trunk-other", base);
+  f.write(other, "// synthetic: true; trunk\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic trunk package change with its row");
+  const trunkRows = f.read(changesPath).slice(table.length);
+  const registerOnly = rows => () => f.write(changesPath, table + rows);
+  // Two merges of the same pair in parallel: both have the trunk and the
+  // side as merge bases, and neither is the other's ancestor.
+  branchAt(f, "merged-trunk", "trunk-other");
+  mergeCommit(f, "side", registerOnly(trunkRows + sideRows));
+  branchAt(f, "merged-side", "side");
+  mergeCommit(f, "trunk-other", registerOnly(trunkRows + sideRows));
+  f.write(protectedFile, "// synthetic: true; side after the update merge\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic side change with its row after the update merge");
+  const laterRows = f.read(changesPath).slice(table.length);
+  assert.equal(f.git("merge-base", "--all", "merged-trunk", "merged-side").split("\n").length, 2);
+
+  // Git merges the package cleanly (its virtual base is the first merge's
+  // content); only the register needs a hand resolution.
+  branchAt(f, "criss-cross", "merged-trunk");
+  mergeCommit(f, "merged-side", registerOnly(laterRows));
+  passes(f);
+  // The same merge resolved by hand to the first merge's content drops the
+  // side's later recorded change.
+  branchAt(f, "criss-cross-drop", "merged-trunk");
+  mergeCommit(f, "merged-side", () => {
+    registerOnly(laterRows)();
+    f.git("checkout", "merged-trunk", "--", protectedFile);
+  });
+  fails(f, /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/);
+});
+
+test("an import of unrelated histories that keeps one side's copy of a protected path fails", t => {
+  const f = gitFixture(t);
+  const source = f.git("rev-parse", "HEAD");
+  f.git("checkout", "--quiet", "--orphan", "host");
+  f.git("rm", "-r", "--quiet", "--force", ".");
+  f.write(protectedFile, "// synthetic: true; host copy\n");
+  f.commit("synthetic host root with its own copy");
+  mergeCommit(f, source, () => f.write(protectedFile, "// synthetic: true\n"), "--allow-unrelated-histories");
+  fails(f, /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/);
+});
+
+test("a clean merge of disjoint recorded changes reports only its unrecorded digest, which a later recorded change clears", t => {
+  const f = gitFixture(t);
+  const trunk = f.git("symbolic-ref", "--short", "HEAD");
+  const { fork } = forkedTrunk(f);
+  const other = "packages/execution/other.synthetic.ts";
+  validRowBranch(f, "first", fork, "first");
+  branchAt(f, "second", fork);
+  f.write(other, "// synthetic: true; second\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic second package change with its row");
+  const secondRows = f.read(changesPath).slice(table.length);
+  f.git("checkout", "--quiet", trunk);
+  mergeCommit(f, "first");
+  passes(f);
+  const firstRows = f.read(changesPath);
+  // Both changes were reviewed, but the combined package digest never was:
+  // the existing unrecorded-digest error is the only one reported.
+  mergeCommit(f, "second", () => f.write(changesPath, firstRows + secondRows));
+  const check = cliCheck(f.root);
+  assert.notEqual(check.status, 0);
+  assert.match(check.stderr, /whole:packages\/execution\/: protected digest changed/);
+  assert.doesNotMatch(check.stderr, /merge [0-9a-f]{40}/);
+  // The next change to the package records its own digest (no re-baseline).
+  f.write(protectedFile, "// synthetic: true; recorded after both merges\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic package change with its row after both merges");
+  passes(f);
+});
+
+test("history imported under merge commits keeps self rows and the S85 snapshot resolvable", t => {
+  const f = gitFixture(t);
+  f.write(file, initial.replace("return 1", "return 4"));
+  const historical = f.commit("synthetic round2 protected change");
+  const row = `| pinned | ${regionHash(f.root, f.region)} | ${historical} | Synthetic migration reason | frontier review: pending |\n`;
+  f.registry.syntheticMigration = true;
+  f.write(registryPath, JSON.stringify(f.registry));
+  f.write(changesPath, table + row);
+  const migration = f.commit("wave4-85(synthetic-migration): synthetic approval snapshot", "Prompt: wave4-85");
+  f.write(protectedFile, "// synthetic: true; changed after the migration\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic package change with its row");
+  f.write(file, initial.replace("return 1", "return 5"));
+  appendRow(f, "pinned", regionHash(f.root, f.region));
+  f.commit("synthetic region change with its row");
+  passes(f);
+  const source = f.git("rev-parse", "HEAD");
+  const [approval] = parseApprovals(table + row).values();
+  const frozen = () => {
+    const policy = legacyApprovalPolicy(f.root, historical);
+    assert.ok(policy(approval));
+    assert.ok(!policy({ ...approval, reason: "Synthetic new explicit approval" }));
+    assert.ok(!policy({ ...approval, commit: migration }));
+  };
+  frozen();
+
+  // An unrelated host repository takes the whole history in as the second
+  // parent of a merge (the pull-request head), then merges that pull request
+  // with a second merge commit (the host trunk). No protected file, register
+  // or registry exists on either first parent.
+  f.git("checkout", "--quiet", "--orphan", "host");
+  f.git("rm", "-r", "--quiet", "--force", ".");
+  f.write("host.synthetic.md", "Synthetic host repository.\n");
+  const hostRoot = f.commit("synthetic host root");
+  assert.equal(f.git("show", "-s", "--format=%P", hostRoot), "");
+  branchAt(f, "import", hostRoot);
+  mergeCommit(f, source, undefined, "--allow-unrelated-histories");
+  passes(f);
+  frozen();
+  f.git("checkout", "--quiet", "host");
+  f.write("host-later.synthetic.md", "Synthetic later host change.\n");
+  f.commit("synthetic later host change");
+  mergeCommit(f, "import");
+  passes(f);
+  frozen();
+  // New rows keep working on top of the imported history.
+  f.write(protectedFile, "// synthetic: true; changed after the import\n");
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic package change after the import");
+  passes(f);
+  frozen();
+});
+
+test("the S85 lookup follows only one merged side that contains round 2, onto a first parent without a registry", t => {
+  const repo = createSyntheticRepo(t);
+  repo.write("round2.synthetic.md", "Synthetic round 2 history without a registry.\n");
+  const round2 = repo.commit("synthetic round2 tip");
+  repo.git("checkout", "--quiet", "--orphan", "host");
+  repo.git("rm", "-r", "--quiet", "--force", ".");
+  repo.write("host.synthetic.md", "Synthetic host repository.\n");
+  repo.commit("synthetic host root");
+  mergeCommit(repo, round2, undefined, "--allow-unrelated-histories");
+  // No registry change after round 2 yet: only pre-migration commits count.
+  assert.ok(legacyApprovalPolicy(repo.root, round2)({ commit: round2 }));
+  const host = repo.git("rev-parse", "HEAD");
+
+  // A separate root commit that claims to be the migration.
+  repo.git("checkout", "--quiet", "--orphan", "forged");
+  repo.git("rm", "-r", "--quiet", "--force", ".");
+  repo.write(registryPath, JSON.stringify({ synthetic: true }));
+  repo.write(changesPath, table);
+  const forged = repo.commit("wave4-85(synthetic-forgery): synthetic forged snapshot", "Prompt: wave4-85");
+  repo.git("checkout", "--quiet", "host");
+  mergeCommit(repo, forged, undefined, "--allow-unrelated-histories");
+  assert.equal(repo.git("merge-base", "--is-ancestor", round2, "HEAD"), "");
+  assert.throws(() => legacyApprovalPolicy(repo.root, round2), /cannot identify S85 protected-region migration/);
+
+  // Two merged sides that both contain round 2 and both carry a registry are
+  // refused as well; one such side alone is followed to its migration commit.
+  for (const side of ["first-side", "second-side"]) {
+    repo.git("checkout", "--quiet", "-b", side, round2);
+    repo.write(registryPath, JSON.stringify({ synthetic: true }));
+    repo.write(changesPath, table);
+    repo.write(side + ".synthetic.md", "Synthetic side history.\n");
+    repo.commit("wave4-85(synthetic-" + side + "): synthetic approval snapshot", "Prompt: wave4-85");
+  }
+  repo.git("checkout", "--quiet", "--detach", host);
+  mergeCommit(repo, ["first-side", "second-side"]);
+  assert.throws(() => legacyApprovalPolicy(repo.root, round2), /cannot identify S85 protected-region migration/);
+  repo.git("checkout", "--quiet", "--detach", host);
+  mergeCommit(repo, "first-side");
+  assert.equal(typeof legacyApprovalPolicy(repo.root, round2), "function");
+
+  // A first parent that has its own registry is never left: a migration that
+  // reaches such a trunk through a merge commit is refused, as before.
+  repo.git("checkout", "--quiet", "--orphan", "registered");
+  repo.git("rm", "-r", "--quiet", "--force", ".");
+  repo.write(registryPath, JSON.stringify({ synthetic: true, original: true }));
+  const registered = repo.commit("synthetic round2 tip with a registry");
+  branchAt(repo, "migration-side", registered);
+  repo.write(registryPath, JSON.stringify({ synthetic: true }));
+  repo.write(changesPath, table);
+  repo.commit("wave4-85(synthetic-side-migration): synthetic approval snapshot", "Prompt: wave4-85");
+  assert.equal(typeof legacyApprovalPolicy(repo.root, registered), "function");
+  repo.git("checkout", "--quiet", "registered");
+  repo.write("registered.synthetic.md", "Synthetic unrelated trunk change.\n");
+  repo.commit("synthetic unrelated trunk change");
+  mergeCommit(repo, "migration-side");
+  assert.throws(() => legacyApprovalPolicy(repo.root, registered), /cannot identify S85 protected-region migration/);
+});
+
+test("a single-base merge after a rebase-merge that git merges cleanly passes, and a hand resolution that drops a change still fails", t => {
+  const f = gitFixture(t);
+  const { base } = forkedTrunk(f);
+  const dropped = /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/;
+  // Twelve lines, so that changes to the first and last lines are far
+  // enough apart for Git to merge them without a conflict.
+  const lines = ["// synthetic: true", ...Array.from({ length: 11 }, (_, i) => "// synthetic line " + i)];
+  const source = edits => lines.map((line, i) => edits[i] ?? line).join("\n") + "\n";
+  const recordedEdit = (name, start, edits) => {
+    branchAt(f, name, start);
+    f.write(protectedFile, source(edits));
+    appendRow(f, exec, scopeHash(f, exec));
+    return f.commit("synthetic package change with its row");
+  };
+  recordedEdit("twelve", base, {});
+  const rows = () => f.read(changesPath).slice(table.length);
+  const startRows = rows();
+  // PR p changes the first line; PR stacked is built on p and changes the
+  // last line. p is rebase-merged into the trunk (N4), so the trunk holds a
+  // copy of p's commit and p itself is not in the trunk.
+  const p = recordedEdit("p", "twelve", { 1: "// synthetic line 0; p" });
+  const pRow = rows().slice(startRows.length);
+  recordedEdit("stacked", "p", { 1: "// synthetic line 0; p", 11: "// synthetic line 10; stacked" });
+  const stackedRow = rows().slice(startRows.length + pRow.length);
+  branchAt(f, "trunk", "twelve");
+  f.write("later.synthetic.md", "Synthetic later trunk change.\n");
+  f.commit("synthetic later trunk change");
+  f.git("cherry-pick", p);
+  passes(f);
+  // The register is resolved by hand, keeping both rows, as a person would.
+  const registerBoth = () => f.write(changesPath, table + startRows + pRow + stackedRow);
+
+  // Shape 1: the trunk merges the stacked branch (also the pull-request
+  // checkout). One merge base, both parents changed, Git merges cleanly.
+  branchAt(f, "trunk-merges-stacked", "trunk");
+  const merge = mergeCommit(f, "stacked", registerBoth);
+  assert.equal(f.git("merge-base", "--all", merge + "^1", merge + "^2").split("\n").length, 1);
+  assert.equal(f.read(protectedFile), source({ 1: "// synthetic line 0; p", 11: "// synthetic line 10; stacked" }));
+  passes(f);
+  // Shape 2: the stacked branch's own update merge of the trunk, and the
+  // trunk's later merge of that branch.
+  branchAt(f, "stacked-update", "stacked");
+  mergeCommit(f, "trunk", registerBoth);
+  passes(f);
+  branchAt(f, "trunk-merges-update", "trunk");
+  mergeCommit(f, "stacked-update");
+  passes(f);
+  // Shape 3: the trunk records a later change far from p's line, and the
+  // original branch p then merges the trunk.
+  branchAt(f, "trunk-later", "trunk");
+  f.write(protectedFile, source({ 1: "// synthetic line 0; p", 11: "// synthetic line 10; trunk" }));
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic later trunk package change with its row");
+  const trunkLaterRows = rows();
+  branchAt(f, "p-update", "p");
+  mergeCommit(f, "trunk-later", () => f.write(changesPath, table + trunkLaterRows));
+  passes(f);
+
+  // The same single-base merge resolved by hand to the trunk's content drops
+  // the stacked branch's recorded change.
+  branchAt(f, "trunk-drops-stacked", "trunk");
+  mergeCommit(f, "stacked", () => {
+    registerBoth();
+    f.git("checkout", "trunk", "--", protectedFile);
+  });
+  fails(f, dropped);
+  // And the stacked branch's update merge that keeps only its own content
+  // drops the trunk's later change.
+  branchAt(f, "stacked-drops-trunk", "stacked");
+  mergeCommit(f, "trunk-later", () => {
+    f.write(changesPath, table + trunkLaterRows + stackedRow);
+    f.git("checkout", "stacked", "--", protectedFile);
+  });
+  fails(f, dropped);
+});
+
+test("a merge cannot pass as git's clean merge through merge attributes it commits itself", t => {
+  const f = gitFixture(t);
+  const { base } = forkedTrunk(f);
+  const dropped = /whole:packages\/execution\/: merge [0-9a-f]{40} drops a protected change of one parent/;
+  const three = middle => ["// synthetic: true", ...middle, "// synthetic end"].join("\n") + "\n";
+  branchAt(f, "three", base);
+  f.write(protectedFile, three(["// synthetic middle"]));
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic package change with its row");
+  const rows = () => f.read(changesPath).slice(table.length);
+  const startRows = rows();
+  // The trunk deletes the middle line with its row; the side edits the same
+  // line with its row. Git leaves this conflicted.
+  branchAt(f, "trunk-deletes", "three");
+  f.write(protectedFile, three([]));
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic deletion with its row");
+  const trunkRow = rows().slice(startRows.length);
+  branchAt(f, "side-edits", "three");
+  f.write(protectedFile, three(["// synthetic middle; side"]));
+  appendRow(f, exec, scopeHash(f, exec));
+  f.commit("synthetic edit with its row");
+  const sideRow = rows().slice(startRows.length);
+  passes(f);
+
+  // The merge keeps the side's content, dropping the trunk's recorded
+  // deletion, and fails ...
+  const keepSide = () => {
+    f.write(changesPath, table + startRows + trunkRow + sideRow);
+    f.git("checkout", "side-edits", "--", protectedFile);
+  };
+  branchAt(f, "drops-deletion", "trunk-deletes");
+  mergeCommit(f, "side-edits", keepSide);
+  fails(f, dropped);
+  // ... also when the merge commits a union merge rule, under which Git's
+  // merge of the two parents would be exactly the side's content.
+  branchAt(f, "union-drops-deletion", "trunk-deletes");
+  mergeCommit(f, "side-edits", () => {
+    keepSide();
+    f.write(".gitattributes", "packages/** merge=union\n");
+  });
+  fails(f, dropped);
 });

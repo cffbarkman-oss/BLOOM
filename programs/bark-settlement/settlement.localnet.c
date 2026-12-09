@@ -8,9 +8,17 @@ typedef struct {
     u8 bump, synthetic, localnet;
 } Settlement;
 
+// What an incoming SPL transfer needs: an initialized account of the sealed mint held by the
+// committed owner. A delegate or close authority there is the beneficiary's own business.
+static int payable(const Account *a, const Key *mint, const Key *owner) {
+    return same(a->owner,&token) && a->len == 165 && same(a->data,mint)
+        && same(a->data+32,owner) && a->data[108] == 1;
+}
+
 // Canonical state = createWithSeed(controller project, "settlement", this program).
 // Seal binds the F5 snapshot and ordered claim commitment exactly once.
-static u64 process(Account *a, u8 *d, u64 len, const Key *id) {
+static u64 process(Account *a, u64 n, u8 *d, u64 len, const Key *id) {
+    if (n != (d[0] == 3 ? 8UL : 7UL)) return 1;
     if (!same(a[0].owner,id) || a[0].len != sizeof(Settlement) || !a[0].writable
         || !same(a[1].owner,&controller_program) || a[1].len != sizeof(State)
         || !same(a[3].key,&token) || !a[3].executable) return 4;
@@ -43,24 +51,30 @@ static u64 process(Account *a, u8 *d, u64 len, const Key *id) {
         s->available += qty;
         return transfer(a,7,5,4,6,qty,0);
     }
-    if (d[0] == 2 && len == 49) {
+    // Claim 2 pays the committed destination a[5]. Claim 3 names it as a[7] and adds a plain
+    // account of the committed owner as a[5]: the committed destination is paid while it can
+    // receive, otherwise the fallback is, so no beneficiary can hold the cursor for the rest.
+    if ((d[0] == 2 || d[0] == 3) && len == 49) {
+        const Account *committed = d[0] == 3 ? &a[7] : &a[5];
+        int direct = payable(committed,&s->mint,a[6].key);
         u64 cursor = word(d+1), qty = word(d+9);
-        if (cursor != s->cursor || cursor == ~0UL || !qty || !plain(&a[5],&s->mint,a[6].key)) return 10;
+        if (cursor != s->cursor || cursor == ~0UL || !qty
+            || (d[0] == 3 ? !plain(&a[5],&s->mint,a[6].key) : !direct)) return 10;
         Slice leaf[] = {{"bark-f10-localnet-v1",sizeof("bark-f10-localnet-v1")-1},{a[0].key,32},{&s->journal,32},
-            {a[5].key,32},{a[6].key,32},{d+1,48}};
+            {committed->key,32},{a[6].key,32},{d+1,48}};
         if (sol_sha256(leaf,6,&derived) || !same(&derived,&s->head)) return 11;
         if (qty > s->available || qty > word(a[4].data+64) || qty > ~0UL - s->paid) return 12;
         s->available -= qty; s->paid += qty; s->cursor++;
         __builtin_memcpy(&s->head,d+17,32);
-        return transfer(a,7,4,5,2,qty,seeds);
+        return transfer(a,n,4,d[0] == 3 && direct ? 7 : 5,2,qty,seeds);
     }
     return 13;
 }
 
 u64 entrypoint(u8 *p) {
-    Account a[7];
+    Account a[8];
     u64 n = word(p);
-    if (n != 7) return 1;
+    if (n < 7 || n > 8) return 1;
     p += 8;
     for (int i = 0; i < n; ++i) {
         if (*p != 255) return 2;
@@ -73,5 +87,5 @@ u64 entrypoint(u8 *p) {
     u64 len = word(p);
     u8 *d = p+8;
     if (len < 1 || len > 66) return 3;
-    return process(a,d,len,(const Key *)(d+len));
+    return process(a,n,d,len,(const Key *)(d+len));
 }

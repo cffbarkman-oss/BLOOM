@@ -14,6 +14,11 @@ import { compareEvents, type EventEnvelope } from "@bark/stream";
 import type { FileEventStore } from "./store.js";
 
 export interface MarketSnapshot {
+  /**
+   * The mint this snapshot was built for (CLAUDE-execution-003). Every field below was read from
+   * that mint's stored events only, and the keeper refuses an order for any other mint.
+   */
+  mint: string;
   /** Price of the last stored trade in replay order, absent when there is none. */
   price?: number;
   priceObservedAt?: number;
@@ -29,6 +34,9 @@ export interface MarketSnapshot {
  * The event is only reported when it happened at or before now: a stored event with a future block
  * time is a clock problem, and passing it to the keeper would let an order fire on something that
  * has not happened yet.
+ *
+ * The snapshot carries the mint it was asked for, so the keeper can refuse to apply it to an order
+ * for a different mint. An empty mint yields a snapshot the keeper refuses for every order.
  */
 export function marketFromStore(store: FileEventStore, mint: string, now: number): MarketSnapshot {
   const events = store.all();
@@ -36,7 +44,7 @@ export function marketFromStore(store: FileEventStore, mint: string, now: number
     .filter((event) => event.kind === "trade" && event.mint === mint && event.blockTime <= now)
     .sort(compareEvents);
 
-  const snapshot: MarketSnapshot = { now, migrationSupport: "unsupported" };
+  const snapshot: MarketSnapshot = { mint, now, migrationSupport: "unsupported" };
 
   const lastTrade = trades[trades.length - 1];
   if (lastTrade !== undefined) {
