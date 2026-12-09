@@ -78,7 +78,7 @@ The assignment port refuses a reviewer when **any** of these is true. The first 
 - at least one evidence reference (`:441`, `:516`);
 - an actor who took no earlier part in the request (`:446`, `:536`, `:497-500`);
 - the rejection or removal it sets aside is kept in `corrections[].superseded` (`:454-460`, `:477-482`);
-- the appeal is left exactly as it was, used or unused (`:427-434`, `:549`);
+- the appeal is left exactly as it was, used or unused (`:427-434`, `:549`). Because the appeal is held per request, a used appeal also blocks an appeal against any later removal; that is a gap (section 5.1);
 - it only restores when the current origin evidence admits the token; otherwise nothing is recorded (`:447-453`);
 - public history shows the first decision and the correction, and drops nothing (`:553-578`, called from `:237`).
 
@@ -178,7 +178,7 @@ B11 (8 Dec evening): one reviewer-verified piece of hard evidence is enough for 
 | What the reviewer checks | That the one item is real, verified and actually shows the ground | That **both** items are real, verified and independent, and that each shows the ground |
 | Outcome if the evidence holds | Upheld. The action stays. | Upheld. The penalty stays. |
 | Outcome if the evidence fails | Overturned. The action is reversed, as community code already does (`moderation-rules.ts:104-109`). | If one item fails, the penalty has lost its basis and is lifted. A protective action may stay if the remaining item supports it (B11-1). If both fail, everything is lifted. |
-| Listing special case | — | A listing appeal cannot restore a listing; it ends `upheld` or `reconsideration-requested` (`listing-workflow.ts:9-18`, `:20`, `:377-384`). Restoring needs a correction (section 2). So for listings, "lifted" means a correction is opened at once (GRT-2 b). |
+| Listing special case | — | A listing appeal cannot restore a listing; it ends `upheld` or `reconsideration-requested` (`listing-workflow.ts:9-18`, `:20`, `:377-384`). Restoring needs a correction (section 2). So for listings, "lifted" means a correction is opened at once (GRT-2 b). If the restored listing is later removed again, that removal is a new lasting penalty with its own free appeal (INV-1a). Today's code refuses that appeal, because it allows one appeal per request (`listing-workflow.ts:372`); see 5.1. |
 | While the appeal is pending | The action stays in force. The original moderator cannot quietly reverse it while the appeal is open (`moderation-rules.ts:80`). | Same |
 | Material error | A correction is possible on the listing surface before, after or without an appeal (`listing-workflow.ts:427-434`). | Same |
 
@@ -188,7 +188,7 @@ Each invariant is a requirement for the build item. The "Code today" column cite
 
 | ID | Invariant | Rests on | Code today | Test today |
 | --- | --- | --- | --- | --- |
-| INV-1 | A user can file at most one appeal per decision. A second appeal on the same decision is refused and nothing is recorded. | 6 Dec #12 | Listing: `appeal !== null` refuses (`listing-workflow.ts:372`). Community, social and messages: shared projection refuses a duplicate (`moderation-rules.ts:85-87`), used by `social-moderation.ts:123` and `messaging/src/moderation.ts:202`. | `market/test/listing-workflow.synthetic.test.ts:113`; `community/test/harden-wave1.synthetic.test.ts:258` |
+| INV-1 | A user can file at most one appeal per decision. A second appeal on the same decision is refused and nothing is recorded. Every new rejection or removal opens a fresh appeal, including a removal recorded after a correction. | 6 Dec #12; B11 ("stays appealable") | Community, social and messages: shared projection refuses a duplicate (`moderation-rules.ts:85-87`), used by `social-moderation.ts:123` and `messaging/src/moderation.ts:202`. Listing: **code gap, not enforced.** The listing code allows one appeal **per request**, not per decision; see 5.1. | `market/test/listing-workflow.synthetic.test.ts:113` (second appeal on the same decision); `community/test/harden-wave1.synthetic.test.ts:258`. **None found** for an appeal against a removal recorded after a correction. |
 | INV-2 | Only the affected party may appeal. | 6 Dec #12 | `listing-workflow.ts:373`; `moderation-rules.ts:90-92`; messages hold appeal `service.ts:819` | `community/test/moderation.test.ts:65`; `messaging/test/moderation.synthetic.test.ts:201` |
 | INV-3 | The appeal reviewer is independent of every earlier step (section 1.3). | 6 Dec #12 | `listing-workflow.ts:167-169`, `:381`; `moderation.ts:283-291`; `social-moderation.ts:246-256`; `messaging/src/moderation.ts:144-149`, `:181`; `moderation-workspace.ts:325-326`, `:457-465` | `market/test/listing-workflow.synthetic.test.ts:140`; `community/test/moderation-workspace.synthetic.test.ts:102`, `:164`; `community/test/social-moderation.synthetic.test.ts:96` |
 | INV-4 | A reviewer must be explicitly assigned. With no roster wired, nobody can decide. | 6 Dec #12; 6 Dec #9 | `moderation.ts:212`, `:220`, `:286`; `listing-workflow.ts:381` | `community/test/moderation.test.ts:65` |
@@ -203,6 +203,28 @@ Each invariant is a requirement for the build item. The "Code today" column cite
 | INV-13 | A hold appeal is owner-only and implies no release. | 6 Dec #12 | `service.ts:815-824`; `abuse.ts:153-159`; `moderation.ts:262-271` | `community/test/project-abuse.synthetic.test.ts:32`; `messaging/test/abuse.synthetic.test.ts:58` |
 | INV-14 | Unknown or unavailable origin evidence never reads as admitted. | 6 Dec #4 | `listing-workflow.ts:132-140` (origin states) | `market/test/listing-workflow.synthetic.test.ts:100` |
 | INV-15 | An AI or service principal can never be assigned or record a decision. | 6 Dec #9; VISION | Not in code (roster absent). | **None.** New test with the roster port. |
+
+### 5.1 INV-1 code gap: listing appeals are per request
+
+At `821ddd97` the listing record holds a single `appeal` field for the whole request:
+
+- `appeal` is set to `null` only at submit (`listing-workflow.ts:343`).
+- `remove` keeps whatever `appeal` already holds (`:364`).
+- A correction carries `appeal` over unchanged, on purpose (`:549`).
+- `appeal` refuses when `current.appeal !== null` (`:372`).
+
+**Example that fails today.** A listing is rejected. The user appeals. The reviewer records `reconsideration-requested`. A correction admits the listing. Later the listing is removed on a new ground. The user calls `appeal` and gets `conflict` at `:372`. The new removal can never be appealed. That breaks INV-1, 6 Dec #12 and B11 ("a lasting penalty … stays appealable"). The same happens after an `upheld` appeal followed by a correction and a later removal.
+
+Per-request scoping is not offered as an alternative: it leaves a lasting penalty without an appeal, which B11 rules out. So no owner question is needed.
+
+| ID | Requirement | Rests on |
+| --- | --- | --- |
+| INV-1a | A listing appeal targets one decision: the rejection or removal in force when it is filed. The record keeps every appeal, each naming its target (`rejection` or `removal`, with that decision's actor and time). An appeal is refused only when an appeal already exists **for the current target**. | 6 Dec #12; B11 |
+| INV-1b | A correction sets aside a decision. The appeal filed against that decision stays in the record next to it, marked as belonging to the superseded decision. It does not count against any later decision. | 6 Dec #12 ("superseded record retained"); B11 |
+| INV-1c | `decideAppeal` acts on the appeal for the current target only. Its result state follows that target (today `:382` picks `rejected` or `removed` from `current.removal`; that stays correct once the appeal is scoped). | 6 Dec #12 |
+| INV-1d | Test: reject, appeal, `reconsideration-requested`, correct, remove on a new ground, appeal again. The second appeal is accepted and names the new removal. A third appeal on that same removal is refused with nothing recorded. | 6 Dec #12; B11 |
+
+This is build-plan step 5 in section 7.
 
 The test cites were found by name with `git grep` at `821ddd97`. That each named test really covers the invariant was judged from its title only; the bodies were not all read. Treat the "Test today" column as **unverified** beyond the title.
 
@@ -229,6 +251,7 @@ Code items, for bark-recon before the import or BLOOM after it (8 Dec 11:27). Ea
 2. Correction HTTP route, wire schema and `corrections` in the DTO (section 2), with INV-5, INV-7 to INV-11 tests.
 3. Hold adjudication: confirm/release events, time limit per Q7, wording (section 3).
 4. Evidence ids on listing `remove` and community `moderate`, with the B11 one-item and two-item checks (section 4). Coordinate with `spec-conduct-enforcement`.
+5. Listing appeals scoped to the decision they target (section 5.1, INV-1a to INV-1c), with the INV-1d test. Must land before live listing moderation, so a removal after a correction is always appealable.
 
 ## Questions for Charlie
 
