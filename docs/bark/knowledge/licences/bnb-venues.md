@@ -26,9 +26,9 @@
 
 | Venue | Invoke | Reference (ABI / interface) | Copy | Open blockers |
 | --- | --- | --- | --- | --- |
-| Clanker v5 | Allowed, subject to the legal confirmation of invocation (R1, B9) | MIT files only | Blocked as a unit (BUSL-1.1 and UNLICENSED files in the deployed source) | N1, D13 |
+| Clanker v5 | Not cleared: pending B9 legal confirmation of invocation and L1 (BUSL-1.1 and UNLICENSED files in the deployed source) | MIT files only | Blocked as a unit (BUSL-1.1 and UNLICENSED files in the deployed source) | N1, D13, B9, L1 |
 | Four.meme | Read-only only. Trading is not cleared (P8, C1) | MIT lite ABIs and interfaces, with attribution | Blocked (closed implementation) | D3 |
-| Uniswap v4 | Allowed, subject to the legal confirmation of invocation (R1) | MIT periphery files; v4-sdk MIT | Blocked for BUSL-1.1, GPL and AGPL files | D15, N2, N3, N5 |
+| Uniswap v4 | Not cleared: pending L1/L2 (BUSL-1.1 production use needs an Additional Use Grant, not readable) and L3 (GPL/AGPL invoke) | MIT periphery files; v4-sdk MIT | Blocked for BUSL-1.1, GPL and AGPL files | D15, N2, N3, N5, L1, L2, L3 |
 | PancakeSwap v2 | Pending L4 (mainnet factory and router; testnet router not in Sourcify, D14) | Pending L4. The posture key allows reference for MIT files only, and the verified factory has no licence | Blocked: core licence unknown (D1); periphery GPL-3.0 | D1, D14, L4 |
 | PancakeSwap Infinity | Pending L3. GPL and AGPL files are invoke-only (P7) | Pending L3. The posture key allows reference for MIT files only | Blocked: GPL-2.0, GPL-3.0 and AGPL files | D4 (restated as N4), L3 |
 
@@ -62,17 +62,17 @@ Deployed addresses are from the report's Appendix A. Five of the eleven addresse
 
 | Contract | Address | Sourcify matchId · verifiedAt (match type) | SPDX per file in verified source (files) | Source-bundle sha256 | Status |
 | --- | --- | --- | --- | --- | --- |
-| Factory v5 | `0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16` | 58486973 · 2026-11-05T10:39:47Z (match) | MIT 61 · BUSL-1.1 3 · UNLICENSED 1 (65 files) | `fb44520f81fd028368646ea3273ed90f4faaa54b0d279dd15d3b03d239b02fac` | Invoke. ABI reference (MIT files). Copy as a unit blocked. |
-| Hook v5 | `0xA8F0c64D5E5CF05379c13263EbdD03e8A835EACC` | 58486785 · 2026-11-05T10:37:48Z (exact_match) | MIT 41 · BUSL-1.1 3 (44 files) | `1504b03319b8d6e511edc5509e742138caef11399a4348208e9d8ca45865a99c` | Invoke. Per-hook review still open (dossier §1.7). |
-| FeeEscrow | `0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7` | 58486791 · 2026-11-05T10:38:01Z (exact_match) | MIT 17 (17 files) | `b2aa7c4608c471b4b3a43f7305ab2e4147b6cab9299fced944054c3c65f4b05a` | Invoke. ABI and MIT copy allowed after attribution and legal review. |
-| Dividend Deployer | `0xffe2627E9b89E1eD4a777488c8597a3912c46723` | 58486897 · 2026-11-05T10:39:06Z (exact_match) | MIT 29 · BUSL-1.1 3 (32 files) | `9bfaab258e500a19d3f66475793d74b16d77533bc81c2f09145deb1b32c119c5` | Invoke. Copy as a unit blocked. |
-| Dividend Claim Helper | `0xdb525d50c70b9303115bA19503761756136d2B49` | 58486854 · 2026-11-05T10:38:36Z (exact_match) | MIT 5 (5 files) | `8111fd9ff8b2522d4f9d02009a5f037036d569d4a79c72161e68ee528aa12176` | Invoke. |
-| Announcement Registry | `0x2D75afC0Cdf502E4381dC0B23327BFeD358bA43A` | 58487047 · 2026-11-05T10:40:34Z (exact_match) | MIT 1 (1 file) | `1b14d90f3e2d86c571ef5eab56ffea4b9893516f8c141830ab89b09a7d4beb89` | Invoke. |
-| Launch Validation | `0xCB4530728c259a0f23193f5C13c2061b46fe4288` | 58487009 · 2026-11-05T10:40:19Z (match) | MIT 58 · BUSL-1.1 3 · UNLICENSED 1 (62 files) | `f4e3c85057feb32c745008cdba48d406ac1e0c9c1a2eb3b98685d89f021ea294` | Invoke. Copy as a unit blocked. |
-| Launch Operations | `0x533179dF1316420a83C20e6bd6EC092Ae82aa967` | 58486747 · 2026-11-05T10:37:29Z (exact_match) | MIT 58 · BUSL-1.1 3 · UNLICENSED 1 (62 files). Same bundle hash as Launch Validation. | `f4e3c85057feb32c745008cdba48d406ac1e0c9c1a2eb3b98685d89f021ea294` | Invoke. Copy as a unit blocked. |
-| Launch Buy Adapter | `0xB23DCEC5F77abC6185c6a1535F1662A37e578689` | 58487070 · 2026-11-05T10:40:50Z (exact_match) | MIT 33 · BUSL-1.1 1 (34 files) | `5478d803274a799a5b6a5d0e5db44e9c45181b5c16689bf31260e7f649196295` | Invoke. Copy as a unit blocked. |
-| Token Deployer | `0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287` | 58486820 · 2026-11-05T10:38:23Z (exact_match) | MIT 6 (6 files) | `226b2d45ad5fbb032ea40aa67b138aa0a7b0c5557bfabb9a8684e6c31cbef70f` | Invoke. |
-| Dividend Implementation | `0x4305A1858E9E532349661a89f462d1248045Ed95` | 58486871 · 2026-11-05T10:38:50Z (exact_match) | MIT 27 · BUSL-1.1 3 (30 files) | `7c3955229d9dded1696490990de494c1c9b96e99849cec25f61021179a7155a7` | Invoke. Copy as a unit blocked. |
+| Factory v5 | `0xcA111dcdd2cE924c3378d6514fDCbC46217bcA16` | 58486973 · 2026-11-05T10:39:47Z (match) | MIT 61 · BUSL-1.1 3 · UNLICENSED 1 (65 files) | `fb44520f81fd028368646ea3273ed90f4faaa54b0d279dd15d3b03d239b02fac` | Not cleared (B9, L1). ABI reference (MIT files). Copy as a unit blocked. |
+| Hook v5 | `0xA8F0c64D5E5CF05379c13263EbdD03e8A835EACC` | 58486785 · 2026-11-05T10:37:48Z (exact_match) | MIT 41 · BUSL-1.1 3 (44 files) | `1504b03319b8d6e511edc5509e742138caef11399a4348208e9d8ca45865a99c` | Not cleared (B9, L1). Per-hook review still open (dossier §1.7). |
+| FeeEscrow | `0xFBB6e837A2eA96d6b4beb4788c2749Cf34A997e7` | 58486791 · 2026-11-05T10:38:01Z (exact_match) | MIT 17 (17 files) | `b2aa7c4608c471b4b3a43f7305ab2e4147b6cab9299fced944054c3c65f4b05a` | Not cleared (B9). ABI and MIT copy allowed after attribution and legal review. |
+| Dividend Deployer | `0xffe2627E9b89E1eD4a777488c8597a3912c46723` | 58486897 · 2026-11-05T10:39:06Z (exact_match) | MIT 29 · BUSL-1.1 3 (32 files) | `9bfaab258e500a19d3f66475793d74b16d77533bc81c2f09145deb1b32c119c5` | Not cleared (B9, L1). Copy as a unit blocked. |
+| Dividend Claim Helper | `0xdb525d50c70b9303115bA19503761756136d2B49` | 58486854 · 2026-11-05T10:38:36Z (exact_match) | MIT 5 (5 files) | `8111fd9ff8b2522d4f9d02009a5f037036d569d4a79c72161e68ee528aa12176` | Not cleared (B9). |
+| Announcement Registry | `0x2D75afC0Cdf502E4381dC0B23327BFeD358bA43A` | 58487047 · 2026-11-05T10:40:34Z (exact_match) | MIT 1 (1 file) | `1b14d90f3e2d86c571ef5eab56ffea4b9893516f8c141830ab89b09a7d4beb89` | Not cleared (B9). |
+| Launch Validation | `0xCB4530728c259a0f23193f5C13c2061b46fe4288` | 58487009 · 2026-11-05T10:40:19Z (match) | MIT 58 · BUSL-1.1 3 · UNLICENSED 1 (62 files) | `f4e3c85057feb32c745008cdba48d406ac1e0c9c1a2eb3b98685d89f021ea294` | Not cleared (B9, L1). Copy as a unit blocked. |
+| Launch Operations | `0x533179dF1316420a83C20e6bd6EC092Ae82aa967` | 58486747 · 2026-11-05T10:37:29Z (exact_match) | MIT 58 · BUSL-1.1 3 · UNLICENSED 1 (62 files). Same bundle hash as Launch Validation. | `f4e3c85057feb32c745008cdba48d406ac1e0c9c1a2eb3b98685d89f021ea294` | Not cleared (B9, L1). Copy as a unit blocked. |
+| Launch Buy Adapter | `0xB23DCEC5F77abC6185c6a1535F1662A37e578689` | 58487070 · 2026-11-05T10:40:50Z (exact_match) | MIT 33 · BUSL-1.1 1 (34 files) | `5478d803274a799a5b6a5d0e5db44e9c45181b5c16689bf31260e7f649196295` | Not cleared (B9, L1). Copy as a unit blocked. |
+| Token Deployer | `0xE76c413b26c7006CF3ac747b46A8F05E0Ccf3287` | 58486820 · 2026-11-05T10:38:23Z (exact_match) | MIT 6 (6 files) | `226b2d45ad5fbb032ea40aa67b138aa0a7b0c5557bfabb9a8684e6c31cbef70f` | Not cleared (B9). |
+| Dividend Implementation | `0x4305A1858E9E532349661a89f462d1248045Ed95` | 58486871 · 2026-11-05T10:38:50Z (exact_match) | MIT 27 · BUSL-1.1 3 (30 files) | `7c3955229d9dded1696490990de494c1c9b96e99849cec25f61021179a7155a7` | Not cleared (B9, L1). Copy as a unit blocked. |
 
 BUSL-1.1 paths in the factory and hook: `lib/v4-core/src/libraries/CurrencyReserves.sol`, `NonzeroDeltaCount.sol`, `Lock.sol`. UNLICENSED in the factory and two others: `lib/v4-core/test/utils/LiquidityAmounts.sol`.
 
@@ -84,7 +84,7 @@ BUSL-1.1 paths in the factory and hook: `lib/v4-core/src/libraries/CurrencyReser
 
 Posture: invoke, and SDK use under the MIT `license` field only. Reference allowed after legal review (L5). The tarball has no LICENSE file, so the MIT claim rests on package.json alone.
 
-**Posture summary (Clanker):** invoke allowed, subject to R1/B9. ABI reference allowed for MIT files. Copy as a unit is blocked: six deployed contracts carry BUSL-1.1 or UNLICENSED files. The dossier's "copy code ✔" is corrected (§8, N1).
+**Posture summary (Clanker):** invoke not cleared, pending B9 legal confirmation (and L1 for the BUSL-1.1 files in the deployed source). ABI reference allowed for MIT files. Copy as a unit is blocked: six deployed contracts carry BUSL-1.1 or UNLICENSED files. The dossier's "copy code ✔" is corrected (§8, N1).
 
 ---
 
@@ -109,19 +109,19 @@ Posture: invoke, and SDK use under the MIT `license` field only. Reference allow
 
 | Contract | Address | Sourcify matchId · verifiedAt (match type) | SPDX per file in verified source (files) | Source-bundle sha256 | Status |
 | --- | --- | --- | --- | --- | --- |
-| PoolManager | `0x28e2ea090877bf75740558f6bfb36a5ffee9e9df` | 28817169 · 2026-05-13T07:14:19Z (match) | BUSL-1.1 28 · AGPL-3.0-only 4 · MIT 147 (179 files). The 28 BUSL files include duplicate paths under `src/v4-core/` and `src/pkgs/v4-core/`. The AGPL files are solmate `Owned.sol` copies. | `b62ae07e5d5903b1668c7706af4bec9493bac65c2484b4f646eff9f2d020678c` | Invoke (R1). No copy of BUSL files. |
-| PositionManager | `0x7a4a5c919ae2541aed11041a1aeee68f1287f95b` | 28902827 · 2026-05-14T23:45:58Z (match) | MIT 214 · BUSL-1.1 13 · AGPL-3.0-only 4 (231 files) | `71f20bc6e65ea7be4ca79a3070201d9caed78c44f793e760385b12f978896749` | Invoke. |
-| V4Quoter | `0x95C086d7fE28AdD842ee220fef225a777474d781` | 56244794 · 2026-10-16T19:10:05Z (match) | MIT 66 · BUSL-1.1 2 (68 files) | `b45ac2362c3da13257e527529da9f46bfe6bf793b08f2eae13a6ed8a8d9ff464` | Invoke (quote simulation). |
-| StateView | `0xd13dd3d6e93f276fafc9db9e6bb47c1180aee0c4` | 29559852 · 2026-05-21T10:47:59Z (match) | MIT 46 · BUSL-1.1 3 · GPL-2.0-or-later 2 · UNLICENSED 1 (52 files) | `c548cea6cbbc3435573147648d39dc28cd3b12872f10b3229bc707ae7e72ef58` | Invoke (read). |
-| Universal Router | `0x1906c1d672b88cd1b9ac7593301ca990f94eae07` | 29434588 · 2026-05-20T23:38:25Z (match) | MIT 51 · GPL-3.0-or-later 21 · GPL-2.0-or-later 15 · AGPL-3.0-only 2 · BUSL-1.1 3 · no SPDX 1 (93 files) | `cb3c8f46d5c54e40f5807a105be295c5848bcf63369cda5a5e0b856bd70e3947` | Invoke only (P7). |
-| Permit2 (canonical) | `0x000000000022D473030F116dDEE9F6B43aC78BA3` | 5621536 · 2024-11-11T02:35:20Z (match) | MIT 24 · AGPL-3.0-only 6 (30 files) | `f6dd91ffcd4ee93351fce93af39bd645eb6a2eb9e571b5ce6d72d7fb31db6956` | Invoke only (N3). |
+| PoolManager | `0x28e2ea090877bf75740558f6bfb36a5ffee9e9df` | 28817169 · 2026-05-13T07:14:19Z (match) | BUSL-1.1 28 · AGPL-3.0-only 4 · MIT 147 (179 files). The 28 BUSL files include duplicate paths under `src/v4-core/` and `src/pkgs/v4-core/`. The AGPL files are solmate `Owned.sol` copies. | `b62ae07e5d5903b1668c7706af4bec9493bac65c2484b4f646eff9f2d020678c` | Not cleared (L1/L2). Invoke once cleared. No copy of BUSL files. |
+| PositionManager | `0x7a4a5c919ae2541aed11041a1aeee68f1287f95b` | 28902827 · 2026-05-14T23:45:58Z (match) | MIT 214 · BUSL-1.1 13 · AGPL-3.0-only 4 (231 files) | `71f20bc6e65ea7be4ca79a3070201d9caed78c44f793e760385b12f978896749` | Not cleared (L1/L2, L3). |
+| V4Quoter | `0x95C086d7fE28AdD842ee220fef225a777474d781` | 56244794 · 2026-10-16T19:10:05Z (match) | MIT 66 · BUSL-1.1 2 (68 files) | `b45ac2362c3da13257e527529da9f46bfe6bf793b08f2eae13a6ed8a8d9ff464` | Not cleared (L1/L2). Invoke for quote simulation once cleared. |
+| StateView | `0xd13dd3d6e93f276fafc9db9e6bb47c1180aee0c4` | 29559852 · 2026-05-21T10:47:59Z (match) | MIT 46 · BUSL-1.1 3 · GPL-2.0-or-later 2 · UNLICENSED 1 (52 files) | `c548cea6cbbc3435573147648d39dc28cd3b12872f10b3229bc707ae7e72ef58` | Not cleared (L1/L2, L3). Invoke for reads once cleared. |
+| Universal Router | `0x1906c1d672b88cd1b9ac7593301ca990f94eae07` | 29434588 · 2026-05-20T23:38:25Z (match) | MIT 51 · GPL-3.0-or-later 21 · GPL-2.0-or-later 15 · AGPL-3.0-only 2 · BUSL-1.1 3 · no SPDX 1 (93 files) | `cb3c8f46d5c54e40f5807a105be295c5848bcf63369cda5a5e0b856bd70e3947` | Not cleared (L1/L2, L3). Invoke only (P7). |
+| Permit2 (canonical) | `0x000000000022D473030F116dDEE9F6B43aC78BA3` | 5621536 · 2024-11-11T02:35:20Z (match) | MIT 24 · AGPL-3.0-only 6 (30 files) | `f6dd91ffcd4ee93351fce93af39bd645eb6a2eb9e571b5ce6d72d7fb31db6956` | Not cleared (L3, L8). Invoke only (N3). |
 | V4FeeAdapter (protocolFeeController) | `0x66276D2e80784180E4B9b859e4327b9C5646B87c` | Not in Sourcify | — | none | **Unknown.** Protocol-fee authority cannot be verified from these sources. |
 
 - **Repository licences:** `Uniswap/v4-core` `licenses/BUSL_LICENSE` is BUSL-1.1 (§0). `Uniswap/v4-periphery` is MIT. `Uniswap/universal-router` is GPL-3.0. `Uniswap/permit2` is MIT.
 - **ENS grant and date:** `v4-core-license-grants.uniswap.eth` and `v4-core-license-date.uniswap.eth` both show "Registered" in the ENS app HTML (2026-12-09). The text-record values (the grant wording and the date) are not in that HTML. **Unknown.** The change date may be earlier than 2027-06-15.
 - **SDK:** `@uniswap/v4-sdk@2.4.7`. npm `license` MIT. `gitHead` `8ae0425c57e1699b0ae48ebb3077a2f526ae3818`. `dist.integrity` `sha512-/EK2tlk9VblMHDvZVUYsXk0NRJVWI/nlLVvU8kvgOyK1s/EK7pwVflkBei2ZYdJvKa+GB2Di56JD/fxgyjk7jQ==` (report: recomputed, match). The tarball LICENSE is MIT, "Copyright (c) 2024 Uniswap Labs", and the raw `Uniswap/sdks` `sdks/v4-sdk/LICENSE` matches it (§0). This resolves the dossier's "v4-sdk licence unverified".
 
-**Posture summary (Uniswap v4):** invoke allowed for PoolManager, PositionManager, V4Quoter, StateView and the router, subject to R1 (legal confirmation of invocation). Reference allowed for v4-sdk (MIT) and the MIT periphery files. Copy blocked for BUSL-1.1 files (the deployed PoolManager, not only the repository), and for GPL and AGPL files. The dossier's D15 is broadened accordingly.
+**Posture summary (Uniswap v4):** invoke not cleared for PoolManager, PositionManager, V4Quoter, StateView and the router, pending L1/L2 (BUSL-1.1 and its change date) and L3 (GPL/AGPL files). Reference allowed for v4-sdk (MIT) and the MIT periphery files. Copy blocked for BUSL-1.1 files (the deployed PoolManager, not only the repository), and for GPL and AGPL files. The dossier's D15 is broadened accordingly.
 
 ---
 
@@ -170,9 +170,9 @@ Posture: invoke, and SDK use under the MIT `license` field only. Reference allow
 
 | Venue | Invoke | Reference (ABI / interface) | Copy | Blocker |
 | --- | --- | --- | --- | --- |
-| Clanker v5 | Allowed (B9/R1 invocation confirmation) | MIT files | Blocked as a unit (BUSL, UNLICENSED) | N1 |
+| Clanker v5 | Not cleared (B9 invocation confirmation; L1 for BUSL files) | MIT files | Blocked as a unit (BUSL, UNLICENSED) | N1, B9, L1 |
 | Four.meme | Read-only only; trading not cleared (P8, C1) | MIT ABIs and interfaces, attributed | Blocked (closed implementation) | D3 |
-| Uniswap v4 | Allowed (R1 confirmation) | MIT periphery; v4-sdk MIT | Blocked (BUSL, GPL, AGPL) | D15, N2, N5 |
+| Uniswap v4 | Not cleared (L1/L2, L3) | MIT periphery; v4-sdk MIT | Blocked (BUSL, GPL, AGPL) | D15, N2, N5, L1, L2, L3 |
 | PancakeSwap v2 | Pending L4 | Pending L4 (MIT files only in the key) | Blocked (core unknown; periphery GPL-3.0) | D1, L4 |
 | PancakeSwap Infinity | Pending L3 (GPL and AGPL invoke-only, P7) | Pending L3 | Blocked (GPL-2.0, GPL-3.0, AGPL) | D4 / N4, L3 |
 
@@ -186,8 +186,8 @@ Ratings: F = how often the gap bites during BNB integration or licence gating (1
 | --- | --- | --- | --- | --- | --- | --- |
 | D1 | **Pancake v2 core licence: UNKNOWN.** Verified factory and router have no SPDX. Official core repositories are 404. The npm GPL-3.0-or-later package is a different code version (§4). | Sourcify (§4); GitHub API; npm tarball vs. verified flat file | 8 | 7 | 56 | Invoke and ABI reference pending L4. Core copy blocked. Legal question L4. |
 | D13 | **Clanker SDK licence: MIT per npm `package.json` only.** The tarball has no LICENSE. Repo LICENSE is 404. | npm `clanker-sdk@5.1.1` (integrity match); tarball listing; raw 404 | 3 | 4 | 12 | Record both facts. Legal question L5. |
-| D14 | **Unverified testnet and TM1 contracts: open.** TM1 `0xEC45…BfbC` not in Sourcify. Pancake testnet router `0xD99D…50D1` not in Sourcify (chain 97). Infinity testnet Vault and Universal Router not in Sourcify (chain 97). BscScan returned HTTP 403 to the report's host. | Sourcify v2 (chains 56 and 97) | 3 | 4 | 12 | Stays **unknown**. Verification needs a free Etherscan v2 key. DECISIONS 9 Dec morning B3 has Charlie sign up for it. Not done here. |
-| D15 | **Uniswap v4-core BUSL-1.1: copy blocked; grant and change date unknown.** The BUSL covers the deployed PoolManager (28 files) and the core libraries, not only the repo. | Raw `BUSL_LICENSE` (§0); ENS "Registered" for both names; Sourcify PoolManager | 5 | 7 | 35 | Invoke only. Legal question L2. Broadened from the dossier's D15. |
+| D14 | **Unverified testnet and TM1 contracts: open.** TM1 `0xEC45…BfbC` not in Sourcify. Pancake testnet router `0xD99D…50D1` not in Sourcify (chain 97). Infinity testnet Vault and Universal Router not in Sourcify (chain 97). BscScan returned HTTP 403 to the report's host. | Sourcify v2 (chains 56 and 97) | 3 | 4 | 12 | Stays **unknown**. Not in Sourcify for the chains and addresses listed. BscScan public pages returned HTTP 403 to the report's host. An Etherscan v2 key is present in the environment, but this transcription item did not query it; no Etherscan call was made for this register. |
+| D15 | **Uniswap v4-core BUSL-1.1: copy blocked; grant and change date unknown.** The BUSL covers the deployed PoolManager (28 files) and the core libraries, not only the repo. | Raw `BUSL_LICENSE` (§0); ENS "Registered" for both names; Sourcify PoolManager | 5 | 7 | 35 | Invoke not cleared until L1 and L2 are answered (B9). Legal question L2. Broadened from the dossier's D15. |
 | D3 | **Four.meme implementation licence: UNKNOWN.** Only the OpenZeppelin proxy layer is verified (MIT). Implementation is closed. The admin and upgrade surface is excluded from the docs. | Sourcify TM2 (8 MIT files); integration guide §8 lines 147–148 | 6 | 7 | 42 | Read-only. Trading only after P8. Legal question L6. |
 | N1 | **Dossier §1.2 is wrong: Clanker deployed source is NOT all MIT.** Factory: 61 MIT, 3 BUSL, 1 UNLICENSED. Hook, Dividend Deployer, Dividend Implementation, Launch Operations, Launch Validation and Launch Buy Adapter also carry BUSL or UNLICENSED files. | Sourcify v2 `sources` (2026-12-09) | 7 | 7 | 49 | Dossier corrected (§8 below). Copy blocked as a unit. The O7 licence gate must read these headers. |
 | N2 | **Uniswap v4 PoolManager and its core libraries are BUSL-1.1, not MIT.** Dossier §3.2 said the interfaces and libraries carry MIT SPDX. Interfaces may be MIT. The libraries and PoolManager are not. | Sourcify PoolManager (28 BUSL files) | 6 | 6 | 36 | Dossier corrected. Folded into D15. |
