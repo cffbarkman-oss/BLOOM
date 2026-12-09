@@ -1552,7 +1552,7 @@
         "readAt": "2026-12-09T14:17:58Z"
       },
       "explorer": null,
-      "pinStatus": "pinned",
+      "pinStatus": "pinned (role unverified: contract is Multicall3)",
       "notes": [
         "page shows no chain column; Base assumed (DV-22)",
         "Virtuals lists this as \"sell order\", but Sourcify names the verified contract Multicall3 (deployer 0xc31Cf116..., the Virtuals owner EOA per W05). Its role in Virtuals is unverified."
