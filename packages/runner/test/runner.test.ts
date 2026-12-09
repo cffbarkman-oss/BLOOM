@@ -151,6 +151,94 @@ test("the store appends, reloads and preserves bigints", async (t) => {
     assert.equal(handle.status().running, false);
     assert.equal(store.size(), 0);
   });
+
+  // F8 one-shot unknown fetch gap (scheduler.ts unknownFetchFailureRecorded): consecutive fetch
+  // failures without evidence journal one unknown gap, not one per retry; a successful fetch
+  // journals none and re-arms the flag, so the next evidence-less failure journals one more.
+  await t.test("F8: evidence-less fetch failures journal one unknown gap until a successful fetch re-arms it", async (st) => {
+    const path = storePath();
+    st.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+    const store = new FileEventStore(path);
+    const journalPath = path + ".history-gaps.jsonl";
+    const journal = (): unknown[] => {
+      try {
+        return readFileSync(journalPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+      } catch (error) {
+        if ((error as { code?: unknown }).code === "ENOENT") return [];
+        throw error;
+      }
+    };
+    const unknown = { source: "pumpfun", slot: null, reason: "fetch-unavailable" };
+    // synthetic provider script: fail, fail, succeed, fail, then park until stop aborts the fetch
+    const script = ["fail", "fail", "ok", "fail"] as const;
+    const journalLinesAtFetch: number[] = [];
+    let parked!: () => void;
+    const reachedPark = new Promise<void>((resolve) => { parked = resolve; });
+    const handle = startScheduler({
+      store,
+      fetchBatch: async (signal) => {
+        // Snapshot what earlier polls journalled before this poll starts.
+        journalLinesAtFetch.push(journal().length);
+        const step = script[journalLinesAtFetch.length - 1];
+        // A plain Error carries no historyGaps, so fetchEvidence returns no evidence for it.
+        if (step === "fail") throw new Error("synthetic provider down");
+        if (step === "ok") return [tx("synthetic-f8-ok", 100, 1.5)];
+        parked();
+        return new Promise<HistoryBatch>((_resolve, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      },
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      // Yield one macrotask per backoff so the loop advances without real time.
+      sleep: () => new Promise<void>((resolve) => setImmediate(resolve)),
+    });
+    await reachedPark;
+    // Before polls 1..5: nothing; one unknown gap after the first failure; still one after the
+    // second (one-shot); still one after the success (it journals none); two after the next failure.
+    assert.deepEqual(journalLinesAtFetch, [0, 1, 1, 1, 2]);
+    assert.equal(handle.status().failures, 3);
+    assert.equal(handle.status().runs, 1);
+    await handle.stop();
+    assert.deepEqual(journal(), [unknown, unknown]);
+    // A slot-less gap leaves the history extent unknown after reopening.
+    assert.equal(new FileEventStore(path).historyStatus().unknownExtent, true);
+    assert.equal(store.size(), 1);
+  });
+
+  // F9 loopFailed: a fault outside the per-batch try (here the injected sleep) terminates the
+  // loop; status must say the loop failed rather than look like an orderly stop.
+  await t.test("F9: a fault outside the batch try ends the loop with loopFailed: true", async (st) => {
+    const path = storePath();
+    st.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+    const store = new FileEventStore(path);
+    let faulted!: () => void;
+    const fault = new Promise<void>((resolve) => { faulted = resolve; });
+    const handle = startScheduler({
+      store,
+      // synthetic provider: one successful empty poll, so the loop reaches its sleep
+      fetchBatch: async () => [],
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      sleep: () => {
+        faulted();
+        throw new Error("synthetic sleep fault");
+      },
+    });
+    await fault;
+    // One macrotask drains the loop's rejection into its terminal catch.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const failed = handle.status();
+    assert.equal(failed.loopFailed, true);
+    assert.equal(failed.running, false);
+    assert.equal(failed.lastError, "internal");
+    assert.equal(failed.runs, 1);
+    assert.equal(failed.failures, 0);
+    await handle.stop();
+    assert.equal(handle.status().loopFailed, true);
+  });
 });
 
 test("re-running the same batch stores nothing new", () => {
