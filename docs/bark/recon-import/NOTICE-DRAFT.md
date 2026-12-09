@@ -154,6 +154,19 @@ OpenAI Codex sources (archived copy)
            autonomous-engineering-2026-10-26/sources/openai__codex/
   Licence: Apache-2.0 (text retained)
 
+OpenAI Codex SDK sources, release 0.164.0 (second archived copy)
+  Path:    docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/
+           autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/
+  Licence: Apache-2.0 (declared in sdk/typescript/package.json;
+           licence text not retained in that folder)
+  [LEGAL: LEGAL-BRIEF.md Q9, Q10; add the Apache-2.0 text if required.]
+
+OpenAI Codex documentation captures (codex-sdk.md, models.md, speed.md)
+  Path:    docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/
+           autonomous-engineering-2026-10-26/sources/
+  Licence: unknown (site terms not retained; not verified)
+  [LEGAL: LEGAL-BRIEF.md Q9.]
+
 OpenTerminal (quarantined evaluation)
   Path:    phase-a/evaluation/a02/quarantine/ErTasselli__OpenTerminal/
   Licence: MIT, Copyright (c) 2026 OpenTerminal contributors

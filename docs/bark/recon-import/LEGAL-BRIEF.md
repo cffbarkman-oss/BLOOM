@@ -35,7 +35,7 @@ Part A is written for the legal team and can be forwarded as is. Part B is for C
 | AGPL-3.0 | Squads v4 program excerpts |
 | Apache-2.0 | Raydium cp-swap program excerpts; TradingView Lightweight Charts; OpenAI Codex SDK |
 | MIT | Meteora cp-amm SDK, dockview core, two quarantined trading-app evaluations, a third-party mirror of pump.fun program code, fancy-canvas (declared only) |
-| No licence retained (unknown) | Raydium IDL files, pump.fun public docs, 18 web-doc captures, the full licence text of the Raydium SDK demo |
+| No licence retained (unknown) | Raydium IDL files, pump.fun public docs, 18 web-doc captures, 3 OpenAI docs-page captures, the full licence texts of the Raydium SDK demo and of the archived Codex 0.164.0 SDK sources |
 
 bark-recon itself retains no third-party program code. It keeps six layout-only IDL JSON files from Meteora's npm SDK packages and from Raydium's docs repository, each with an MIT notice (`packages/bags/idl/LICENSE`, `packages/bags/idl/NOTICE`, `packages/venues/idl/LICENSE.raydium-docs-v1`, `packages/venues/idl/NOTICE`, `packages/frontier-solana/LICENSE.raydium-docs-v1`).
 
@@ -158,6 +158,8 @@ Whether the mirror's author had the right to licence pump.fun program code is **
 | `phase-a/launchpad/research/sources/pump-fun__pump-public-docs/` | 3 | none retained; **unverified** | `pump-fun/pump-public-docs` at `639b87fb` |
 | `phase-a/launchpad/research/sources/raydium-io__raydium-idl/` (includes a 147 KB launchpad IDL) | 3 | none retained; **unverified** | `raydium-io/raydium-idl` at `e7e0c96f` |
 | Raydium SDK V2 demo (Q6) | 8 | GPL-3.0 declared, text not retained | see Q6 |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/` (OpenAI Codex TypeScript SDK: `package.json` and 3 source files) | 4 | Apache-2.0 declared in `sdk/typescript/package.json:17`; **no licence text in that folder** | `openai/codex` (release 0.164.0, per the folder name and `sources/PACKAGE-VERSIONS.json`); see Q10 |
+| same `sources/` folder: `codex-sdk.md`, `models.md`, `speed.md` (OpenAI Codex docs-page captures) | 3 | none retained; site terms **unverified** | OpenAI docs site (`learn.chatgpt.com`, per each file's line 3) |
 
 **Question.** May Bark keep these as quoted research evidence with source URL, date and hash? Where the licence is unknown, what attribution, licence lookup or removal do you require?
 
@@ -169,15 +171,16 @@ Whether the mirror's author had the right to licence pump.fun program code is **
 | --- | --- |
 | `phase-a/launchpad/overnight/chart-study/notices/LICENSE.txt` and `NOTICE.txt`; `phase-a/evaluation/a02/LIGHTWEIGHT-CHARTS-LICENSE.txt` and `-NOTICE.txt` | Apache-2.0 + TradingView NOTICE, for Lightweight Charts 5.2.1 (`notices/PACKAGE.json:5`) |
 | `phase-a/launchpad/overnight/chart-study/notices/EMBEDDED-PACKAGE.json:13` | fancy-canvas 2.1.0 declared MIT; **no MIT text retained** |
-| `engineering/ae-pilot/LICENSE.codex-sdk`; `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/LICENSE` | Apache-2.0, for the OpenAI Codex SDK and an archived copy of its sources |
+| `engineering/ae-pilot/LICENSE.codex-sdk`; `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/openai__codex/LICENSE` | Apache-2.0, for the OpenAI Codex SDK and an archived copy of its sources (`openai__codex/`, 9 files) |
+| `docs/bark/engineering/2026-10-26-ae-pilot/received-5fe03b2/autonomous-engineering-2026-10-26/sources/codex-release-0.164.0/sdk/typescript/` | a second archived copy of the Codex SDK sources (4 files); Apache-2.0 declared in `package.json:17`, **no licence text in that folder** (see Q9) |
 | `docs/bark/workstreams/2026-10-26-ps10/reuse/dockview-c26490bf/source/` | dockview-core MIT ("Copyright (c) 2021 mathuo"); the monorepo explainer says "not all of them share the same licence" (`LICENCE.md.txt:1-4`) |
 | `phase-a/evaluation/a02/quarantine/` (OpenTerminal, blixtrade) | MIT texts retained for both |
 
 Whether any served page actually embeds Lightweight Charts or fancy-canvas code is **unverified**.
 
-**Question.** Are the retained notices enough for redistribution, including if chart code is embedded in a served page? Must the fancy-canvas MIT text be added?
+**Question.** Are the retained notices enough for redistribution, including if chart code is embedded in a served page? Must the fancy-canvas MIT text be added? Does the Apache-2.0 text retained in `openai__codex/` also cover the second archived copy in `codex-release-0.164.0/`, or must a copy be added there?
 
-**Bark proposes.** Keep all retained texts, list each item in the root `NOTICE`, and add the fancy-canvas MIT text in a later change if you require it. The chart UI work is paused (7 Dec 17:26 #4), so no page is being served from it now.
+**Bark proposes.** Keep all retained texts, list each item in the root `NOTICE`, and add the fancy-canvas MIT text, or an Apache-2.0 text next to `codex-release-0.164.0/`, in a later change if you require it. The chart UI work is paused (7 Dec 17:26 #4), so no page is being served from it now.
 
 #### Q11. Python dependencies installed by CI
 
@@ -235,7 +238,7 @@ All three are hash-pinned in `requirements-bark-control-app.txt` and installed o
 
 ### B3. Unverified items (explicit)
 
-- Upstream licences not retained in the repository: raydium-idl, pump-fun public docs, docs-site terms, and whether the pump.fun mirror had the right to licence the code.
+- Upstream licences not retained in the repository: raydium-idl, pump-fun public docs, docs-site terms (including the 3 OpenAI docs-page captures), the Apache-2.0 text for `codex-release-0.164.0/`, and whether the pump.fun mirror had the right to licence the code.
 - Whether any Bark code was derived from the Squads, Raydium SDK or pump.fun excerpts.
 - Whether any served page embeds Lightweight Charts or fancy-canvas code.
 - The recon commit read here (`97d64975`) is the local remote-tracking ref, not freshly fetched. The root files and licence notices quoted here match the inventory's reading at `765cf3f4`.
