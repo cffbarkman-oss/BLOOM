@@ -1,5 +1,9 @@
 name: Bloom static quality
-on: [push, pull_request]
+# push runs only on main: PR branches are checked by their pull_request run (halves CI load on the one BLOOM runner)
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
