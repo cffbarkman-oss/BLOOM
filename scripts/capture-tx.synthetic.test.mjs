@@ -491,21 +491,6 @@ test("v0 balance indices resolve using the full parsed account key order includi
   validateRecordedFixture(fixture);
 });
 
-test("a v1 or unknown-format response is refused by name before a second read, never captured as v0", async () => {
-  for (const [version, message] of [
-    [1, /Error: Unsupported transaction version: v1 capture is not supported$/],
-    [2, /Error: Unsupported transaction version$/],
-    ["v1", /Error: Unsupported transaction version$/],
-  ]) {
-    const pair = responses();
-    for (const view of Object.values(pair)) view.version = version;
-    const { calls, fetchImpl } = stub(pair);
-    await assert.rejects(async () => capture(fetchImpl), message);
-    assert.equal(calls.length, 1, "refused on the first view, without the base64 read");
-    assert.equal(calls[0].body.params[1].maxSupportedTransactionVersion, 1);
-  }
-});
-
 test("capture writes only a complete validated fixture and cannot clobber a previous file", async (t) => {
   const out = fixturePath(tempDir(t));
   await runCapture(args(out), opts(stub().fetchImpl));
@@ -698,3 +683,18 @@ test("offline file gate rejects symlink fixtures", async (t) => {
 
 test.todo("TODO(frontier: F2) qualified historical raw account hashes and independent exact provider parity corpus");
 test.todo("TODO(frontier: F6) qualify executed provenance and native parity; public RPC observation alone is not execution proof");
+
+test("a v1 or unknown-format response is refused by name before a second read, never captured as v0", async () => {
+  for (const [version, message] of [
+    [1, /Error: Unsupported transaction version: v1 capture is not supported$/],
+    [2, /Error: Unsupported transaction version$/],
+    ["v1", /Error: Unsupported transaction version$/],
+  ]) {
+    const pair = responses();
+    for (const view of Object.values(pair)) view.version = version;
+    const { calls, fetchImpl } = stub(pair);
+    await assert.rejects(async () => capture(fetchImpl), message);
+    assert.equal(calls.length, 1, "refused on the first view, without the base64 read");
+    assert.equal(calls[0].body.params[1].maxSupportedTransactionVersion, 1);
+  }
+});

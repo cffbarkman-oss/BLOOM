@@ -80,13 +80,7 @@ export interface RpcTransactionEvent extends RpcEventMetadata {
   readonly staticAccountKeys: readonly string[];
   /** Reported metadata only; not independently reconciled execution or settlement. */
   readonly execution: "reported-success" | "reported-failure" | "unknown";
-  /** The provider's reported format, present only when reported; absence is not "legacy". */
-  readonly transactionVersion?: RpcTransactionVersion;
 }
-
-/** Formats requested with maxSupportedTransactionVersion 1. Anything else is an explicit gap. */
-export type RpcTransactionVersion = "legacy" | 0 | 1;
-const READ_TRANSACTION_VERSION = 1;
 
 export interface RpcAccountEvent extends RpcEventMetadata {
   readonly kind: "account";
@@ -184,16 +178,9 @@ function signatures(value: unknown, limit: number, commitment: Commitment): Sign
   });
 }
 
-const versions: readonly unknown[] = ["legacy", 0, 1] satisfies readonly RpcTransactionVersion[];
-
-type TransactionFact = Pick<RpcTransactionEvent, "blockTime" | "staticAccountKeys" | "execution" | "transactionVersion">;
+type TransactionFact = Pick<RpcTransactionEvent, "blockTime" | "staticAccountKeys" | "execution">;
 function transaction(value: unknown, row: SignatureRow): TransactionFact {
   if (value === null) throw new ResultFailure("missing-result");
-  // Check the reported format before reading any field: a format this reader does not
-  // know is an explicit skip, never parsed as if it were legacy or v0.
-  if (record(value) && Object.hasOwn(value, "version") && !versions.includes(value.version)) {
-    throw new ResultFailure("unsupported-version");
-  }
   if (!record(value) || !slot(value.slot) || !time(value.blockTime) ||
       !record(value.transaction) || !identifiers(value.transaction.signatures, 256) ||
       !record(value.transaction.message) || !identifiers(value.transaction.message.accountKeys, 1024) ||
@@ -204,8 +191,7 @@ function transaction(value: unknown, row: SignatureRow): TransactionFact {
       (execution !== "unknown" && row.failed !== (execution === "reported-failure"))) {
     throw new ResultFailure("inconsistent-observation");
   }
-  return { blockTime: value.blockTime, staticAccountKeys: value.transaction.message.accountKeys, execution,
-    ...(Object.hasOwn(value, "version") ? { transactionVersion: value.version as RpcTransactionVersion } : {}) };
+  return { blockTime: value.blockTime, staticAccountKeys: value.transaction.message.accountKeys, execution };
 }
 
 function positions(value: unknown, wanted: ReadonlySet<string>): Map<string, number> {
@@ -376,8 +362,8 @@ export class RpcEventSource implements EventSource<RpcEvent, false> {
       }
       const blocks = new Map<number, ReadResult<Map<string, number>>>();
       for (const row of list.value) {
-        const read = await this.#request("getTransaction", [row.signature, { ...config, encoding: "json", maxSupportedTransactionVersion: READ_TRANSACTION_VERSION }],
-          value => transaction(value, row));
+        const read = await this.#request("getTransaction", [row.signature, { ...config, encoding: "json", maxSupportedTransactionVersion: READ_VERSION }],
+          value => transaction(supportedVersion(value), row));
         if (!read.ok) {
           unavailable("getTransaction", read, row.slot);
           continue;
@@ -385,7 +371,7 @@ export class RpcEventSource implements EventSource<RpcEvent, false> {
         let block = blocks.get(row.slot);
         if (block === undefined) {
           block = await this.#request("getBlock", [row.slot, {
-            ...config, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: READ_TRANSACTION_VERSION,
+            ...config, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: READ_VERSION,
           }], value => positions(value, wantedBySlot.get(row.slot)!));
           blocks.set(row.slot, block);
           if (!block.ok) unavailable("getBlock", block, row.slot);
@@ -419,3 +405,16 @@ export class RpcEventSource implements EventSource<RpcEvent, false> {
 }
 
 function compareText(a: string, b: string): number { return a < b ? -1 : a > b ? 1 : 0; }
+
+/** Reads ask for v1: with 0 the provider answers every v1 transaction with -32015, a silent miss. */
+const READ_VERSION = 1;
+/** Formats whose JSON shape this reader knows. An unreported version keeps the earlier behaviour. */
+const READ_FORMATS: readonly unknown[] = ["legacy", 0, 1];
+
+/** A reported format this reader does not know is an explicit gap, never parsed as legacy or v0. */
+function supportedVersion(value: unknown): unknown {
+  if (record(value) && Object.hasOwn(value, "version") && !READ_FORMATS.includes(value.version)) {
+    throw new ResultFailure("unsupported-version");
+  }
+  return value;
+}

@@ -185,7 +185,7 @@ not mean every reader parses v1; each one states what it does with the format it
 
 | Read path | v1 response |
 | --- | --- |
-| `RpcEventSource` (projection) | read from the provider's JSON, with `transactionVersion: 1`; any other reported format is an `unsupported-version` gap |
+| `RpcEventSource` (projection) | read from the provider's JSON like v0 (signatures, account keys, status); any other reported format is an `unsupported-version` gap |
 | `scripts/record-rpc.mjs` | requires 1 in the request shape and refuses anything else; records only a known format label |
 | `scripts/capture-tx.mjs` (and `discover-tx`) | refused by name before the second read: the fixture's wire digest reads the legacy/v0 layout |
 | `scripts/sample-pump-launches.mjs` | read: it uses only `Program data:` log lines, which are the same in every format |

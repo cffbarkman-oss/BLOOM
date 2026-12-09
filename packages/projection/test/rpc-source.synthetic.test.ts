@@ -11,30 +11,11 @@ const fast = { minIntervalMs: 0, backoffMs: 0, maxAttempts: 1 };
 const address = "synthetic-watched-address";
 const forbiddenFetch: FetchLike = async () => { throw new Error("Unexpected I/O"); };
 
-type ResponseFixture = {
+const fixture = JSON.parse(readFileSync(new URL("../../test/fixtures/rpc-window.synthetic.json", import.meta.url), "utf8")) as {
   synthetic: true; address: string; responses: {
     method: string; params: unknown[]; status: number; body: Record<string, unknown>;
   }[];
 };
-const readFixture = (name: string) =>
-  JSON.parse(readFileSync(new URL("../../test/fixtures/" + name, import.meta.url), "utf8")) as ResponseFixture;
-const fixture = readFixture("rpc-window.synthetic.json");
-const v1Fixture = readFixture("rpc-v1-window.synthetic.json");
-const { createRpcRecorder } = await import(new URL("../../../../scripts/record-rpc.mjs", import.meta.url).href) as {
-  createRpcRecorder(fetchImpl: FetchLike, address: string): { fetchImpl: FetchLike; fixture(): ResponseFixture };
-};
-
-function replay(responses: ResponseFixture["responses"]): { fetchImpl: FetchLike; done(): number } {
-  let cursor = 0;
-  return {
-    fetchImpl: async (_url, init) => {
-      const expected = responses[cursor++]!;
-      assert.deepEqual(JSON.parse(init.body), { jsonrpc: "2.0", id: 1, method: expected.method, params: expected.params });
-      return { ok: true, status: expected.status, text: async () => JSON.stringify(expected.body) };
-    },
-    done: () => cursor,
-  };
-}
 
 function options(overrides: Partial<RpcEventSourceOptions> = {}): RpcEventSourceOptions {
   return { env: local, address, fetchImpl: forbiddenFetch, ...fast, ...overrides };
@@ -217,9 +198,10 @@ test("RPC adapter replay is a detached read snapshot with exact slot gaps and no
   assert.equal(adapter.status().gaps[0]?.from, 11);
   // A provider-shaped observation cannot be mislabelled as synthetic project evidence.
   assert.throws(() => projectEvents(source as unknown as EventSource), /Only synthetic fixture replay/);
+  await checkV1Window();
 });
 
-test("RPC adapter refuses missing configuration and unsafe endpoints before the first I/O", () => {
+test("RPC adapter refuses missing configuration and unsafe endpoints before the first I/O", async () => {
   let calls = 0;
   const fetchImpl: FetchLike = async () => { calls++; return envelope(null); };
   for (const env of [{}, { BARK_RPC_URL: "" }, { BARK_RPC_URL: "   " }]) {
@@ -245,6 +227,8 @@ test("RPC adapter refuses missing configuration and unsafe endpoints before the 
     BARK_RPC_URL: "http://rpc.example.invalid", BARK_RPC_ALLOW_MAINNET: "1",
   }, fetchImpl })), /HTTPS/);
   assert.equal(calls, 0);
+  // The manual recorder's request shape refuses version 0 before I/O as well.
+  await checkRecorderVersionShape();
 });
 
 test("RPC adapter allows only configured local/devnet or explicitly opted-in HTTPS read endpoints", () => {
@@ -353,6 +337,16 @@ test("RPC adapter refuses inconsistent transaction metadata and unknown block po
     assert.equal(source.read().length, 1);
     assert.equal(Object.hasOwn(source.read()[0]!, "transactionIndex"), false);
     assert.deepEqual(source.status().gaps.map(gap => [gap.from, gap.to, gap.status]), [[5, 5, "unavailable"]]);
+  }
+  // A format this reader does not know is an explicit gap with its reason, never parsed as v0.
+  for (const version of [2, "1", "v1", null, -1]) {
+    const source = new RpcEventSource(options({ fetchImpl: fake({
+      getSlot: 5, getSignaturesForAddress: [row()], getTransaction: { ...tx(), version },
+    }) }));
+    await source.refresh();
+    assert.deepEqual(source.read(), []);
+    assert.deepEqual(source.status().gaps.map(gap => [gap.from, gap.to, gap.status === "unavailable" ? gap.reason : null]),
+      [[5, 5, "unsupported-version"]]);
   }
 });
 
@@ -475,7 +469,10 @@ test("RPC adapter validates bounded options and account snapshot data before pub
   assert.deepEqual(source.status().gaps.map(gap => [gap.from, gap.to, gap.status]), [[6, 6, "unavailable"]]);
 });
 
-test("a v1 transaction is read with its reported format, and an unknown format is an explicit gap, never parsed as v0", async () => {
+/** A synthetic v1 window replays through the source: the v1 transaction is read like v0 from the
+ * provider's JSON, and an unknown format is an explicit gap, never parsed as v0. */
+async function checkV1Window() {
+  const v1Fixture = readFixture("rpc-v1-window.synthetic.json");
   assert.equal(v1Fixture.synthetic, true);
   const transport = replay(v1Fixture.responses);
   const source = new RpcEventSource(options({ address: v1Fixture.address, fetchImpl: transport.fetchImpl }));
@@ -484,29 +481,21 @@ test("a v1 transaction is read with its reported format, and an unknown format i
   const scope = { chain: "solana-localnet", commitment: "finalized", source: "rpc", synthetic: false, blockTime: 1800000020 };
   assert.deepEqual(source.read().map(({ observedAt: _, ...event }) => event), [
     { ...scope, slot: 20, kind: "transaction", signature: "synthetic-signature-v0", transactionIndex: 0,
-      staticAccountKeys: [address], execution: "reported-success", transactionVersion: 0 },
+      staticAccountKeys: [address], execution: "reported-success" },
     { ...scope, slot: 20, kind: "transaction", signature: "synthetic-signature-v1", transactionIndex: 1,
-      staticAccountKeys: ["synthetic-payer", address, "synthetic-program"], execution: "reported-success", transactionVersion: 1 },
+      staticAccountKeys: ["synthetic-payer", address, "synthetic-program"], execution: "reported-success" },
   ]);
   assert.deepEqual(source.status().gaps, [{ chain: "solana-localnet", commitment: "finalized", from: 21, to: 21,
     status: "unavailable", method: "getTransaction", reason: "unsupported-version", error: null }]);
-  // Without a reported version the event carries none: unreported is not "legacy".
-  const unreported = new RpcEventSource(options({ fetchImpl: fake({
-    getSlot: 5, getSignaturesForAddress: [row()], getTransaction: tx(), getBlock: { signatures: ["synthetic-signature"] },
-  }) }));
-  await unreported.refresh();
-  assert.equal(Object.hasOwn(unreported.read()[0]!, "transactionVersion"), false);
-  for (const version of [2, "1", "v1", null, -1]) {
-    const unknown = new RpcEventSource(options({ fetchImpl: fake({
-      getSlot: 5, getSignaturesForAddress: [row()], getTransaction: { ...tx(), version },
-    }) }));
-    await unknown.refresh();
-    assert.deepEqual(unknown.read(), []);
-    assert.deepEqual(unknown.status().gaps.map(gap => gap.status === "unavailable" ? gap.reason : null), ["unsupported-version"]);
-  }
-});
+}
 
-test("the RPC recorder's shape check refuses a version-0 request before I/O and keeps only a known reported format", async () => {
+/** record-rpc's shape check refuses a request for version 0 (or anything but 1) before I/O,
+ * and a recording of the v1 window keeps only known format labels. */
+async function checkRecorderVersionShape() {
+  const v1Fixture = readFixture("rpc-v1-window.synthetic.json");
+  const { createRpcRecorder } = await import(new URL("../../../../scripts/record-rpc.mjs", import.meta.url).href) as {
+    createRpcRecorder(fetchImpl: FetchLike, address: string): { fetchImpl: FetchLike; fixture(): typeof fixture };
+  };
   let calls = 0;
   const refusing = createRpcRecorder(async () => { calls++; throw new Error("Unexpected network request"); }, address);
   const request = (method: string, params: unknown[]) => ({ method: "POST", redirect: "error" as const,
@@ -530,4 +519,20 @@ test("the RPC recorder's shape check refuses a version-0 request before I/O and 
     const result = entry.body.result as Record<string, unknown> | undefined;
     return result === undefined ? "no result" : result.version;
   }), ["no result", 1, 0]);
-});
+}
+
+function readFixture(name: string): typeof fixture {
+  return JSON.parse(readFileSync(new URL("../../test/fixtures/" + name, import.meta.url), "utf8")) as typeof fixture;
+}
+
+function replay(responses: typeof fixture["responses"]): { fetchImpl: FetchLike; done(): number } {
+  let cursor = 0;
+  return {
+    fetchImpl: async (_url, init) => {
+      const expected = responses[cursor++]!;
+      assert.deepEqual(JSON.parse(init.body), { jsonrpc: "2.0", id: 1, method: expected.method, params: expected.params });
+      return { ok: true, status: expected.status, text: async () => JSON.stringify(expected.body) };
+    },
+    done: () => cursor,
+  };
+}
