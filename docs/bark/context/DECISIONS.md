@@ -376,3 +376,72 @@ Source: Charlie, 9 Dec 2026 about 12:30 Europe/Stockholm ("Approve all picks"), 
 | Settled | Approved as settled by T3: #57 relabelled `needs-attention`; the runner labels `ready-to-merge` only when CI fails on nothing but the trunk's known red gates (and keeps a PR `in-progress` while CI runs); bark-recon queue subjects limited to what gate 11 accepts; `bqueue start` in its own systemd scope; rev-bq-03 re-review of runner PR #1; BLOOM #66 and #68 `on-hold`; OpenCode paused until 14 Dec 01:02; #11 and #52 wait for their Fable reviews (P4); payment rail and the DBC fee floor deferred. |
 
 - 2026-12-09 12:30 (Charlie): with no Fable 5.2 usage left this week, new queue items that would run on Fable run on **Opus 5.5 high**; their second reviewer stays Fable (it runs on Opus while the Fable limit lasts, then on Fable). Items already marked Fable-only (P4 re-reviews) still wait for the reset.
+
+## Owner decisions 9 Dec 2026 (afternoon picks K1–K10)
+
+Source: Charlie, 9 Dec 2026 about 14:00 Europe/Stockholm ("I approve all picks"), approving option A of every question in the doc "Bark owner decisions: 9 Dec afternoon" (https://claude.ai/artifact/KRqJ5t6pNUeAka3AZ4TBZE; its Q1–Q10 are K1–K10 here) and its "Settled without you" list. They change no fee code. Mainnet, custody, real funds and the merge rule are unchanged.
+
+| # | Decision |
+| --- | --- |
+| K1 | BLOOM #84 (alpha metrics): the "interested in Bark Pro" opt-in is a separate, purpose-specific record with its own privacy-map row and notice; the alpha waitlist stays access-only. Settled together with legal Q05. |
+| K2 | Meteora DBC under zero Bark fees: the creator takes the whole non-protocol share, shown as "creator fee 0.20% (venue minimum)"; F2's creator default of 0 applies wherever a venue allows it; Bark's share stays 0 (C3). Condition: first read Raydium LaunchLab's real `trade_fee_rate` on devnet (read-only); if it is not higher than DBC's, the question comes back. Configuration only. |
+| K3 | OpenFour (Four.meme's newer product): the same gates as C1. Read-only now; trading only with a pinned authority disclosure on each token, the pause-on-change watcher and the P8 net-receipt preview, after CRITICAL review. |
+| K4 | Four.meme disclosure text (replaces the C1 wording): "Venue admin: a 3-of-7 multisig can upgrade this contract and withdraw the BNB and tokens held by the curve, with no delay." |
+| K5 | No equity, SAFE, convertible or token terms from grants, accelerators or funds for now. Only equity-free programmes, after their terms are verified. |
+| K6 | Equity-free grants: prepare now, apply later. One research item verifies the unreadable terms (Superteam Earn, Solana, BNB) and drafts applications; Charlie applies after the B9 legal answers. |
+| K7 | The legal question pack (BLOOM #85) gets one MiCA question (crypto-asset offers and white papers when users launch tokens) and one AML/KYC/sanctions-screening question before Charlie sends it. |
+| K8 | No RPC-provider sign-ups now. Measure on keyless public endpoints and the Etherscan key first (B7, P9); revisit only if free paths fail. |
+| K9 | bark-recon #48 (exec-01, merged before P4) gets a post-merge Fable review (`rev-fable-exec-01`) after the Fable reset; findings become normal follow-up PRs. |
+| K10 | Reboot for the pending kernel update tonight at a quiet point: T3 stops new starts about 30 minutes before, reboots, and checks that the runner, CI runners and agents are back. |
+| Settled | Approved as settled by T3: the staged `bark-agent` rollout (B1) without stopping the queue; the bark-agent token also covering bark-research; the Etherscan free-plan limits (B3); the rev-bq-03 runner fixes with rev-bq-04 queued; the CI areas-file test fix; fix items for BLOOM #84 and #85. |
+
+## Owner decisions 9 Dec 2026 evening (D1–D6, CI runners, allowance)
+
+Source: Charlie, 9 Dec 2026 about 15:40 Europe/Stockholm ("I approve all picks"), approving option A of every question in the doc "Bark owner decisions: 9 Dec evening" (https://claude.ai/artifact/5SYKLEygpYjT6QwvByvxbS) and its "Settled without you" list, plus three directions in the same message. They change no fee code. Mainnet, custody, real funds and the merge rule are unchanged.
+
+| # | Decision |
+| --- | --- |
+| D1 | After a detected Four.meme (or any EVM venue) upgrade, read-only data (prices, charts, history) resumes right away with the banner "upgraded at <time>, under review". Quotes and trading stay paused until a CRITICAL-reviewed re-baseline merges. An authority change (owner, Safe owners or threshold, roles) pauses read-only coverage too. |
+| D2 | The pinned Four.meme / OpenFour disclosure (replaces K4): "Venue admin: a 3-of-7 multisig can upgrade this contract, withdraw the BNB and tokens held by the curve, and block buys and sells, with no delay." |
+| D3 | The legal question pack (BLOOM #85) also asks about the free RPC providers' terms (Pocket, Sentio, Tenderly, dRPC, NodeFlare; PublicNode "no standalone resale") and the Virtuals licence gap, before Charlie sends it. |
+| D4 | T3 applies the free CPU fixes and brings an exact price for a larger netcup server. Nothing is bought without Charlie's yes. |
+| D5 | Charlie adds **Actions: read** to the `bark-agent` fine-grained token, so agents can read CI logs and artifacts (read-only). |
+| D6 | T3 removes leftover temp folders of finished items from RAM-backed `/tmp`; the runner sweeps such folders once they are 24 h idle. |
+| GitHub | GitHub's own (hosted) runners are not used: the monthly GitHub usage limit is reached and Charlie does not add more. All CI runs on Bark's self-hosted runners on netcup (owner, 9 Dec ~15:40). |
+| Allowance | **No Claude allowance may go unused before a weekly reset.** Use it for real value (more lanes, higher reasoning effort, work that otherwise waits), never to burn it. Run as many Claude lanes as the server takes without slowing the work; reduce lanes if it slows (owner, 9 Dec ~15:40). T3's implementation until 10 Dec 06:55: 10 Claude lanes, Opus and Fable at **xhigh** (temporarily lifting the 8 Dec 10:30 "high" rule until the reset), each agent limited to 8 CPUs, OpenCode-tier items waiting for the 14 Dec OpenCode reset run on Opus with a Fable second review. |
+
+## Owner decisions 9 Dec 2026 late (Q1–Q5, lanes)
+
+Source: Charlie, 9 Dec 2026 about 16:50 Europe/Stockholm ("I approve all picks"), approving option A of every question in the doc "Bark owner decisions: 9 Dec late" (https://claude.ai/artifact/PWow2Zw3xadRPkyx5fLkgd) and its "Settled without you" list, plus a lanes direction in the same message. They change no fee code. Mainnet, custody, real funds and the merge rule are unchanged.
+
+| # | Decision |
+| --- | --- |
+| Q1 | BLOOM #93 (legal brief Q8/Q9) merges as is. A docs-only follow-up (`legal-01c-notice-draft`) brings `NOTICE-DRAFT.md` in line (reconstruction wording with the Wayback link, `public-docs/` split into the four Q9 groups, a CC-BY attribution placeholder); it merges before Charlie sends the pack to legal. |
+| Q2 | Buy one netcup **RS 8000 G12.5** (16 dedicated cores, 64 GB, 1 TB NVMe, EUR 170.69/month on a 12-month term) as a CI-only server. Charlie orders it (only he can buy); T3 then moves all six CI runners onto it and gives the current server's CPUs to agent lanes. |
+| Q3 | bark-recon CI: pull requests run Node 22 only and skip perf-budgets; trunk pushes and one nightly run keep Node 22 + 24 and perf-budgets. Every gate still runs on every PR. T3 makes the workflow change by hand (the agent token has no workflow rights), two reviewers (G10), Charlie's merge is the sign-off. |
+| Q4 | bark-recon trunk (`frontier/round3b-2026-12`) gets a ruleset: no force-push, no deletion, changes only through a pull request (no required approvals, no required checks while the trunk is red). Done 16:52 (ruleset 29116905). Required checks follow with I5 after the import. |
+| Q5 | From the 10 Dec 07:00 reset, Claude usage is **paced to the reset**: lanes (3 to 10) and effort move so weekly usage follows a straight line to about 100% at the next reset. Effort is high by default (8 Dec 10:30), xhigh for CRITICAL money, wallet and on-chain items and for everything in the last day if allowance is left. Fable stays on money and on-chain work. A runner item (queue-21) builds it; until it merges, T3 paces by hand. |
+| Lanes | Run as many Claude and work lanes as the server takes **without slowing the work**; lower lanes (Opus or Haiku) if it slows. Priority: the most high-quality engineering output, in high volume and at high speed (owner, 9 Dec ~16:50; repeats 9 Dec ~15:40). |
+| Settled | Approved as settled by T3: the rev-bq-04 runner fixes (`b9c2dc4`) with rev-bq-05 re-review; runner follow-ups queue-17, -18, -20; the hourly `/tmp` sweep (D6); no extra runners or lanes while CPU-bound; D5 verified; bark-recon #10 keeps its trunk CI. |
+
+## Owner decisions 9 Dec 2026 night (M1–M14)
+
+Source: Charlie, 9 Dec 2026 about 17:30 Europe/Stockholm ("I approve all picks"), approving option A of every question in the doc "Bark owner decisions: 9 Dec night" (https://claude.ai/artifact/K4MXqQ15YgYwRTKdxkoxrL) and its "Settled without you" list. They change no fee code. Mainnet, custody, real funds and the merge rule are unchanged.
+
+| # | Decision |
+| --- | --- |
+| M1 | Locked liquidity on a token page: **facts only**. Each lock or burn is listed with pool, share, unlock time, whether it can be cancelled and who holds the fee rights. No "safe" or "protected" badge (F4, C5). |
+| M2 | Mint authority and Token-2022 facts (transfer fee, hook, delegate): **Bark's own slot-stamped mint-account read is primary**; GoPlus, RugCheck and Jupiter show as labelled second sources. Until private alpha these mainnet reads stay behind the `BARK_MAINNET_READ` opt-in (7 Dec Q8). |
+| M3 | A provider's "malicious address" flag on a token authority shows as a **labelled provider warning** with its observation time, never as a Bark verdict, and with no automatic penalty (B11 governs penalties). |
+| M4 | RugCheck becomes a second free Solana safety provider, shown as a labelled provider view. Bark's decoder takes facts only from its raw on-chain fields. Its terms go into the legal pack; nothing user-facing uses it before legal answers (B9). |
+| M5 | Nothing outward about Bark's liquidity controller now. When the controller qualifies (F7), the token page publishes Bark's own on-chain way to verify the lock. Asking GoPlus or RugCheck to recognise it waits for the outside audit and Charlie's go-ahead. |
+| M6 | Public EVM testnets (Base Sepolia, BSC testnet) count as devnet, with the Solana devnet discipline: caps, a plan approved by digest, Charlie's sign-off before the first send. Extends P6 to Base. |
+| M7 | EVM test wallets are funded by Charlie by hand from official faucets: start 0.3 tBNB and 0.01 Sepolia ETH, cap twice the start, no automatic top-up, no sign-ups (K8). A wallet is made only when the EVM execution item is queued. |
+| M8 | Venues with no testnet (Clanker v5, Four.meme, Aerodrome, Uniswap v4 on BNB): read-only on mainnet now (quotes, `tryBuy`/`trySell`, state, observed trades). Local mainnet forks come with the CRITICAL EVM execution build after the import, with the fork tool added through a supply-chain-checked PR. No Bark-deployed venue copies (P7). |
+| M9 | Free keyless sources with unclear commercial terms (GeckoTerminal public API, GoPlus, the Clanker public API, public RPCs such as Pocket and Sentio) may be used for **internal research and qualification only**: nothing shown to users, every source recorded, no product code depending on them. Legal confirms each before private alpha (B9). |
+| M10 | P4 scope: **every PR that changes money, wallet, on-chain or authority code, or the tests and review tests for them, gets one Fable review, whatever its routing.** The runner decides by the files the PR really changes, from one shared path list. |
+| M11 | Fable is **paced to its weekly reset** like the main pool. Order: P4 re-reviews, then CRITICAL money, wallet and on-chain work, then second reviews. About 15% is kept for CRITICAL items until the last day, then used. The 7 Dec 17:22 "Fable at most ~50% of the weekly pool" rule is retired (Fable has its own weekly meter). |
+| M12 | bark-queue `main` gets a ruleset like bark-recon's (Q4): no force-push, no deletion, changes only by PR. A small CI workflow runs the runner's tests on one extra self-hosted runner (user `bark-ci`); T3 writes it by hand, two reviewers, Charlie's merge is the sign-off. |
+| M13 | The new CI server starts with a **fresh throwaway container per job** from day one; a service outside the containers registers them. Job types that cannot run in a container yet (for example Solana localnet) stay on one persistent runner until the import (A5). |
+| M14 | OpenCode console: DeepSeek's Global region and the free models (training opt-in) both **stay off**. Nothing to change in the console. |
+| Settled | Approved as settled by T3: Four.meme after an upgrade follows D1, and the newly found operator address goes into the authority-watch spec and the CRITICAL probe review; routing to a multisig-drainable curve follows C1/K3/D2; Base/BNB production data follows P9/K8 (sizing at alpha, like B4); no further free-key sign-ups (K8); bark-recon's secret scan keeps re-scanning the whole trunk history until the import; the API changelog base is fixed by the import; rev-bq-05's must-fix closed in `1cab78a` with rev-bq-06 re-reviewing; the runner ignores Python cache folders in its stray-file check (queue-17); lane pacing per Q5; the stale #11/#52 queue notes corrected; BLOOM #96 merged. |
