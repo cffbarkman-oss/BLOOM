@@ -964,9 +964,9 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `createHttpServer((handler/options))` |
-| [packages/solana/src/rpc.ts](../../packages/solana/src/rpc.ts) | `fetch(input)`, `fetchImpl(this.endpoint)` |
+| [packages/solana/src/rpc.ts](../../packages/solana/src/rpc.ts) | `fetch(input)`, `fetchImpl(this.#endpoint)` |
 | [packages/solana/src/ws.ts](../../packages/solana/src/ws.ts) | `WebSocket(url)` |
-| [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `fetch(input)`, `fetchImpl(this.endpoint)` |
+| [packages/venues/src/helius.ts](../../packages/venues/src/helius.ts) | `fetch(input)`, `fetchImpl(this.#endpoint)` |
 | [packages/venues/src/http.ts](../../packages/venues/src/http.ts) | `fetch(input)`, `fetchImpl(url)` |
 | [scripts/bench-api.mjs](../../scripts/bench-api.mjs) | `createServer((handler/options))` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `fetchImpl(url.href)` |
