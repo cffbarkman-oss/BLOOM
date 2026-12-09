@@ -358,17 +358,38 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
         assert.ok(kinds(call + "\n  " + wrapper + "[\n    " + bytes32.join(",\n    ") + "\n  ]").includes("byte-array"));
       }
     }
+    // A typed declaration (TypeScript or Rust) of a key-like name still counts.
+    for (const text of [
+      "const seed: Uint8Array = Uint8Array.from([" + bytes32.join(",") + "]);",
+      "const seed: number[] = [" + bytes32.join(", ") + "];",
+      "const " + named("SECRET", "_KEY") + ": [u8; 32] = [" + bytes32.join(", ") + "];",
+      "let seed: [u8; 32] = [\n    " + bytes32.join(",\n    ") + "\n];",
+    ]) assert.deepEqual(kinds(text), ["byte-array"]);
     for (const text of [
       "PublicKey.createWith" + "Seed(new PublicKey([" + bytes32.join(",") + "]), base, programId)",
       "new PublicKey([" + bytes32.join(",") + "])",
       "verify(Uint8Array.from([" + bytes32.join(",") + "]))",
+      // Public keys in byte form, by type, wrapper or field name.
+      "const mint: PublicKey = new PublicKey([" + bytes32.join(",") + "]);",
+      "ownerKey = new PublicKey([" + bytes32.join(",") + "]);",
+      JSON.stringify({ pubkey: bytes32 }),
+      "{ " + named("public", "Key") + ": [" + bytes32.join(", ") + "] }",
+      "{ seed: 1, data: [" + bytes32.join(", ") + "] }",
+      "const data: number[] = [" + bytes32.join(", ") + "];",
     ]) assert.deepEqual(kinds(text), []);
     for (const length of [31, 33, 63, 65]) {
       assert.equal(kinds(JSON.stringify([...randomBytes(length)])).includes("byte-array"), false);
     }
-    const outOfRange = [...randomBytes(32)];
-    outOfRange[0] = 256;
-    assert.equal(kinds(JSON.stringify(outOfRange)).includes("byte-array"), false);
+    // One out-of-range integer stops a match even where the same array with
+    // in-range bytes is reported (64 bytes anywhere, 32 under a key name).
+    for (const length of [32, 64]) {
+      const outOfRange = [...randomBytes(length)];
+      const labelled = (bytes) => JSON.stringify({ [named("key", "pair")]: bytes });
+      assert.deepEqual(kinds(labelled(outOfRange)), ["byte-array"]);
+      outOfRange[length - 1] = 256;
+      assert.deepEqual(kinds(labelled(outOfRange)), []);
+      if (length === 64) assert.deepEqual(kinds(JSON.stringify(outOfRange)), []);
+    }
     assert.deepEqual(kinds(JSON.stringify({ data: [...randomBytes(32)] })), []);
   });
 
@@ -408,6 +429,22 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
       "export " + named("ACCESS", "_TOKEN") + "=" + jwt,
       named("access", "_token") + ": " + jwt,
     ]) assert.ok(kinds(text).includes("credential-assignment"));
+    // An earlier assignment on the same line does not swallow a later one: an
+    // unquoted value ends at `&` and cannot start with `{` or `[`.
+    for (const text of [
+      'curl -d "user=alice&' + named("pass", "word") + "=" + value + '"',
+      "grant_type=client_credentials&" + named("client", "_secret") + "=" + value,
+      "o={" + named("api", "Key") + ':"' + value + '"}',
+      "const c = {" + named("api", "Key") + ': "' + value + '"}',
+      'x={"' + named("api", "Key") + '":"' + value + '"}',
+      "auth: {" + named("pass", "word") + ': "' + value + '"}',
+    ]) assert.deepEqual(kinds(text), ["credential-assignment"]);
+    // A fixture word followed by random text is not a placeholder; short
+    // words and numbers after it still are.
+    const randomHex = randomBytes(16).toString("hex");
+    assert.deepEqual(kinds(assigned(named("pass", "word"), "test_" + randomHex)), ["credential-assignment"]);
+    assert.deepEqual(kinds(named("api", "Key") + ': "demo-' + randomHex + '"'), ["credential-assignment"]);
+    assert.deepEqual(kinds(assigned(named("api", "Key"), "fixture-read-only-key-2")), []);
     for (const text of [
       header + "<token>",
       header + "${token}",
@@ -460,6 +497,24 @@ test("known fingerprint fields and synthetic secret shapes stay scoped", async (
     ]) assert.deepEqual(kinds(text), []);
     for (const length of [31, 45]) {
       assert.equal(kinds(assigned(named("api", "Key"), base58(length))).includes("base58-key"), false);
+    }
+  });
+
+  await t.test("long lines and many arrays scan in linear time", () => {
+    // A quadratic rule takes several seconds on each input (measured 4-17 s);
+    // a linear scan takes well under 100 ms. The bound is generous for a
+    // loaded CI runner and only catches the quadratic shape.
+    for (const [label, text] of [
+      ["400 KB base64url line", randomBytes(300_000).toString("base64url")],
+      ["80 KB hyphenated line", "a-".repeat(40_000)],
+      ["80 KB dotted line", "a.".repeat(40_000)],
+      ["80 KB colon URL", "https://" + "a:".repeat(40_000)],
+      ["4000 unlabelled 32-byte arrays", Array.from({ length: 4000 }, () => "[" + [...randomBytes(32)].join(",") + "]").join("\n")],
+    ]) {
+      const started = performance.now();
+      scanText(fixture.path, text);
+      const elapsed = performance.now() - started;
+      assert.ok(elapsed < 2000, label + " took " + Math.round(elapsed) + " ms");
     }
   });
 

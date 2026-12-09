@@ -42,13 +42,24 @@ array must have an adjacent key-like assignment, including a plain `key`,
 `secret` or `seed` name, or be passed straight into a call whose name ends in
 seed, secret key or private key (`Keypair.fromSeed(`,
 `createKeyPairFromPrivateKeyBytes(`), bare or wrapped once (`new Uint8Array(`,
-`Uint8Array.from(`, `Buffer.from(`). A 64-byte array is reported wherever it
+`Uint8Array.from(`, `Buffer.from(`). The assignment may carry a type
+annotation of up to 64 characters without `=`, `:`, `,`, parentheses or braces
+(`const seed: Uint8Array = Uint8Array.from([...])`,
+`const seed: number[] = [...]`, Rust `const SECRET_KEY: [u8; 32] = [...]` and
+`let seed: [u8; 32] = [...]`). A 64-byte array is reported wherever it
 appears. Consequently, an unlabelled nested or standalone 32-byte public key or
 account-data array is not reported, and neither are other array lengths,
-non-decimal bytes or out-of-range integers. A 32-byte seed is also missed when
+non-decimal bytes or out-of-range integers. A 32-byte array is also not
+reported when the name ends in `pubkey` or `publickey` (also with `_`, `-` or
+a space before `key`), as in `{ pubkey: [...] }` or the type in
+`const mint: PublicKey = ...`, or when the wrapper is named after a public key
+(`ownerKey = new PublicKey([...])`,
+`createWithSeed(new PublicKey([...]))`); a secret stored under such a name or
+wrapper is therefore missed. A 32-byte seed is also missed when
 it is first stored under a name without key, secret or seed in it and then
-passed by name (`fromSeed(bytes)`), when it is wrapped twice, when the wrapper
-is named after a public key (`createWithSeed(new PublicKey([...]))`), or when
+passed by name (`fromSeed(bytes)`), when it is wrapped twice, when its type
+annotation is longer or contains one of the excluded characters, when its
+key-like name is longer than 64 characters, or when
 the call or assignment starts more than 256 characters before the array.
 
 Short base58 values outside those assignment contexts are deliberately not
@@ -66,8 +77,17 @@ references and concatenated source expressions are not literal credentials and
 are skipped.
 
 An unquoted value (a header line, `curl -H "..."`, shell `export`, `.env` or
-YAML) ends at the first space, comma, semicolon, quote or closing bracket or
-brace. Only a leading `Bearer ` scheme word is kept, so
+YAML) ends at the first space, `&`, comma, semicolon, quote or closing bracket
+or brace, and it cannot start with an opening bracket or brace. An earlier
+assignment on the same line therefore does not hide a later one: form bodies
+(`curl -d "user=...&password=..."`, `grant_type=...&client_secret=...`),
+objects (`o={apiKey:"..."}`, `x={"apiKey":"..."}`) and YAML flow mappings
+(`auth: {password: "..."}`) are each checked at the later name. In turn, an
+unquoted value is cut at its first `&`, so an unquoted password containing `&`
+is checked only up to it, and a credential in a URL query after `&` is reported
+both as a credential URL and as a credential assignment. Names are read up to
+64 characters: a longer name is missed unless a hyphen leaves a tail of at most
+64 characters. Only a leading `Bearer ` scheme word is kept, so
 `Authorization: Bearer <token>` is covered but other schemes such as `Basic`
 are not. An unquoted value is reported only if it is a JWT (three base64url
 segments, the first starting `eyJ`), or if it has at least 8 characters,
@@ -92,8 +112,27 @@ on any host; there is no host exemption. The well-known default words
 placeholders only when they are the whole value, in URLs and in credential
 assignments alike, so `operator:secret@` is skipped while `secret-` followed by
 other text is not. A live credential that is exactly one of those words is
-therefore missed. Username-only userinfo, scheme-less URLs, URLs split across
-lines and unusual encodings can be missed. These are lexical checks only: the scanner does not
+therefore missed. The fixture words `synthetic`, `fake`, `fixture`,
+`invented`, `fictional`, `fabricated`, `placeholder`, `example`, `test`,
+`demo`, `sample`, `marker`, `dummy`, `redacted` and `omitted` (any case) make a
+placeholder alone, or followed by further words joined by `-`, `_` or a space
+where each word is at most 16 letters or at most 4 digits, such as
+`fixture-read-only-key-2`. A word that mixes letters and digits or is longer
+is not a placeholder word, so `test_` or `demo-` followed by random hex or
+base64url is reported. A credential written as a fixture word followed only by
+such short letter or digit words is missed. `abc`, `null`, `undefined`, `none`
+and `...` are placeholders only as the whole value. Username-only userinfo,
+URL schemes longer than 32 characters, scheme-less URLs, URLs split across
+lines and unusual encodings can be missed. A user name ends at its first colon
+and the rest up to `@` is checked as the password.
+
+Name and URL-scheme runs have fixed upper lengths and a user name stops at its
+first colon, so no rule rereads the rest of a long line from every hyphen, dot
+or colon. A synthetic
+test bounds the scan time for long base64url, hyphenated, dotted and
+colon-heavy lines and for thousands of unlabelled 32-byte arrays.
+
+These are lexical checks only: the scanner does not
 decode key material, measure entropy, validate a credential or establish that
 an unmatched value is safe.
 

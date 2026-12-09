@@ -32,11 +32,14 @@ const byteArray = new RegExp(String.raw`\[\s*(?:(?:${byteValue}\s*,\s*){31}|(?:$
 const hexKey = /(?:^|[^\p{L}\p{N}])(?:(?:private|secret|signing|signer|payer|wallet|deployer|authority)[\s_-]*key|priv[_-]?key|secret|seed|keypair)["'`]?\s*[:=]\s*["'`]?(?:0x)?(?:[0-9a-f]{128}|[0-9a-f]{64})(?![0-9a-z])/giu;
 // Capture simple environment/source/JSON assignments without evaluating code.
 // A quoted value is a literal; an unquoted value must not look like a variable,
-// property access or call. An unquoted value ends at the first space, except
-// that a leading `Bearer ` scheme word is kept (`Authorization: Bearer <jwt>`).
-// The caller applies the credential-name and value rules separately for
-// generic credentials and short base58 key material.
-const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]*)\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|((?:Bearer\s+)?[^\s,;}\]"'`]+))/giu;
+// property access or call. An unquoted value ends at the first space or `&`,
+// except that a leading `Bearer ` scheme word is kept (`Authorization: Bearer
+// <jwt>`), and it cannot start with `{` or `[`. So a form body
+// (`user=a&password=...`) or an object (`o={apiKey:"..."}`) still reaches the
+// later name. Names are read up to 64 characters, so long hyphenated or
+// base64url lines cost linear time. The caller applies the credential-name and
+// value rules separately for generic credentials and short base58 key material.
+const assignment = /(?:^|[^\p{L}\p{N}_$])(["'`]?)([\p{L}_$][\p{L}\p{N}_$-]{0,63})\1\s*[:=]\s*(?:(["'`])([^"'`\r\n]+)\3(?!\s*(?:\+|\.))|((?:Bearer\s+)?[^\s,;{}[\]"'`&][^\s,;}\]"'`&]*))/giu;
 const credentialName = /(?:^|[_-])(?:password|passphrase|passcode|mnemonic|seed[\s_-]*phrase|private[\s_-]*key|secret[\s_-]*key|api[\s_-]*key|client[\s_-]*secret|access[\s_-]*token|refresh[\s_-]*token|auth[\s_-]*token|bearer[\s_-]*token|authorization)$/iu;
 const camelBoundary = /([\p{Ll}\p{N}])(?=\p{Lu})/gu;
 const base58Name = /key|secret|seed/iu;
@@ -45,12 +48,16 @@ const base58Short = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/u;
 // These are deliberately inert fixture/documentation words, not a host- or
 // path-based exemption. A credential remains suspicious on an example host.
 // Well-known default password words count only as the whole value, so
-// `operator:secret@` is inert while `secret-` plus random text is not.
-const placeholder = /^(?:(?:synthetic|fake|fixture|invented|fictional|fabricated|placeholder|example|test|demo|sample|marker|dummy|redacted|omitted)(?:[-_ ][a-z0-9]+)*|secret|password|passwd|pass|changeme|abc|null|undefined|none|\.\.\.|…)$/iu;
+// `operator:secret@` is inert while `secret-` plus random text is not. After a
+// fixture word, each further word is at most 16 letters or 4 digits, so
+// `test_` plus random hex or base64url is not a placeholder either.
+const placeholder = /^(?:(?:synthetic|fake|fixture|invented|fictional|fabricated|placeholder|example|test|demo|sample|marker|dummy|redacted|omitted)(?:[-_ ](?:[a-z]{1,16}|\d{1,4}))*|secret|password|passwd|pass|changeme|abc|null|undefined|none|\.\.\.|…)$/iu;
 const barkFixture = /^(?:synthetic|test|fixture|fake|demo|example|read|write|admin|trade)[-_][a-z0-9_-]+$/iu;
 const dynamicValue = /\$\{|\{\{|<[^>]+>|\$\(/u;
-const urlShape = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/giu;
-const userinfo = /^[a-z][a-z0-9+.-]*:\/\/[^/@?#\s]+:([^/@?#\s]*)@/iu;
+// A scheme is read up to 32 characters and a user name stops at its first
+// colon, so long dotted lines and colon-heavy hosts cost linear time.
+const urlShape = /\b[a-z][a-z0-9+.-]{0,31}:\/\/[^\s<>"'`]+/giu;
+const userinfo = /^[a-z][a-z0-9+.-]{0,31}:\/\/[^/@?#\s:]+:([^/@?#\s]*)@/iu;
 const credentialQuery = /[?&](?:api[-_]?key|apikey|token|access_token|refresh_token|auth_token)=([^&#\s]*)/giu;
 // A JWT/JWS: three base64url segments, the header being base64url JSON (`eyJ`).
 // Long dotted property chains have no such header, so they stay quiet.
@@ -72,7 +79,12 @@ function literalCredential(value, quoted) {
 // (`new Uint8Array(`, `Uint8Array.from(`, `Buffer.from(`). A wrapper named
 // after a public key (`createWithSeed(new PublicKey([...]))`) does not count.
 const seedCall = /(?:seed|secret[\s_-]*key|private[\s_-]*key)(?:[\s_-]*bytes)?\s*\(\s*(?:(?:new\s+)?(?![\p{L}\p{N}_$.]*pub(?:lic)?[\s_-]*key\s*\()[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu;
-const seedAssignment = /(?:^|[^\p{L}\p{N}_$])["'`]?(?:(?:[\p{L}_$][\p{L}\p{N}_$-]*)?(?:key|secret|seed)|keypair)["'`]?\s*[:=]\s*(?:(?:new\s+)?[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu;
+// A key-like name, optionally with a type annotation (`const seed: Uint8Array
+// =`, `const seed: number[] =`, Rust `const SECRET_KEY: [u8; 32] =`), assigned
+// the array bare or wrapped once. A name ending in a public-key word
+// (`pubkey:`, `PublicKey =`) or a public-key wrapper (`new PublicKey(`) does
+// not count.
+const seedAssignment = /(?:^|[^\p{L}\p{N}_$])["'`]?(?:(?:[\p{L}_$][\p{L}\p{N}_$-]{0,63})?(?:key|secret|seed)(?<!pub(?:lic)?[\s_-]*key)|keypair)["'`]?(?:\s*:\s*[^=:,(){}\n]{1,64}?\s*=|\s*[:=])\s*(?:(?:new\s+)?(?![\p{L}\p{N}_$.]*pub(?:lic)?[\s_-]*key\s*\()[\p{L}_$][\p{L}\p{N}_$.]*\s*\(\s*)?$/iu;
 
 function seedArrayContext(text, match) {
   // Nested or standalone 32-byte arrays are common account/public-key data,
