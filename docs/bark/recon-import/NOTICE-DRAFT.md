@@ -7,6 +7,7 @@
 | Queue item | `legal-01-mit-root-brief` |
 | Read at | BLOOM `main` `2ec567a4`; bark-recon `97d64975` (local remote-tracking ref, read only) |
 | Goes with | [LEGAL-BRIEF.md](LEGAL-BRIEF.md), questions Q1, Q7, Q10 and Q12 |
+| Q8 and Q9 entries revised | 9 Dec 2026, queue item `legal-01c-notice-draft` (owner 9 Dec late Q1: merges before the legal pack is sent). The pump.fun entry and the four `public-docs/` entries now follow LEGAL-BRIEF.md Q8 and Q9 rows 4–7 as merged from BLOOM #93 (`b5d44c6d`). Evidence: [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) §1 rows D–H, §3 and §5 (read 9 Dec 2026). Re-checked for this revision on 9 Dec 2026 at 18:53 UTC (public `curl`, no keys): the Wayback snapshot returns HTTP 200, the `lalalune/pumpfun-source` repository API returns HTTP 404, and `resources/license.mdx` at docs-v1 `36823847` still states CC-BY-4.0 (:49) and the attribution request (:57-59). All other entries are unchanged. |
 | Owner basis | 8 Dec I6: recon's root `LICENSE`, `README.md` and `package.json` stay unchanged, so any scope statement has to go in an added file. 9 Dec O7: retained material is listed by path and licence. A separate `NOTICE` as the form of that statement is **new: needs Charlie** (LEGAL-BRIEF.md Part B, C1). |
 | Review kind | Same-model (Claude) review only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
@@ -132,17 +133,62 @@ pump.fun public docs (pump-fun/pump-public-docs, commit 639b87fb)
   Licence: unknown (not retained; not verified)
   [LEGAL: LEGAL-BRIEF.md Q9.]
 
-pump.fun program excerpts from a third-party mirror
+pump.fun program excerpts: a third-party reconstruction
 (lalalune/pumpfun-source, commit 507ac062; not an official pump.fun source)
   Path:    docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/source/
-  Licence: MIT, Copyright (c) 2026 Shaw, as declared by the mirror;
-           the mirror's right to license this code is not verified
+  Licence: MIT, Copyright (c) 2026 Shaw. The grant is from the person who
+           rebuilt the code, not from pump.fun. Whether it gives any rights
+           in code that reproduces pump.fun's deployed programs is not
+           verified.
+  Status:  reconstruction; MIT from the reconstructor; upstream returns 404
+           (unavailable, checked 9 Dec 2026)
+  Archive: http://web.archive.org/web/20261101041035/https://github.com/lalalune/pumpfun-source
+           (Wayback Machine snapshot of the repository page, 1 Nov 2026;
+           shows "MIT License"; a web page, not a copy of the code)
   [LEGAL: LEGAL-BRIEF.md Q8.]
 
-Public documentation captures (Raydium, Meteora and Solana docs sites)
-  Path:    phase-a/launchpad/research/public-docs/
-  Licence: unknown (site terms not retained; not verified)
-  [LEGAL: LEGAL-BRIEF.md Q9.]
+Raydium documentation source files (raydium-io/raydium-docs-v1,
+commit 36823847, the source of docs.raydium.io)
+  Path:    phase-a/launchpad/research/public-docs/raydium-*.txt
+           (14 files; not raydium-upgrade-notice.txt)
+  Licence: Conflicting: MIT or CC-BY-4.0 (the upstream states both).
+           LICENSE: MIT, Copyright (c) 2023 Mintlify.
+           resources/license.mdx: Creative Commons Attribution 4.0
+           (CC-BY-4.0).
+  [LEGAL: PLACEHOLDER ONLY, not approved and not in force. CC-BY-4.0
+   attribution for these 14 files, for legal to confirm, rewrite or drop
+   (LEGAL-BRIEF.md Q9(c)). Raydium's licence page asks for visible
+   attribution to "Raydium documentation" with a link back to
+   docs.raydium.io. Proposed text:
+     "Raydium documentation (https://docs.raydium.io), made available
+     under Creative Commons Attribution 4.0 (CC-BY-4.0,
+     https://creativecommons.org/licenses/by/4.0/). Files kept byte for
+     byte as at raydium-io/raydium-docs-v1 commit 36823847."]
+
+Raydium upgrade notice (raydium-io/raydium-docs, commit 09d705ff)
+  Path:    phase-a/launchpad/research/public-docs/raydium-upgrade-notice.txt
+  Licence: unknown (no licence file upstream; not verified). Raydium's
+           CC-BY statement names "This documentation set", not this
+           repository.
+  [LEGAL: LEGAL-BRIEF.md Q9(a).]
+
+Meteora documentation source file (MeteoraAg/docs, commit c4cf8143,
+the source of docs.meteora.ag)
+  Path:    phase-a/launchpad/research/public-docs/meteora-config-source.txt
+  Licence: Restricted by the Meteora Terms of Service (no licence file
+           upstream). The Terms of Service in the same repository give no
+           right to "reproduce, distribute, or otherwise commercialise any
+           elements of the Materials without our prior written consent".
+           This is separate from the Meteora program licences above.
+  [LEGAL: LEGAL-BRIEF.md Q9(d); keep, remove or obtain written consent.]
+
+Solana documentation source files (solana-foundation/solana-com,
+commit 82302aeb)
+  Path:    phase-a/launchpad/research/public-docs/solana-authority-source.txt
+           phase-a/launchpad/research/public-docs/solana-transactions-index-source.txt
+  Licence: GPL-3.0 (copyleft). LICENSE at the pinned commit is the GNU GPL
+           v3; the GPL text is not kept beside the two files.
+  [LEGAL: LEGAL-BRIEF.md Q9(e); add the GPL-3.0 text if required.]
 
 dockview (dockview/dockview, commit c26490bf)
   Path:    docs/bark/workstreams/2026-10-26-ps10/reuse/dockview-c26490bf/source/
