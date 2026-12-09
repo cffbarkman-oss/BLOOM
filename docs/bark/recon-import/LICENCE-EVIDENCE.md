@@ -1,0 +1,151 @@
+# Licence evidence for the retained excerpts (O7, B9)
+
+| | |
+| --- | --- |
+| Queue item | `licence-evidence-record` (docs only) |
+| Re-check date | 9 Dec 2026, run 12:41–12:44 UTC (13:41–13:44 Europe/Stockholm) |
+| Source report | `res-licence-evidence-gaps` (9 Dec 2026, 01:10–01:45 UTC), section 1. Its table is re-checked here. |
+| Owner basis | 9 Dec 2026 O7 (licence gate and "retained, not shipped" register: unknowns fail). 8 Dec evening B9 (legal answers gate public release, not the import). 6 Dec #6, #10, #11. |
+| Retained bytes | Not changed. Every retained file was compared with upstream and with its stored hash. |
+| Review kind | Mechanical re-check plus same-model (Claude) review. **Not an audit and not legal advice.** Nothing here clears a licence for real funds, for public release, or for the import. |
+
+## 0. Status key
+
+Unknown, unavailable and checked are different states. Missing evidence is never read as safety.
+
+| Status | Meaning |
+| --- | --- |
+| **Matches upstream** | The retained bytes equal the upstream file at the pinned commit (sha256 and git blob sha1). |
+| **Unknown** | No licence grant found upstream. Not "safe". Legal decides (B9). |
+| **Declared** | A licence is named only in a manifest or package file, with no licence text upstream. |
+| **Restricted** | Upstream terms limit reuse. Whether the terms reach the copy is for legal. |
+| **Conflicting** | Two upstream statements disagree. |
+| **Reconstruction** | Not official source. Rebuilt from observed binaries. |
+| **Unavailable** | Upstream returns 404 today, so the bytes cannot be compared with upstream. |
+
+## 1. Evidence table (one row per retained group)
+
+Paths start at `phase-a/launchpad/research/` unless they are shown in full. Read date for every URL: 2026-12-09.
+
+| # | Retained path | Files | Upstream (pin) | Licence found upstream (9 Dec) | Bytes vs upstream (9 Dec) | Status (9 Dec) | Change since the 9 Dec 01:10 report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A | `sources/raydium-io__raydium-idl/` | 3 | `raydium-io/raydium-idl` @ `e7e0c96f` (HEAD = pin; last commit 2026-05-18) | None. API `license: null`. `LICENSE` is 404 at the pin and at `master`. | 3/3 match | **Unknown** (no grant found) | None |
+| A′ | copy of `raydium_cpmm/raydium_cp_swap.json.txt` in `raydium-io/raydium-docs-v1` | 1 of A | docs-v1 HEAD `2d040c47` (`main`), `public/idl/cpmm/2026-05-07/raydium_cp_swap.json` | See row E. The copy is byte-identical: sha256 `1202f6dc…`, git blob `923d272a`. | Identical | **Partial**: the same bytes are also published under docs-v1 terms (row E) | None. The launchpad IDL has no identical copy. This was **not re-checked today**. |
+| B | `sources/raydium-io__raydium-sdk-V2-demo/` | 8 | `raydium-io/raydium-sdk-V2-demo` @ `003d9045` (HEAD `e033dd14`, 2026-11-25) | `package.json` says `"license": "GPL-3.0"` (line 5) at the pin and at `master`. `LICENSE` is 404 at the pin and at `master`. API `license: null`. | 8/8 match | **Declared** GPL-3.0; no licence text upstream | `master` `package.json` differs from the pin only in the `raydium-sdk-v2` dependency version (`0.2.70-alpha` to `0.2.87-alpha`). The licence line is unchanged. The retained bytes are unchanged. |
+| C | `sources/pump-fun__pump-public-docs/` | 3 | `pump-fun/pump-public-docs` @ `639b87fb` (HEAD `e244b35b`, 2026-11-27) | None. API `license: null`. `LICENSE` is 404 at the pin and at `main`. | 3/3 match | **Unknown** | None |
+| D | `docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/source/` (repo path, not under `phase-a/`) | 7 | `lalalune/pumpfun-source` @ `507ac062` | Kept `LICENSE.txt`: MIT, "Copyright (c) 2026 Shaw". Upstream: API 404, GitHub page 404, raw `LICENSE` 404 at the pin. Wayback snapshot 2026-11-01 (HTTP 200) shows "MIT License" and "Reverse engineering the pump.fun smart contracts". | All 7 kept files match `EVIDENCE.json` (sha256 and git blob, recomputed). Upstream **unavailable**, so not compared. | **Reconstruction** (kept `README` says: "reconstructed", "None of the four core programs is byte-identical to its deployed binary"). Upstream **unavailable** (404). | None. The repo is still 404. |
+| E | `public-docs/` (14 Raydium files) | 14 | `raydium-io/raydium-docs-v1` @ `36823847` (pin). HEAD is `2d040c47` (`main`, 2026-12-04). | `LICENSE`: MIT, "Copyright (c) 2023 Mintlify" (sha256 `25b2b8ff…`, 1,064 bytes; same at the pin and at HEAD). `resources/license.mdx`: "made available under **Creative Commons Attribution 4.0**", with attribution to "Raydium documentation" (sha256 `d84e12ef…`, 7,882 bytes; same at the pin and at HEAD). Live `docs.raydium.io/resources/license` returns 200 with the same CC-BY-4.0 text. | 14/14 match | **Conflicting**: MIT in `LICENSE`, CC-BY-4.0 on the licence page. CC-BY needs attribution; BLOOM keeps none. | None for the licence files. HEAD has moved past the pin, but the retained files are unchanged. |
+| F | `public-docs/raydium-upgrade-notice.txt` | 1 | `raydium-io/raydium-docs` @ `09d705ff` (HEAD = pin) | None. API `license: null`. `LICENSE` is 404 at the pin. | match | **Unknown** | None |
+| G | `public-docs/meteora-config-source.txt` | 1 | `MeteoraAg/docs` @ `c4cf8143` | No licence file: `LICENSE` is 404 at the pin and at `main`. `resources/legal/terms-of-service.mdx` (62,673 bytes, sha256 `cd760245…`, identical at the pin and at HEAD): line 10 defines "Site" to include meteora.ag "and each of their subdomains". Line 84 says there is no right to "reproduce, distribute … any elements of the Materials without our prior written consent". The report calls this clause §5.1(b); that heading was not re-checked. | match | **Restricted** by Meteora ToS. Whether the ToS reaches a GitHub copy is for legal. | `MeteoraAg/docs` `main` moved to `6610a64d` (committed 2026-12-09 05:56 UTC). The pinned file is unchanged, and the ToS file is identical at HEAD. |
+| H | `public-docs/solana-authority-source.txt`, `public-docs/solana-transactions-index-source.txt` | 2 | `solana-foundation/solana-com` @ `82302aeb` | `LICENSE` at the pin: GNU GPL v3, 674 lines (34,888 bytes, sha256 `f817886e…`). API `spdx_id: GPL-3.0`. The same `LICENSE` is at HEAD. | 2/2 match | **GPL-3.0** (copyleft). The GPL text is not kept beside the files. | `main` moved to `80677a92` (committed 2026-12-09 11:53 UTC). The pinned files are unchanged, and `LICENSE` at HEAD is identical. The Solana docs files at HEAD were not checked. |
+
+Total: 39 files. The 32 files in A–C and E–H were compared with upstream. The 7 files in D were compared only with `EVIDENCE.json`.
+
+## 2. Per-file evidence
+
+Each row is one retained file. Paths are relative to `phase-a/launchpad/research/`. "Upstream" is the repository, the pinned commit and the path in it. HTTP, bytes, sha256 and git blob are from the 9 Dec 2026 fetch. **Match** means the upstream sha256 equals the retained file and the stored hash, and the git blob sha1 equals the stored blob. All 32 rows match.
+
+| # | Retained file | Upstream at pin | HTTP | Bytes | sha256 (12) | git blob (8) | Match |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `sources/raydium-io__raydium-sdk-V2-demo/README.md.txt` | `raydium-io/raydium-sdk-V2-demo@003d9045:README.md` | 200 | 3,548 | `15b8fd894327` | `566cda8f` | yes |
+| 2 | `sources/raydium-io__raydium-sdk-V2-demo/package.json.txt` | `raydium-io/raydium-sdk-V2-demo@003d9045:package.json` | 200 | 861 | `23f933cd4eae` | `e6f18429` | yes |
+| 3 | `sources/raydium-io__raydium-sdk-V2-demo/src/launchpad/createMint.ts.txt` | `raydium-io/raydium-sdk-V2-demo@003d9045:src/launchpad/createMint.ts` | 200 | 3,395 | `632b9eb44ef0` | `6afa2461` | yes |
+| 4 | `sources/raydium-io__raydium-sdk-V2-demo/src/launchpad/createPlatform.ts.txt` | `raydium-io/raydium-sdk-V2-demo@003d9045:src/launchpad/createPlatform.ts` | 200 | 2,429 | `16d4214e7025` | `d5232c0d` | yes |
+| 5 | `sources/raydium-io__raydium-sdk-V2-demo/src/launchpad/updatePlatform.ts.txt` | `raydium-io/raydium-sdk-V2-demo@003d9045:src/launchpad/updatePlatform.ts` | 200 | 1,954 | `3b25b9fecd02` | `ca2df849` | yes |
+| 6 | `sources/raydium-io__raydium-sdk-V2-demo/src/cpmm/createCpmmPool.ts.txt` | `raydium-io/raydium-sdk-V2-demo@003d9045:src/cpmm/createCpmmPool.ts` | 200 | 2,809 | `7f1d72e51bb3` | `20f649d7` | yes |
+| 7 | `sources/raydium-io__raydium-sdk-V2-demo/src/cpmm/lockLiquidity.ts.txt` | `raydium-io/raydium-sdk-V2-demo@003d9045:src/cpmm/lockLiquidity.ts` | 200 | 1,845 | `27ec30803cfb` | `c273eb52` | yes |
+| 8 | `sources/raydium-io__raydium-sdk-V2-demo/src/cpmm/harvestLockLiquidity.ts.txt` | `raydium-io/raydium-sdk-V2-demo@003d9045:src/cpmm/harvestLockLiquidity.ts` | 200 | 1,996 | `04c74d03763a` | `08620cfa` | yes |
+| 9 | `sources/raydium-io__raydium-idl/README.md.txt` | `raydium-io/raydium-idl@e7e0c96f:README.md` | 200 | 13 | `03db12dbcd53` | `7a7d3a3a` | yes |
+| 10 | `sources/raydium-io__raydium-idl/raydium_launchpad/raydium_launchpad.json.txt` | `raydium-io/raydium-idl@e7e0c96f:raydium_launchpad/raydium_launchpad.json` | 200 | 147,065 | `963189409945` | `70186e3f` | yes |
+| 11 | `sources/raydium-io__raydium-idl/raydium_cpmm/raydium_cp_swap.json.txt` | `raydium-io/raydium-idl@e7e0c96f:raydium_cpmm/raydium_cp_swap.json` | 200 | 70,908 | `1202f6dc8e1c` | `923d272a` | yes |
+| 12 | `sources/pump-fun__pump-public-docs/README.md.txt` | `pump-fun/pump-public-docs@639b87fb:README.md` | 200 | 12,216 | `04ea2475df06` | `9f64c440` | yes |
+| 13 | `sources/pump-fun__pump-public-docs/docs/instructions/COIN_CREATION.md.txt` | `pump-fun/pump-public-docs@639b87fb:docs/instructions/COIN_CREATION.md` | 200 | 13,585 | `14b280f4374c` | `ed6e3ae7` | yes |
+| 14 | `sources/pump-fun__pump-public-docs/docs/PUMP_PROGRAM_README.md.txt` | `pump-fun/pump-public-docs@639b87fb:docs/PUMP_PROGRAM_README.md` | 200 | 9,668 | `ce6c84112e9e` | `cdd6e674` | yes |
+| 15 | `public-docs/raydium-en-global.txt` | `raydium-io/raydium-docs-v1@36823847:products/launchlab/global-config.mdx` | 200 | 14,135 | `87140be11a7e` | `4766c8bd` | yes |
+| 16 | `public-docs/raydium-en-platform.txt` | `raydium-io/raydium-docs-v1@36823847:products/launchlab/platform-config.mdx` | 200 | 21,828 | `6a304914d855` | `723df4cf` | yes |
+| 17 | `public-docs/raydium-en-addresses.txt` | `raydium-io/raydium-docs-v1@36823847:reference/program-addresses.mdx` | 200 | 21,150 | `1e9209a1af04` | `23e2cff9` | yes |
+| 18 | `public-docs/meteora-config-source.txt` | `MeteoraAg/docs@c4cf8143:core-products/dbc/launch-configurations.mdx` | 200 | 6,492 | `cc4fa5120351` | `3d5ea485` | yes |
+| 19 | `public-docs/solana-authority-source.txt` | `solana-foundation/solana-com@82302aeb:apps/docs/content/docs/en/tokens/basics/set-authority.mdx` | 200 | 23,862 | `4d2f0eaf9691` | `31c27485` | yes |
+| 20 | `public-docs/raydium-cpmm-overview-source.txt` | `raydium-io/raydium-docs-v1@36823847:products/cpmm/overview.mdx` | 200 | 8,000 | `d1b49081b839` | `5df11e29` | yes |
+| 21 | `public-docs/raydium-launchlab-overview-source.txt` | `raydium-io/raydium-docs-v1@36823847:products/launchlab/overview.mdx` | 200 | 10,482 | `7a1392cdf10c` | `eed9d4f4` | yes |
+| 22 | `public-docs/raydium-cpmm-ui-flow.txt` | `raydium-io/raydium-docs-v1@36823847:user-flows/create-cpmm-pool.mdx` | 200 | 3,970 | `09d787a1d2e5` | `5e6c8313` | yes |
+| 23 | `public-docs/raydium-upgrade-notice.txt` | `raydium-io/raydium-docs@09d705ff:public/launchpad_creator_fee_upgrade/raydium_launchpad_creator_fee_upgrade.md` | 200 | 8,705 | `d3e0fde757ae` | `e00d9a69` | yes |
+| 24 | `public-docs/solana-transactions-index-source.txt` | `solana-foundation/solana-com@82302aeb:apps/docs/content/docs/en/core/transactions/index.mdx` | 200 | 4,727 | `cf6bdb35070c` | `9685097f` | yes |
+| 25 | `public-docs/raydium-instructions.txt` | `raydium-io/raydium-docs-v1@36823847:products/launchlab/instructions.mdx` | 200 | 42,248 | `d73ccd21ebff` | `896f30ec` | yes |
+| 26 | `public-docs/raydium-lp-fee-distribution.txt` | `raydium-io/raydium-docs-v1@36823847:products/launchlab/tips-and-gotchas/lp-fee-distribution.mdx` | 200 | 3,083 | `1692f533a156` | `5c9d5923` | yes |
+| 27 | `public-docs/raydium-burn-and-earn.txt` | `raydium-io/raydium-docs-v1@36823847:user-flows/burn-and-earn.mdx` | 200 | 5,848 | `412edcbaf9cd` | `49922f81` | yes |
+| 28 | `public-docs/raydium-launch-token-launchlab.txt` | `raydium-io/raydium-docs-v1@36823847:user-flows/launch-token-launchlab.mdx` | 200 | 14,185 | `bf4fca672d3c` | `344885dc` | yes |
+| 29 | `public-docs/raydium-fees.txt` | `raydium-io/raydium-docs-v1@36823847:products/cpmm/fees.mdx` | 200 | 23,305 | `a25c17263c2e` | `655375fa` | yes |
+| 30 | `public-docs/raydium-creator-fees.txt` | `raydium-io/raydium-docs-v1@36823847:products/launchlab/creator-fees.mdx` | 200 | 4,165 | `3e9c7e4eeafb` | `e238180c` | yes |
+| 31 | `public-docs/raydium-bonding-curve.txt` | `raydium-io/raydium-docs-v1@36823847:products/launchlab/bonding-curve.mdx` | 200 | 9,402 | `a9f39d43fbbf` | `4a88d17f` | yes |
+| 32 | `public-docs/raydium-2026-09-09-launchlab-anchor-1-and-excess-lamports.txt` | `raydium-io/raydium-docs-v1@36823847:reference/changelog/2026-09-09-launchlab-anchor-1-and-excess-lamports.mdx` | 200 | 13,554 | `8fe602aa9898` | `426a54b4` | yes |
+
+The 7 pump reconstruction files (group D) are under `docs/bark/workstreams/2026-10-26-ps10/reuse/pump-507ac062/source/`. Upstream is unavailable, so they were checked only against `EVIDENCE.json`. All 7 match, with the sha256 and the git blob recomputed on 9 Dec 2026.
+
+| # | Kept file (under `…/pump-507ac062/source/`) | sha256 in `EVIDENCE.json` (12) | Recomputed sha256 (12) | Recomputed git blob (8) | Match |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `source/LICENSE.txt` | `ba51a7cc2714` | `ba51a7cc2714` | `aa34737e` | yes |
+| 2 | `source/README.md.txt` | `7be05b527d11` | `7be05b527d11` | `2292ea80` | yes |
+| 3 | `source/SECURITY.md.txt` | `ebf6f9012274` | `ebf6f9012274` | `29ad4955` | yes |
+| 4 | `source/programs/pump/src/creator_migration.rs.txt` | `d4dda2ba7cdb` | `d4dda2ba7cdb` | `2efcdb72` | yes |
+| 5 | `source/programs/pump/src/collect_v2.rs.txt` | `2915dc08ced5` | `2915dc08ced5` | `43461bc5` | yes |
+| 6 | `source/programs/pump-amm/src/transfer_creator.rs.txt` | `20082ba3faf0` | `20082ba3faf0` | `7262e4a3` | yes |
+| 7 | `source/programs/pump/src/holder_distribution.rs.txt` | `29ac5561bc59` | `29ac5561bc59` | `72214437` | yes |
+
+## 3. Licence and terms texts (re-read 9 Dec 2026)
+
+| Item | URL (pin or HEAD) | Result | Key text or identity |
+| --- | --- | --- | --- |
+| raydium-idl licence | `raw.githubusercontent.com/raydium-io/raydium-idl/{e7e0c96f, master}/LICENSE` | 404, 404 | None |
+| sdk-V2-demo licence | `…/raydium-sdk-V2-demo/{003d9045, master}/LICENSE` | 404, 404 | None |
+| sdk-V2-demo package | `…/raydium-sdk-V2-demo/{003d9045, master}/package.json` | 200, 200 | line 5: `"license": "GPL-3.0"` (same at both) |
+| Raydium licence page (live) | `https://docs.raydium.io/resources/license` | 200 | Table row names `@raydium-io/raydium-sdk-v2`, GPL-3.0, "raydium-sdk-V2-demo (sample integrations)", "See repo LICENSE". The page also states CC-BY-4.0. |
+| pump-public-docs licence | `…/pump-public-docs/{639b87fb, main}/LICENSE` | 404, 404 | None |
+| raydium-docs licence | `…/raydium-docs/09d705ff/LICENSE` | 404 | None |
+| docs-v1 licence | `…/raydium-docs-v1/{36823847, 2d040c47}/LICENSE` | 200, 200 | MIT, "Copyright (c) 2023 Mintlify" (sha256 `25b2b8ff…`, same at both) |
+| docs-v1 licence page | `…/raydium-docs-v1/{36823847, 2d040c47}/resources/license.mdx` | 200, 200 | "made available under Creative Commons Attribution 4.0" (sha256 `d84e12ef…`, same at both) |
+| MeteoraAg/docs licence | `…/MeteoraAg/docs/{c4cf8143, main}/LICENSE` | 404, 404 | None |
+| Meteora ToS | `…/MeteoraAg/docs/{c4cf8143, main}/resources/legal/terms-of-service.mdx` | 200, 200 | Identical at both (sha256 `cd760245…`). Line 10: "Site" includes "each of their subdomains". Line 84: no reproduction or distribution "without our prior written consent". |
+| solana-com licence | `…/solana-com/{82302aeb, 80677a92}/LICENSE` | 200, 200 | GNU GPL v3 (674 lines, sha256 `f817886e…`, same at both) |
+| pumpfun-source licence | `…/lalalune/pumpfun-source/507ac062/LICENSE`; repo API; GitHub page | 404; 404; 404 | Repo is gone. API and page both 404. |
+| Wayback snapshot | `http://web.archive.org/web/20261101041035/https://github.com/lalalune/pumpfun-source` | 200 (HTML, 282,487 bytes) | Text includes "MIT License" and "Reverse engineering the pump.fun smart contracts". This is archive evidence only. Bytes of the repo are not kept. |
+| npm package | `registry.npmjs.org/@raydium-io/raydium-sdk-v2/latest` | 200 | version `0.2.88-alpha`, license `GPL-3.0` |
+| pump-fun org | `api.github.com/orgs/pump-fun/repos` | 200 | Five public repos, by name: pump-public-docs, transfer-hook-authority, react-native-pager-view, pump-segments-sdk, pump-fun-skills. Contents of the four other than pump-public-docs were **not read**. |
+
+## 4. Repo HEAD changes since the 9 Dec report
+
+- `MeteoraAg/docs` `main` moved to `6610a64d` (committed 2026-12-09 05:56 UTC). The pinned file is unchanged. The ToS file is byte-identical at HEAD.
+- `solana-foundation/solana-com` `main` moved to `80677a92` (committed 2026-12-09 11:53 UTC). The pinned files are unchanged. `LICENSE` at HEAD is identical to the pin.
+- No change since the report: `raydium-idl` (HEAD `e7e0c96f`), `raydium-sdk-V2-demo` (HEAD `e033dd14`), `pump-public-docs` (HEAD `e244b35b`), `raydium-docs` (HEAD `09d705ff`, pushed 2026-10-14), `docs-v1` (HEAD `2d040c47`, pushed 2026-12-04, before the report), `lalalune/pumpfun-source` (still 404), the live licence page (200), and npm `latest` (`0.2.88-alpha`, GPL-3.0).
+- No status changed. No retained byte changed. Every hash, size and licence statement in the report matched in the cases that were re-checked.
+
+## 5. Archive reference for the removed pump repository
+
+`http://web.archive.org/web/20261101041035/https://github.com/lalalune/pumpfun-source`
+
+Re-checked 9 Dec 2026 (HTTP 200). It is a dated snapshot, not a copy of the repository. It shows the MIT licence and the description "Reverse engineering the pump.fun smart contracts". The MIT notice in the kept copy names its author ("Copyright (c) 2026 Shaw"), not pump.fun.
+
+## 6. What stays unverified
+
+Each item below is open. Legal decides the licence questions (B9). Nothing here is a finding that a licence is safe.
+
+1. Whether "no licence file" means all rights reserved for raydium-idl, sdk-V2-demo, pump-public-docs, raydium-docs (upgrade notice) and MeteoraAg/docs (groups A, B, C, F, G). Not verified; legal's question.
+2. Whether a `"license": "GPL-3.0"` line in `package.json` is enough without a `LICENSE` file (group B). Not verified.
+3. Whether Meteora's ToS binds a copy taken from the public GitHub docs repo (group G). Not verified.
+4. Whether the MIT grant in `lalalune/pumpfun-source` covers code that reproduces pump.fun program behaviour (group D; report question 8). Not verified.
+5. Why `lalalune/pumpfun-source` became unavailable. Not verified; no contact made.
+6. Whether CC-BY-4.0 attribution is required for the 14 docs-v1 files, and which of the two docs-v1 licences governs (group E). Not verified.
+7. Whether docs-v1 IDL JSON counts as "documentation" under the CC-BY-4.0 page (row A′). Not verified.
+8. The launchpad IDL (`raydium_launchpad.json`) has no identical copy in docs-v1. The report says two docs-v1 versions differ. **Not re-checked today.**
+9. Which licence the demo carries. The Raydium licence page's row for the demo says "See repo LICENSE" and names GPL-3.0 for the SDK. The demo repo has no `LICENSE` file at the pin or at HEAD. Not verified.
+10. pump.fun site terms. **Not read.**
+11. Solana docs at HEAD (`80677a92`). Only the pinned files were compared.
+12. The four other public `pump-fun` repos. Names only; contents not read.
+13. The live Raydium licence page was checked for status and licence text only. It is not a captured copy of the site.
+14. Whether any site terms apply to the Raydium, Solana or Meteora pages. The report's finding 7 says the 18 "web doc captures" are GitHub source files, so only repo licences and the Meteora ToS (item 3) were checked.
+
+## 7. What this file does not do
+
+- It does not change any retained file, any fee code, any gate or any register. The O7 "retained, not shipped" register is a separate item.
+- It does not clear anything for the import, public release, mainnet or real funds. Charlie decides the import (I6 and I10). Legal's answers gate public release (B9).
+- It does not use any key, sign-up, wallet or spend. The checks used public raw GitHub files, the unauthenticated GitHub API, the live docs site, the npm registry and the Wayback Machine.
