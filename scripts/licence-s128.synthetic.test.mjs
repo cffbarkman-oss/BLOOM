@@ -260,7 +260,7 @@ test("combined tree: a GNU source-file header is a licence notice", t => {
 });
 
 test("combined tree: a licence declared only in a copied package manifest is a licence notice", t => {
-  // BLOOM's raydium-sdk-V2-demo shape: a package.json copy declaring GPL-3.0,
+  // BLOOM's Raydium SDK V2 demo shape: a package.json copy declaring GPL-3.0,
   // source excerpts, and no licence text.
   const demo = "research/sources/synthetic-sdk-demo/";
   for (const [path, value] of [
@@ -327,7 +327,7 @@ function bloomShape(f) {
   text(f, "requirements-bark-control-app.txt", "synthetic-crypto==1.0.0 \\\n    --hash=sha256:" + digest(0x2b) + "\n");
   text(f, "phase-a/launchpad/research/sources/synthetic-sdk/LICENSE.txt", GPL_TEXT);
   text(f, "phase-a/launchpad/research/sources/synthetic-sdk/package.json.txt", "{}\n");
-  // raydium-sdk-V2-demo: a manifest copy declaring GPL-3.0, no licence text.
+  // The Raydium SDK V2 demo folder: a manifest copy declaring GPL-3.0, no licence text.
   text(f, "phase-a/launchpad/research/sources/synthetic-sdk-demo/package.json.txt", "{\n  \"name\": \"synthetic-demo\",\n  \"license\": \"GPL-3.0\"\n}\n");
   text(f, "phase-a/launchpad/research/sources/synthetic-sdk-demo/src/index.ts.txt", "export const synthetic = 1;\n");
   text(f, "phase-a/launchpad/holder-comparison/source-excerpts/squads/LICENSE/1-661.txt", AGPL_TEXT);

@@ -240,7 +240,7 @@ const LICENCE_TEXT = [
 // a directory named like one (the excerpt form package.json/1-20.txt). Real
 // manifests are read as dependencies above; a copy is research material, and
 // one that declares a licence is a licence notice (the GPL-3.0 declaration in
-// BLOOM's raydium-sdk-V2-demo/package.json.txt carries no licence text).
+// BLOOM's Raydium SDK V2 demo package.json.txt copy carries no licence text).
 const MANIFEST_STEM = "(?:package\\.json|bower\\.json|composer\\.json|Cargo\\.toml|pyproject\\.toml|setup\\.cfg|setup\\.py|Pipfile|pom\\.xml|[^/]+\\.gemspec|[^/]+\\.nuspec)";
 const MANIFEST_DIR = new RegExp("^" + MANIFEST_STEM + "$", "i");
 const MANIFEST_COPY_NAME = new RegExp("^" + MANIFEST_STEM + "\\.[^/]+$", "i");
