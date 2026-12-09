@@ -254,11 +254,19 @@ When Bark has proved the attempt can no longer land **and** did not execute (the
 
 [rests on: 6 Dec #7; 8 Dec evening B2]
 
-When it did execute:
+When it executed successfully:
 
 > **This attempt went through.**
 > Here is your receipt: [receipt link].
 > Don't send it again.
+
+When it reached the network but failed (for example, the price moved past your slippage limit):
+
+> **This attempt reached the network but failed.**
+> Only the network fee was charged (devnet). Nothing else changed.
+> You can place a new order. You will review and confirm it again.
+
+[proposed by T3, not recovered]
 
 - **I16.** Expiry alone is never enough to show the second message. [rests on: 6 Dec #7]
 - **I17.** A new order always needs fresh consent with a full preview. [rests on: 6 Dec #7; VISION principles]
