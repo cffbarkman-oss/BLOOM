@@ -190,10 +190,23 @@ const ENV_FILE = /^\.env(?:\..*)?$|\.env$/;
 const ROOT_MANIFEST = /^(?:package\.json|package-lock\.json|(?:packages|apps)\/[^/]+\/package\.json)$/;
 const UNSUPPORTED_MANIFEST = new RegExp("^(?:npm-shrinkwrap\\.json|yarn\\.lock|pnpm-lock\\.yaml|pnpm-workspace\\.yaml|bun\\.lockb?|deno\\.lock"
   + "|Cargo\\.(?:toml|lock)|go\\.(?:mod|sum)|Gemfile(?:\\.lock)?|composer\\.(?:json|lock)|pyproject\\.toml|setup\\.(?:py|cfg)"
-  + "|Pipfile(?:\\.lock)?|poetry\\.lock|uv\\.lock|pdm\\.lock|requirements[^/]*\\.in)$", "i");
-// pip requirement and constraint files use lowercase names by convention;
-// upper-case prose such as LOCAL-BOUNDARY-REQUIREMENTS.txt is not one.
-const REQUIREMENTS = /^(?:(?:[a-z0-9_.-]*[-_.])?requirements|constraints)(?:[-_.][a-z0-9_.-]*)?\.txt$/;
+  + "|Pipfile(?:\\.[^/]*)?|poetry\\.lock|uv\\.lock|pdm\\.lock|[^/]*(?:requirements|constraints)[^/]*\\.in"
+  + "|environment(?:[-_.][^/]*)?\\.ya?ml|(?:[^/]*[-_.])?conda-lock(?:[-_.][^/]*)?\\.ya?ml)$", "i");
+// Lock files and requirement files pin installable dependencies. A register
+// entry may cover a bare package.json or pyproject.toml copied into a source
+// excerpt, but never one of these: they would hide a dependency's licence.
+const INSTALLABLE_LOCK = new RegExp("^(?:package-lock\\.json|npm-shrinkwrap\\.json|yarn\\.lock|pnpm-lock\\.yaml|bun\\.lockb?|deno\\.lock"
+  + "|Cargo\\.lock|go\\.sum|Gemfile\\.lock|composer\\.lock|Pipfile\\.lock|poetry\\.lock|uv\\.lock|pdm\\.lock"
+  + "|(?:[^/]*[-_.])?conda-lock(?:[-_.][^/]*)?\\.ya?ml)$", "i");
+// pip requirement and constraint files: any .txt whose name contains
+// "requirements" or "constraints" (any case), and every .txt or .in under a
+// requirements/ or constraints/ directory. Only all-upper-case prose with a
+// prefix, such as LOCAL-BOUNDARY-REQUIREMENTS.txt, is not one.
+const REQUIREMENTS_NAME = /^[^/]*(?:requirements|constraints)[^/]*\.txt$/i;
+const REQUIREMENTS_PROSE = /^[A-Z0-9]+(?:[-_][A-Z0-9]+)*[-_](?:REQUIREMENTS|CONSTRAINTS)\.txt$/;
+const REQUIREMENTS_DIR = /(?:^|\/)(?:requirements|constraints)\/(?:[^/]+\/)*[^/]+$/i;
+const isRequirements = (path, name) => !REQUIREMENTS_PROSE.test(name) && (REQUIREMENTS_NAME.test(name) || (REQUIREMENTS_DIR.test(path) && /\.txt$/i.test(name)));
+const isUnsupportedManifest = (path, name) => UNSUPPORTED_MANIFEST.test(name) || (REQUIREMENTS_DIR.test(path) && /\.in$/i.test(name));
 const PYTHON_LICENCE_DATA = /\.licences\.json$/;
 const ROOT_LICENCE = /^(?:LICEN[CS]E|COPYING)(?:\.(?:md|txt))?$/;
 // A path segment whose stem names a licence or notice (LICENSE, LICENCE.md,
@@ -205,6 +218,10 @@ const CODE_FILE = /\.(?:[cm]?[jt]sx?|c|h|rs|py|sh|go|css|html?)$/i;
 // never matches itself.
 const LICENCE_TEXT = [
   /GNU\s+(?:AFFERO\s+|LESSER\s+|LIBRARY\s+)?GENERAL\s+PUBLIC\s+LICENSE\s+Version\s+\d/,
+  // The per-file GNU source header ("... under the terms of the GNU General
+  // Public License as published by the Free Software Foundation ...").
+  /under\s+the\s+terms\s+of\s+the\s+GNU\s+(?:Affero\s+|Lesser\s+|Library\s+)?General\s+Public\s+License/i,
+  /GNU\s+(?:Affero\s+|Lesser\s+|Library\s+)?General\s+Public\s+License\s+as\s+published\s+by/i,
   /Apache\s+License\s+Version\s+2\.0,\s+January\s+2004/,
   /Licensed\s+under\s+the\s+Apache\s+License,\s+Version\s+2\.0/,
   /Permission\s+is\s+hereby\s+granted,\s+free\s+of\s+charge,\s+to\s+any\s+person/i,
@@ -525,14 +542,16 @@ export function inspectCombinedTree(root) {
     const entry = register.entries.find((row) => covers(row, path));
     if (entry !== undefined) {
       if (ROOT_MANIFEST.test(path) || path === RETAINED_REGISTER) registerIssues.push(RETAINED_REGISTER + ": entry " + entry.path + " covers " + path + ", which the gate must inspect");
-      else if (name === "package.json" || name === "package-lock.json" || UNSUPPORTED_MANIFEST.test(name) || REQUIREMENTS.test(name)) retainedManifests.push({ path, entry: entry.path });
+      else if (INSTALLABLE_LOCK.test(name) || isRequirements(path, name)) {
+        registerIssues.push(RETAINED_REGISTER + ": entry " + entry.path + " covers " + path + ", an installable lock or requirement file whose dependency licences the gate must inspect");
+      } else if (name === "package.json" || isUnsupportedManifest(path, name)) retainedManifests.push({ path, entry: entry.path });
       continue;
     }
     if (ROOT_MANIFEST.test(path)) continue;
     if (name === "package.json") nestedDirs.add(dir);
     else if (name === "package-lock.json") lockDirs.add(dir);
-    else if (UNSUPPORTED_MANIFEST.test(name)) dependencyIssues.push(path + ": unsupported package manifest or lock file; its licences cannot be read");
-    else if (REQUIREMENTS.test(name)) requirementFiles.push(path);
+    else if (isUnsupportedManifest(path, name)) dependencyIssues.push(path + ": unsupported package manifest or lock file; its licences cannot be read");
+    else if (isRequirements(path, name)) requirementFiles.push(path);
     else if (PYTHON_LICENCE_DATA.test(name)) licenceData.add(path);
     if (!namesLicence(path) && !carriesLicenceText(root, path)) continue;
     if (ROOT_LICENCE.test(path)) notices.push({ path, accounted: "first-party root licence" });
@@ -629,12 +648,15 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "The gate also reads every file of the tree (Git-tracked and untracked files Git does not ignore), not only the",
     "root workspace. Each package.json outside the root workspaces is a nested npm root and needs an allow-listed",
     "licence and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile",
-    "declarations only; installed copies of nested roots are not inspected). Each Python requirement file (lowercase",
-    "`requirements*.txt` or `constraints*.txt`) needs exact `name==version` pins with licence data in",
-    "`<file>.licences.json`; a pin without licence data fails closed. Other package",
-    "manifests and lock files (for example Cargo, Go, Ruby, Composer, Yarn, pnpm or pyproject) fail as unsupported.",
+    "declarations only; installed copies of nested roots are not inspected). Each Python requirement file (any",
+    "`.txt` whose name contains `requirements` or `constraints` in any case, and every `.txt` under a `requirements/`",
+    "or `constraints/` directory; only upper-case prose with a prefix such as `X-REQUIREMENTS.txt` is not one) needs",
+    "exact `name==version` pins with licence data in `<file>.licences.json`; a pin without licence data fails closed.",
+    "Other package manifests and lock files (for example Cargo, Go, Ruby, Composer, Yarn, pnpm, pyproject, Pipfile,",
+    "conda `environment.yml` or `conda-lock.yml`, and `.in` requirement sources) fail as unsupported.",
     "Every file that carries a licence text or notice (by its name, or by a phrase that only occurs in licence texts",
-    "and licence headers) must be the root licence, sit in a vendored NOTICE directory, or be listed in the",
+    "and licence headers, including the GNU per-file source header) must be the root licence, sit in a vendored",
+    "NOTICE directory, or be listed in the",
     "retained, not-shipped register `" + RETAINED_REGISTER + "`. Anything else fails. The frontier dependency",
     "register's needs-review findings still describe the root workspace only.", "",
     "### Nested npm roots", "",
@@ -653,11 +675,14 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "Third-party material kept for research or attribution and not shipped as a dependency. Only Charlie's merge",
     "changes `" + RETAINED_REGISTER + "`. An entry needs an existing path (a directory entry ends with `/` and",
     "covers everything below it), a named licence (unknown fails closed), an https source and a reason. Listing is",
-    "not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9).", "",
+    "not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9). An entry",
+    "that covers a root workspace manifest, this register, an installable lock file (npm, Yarn, pnpm, Cargo, Go,",
+    "Ruby, Composer, Pipfile, Poetry, uv, PDM, conda-lock) or a Python requirement file fails: those pin dependencies",
+    "whose licences the gate must inspect.", "",
     ...tableOrNone(["| Path | Licence | Source | Reason |", "| --- | --- | --- | --- |"],
       retained.map((row) => "| `" + cell(row.path) + "` | " + cell(row.licence) + " | " + cell(row.source) + " | " + cell(row.reason) + " |"),
       "The register is empty."),
-    "Package manifests and requirement files inside retained entries are not inspected as dependencies:", "",
+    "Bare package manifests (package.json, pyproject.toml and similar copies) inside retained entries are not inspected as dependencies:", "",
     ...tableOrNone(["| Manifest | Retained entry |", "| --- | --- |"],
       retainedManifests.map((row) => "| `" + cell(row.path) + "` | `" + cell(row.entry) + "` |"),
       "None."),

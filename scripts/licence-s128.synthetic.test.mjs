@@ -228,6 +228,59 @@ test("combined tree: a Python pin without licence data fails closed", t => {
   assert.throws(() => licences.checkLicences(f.root), /1 unsupported requirement line/);
 });
 
+test("combined tree: Python requirement discovery does not depend on one file-name style", t => {
+  // Read as requirement files: a pin without licence data fails closed.
+  for (const path of ["requirements/base.txt", "py/constraints/prod.txt", "Requirements.txt", "tools/Dev-Requirements.txt", "REQUIREMENTS.txt"]) {
+    const f = fixture(t);
+    text(f, path, "synthetic-crypto==1.0.0\n");
+    assert.throws(() => licences.checkLicences(f.root), new RegExp(path.replace(/[.]/g, "\\.") + ": synthetic-crypto==1\\.0\\.0 has no licence data"), path);
+  }
+  // Formats the gate cannot read fail as unsupported.
+  for (const path of ["dev-requirements.in", "requirements/base.in", "Constraints.in", "environment.yml", "env/environment-dev.yaml", "conda-lock.yml", "Pipfile", "Pipfile.lock"]) {
+    const f = fixture(t);
+    text(f, path, "synthetic\n");
+    assert.throws(() => licences.checkLicences(f.root), new RegExp(path.replace(/[.]/g, "\\.") + ": unsupported package manifest"), path);
+  }
+  // Upper-case prose with a prefix (BLOOM's LOCAL-BOUNDARY-REQUIREMENTS.txt) is not a requirement file.
+  const f = fixture(t);
+  text(f, "docs/trial/LOCAL-BOUNDARY-REQUIREMENTS.txt", "The boundary must hold.\n");
+  assert.doesNotThrow(() => licences.checkLicences(f.root));
+});
+
+test("combined tree: a GNU source-file header is a licence notice", t => {
+  const header = "# Synthetic module\n# This program is free software: you can redistribute it and/or modify\n# it " + words("under", "the", "terms", "of", "the", "GNU", "Affero", "General", "Public", "License") + " as\n# published by the Free Software Foundation.\n";
+  const lesser = "// " + words("GNU", "Lesser", "General", "Public", "License", "as", "published", "by") + " the Free Software Foundation.\n";
+  for (const [path, value] of [["research/excerpts/synthetic.py", header], ["research/excerpts/synthetic.rs.txt", header], ["research/excerpts/lib.c", lesser]]) {
+    const f = fixture(t);
+    text(f, path, value);
+    assert.throws(() => licences.checkLicences(f.root), new RegExp(path.replace(/[.]/g, "\\.") + ": licence text or notice outside a shipped dependency"), path);
+    register(f, [retained(path, "AGPL-3.0-only")]);
+    assert.doesNotThrow(() => licences.checkLicences(f.root), path);
+  }
+});
+
+test("combined tree: a register entry never covers an installable lock or requirement file", t => {
+  // A registered directory holding a nested npm root with a GPL dependency.
+  const f = fixture(t);
+  nestedRoot(f, "phase-x", { licence: null, depLicence: "GPL-3.0-only" });
+  register(f, [retained("phase-x/", "MIT")]);
+  assert.throws(() => licences.checkLicences(f.root), /entry phase-x\/ covers phase-x\/package-lock\.json, an installable lock or requirement file/);
+  assert.throws(() => licences.combinedDependencies(f.root), /covers phase-x\/package-lock\.json/);
+  // Other lock formats and requirement files, by directory or by file entry.
+  for (const [path, entry] of [["research/x/Cargo.lock", "research/"], ["research/x/yarn.lock", "research/"], ["research/requirements/base.txt", "research/"], ["research/x/dev-requirements.txt", "research/x/dev-requirements.txt"]]) {
+    const g = fixture(t);
+    text(g, path, "synthetic\n");
+    register(g, [retained(entry, "MIT")]);
+    assert.throws(() => licences.checkLicences(g.root), new RegExp("covers " + path.replace(/[.]/g, "\\.") + ", an installable lock"), path);
+  }
+  // A bare package.json or pyproject.toml copy inside a source excerpt stays allowed.
+  const h = fixture(t);
+  h.write("research/x/package.json", { name: "synthetic", version: "1.0.0" });
+  text(h, "research/x/pyproject.toml", "[project]\n");
+  register(h, [retained("research/", "MIT")]);
+  assert.deepEqual(licences.checkLicences(h.root).retainedManifests.map(row => row.path), ["research/x/package.json", "research/x/pyproject.toml"]);
+});
+
 test("combined tree: Git-ignored files are outside the tree, tracked ones are inside", t => {
   const f = fixture(t);
   text(f, ".gitignore", "node_modules/\nscratch/\n");
@@ -304,7 +357,8 @@ test("combined tree: the BLOOM import shape fails until every item is declared o
   const extra = licences.combinedDependencies(f.root);
   assert.deepEqual(extra.nested.map(row => row.dir), ["engineering/ae-pilot", "phase-a"]);
   assert.deepEqual(extra.python.map(row => row.name), ["synthetic-crypto"]);
-  // A retained entry may never hide a shipped nested root's licence.
+  // A nested root outside the register keeps its dependency licences checked
+  // (inside the register its lock fails: see the installable-lock test).
   nestedRoot(f, "phase-a", { name: "synthetic-phase-a", depLicence: "GPL-3.0-only" });
   assert.throws(() => licences.combinedDependencies(f.root), /phase-a\/node_modules\/synthetic-tool lockfile licence: GPL-3\.0-only/);
 });

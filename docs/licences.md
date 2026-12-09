@@ -117,12 +117,15 @@ provenance; no SDK or programme implementation is thereby licensed for import.
 The gate also reads every file of the tree (Git-tracked and untracked files Git does not ignore), not only the
 root workspace. Each package.json outside the root workspaces is a nested npm root and needs an allow-listed
 licence and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile
-declarations only; installed copies of nested roots are not inspected). Each Python requirement file (lowercase
-`requirements*.txt` or `constraints*.txt`) needs exact `name==version` pins with licence data in
-`<file>.licences.json`; a pin without licence data fails closed. Other package
-manifests and lock files (for example Cargo, Go, Ruby, Composer, Yarn, pnpm or pyproject) fail as unsupported.
+declarations only; installed copies of nested roots are not inspected). Each Python requirement file (any
+`.txt` whose name contains `requirements` or `constraints` in any case, and every `.txt` under a `requirements/`
+or `constraints/` directory; only upper-case prose with a prefix such as `X-REQUIREMENTS.txt` is not one) needs
+exact `name==version` pins with licence data in `<file>.licences.json`; a pin without licence data fails closed.
+Other package manifests and lock files (for example Cargo, Go, Ruby, Composer, Yarn, pnpm, pyproject, Pipfile,
+conda `environment.yml` or `conda-lock.yml`, and `.in` requirement sources) fail as unsupported.
 Every file that carries a licence text or notice (by its name, or by a phrase that only occurs in licence texts
-and licence headers) must be the root licence, sit in a vendored NOTICE directory, or be listed in the
+and licence headers, including the GNU per-file source header) must be the root licence, sit in a vendored
+NOTICE directory, or be listed in the
 retained, not-shipped register `docs/licences-retained.json`. Anything else fails. The frontier dependency
 register's needs-review findings still describe the root workspace only.
 
@@ -149,12 +152,15 @@ No Python requirement files.
 Third-party material kept for research or attribution and not shipped as a dependency. Only Charlie's merge
 changes `docs/licences-retained.json`. An entry needs an existing path (a directory entry ends with `/` and
 covers everything below it), a named licence (unknown fails closed), an https source and a reason. Listing is
-not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9).
+not a licence clearance: legal answers decide which retained items may stay (owner picks O7 and B9). An entry
+that covers a root workspace manifest, this register, an installable lock file (npm, Yarn, pnpm, Cargo, Go,
+Ruby, Composer, Pipfile, Poetry, uv, PDM, conda-lock) or a Python requirement file fails: those pin dependencies
+whose licences the gate must inspect.
 
 | Path | Licence | Source | Reason |
 | --- | --- | --- | --- |
 | `packages/frontier-solana/LICENSE.raydium-docs-v1` | MIT | https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/LICENSE | Licence notice kept next to the frontier decoder whose instruction layouts come from the raydium-docs-v1 IDLs (packages/frontier-solana/src/instruction-data.ts); the IDL files themselves are vendored with a NOTICE record under packages/venues/idl. Same text as packages/venues/idl/LICENSE.raydium-docs-v1. |
 
-Package manifests and requirement files inside retained entries are not inspected as dependencies:
+Bare package manifests (package.json, pyproject.toml and similar copies) inside retained entries are not inspected as dependencies:
 
 None.

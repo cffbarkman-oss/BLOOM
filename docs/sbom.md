@@ -24,7 +24,8 @@ and the properties `bark:pypi:requirements-file` and
 and Python pin. Discovery, the retained-not-shipped register and the licence
 data rules are those of `scripts/licence-check.mjs` (see the
 [licence inventory](licences.md)); a nested root or pin without licence data,
-or an invalid register, makes generation fail. Material listed in
+or an invalid register (including an entry that covers an installable lock or
+requirement file), makes generation fail. Material listed in
 `docs/licences-retained.json` is retained, not shipped, and is not in the
 inventory; neither are installed copies of nested roots (lock metadata only).
 Workspace symlinks resolve to the workspace component instead of duplicating
