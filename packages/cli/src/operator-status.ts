@@ -2,7 +2,9 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, readdir
 import { join, resolve } from "node:path";
 
 // Snapshot of explicitly named local registers, not a gate check or an approval.
-// No arbitrary filenames from Markdown are opened; links are only checked by metadata.
+// No arbitrary filenames from Markdown are opened; frontier links are only checked
+// by metadata, and the handoff records the index itself names are read only to
+// confirm which companion reports they link to.
 const SOURCES = {
   gates: "docs/frontier/gates.json",
   frontier: "docs/frontier/STATUS.md",
@@ -287,12 +289,17 @@ function handoffsSummary(root: string, text: string) {
   if (boundary < 0) return invalid();
   const rows = table(lines.slice(0, boundary), INDEX_HEADER);
   if (rows.length === 0) invalid();
+  // The index document and the reports already recorded as index-owned are never
+  // handoff records. Their literal names are pinned by the generated review
+  // inventories, so they stay declared here and no row may name one of them.
+  const supplemental = new Set(["INDEX.md", "VERIFY-24-29.md", "WAVE3-STATUS.md", "WAVE3-REVIEW-CHECKLIST.md"]);
+  const indexName = SOURCES.handoffs.split("/").at(-1);
   const seen = new Set<string>(), files = new Set<string>();
   const entries = rows.map(([label, date, commitCell, testCell, notes]) => {
     const { prompt, target } = link(label, "", PROMPT);
     unique(seen, prompt);
-    if (!handoffTarget(prompt, target)) invalid();
     const file = target.split("#")[0];
+    if (!handoffTarget(prompt, target) || supplemental.has(file)) invalid();
     localPath(root, "docs/handoff/" + file, "file");
     files.add(file);
     const commits = commitCell.split(", ");
@@ -304,11 +311,22 @@ function handoffsSummary(root: string, text: string) {
     return { prompt, handoff: "docs/handoff/" + target, date: dateValue(date), commit: pending ? null : observed.at(-1) ?? null,
       pending, workspaceTests: workspaceTests(testCell), disposition: resultText ?? null };
   });
-  // An index can otherwise look complete after a whole handoff row is lost.
-  const supplemental = new Set(["INDEX.md", "VERIFY-24-29.md", "WAVE3-STATUS.md", "WAVE3-REVIEW-CHECKLIST.md"]);
+  // An index can otherwise look complete after a whole handoff row is lost. The
+  // generator already refuses a companion report that its owning handoff does not
+  // link, so a document that no row names is acceptable only when an indexed
+  // record links to it; the index document itself is not a handoff record either.
   for (const entry of readdirSync(localPath(root, "docs/handoff", "dir"), { withFileTypes: true })) {
-    if (entry.name.endsWith(".md") && !supplemental.has(entry.name) &&
-        (!entry.isFile() || !files.has(entry.name))) invalid();
+    if (!entry.name.endsWith(".md")) continue;
+    if (!entry.isFile()) invalid();
+    if (files.has(entry.name) || entry.name === indexName) continue;
+    let companion = false;
+    for (const file of files) {
+      if (readRegister(root, "docs/handoff/" + file).includes("](" + entry.name + ")")) {
+        companion = true;
+        break;
+      }
+    }
+    if (!companion) invalid();
   }
   return { total: entries.length, entries };
 }

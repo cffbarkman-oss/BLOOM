@@ -27,8 +27,13 @@ test("the happy path moves idle to submitted", () => {
   entry.beginSigning(400n);
   assert.equal(entry.getStatus(), "signing");
   entry.markSigned();
+  assert.equal(entry.getStatus(), "signed");
   entry.markSubmitted();
   assert.equal(entry.getStatus(), "submitted");
+  // CLAUDE-execution-006: an in-flight order cannot be cancelled into a reusable state.
+  assert.throws(() => entry.cancel(), /cannot cancel while submitted/);
+  assert.equal(entry.getStatus(), "submitted");
+  assert.throws(() => entry.requestQuote(), OrderEntryError);
 });
 
 test("an expired quote cannot be signed, and cancels instead", () => {
@@ -52,12 +57,33 @@ test("submission requires signing", () => {
   const entry = quoted();
   assert.throws(() => entry.markSubmitted(), /before signing/);
   assert.throws(() => entry.markSigned(), OrderEntryError);
+  // CLAUDE-execution-006: markSigned is a real step; submission needs it, not only beginSigning.
+  entry.beginSigning(400n);
+  assert.throws(() => entry.markSubmitted(), /before signing/);
+  entry.markSigned();
+  assert.throws(() => entry.cancel(), /cannot cancel while signed/);
+  assert.throws(() => entry.markSigningDeclined(), OrderEntryError);
+  entry.markSubmitted();
+  assert.equal(entry.getStatus(), "submitted");
 });
 
 test("a quote with an impossible expiry is refused", () => {
   const entry = new OrderEntry();
   const generation = entry.requestQuote();
   assert.throws(() => entry.receiveQuote(quote({ lastValidBlockHeight: 0n }), generation), /valid expiry/);
+  // CLAUDE-execution-007: missing or untyped values fail closed instead of reading as "not expired".
+  assert.throws(() => entry.receiveQuote({ requestId: "r" } as Quote, generation), /valid expiry/);
+  assert.throws(() => entry.receiveQuote(quote({ lastValidBlockHeight: 500 as unknown as bigint }), generation), /valid expiry/);
+  for (const bad of [{ requestId: "" }, { expectedOut: undefined }, { expectedOut: 0n }, { minOut: 0n },
+    { minOut: 1_000_001n }, { minOut: 5 }, { totalLamports: undefined }, { totalLamports: -1n }, { quotedAt: 1.5 }]) {
+    assert.throws(() => entry.receiveQuote(quote(bad as Partial<Quote>), generation), OrderEntryError);
+  }
+  assert.equal(entry.getStatus(), "quoting");
+  entry.receiveQuote(quote(), generation);
+  for (const height of [undefined, 10 ** 12, -1n]) {
+    assert.throws(() => entry.beginSigning(height as unknown as bigint), /height unavailable/);
+    assert.equal(entry.getStatus(), "quoted");
+  }
 });
 
 test("cancelling returns the entry to a reusable state", () => {
@@ -66,6 +92,16 @@ test("cancelling returns the entry to a reusable state", () => {
   assert.equal(entry.getStatus(), "cancelled");
   entry.requestQuote();
   assert.equal(entry.getStatus(), "quoting");
+  // CLAUDE-execution-006: once signing starts, only a definitive wallet decline ends the entry.
+  const signing = quoted();
+  signing.beginSigning(400n);
+  assert.throws(() => signing.cancel(), /cannot cancel while signing/);
+  assert.equal(signing.getStatus(), "signing");
+  signing.markSigningDeclined();
+  assert.equal(signing.getStatus(), "cancelled");
+  assert.equal(signing.getQuote(), null);
+  signing.requestQuote();
+  assert.equal(signing.getStatus(), "quoting");
 });
 
 test("the preview states the worst case before signing", () => {

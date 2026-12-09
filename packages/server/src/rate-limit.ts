@@ -10,6 +10,9 @@ type IdentifiedSubject = Extract<Subject, { id: string }>;
 export const principalSubject = (id: string): Subject => ({ kind: "principal", id });
 export const keySubject = (id: string): Subject => ({ kind: "key", id });
 const GLOBAL: BucketKey = { route: "<global>", subject: { kind: "global" } };
+/** Anonymous traffic's own process-wide share, sized by the same declared ceiling, so it
+ * can never spend the share of callers with a verified key or bound principal. */
+const ANONYMOUS_CEILING: BucketKey = { route: "<global>", subject: { kind: "anonymous" } };
 const UNMATCHED = "<unmatched>";
 
 /** A private observation, not a moderation decision or an authority grant. */
@@ -85,7 +88,12 @@ interface Observation {
 }
 
 /** Existing process ceiling and caller/route windows use discrete bucket refills.
- * Continuous refill would change the currently advertised fixed-window contract. */
+ * Continuous refill would change the currently advertised fixed-window contract.
+ *
+ * Admission order, narrowest first: the optional per-peer (IP hash) bucket, then the caller's
+ * route bucket, then the process-wide share for the caller's class (verified callers and
+ * anonymous traffic each have their own, sized by `LIMIT_POLICY_V1.global`). The first refusal
+ * ends admission, so a refused request never spends a wider (shared) bucket. */
 export function createRateLimiter(now: number, options: RateLimiterOptions = {}) {
   const ipRoutes = configuredIpRoutes(options);
   const signals = configuredSignals(options);
@@ -95,7 +103,16 @@ export function createRateLimiter(now: number, options: RateLimiterOptions = {})
   const globalPolicy = asWindow(LIMIT_POLICY_V1.global);
   const observations = new WeakMap<IncomingMessage, Observation>();
   service.prime(GLOBAL, globalPolicy, now);
+  service.prime(ANONYMOUS_CEILING, globalPolicy, now);
   let nextPruneAt = now + globalPolicy.windowSeconds;
+
+  function ceiling(key: BucketKey, at: number): BucketDecision {
+    if (at >= nextPruneAt) {
+      service.prune(at);
+      nextPruneAt = at + globalPolicy.windowSeconds;
+    }
+    return service.consume(key, globalPolicy, at);
+  }
 
   function peer(req?: IncomingMessage): IdentifiedSubject | null {
     const address = req?.socket?.remoteAddress;
@@ -107,12 +124,10 @@ export function createRateLimiter(now: number, options: RateLimiterOptions = {})
   }
 
   return {
+    /** The verified callers' process-wide share; consumeRoute spends it after the caller's
+     * own buckets admit the request. */
     consumeGlobal(at: number): BucketDecision {
-      if (at >= nextPruneAt) {
-        service.prune(at);
-        nextPruneAt = at + globalPolicy.windowSeconds;
-      }
-      return service.consume(GLOBAL, globalPolicy, at);
+      return ceiling(GLOBAL, at);
     },
     consumeRoute(match: RouteMatch | null, actor: Subject | null, at: number, req?: IncomingMessage): BucketDecision {
       const route = match === null ? UNMATCHED : routePolicyKey(match.route.method, match.route.path);
@@ -121,13 +136,19 @@ export function createRateLimiter(now: number, options: RateLimiterOptions = {})
       const ipPolicy = ipRoutes.get(route);
       const ip = ipPolicy || signals.size > 0 ? peer(req) : null;
       if (req && signals.size > 0) observations.set(req, { route, subject, ip });
-      // Preserve the shared anonymous budget even if an explicit IP cap is enabled.
+      // Narrowest first: a peer refused by its explicit IP cap spends neither the shared
+      // anonymous route bucket nor any process-wide share.
+      if (ipPolicy) {
+        if (ip === null) throw new Error("IP quota identity unavailable");
+        const peerDecision = service.consume({ route, subject: ip }, asWindow(ipPolicy), at);
+        if (!peerDecision.allowed) return peerDecision;
+      }
       const primary = service.consume({ route, subject }, asWindow(policy), at);
-      if (!primary.allowed || !ipPolicy) return primary;
-      if (ip === null) throw new Error("IP quota identity unavailable");
-      const secondary = service.consume({ route, subject: ip }, asWindow(ipPolicy), at);
-      // Keep advertised caller quotas unless the additional IP quota denies.
-      return secondary.allowed ? primary : secondary;
+      if (!primary.allowed) return primary;
+      // Rejected credentials are anonymous here, so they spend only the anonymous share.
+      const shared = ceiling("id" in subject ? GLOBAL : ANONYMOUS_CEILING, at);
+      // Keep advertised caller quotas unless a process-wide share denies.
+      return shared.allowed ? primary : shared;
     },
     /** Invoke once for completed HTTP responses; no effect on auth, access or moderation. */
     completed(req: IncomingMessage, status: number, clock: number | (() => number)): unknown {

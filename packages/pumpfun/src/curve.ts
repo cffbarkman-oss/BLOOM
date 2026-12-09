@@ -5,7 +5,19 @@ import { BPS_DENOMINATOR, mulDivCeil, mulDivFloor, ratio } from "@bark/solana";
  *
  * pump.fun runs a constant-product curve over *virtual* reserves. Quote-side
  * amounts are lamports for SOL curves; base-side amounts are token base units.
- * Every division floors, matching the on-chain program.
+ *
+ * Rounding, each rule pinned to a captured trade in the tests:
+ *   - what the trader receives floors: tokens out of an exact-input buy are
+ *     floor(in x vT / (vQ + in)), quote out of a sell is
+ *     floor(in x vQ / (vT + in)). The curve keeps the remainder, so the
+ *     constant product can grow by rounding and never shrinks.
+ *   - what the trader pays for an exact token amount rounds up:
+ *     floor(tokens x vQ / (vT - tokens)) + 1.
+ *   - fees round up (see feeBreakdown).
+ *
+ * A buy can never take more than the real token reserves. The buy that takes
+ * the last of them completes the curve, pays only for what it received, and
+ * every later buy is refused.
  *
  * The rule that is easy to get wrong, and that this module is built around:
  *
@@ -65,12 +77,25 @@ export interface FeeBreakdown {
 
 /** Result of quoting a buy. */
 export interface BuyQuote {
-  /** Quote that enters the curve and moves both reserve pairs. */
+  /**
+   * Quote that enters the curve and moves both reserve pairs. Lower than the
+   * amount requested when the buy was capped at the real token reserves.
+   */
   quoteIntoCurve: bigint;
+  /** Charged on quoteIntoCurve, so a capped buy pays fees only on what it used. */
   fees: FeeBreakdown;
   /** What the buyer actually pays: curve amount plus fees. */
   totalCost: bigint;
+  /** Never more than the real token reserves of the quoted state. */
   tokensOut: bigint;
+  /**
+   * The part of the request that is not charged, in the units of the request:
+   * curve quote for quoteBuy, total budget for quoteBuyWithBudget. Non-zero
+   * when the buy was capped, and for a budget that fee rounding cannot land on.
+   */
+  unspent: bigint;
+  /** True when this buy takes the last real tokens. The returned state is complete. */
+  completesCurve: boolean;
   state: CurveState;
   priceBefore: number;
   priceAfter: number;
@@ -176,23 +201,53 @@ export function graduationProgress(
   return Math.min(1, Math.max(0, ratio(state.realQuoteReserves, target)));
 }
 
-function applyBuy(
-  state: CurveState,
-  quoteIntoCurve: bigint,
-  params: CurveParams,
-  fees: FeeBreakdown,
-): BuyQuote {
-  const k = invariant(state);
-  const newVirtualQuote = state.virtualQuoteReserves + quoteIntoCurve;
-  const newVirtualTokens = k / newVirtualQuote;
-  const tokensOut = state.virtualTokenReserves - newVirtualTokens;
+/** A buy needs an open curve with tokens left and reserves the formula can price. */
+function assertBuyable(state: CurveState): void {
+  if (state.complete || state.realTokenReserves <= 0n) {
+    throw new RangeError("The curve is complete; it no longer sells tokens");
+  }
+  if (state.virtualQuoteReserves <= 0n || state.realTokenReserves >= state.virtualTokenReserves) {
+    throw new RangeError("Curve reserves cannot price a buy");
+  }
+}
+
+/**
+ * Quote that must enter the curve for exactly `tokens`, rounded against the
+ * buyer. Callers guarantee tokens < virtualTokenReserves.
+ *
+ * Verified on the captured launch: 8,741,264,595,445 base units on a fresh
+ * curve cost exactly the 246,404,309 lamports the event recorded.
+ */
+function quoteForExactTokens(state: CurveState, tokens: bigint): bigint {
+  return mulDivFloor(tokens, state.virtualQuoteReserves, state.virtualTokenReserves - tokens) + 1n;
+}
+
+function applyBuy(state: CurveState, requestedQuote: bigint, params: CurveParams): BuyQuote {
+  assertBuyable(state);
+
+  let quoteIntoCurve = requestedQuote;
+  let tokensOut = mulDivFloor(
+    requestedQuote,
+    state.virtualTokenReserves,
+    state.virtualQuoteReserves + requestedQuote,
+  );
+  if (tokensOut > state.realTokenReserves) {
+    // The curve cannot sell what it does not hold. Take what is left and pay
+    // the exact-output price for it, which is never more than the request.
+    tokensOut = state.realTokenReserves;
+    quoteIntoCurve = quoteForExactTokens(state, tokensOut);
+  }
+  const fees = feeBreakdown(quoteIntoCurve, params);
+  const realTokenReserves = state.realTokenReserves - tokensOut;
+  const completesCurve = realTokenReserves === 0n;
 
   const nextState: CurveState = {
     ...state,
-    virtualQuoteReserves: newVirtualQuote,
-    virtualTokenReserves: newVirtualTokens,
+    virtualQuoteReserves: state.virtualQuoteReserves + quoteIntoCurve,
+    virtualTokenReserves: state.virtualTokenReserves - tokensOut,
     realQuoteReserves: state.realQuoteReserves + quoteIntoCurve,
-    realTokenReserves: state.realTokenReserves - tokensOut,
+    realTokenReserves,
+    complete: completesCurve,
   };
 
   const priceBefore = spotPrice(state);
@@ -202,6 +257,8 @@ function applyBuy(
     fees,
     totalCost: quoteIntoCurve + fees.total,
     tokensOut,
+    unspent: requestedQuote - quoteIntoCurve,
+    completesCurve,
     state: nextState,
     priceBefore,
     priceAfter,
@@ -212,6 +269,9 @@ function applyBuy(
 /**
  * Quotes a buy for a given amount *into the curve*.
  * Fees are charged on top, so the buyer pays more than this amount.
+ *
+ * Refuses a completed curve. A request larger than the curve can absorb is
+ * capped at the real token reserves; `unspent` reports the rest.
  */
 export function quoteBuy(
   state: CurveState,
@@ -222,7 +282,7 @@ export function quoteBuy(
   if (quoteIntoCurve < 0n) {
     throw new RangeError("quoteIntoCurve must be non-negative");
   }
-  return applyBuy(state, quoteIntoCurve, params, feeBreakdown(quoteIntoCurve, params));
+  return applyBuy(state, quoteIntoCurve, params);
 }
 
 /**
@@ -248,14 +308,20 @@ export function splitBudget(
   return { quoteIntoCurve, fees };
 }
 
-/** Quotes a buy from a total budget that includes fees. */
+/**
+ * Quotes a buy from a total budget that includes fees.
+ *
+ * Same refusal and cap as quoteBuy. `unspent` is the budget left after the
+ * total cost, so totalCost + unspent always equals the budget.
+ */
 export function quoteBuyWithBudget(
   state: CurveState,
   budget: bigint,
   params: CurveParams = DEFAULT_CURVE_PARAMS,
 ): BuyQuote {
   const split = splitBudget(budget, params);
-  return applyBuy(state, split.quoteIntoCurve, params, split.fees);
+  const quote = applyBuy(state, split.quoteIntoCurve, params);
+  return { ...quote, unspent: budget - quote.totalCost };
 }
 
 /**
@@ -273,10 +339,11 @@ export function quoteSell(
   if (tokensIn < 0n) {
     throw new RangeError("tokensIn must be non-negative");
   }
-  const k = invariant(state);
   const newVirtualTokens = state.virtualTokenReserves + tokensIn;
-  const newVirtualQuote = k / newVirtualTokens;
-  const grossQuote = state.virtualQuoteReserves - newVirtualQuote;
+  // Floor of the proceeds, not of the remaining reserve: 30,428,421,475,159
+  // tokens into the captured pre-trade state release exactly 1,559,679,685.
+  const grossQuote = mulDivFloor(tokensIn, state.virtualQuoteReserves, newVirtualTokens);
+  const newVirtualQuote = state.virtualQuoteReserves - grossQuote;
   const fees = feeBreakdown(grossQuote, params);
 
   const nextState: CurveState = {
@@ -301,18 +368,25 @@ export function quoteSell(
   };
 }
 
-/** Quote that must enter the curve to buy exactly N tokens. */
+/**
+ * Quote that must enter the curve to buy exactly N tokens.
+ *
+ * Refuses a completed curve and any amount above the real token reserves: the
+ * virtual reserve is a pricing device, not inventory.
+ */
 export function quoteBuyForTokens(
   state: CurveState,
   tokensOut: bigint,
   params: CurveParams = DEFAULT_CURVE_PARAMS,
 ): bigint {
-  const k = invariant(state);
-  const newVirtualTokens = state.virtualTokenReserves - tokensOut;
-  if (newVirtualTokens <= 0n) {
-    throw new RangeError("Cannot buy the entire remaining curve supply");
+  if (tokensOut < 0n) {
+    throw new RangeError("tokensOut must be non-negative");
   }
-  return k / newVirtualTokens + 1n - state.virtualQuoteReserves;
+  assertBuyable(state);
+  if (tokensOut > state.realTokenReserves) {
+    throw new RangeError("Cannot buy more than the curve's real token reserves");
+  }
+  return quoteForExactTokens(state, tokensOut);
 }
 
 /** Total cost, fees included, to buy exactly N tokens. */

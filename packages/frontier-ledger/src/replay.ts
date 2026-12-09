@@ -30,7 +30,8 @@ function encode(value: unknown): string {
 function decode(value: string) {
   return JSON.parse(value, (_k, v: unknown) => {
     if (v !== null && typeof v === "object" && "integer" in v) {
-      check(Object.keys(v).length === 1 && typeof v.integer === "string" && /^(0|[1-9][0-9]*)$/.test(v.integer),
+      // Mirrors encode(): BigInt#toString() writes a canonical decimal, signed when negative.
+      check(Object.keys(v).length === 1 && typeof v.integer === "string" && /^(0|-?[1-9][0-9]*)$/.test(v.integer),
         "invalid encoded integer");
       return BigInt(v.integer);
     }

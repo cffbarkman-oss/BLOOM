@@ -1,7 +1,9 @@
-// Review-only host model (CLAUDE-programs review, head 74c3c9a5). NOT chain execution.
+// Review-only host model (CLAUDE-programs review, written at head 74c3c9a5 and extended by
+// the fix(review-programs-wallet) batch). NOT chain execution.
 //
 // Links the UNMODIFIED sources of programs/bark-liquidity-controller/controller.localnet.c
-// (built with -DBARK_SETTLEMENT_FIXTURE, i.e. the paired ELF eee8221c...) and
+// (built with -DBARK_SETTLEMENT_FIXTURE for the paired fixture, or without it for the
+// standalone A12b controller; see host-model.mjs) and
 // programs/bark-settlement/settlement.localnet.c, and supplies doubles for the three
 // syscalls they use:
 //   sol_sha256                  real SHA-256 over the concatenated slices
@@ -18,7 +20,7 @@
 #include "token.localnet.h"
 
 u64 controller_call(Account *a, u64 n, u8 *d, u64 len, const Key *id);
-u64 settlement_call(Account *a, u8 *d, u64 len, const Key *id);
+u64 settlement_call(Account *a, u64 n, u8 *d, u64 len, const Key *id);
 
 // ---- SHA-256 -------------------------------------------------------------------------
 typedef struct { u32 h[8]; u8 buf[64]; u64 bits; u32 fill; } Sha;
@@ -66,7 +68,7 @@ static void sha_final(Sha *s, u8 *out) {
 
 // ---- bank ----------------------------------------------------------------------------
 enum { PROJECT, CPROG, CDATA, CUSTODY, TOKEN, POSITION, FEES, INTAKE, SOURCE, LP, ASSET, INTAKE_OWNER,
-       SPROG, SSTATE, VAULT_AUTH, VAULT, DEST_A, OWNER_A, DEST_B, OWNER_B, SUCCESSOR, COUNT };
+       SPROG, SSTATE, VAULT_AUTH, VAULT, DEST_A, OWNER_A, DEST_B, OWNER_B, SUCCESSOR, ALT_A, ALT_B, COUNT };
 typedef struct { Key key, owner; u8 data[256]; u64 len, lamports; u8 executable; } Slot;
 static Slot bank[COUNT];
 static Key controller_id, settlement_id, system_id;
@@ -124,7 +126,7 @@ u64 sol_invoke_signed_c(const Instruction *ix, Account *accounts, u64 n, const S
     if (ix->count != 7) return 120;
     const Key *previous = current_program;
     current_program = &settlement_id;
-    u64 rc = settlement_call(callee, ix->data, ix->len, &settlement_id);
+    u64 rc = settlement_call(callee, ix->count, ix->data, ix->len, &settlement_id);
     current_program = previous;
     return rc;
   }
@@ -147,7 +149,7 @@ static void token_account(int role, int mint, const Key *owner, u64 value) {
 }
 static void setup(u64 principal, u64 intake_prefund) {
   static const char *names[COUNT] = {"project","-","programdata","-","-","position","fees","intake","source","lp","asset","-",
-    "-","-","-","vault","dest-a","owner-a","dest-b","owner-b","successor"};
+    "-","-","-","vault","dest-a","owner-a","dest-b","owner-b","successor","alt-a","alt-b"};
   memset(bank, 0, sizeof bank);
   Slice c[] = {{"bark.synthetic.localnet.v1/controller", 37}}, s[] = {{"bark.synthetic.localnet.v1/settlement", 37}};
   sol_sha256(c, 1, &controller_id); sol_sha256(s, 1, &settlement_id);
@@ -176,6 +178,9 @@ static void setup(u64 principal, u64 intake_prefund) {
   token_account(VAULT, ASSET, &bank[VAULT_AUTH].key, 0);
   token_account(DEST_A, ASSET, &bank[OWNER_A].key, 0);
   token_account(DEST_B, ASSET, &bank[OWNER_B].key, 0);
+  // Spare plain accounts, as any third party can create them for a committed owner.
+  token_account(ALT_A, ASSET, &bank[OWNER_A].key, 0);
+  token_account(ALT_B, ASSET, &bank[OWNER_B].key, 0);
 }
 
 // One top-level instruction. A negative entry encodes a transaction signer (see SIGNER).
@@ -192,7 +197,7 @@ static u64 submit(const Key *program, const int *roles, u64 n, u8 *data, u64 len
   }
   current_program = program;
   u64 rc = same(program, &controller_id) ? controller_call(a, n, data, len, program)
-                                        : settlement_call(a, data, len, program);
+                                        : settlement_call(a, n, data, len, program);
   if (rc) memcpy(bank, saved, sizeof bank);                // failed transaction: no effects
   return rc;
 }
@@ -242,6 +247,18 @@ static u64 pay(int dest, int owner, u64 cursor, u64 qty, const Key *next) {
   memcpy(d + 1, &cursor, 8); memcpy(d + 9, &qty, 8); memcpy(d + 17, next, 32);
   return submit(&settlement_id, roles, 7, d, 49);
 }
+// Opcode 3 of the settlement program: the head claim with a fallback account. `committed`
+// is the destination named in the sealed leaf and `fallback` a plain account of its owner.
+static u64 pay_or_redirect(int fallback, int owner, int committed, u64 cursor, u64 qty, const Key *next) {
+  int roles[] = {SSTATE, PROJECT, VAULT_AUTH, TOKEN, VAULT, fallback, owner, committed};
+  u8 d[49] = {3};
+  memcpy(d + 1, &cursor, 8); memcpy(d + 9, &qty, 8); memcpy(d + 17, next, 32);
+  return submit(&settlement_id, roles, 8, d, 49);
+}
+// SPL CloseAccount on an empty token account: the address becomes a system account again.
+static void close_account(int role) {
+  bank[role].owner = system_id; bank[role].len = 0; memset(bank[role].data, 0, sizeof bank[role].data);
+}
 // A deposit instruction sent straight to the settlement program by a signing outsider.
 static u64 direct_deposit(u64 qty) {
   int roles[] = {SSTATE, PROJECT, VAULT_AUTH, TOKEN, VAULT, INTAKE, SIGNER(OWNER_A)};
@@ -252,10 +269,12 @@ static u64 direct_deposit(u64 qty) {
 static void balances(const char *name) {
   u64 remaining = word(bank[PROJECT].data + 8), available = word(bank[SSTATE].data + 16), paid = word(bank[SSTATE].data + 24),
       cursor = word(bank[SSTATE].data + 8);
-  printf("\"%s\":{\"feeReserve\":%lu,\"intake\":%lu,\"vault\":%lu,\"destA\":%lu,\"destB\":%lu,\"position\":%lu,"
-         "\"successor\":%lu,\"remaining\":%lu,\"available\":%lu,\"paid\":%lu,\"cursor\":%lu}",
-         name, units(FEES), units(INTAKE), units(VAULT), units(DEST_A), units(DEST_B), units(POSITION), units(SUCCESSOR),
-         remaining, available, paid, cursor);
+  // A closed account has no token data; report it as holding nothing.
+  u64 dest_a = bank[DEST_A].len == 165 ? units(DEST_A) : 0;
+  printf("\"%s\":{\"feeReserve\":%lu,\"intake\":%lu,\"vault\":%lu,\"destA\":%lu,\"destB\":%lu,\"altA\":%lu,\"altB\":%lu,"
+         "\"position\":%lu,\"successor\":%lu,\"remaining\":%lu,\"available\":%lu,\"paid\":%lu,\"cursor\":%lu}",
+         name, units(FEES), units(INTAKE), units(VAULT), dest_a, units(DEST_B), units(ALT_A), units(ALT_B),
+         units(POSITION), units(SUCCESSOR), remaining, available, paid, cursor);
 }
 #define STEP(name, call) printf("\"%s\":%lu,", name, (unsigned long)(call))
 
@@ -289,6 +308,7 @@ int main(int argc, char **argv) {
     STEP("outsiderClaimFees", claim_fees(10));
     STEP("depositOne", deposit(1));
     STEP("depositTen", deposit(10));
+    STEP("depositNine", deposit(9));
     STEP("payCreator", pay(DEST_A, OWNER_A, 0, 6, &zero));
   } else if (!strcmp(scenario, "strand-one")) {
     // Two sealed claims (6 then 4) on the 10-unit lot. One stranded unit leaves the second short.
@@ -315,6 +335,40 @@ int main(int argc, char **argv) {
     STEP("payA", pay(DEST_A, OWNER_A, 0, 3, &next));
     STEP("payB", pay(DEST_B, OWNER_B, 1, 3, &zero));
     STEP("payBSkippingA", pay(DEST_B, OWNER_B, 0, 3, &zero));
+  } else if (!strcmp(scenario, "chain-closed") || !strcmp(scenario, "chain-reassigned")) {
+    // Same chain and funding. The first beneficiary closes its committed destination, or
+    // hands the token account to another owner, so the committed account can never be paid.
+    setup(100, 0);
+    leaf(&next, DEST_B, OWNER_B, 1, 3, &zero);
+    leaf(&head, DEST_A, OWNER_A, 0, 3, &next);
+    STEP("admit", initialize(10)); credit(FEES, 10);
+    STEP("seal", seal(&head));
+    STEP("depositSix", deposit(6));
+    if (!strcmp(scenario, "chain-closed")) close_account(DEST_A);
+    else memcpy(bank[DEST_A].data + 32, &bank[OWNER_B].key, 32);          // SPL SetAuthority(AccountOwner)
+    STEP("payA", pay(DEST_A, OWNER_A, 0, 3, &next));
+    STEP("payBBlocked", pay(DEST_B, OWNER_B, 1, 3, &zero));
+    STEP("redirectToOtherOwner", pay_or_redirect(ALT_B, OWNER_A, DEST_A, 0, 3, &next));
+    STEP("redirectWrongCommitted", pay_or_redirect(ALT_A, OWNER_A, DEST_B, 0, 3, &next));
+    STEP("redirectAlteredAmount", pay_or_redirect(ALT_A, OWNER_A, DEST_A, 0, 2, &next));
+    bank[ALT_A].data[72] = 1;                                             // fallback carries a delegate
+    STEP("redirectDelegatedFallback", pay_or_redirect(ALT_A, OWNER_A, DEST_A, 0, 3, &next));
+    bank[ALT_A].data[72] = 0;
+    STEP("redirectA", pay_or_redirect(ALT_A, OWNER_A, DEST_A, 0, 3, &next));
+    STEP("redirectReplay", pay_or_redirect(ALT_A, OWNER_A, DEST_A, 0, 3, &next));
+    STEP("payB", pay(DEST_B, OWNER_B, 1, 3, &zero));
+  } else if (!strcmp(scenario, "redirect-direct")) {
+    // The committed destination can still receive: opcode 3 pays it, never the fallback.
+    setup(100, 0);
+    leaf(&next, DEST_B, OWNER_B, 1, 3, &zero);
+    leaf(&head, DEST_A, OWNER_A, 0, 3, &next);
+    STEP("admit", initialize(10)); credit(FEES, 10);
+    STEP("seal", seal(&head));
+    STEP("depositSix", deposit(6));
+    STEP("alteredAmount", pay_or_redirect(ALT_A, OWNER_A, DEST_A, 0, 7, &next));
+    STEP("redirectA", pay_or_redirect(ALT_A, OWNER_A, DEST_A, 0, 3, &next));
+    STEP("redirectB", pay_or_redirect(ALT_B, OWNER_B, DEST_B, 1, 3, &zero));
+    STEP("redirectPastEnd", pay_or_redirect(ALT_B, OWNER_B, DEST_B, 2, 3, &zero));
   } else if (!strcmp(scenario, "prefunded-intake")) {
     setup(100, 5);
     STEP("admit", initialize(10));

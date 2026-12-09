@@ -27,16 +27,20 @@ export interface Profile {
 
 export interface LineItem {
   name: string;
-  usdPerMonth: number;
-  /** published or estimate. */
-  basis: "published" | "estimate";
+  /** Monthly price in USD, or null when no price is known for this line at all. */
+  usdPerMonth: number | null;
+  /** published or estimate; unavailable when there is no price to estimate. */
+  basis: "published" | "estimate" | "unavailable";
   detail: string;
 }
 
 export interface CostReport {
   lines: LineItem[];
+  /** The lines with a known price, added up and rounded up. */
   totalUsd: number;
-  /** The share of the total that rests on estimates rather than published terms. */
+  /** True when at least one line has no known price, so totalUsd is a lower bound, not a bill. */
+  totalIsLowerBound: boolean;
+  /** The share of the known total that rests on estimates rather than published terms. */
   estimatedShare: number;
 }
 
@@ -108,9 +112,9 @@ export function monthlyCost(profile: Profile): CostReport {
     if (tier === undefined) {
       lines.push({
         name: "sender",
-        usdPerMonth: 0,
-        basis: "estimate",
-        detail: "above the published 50 TPS tier; enterprise pricing is negotiated",
+        usdPerMonth: null,
+        basis: "unavailable",
+        detail: "above the published 50 TPS tier; enterprise pricing is negotiated, so no price is known and this line is excluded from the total",
       });
     } else {
       lines.push({
@@ -129,7 +133,7 @@ export function monthlyCost(profile: Profile): CostReport {
   lines.push({
     name: "wallets",
     usdPerMonth: wallet.usdPerMonth,
-    basis: wallet.withinFreeTier ? "published" : "published",
+    basis: "published",
     detail: profile.walletVendor + " at " + wallet.signatures + " signatures/month",
   });
 
@@ -140,7 +144,15 @@ export function monthlyCost(profile: Profile): CostReport {
     detail: "Postgres, ClickHouse and an app tier; no host was priced in the map",
   });
 
-  const totalUsd = Math.ceil(lines.reduce((sum, line) => sum + line.usdPerMonth, 0));
-  const estimatedUsd = lines.filter((line) => line.basis === "estimate").reduce((sum, line) => sum + line.usdPerMonth, 0);
-  return { lines, totalUsd, estimatedShare: totalUsd === 0 ? 0 : estimatedUsd / totalUsd };
+  // A line with no known price contributes nothing and marks the total as a lower bound:
+  // an unknown sender price is not a free sender.
+  const known = lines.filter((line): line is LineItem & { usdPerMonth: number } => line.usdPerMonth !== null);
+  const totalUsd = Math.ceil(known.reduce((sum, line) => sum + line.usdPerMonth, 0));
+  const estimatedUsd = known.filter((line) => line.basis === "estimate").reduce((sum, line) => sum + line.usdPerMonth, 0);
+  return {
+    lines,
+    totalUsd,
+    totalIsLowerBound: known.length !== lines.length,
+    estimatedShare: totalUsd === 0 ? 0 : estimatedUsd / totalUsd,
+  };
 }

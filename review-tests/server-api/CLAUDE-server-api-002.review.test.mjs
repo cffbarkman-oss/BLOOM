@@ -34,3 +34,46 @@ test("a creator-chosen token name cannot take down the whole marketplace", () =>
   const source = page([row("p1", "Good Dog"), row("p2", "SafeDog")]);
   assert.doesNotThrow(() => buildMarketplace("demo", source, 50));
 });
+
+// --- Added with the fix (queue item rf-lexical-filter) ---
+import { buildListingOps } from "../../packages/api/dist/src/index.js";
+
+const VANITY = "7xKpSaFeQm3nVbT9aZs4uWc2RdYhJ6eLgNfPq8Do1iBk";
+const names = view => view.data.results.map(r => r.name.value);
+
+test("creator-chosen names are served as the attributed observations they are", () => {
+  const view = buildMarketplace("demo", page([row("p1", "Good Dog"), row("p2", "SafeDog"), row("p3", "100% trusted, not a scam")]), 50);
+  assert.deepEqual(names(view), ["Good Dog", "SafeDog", "100% trusted, not a scam"]);
+  assert.equal(view.data.results[1].name.source, "synthetic-source");
+  assert.equal(view.data.results[1].name.method, "synthetic-name");
+  assert.equal(view.data.localResultCount, 3);
+  assert.equal(view.state, "partial"); // symbols and addresses are missing in this fixture
+});
+
+test("a project id or address that spells a listed term is an identifier, not wording", () => {
+  const vanity = { ...row("safe-dog", "Good Dog"), address: observed({ chain: "solana-localnet", address: VANITY }, "synthetic-address") };
+  const view = buildMarketplace("demo", page([vanity]), 50);
+  assert.equal(view.data.results[0].id, "safe-dog");
+  assert.equal(view.data.results[0].address.value.address, VANITY);
+  // The same project's other views no longer fail either.
+  assert.equal(buildListingOps("demo", vanity).data.projectId, "safe-dog");
+});
+
+test("a row that fails a real check is withheld alone and the catalog reads partial", () => {
+  const control = row("p2", "Bad\u0000Dog");
+  const wording = { ...row("p3", "Plain Dog"), name: { ...observed("Plain Dog", "synthetic-name"), source: "a trusted source" } };
+  const bare = row("scam", "Plain Dog");
+  const view = buildMarketplace("demo", page([row("p1", "Good Dog"), control, wording, bare]), 50);
+  assert.deepEqual(view.data.results.map(r => r.id), ["p1"]);
+  assert.equal(view.state, "partial");
+  assert.equal(view.data.localResultCount, 1);
+  assert.equal(view.data.matchingCount, 4);
+  assert.ok(!JSON.stringify(view).includes("trusted source"));
+});
+
+test("a catalog whose every row was withheld reads partial, never empty", () => {
+  const view = buildMarketplace("demo", page([row("p2", "Bad\u0000Dog")]), 50);
+  assert.deepEqual(view.data.results, []);
+  assert.equal(view.state, "partial");
+  assert.equal(buildMarketplace("demo", page([]), 50).state, "empty");
+});

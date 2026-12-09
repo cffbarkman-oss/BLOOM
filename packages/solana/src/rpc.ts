@@ -8,7 +8,7 @@ import type {
   RpcValueResponse,
 } from "./types.js";
 import { assertSafeLamports } from "./units.js";
-import { isReadRecord, ReadTransportError } from "./read-transport-error.js";
+import { isReadRecord, readJsonRpcResult, ReadTransportError } from "./read-transport-error.js";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -73,13 +73,49 @@ function parseRetryAfter(response: Response): number | null {
 }
 
 /**
- * JSON-RPC client tuned for the failure modes public Solana endpoints actually
- * exhibit: 429 bursts, transient 5xx, dropped sockets and -32005 style
+ * The only JSON-RPC methods this client sends: the reads behind its typed
+ * helpers. Every other method is refused before a request is made.
+ */
+const READ_METHODS: readonly string[] = [
+  "getSlot", "getAccountInfo", "getMultipleAccounts", "getTransaction",
+  "getSignaturesForAddress", "getProgramAccounts", "getTokenLargestAccounts",
+  "getTokenAccountBalance", "getTokenSupply", "getLatestBlockhash",
+];
+
+function isRecordOrNull(value: unknown): boolean {
+  return value === null || isReadRecord(value);
+}
+
+function isArrayOf(value: unknown, accept: (entry: unknown) => boolean): boolean {
+  return Array.isArray(value) && value.every(accept);
+}
+
+/** A token amount as the node reports it: base units as a digit string, plus the mint decimals. */
+function isTokenAmount(value: unknown): boolean {
+  return isReadRecord(value) && typeof value.amount === "string" && /^\d+$/.test(value.amount)
+    && typeof value.decimals === "number" && Number.isSafeInteger(value.decimals) && value.decimals >= 0;
+}
+
+/** Throws unless `method` is in READ_METHODS. The message never echoes an unprintable method name. */
+function assertReadMethod(method: string): void {
+  if (!READ_METHODS.includes(method)) {
+    const name = typeof method === "string" && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(method) ? method : "(unprintable)";
+    throw new Error("SolanaRpc is read-only: JSON-RPC method " + name + " is not an admitted read and was not sent");
+  }
+}
+
+/**
+ * Read-only JSON-RPC client tuned for the failure modes public Solana endpoints
+ * actually exhibit: 429 bursts, transient 5xx, dropped sockets and -32005 style
  * "node is behind" responses.
  *
- * Every call is retried with full jitter; the client never retries a request
- * that may have mutated state, which is safe here because every method used by
- * this repository is read-only.
+ * Enforced rule: `call()` sends only the methods in READ_METHODS. Any other
+ * method (sendTransaction, requestAirdrop, simulateTransaction, ...) is refused
+ * before throttling or fetching, so nothing that could change state is sent,
+ * let alone sent again. Admitted reads are retried with full jitter.
+ *
+ * A reply that is not a well-formed JSON-RPC result of the expected shape, or
+ * whose id is not the request's id, is an "invalid response" error. It is never read as an empty observation.
  */
 export class SolanaRpc {
   public readonly endpoint: string;
@@ -136,8 +172,13 @@ export class SolanaRpc {
     return Math.floor(exponential * (0.5 + Math.random() * 0.5));
   }
 
-  /** Performs a single JSON-RPC call with retries. */
+  /**
+   * Performs a single read-only JSON-RPC call with retries. The envelope is
+   * checked here; the typed helpers below also check the result shape.
+   */
   async call<T>(method: string, params: unknown[] = []): Promise<T> {
+    // Before throttling, fetching and the retry loop: a refused method is never sent.
+    assertReadMethod(method);
     let lastError: unknown;
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
@@ -162,6 +203,8 @@ export class SolanaRpc {
   }
 
   private async callOnce<T>(method: string, params: unknown[]): Promise<T> {
+    // Checked again here, so the allow-list cannot be bypassed through this private method.
+    assertReadMethod(method);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     const id = this.nextId;
@@ -185,20 +228,16 @@ export class SolanaRpc {
         );
       }
 
-      const payload = (await response.json()) as {
-        result?: T;
-        error?: { code?: number; message?: string; data?: unknown };
-      };
-
-      if (payload.error !== undefined) {
-        const code = Number.isSafeInteger(payload.error.code) ? payload.error.code! : -1;
-        throw new RpcError(
-          "RPC error", this.endpoint,
-          { code, status: response.status, debug: this.debug, detail: payload.error },
-        );
-      }
-
-      return payload.result as T;
+      const payload: unknown = await response.json();
+      // A missing result, a reply id other than this request's id or a malformed
+      // error object is an "invalid response" (code 0, not retried), never a
+      // successful read: a reply that belongs to another request is not decoded.
+      return readJsonRpcResult(payload, id, (kind, code) => {
+        throw new RpcError(kind, this.endpoint, {
+          code, status: response.status, debug: this.debug,
+          detail: kind === "RPC error" && isReadRecord(payload) ? payload.error : payload,
+        });
+      }) as T;
     } catch (error) {
       if (error instanceof RpcTransportError || error instanceof RpcError) {
         throw error;
@@ -215,30 +254,46 @@ export class SolanaRpc {
     }
   }
 
+  /** A result of the wrong shape is a provider fault. It is never read as "nothing there". */
+  private shaped<T>(result: unknown, accept: (result: unknown) => boolean): T {
+    if (!accept(result)) {
+      throw new RpcError("invalid response", this.endpoint, { debug: this.debug, detail: result });
+    }
+    return result as T;
+  }
+
+  /** Reads `value` from a `{ context, value }` result. A missing `value` is malformed, not empty. */
+  private valueOf<T>(result: unknown, accept: (value: unknown) => boolean): T {
+    return this.shaped<RpcValueResponse<T>>(result, (reply) => isReadRecord(reply) && accept(reply.value)).value;
+  }
+
   async getSlot(): Promise<number> {
-    return this.call<number>("getSlot", [{ commitment: "confirmed" }]);
+    return this.shaped<number>(
+      await this.call<unknown>("getSlot", [{ commitment: "confirmed" }]),
+      (slot) => typeof slot === "number" && Number.isSafeInteger(slot) && slot >= 0,
+    );
   }
 
   async getAccountInfo(address: string): Promise<RpcAccountInfo | null> {
-    const response = await this.call<RpcValueResponse<RpcAccountInfo | null>>(
-      "getAccountInfo",
-      [address, { encoding: "base64", commitment: "confirmed" }],
+    const account = this.valueOf<RpcAccountInfo | null>(
+      await this.call<unknown>("getAccountInfo", [address, { encoding: "base64", commitment: "confirmed" }]),
+      isRecordOrNull,
     );
-    if (response.value !== null) {
-      assertSafeLamports(response.value.lamports, "lamports");
+    if (account !== null) {
+      assertSafeLamports(account.lamports, "lamports");
     }
-    return response.value;
+    return account;
   }
 
   async getMultipleAccounts(addresses: string[]): Promise<Array<RpcAccountInfo | null>> {
     if (addresses.length === 0) {
       return [];
     }
-    const response = await this.call<RpcValueResponse<Array<RpcAccountInfo | null>>>(
-      "getMultipleAccounts",
-      [addresses, { encoding: "base64", commitment: "confirmed" }],
+    // One entry per requested address, in order: callers pair them by index.
+    const accounts = this.valueOf<Array<RpcAccountInfo | null>>(
+      await this.call<unknown>("getMultipleAccounts", [addresses, { encoding: "base64", commitment: "confirmed" }]),
+      (value) => isArrayOf(value, isRecordOrNull) && (value as unknown[]).length === addresses.length,
     );
-    const accounts = response.value ?? [];
     for (const account of accounts) {
       if (account !== null) {
         assertSafeLamports(account.lamports, "lamports");
@@ -259,14 +314,14 @@ export class SolanaRpc {
     signature: string,
     options: { version?: number } = {},
   ): Promise<RpcTransaction | null> {
-    const transaction = await this.call<RpcTransaction | null>("getTransaction", [
+    const transaction = this.shaped<RpcTransaction | null>(await this.call<unknown>("getTransaction", [
       signature,
       {
         encoding: "jsonParsed",
         commitment: "confirmed",
         maxSupportedTransactionVersion: options.version ?? 1,
       },
-    ]);
+    ]), isRecordOrNull);
     const meta = transaction?.meta;
     if (meta !== undefined && meta !== null) {
       assertSafeLamports(meta.fee, "meta.fee");
@@ -291,7 +346,10 @@ export class SolanaRpc {
     if (options.until !== undefined) {
       params.until = options.until;
     }
-    return this.call<RpcSignatureInfo[]>("getSignaturesForAddress", [address, params]);
+    return this.shaped<RpcSignatureInfo[]>(
+      await this.call<unknown>("getSignaturesForAddress", [address, params]),
+      (rows) => isArrayOf(rows, isReadRecord),
+    );
   }
 
   /**
@@ -306,38 +364,47 @@ export class SolanaRpc {
    * nature, and a public endpoint may refuse it.
    */
   async getProgramAccounts(programId: string, config: unknown): Promise<Array<{ pubkey: string; account: RpcAccountInfo }>> {
-    return this.call("getProgramAccounts", [programId, config]);
+    return this.shaped(
+      await this.call<unknown>("getProgramAccounts", [programId, config]),
+      (rows) => isArrayOf(rows, isReadRecord),
+    );
   }
 
   async getTokenLargestAccounts(mint: string): Promise<RpcTokenLargestAccount[]> {
-    const response = await this.call<RpcValueResponse<RpcTokenLargestAccount[]>>(
-      "getTokenLargestAccounts",
-      [mint, { commitment: "confirmed" }],
+    // An empty array from the node stays empty; a missing or non-array `value` throws.
+    return this.valueOf<RpcTokenLargestAccount[]>(
+      await this.call<unknown>("getTokenLargestAccounts", [mint, { commitment: "confirmed" }]),
+      (value) => isArrayOf(value, isReadRecord),
     );
-    return response.value ?? [];
   }
 
   async getTokenAccountBalance(address: string): Promise<{ amount: string; decimals: number }> {
-    const response = await this.call<RpcValueResponse<{ amount: string; decimals: number }>>("getTokenAccountBalance", [
-      address,
-      { commitment: "confirmed" },
-    ]);
-    if (response.value === null || response.value === undefined) throw new Error("no token account at " + address);
-    return response.value;
+    const balance = this.valueOf<{ amount: string; decimals: number } | null>(
+      await this.call<unknown>("getTokenAccountBalance", [address, { commitment: "confirmed" }]),
+      (value) => value === null || isTokenAmount(value),
+    );
+    if (balance === null) throw new Error("no token account at " + address);
+    return balance;
   }
 
+  /**
+   * Total supply of a mint. A node answers an unknown mint with a JSON-RPC
+   * error, so a missing or null `value` is a malformed reply and throws; this
+   * method no longer turns one into `null` ("no supply").
+   */
   async getTokenSupply(mint: string): Promise<RpcTokenSupply | null> {
-    const response = await this.call<RpcValueResponse<RpcTokenSupply>>("getTokenSupply", [
-      mint,
-      { commitment: "confirmed" },
-    ]);
-    return response.value ?? null;
+    return this.valueOf<RpcTokenSupply>(
+      await this.call<unknown>("getTokenSupply", [mint, { commitment: "confirmed" }]),
+      isTokenAmount,
+    );
   }
 
   async getLatestBlockhash(): Promise<RpcBlockhash> {
-    const response = await this.call<RpcValueResponse<RpcBlockhash>>("getLatestBlockhash", [
-      { commitment: "confirmed" },
-    ]);
-    return response.value;
+    return this.valueOf<RpcBlockhash>(
+      await this.call<unknown>("getLatestBlockhash", [{ commitment: "confirmed" }]),
+      (value) => isReadRecord(value) && typeof value.blockhash === "string" && value.blockhash.length > 0
+        && typeof value.lastValidBlockHeight === "number" && Number.isSafeInteger(value.lastValidBlockHeight)
+        && value.lastValidBlockHeight >= 0,
+    );
   }
 }

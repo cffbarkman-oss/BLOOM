@@ -17,7 +17,7 @@ const fees = {
   coinCreatorFeeBps: event.coinCreatorFeeBasisPoints,
 };
 
-test("the quoted cost of an exact base amount actually buys that amount", () => {
+test("the quoted cost of an exact base amount buys that amount", () => {
   const cost = quoteBuyForBase(reserves, event.baseAmountOut, fees);
   const got = quoteBuy(reserves, cost, fees).baseOut;
   assert.ok(got >= event.baseAmountOut,

@@ -2,6 +2,7 @@ import { ReadTransportError, type FetchLike } from "@bark/solana";
 import { ReadJsonHttpClient } from "./http.js";
 import {
   VenueAuthRequiredError,
+  VenueUnavailableError,
   type MarketSnapshot,
   type TokenIdentity,
   type VenueAdapter,
@@ -77,8 +78,9 @@ export class PumpFunVenue implements VenueAdapter {
   }
 
   async getToken(mint: string): Promise<TokenIdentity | null> {
+    const path = "/coins/" + encodeURIComponent(requireMintKey(this.id, mint));
     try {
-      const coin = await this.getJson<unknown>("/coins/" + mint);
+      const coin = await this.getJson<unknown>(path);
       return coin === null ? null : toIdentity(coin);
     } catch (error) {
       if (error instanceof ReadTransportError && error.status === 404) {
@@ -89,7 +91,7 @@ export class PumpFunVenue implements VenueAdapter {
   }
 
   async getMarket(mint: string): Promise<MarketSnapshot | null> {
-    const coin = await this.getJson<Record<string, unknown>>("/coins/" + mint);
+    const coin = await this.getJson<Record<string, unknown>>("/coins/" + encodeURIComponent(requireMintKey(this.id, mint)));
     if (coin === null) {
       return null;
     }
@@ -129,4 +131,14 @@ function toIdentity(coin: unknown): TokenIdentity {
     decimals: typeof record.decimals === "number" ? record.decimals : 6,
     ...(typeof record.image_uri === "string" ? { logoUri: record.image_uri } : {}),
   };
+}
+
+// Provider ids are spliced into request paths and sent beside credentials, so
+// only a path-safe id reaches the transport: 1-44 ASCII letters and digits, the
+// character superset and maximum length of a base58 32-byte public key.
+function requireMintKey(venue: string, mint: string): string {
+  if (typeof mint !== "string" || !/^[0-9A-Za-z]{1,44}$/.test(mint)) {
+    throw new VenueUnavailableError(venue, "request refused: id has characters or a length outside a base58 public key");
+  }
+  return mint;
 }

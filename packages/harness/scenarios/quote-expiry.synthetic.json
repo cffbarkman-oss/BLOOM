@@ -17,7 +17,7 @@
       "action": "expired-quote",
       "expected": {
         "syntheticQuote": true,
-        "expiredBeforeReview": true
+        "clockPastScriptedExpiry": true
       }
     },
     {

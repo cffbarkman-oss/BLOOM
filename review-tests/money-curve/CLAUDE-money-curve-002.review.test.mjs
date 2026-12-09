@@ -44,4 +44,18 @@ for (const policyName of ["ExactRationalPolicy", "ConservativeIntegerPolicy"]) {
       "backing fell from " + state.actualQuoteReserve + " to " + after.actualQuoteReserve
       + " (target " + params.netQuoteTarget + ") and tokensSold reopened to " + after.tokensSold);
   });
+
+  // Added in fix round 1: the latch must not depend on holding the state object the completing buy returned.
+  test(policyName + ": a completed sale rebuilt from (sold, backing) is closed too", async () => {
+    const { engine, params, state } = await terminal(policyName);
+    const rebuilt = engine.snapshot(state.tokensSold, state.actualQuoteReserve);
+    for (const side of ["buy", "sell"]) for (const mode of ["exact-in", "exact-out"])
+      for (const amount of [1n, 1_000_000n, params.saleInventory])
+        assert.throws(() => engine.quote(rebuilt, side, mode, amount), /sale closed/);
+    // The full-exit analysis has its own name, off the engine's typed surface, and never comes back from snapshot().
+    assert.deepEqual(Object.keys(engine).filter(key => /exit|hypothetical/i.test(key)), []);
+    const hypothetical = engine[Symbol.for("@bark/frontier-curve/hypothetical-exit")](state.actualQuoteReserve);
+    const exit = engine.quote(hypothetical, "sell", "exact-in", params.saleInventory / 2n);
+    assert.ok(exit.stateAfter.actualQuoteReserve < params.netQuoteTarget);
+  });
 }

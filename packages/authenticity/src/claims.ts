@@ -33,7 +33,8 @@ export type ClaimFailure =
   | "expired"
   | "future-dated"
   | "missing-field"
-  | "malformed-signature";
+  | "malformed-signature"
+  | "creator-unpinned";
 
 export type Verification = { valid: true } | { valid: false; reason: ClaimFailure };
 
@@ -68,8 +69,11 @@ export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Arr
  * Verifies a claim.
  *
  * The signature is checked against the claim's own creator field, so a valid signature by the wrong
- * wallet is a failure rather than a curiosity; and an expected creator can be supplied to pin the
- * check to the mint's actual deployer.
+ * wallet is a failure rather than a curiosity. That field is chosen by whoever wrote the claim, so a
+ * good signature alone says only that somebody signed this text about some mint. `valid: true`
+ * therefore requires `expectedCreator`: the wallet that launched the mint, taken from the launch
+ * record and never from the claim itself. Without that pin a well-signed, in-date claim is
+ * reported as "creator-unpinned", not as valid.
  */
 export function verifyClaim(
   claim: CreatorClaim,
@@ -112,6 +116,10 @@ export function verifyClaim(
   const maxAge = options.maxAgeSeconds ?? 365 * 86_400;
   if (options.now - claim.signedAt > maxAge) {
     return { valid: false, reason: "expired" };
+  }
+  // A supplied pin was compared before the signature check, so only a missing pin reaches here.
+  if (options.expectedCreator === undefined) {
+    return { valid: false, reason: "creator-unpinned" };
   }
   return { valid: true };
 }

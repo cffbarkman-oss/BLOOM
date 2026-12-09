@@ -20,3 +20,18 @@ test("a self-asserted claim over somebody else's mint is not valid without a cre
   const verdict = verifyClaim(claim, { now: NOW });
   assert.equal(verdict.valid, false, "unpinned impostor claim verified: " + JSON.stringify(verdict));
 });
+
+test("the same claim is refused when pinned to the mint's real creator, and a real creator's claim verifies", () => {
+  const impostorSeed = Buffer.alloc(32, 66), creatorSeed = Buffer.alloc(32, 7);
+  const impostor = encodeBase58(keypairFromSeed(impostorSeed).publicKey);
+  const creator = encodeBase58(keypairFromSeed(creatorSeed).publicKey);
+  const fields = { version: 1, mint: SOMEONE_ELSES_MINT, name: "Original", symbol: "ORIG", signedAt: NOW - 5 };
+  const forged = signClaim({ ...fields, creator: impostor }, impostorSeed);
+  assert.deepEqual(verifyClaim(forged, { now: NOW }), { valid: false, reason: "creator-unpinned" });
+  assert.deepEqual(verifyClaim(forged, { now: NOW, expectedCreator: creator }), { valid: false, reason: "wrong-creator" });
+  const genuine = signClaim({ ...fields, creator }, creatorSeed);
+  assert.deepEqual(verifyClaim(genuine, { now: NOW, expectedCreator: creator }), { valid: true });
+  // A claim that merely names the real creator, signed by the impostor, fails on the signature.
+  const borrowed = { ...forged, creator };
+  assert.deepEqual(verifyClaim(borrowed, { now: NOW, expectedCreator: creator }), { valid: false, reason: "bad-signature" });
+});

@@ -8,7 +8,7 @@ import {
   decodeCursor, encodeCursor, DEFAULT_LIMIT, MAX_CURSOR_LENGTH, MAX_LIMIT,
   type ErrorCode, type RouteMatch,
 } from "@bark/api";
-import { parseAuthorization, type KeyStore } from "@bark/auth";
+import { parseAuthorization, type KeyStore, type Verification } from "@bark/auth";
 import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason, MarketInterval, MarketCandleQuery, ObservedCandle } from "@bark/market";
 import { isInterval, INTERVAL_SECONDS } from "@bark/chart";
 import { readBody } from "../launchpad/body.js";
@@ -226,7 +226,7 @@ function checkedBody(body: unknown): unknown {
 
 /** Isolated listing/discovery adapter. The legacy POST trade gate does not apply here. */
 export function createMarketHandler(keys: KeyStore | undefined, options: MarketOptions | undefined,
-  consumeWindow: ConsumeRouteWindow) {
+  consumeWindow: ConsumeRouteWindow, clock?: () => number) {
   // A reservation or completion failure can leave a changed listing state.
   // Do not run the same uncertain key again during this process. TODO(Q08): durable store.
   const uncertainKeys = new Set<string>();
@@ -234,7 +234,7 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
     requestId: string): Promise<MarketResponse> => {
     const admin = match.route.marketScope === "admin";
     const parsed = admin ? parseAuthorization(req.headers.authorization) : null;
-    const identity = parsed?.ok ? keys?.verify(parsed.key, { now, requiredScope: "admin" }) : undefined;
+    const identity = adminKey(keys, parsed, now);
     const principalId = identity?.ok ? identity.key.id : null;
     const state = consumeWindow(match, principalId === null ? null : keySubject(principalId), now, req);
     const headers = { ...rateLimitHeaders(state), "cache-control": "no-store" };
@@ -245,10 +245,7 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
       ...mapRequestError(code, requestId), headers,
     });
     if (isExhausted(state)) return error(429, "rate_limited", translate("error.market-rate-limit-exceeded"));
-    if (admin && (!identity?.ok || principalId === null || principalId.trim() === ""))
-      return identity?.ok === false && identity.reason === "insufficient-scope"
-        ? error(403, "unauthorized", translate("error.admin-scope-required"))
-        : error(401, "unauthorized", translate("error.market-credential-is-missing-or-invalid"));
+    if (admin && (!identity?.ok || principalId === null || principalId.trim() === "")) return adminRefusal(identity, error);
     const projectId = match.params.projectId;
     if (match.invalidParams || (projectId !== undefined && !identifier(projectId)))
       return error(400, "bad_request", translate("error.invalid-project-id"));
@@ -265,6 +262,9 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
           return error(400, "bad_request", translate("error.a-single-idempotency-key-is-required"));
         queryKeys(url, []);
         const { body } = await readBody(req);
+        // Verify the same key again on the host clock once the body has arrived (a key can expire during upload).
+        const current = clock === undefined ? identity : adminKey(keys, parsed, Math.max(now, clock()));
+        if (!current?.ok || current.key.id !== principalId) return adminRefusal(current, error);
         const path = match.route.path;
         let reason: DelistReason | undefined;
         if (path === "/market/projects/:projectId/admission") {
@@ -366,4 +366,20 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
       return failure();
     }
   };
+}
+
+/** Admin-scope key verification at `at`. The handler runs it at request start
+ * and again on the host clock after the request body has been awaited. */
+function adminKey(keys: KeyStore | undefined, parsed: ReturnType<typeof parseAuthorization> | null,
+  at: number): Verification | undefined {
+  return parsed?.ok ? keys?.verify(parsed.key, { now: at, requiredScope: "admin" }) : undefined;
+}
+
+/** The same refusal for a missing, invalid, expired or under-scoped admin key,
+ * whether it is found before or after the body is read. */
+function adminRefusal(result: Verification | undefined,
+  error: (status: number, code: ErrorCode, message: string) => MarketResponse): MarketResponse {
+  return result?.ok === false && result.reason === "insufficient-scope"
+    ? error(403, "unauthorized", translate("error.admin-scope-required"))
+    : error(401, "unauthorized", translate("error.market-credential-is-missing-or-invalid"));
 }

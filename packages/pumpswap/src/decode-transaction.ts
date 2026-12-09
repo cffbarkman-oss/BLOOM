@@ -1,16 +1,22 @@
 /**
  * From a raw RPC transaction to indexable PumpSwap trades.
  *
- * The event carries a pool and a user, but not a mint: the pool account is the only link, and only
- * the caller knows which mint a pool holds. So the decoder takes a pool resolver rather than
+ * The event carries a pool and a user, but no mint: the pool account is the only link, and only the
+ * caller knows which two mints a pool holds. So the decoder takes a pool resolver rather than
  * inventing one - guessing a mint would attach a trade to the wrong token, which is the kind of
  * error that reads as a price crash.
+ *
+ * The resolver must answer with BOTH mints, in the pool's own base/quote order. One mint is not
+ * enough: pools exist with wrapped SOL on the base side and the token on the quote side, and for
+ * those the event's base amount is the money and its "sell" is a token buy. A trade is always
+ * reported from the token's point of view, with the asset it is priced in named on the trade, so
+ * it can be joined with other venues that name theirs and never with a different denomination.
  *
  * Same two rules as the pump.fun decoder: a reverted transaction carries logs that never happened,
  * and a log line can be truncated, so decoding is per line and failures are counted.
  */
 
-import { detectTransactionVersion, programDataLines, type TransactionVersion } from "@bark/solana";
+import { detectTransactionVersion, NATIVE_SOL_MINT, programDataLines, type TransactionVersion } from "@bark/solana";
 import { decodeSwapEvent } from "./events.js";
 import { PUMPSWAP_PROGRAM_ID } from "./programs.js";
 
@@ -20,19 +26,76 @@ export interface RpcTransactionLike {
   transactionBase64?: string;
 }
 
-export interface PumpswapTrade {
+/** Quote assets that mean "the other side is the token". Keep in step with markers.ts. */
+const DEFAULT_QUOTE_MINTS: readonly string[] = [
+  NATIVE_SOL_MINT, // wrapped SOL
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", // USDC
+];
+
+/** A pool's two mints, exactly as the pool account and the create-pool event name them. */
+interface PoolMints {
+  baseMint: string;
+  quoteMint: string;
+}
+
+/** Which pool side is the token, and what it is priced in. */
+interface PoolOrientation {
+  /** The token. */
   mint: string;
-  /** Quote per base unit. */
+  /** The asset the token is priced in. */
+  quoteMint: string;
+  /** The pool side that holds the token. */
+  tokenSide: "base" | "quote";
+}
+
+function isMint(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.trim() === value;
+}
+
+/**
+ * Decides which side of a pool is the token.
+ *
+ * The token is on the quote side only when the base mint is a known quote asset and the quote mint
+ * is not (a SOL-base pool). In every other case the pool's own designation stands: base is the
+ * token and quote is what it is priced in. That includes pools where neither or both sides are
+ * known quote assets, because the denomination is carried on the result and not assumed.
+ *
+ * Returns null when the answer is not two distinct mints; such a pool cannot be oriented.
+ */
+function orientPool(mints: PoolMints, isQuoteAsset: (mint: string) => boolean): PoolOrientation | null {
+  if (mints === null || typeof mints !== "object") return null;
+  const { baseMint, quoteMint } = mints;
+  if (!isMint(baseMint) || !isMint(quoteMint) || baseMint === quoteMint) return null;
+  if (isQuoteAsset(baseMint) && !isQuoteAsset(quoteMint)) {
+    return { mint: quoteMint, quoteMint: baseMint, tokenSide: "quote" };
+  }
+  return { mint: baseMint, quoteMint, tokenSide: "base" };
+}
+
+export interface PumpswapTrade {
+  /** The token, whichever side of the pool it is on. */
+  mint: string;
+  /** The asset `price` and `quoteSize` are denominated in: the pool's other mint. */
+  quoteMint: string;
+  /** Raw `quoteMint` units per raw `mint` unit. */
   price: number;
+  /** Token amount traded, in the token's base units. */
   baseSize: bigint;
+  /** Amount of `quoteMint` traded against it. */
   quoteSize: bigint;
   trader: string;
+  /** From the token's point of view: "buy" means the trader received the token. */
   side: "buy" | "sell";
 }
 
 export interface DecodePumpswapOptions {
-  /** Maps a pool address to the mint it holds. Unknown pools are counted, not guessed. */
-  mintForPool: (pool: string) => string | undefined;
+  /**
+   * Maps a pool address to both of its mints, in the pool's base/quote order (the create-pool event
+   * and the pool account both carry them). Unknown pools are counted, not guessed.
+   */
+  mintsForPool: (pool: string) => { baseMint: string; quoteMint: string } | undefined;
+  /** Assets treated as money when deciding which side is the token. Defaults to wrapped SOL and USDC. */
+  quoteMints?: ReadonlySet<string>;
 }
 
 export interface PumpswapDecodeResult {
@@ -42,8 +105,13 @@ export interface PumpswapDecodeResult {
   /** Data lines outside an established PumpSwap invocation. */
   unattributed: number;
   unpriceable: number;
-  /** Swaps whose pool has no known mint in the caller's registry. */
+  /** Swaps whose pool has no known mints in the caller's registry. */
   unknownPools: number;
+  /**
+   * Swaps whose pool the resolver answered for without two distinct mints, for example with the
+   * token mint alone. Without both mints the side, the sizes and the price are all ambiguous.
+   */
+  unorientedPools: number;
   /**
    * The wire format when serialized bytes were supplied. Log parsing is version-agnostic; account
    * resolution is not, which is why a pool registry keyed on addresses survives v1 and an
@@ -66,9 +134,17 @@ export function decodePumpswapTransaction(
     unattributed: 0,
     unpriceable: 0,
     unknownPools: 0,
+    unorientedPools: 0,
     version: null,
     versionChecked: false,
   };
+  if (typeof options?.mintsForPool !== "function") {
+    throw new TypeError("decodePumpswapTransaction needs a mintsForPool resolver that returns both pool mints");
+  }
+  const custom = options.quoteMints;
+  const isQuoteAsset = custom === undefined
+    ? (mint: string): boolean => DEFAULT_QUOTE_MINTS.includes(mint)
+    : (mint: string): boolean => custom.has(mint);
   if (transaction.transactionBase64 !== undefined) {
     const bytes = Buffer.from(transaction.transactionBase64, "base64");
     result.version = detectTransactionVersion(Uint8Array.from(bytes)).version;
@@ -110,26 +186,44 @@ export function decodePumpswapTransaction(
     if (event === null) continue;
 
     const pool = event.pool.toBase58();
-    const mint = options.mintForPool(pool);
-    if (mint === undefined) {
+    const mints = options.mintsForPool(pool);
+    if (mints === undefined || mints === null) {
       result.unknownPools += 1;
       continue;
     }
+    const orientation = orientPool(mints, isQuoteAsset);
+    if (orientation === null) {
+      result.unorientedPools += 1;
+      continue;
+    }
 
-    const baseSize = event.layout === "sell" ? event.baseAmountIn : event.baseAmountOut;
-    const quoteSize = event.layout === "sell" ? event.quoteAmountOut : event.quoteAmountIn;
+    // The event speaks in pool sides: its "sell" layout is pool-base in, pool-quote out.
+    const poolBaseAmount = event.layout === "sell" ? event.baseAmountIn : event.baseAmountOut;
+    const poolQuoteAmount = event.layout === "sell" ? event.quoteAmountOut : event.quoteAmountIn;
+    const tokenIsBase = orientation.tokenSide === "base";
+    const baseSize = tokenIsBase ? poolBaseAmount : poolQuoteAmount;
+    const quoteSize = tokenIsBase ? poolQuoteAmount : poolBaseAmount;
     if (baseSize <= 0n || quoteSize <= 0n) {
       result.unpriceable += 1;
       continue;
     }
+    const price = Number(quoteSize) / Number(baseSize);
+    if (!Number.isFinite(price) || price <= 0) {
+      result.unpriceable += 1;
+      continue;
+    }
 
+    // Pool-base going in is a token sell only when the token is the pool's base. On a SOL-base
+    // pool the same layout is SOL in and token out: a token buy.
+    const baseGoesIn = event.layout === "sell";
     result.trades.push({
-      mint,
-      price: Number(quoteSize) / Number(baseSize),
+      mint: orientation.mint,
+      quoteMint: orientation.quoteMint,
+      price,
       baseSize,
       quoteSize,
       trader: event.user.toBase58(),
-      side: event.layout === "sell" ? "sell" : "buy",
+      side: baseGoesIn === tokenIsBase ? "sell" : "buy",
     });
   }
 

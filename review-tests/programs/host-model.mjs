@@ -15,26 +15,28 @@ const controller = join(programs, "bark-liquidity-controller");
 const settlement = join(programs, "bark-settlement");
 const flags = ["-std=c11", "-O1", "-Wno-unused-function", "-Wno-unused-const-variable", "-Wno-sign-compare"];
 
-let binary;
-function build() {
-  if (binary) return binary;
+const binaries = new Map();
+// "paired" is the controller pinned in programs/bark-settlement/elf.localnet.sha256
+// (-DBARK_SETTLEMENT_FIXTURE). "standalone" is the A12b/A35 controller build, the only one
+// that still carries opcode 1 (claim_fees).
+function build(variant) {
+  if (binaries.has(variant)) return binaries.get(variant);
   const out = mkdtempSync(join(tmpdir(), "claude-review-host-model-"));
   process.once("exit", () => rmSync(out, { recursive: true, force: true }));
   const cc = (...args) => execFileSync("cc", [...flags, ...args], { stdio: ["ignore", "inherit", "inherit"] });
-  // The paired-fixture controller (-DBARK_SETTLEMENT_FIXTURE) is the ELF pinned in
-  // programs/bark-settlement/elf.localnet.sha256, not the A12b/A35 controller ELF.
-  cc("-I", controller, "-DBARK_SETTLEMENT_FIXTURE", "-Dentrypoint=controller_entrypoint",
+  cc("-I", controller, ...(variant === "paired" ? ["-DBARK_SETTLEMENT_FIXTURE"] : []), "-Dentrypoint=controller_entrypoint",
     "-c", join(model, "controller_tu.c"), "-o", join(out, "controller.o"));
   cc("-I", settlement, "-Dentrypoint=settlement_entrypoint",
     "-c", join(model, "settlement_tu.c"), "-o", join(out, "settlement.o"));
   cc("-I", controller, join(model, "host.c"), join(out, "controller.o"), join(out, "settlement.o"),
     "-o", join(out, "host"));
-  binary = join(out, "host");
-  return binary;
+  binaries.set(variant, join(out, "host"));
+  return binaries.get(variant);
 }
 
-export function scenario(name) {
-  const result = JSON.parse(execFileSync(build(), [name], { encoding: "utf8" }));
+export function scenario(name, variant = "paired") {
+  if (variant !== "paired" && variant !== "standalone") throw Error("Unknown controller build");
+  const result = JSON.parse(execFileSync(build(variant), [name], { encoding: "utf8" }));
   if (result.hostModel !== true || result.scenario !== name) throw Error("Unexpected host model output");
   return result;
 }

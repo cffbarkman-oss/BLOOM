@@ -85,6 +85,51 @@ are not the authoritative current dependency list. The generated sections below
 are the checked present-day register. Review every generated change before
 admitting a new dependency. See [supply-chain verification](../supply-chain.md).
 
+## Toolchain binaries
+
+SHA-256 observation record for the operator-installed non-npm binaries used by
+the localnet/devnet lanes, mirroring the platform-tools pin pattern enforced by
+the `programs/*/build.localnet.sh` scripts. Requested by the 2026-12-08
+dependency and supply-chain audit (research-04), which found the Solana CLI and
+Agave test validator recorded by version only. Every digest below was computed
+with `sha256sum` on the installed file on host `netcup`, observed 2026-12-08;
+nothing was downloaded or installed for this record. The npm gates do not
+cover these files. This table is operator evidence, not a gate, not publisher
+authentication and not an approval to deploy; devnet/localnet only, nothing
+here is cleared for real funds.
+
+| Binary | Version (observed) | Path pattern | SHA-256 | Observed | Host |
+| --- | --- | --- | --- | --- | --- |
+| solana | solana-cli 4.1.2 (src:182084b8; feat:c763ae0a, client:Agave) | `~/.local/share/solana/install/active_release/bin/solana` | `7de6a75174c99840b76d39857504ecdff291ba88f631203b1a2168ec82a1cb55` | 2026-12-08 | netcup |
+| solana-test-validator | solana-test-validator 4.1.2 (src:182084b8; feat:c763ae0a, client:Agave) | `~/.local/share/solana/install/active_release/bin/solana-test-validator` | `493db974bc1a1eb62c413561dd9739455e5afd9abd7367fe7aff9389c0865ce2` | 2026-12-08 | netcup |
+| solana-keygen | solana-keygen 4.1.2 (src:182084b8; feat:c763ae0a, client:Agave) | `~/.local/share/solana/install/active_release/bin/solana-keygen` | `6dabc0f003774f9b1828cffa9eb74e9f52ab98921415e29ec0d2d844915d6e42` | 2026-12-08 | netcup |
+| cargo-build-sbf | cargo-build-sbf 4.1.0 | `~/.local/share/solana/install/active_release/bin/cargo-build-sbf` | `e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd` | 2026-12-08 | netcup |
+| solana-test-validator (isolated Agave) | solana-test-validator 2.3.13 (src:5466f459; feat:2142755730, client:Agave) | `~/.cache/bark-agave/2.3.13/solana-release/bin/solana-test-validator` | `d1825e82b9bb65752f6adfe03881077686eaf7b9e153a4530a1496eece744df4` | 2026-12-08 | netcup |
+| clang (platform-tools) | v1.57 | `~/.cache/solana/v1.57/platform-tools/llvm/bin/clang` | `6672ea42140527104c230c995992edf7147308a370ae3e52163821896d9b8c1a` | 2026-12-08 | netcup |
+| ld.lld (platform-tools) | v1.57 | `~/.cache/solana/v1.57/platform-tools/llvm/bin/ld.lld` | `e54c88f3021702b13527e4b255e0e299420ebe11d17ece99a338a5d789ef18ed` | 2026-12-08 | netcup |
+
+- `active_release` is a symlink to `releases/4.1.2/solana-release` at the
+  observed date. `scripts/validator.mjs` and the devnet path adapter resolve
+  this install directory; the binaries are not on the check environment's
+  PATH. The localnet lanes probe `BARK_VALIDATOR_BIN` and
+  `~/.cache/bark-agave/<version>/solana-release/bin` (see
+  [LOCALNET.md](LOCALNET.md)) and use the isolated Agave 2.3.13 validator,
+  whose version string matches the recorded localnet fixture evidence.
+- The platform-tools digests equal the build-time pins in all three
+  `programs/*/build.localnet.sh` scripts, re-checked at the observed date.
+  `SBF_LLVM_BIN` may override the directory; the pins still apply.
+- `cargo-build-sbf --version` reports its own default platform-tools as
+  v1.54. The reviewed localnet builds do not use that default: they invoke
+  the pinned v1.57 `clang`/`ld.lld` directly.
+- The remaining binaries in the 4.1.2 release directory (agave-install,
+  agave-ledger-tool, cargo-test-sbf, spl-token, solana-bench-tps,
+  solana-stake-accounts, solana-tokens and the perf/deps helpers) are not
+  invoked by the reviewed lanes and are not pinned here.
+- Re-observe and update this table in a reviewed PR after any toolchain
+  upgrade or reinstall. A binary that is not installed is recorded as
+  "not installed on netcup (observed <date>)", never with a guessed hash.
+  All binaries named above were installed at the observed date.
+
 <!-- BEGIN GENERATED FRONTIER DEPENDENCIES -->
 ## Current locked dependency inventory
 

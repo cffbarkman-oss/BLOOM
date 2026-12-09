@@ -507,8 +507,8 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number, requestId: string): Promise<SocialResponse> => {
     const authorization = req.headersDistinct.authorization;
     const parsed = authorization?.length === 1 ? parseAuthorization(authorization[0]) : null;
-    const verify = () => parsed?.ok ? keys?.verify(parsed.key, { now, requiredScope: "read" }) : undefined;
-    const verified = verify();
+    const verify = (at: number) => parsed?.ok ? keys?.verify(parsed.key, { now: at, requiredScope: "read" }) : undefined;
+    const verified = verify(now);
     let binding: SocialPrincipalBinding | null = null;
     let principalId: string | null = null;
     let bindingFailed = false;
@@ -588,7 +588,9 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
 
       // A grant can change while awaiting body input. Require the same principal
       // with current authorization after the await and do not retain old grants.
-      const currentKey = verify();
+      // Read the injected clock again: a key that expired during the upload is
+      // refused (never earlier than the request start; a bad reading fails closed).
+      const currentKey = verify(Math.max(now, clock()));
       if (!currentKey?.ok || currentKey.key.id !== verified.key.id) return unauthorized();
       const current = options.bind(currentKey.key.id);
       if (!current || current.principalId !== principalId || (write && current.canWrite !== true) || !Array.isArray(current.roles))

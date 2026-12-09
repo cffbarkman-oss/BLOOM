@@ -5,8 +5,9 @@
 // sealed, earned claims unpayable.
 //
 // Run: node --test review-tests/programs/CLAUDE-programs-001.review.test.mjs
-// Expected on 74c3c9a5: the first test passes (the model matches the recorded validator
-// trace) and the two property tests FAIL.
+// On 74c3c9a5 the first test passed (the model matches the recorded validator trace) and
+// the two property tests FAILED. With fix(review-programs-wallet) the paired build no
+// longer compiles opcode 1, so all tests pass.
 //
 // The programs are C sources with no built JavaScript output, so this test drives their
 // unmodified instruction processors through a host model (see host-model/host.c) instead
@@ -37,10 +38,14 @@ test("an unsigned opcode-1 call cannot make the sealed creator claim unpayable",
   // 10-unit fee lot, one sealed 6-unit creator claim, as in the recorded fixture.
   const run = scenario("strand-all");
   assert.deepEqual([run.admit, run.seal], [0, 0]);
-  // Either the paired build refuses opcode 1, or the collected units stay deliverable.
+  // The paired build refuses opcode 1 outright, so the allowance is still there to collect.
+  assert.equal(run.outsiderClaimFees, 10, "paired controller accepted the unsigned opcode 1");
+  // One unit, then an over-allowance request (refused, 11), then the remaining nine.
+  assert.deepEqual([run.depositOne, run.depositTen, run.depositNine, run.payCreator], [0, 11, 0, 0]);
+  assert.deepEqual([run.bank.intake, run.bank.remaining, run.bank.vault], [0, 0, 4]);
   assert.equal(run.bank.destA, 6,
     "creator received " + run.bank.destA + " of 6 units; outsider claim_fees returned " + run.outsiderClaimFees +
-    ", later deposits returned " + run.depositOne + "/" + run.depositTen + ", claim returned " + run.payCreator +
+    ", later deposits returned " + run.depositOne + "/" + run.depositTen + "/" + run.depositNine + ", claim returned " + run.payCreator +
     ", intake holds " + run.bank.intake + " units with no instruction able to move them");
 });
 
@@ -48,7 +53,15 @@ test("one stranded unit cannot leave a later sealed claim short", () => {
   // Two sealed claims (6 then 4) on the same 10-unit lot.
   const run = scenario("strand-one");
   assert.deepEqual([run.admit, run.seal, run.payA], [0, 0, 0]);
+  assert.equal(run.outsiderClaimFees, 10, "paired controller accepted the unsigned opcode 1");
+  assert.deepEqual([run.depositTen, run.payB, run.bank.intake, run.bank.vault, run.bank.remaining], [0, 0, 0, 0, 0]);
   assert.equal(run.bank.destB, 4,
     "second beneficiary received " + run.bank.destB + " of 4 units (claim returned " + run.payB + "); vault holds " +
     run.bank.vault + ", intake holds " + run.bank.intake + ", allowance left " + run.bank.remaining);
+});
+
+test("the standalone controller keeps opcode 1 and its allowance cap", () => {
+  // Opcode 1 is removed from the paired build only. The A12b/A35 controller is unchanged.
+  const run = scenario("surplus", "standalone");
+  assert.deepEqual([run.admit, run.claimThree, run.bank.intake, run.bank.remaining], [0, 0, 3, 7]);
 });

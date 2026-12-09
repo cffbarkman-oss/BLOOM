@@ -18,8 +18,8 @@ import { computePosition, fillsFromEvents } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
 import { renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
-import { MAX_HISTORY_ITEMS, pageFromHistory, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
-import { assertPageSubject, PageIdentityMismatch, renderHtmlPage, type PageHtmlView, type PageSubject, type TokenPage } from "@bark/tokenpage";
+import { MAX_HISTORY_ITEMS, type FileEventStore, type PageInputs, type SchedulerStatus } from "@bark/runner";
+import { assertPageSubject, composeTokenPage, PageIdentityMismatch, renderHtmlPage, type PageHtmlView, type PageSubject, type TokenPage } from "@bark/tokenpage";
 import { createLaunchpadHandler, type LaunchpadOptions } from "./routes/launchpad/http.js";
 import { createR1Handler, type R1Options } from "./routes/r1/http.js";
 import { createR2Handler, type R2Options } from "./routes/r2/http.js";
@@ -487,17 +487,17 @@ export function createServer(options: ServerOptions): Server {
 
     try {
       at = now();
-      const globalState = limiter.consumeGlobal(at);
-      if (isExhausted(globalState)) {
-        tooManyRequests(res, requestId, { ...rateLimitHeaders(globalState), "cache-control": "no-store" });
-        return;
-      }
-
+      // Every admission path below goes through consumeRoute, which checks the per-peer cap,
+      // then the caller's route bucket, then the caller class's process-wide share. A refused
+      // request spends no wider bucket, and anonymous traffic cannot spend verified callers' share.
       let url: URL;
       try {
         url = new URL(req.url ?? "/", "http://localhost");
       } catch {
-        fail("bad_request");
+        const state = limiter.consumeRoute(null, null, at, req);
+        headers = { ...rateLimitHeaders(state), "cache-control": "no-store" };
+        if (isExhausted(state)) tooManyRequests(res, requestId, headers);
+        else fail("bad_request");
         return;
       }
       const { match, allow } = resolveHttpMethod(req.method, url.pathname);
@@ -816,6 +816,53 @@ function historyHeaders(continuation: HistoryContinuation): Record<string, strin
   return headers;
 }
 
+/** Whether the store now serves a retained view that refresh could not confirm as current.
+ * A one-item marker window for no mint refreshes the view and copies nothing. */
+function viewMayBeStale(store: FileEventStore): boolean {
+  return store.markerHistoryPage("", 1).stale === true;
+}
+
+/** The same stale marker as the history routes, for routes whose body has no `stale` field. */
+function staleViewHeaders(stale: boolean): Record<string, string> {
+  return stale ? { "x-bark-history-stale": "true", "cache-control": "no-store" } : {};
+}
+
+type CandleWindow = ReturnType<FileEventStore["candleHistoryPage"]>;
+type ChartUnavailableReason = "invalid-history" | "mixed-denominations" | "unpriced-only";
+type ChartRead = { window: CandleWindow; unavailable?: undefined } |
+  { window?: undefined; unavailable: ChartUnavailableReason; stale: boolean };
+const CHART_UNAVAILABLE_MISSING: Readonly<Record<ChartUnavailableReason, string>> = {
+  "invalid-history": "chart (stored trade history for this mint is invalid)",
+  "mixed-denominations": "chart (trades in more than one quote denomination; not merged into one series)",
+  "unpriced-only": "chart (no trade with a known price is stored)",
+};
+
+/** One candle window, or the runner's typed "no single chartable series for this mint"
+ * condition (`code: "chart-history-unavailable"`). Any other failure is not absorbed. */
+function readChart(store: FileEventStore, mint: string, interval: Parameters<FileEventStore["candleHistoryPage"]>[1],
+  limit: number, position: string | undefined, pageSubject = false): ChartRead {
+  try {
+    return { window: store.candleHistoryPage(mint, interval, limit, position, pageSubject) };
+  } catch (error) {
+    const { code, reason } = (typeof error === "object" && error !== null ? error : {}) as { code?: unknown; reason?: unknown };
+    if (code !== "chart-history-unavailable") throw error;
+    const known = typeof reason === "string" && Object.hasOwn(CHART_UNAVAILABLE_MISSING, reason);
+    return { unavailable: known ? reason as ChartUnavailableReason : "invalid-history", stale: viewMayBeStale(store) };
+  }
+}
+
+/** The chart alone is unavailable: answer as other routes answer an unavailable record, not 500. */
+function chartUnavailable(res: ServerResponse, requestId: string, headers: Record<string, string>,
+  chart: { unavailable: ChartUnavailableReason; stale: boolean }): void {
+  json(res, 404, apiError("not_found", translate("error.record-not-available"), requestId),
+    { ...headers, "x-bark-chart-unavailable": chart.unavailable, ...staleViewHeaders(chart.stale), "cache-control": "no-store" });
+}
+
+/** Trades with an unknown price are excluded from every candle; say how many. */
+function unpricedHeaders(window: CandleWindow): Record<string, string> {
+  return window.unpricedTrades > 0 ? { "x-bark-history-unpriced-trades": String(window.unpricedTrades) } : {};
+}
+
 function dispatch(path: string, ctx: RouteContext, requestId: string, headers: Record<string, string>): void {
   const { res, url, params, store } = ctx;
 
@@ -854,9 +901,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const cursor = historyPosition(url, scope, res, requestId, headers);
     if (cursor === null) return;
     const limit = Number(url.searchParams.get("limit") ?? MAX_HISTORY_ITEMS);
-    const { items: candles, orderingUncertain, nextPosition, stale } = store.candleHistoryPage(mint, interval, limit, cursor.position);
+    const chart = readChart(store, mint, interval, limit, cursor.position);
+    if (chart.window === undefined) { chartUnavailable(res, requestId, headers, chart); return; }
+    const { items: candles, orderingUncertain, nextPosition, stale } = chart.window;
     const continuation = historyContinuation(nextPosition, scope, stale);
-    json(res, 200, { mint, interval, candles, orderingUncertain, ...continuation }, { ...headers, ...historyHeaders(continuation) });
+    json(res, 200, { mint, interval, candles, orderingUncertain, ...continuation },
+      { ...headers, ...unpricedHeaders(chart.window), ...historyHeaders(continuation) });
     return;
   }
 
@@ -886,10 +936,11 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     }
     const record = ctx.orders.get(params.requestId ?? "");
     if (record === null) {
-      json(res, 404, apiError("not_found", translate("error.order-not-found"), requestId), headers);
+      json(res, 404, apiError("not_found", translate("error.order-not-found"), requestId), { ...headers, "cache-control": "no-store" });
       return;
     }
-    json(res, 200, record, headers);
+    // An order record changes as the order progresses; never serve it from a cache.
+    json(res, 200, record, { ...headers, "cache-control": "no-store" });
     return;
   }
 
@@ -898,8 +949,33 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     // fills come from the same events the rest of the server reads; a trade without a trader is
     // counted as unattributed rather than silently dropped
     const extraction = fillsFromEvents([...store.snapshot()], address);
+    const stale = viewMayBeStale(store);
     const mints = [...new Set(extraction.fills.map((fill) => fill.mint))].sort();
-    const positions = mints.map((mint) => computePosition(extraction.fills, address, mint));
+    // Quote amounts add up only inside one quote identity (quoteMint, quoteDecimals), by the rule
+    // computePosition applies: an absent mint is its own identity and the native mint establishes 9.
+    const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }): string =>
+      (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|"
+        + (fill.quoteDecimals ?? (fill.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : "unobserved"));
+    const positions: ReturnType<typeof computePosition>[] = [];
+    let mixedQuoteMint = false;
+    let mixedQuoteTotal = false;
+    let totalQuote: string | undefined;
+    for (const mint of mints) {
+      const mintFills = extraction.fills.filter((fill) => fill.mint === mint);
+      const quote = quoteOf(mintFills[0]!);
+      try {
+        positions.push(computePosition(mintFills, address, mint));
+      } catch (error) {
+        // A mint traded against two quote assets has no PnL in any unit. It is left out and named
+        // below, so one such mint cannot fail the request. Any other failure is not absorbed.
+        if (mintFills.every((fill) => quoteOf(fill) === quote)) throw error;
+        mixedQuoteMint = true;
+        continue;
+      }
+      if (totalQuote !== undefined && totalQuote !== quote) mixedQuoteTotal = true;
+      totalQuote = quote;
+    }
+    // The wire contract carries one total. Across quote assets it is not in one unit; see `missing`.
     const realizedPnl = positions.reduce((sum, position) => sum + position.realizedPnl, 0n);
 
     // labels are served only when a store exists; null means "no store", never "unlabelled"
@@ -909,8 +985,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     else if (labels.coverage?.status === "partial") missing.push("labels (partial imported data)");
     missing.push("unrealised PnL (no price source)");
     if (positions.some((position) => position.orderUnknown)) missing.push("exact PnL (unknown fill order)");
+    if (mixedQuoteMint) missing.push("exact PnL (mixed quote denominations)");
+    if (positions.some((position) => position.oversold)) missing.push("exact PnL (sells exceed recorded buys)");
+    if (mixedQuoteTotal) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
     if (extraction.malformed > 0) missing.push("exact PnL (malformed trades)");
     if (extraction.unknownCost > 0) missing.push("exact PnL (unknown trade costs excluded)");
+    if (stale) missing.push("history (last verified view; freshness unknown)");
 
     json(
       res,
@@ -929,7 +1009,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         labels,
         missing,
       },
-      headers,
+      { ...headers, ...staleViewHeaders(stale) },
     );
     return;
   }
@@ -953,6 +1033,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     // The store retains discovery summaries for the current accepted event view.
     // Refresh and replay invalidation are owned by the store, not the HTTP process.
     const summaries = store.tradeObservationSummaries();
+    const stale = viewMayBeStale(store);
     const ordered = summaries
       .sort((a, b) => b.firstTradeAt - a.firstTradeAt || (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0))
       .map(draft => ({ id: draft.mint, draft }));
@@ -977,7 +1058,9 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         // named rather than omitted: a null creator means no launch event is indexed, not "no creator"
         missing: launches.some((launch) => launch.creator === null) ? ["creator (no launch event indexed)"] : [],
       },
-      headers,
+      // The body keeps its retained facts unchanged (pinned by read-store-performance); the
+      // stale marker is the header, as on the history routes.
+      { ...headers, ...staleViewHeaders(stale) },
     );
     return;
   }
@@ -990,19 +1073,21 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     // search over what is indexed: a mint with trades. Identity is not in the event stream, so a
     // result names the mint and its activity rather than inventing a symbol nobody stored.
     const summaries = store.tradeObservationSummaries();
+    const stale = viewMayBeStale(store);
     const results = summaries
       .filter(({ mint }) => query.length === 0 || mint.includes(query))
       .map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }))
       .sort((a, b) => b.trades - a.trades || a.mint.localeCompare(b.mint))
       .slice(0, limit);
-    json(res, 200, { query, results, total: summaries.length }, headers);
+    json(res, 200, { query, results, total: summaries.length }, { ...headers, ...staleViewHeaders(stale) });
     return;
   }
 
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
     const mint = params.mint ?? "";
-    json(res, 200, deriveTokenMetrics(store.tradeSnapshotFor(mint), mint), headers);
+    const trades = store.tradeSnapshotFor(mint);
+    json(res, 200, deriveTokenMetrics(trades, mint), { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
     return;
   }
 
@@ -1048,12 +1133,15 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     const scope = JSON.stringify([path, mint, rawInterval]);
     const cursor = historyPosition(url, scope, res, requestId, headers);
     if (cursor === null) return;
-    const { items: candles, nextPosition, stale } = store.candleHistoryPage(mint, rawInterval, limit, cursor.position);
+    const chart = readChart(store, mint, rawInterval, limit, cursor.position);
+    if (chart.window === undefined) { chartUnavailable(res, requestId, headers, chart); return; }
+    const { items: candles, nextPosition, stale } = chart.window;
     const continuation = historyContinuation(nextPosition, scope, stale);
     const svg = renderCandlesSvg(candles, { width: 960, height: 360 });
     // Complete previews retain the short cache lifetime; a partial window explicitly carries
     // its continuation and is not an implicitly complete or indefinitely cached result.
-    svgResponse(res, svg, { ...headers, "cache-control": "public, max-age=30", ...historyHeaders(continuation) });
+    svgResponse(res, svg, { ...headers, "cache-control": "public, max-age=30", ...unpricedHeaders(chart.window),
+      ...historyHeaders(continuation) });
     return;
   }
 
@@ -1078,6 +1166,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     let page: TokenPage;
     let continuation: HistoryContinuation = {};
     let historicalWindow = false;
+    let chartMissing: string | null = null;
     try {
       // Both representations reject an inconsistent local registration or snapshot before
       // assembling any facts, even when that representation would not display venue data.
@@ -1086,26 +1175,25 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       const scope = JSON.stringify([path, mint, registration.interval ?? "1m"]);
       const cursor = historyPosition(url, scope, res, requestId, headers);
       if (cursor === null) return;
-      const result = pageFromHistory(
-        store,
-        mint,
-        {
-          identity: registration.identity,
-          cost: registration.cost,
-          risks: registration.risks ?? [],
-          concentration: registration.concentration,
-          flow: registration.flow,
-          launch: registration.launch,
-          authenticity: registration.authenticity,
-          markers: registration.markers,
-          interval: registration.interval,
-        },
-        ctx.now,
-        Number(url.searchParams.get("limit") ?? MAX_HISTORY_ITEMS),
-        cursor.position,
-      );
-      page = result.page;
-      continuation = historyContinuation(result.nextPosition, scope, result.stale);
+      // The registered inputs and stored candles compose as in the runner's pageFromHistory, but
+      // an unavailable chart keeps every other panel: the page carries no candles and names why.
+      const subject: PageSubject = { mint, chain: "solana" };
+      assertPageSubject(subject, registration.identity);
+      const chart = readChart(store, mint, registration.interval ?? "1m",
+        Number(url.searchParams.get("limit") ?? MAX_HISTORY_ITEMS), cursor.position, true);
+      page = composeTokenPage({
+        identity: registration.identity, tradeSubject: subject, candles: chart.window?.items ?? [],
+        markers: registration.markers ?? [], cost: registration.cost, risks: registration.risks ?? [],
+        concentration: registration.concentration, flow: registration.flow, launch: registration.launch,
+        authenticity: registration.authenticity, now: ctx.now,
+      });
+      if (chart.window === undefined) {
+        chartMissing = CHART_UNAVAILABLE_MISSING[chart.unavailable];
+        continuation = chart.stale ? { stale: true } : {};
+      } else {
+        if (chart.window.unpricedTrades > 0) chartMissing = "chart (trades with an unknown price excluded: " + chart.window.unpricedTrades + ")";
+        continuation = historyContinuation(chart.window.nextPosition, scope, chart.window.stale);
+      }
       historicalWindow = cursor.position !== undefined || continuation.partial === true;
     } catch (error) {
       if (!(error instanceof PageIdentityMismatch)) throw error;
@@ -1118,6 +1206,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     if (!riskChecked) missing.push("risk");
     if (historicalWindow) missing.push("history (bounded window)");
     if (continuation.stale) missing.push("history (last verified view; freshness unknown)");
+    if (chartMissing !== null) missing.push(chartMissing);
     if (registration.authenticity.warnings.length === 0 && registration.authenticity.verified !== true) {
       missing.push("authenticity");
     }

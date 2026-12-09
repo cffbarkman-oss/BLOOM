@@ -98,7 +98,7 @@ export class DexScreenerVenue implements VenueAdapter {
   }
 
   async getPairs(mint: string): Promise<DexScreenerPair[]> {
-    const rows = await this.readPairs("/latest/dex/tokens/" + mint);
+    const rows = await this.readPairs("/latest/dex/tokens/" + encodeURIComponent(requireMintKey(this.id, mint)));
     const pairs = rows.filter(pair => validateDexPairIdentity(pair, { chainId: "solana", mint }).status === "valid");
     if (rows.length > 0 && pairs.length === 0) {
       throw new VenueUnavailableError(this.id, "pair identity mismatch or malformed identity");
@@ -148,4 +148,14 @@ export class DexScreenerVenue implements VenueAdapter {
     const pair = bestPair(await this.getPairs(mint), mint);
     return pair === null ? null : toSnapshot(mint, pair);
   }
+}
+
+// Provider ids are spliced into request paths and sent beside credentials, so
+// only a path-safe id reaches the transport: 1-44 ASCII letters and digits, the
+// character superset and maximum length of a base58 32-byte public key.
+function requireMintKey(venue: string, mint: string): string {
+  if (typeof mint !== "string" || !/^[0-9A-Za-z]{1,44}$/.test(mint)) {
+    throw new VenueUnavailableError(venue, "request refused: id has characters or a length outside a base58 public key");
+  }
+  return mint;
 }

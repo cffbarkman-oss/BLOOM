@@ -20,16 +20,39 @@ const tx = (signature, slot, program, hex) => ({
   ] },
 });
 
+const WSOL = "So11111111111111111111111111111111111111112";
+const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+
+const curveEvents = () => indexTransactions(
+  [tx("curve", 1, PUMP_PROGRAM_ID.toBase58(), TRADE_CAPTURE.tradeEventHex)],
+  { source: "pumpfun", decode: decodePumpfunTransaction });
+
+// Synthetic pairing: the captured AMM sell is mapped to a pool of `mint` against `quoteMint`.
+const ammEvents = (signature, slot, mint, quoteMint) => indexTransactions(
+  [tx(signature, slot, PUMPSWAP_PROGRAM_ID.toBase58(), AMM_CAPTURE.sellEventHex)],
+  { source: "pumpswap", decode: (t) => decodePumpswapTransaction(t, {
+    mintsForPool: () => ({ baseMint: mint, quoteMint }) }).trades });
+
 test("real decoders produce one candle series across graduation", () => {
-  const curve = indexTransactions(
-    [tx("curve", 1, PUMP_PROGRAM_ID.toBase58(), TRADE_CAPTURE.tradeEventHex)],
-    { source: "pumpfun", decode: decodePumpfunTransaction });
+  const curve = curveEvents();
   assert.equal(curve.events.length, 1);
   const mint = curve.events[0].mint;
-  // Synthetic pairing: the captured AMM sell is mapped to the same mint.
-  const amm = indexTransactions(
-    [tx("amm", 2, PUMPSWAP_PROGRAM_ID.toBase58(), AMM_CAPTURE.sellEventHex)],
-    { source: "pumpswap", decode: (t) => decodePumpswapTransaction(t, { mintForPool: () => mint }).trades });
+  assert.equal(curve.events[0].payload.quoteMint, WSOL);
+  const amm = ammEvents("amm", 2, mint, WSOL);
   assert.equal(amm.events.length, 1);
-  assert.doesNotThrow(() => buildCandles(tradesFromEvents([...curve.events, ...amm.events]), "1m"));
+  assert.equal(amm.events[0].payload.quoteMint, WSOL);
+  let candles;
+  assert.doesNotThrow(() => { candles = buildCandles(tradesFromEvents([...curve.events, ...amm.events]), "1m"); });
+  assert.ok(candles.length >= 1);
+});
+
+test("AMM trades in different quote assets are not merged into one candle series", () => {
+  // The reverse hazard at 74c3c9a5: both pools said `undefined` and were combined silently.
+  const mint = curveEvents().events[0].mint;
+  const sol = ammEvents("amm-sol", 2, mint, WSOL);
+  const usdc = ammEvents("amm-usdc", 3, mint, USDC);
+  assert.equal(usdc.events[0].payload.quoteMint, USDC);
+  assert.throws(
+    () => buildCandles(tradesFromEvents([...sol.events, ...usdc.events]), "1m"),
+    /cannot combine different quote mints/);
 });

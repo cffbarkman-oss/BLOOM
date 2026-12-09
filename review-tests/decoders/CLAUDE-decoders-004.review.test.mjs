@@ -33,12 +33,26 @@ test("a swap on a SOL-base pool is expressed in the token's units and side", () 
   sell.writeBigUInt64LE(tokenOut, 64);   // quote_amount_out
   Buffer.from(created.pool.toBytes()).copy(sell, 120); // pool
 
-  const registry = new Map([[marker.pool, marker.mint]]);
-  const { trades } = decodePumpswapTransaction(frame(sell), { mintForPool: (p) => registry.get(p) });
-  if (trades.length === 0) return; // refusing an unoriented pool is also acceptable
+  // The marker carries both pool mints in the pool's own order, which is what the decoder needs.
+  assert.equal(marker.baseMint, "So11111111111111111111111111111111111111112");
+  assert.equal(marker.quoteMint, token);
+  const registry = new Map([[marker.pool, marker]]);
+  const { trades } = decodePumpswapTransaction(frame(sell), { mintsForPool: (p) => registry.get(p) });
+  assert.equal(trades.length, 1);
   const [trade] = trades;
   assert.equal(trade.mint, token);
+  assert.equal(trade.quoteMint, "So11111111111111111111111111111111111111112");
   assert.equal(trade.baseSize, tokenOut,
     "baseSize " + trade.baseSize + " is the SOL amount, not the token amount; side=" + trade.side + " price=" + trade.price);
+  assert.equal(trade.quoteSize, solIn);
+  assert.equal(trade.price, Number(solIn) / Number(tokenOut));
   assert.equal(trade.side, "buy");
+
+  // The registry this test used at 74c3c9a5, pool -> token mint only, cannot orient a pool.
+  // It now yields no trade instead of an inverted one.
+  const mintOnly = new Map([[marker.pool, marker.mint]]);
+  const refused = decodePumpswapTransaction(frame(sell), { mintsForPool: (p) => mintOnly.get(p) });
+  assert.equal(refused.trades.length, 0);
+  assert.equal(refused.unorientedPools, 1);
+  assert.throws(() => decodePumpswapTransaction(frame(sell), { mintForPool: (p) => mintOnly.get(p) }), TypeError);
 });

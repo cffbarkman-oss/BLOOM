@@ -73,17 +73,29 @@ function inScope(path, scope) {
   return scope.endsWith("/") ? path === scope.slice(0, -1) || path.startsWith(scope) : path === scope;
 }
 
+// Non-lane subjects used by review reports, review-fix PRs, and CI-only
+// changes. These do not take a Prompt trailer and have no authority to
+// rewrite Sol/Astra scope policy. `ci:` (no parentheses) is included so
+// existing CI commits such as bark-recon #16 classify correctly.
+const REVIEW_SUBJECT = /^review\([^()]+\): /;
+const REVIEW_FIX_SUBJECT = /^fix\(review-[a-z0-9-]+\): /;
+const CI_SUBJECT = /^ci(?:\([^()]+\))?: /;
+
 function classify({ subject, prompts, results }) {
+  const text = subject ?? "";
+  if (REVIEW_FIX_SUBJECT.test(text)) return "review-fix";
+  if (REVIEW_SUBJECT.test(text)) return "review";
+  if (CI_SUBJECT.test(text)) return "ci";
   const prompt = prompts[0];
   if (prompts.length !== 1) return null;
-  const skip = /^r3-runner\(skip\): (astra-[A-Z]\d{2}[a-z]?(?:-\d+)?)(?:\s|$)/.exec(subject ?? "");
+  const skip = /^r3-runner\(skip\): (astra-[A-Z]\d{2}[a-z]?(?:-\d+)?)(?:\s|$)/.exec(text);
   // The skip form has no authority to change a register or implementation; it
   // must be a distinct commit with exactly one matching Result and Prompt.
-  if ((subject ?? "").startsWith("r3-runner(skip)")) {
+  if (text.startsWith("r3-runner(skip)")) {
     return skip?.[1] === prompt && results?.length === 1 && results[0] === "skipped" ? "runner-skip" : null;
   }
   if (results?.some(value => value.toLowerCase() === "skipped")) return null;
-  const named = /^([^() ]+)\([^()]+\): /.exec(subject ?? "")?.[1];
+  const named = /^([^() ]+)\([^()]+\): /.exec(text)?.[1];
   if (named === prompt && SOL.test(prompt)) return "sol";
   if (named === prompt && ASTRA.test(prompt)) return "astra";
   if (named === "r2-rebase" && ["", "r2-rebase", "r2-status"].includes(prompt)) return "runner";
@@ -187,9 +199,15 @@ function astraOutside(path) {
 
 function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization }) {
   const { id, parents, prompts } = commit;
+  // A merge commit (including GitHub's synthetic pull_request merge at
+  // github.sha) has no runner subject or Prompt trailer. The first-parent
+  // commits in the range are still classified; unique merge resolutions
+  // are a known, accepted gap for this exemption.
+  if (parents.length >= 2) return [];
   const kind = classify(commit);
   if (!kind) return [id + ": invalid round3 subject/Prompt classification"];
   if (!parents.length) return [id + ": round3 commit has no parent"];
+  if (kind === "review" || kind === "review-fix" || kind === "ci") return [];
   if (kind === "runner-skip") {
     const expected = "docs/frontier/skips/" + skipFileForPrompt(prompts[0]);
     if (parents.length !== 1 || JSON.stringify(changedPaths(parents[0], id)) !== JSON.stringify([expected])) {

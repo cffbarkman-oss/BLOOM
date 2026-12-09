@@ -52,6 +52,13 @@ test("balance must cover size plus fee, not size alone", () => {
   );
   assert.equal(rejections[0]?.gate, "insufficient-balance");
   assert.match(rejections[0]?.message ?? "", /not size plus fee/);
+  // CLAUDE-execution-004: the requirement is derived from size plus fee; an understated
+  // requiredLamports cannot approve a balance that covers neither.
+  const understated = evaluateGates(context({ balanceLamports: 0n, requiredLamports: 0n, sizeLamports: 100n, feeLamports: 5n }));
+  assert.deepEqual(understated.map((r) => r.gate), ["insufficient-balance"]);
+  assert.deepEqual(evaluateGates(context({ balanceLamports: 1_005_000n, requiredLamports: 0n })), []);
+  const rent = evaluateGates(context({ balanceLamports: 1_005_000n, requiredLamports: 1_007_000n }));
+  assert.match(rent[0]?.message ?? "", /stated requirement 1007000/);
 });
 
 test("a zero size is refused even when everything else passes", () => {
@@ -61,7 +68,8 @@ test("a zero size is refused even when everything else passes", () => {
 
 test("the error carries every rejection so a UI can show them together", () => {
   try {
-    assertGatesPass(context({ now: 1_700_000_030, sizeLamports: 5_000_000n }));
+    // Balance covers the derived size plus fee, so only the two intended gates fail.
+    assertGatesPass(context({ now: 1_700_000_030, sizeLamports: 5_000_000n, balanceLamports: 5_005_000n }));
     assert.fail("should have thrown");
   } catch (error) {
     assert.ok(error instanceof GateRejectionError);
@@ -76,4 +84,17 @@ test("AUD-160: unavailable and inconsistent observations refuse readiness", () =
     { currentBlockHeight: NaN }, { lastValidBlockHeight: Infinity }, { currentBlockHeight: -1 }]) {
     assert.throws(() => assertGatesPass(context(change)), GateRejectionError);
   }
+  // CLAUDE-execution-004: missing, negative or non-bigint amounts are refused, never read as approval.
+  const amounts = ["expectedOutLamports", "minOutLamports", "feeLamports", "maxFeeLamports", "sizeLamports",
+    "maxSizeLamports", "balanceLamports", "requiredLamports"] as const;
+  for (const field of amounts) {
+    for (const value of [undefined, -1n, 5, "5", null]) {
+      const partial = { ...context(), [field]: value } as unknown as GateContext;
+      const rejections = evaluateGates(partial);
+      assert.ok(rejections.some((r) => /unavailable or negative/.test(r.message)), field + " " + String(value) + " passed");
+    }
+  }
+  const timesOnly = { now: 1, quoteReceivedAt: 1, maxQuoteAgeSeconds: 1, currentBlockHeight: 1, lastValidBlockHeight: 1 };
+  assert.deepEqual(evaluateGates(timesOnly as GateContext).map((r) => r.gate).sort(),
+    ["amount-not-positive", "fee-above-limit", "insufficient-balance", "size-above-limit", "slippage"]);
 });

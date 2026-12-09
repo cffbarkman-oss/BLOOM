@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fromHex } from "@bark/solana";
 import { decodeSwapEvent } from "../src/events.js";
-import { DEFAULT_AMM_FEES, effectiveQuote, quoteBuy, quoteSell, spotPrice } from "../src/math.js";
+import { DEFAULT_AMM_FEES, effectiveQuote, quoteBuy, quoteBuyForBase, quoteSell, spotPrice } from "../src/math.js";
 import { AMM_CAPTURE } from "./fixtures.js";
 
 const event = decodeSwapEvent(fromHex(AMM_CAPTURE.sellEventHex));
@@ -17,21 +17,85 @@ const preReserves = {
   virtualQuote: event.virtualQuoteReserves,
 };
 
-test("reproduces the captured sell to the lamport", () => {
+test("reproduces the captured sell to the lamport", async (t) => {
   const quote = quoteSell(preReserves, event.baseAmountIn);
 
   assert.equal(quote.reservesAfter.base, event.poolBaseTokenReserves + event.baseAmountIn);
-  assert.ok(
-    absDiff(quote.grossQuote, event.quoteAmountOut) <= 1n,
-    "gross drifted: " + quote.grossQuote.toString() + " vs " + event.quoteAmountOut.toString(),
-  );
+  // Exact: gross is floor(baseIn x effectiveQuote / (base + baseIn)).
+  assert.equal(quote.grossQuote, 8_415_430_628n);
+  assert.equal(quote.grossQuote, event.quoteAmountOut);
+  assert.equal(quote.fees.lp, event.lpFee);
+  assert.equal(quote.fees.protocol, event.protocolFee);
+  assert.equal(quote.fees.coinCreator, event.coinCreatorFee);
+  assert.equal(quote.netQuote, event.userQuoteAmountOut);
+  assert.equal(quote.reservesAfter.quote, event.poolQuoteTokenReserves - event.quoteAmountOut);
+  assert.equal(quote.reservesAfter.virtualQuote, event.virtualQuoteReserves);
+
+  await t.test("rounding leaves the remainder in the pool, so the product never shrinks", () => {
+    const k = (r: { base: bigint; quote: bigint; virtualQuote: bigint }) => r.base * effectiveQuote(r);
+    const sell = quoteSell(preReserves, event.baseAmountIn);
+    assert.ok(k(sell.reservesAfter) >= k(preReserves));
+    assert.ok(k(sell.reservesAfter) - k(preReserves) < sell.reservesAfter.base);
+
+    const buy = quoteBuy(preReserves, 1_000_000_000n);
+    assert.ok(k(buy.reservesAfter) >= k(preReserves));
+    assert.ok(k(buy.reservesAfter) - k(preReserves) < effectiveQuote(buy.reservesAfter));
+  });
 });
 
-test("virtual reserves are a large part of the effective depth", () => {
+/**
+ * CLAUDE-decoders-008. The shape of the pool in the module header: 11.9 SOL of
+ * real quote priced against 29.5 SOL of effective depth. Effective depth sets
+ * the price; only the real reserve can leave the pool.
+ */
+const SHALLOW = { base: 1_000_000_000_000n, quote: 11_900_000_000n, virtualQuote: 17_600_000_000n };
+
+test("virtual reserves are a large part of the effective depth", async (t) => {
   const eff = effectiveQuote(preReserves);
   assert.equal(eff, event.poolQuoteTokenReserves + event.virtualQuoteReserves);
   const share = Number(event.virtualQuoteReserves) / Number(eff);
   assert.ok(share > 0.02, "virtual depth should be a material share, got " + share);
+
+  await t.test("a sell cannot be quoted more quote than the pool holds", () => {
+    // 10x the base would release 26.8 SOL gross from a pool holding 11.9 SOL
+    assert.throws(() => quoteSell(SHALLOW, 10_000_000_000_000n), RangeError);
+
+    // gross = floor(baseIn x 29.5e9 / (1e12 + baseIn)); the largest fillable sell
+    // is the last baseIn whose gross is still within the 11.9e9 real reserve
+    const limit = (SHALLOW.quote * SHALLOW.base) / (effectiveQuote(SHALLOW) - SHALLOW.quote);
+    let last = limit;
+    while (quoteGross(SHALLOW, last + 1n) <= SHALLOW.quote) last += 1n;
+    const fillable = quoteSell(SHALLOW, last);
+    assert.ok(fillable.grossQuote <= SHALLOW.quote);
+    assert.ok(fillable.reservesAfter.quote >= 0n);
+    assert.equal(fillable.reservesAfter.quote, SHALLOW.quote - fillable.grossQuote);
+    assert.throws(() => quoteSell(SHALLOW, last + 1n), RangeError);
+  });
+
+  await t.test("no sell size produces a negative quote reserve", () => {
+    for (const baseIn of [0n, 1n, 1_000n, 10n ** 9n, 10n ** 11n, 5n * 10n ** 11n, 10n ** 12n, 10n ** 15n]) {
+      let quote;
+      try {
+        quote = quoteSell(SHALLOW, baseIn);
+      } catch (error) {
+        assert.ok(error instanceof RangeError);
+        continue;
+      }
+      assert.ok(quote.grossQuote <= SHALLOW.quote);
+      assert.ok(quote.reservesAfter.quote >= 0n);
+      assert.ok(quote.netQuote >= 0n);
+    }
+  });
+
+  await t.test("a pool without priceable depth is refused, not quoted", () => {
+    const empty = { base: 0n, quote: 1_000n, virtualQuote: 0n };
+    const inverted = { base: 1_000_000n, quote: 1_000n, virtualQuote: -1_000n };
+    for (const reserves of [empty, inverted, { ...inverted, virtualQuote: -5_000n }]) {
+      assert.throws(() => quoteSell(reserves, 1n), RangeError);
+      assert.throws(() => quoteBuy(reserves, 1_000_000n), RangeError);
+      assert.throws(() => quoteBuyForBase(reserves, 1n), RangeError);
+    }
+  });
 });
 
 test("ignoring virtual depth would distort the quote badly", () => {
@@ -71,6 +135,10 @@ test("spot price divides effective depth by base", () => {
   assert.equal(spotPrice(preReserves), Number(effectiveQuote(preReserves)) / Number(preReserves.base));
   assert.equal(spotPrice({ base: 0n, quote: 1n, virtualQuote: 0n }), 0);
 });
+
+function quoteGross(reserves: { base: bigint; quote: bigint; virtualQuote: bigint }, baseIn: bigint): bigint {
+  return (baseIn * effectiveQuote(reserves)) / (reserves.base + baseIn);
+}
 
 function absDiff(a: bigint, b: bigint): bigint {
   return a > b ? a - b : b - a;

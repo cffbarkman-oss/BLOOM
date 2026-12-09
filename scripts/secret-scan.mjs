@@ -20,6 +20,13 @@ const shapes = [
 // or a guarantee that unflagged material is safe.
 const wordRun = /^[\p{L}\p{M}]{2,16}(?:\s+[\p{L}\p{M}]{2,16}){11,23}$/u;
 const mnemonicCounts = new Set([12, 15, 18, 21, 24]);
+// A Solana CLI keypair file (and the same bytes pasted into source) is one
+// bracketed list of exactly 64 integers 0-255, on one line or across lines.
+const byteValue = String.raw`(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)`;
+const byteArray = new RegExp(String.raw`\[\s*(?:${byteValue}\s*,\s*){63}${byteValue}\s*,?\s*\]`, "gu");
+// A 32- or 64-byte hex value assigned to a key-like name (PRIVATE_KEY=...,
+// "secretKey": "...", payer_key: 0x...). Plain digests elsewhere are not keys.
+const hexKey = /(?:^|[^\p{L}\p{N}])(?:(?:private|secret|signing|signer|payer|wallet|deployer|authority)[\s_-]*key|priv[_-]?key|secret|seed|keypair)["'`]?\s*[:=]\s*["'`]?(?:0x)?(?:[0-9a-f]{128}|[0-9a-f]{64})(?![0-9a-z])/giu;
 
 export function scanText(path, text) {
   const findings = [];
@@ -70,6 +77,14 @@ export function scanText(path, text) {
     const line = text.normalize("NFKC").slice(0, offset).split("\n").length;
     report("seed-words", line, match[0]);
   }
+  // Key material shapes that span lines or need an assignment context. Only
+  // the line number and a digest are kept; the value itself is never shown.
+  const normalizedText = text.normalize("NFKC");
+  for (const [kind, pattern] of [["byte-array", byteArray], ["hex-key", hexKey]]) {
+    for (const match of normalizedText.matchAll(pattern)) {
+      report(kind, normalizedText.slice(0, match.index).split("\n").length, match[0]);
+    }
+  }
   return findings;
 }
 
@@ -81,7 +96,7 @@ export function validateAllowlist(entries) {
         Object.keys(entry).sort().join(",") !== "digest,kind,path,reason" ||
         typeof entry.path !== "string" || !entry.path || entry.path.includes("\\") || entry.path.startsWith("/") ||
         entry.path.split("/").some((part) => part === "" || part === "." || part === "..") ||
-        !["base58", "pem", "api-prefix", "seed-words", "binary"].includes(entry.kind) ||
+        !["base58", "pem", "api-prefix", "seed-words", "binary", "byte-array", "hex-key"].includes(entry.kind) ||
         typeof entry.reason !== "string" || entry.reason.trim().length < 12 ||
         typeof entry.digest !== "string" || !/^[0-9a-f]{64}$/u.test(entry.digest)) {
       throw new Error("Invalid secret-scan allowlist entry");

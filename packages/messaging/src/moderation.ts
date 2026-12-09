@@ -130,7 +130,9 @@ function validateAction(action: MessageModerationAction, lookup: Lookup, reports
       target.roomOwnerId === action.actorId && action.reportId === null) return;
   if (action.role !== "bark-moderator" || action.reportId === null) throw new Error("Message moderation authority required");
   const report = reports.get(action.reportId);
-  if (!report || report.messageId !== action.messageId || report.revision !== action.revision ||
+  // A decision on the filed revision may hide a later revision of the same
+  // message; the report keeps the filed revision, the action the current one.
+  if (!report || report.messageId !== action.messageId || report.revision > action.revision ||
       report.ground !== action.ground || report.createdAt > action.createdAt) {
     throw new Error("Matching report required");
   }
@@ -231,6 +233,26 @@ function replay(records: readonly MessageModerationRecord[], lookup: Lookup): Sn
   return { reports, actions: projection.actions, appeals: projection.appeals };
 }
 
+/** Active hides by message, for list reads. Same outcome as the projection in
+ * `replay` for a journal that `replay` accepted: an action is active until a
+ * reversal or an overturning appeal decision. No report validation and no
+ * target lookup run here. Function-local lookup records only; nothing is kept. */
+function activeHides(records: readonly MessageModerationRecord[]): (messageId: string) => boolean {
+  const hiddenBy: Record<string, string> = Object.create(null);
+  const appealed: Record<string, string> = Object.create(null);
+  for (const record of records) {
+    if (record.kind === "moderation") hiddenBy[record.action.id] = record.action.messageId;
+    else if (record.kind === "reversal") delete hiddenBy[record.actionId];
+    else if (record.kind === "appeal") appealed[record.appeal.id] = record.appeal.actionId;
+    else if (record.kind === "appeal-decision" && record.decision.outcome === "overturned") {
+      delete hiddenBy[appealed[record.appealId]];
+    }
+  }
+  const hidden: Record<string, true> = Object.create(null);
+  for (const messageId of Object.values(hiddenBy)) hidden[messageId] = true;
+  return messageId => hidden[messageId] === true;
+}
+
 /** Local trusted-host, single writer. No public journal or bulk report read.
  * Global moderator content requests are by report id, role-checked and
  * audited before the matching revision is returned. Authors can inspect
@@ -248,9 +270,13 @@ export class MessageModerationService {
 
   private lookup = (id: string) => this.port.lookupModerationTarget(id);
 
-  private snapshot(): Snapshot {
+  private journal(): readonly MessageModerationRecord[] {
     if (this.uncertain) throw new Error("Message moderation outcome unknown; reopen and validate journal");
-    return replay(this.repository.all(), this.lookup);
+    return this.repository.all();
+  }
+
+  private snapshot(): Snapshot {
+    return replay(this.journal(), this.lookup);
   }
 
   private append(record: MessageModerationRecord): void {
@@ -261,10 +287,15 @@ export class MessageModerationService {
     catch (error) { this.uncertain = true; throw error; }
   }
 
-  private matchingContent(report: MessageReport, target: MessageTarget): Message | null {
+  private matchingContent(report: MessageReport, target: MessageTarget, state: Snapshot): Message | null {
     // A defensive target/revision binding also guards accidental misrouting in
-    // a trusted port. Never substitute some other current message or old edit.
-    if (target.revision !== report.revision) return null;
+    // a trusted port. Only the filed revision is returned, never the current
+    // content or some other message in its place. An earlier revision stays
+    // readable only while the report is undecided, so an edit cannot defeat a
+    // pending report; a decided case continues through metadata-only appeal.
+    if (report.revision > target.revision) return null;
+    if (report.revision < target.revision &&
+        [...state.actions.values()].some(entry => entry.action.reportId === report.id)) return null;
     const message = this.port.reportedMessage(report.messageId, report.revision);
     const now = this.clock();
     assertTime(now);
@@ -278,7 +309,15 @@ export class MessageModerationService {
 
   /** Trusted projection port only, not a client metadata query. */
   isHidden(messageId: string): boolean {
-    return [...this.snapshot().actions.values()].some(entry => entry.state === "active" && entry.action.messageId === messageId);
+    return this.hiddenMessages()(messageId);
+  }
+
+  /** Trusted projection port only: one view of active hides for a whole list
+   * request. The constructor and every append replay and validate the full
+   * journal (local single writer), so this read path does not validate
+   * reports again or look up message targets. */
+  hiddenMessages(): (messageId: string) => boolean {
+    return activeHides(this.journal());
   }
 
   report(identity: CommunityIdentity, id: string, messageId: string, ground: ModerationGround, reason: string,
@@ -298,7 +337,7 @@ export class MessageModerationService {
     { readonly report: MessageReport; readonly message: Message | null } {
     requireIdentity(identity);
     if (!globalRole(identity, "bark-moderator")) denied();
-    const report = this.snapshot().reports.get(reportId);
+    const state = this.snapshot(), report = state.reports.get(reportId);
     if (!report) denied();
     const target = reportTarget(this.lookup, report);
     checkScope(target, expected);
@@ -308,7 +347,7 @@ export class MessageModerationService {
       id: "message-report-read-" + randomUUID(), kind: "report-read", reportId, actorId: identity.principalId,
       createdAt: this.clock(),
     });
-    const message = this.matchingContent(report, target);
+    const message = this.matchingContent(report, target, state);
     return structuredClone({ report, message });
   }
 
@@ -329,8 +368,10 @@ export class MessageModerationService {
     } else {
       if (!globalRole(identity, "bark-moderator") || reportId === undefined) denied();
       const report = state.reports.get(reportId);
-      if (!report || report.messageId !== messageId || report.revision !== target.revision || report.ground !== ground ||
-          !this.matchingContent(report, target)) denied();
+      // The filed revision must still be reviewable; a later edit does not void
+      // the report, and the action hides the message at its current revision.
+      if (!report || report.messageId !== messageId || report.revision > target.revision || report.ground !== ground ||
+          !this.matchingContent(report, target, state)) denied();
       role = "bark-moderator";
       matchedReport = report.id;
     }

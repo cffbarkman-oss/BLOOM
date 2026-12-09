@@ -27,7 +27,7 @@ export interface Quote {
   quotedAt: number;
 }
 
-export type EntryStatus = "idle" | "quoting" | "quoted" | "signing" | "submitted" | "cancelled";
+export type EntryStatus = "idle" | "quoting" | "quoted" | "signing" | "signed" | "submitted" | "cancelled";
 
 export interface Preview {
   expectedOut: bigint;
@@ -87,10 +87,19 @@ export class OrderEntry {
       throw new OrderEntryError("received a quote without requesting one");
     }
     if (generation !== this.generation) throw new OrderEntryError("response belongs to a stale quote request");
-    if (quote.lastValidBlockHeight <= 0n) {
+    // Fail closed on a partial or untyped quote: a missing value compares as false,
+    // which would otherwise read as "not expired" and "within bounds".
+    if (typeof quote.lastValidBlockHeight !== "bigint" || quote.lastValidBlockHeight <= 0n) {
       throw new OrderEntryError("a quote needs a valid expiry block");
     }
-    this.quote = { ...quote };
+    const { requestId, expectedOut, minOut, totalLamports, lastValidBlockHeight, quotedAt } = quote;
+    if (typeof requestId !== "string" || requestId.length === 0 ||
+        typeof expectedOut !== "bigint" || typeof minOut !== "bigint" || typeof totalLamports !== "bigint" ||
+        expectedOut <= 0n || minOut <= 0n || minOut > expectedOut || totalLamports < 0n ||
+        !Number.isSafeInteger(quotedAt) || quotedAt < 0) {
+      throw new OrderEntryError("a quote needs a request id, 0 < minimum <= expected output, a lamport total and a time");
+    }
+    this.quote = { requestId, expectedOut, minOut, totalLamports, lastValidBlockHeight, quotedAt };
     this.status = "quoted";
   }
 
@@ -105,6 +114,10 @@ export class OrderEntry {
     if (this.status !== "quoted" || this.quote === null) {
       throw new OrderEntryError("nothing to sign");
     }
+    // Without a current height freshness is unknown, so signing is refused (the quote is kept).
+    if (typeof currentBlockHeight !== "bigint" || currentBlockHeight < 0n) {
+      throw new OrderEntryError("current block height unavailable; cannot check the quote expiry");
+    }
     if (currentBlockHeight > this.quote.lastValidBlockHeight) {
       const expiredAt = this.quote.lastValidBlockHeight;
       // clearing the quote keeps the invariant that a cancelled entry holds nothing signable
@@ -117,14 +130,33 @@ export class OrderEntry {
 
   markSigned(): void {
     if (this.status !== "signing") throw new OrderEntryError("nothing is being signed");
+    this.status = "signed";
   }
 
   markSubmitted(): void {
-    if (this.status !== "signing") throw new OrderEntryError("cannot submit before signing");
+    if (this.status !== "signed") throw new OrderEntryError("cannot submit before signing");
     this.status = "submitted";
   }
 
+  /**
+   * The wallet definitively reported that it did not sign (for example, the user rejected the request). A timeout
+   * or an unknown wallet result is not a decline: the transaction may exist, so the entry stays in signing.
+   */
+  markSigningDeclined(): void {
+    if (this.status !== "signing") throw new OrderEntryError("nothing is being signed");
+    this.status = "cancelled";
+    this.quote = null;
+  }
+
+  /**
+   * Cancels before signing starts. Once signing has begun, a transaction may exist or be in flight; cancelling then
+   * would allow a second quote and a second trade while the first outcome is unknown ("Outcome unknown. Don't
+   * retry."). That outcome belongs to reconciliation in @bark/execution, not to this entry.
+   */
   cancel(): void {
+    if (this.status === "signing" || this.status === "signed" || this.status === "submitted") {
+      throw new OrderEntryError("cannot cancel while " + this.status + "; the outcome must be reconciled");
+    }
     this.status = "cancelled";
     this.quote = null;
   }

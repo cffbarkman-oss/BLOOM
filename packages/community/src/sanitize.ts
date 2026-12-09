@@ -5,7 +5,10 @@ export class InvalidContent extends Error {
   override readonly name = "InvalidContent";
 }
 
-const unsafeText = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
+// Controls, bidirectional overrides, and characters that draw nothing and have no
+// use in chat text: soft hyphen, zero-width space, word joiner, invisible operators
+// and the byte-order mark. Zero-width joiner and non-joiner stay (emoji, scripts).
+const unsafeText = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/u;
 const hostname = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 function validHost(host: string): boolean {

@@ -62,10 +62,10 @@ export class MessagingBackend {
       },
       eligibility: (room, identity, now) => evaluateGate(room, identity, now, config, ports),
       captureModerationPort: port => { moderationPort = port; },
-      moderation: messageId => {
+      moderation: messageId => { if (!moderation) throw new Error("Message moderation unavailable"); return moderation.isHidden(messageId); },
+      moderationSnapshot: () => {
         if (!moderation) throw new Error("Message moderation unavailable");
-        return moderation.isHidden(messageId);
-      },
+        return moderation.hiddenMessages(); },
     });
     if (!moderationPort) throw new Error("Message moderation port unavailable");
     moderation = new MessageModerationService(repositories.moderation, moderationPort, clock, options.reviewers);

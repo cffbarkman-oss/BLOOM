@@ -63,10 +63,22 @@ test("wire schema treats monetary units and rational witnesses as canonical deci
   assert.equal(typeof wire.minimumReceipt.units, "string");
   assert.match(wire.minimumReceipt.units, unitsPattern);
   assert.match(wire.waterfall.service.exactUnits.numerator, unitsPattern);
-  for (const bad of ["01", "-0", "+1", "1.5", "1e3", "1\n", ""]) assert.doesNotMatch(bad, unitsPattern);
-  for (const good of ["0", "12345678901234567890", "-3"]) assert.match(good, unitsPattern);
+  // CLAUDE-money-curve-013: no wire bigint is signed, so "-5" is not an amount.
+  for (const bad of ["01", "-0", "+1", "1.5", "1e3", "1\n", "", "-5", "-3", "-12345678901234567890"]) {
+    assert.doesNotMatch(bad, unitsPattern);
+  }
+  for (const good of ["0", "5", "12345678901234567890"]) assert.match(good, unitsPattern);
   assert.deepEqual(schema.$defs.ExactFraction.properties.numerator, unitSchema);
-  assert.deepEqual(schema.$defs.ExactFraction.properties.denominator, unitSchema);
+  // A denominator is additionally nonzero: "1/0" is not a number a disclosure can show.
+  const denominatorSchema = schema.$defs.ExactFraction.properties.denominator;
+  const denominatorPattern = new RegExp(denominatorSchema.pattern);
+  assert.deepEqual(Object.keys(denominatorSchema).sort(), ["pattern", "type"]);
+  assert.equal(denominatorSchema.type, "string");
+  assert.match(wire.waterfall.service.exactUnits.denominator, denominatorPattern);
+  for (const bad of ["0", "-1", "-5", "01", "-0", "+1", "1.5", "1e3", "1\n", ""]) {
+    assert.doesNotMatch(bad, denominatorPattern);
+  }
+  for (const good of ["1", "3", "12345678901234567890"]) assert.match(good, denominatorPattern);
 });
 
 test("consent schema carries the hash, explicit quote-review scope, expiry and single-use state shape", () => {
@@ -86,7 +98,7 @@ test("consent schema carries the hash, explicit quote-review scope, expiry and s
   assert.deepEqual(schema.properties.use.oneOf[1].required, ["status", "consumedAt"]);
 });
 
-test("every bigint wire field accepts exact signed decimal text and rejects noncanonical spellings", () => {
+test("every bigint wire field accepts unsigned decimal text and rejects negative and noncanonical spellings", () => {
   const defs = schemas()["quote.schema.json"].$defs;
   const fields: readonly [string, readonly string[]][] = [
     ["AssetAmount", ["units"]],
@@ -94,10 +106,12 @@ test("every bigint wire field accepts exact signed decimal text and rejects nonc
     ["QuoteFreshness", ["lastValidBlockHeight"]],
     ["OrderCostPreview", ["expectedOut", "minOut", "totalLamports"]],
   ];
-  const amounts = [0n, 1n, -1n, BigInt(Number.MAX_SAFE_INTEGER)];
-  // Include adjacent units above the safe Number boundary and large signed values.
+  const amounts = [1n, BigInt(Number.MAX_SAFE_INTEGER)];
+  const negatives = [-1n, -5n, -BigInt(Number.MAX_SAFE_INTEGER)];
+  // Include adjacent units above the safe Number boundary and large values of both signs.
   for (let i = 1n; i <= 32n; i++) {
-    amounts.push(BigInt(Number.MAX_SAFE_INTEGER) + i, 10n ** i, -(10n ** i));
+    amounts.push(BigInt(Number.MAX_SAFE_INTEGER) + i, 10n ** i);
+    negatives.push(-(10n ** i));
   }
   const invalid = [" 1", "1 ", "1\r", "1\r\n", "1\u2028", "1\u2029", "00", "-01", "-0",
     "+1", "1e+2", "1.0", "1_000", "0x10", "１２３"];
@@ -112,6 +126,15 @@ test("every bigint wire field accepts exact signed decimal text and rejects nonc
         assert.equal(wire, units.toString(), location);
         assert.match(units.toString(), pattern, location);
       }
+      // No listed field is signed. canonicalJson still spells a negative bigint exactly (hashing
+      // is unchanged); the wire contract is what refuses it.
+      for (const units of negatives) {
+        const wire: unknown = JSON.parse(canonicalJson(units));
+        assert.equal(wire, units.toString(), location);
+        assert.doesNotMatch(units.toString(), pattern, location + ": " + units);
+      }
+      // Zero is a known amount everywhere except a fraction denominator.
+      assert.equal(pattern.test("0"), location !== "ExactFraction.denominator", location + ": 0");
       for (const bad of invalid) assert.doesNotMatch(bad, pattern, location + ": " + JSON.stringify(bad));
     }
   }

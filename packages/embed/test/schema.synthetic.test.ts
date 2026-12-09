@@ -13,7 +13,8 @@ const fixture = {
     expiresAt: 120,
   },
   policy: {
-    secret: "unused-in-schema-checks",
+    // Test-only placeholder, exactly 32 bytes; never a real credential.
+    secret: "unused-in-schema-checks-".padEnd(32, "0"),
     partners: { "fixture-partner": { enabled: true, origins: ["https://example.test"] } },
   },
 };
@@ -59,6 +60,13 @@ test("policy records require nonempty configuration material, boolean flags and 
     null, [],
     { ...fixture.policy, secret: undefined },
     { ...fixture.policy, secret: "   " },
+    { ...fixture.policy, secret: " ".repeat(32) },
+    { ...fixture.policy, secret: fixture.policy.secret.slice(0, 31) },
+    { ...fixture.policy, maxLifetimeSeconds: 0 },
+    { ...fixture.policy, maxLifetimeSeconds: -1 },
+    { ...fixture.policy, maxLifetimeSeconds: 1.5 },
+    { ...fixture.policy, maxLifetimeSeconds: "3600" },
+    { ...fixture.policy, maxLifetimeSeconds: Number.MAX_SAFE_INTEGER + 1 },
     { ...fixture.policy, partners: [] },
     { ...fixture.policy, partners: { "fixture-partner": null } },
     { ...fixture.policy, partners: { "fixture-partner": { enabled: "true", origins: [] } } },
@@ -83,6 +91,8 @@ test("configured and observed origins must be exact serialized web origins", () 
 test("valid schema and clock boundaries reach the missing-signature state", () => {
   const request = { ...fixture.request, expiresAt: Number.MAX_SAFE_INTEGER, origin: "https://example.test" };
   assert.deepEqual(verify(request, fixture.policy, 0), { ok: false, reason: "missing-signature" });
+  const capped = { ...fixture.policy, maxLifetimeSeconds: Number.MAX_SAFE_INTEGER };
+  assert.deepEqual(verify(request, capped, 0), { ok: false, reason: "missing-signature" });
 });
 
 test("embed failures share one unavailable state", () => {
