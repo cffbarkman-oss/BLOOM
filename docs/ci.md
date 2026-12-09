@@ -61,7 +61,8 @@ label array (`scripts/ci-workflow-schema.mjs:95-99`). No job runs on a
 GitHub-hosted image.
 
 **PR code runs on the host.** On a `pull_request` event each automatic job
-checks out the event commit (`.github/workflows/ci.yml:25-29`) and then runs
+checks out the event's merge commit (GitHub's merge of the PR into its base,
+`refs/pull/<n>/merge`; `.github/workflows/ci.yml:25-29`) and then runs
 the PR's own code on the netcup host:
 
 - `npm ci` with the PR's lockfile, including the install scripts of its
@@ -72,7 +73,7 @@ the PR's own code on the netcup host:
 - the full aggregate `npm run check` (`ci.yml:124`), which includes the
   `selftest` gate (`scripts/check-all.mjs:66`). `selftest` corrupts tracked
   files of the checkout in place and restores them in a `finally` block
-  (`scripts/selftest.mjs:9-11,46-60`). A job killed between the write and the
+  (`scripts/selftest.mjs:9-11,47-62`). A job killed between the write and the
   restore can leave a mutated checkout on the host.
 
 On a pull request the jobs come from the workflow file in the PR's own
@@ -81,7 +82,12 @@ revision, so a PR that edits `.github/workflows/*.yml` runs its edited jobs
 **unverified**). The schema gate (`scripts/ci-workflow-schema.mjs:199-214`,
 run by `scripts/verify-index.mjs`) then fails the `gates` job, but only after
 the changed jobs have run. The gate detects a changed workflow; it does not
-stop that workflow from running.
+stop that workflow from running. It does so only for a PR that does not also
+change the gate: the `gates` job runs the PR's own scripts
+(`scripts/verify-index.mjs:17` imports `scripts/ci-workflow-schema.mjs`), that
+script is not a protected region, and the repository has no `CODEOWNERS` file.
+The gate catches an accidental workflow change; the guard against a deliberate
+one is review and the owner's merge.
 
 **What PR code can reach.** The repository limits the job token to
 `permissions: contents: read` (`ci.yml:8-9`; `ci-optional.yml:20-21`). Beyond
@@ -111,10 +117,36 @@ it. It is not a credential, but it is job environment that the workflow files
 do not show; no script on this commit reads it. Which runner takes a given
 job, and each runner's registered labels, are **unverified**.
 
+Host observation, 9 Dec 2026 (file owners and modes by `stat`, service users by
+`systemctl show`, `sysctl kernel.yama.ptrace_scope`; no file contents read; not
+pinned by the repository and not re-checked by any gate): the `bark-ci`
+isolation protects `/home/bark`, but not the runners from the jobs they run.
+
+- The BLOOM runner `netcup-bloom` also runs as `bark-ci`, from
+  `/srv/actions-runners/BLOOM` (drop-in `20-bark-ci.conf`, `User=bark-ci`). All
+  three runners share that one account.
+- In all three runner directories (`bark-recon`, `recon-2`, `BLOOM`) the
+  registration files `.credentials_rsaparams` (mode 600), `.credentials` and
+  `.runner` (mode 664), the runner binaries (`bin/Runner.Worker`) and the tool
+  cache (`_work/_tool`) are owned by `bark-ci`, the account the jobs run as.
+- So code in a bark-recon PR (its `npm ci` install scripts, build or tests) can
+  read the registration key of any of the three runners, BLOOM's included, and
+  act as that runner; and it can rewrite the runner binaries or the
+  `actions/setup-node` tool cache that later jobs run, including `push`-to-`main`
+  and dispatch jobs. A PR job can therefore change what later trusted jobs run.
+- `kernel.yama.ptrace_scope` is `0`, so job code can attach to and read the
+  memory, including the job token, of any other `bark-ci` process running at
+  the same time, such as another runner's job.
+
+No repository change can close this; it is a host setting.
+
 **Fork pull requests.** The automatic workflow triggers on `push` to `main` and
 on `pull_request` (`ci.yml:3-6`); it does not use `pull_request_target`. The
 schema pins the trigger set exactly (`scripts/ci-workflow-schema.mjs:137,
-203-208`), so adding `pull_request_target` or any other trigger fails the gate.
+203-208`), so adding `pull_request_target` or any other trigger fails the gate
+for a PR that does not also change the gate (the gate runs the PR's own
+scripts, so the guard against a deliberate change is review and the owner's
+merge).
 The optional workflow is `workflow_dispatch` only
 (`ci-optional.yml:3-4`). Under `pull_request`, GitHub gives a run from a fork
 no repository secrets and a read-only token (GitHub's documented behaviour; not
@@ -129,7 +161,10 @@ unknown, not "off".
 - No workflow step references `secrets.*` or `github.token`, and no step
   environment sets a credential (`ci.yml:125-127`; `ci-optional.yml:48-50,
   76-80,112-116`). The schema pins every step, including its `env`
-  (`scripts/ci-workflow-schema.mjs:195-214`), so adding a secret fails the gate.
+  (`scripts/ci-workflow-schema.mjs:195-214`), so adding a secret fails the gate
+  for a PR that does not also change the gate; the gate runs the PR's own
+  scripts, so the guard against a deliberate change is review and the owner's
+  merge.
 - Both checkouts in every job use `persist-credentials: false`
   (for example `ci.yml:20-29`), so the checkout token is not left in the
   checkout's Git configuration for later steps. The schema pins this
@@ -141,8 +176,10 @@ unknown, not "off".
   (`ci-optional.yml:78-80,114`); both mainnet-read flags are set to `0`
   (`ci-optional.yml:115-116`). No lane holds a key, seed or wallet credential.
 - The runner's own registration files and the GitHub-supplied job token live
-  on the host outside the repository. How the host protects them is
-  **unverified**.
+  on the host outside the repository. They are **not** protected from job code:
+  the 9 Dec 2026 host observation above shows the registration files writable
+  and readable by the job account and `ptrace_scope` `0` (observed on the host;
+  not pinned by the repository).
 
 ## Required checks per draft PR
 
