@@ -97,6 +97,28 @@ test("a tick fires immediate orders and counts the rest as waiting", async (t) =
     assert.deepEqual(emptyOnBoth.fired, []);
     assert.equal(emptyOnBoth.refused.length, 1);
   });
+
+  await t.test("research-02 F5: a migration order waits while the market source cannot observe migration", () => {
+    // packages/runner/src/market.ts builds every keeper input with migrationSupport "unsupported", so with
+    // today's runner a migration order waits, even when a migration after its creation is in the input.
+    const migration = order("migration", { trigger: { kind: "event", event: "migration" } });
+    const lapsed = order("migration-lapsed", { trigger: { kind: "event", event: "migration" }, expiresAt: 1_050 });
+    const observed = { mint: MINT, now: 1_100, lastEvent: { kind: "migration" as const, at: 1_080 } };
+    const unsupported = { ...observed, migrationSupport: "unsupported" as const };
+    const gated = tick([migration, lapsed], unsupported, emptyState());
+    assert.deepEqual(gated.fired, []);
+    assert.equal(gated.waiting, 1, "the migration order is counted as waiting");
+    assert.deepEqual(gated.refused, [], "waiting on the gate is not a refusal");
+    assert.deepEqual(gated.expired.map((e) => e.order.id), ["migration-lapsed"], "expiry is still decided first");
+    // the gate holds on every tick, not only the first
+    assert.deepEqual(tick([migration], { ...unsupported, now: 1_200 }, gated.state).fired, []);
+    // the gate, not the event, holds it: the same input from a source that can observe migration fires it
+    assert.deepEqual(tick([migration], observed, emptyState()).fired.map((f) => f.order.id), ["migration"]);
+    // the gate is migration-only: a graduation order still fires on an "unsupported" input
+    const graduation = order("graduation", { trigger: { kind: "event", event: "graduation" } });
+    const graduated = tick([graduation], { ...unsupported, lastEvent: { kind: "graduation", at: 1_080 } }, emptyState());
+    assert.deepEqual(graduated.fired.map((f) => f.order.id), ["graduation"]);
+  });
 });
 
 test("fired orders are reported in creation order, then by id", () => {
@@ -115,10 +137,94 @@ test("expired orders are reported separately from fires", () => {
   assert.equal(result.expired[0]?.order.id, "old");
 });
 
-test("closed orders are skipped entirely", () => {
+test("closed orders are skipped entirely", async (t) => {
   const result = tick([order("done", { status: "fired" })], { mint: MINT, now: 1_100 }, emptyState());
   assert.equal(result.fired.length, 0);
   assert.equal(result.waiting, 0);
+
+  // research-02 F4: tick() is pure and keeps no record of what it fired. The caller marks what fired "fired"
+  // and what expired "expired"; that mark is the only thing that stops a second fire. The subtests below run
+  // the whole tick -> fire -> mark -> tick loop for every trigger kind, the trailing stop included.
+  const settings = { slippageBps: 100, priorityLamports: 0n, maxPriceAgeSeconds: 60 };
+  const priced = (price: number, now: number) => ({ now, price, priceSlot: 7, priceObservedAt: now - 10 });
+  const live = (): Order[] => [
+    order("now"),
+    order("limit", { trigger: { kind: "price", op: "above", price: 0.5 }, settings }),
+    order("timed", { trigger: { kind: "time", at: 1_050 } }),
+    order("graduation", { trigger: { kind: "event", event: "graduation" } }),
+    order("trail", { side: "sell", positionId: "p-1", trailing: { distanceBps: 500 }, settings }),
+    order("lapsed", { expiresAt: 1_050 }),
+    order("later", { trigger: { kind: "time", at: 5_000 } }),
+  ];
+  const due = ["graduation", "limit", "now", "timed", "trail"];
+  // price 1 is far under the carried mark of 100, so the trailing stop is due as well
+  const market = { mint: MINT, ...priced(1, 1_100), lastEvent: { kind: "graduation" as const, at: 1_080 } };
+  const carried = { trailing: { trail: { highWater: 100, distanceBps: 500 } } };
+  const close = (orders: Order[], decided: Array<{ order: Order }>, status: Order["status"]): Order[] => {
+    const ids = new Set(decided.map((d) => d.order.id));
+    return orders.map((o) => (ids.has(o.id) ? { ...o, status } : o));
+  };
+  const first = tick(live(), market, carried);
+
+  await t.test("research-02 F4: the first tick fires each due order once and expires the lapsed one", () => {
+    assert.deepEqual(first.fired.map((f) => f.order.id).sort(), due);
+    assert.deepEqual(first.expired.map((e) => e.order.id), ["lapsed"]);
+    assert.deepEqual(first.refused, []);
+    assert.equal(first.waiting, 1);
+  });
+
+  await t.test("research-02 F4: once marked, a fired or expired order is not decided again on later ticks", () => {
+    const closed = close(close(live(), first.fired, "fired"), first.expired, "expired");
+    // the same input again, and a later one: every closed trigger would still be due if it were evaluated
+    for (const now of [1_100, 1_200]) {
+      const again = tick(closed, { ...market, ...priced(1, now) }, first.state);
+      assert.deepEqual(again.fired, [], "tick at " + now);
+      assert.deepEqual(again.expired, []);
+      assert.deepEqual(again.refused, []);
+      assert.equal(again.waiting, 1, "only the still-open order waits");
+      assert.deepEqual(again.state, first.state, "a closed stop's high-water mark is carried, not moved");
+    }
+    // a new peak does not move a closed stop's mark either
+    const peak = tick(closed, { ...market, ...priced(200, 1_300) }, first.state);
+    assert.deepEqual(peak.fired, []);
+    assert.deepEqual(peak.state, first.state);
+    // on another mint's input only the open order is refused: `refused` lists open orders, never closed ones
+    const foreign = tick(closed, { ...market, mint: OTHER_MINT }, first.state);
+    assert.deepEqual(foreign.refused.map((r) => r.order.id), ["later"]);
+    assert.deepEqual(foreign.fired, []);
+    // the order that was still waiting fires once when it comes due, and not again once marked
+    const later = tick(closed, { mint: MINT, now: 5_000 }, first.state);
+    assert.deepEqual(later.fired.map((f) => f.order.id), ["later"]);
+    const settled = tick(close(closed, later.fired, "fired"), { mint: MINT, now: 5_100 }, later.state);
+    assert.deepEqual(settled.fired, []);
+    assert.deepEqual(settled.expired, []);
+    assert.equal(settled.waiting, 0);
+  });
+
+  await t.test("research-02 F4: every closed status is skipped, whatever its trigger would decide", () => {
+    // at 5_000 with a fresh price every one of these orders would fire or expire if it were open
+    for (const status of ["fired", "cancelled", "expired"] as const) {
+      const skipped = tick(live().map((o) => ({ ...o, status })), { ...market, ...priced(1, 5_000) }, carried);
+      assert.deepEqual(skipped.fired, [], status);
+      assert.deepEqual(skipped.expired, []);
+      assert.deepEqual(skipped.refused, []);
+      assert.equal(skipped.waiting, 0);
+      assert.deepEqual(skipped.state, carried);
+    }
+  });
+
+  await t.test("research-02 F4: the keeper itself remembers no fire; an order left open is decided again", () => {
+    // characterization, not qualification: research-02 F4. tick() carries only the trailing high-water mark,
+    // no fired set, so a caller that does not mark an order fires (or expires) it again on the next tick.
+    // Not firing twice is the caller's job today; nothing in the keeper enforces it.
+    const unmarked = tick(live(), { ...market, ...priced(1, 1_200) }, first.state);
+    assert.deepEqual(unmarked.fired.map((f) => f.order.id).sort(), due);
+    assert.deepEqual(unmarked.expired.map((e) => e.order.id), ["lapsed"]);
+    // characterization, not qualification: research-02 F4. One tick does not de-duplicate by id either: the
+    // same open order passed twice is fired twice, so the caller must pass each order once.
+    const twice = tick([order("now"), order("now")], { mint: MINT, now: 1_100 }, emptyState());
+    assert.deepEqual(twice.fired.map((f) => f.order.id), ["now", "now"]);
+  });
 });
 
 test("a trailing stop carries its high-water mark across ticks", async (t) => {
