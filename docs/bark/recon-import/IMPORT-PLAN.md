@@ -252,7 +252,7 @@ Do not merge the stack down into bark-recon `main`. `main` is 345 commits behind
 
 Sibling queue items already planned: `import-02-gate-inventory`, `import-03-open-findings-register`, `decisions-01-question-answer-map`, `gates-01-decisions-register`, `gates-02-root-test-wiring`.
 
-**Step 6. Freeze.** Charlie names the exact bark-recon commit to import. Nothing merges into the bark-recon trunk after that. Charlie creates the two archive branches (section 7.2).
+**Step 6. Freeze.** Charlie names the exact bark-recon commit to import. Nothing merges into the bark-recon trunk after that. Charlie creates the two archive branches (section 7.2). Before the freeze, the check in section 9 must show no BLOOM path under `apps/`, `programs/`, `packages/` or `docs/audit/`.
 
 **Step 7. The import pull request (draft) in BLOOM.** A branch from current `main`, one `git merge --allow-unrelated-histories --no-ff <frozen sha>`, `.gitignore` resolved as the union of both files, and nothing else. Review means proving the merge is pure (section 7.1, checks 3 and 4), not re-reviewing 2,889 files that were already reviewed in bark-recon.
 
@@ -422,3 +422,41 @@ Each item gives the recommended default first.
 8. **Open bark-recon pull requests.** Recommended: archive and close #1 to #10 without merging; do not move bark-recon `main`; close #13; merge #14 before the freeze; fold or close #11 and #12 as already planned.
 9. **When bark-recon is archived.** Recommended: set it read-only on GitHub only when all four are true: the import is merged; the eight recon checks are green on BLOOM `main`; one later BLOOM pull request that changes a protected path has merged green, which proves the self-row flow in its new home; and every open bark-recon pull request is closed or re-opened in BLOOM. Never delete the repository or its branches.
 10. **The frozen commit.** Charlie names the exact bark-recon commit to import after steps 1 to 5.
+
+## 9. Until the import: no BLOOM paths under `apps/`, `programs/`, `packages/` or `docs/audit/`
+
+Added 9 Dec 2026 (Europe/Stockholm) by queue item `import-plan-protected-roots-note`. Read for this section: bark-recon trunk `97d649754c0c274ac0699dd573d759128f35544d` (`origin/frontier/round3b-2026-12`, which contains #46 as `4b4a96fd`) and BLOOM `main` `2ec567a45e0d52dd804cae93a3126fb35618520d`. Paths marked **recon:** in this section are at `97d64975`, not at `2cc46219` as in the rest of the plan.
+
+**The rule.** Until the import pull request is merged into BLOOM `main`, no BLOOM commit adds a file under `apps/`, `programs/`, `packages/` or `docs/audit/`. This covers every BLOOM branch that can reach `main` before the import. The import branch itself brings these folders only through the recon merge (step 7). Rests on: 8 Dec 11:27 (until the import, BLOOM only gets import planning and docs under `docs/bark/`), and I1 to I3 of 8 Dec 19:10 (root-level merge, history kept, merge-aware gate lookups instead of a bypass or a regenerated baseline).
+
+**Why.** The second review of bark-recon #46 (`/home/bark/code/bark-queue/reports/2026-12-08/rev-46-gate-r1-second-review.md`, finding F8) found that the merge-aware protected-change gate passes the import only while BLOOM has no files there. In its synthetic import, one BLOOM file under `apps/web/` made the gate fail (its scenario C11). That failure is correct and fails closed, but it would block the import. This result is the reviewer's; it was not re-run for this section.
+
+The gate is recon: `scripts/check-protected.mjs`. By reading:
+
+- `apps/`, `programs/`, `packages/`. Whole folders are sealed by digest: eight folders under `packages/`, two single files there, the `packages/frontier-*` folders, `apps/web/` and `programs/bark-liquidity-controller/` (recon: `scripts/check-protected.mjs:26-38`). `requiredWholePaths` also adds a required scope for every folder found under `apps/`, `programs/` and `packages/frontier-*` (lines 42-50). A BLOOM file inside a sealed folder changes that folder's digest in the import merge, and no row records the new digest. A BLOOM file in a new folder there creates a required scope that has no region. Either way the gate fails. Not every folder under `packages/` is sealed; that a BLOOM file in an unsealed one also fails the gate is **unverified**. The rule still covers all of `packages/`, because recon's root `package.json` makes every folder there an npm workspace (section 1).
+- `docs/audit/`. The registry `docs/audit/protected-regions.json` and the register `docs/audit/protected-changes.md` live there (recon: `scripts/check-protected.mjs:24-25`). The S85 lookup crosses the import merge only if the first parent (BLOOM) has no registry (line 363). The self-row resolver crosses it only if the first parent does not have the row (recon: `scripts/register-self-row.mjs:50`). Recon's own import test assumes that "No protected file, register or registry exists on either first parent" (recon: `scripts/check-protected.synthetic.test.mjs:572-575`). The rest of `docs/audit/` holds recon's other audit registers (section 1), so the whole folder stays recon-only, not just the two files. That a BLOOM file elsewhere in `docs/audit/` breaks a gate is **unverified**; the wider rule is a simple boundary, not a measured one.
+
+**How to check.** In a BLOOM checkout:
+
+```
+git fetch origin main
+git rev-parse origin/main
+git ls-tree -r --name-only origin/main -- apps programs packages docs/audit
+```
+
+Expected: the last command prints nothing. Any line it prints is a BLOOM file that a small BLOOM pull request removes before the freeze. Run it at the freeze (step 6) and on the commit the import branch is cut from (`PRE`, section 7.1). Rests on: I10 (T3 proposes the trunk SHA once steps 1 to 5 are done; Charlie confirms it).
+
+**Checked on 9 Dec 2026.** BLOOM `main` was `2ec567a45e0d52dd804cae93a3126fb35618520d`. The `git ls-tree` command above printed nothing. `git log --oneline origin/main -- apps programs packages docs/audit` also printed nothing, so no commit on BLOOM `main` has ever had such a path. This agrees with the reviewer's check of BLOOM `8d14842f`.
+
+**What guards it today.** The queue runner holds any BLOOM item that has an area outside `docs/` (bark-queue: `bqueue.py:860` at `d8c3a019`). That covers `apps/`, `programs/` and `packages/`. It does not cover `docs/audit/`, which is under `docs/`. Nothing else stops a queue or by-hand docs change from adding a file there; the check above at the freeze would catch it before the import. See question 1 below.
+
+**When it ends.** When the import pull request is merged into BLOOM `main` (step 8). From then on these folders hold recon's code and registers, and changes there follow recon's gates and the commit-scope rule like any other change. Rests on: 8 Dec 11:27 ("until the bark-recon → BLOOM import is done") and I7 (after the import, commit scope checks each pull request against its declared areas). If the import is rolled back (section 7.2), the import is no longer done, so the rule applies again until a later attempt merges.
+
+### Questions for Charlie
+
+1. **How `docs/audit/` is guarded in BLOOM until the import.** New: needs Charlie.
+   - (a) **Recommended:** no new guard. The check above runs at the freeze; a stray file is removed by a small BLOOM docs pull request before the import. No BLOOM item planned today uses `docs/audit/`: BLOOM docs go under `docs/bark/` (8 Dec 11:27).
+   - (b) The queue runner also holds BLOOM items whose areas include `docs/audit/` (one more condition next to `bqueue.py:860`, through a bark-queue draft pull request with a fresh review, per Q1 of 8 Dec 19:10). It does not cover by-hand changes.
+   - (c) A BLOOM CI check that fails on any path under the four folders. It changes `.github/` in BLOOM, which the 8 Dec 11:27 rule keeps out of BLOOM before the import, so it needs its own exception.
+
+Same-model review only; not an audit; nothing here is cleared for real funds.
