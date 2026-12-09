@@ -92,15 +92,24 @@ the runner's work directory by earlier jobs. A self-hosted runner does not
 start each job on a clean machine. The repository does not describe the host
 side.
 
-Host observation, 9 Dec 2026 (process list on netcup; not pinned by the
-repository and not re-checked by any gate): the bark-recon runner installed
-under `/home/bark/actions-runners/bark-recon` runs as the `bark` account, the
-same account that runs the Bark queue and its worktrees. A second runner,
-`recon-2`, runs as a separate `bark-ci` account. Which runner takes a given job,
-and each runner's registered labels, are **unverified**. A job that lands on
-the `bark` runner can read whatever the `bark` account can read, including
-local configuration outside this repository. Treat any PR job as running with
-that account's file access.
+Host observation, 9 Dec 2026 02:30 (process list and systemd units on
+netcup; not pinned by the repository and not re-checked by any gate; the host
+can change without a PR): both bark-recon runners, `netcup-recon` and
+`netcup-recon-2`, run as the `bark-ci` account from
+`/srv/actions-runners/bark-recon` and `/srv/actions-runners/recon-2`. Each
+service's systemd drop-in sets `User=bark-ci`. They moved there from the
+`bark` account at 02:13 on 9 Dec 2026 (owner decision of 9 Dec 2026 02:00,
+bq2-004). `bark-ci` has no sudo rights, and `/home/bark` is mode 700, so a job
+cannot read the files of the `bark` account that runs the Bark queue. PR code
+still reaches everything `bark-ci` can read, the network, the shared npm and
+tool caches, and files left in the runner's work directory by earlier jobs,
+and it shares the host's CPU, memory and disk with the queue. The runner
+services also set `BARK_COMMIT_SCOPE_AREAS_FILE` to
+`/srv/bark-queue/commit-scope-areas.tsv` (owner decision A7 of 8 Dec 2026
+evening), so every job inherits that variable although no workflow `env` sets
+it. It is not a credential, but it is job environment that the workflow files
+do not show; no script on this commit reads it. Which runner takes a given
+job, and each runner's registered labels, are **unverified**.
 
 **Fork pull requests.** The automatic workflow triggers on `push` to `main` and
 on `pull_request` (`ci.yml:3-6`); it does not use `pull_request_target`. The
