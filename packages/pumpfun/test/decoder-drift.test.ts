@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { PublicKey } from "@bark/solana";
 import {
@@ -21,10 +22,12 @@ test("synthetic historical and extended bonding curves decode their full known l
   assert.equal(DRIFT_FIXTURES.oldCurve.length, BONDING_CURVE_V2_LENGTH);
   assert.equal(DRIFT_FIXTURES.newCurve.length, BONDING_CURVE_CURRENT_LENGTH);
 
-  const { createdAtSlot, taxExemptCreator, trailing, ...prefix } =
+  const { createdAtSlot, taxExemptCreator, createdAtSlotRaw, taxExemptCreatorRaw, trailing, ...prefix } =
     decodeBondingCurve(address, DRIFT_FIXTURES.oldCurve);
   assert.equal(createdAtSlot, null);
   assert.equal(taxExemptCreator, null);
+  assert.equal(createdAtSlotRaw, null);
+  assert.equal(taxExemptCreatorRaw, null);
   assert.equal(trailing.length, 0);
   assert.equal(prefix.virtualTokenReserves, 123_456n);
   assert.equal(prefix.postCompleteQuoteIn, 432_100n);
@@ -32,12 +35,16 @@ test("synthetic historical and extended bonding curves decode their full known l
   const {
     createdAtSlot: slot,
     taxExemptCreator: exemptCreator,
+    createdAtSlotRaw: slotRaw,
+    taxExemptCreatorRaw: exemptCreatorRaw,
     trailing: extendedTail,
     ...extendedPrefix
   } = decodeBondingCurve(address, DRIFT_FIXTURES.newCurve);
-  assert.equal(slot, 9_007_199_254_740_993n);
-  assert.ok(exemptCreator !== null);
-  assert.equal(Buffer.from(exemptCreator.toBytes()).toString("hex"), "5a".repeat(32));
+  assert.equal(slot, null);
+  assert.equal(exemptCreator, null);
+  assert.ok(slotRaw !== null && exemptCreatorRaw !== null);
+  assert.equal(Buffer.from(slotRaw).readBigUInt64LE(), 9_007_199_254_740_993n);
+  assert.equal(Buffer.from(exemptCreatorRaw).toString("hex"), "5a".repeat(32));
   assert.equal(extendedTail.length, 0);
   assert.deepEqual(extendedPrefix, prefix);
 });
@@ -45,7 +52,8 @@ test("synthetic historical and extended bonding curves decode their full known l
 test("bonding curve retains future extensions without weakening its known-prefix check", () => {
   const expected = decodeBondingCurve(address, DRIFT_FIXTURES.newCurve);
   const actual = decodeBondingCurve(address, Buffer.concat([DRIFT_FIXTURES.newCurve, futureTail]));
-  assert.deepEqual(actual, { ...expected, trailing: futureTail });
+  assert.deepEqual(actual, { ...expected, layout: "extended-unknown", trailing: futureTail,
+    unknownTail: { length: futureTail.length, sha256: createHash("sha256").update(futureTail).digest("hex") } });
   assert.throws(() => decodeBondingCurve(address, DRIFT_FIXTURES.newCurve.subarray(0, 167)),
     AccountDecodeError);
   assert.throws(() => decodeBondingCurve(address, DRIFT_FIXTURES.newCurve.subarray(0, 205)),
@@ -55,21 +63,31 @@ test("bonding curve retains future extensions without weakening its known-prefix
 test("synthetic historical and extended global accounts decode their full known layouts", () => {
   assert.equal(DRIFT_FIXTURES.oldGlobal.length, GLOBAL_LENGTH);
   assert.equal(DRIFT_FIXTURES.newGlobal.length, GLOBAL_CURRENT_LENGTH);
-  const { minConfigurableCreatorFeeBps, block0TaxBps, trailing, ...prefix } =
-    decodeGlobalConfig(address, DRIFT_FIXTURES.oldGlobal);
+  const { layout, minConfigurableCreatorFeeBps, block0TaxBps, minConfigurableCreatorFeeBpsRaw,
+    block0TaxBpsRaw, trailing, ...prefix } = decodeGlobalConfig(address, DRIFT_FIXTURES.oldGlobal);
+  assert.equal(layout, "v1");
   assert.equal(minConfigurableCreatorFeeBps, null);
   assert.equal(block0TaxBps, null);
+  assert.equal(minConfigurableCreatorFeeBpsRaw, null);
+  assert.equal(block0TaxBpsRaw, null);
   assert.equal(trailing.length, 0);
   assert.equal(prefix.maxCurveDepth, 9);
 
   const {
+    layout: extendedLayout,
     minConfigurableCreatorFeeBps: minimum,
     block0TaxBps: tax,
+    minConfigurableCreatorFeeBpsRaw: minimumRaw,
+    block0TaxBpsRaw: taxRaw,
     trailing: extendedTail,
     ...extendedPrefix
   } = decodeGlobalConfig(address, DRIFT_FIXTURES.newGlobal);
-  assert.equal(minimum, 101n);
-  assert.equal(tax, 202n);
+  assert.equal(extendedLayout, "v2");
+  assert.equal(minimum, null);
+  assert.equal(tax, null);
+  assert.ok(minimumRaw !== null && taxRaw !== null);
+  assert.equal(Buffer.from(minimumRaw).readBigUInt64LE(), 101n);
+  assert.equal(Buffer.from(taxRaw).readBigUInt64LE(), 202n);
   assert.equal(extendedTail.length, 0);
   assert.deepEqual(extendedPrefix, prefix);
 });
@@ -77,7 +95,8 @@ test("synthetic historical and extended global accounts decode their full known 
 test("global account retains future extensions but rejects truncated known fields", () => {
   const expected = decodeGlobalConfig(address, DRIFT_FIXTURES.newGlobal);
   const actual = decodeGlobalConfig(address, Buffer.concat([DRIFT_FIXTURES.newGlobal, futureTail]));
-  assert.deepEqual(actual, { ...expected, trailing: futureTail });
+  assert.deepEqual(actual, { ...expected, layout: "extended-unknown", trailing: futureTail,
+    unknownTail: { length: futureTail.length, sha256: createHash("sha256").update(futureTail).digest("hex") } });
   for (const length of [1087, 1089, 1103]) {
     assert.throws(() => decodeGlobalConfig(address, DRIFT_FIXTURES.newGlobal.subarray(0, length)),
       AccountDecodeError);
@@ -88,44 +107,51 @@ test("observed zero account extension fields remain distinct from unavailable on
   const curve = Buffer.from(DRIFT_FIXTURES.newCurve);
   curve.fill(0, 166);
   const decodedCurve = decodeBondingCurve(address, curve);
-  assert.equal(decodedCurve.createdAtSlot, 0n);
-  assert.ok(decodedCurve.taxExemptCreator !== null);
-  assert.deepEqual(Array.from(decodedCurve.taxExemptCreator.toBytes()), new Array(32).fill(0));
+  assert.equal(decodedCurve.createdAtSlot, null);
+  assert.equal(decodedCurve.taxExemptCreator, null);
+  assert.deepEqual(decodedCurve.createdAtSlotRaw, new Uint8Array(8));
+  assert.deepEqual(decodedCurve.taxExemptCreatorRaw, new Uint8Array(32));
 
   const global = Buffer.from(DRIFT_FIXTURES.newGlobal);
   global.fill(0, 1088);
   const decodedGlobal = decodeGlobalConfig(address, global);
-  assert.equal(decodedGlobal.minConfigurableCreatorFeeBps, 0n);
-  assert.equal(decodedGlobal.block0TaxBps, 0n);
+  assert.equal(decodedGlobal.minConfigurableCreatorFeeBps, null);
+  assert.equal(decodedGlobal.block0TaxBps, null);
+  assert.deepEqual(decodedGlobal.minConfigurableCreatorFeeBpsRaw, new Uint8Array(8));
+  assert.deepEqual(decodedGlobal.block0TaxBpsRaw, new Uint8Array(8));
 });
 
 function trade(bytes: Uint8Array) {
   const decoded = decodeTradeEvent(bytes);
-  if (decoded.layout !== "v2") {
+  if (decoded.layout === "v1") {
     assert.fail("expected extended trade event");
   }
   return decoded;
 }
 
 test("synthetic trade event fee extensions follow the variable-length prefix", () => {
-  const { quoteTransferFee, block0Fee, trailing, ...prefix } = trade(DRIFT_FIXTURES.eventPrefix);
+  const { quoteTransferFee, block0Fee, block0FeeRaw, trailing, ...prefix } = trade(DRIFT_FIXTURES.eventPrefix);
   assert.equal(quoteTransferFee, null);
   assert.equal(block0Fee, null);
+  assert.equal(block0FeeRaw, null);
   assert.equal(trailing.length, 0);
   assert.equal(prefix.shareholders.length, 1);
   assert.equal(prefix.shareholders[0]?.shareBps, 321);
   assert.equal(prefix.creatorFeeUnclaimed, 123n);
 
   const oldEvent = trade(DRIFT_FIXTURES.oldEvent);
-  assert.deepEqual(oldEvent, { ...prefix, quoteTransferFee: 19n, block0Fee: null, trailing });
+  assert.deepEqual(oldEvent, { ...prefix, quoteTransferFee: 19n, block0Fee: null, block0FeeRaw: null, trailing });
   const newEvent = trade(DRIFT_FIXTURES.newEvent);
-  assert.deepEqual(newEvent, { ...prefix, quoteTransferFee: 19n, block0Fee: 41n, trailing });
+  assert.deepEqual(newEvent, { ...prefix, quoteTransferFee: 19n, block0Fee: null,
+    block0FeeRaw: Uint8Array.from(DRIFT_FIXTURES.newEvent.subarray(-8)), trailing });
 });
 
 test("trade event retains its future tail and rejects partial fee fields", () => {
   const expected = trade(DRIFT_FIXTURES.newEvent);
   assert.deepEqual(trade(Buffer.concat([DRIFT_FIXTURES.newEvent, futureTail])),
-    { ...expected, trailing: futureTail });
+    { ...expected, layout: "extended-unknown", prefixLayout: "v2",
+      unknownTail: { length: futureTail.length, sha256: createHash("sha256").update(futureTail).digest("hex") },
+      trailing: futureTail });
   assert.throws(() => trade(DRIFT_FIXTURES.newEvent.subarray(0, DRIFT_FIXTURES.oldEvent.length - 1)),
     EventDecodeError);
   assert.throws(() => trade(DRIFT_FIXTURES.newEvent.subarray(0, DRIFT_FIXTURES.newEvent.length - 1)),
@@ -137,7 +163,8 @@ test("observed zero trade event fees are not unavailable", () => {
   bytes.fill(0, DRIFT_FIXTURES.eventPrefix.length);
   const decoded = trade(bytes);
   assert.equal(decoded.quoteTransferFee, 0n);
-  assert.equal(decoded.block0Fee, 0n);
+  assert.equal(decoded.block0Fee, null);
+  assert.deepEqual(decoded.block0FeeRaw, new Uint8Array(8));
   assert.equal(decoded.trailing.length, 0);
 });
 
@@ -187,14 +214,20 @@ test("account extension u64 fields retain exact values over bigint boundaries", 
   for (const value of U64_BOUNDARIES) {
     const curve = Buffer.from(DRIFT_FIXTURES.newCurve);
     curve.writeBigUInt64LE(value, 166);
-    assert.equal(decodeBondingCurve(address, curve).createdAtSlot, value);
+    const decodedCurve = decodeBondingCurve(address, curve);
+    assert.equal(decodedCurve.createdAtSlot, null);
+    assert.ok(decodedCurve.createdAtSlotRaw !== null);
+    assert.equal(Buffer.from(decodedCurve.createdAtSlotRaw).readBigUInt64LE(), value);
 
     const global = Buffer.from(DRIFT_FIXTURES.newGlobal);
     global.writeBigUInt64LE(value, 1088);
     global.writeBigUInt64LE(U64_MAX - value, 1096);
     const decoded = decodeGlobalConfig(address, global);
-    assert.equal(decoded.minConfigurableCreatorFeeBps, value);
-    assert.equal(decoded.block0TaxBps, U64_MAX - value);
+    assert.equal(decoded.minConfigurableCreatorFeeBps, null);
+    assert.equal(decoded.block0TaxBps, null);
+    assert.ok(decoded.minConfigurableCreatorFeeBpsRaw !== null && decoded.block0TaxBpsRaw !== null);
+    assert.equal(Buffer.from(decoded.minConfigurableCreatorFeeBpsRaw).readBigUInt64LE(), value);
+    assert.equal(Buffer.from(decoded.block0TaxBpsRaw).readBigUInt64LE(), U64_MAX - value);
   }
 });
 
@@ -230,6 +263,7 @@ test("trade extension fields follow empty, short and multiple-shareholder prefix
       assert.equal(historical.creatorFeeUnclaimed, 123n);
       assert.equal(historical.quoteTransferFee, null);
       assert.equal(historical.block0Fee, null);
+      assert.equal(historical.block0FeeRaw, null);
       assert.equal(historical.trailing.length, 0);
       for (const value of U64_BOUNDARIES) {
         const fees = Buffer.alloc(16);
@@ -239,7 +273,9 @@ test("trade extension fields follow empty, short and multiple-shareholder prefix
         assert.deepEqual(oneFee, { ...historical, quoteTransferFee: value });
         const bothFees = trade(Buffer.concat([prefix, fees, futureTail]));
         assert.deepEqual(bothFees, {
-          ...historical, quoteTransferFee: value, block0Fee: U64_MAX - value, trailing: futureTail,
+          ...historical, layout: "extended-unknown", prefixLayout: "v2", quoteTransferFee: value,
+          block0Fee: null, block0FeeRaw: Uint8Array.from(fees.subarray(8)), trailing: futureTail,
+          unknownTail: { length: futureTail.length, sha256: createHash("sha256").update(futureTail).digest("hex") },
         });
       }
     }

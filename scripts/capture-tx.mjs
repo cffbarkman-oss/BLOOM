@@ -40,8 +40,7 @@ async function getTransaction(url, fetchImpl, signature, encoding, id) {
       credentials: "omit",
       signal: AbortSignal.timeout(30_000),
       body: JSON.stringify({
-        jsonrpc: "2.0", id, method: "getTransaction",
-        params: [signature, { encoding, commitment: "finalized", maxSupportedTransactionVersion: 0 }],
+        jsonrpc: "2.0", id, method: "getTransaction", params: [signature, { encoding, commitment: "finalized", maxSupportedTransactionVersion: 1 }],
       }),
     });
     requireCapture(response.ok === true && response.redirected !== true, "Public RPC HTTP failure");
@@ -53,6 +52,7 @@ async function getTransaction(url, fetchImpl, signature, encoding, id) {
   }
   requireCapture(isRecord(payload) && payload.jsonrpc === "2.0" && payload.id === id &&
     !Object.hasOwn(payload, "error") && isRecord(payload.result), "Public RPC returned an error, missing transaction or invalid envelope");
+  versionOf(payload.result); // before any field is read: the first view refuses v1 or an unknown format, no second read
   return payload.result;
 }
 
@@ -65,9 +65,9 @@ function blockTimeOf(result) {
   requireCapture(Number.isSafeInteger(result.blockTime) && !Object.is(result.blockTime, -0), "RPC block time is not a safe integer");
   return String(result.blockTime);
 }
-function versionOf(result) {
+function versionOf(result) { // reads ask for v1 (0 got -32015), but the digest reads legacy/v0 layout: v1 is refused, not mis-parsed
   const version = result.version ?? null;
-  requireCapture(version === null || version === "legacy" || version === 0, "Unsupported transaction version");
+  requireCapture(version === null || version === "legacy" || version === 0, version === 1 ? "Unsupported transaction version: v1 capture is not supported" : "Unsupported transaction version");
   return version;
 }
 function metadata(result) {

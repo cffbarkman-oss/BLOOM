@@ -23,9 +23,10 @@ export interface SimulationRequest {
 /**
  * Builds a simulateTransaction call for an already-built sell transaction.
  *
- * sigReplace lets the simulation run with a dummy signature, so no signer is needed and no key
- * ever touches the path. replaceRecentBlockhash is deliberately false: the point is to test the
- * transaction the user would actually send, not a repaired version of it.
+ * sigVerify is false so an unsigned probe (placeholder signatures) can be simulated: no signer is
+ * needed and no key ever touches the path. It is sent explicitly rather than left to the RPC
+ * default. replaceRecentBlockhash is deliberately false: the point is to test the transaction the
+ * user would actually send, not a repaired version of it.
  */
 export function buildSellSimulation(transactionBase64: string, commitment: "processed" | "confirmed" = "confirmed"): SimulationRequest {
   if (transactionBase64.length === 0) {
@@ -39,7 +40,7 @@ export function buildSellSimulation(transactionBase64: string, commitment: "proc
       transactionBase64,
       {
         encoding: "base64",
-        sigReplace: true,
+        sigVerify: false,
         replaceRecentBlockhash: false,
         commitment,
       },
@@ -107,12 +108,16 @@ export function classifySimulation(response: SimulationResponse, context?: SellS
     return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["simulation execution result is missing"] };
   }
   if (value.err === null) {
-    return { verdict: "sellable", sellable: true, honeypot: false, reasons: ["sell path executed without error"] };
+    // Success means the runtime did not reject the sell. Proceeds, fees and balance changes are not
+    // checked here, so this is not evidence that the sale returns anything.
+    return { verdict: "sellable", sellable: true, honeypot: false, reasons: ["sell path executed without error; proceeds were not checked"] };
   }
 
   const reasons: string[] = [];
   const err = value.err as Record<string, unknown>;
-  const keys = typeof err === "object" && err !== null ? Object.keys(err) : [];
+  // JSON-RPC sends unit transaction errors as bare strings ("BlockhashNotFound") and the rest as
+  // single-key objects ({"InstructionError": [...]}); both name the error the same way.
+  const keys = typeof err === "string" ? [err] : typeof err === "object" && err !== null ? Object.keys(err) : [];
 
   if (keys.includes("BlockhashNotFound")) {
     return { verdict: "unknown", sellable: false, honeypot: false, reasons: ["blockhash expired before simulation"] };
@@ -148,7 +153,7 @@ export function honeypotFactor(detail: VerdictDetail): {
     return { id: "honeypot", severity: "high", sentence: "the sell simulation reverted for an unattributed reason" };
   }
   if (detail.verdict === "sellable") {
-    return { id: "honeypot", severity: "low", sentence: "a sell of this size simulated successfully" };
+    return { id: "honeypot", severity: "low", sentence: "a sell of this size simulated successfully; proceeds were not checked" };
   }
   if (detail.honeypot) {
     return { id: "honeypot", severity: "high", sentence: "a sell of this size reverted in simulation" };

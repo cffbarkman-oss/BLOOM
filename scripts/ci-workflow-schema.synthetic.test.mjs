@@ -35,6 +35,17 @@ test("five exact per-Node gate artifacts", () => {
   }
 });
 
+test("gates job has 60 minutes for a full keep-going run; other jobs keep 30 (owner, #69)", () => {
+  const { jobs } = validateWorkflowSchema("automatic", automatic());
+  assert.equal(jobs.gates["timeout-minutes"], 60);
+  for (const name of ["build", "unit", "system"]) assert.equal(jobs[name]["timeout-minutes"], 30);
+  const source = automatic();
+  const gatesAt = source.indexOf("  gates:");
+  const withGates = minutes => source.slice(0, gatesAt) + source.slice(gatesAt).replace("timeout-minutes: 60", "timeout-minutes: " + minutes);
+  for (const minutes of [30, 120]) assert.throws(() => validateWorkflowSchema("automatic", withGates(minutes)), /CI schema mismatch/);
+  reject("automatic", source, "timeout-minutes: 30", "timeout-minutes: 60");
+});
+
 test("workflow comments cannot stand in for executable commands", () => {
   reject("automatic", automatic(), "- run: npm test", "# - run: npm test");
   reject("automatic", automatic(), "- run: npm run check", "# - run: npm run check");

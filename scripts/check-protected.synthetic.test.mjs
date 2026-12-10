@@ -56,6 +56,9 @@ function gitFixture(t, extraPaths = []) {
     id: "whole:" + path, path, sha256: wholeHash(f.root, path, f.paths),
   }));
   f.registry.baselineCommit = repo.commit("synthetic source baseline");
+  // The default rows base (origin/main) predates the register, as on a local
+  // clone; tests that judge rows pass their own base (as CI does).
+  repo.git("update-ref", "refs/remotes/origin/main", f.registry.baselineCommit);
   repo.write("docs/audit/protected-regions.json", JSON.stringify(f.registry));
   repo.write("docs/audit/findings.json", JSON.stringify([{ synthetic: true, id: "AUD-001", moneyMoving: true, files: [file + ":2"] }]));
   repo.write(changesPath, table);
@@ -64,8 +67,11 @@ function gitFixture(t, extraPaths = []) {
   return { ...repo, ...f };
 }
 
-function cliCheck(root) {
-  return spawnSync(process.execPath, [fileURLToPath(new URL("./check-protected.mjs", import.meta.url))], {
+// The rows base is always given with --base, which takes precedence over the
+// base CI sets in the environment (a real commit, never a synthetic one): the
+// given synthetic base, or else the fixture's origin/main.
+function cliCheck(root, base = "origin/main") {
+  return spawnSync(process.execPath, [fileURLToPath(new URL("./check-protected.mjs", import.meta.url)), "--base", base], {
     cwd: root, encoding: "utf8",
   });
 }
@@ -328,14 +334,15 @@ function mergeCommit(f, branches, resolve, ...flags) {
   assert.equal(f.git("show", "-s", "--format=%P", merge).split(" ").length, [branches].flat().length + 1);
   return merge;
 }
-function passes(f) {
-  const check = cliCheck(f.root);
+function passes(f, base) {
+  const check = cliCheck(f.root, base);
   assert.equal(check.status, 0, check.stderr);
 }
-function fails(f, pattern) {
-  const check = cliCheck(f.root);
+function fails(f, pattern, base) {
+  const check = cliCheck(f.root, base);
   assert.notEqual(check.status, 0);
   assert.match(check.stderr, pattern);
+  return check;
 }
 // The fork point, plus a trunk that moved on with an unrelated commit.
 function forkedTrunk(f) {
@@ -1015,4 +1022,147 @@ test("a merge cannot pass as git's clean merge through merge attributes it commi
     f.write(".gitattributes", "packages/** merge=union\n");
   });
   fails(f, dropped);
+});
+
+// F6 of the second #46 review: the register's rows are append-only against
+// the merge base with the base the change is checked against.
+const rowsOf = f => f.read(changesPath).slice(table.length).split(/(?<=\n)/).filter(Boolean);
+const setRows = (f, rows) => f.write(changesPath, table + rows.join(""));
+const deletedRow = /protected change row of merge base [0-9a-f]{40} was deleted or rewritten: \| whole:packages\/execution\/ \|/;
+function recordedChanges(f, markers) {
+  for (const marker of markers) {
+    f.write(protectedFile, "// synthetic: true; " + marker + "\n");
+    appendRow(f, exec, scopeHash(f, exec));
+    f.commit("synthetic package change " + marker + " with its row");
+  }
+  return f.git("rev-parse", "HEAD");
+}
+// Every other rule accepts the register; only the append-only rule reports.
+function onlyRowError(f, pattern, base) {
+  const check = fails(f, pattern, base);
+  assert.doesNotMatch(check.stderr, /approval|digest changed|merge [0-9a-f]{40} (?:drops|ends)/);
+}
+
+test("protected change rows are append-only: appending passes; deleting, rewriting, reordering or inserting a row fails", t => {
+  const f = gitFixture(t);
+  const base = recordedChanges(f, ["first", "second"]);
+  const [first, second] = rowsOf(f);
+  passes(f, base);
+
+  // Deleting a row that is no longer current passed every gate before (S11).
+  branchAt(f, "deletes", base);
+  setRows(f, [second]);
+  onlyRowError(f, deletedRow, base);
+  f.commit("synthetic deletion of a recorded row");
+  onlyRowError(f, deletedRow, base);
+
+  branchAt(f, "rewrites", base);
+  setRows(f, [first.replace("Synthetic reason", "Synthetic reworded reason"), second]);
+  fails(f, deletedRow, base);
+  setRows(f, [first.replace(" | self | ", " |  self | "), second]);
+  fails(f, deletedRow, base);
+
+  branchAt(f, "reorders", base);
+  setRows(f, [second, first]);
+  onlyRowError(f, /protected change row of merge base [0-9a-f]{40} was moved out of its order: \| whole:packages\/execution\//, base);
+  f.commit("synthetic reordering of the recorded rows");
+  onlyRowError(f, /was moved out of its order/, base);
+
+  branchAt(f, "appends", base);
+  f.write(file, initial.replace("return 1", "return 4"));
+  const row = approvalRow("pinned", regionHash(f.root, f.region));
+  setRows(f, [first, row, second]);
+  onlyRowError(f, /protected change row was inserted before the last row of merge base [0-9a-f]{40} instead of appended: \| pinned \|/, base);
+  setRows(f, [first, second, row]);
+  passes(f, base);
+  f.commit("synthetic region change with its appended row");
+  passes(f, base);
+  f.write("later.synthetic.md", "Synthetic later change.\n");
+  f.commit("synthetic later change");
+  passes(f, base);
+
+  // A base that does not resolve fails closed.
+  fails(f, /cannot check that protected change rows are append-only against refs\/heads\/synthetic-missing/,
+    "refs/heads/synthetic-missing");
+});
+
+test("a trunk update merge and the pull-request merge checkout may interleave the rows they carry, but never drop or move a trunk row", t => {
+  const f = gitFixture(t);
+  const trunk = f.git("symbolic-ref", "--short", "HEAD");
+  const fork = recordedChanges(f, ["first"]);
+  branchAt(f, "pr", fork);
+  f.write(file, initial.replace("return 1", "return 4"));
+  appendRow(f, "pinned", regionHash(f.root, f.region));
+  f.commit("synthetic region change with its row");
+  const [first, prRow] = rowsOf(f);
+  f.git("checkout", "--quiet", trunk);
+  const trunkTip = recordedChanges(f, ["trunk"]);
+  const [, trunkRow] = rowsOf(f);
+
+  // Both register tails conflict; either order of the two sides' rows keeps
+  // every trunk row in its order. The stale fork base passes as well.
+  for (const [name, rows] of [["branch-first", [first, prRow, trunkRow]], ["trunk-first", [first, trunkRow, prRow]]]) {
+    branchAt(f, name, "pr");
+    mergeCommit(f, trunk, () => setRows(f, rows));
+    passes(f, trunkTip);
+    passes(f, fork);
+    // A row added after the update merge is appended.
+    f.write(protectedFile, "// synthetic: true; " + name + " after the update merge\n");
+    appendRow(f, exec, scopeHash(f, exec));
+    f.commit("synthetic package change after the update merge");
+    passes(f, trunkTip);
+  }
+  // GitHub's pull-request checkout merges the head onto the trunk tip.
+  f.git("checkout", "--quiet", "--detach", trunkTip);
+  mergeCommit(f, "branch-first");
+  passes(f, trunkTip);
+
+  // A head that inserted its row before a row of its own merge base is
+  // refused in GitHub's merge checkout as well, where the head is the merged
+  // side: Git merges the two registers cleanly, and the merged side is
+  // judged against its own merge base.
+  branchAt(f, "inserts", fork);
+  f.write(file, initial.replace("return 1", "return 5"));
+  setRows(f, [approvalRow("pinned", regionHash(f.root, f.region)), first]);
+  f.commit("synthetic region change with an inserted row");
+  const inserted = /protected change row was inserted before the last row of merge base [0-9a-f]{40} instead of appended/;
+  onlyRowError(f, inserted, trunkTip);
+  f.git("checkout", "--quiet", "--detach", trunkTip);
+  mergeCommit(f, "inserts");
+  onlyRowError(f, new RegExp(inserted.source + " \\(in merged side [0-9a-f]{40}\\): \\| pinned \\|"), trunkTip);
+
+  branchAt(f, "drops-trunk-row", "pr");
+  mergeCommit(f, trunk, () => setRows(f, [first, prRow]));
+  fails(f, deletedRow, trunkTip);
+  branchAt(f, "moves-trunk-row", "pr");
+  mergeCommit(f, trunk, () => setRows(f, [trunkRow, first, prRow]));
+  onlyRowError(f, /protected change row of merge base [0-9a-f]{40} was moved out of its order: \| whole:packages\/execution\//, trunkTip);
+});
+
+test("an import of unrelated histories passes without judging the imported history again, and later rows stay append-only", t => {
+  const f = gitFixture(t);
+  recordedChanges(f, ["first", "second"]);
+  const [, second] = rowsOf(f);
+  // The imported history once deleted a row that was no longer current.
+  setRows(f, [second]);
+  const source = f.commit("synthetic deletion of a recorded row");
+  f.git("checkout", "--quiet", "--orphan", "host");
+  f.git("rm", "-r", "--quiet", "--force", ".");
+  f.write("host.synthetic.md", "Synthetic host repository.\n");
+  const hostRoot = f.commit("synthetic host root");
+  // The import head shares no history with the host: no row predates it.
+  f.git("checkout", "--quiet", "--detach", source);
+  passes(f, hostRoot);
+  branchAt(f, "import", hostRoot);
+  mergeCommit(f, source, undefined, "--allow-unrelated-histories");
+  passes(f, hostRoot);
+  f.git("checkout", "--quiet", "host");
+  mergeCommit(f, "import");
+  const host = recordedChanges(f, ["after the import"]);
+  passes(f, host);
+  const [kept, afterImport] = rowsOf(f);
+  assert.equal(kept, second);
+  branchAt(f, "deletes-after-import", host);
+  setRows(f, [afterImport]);
+  onlyRowError(f, deletedRow, host);
 });

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 import { DAMM_V2_POOL_OFFSETS as DAMM, DBC_VIRTUAL_POOL_OFFSETS as DBC } from "@bark/bags";
 import {
@@ -120,7 +121,7 @@ test("every venue with a decoded mint refuses an unrelated project binding", () 
   assert.throws(() => track(event), /Decoded mint does not match project binding/);
 });
 
-test("Pump v2 trade adapter preserves distinct quote and token amounts and an observed zero Block 0 fee", () => {
+test("Pump v2 trade adapter preserves distinct quote and token amounts without interpreting zero Block 0 bytes", () => {
   const payload = pumpTrade();
   if (payload.type !== "pump-trade") assert.fail("expected trade fixture");
   // Distinct SOL and quote values ensure a v2 event cannot accidentally expose the SOL quantity.
@@ -135,8 +136,19 @@ test("Pump v2 trade adapter preserves distinct quote and token amounts and an ob
   assert.equal(v2.baseSize, MAX_U64);
   assert.equal(v2.quoteSize, 9_007_199_254_740_993n);
   assert.equal(value(v2.side), "sell");
-  assert.equal(value(v2.block0Fee), 0n);
+  assert.equal(v2.block0Fee.status, "unavailable");
+  assert.equal(v2.block0Fee.evidence?.id, fixture("trade-v2", 101, current).id);
+  assert.equal("value" in v2.block0Fee, false);
   assert.equal(v2.price.status, "unknown");
+  const extended = value(track(fixture("trade-v2-future", 102,
+    {...current, dataHex: current.dataHex + "a1b2c3"})).tradeHistory)[0]!.value;
+  assert.equal(extended.baseSize, v2.baseSize);
+  assert.equal(extended.quoteSize, v2.quoteSize);
+  assert.equal(extended.quoteMint, key(30));
+  assert.equal(extended.block0Fee.status, "unavailable");
+  assert.deepEqual(extended.extension, {layout: "extended-unknown",
+    unknownTail: {length: 3, sha256: createHash("sha256").update(Buffer.from("a1b2c3", "hex")).digest("hex")}});
+  assert.equal(extended.price.status, "unknown");
 });
 
 test("legacy Pump TradeEvent v1 length mismatch fails closed rather than fabricating a trade", () => {

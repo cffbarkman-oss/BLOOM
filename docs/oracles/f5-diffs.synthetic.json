@@ -1,0 +1,3476 @@
+[
+  {
+    "id": "f5.period.creator-share-7",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "5"
+            },
+            "numerator": {
+              "$bigint": "14"
+            }
+          },
+          "owner": "Creator"
+        }
+      ],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "10"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "charity"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "holders"
+        }
+      ],
+      "weights": []
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "5"
+            },
+            "numerator": {
+              "$bigint": "14"
+            }
+          },
+          "owner": "Creator"
+        }
+      ],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "10"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "charity"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "holders"
+        }
+      ],
+      "weights": []
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.creator-share-30",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "30"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "15"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "12"
+            }
+          },
+          "owner": "Creator"
+        }
+      ],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "target": "charity"
+        }
+      ],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "30"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "15"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "12"
+            }
+          },
+          "owner": "Creator"
+        }
+      ],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "target": "charity"
+        }
+      ],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.thirds-persist-below-payout-minimum",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "1"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "3"
+            },
+            "numerator": {
+              "$bigint": "1"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "3"
+            },
+            "numerator": {
+              "$bigint": "1"
+            }
+          },
+          "owner": "Bob"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "3"
+            },
+            "numerator": {
+              "$bigint": "1"
+            }
+          },
+          "owner": "Carol"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "86400"
+          }
+        },
+        {
+          "owner": "Carol",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "1"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "3"
+            },
+            "numerator": {
+              "$bigint": "1"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "3"
+            },
+            "numerator": {
+              "$bigint": "1"
+            }
+          },
+          "owner": "Bob"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "3"
+            },
+            "numerator": {
+              "$bigint": "1"
+            }
+          },
+          "owner": "Carol"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "86400"
+          }
+        },
+        {
+          "owner": "Carol",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.unequal-rational-source",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "5"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "5"
+            },
+            "numerator": {
+              "$bigint": "2"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "1"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "172800"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "432000"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "5"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "5"
+            },
+            "numerator": {
+              "$bigint": "2"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "1"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "172800"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "432000"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.unequal-owner-integrals",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "16"
+            },
+            "numerator": {
+              "$bigint": "91"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "16"
+            },
+            "numerator": {
+              "$bigint": "117"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "151200"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "194400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "16"
+            },
+            "numerator": {
+              "$bigint": "91"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "16"
+            },
+            "numerator": {
+              "$bigint": "117"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "151200"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "194400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.same-owner-accounts-aggregate",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "16"
+            },
+            "numerator": {
+              "$bigint": "91"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "16"
+            },
+            "numerator": {
+              "$bigint": "117"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "151200"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "194400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "16"
+            },
+            "numerator": {
+              "$bigint": "91"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "16"
+            },
+            "numerator": {
+              "$bigint": "117"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "151200"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "194400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.same-timestamp-zero-duration",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "43200"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "43200"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "43200"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "43200"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.starting-boundary-event",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.ending-boundary-event",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Alice"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Alice"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.next-period-boundary-event",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "4"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "4"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "4"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "4"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.single-holder-noninteger",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "7"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "7"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Alice"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "3196800"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "7"
+        },
+        "numerator": {
+          "$bigint": "3"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "7"
+            },
+            "numerator": {
+              "$bigint": "3"
+            }
+          },
+          "owner": "Alice"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "3196800"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.empty-earnings-with-holders",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "0"
+        }
+      },
+      "allocations": [],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "0"
+        }
+      },
+      "allocations": [],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.known-zero-holder-period",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "13"
+            }
+          },
+          "target": "holders"
+        }
+      ],
+      "weights": []
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "13"
+            }
+          },
+          "target": "holders"
+        }
+      ],
+      "weights": []
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.unknown-history-holds-observed-subset",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "13"
+            }
+          },
+          "target": "holders"
+        }
+      ],
+      "weights": null
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "13"
+            }
+          },
+          "target": "holders"
+        }
+      ],
+      "weights": null
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.unknown-opening-not-zero-holders",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "13"
+            }
+          },
+          "target": "holders"
+        }
+      ],
+      "weights": null
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "13"
+        }
+      },
+      "allocations": [],
+      "close": {
+        "unavailable": "missing opening snapshot has no account manifest"
+      },
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "13"
+            }
+          },
+          "target": "holders"
+        }
+      ],
+      "weights": null
+    },
+    "verdict": "disagree"
+  },
+  {
+    "id": "f5.period.split-version-changes-mid-period",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "15"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "6"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "9"
+            }
+          },
+          "owner": "Creator"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "172800"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "reason": "invalid notice boundary",
+      "unavailable": "session policy refused"
+    },
+    "verdict": "disagree"
+  },
+  {
+    "id": "f5.period.missing-effective-split",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "implementation": {
+      "reason": "invalid simulation policy",
+      "unavailable": "session policy refused"
+    },
+    "verdict": "disagree"
+  },
+  {
+    "id": "f5.period.sum-below-million",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.sum-above-million",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.negative-direction",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.duplicate-direction",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [],
+      "pending": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "target": "unresolved-split"
+        }
+      ],
+      "weights": []
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.valid-zero-direction",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "owner": "Creator"
+        }
+      ],
+      "pending": [],
+      "weights": []
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "7"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "1"
+            },
+            "numerator": {
+              "$bigint": "7"
+            }
+          },
+          "owner": "Creator"
+        }
+      ],
+      "pending": [],
+      "weights": []
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.zero-earning-canonical",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "0"
+        }
+      },
+      "allocations": [],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "0"
+        }
+      },
+      "allocations": [],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.period.u64-odd-unit-not-rounded",
+    "synthetic": true,
+    "oracle": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "18446744073709551615"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "18446744073709551615"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "18446744073709551615"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "accrued": {
+        "denominator": {
+          "$bigint": "1"
+        },
+        "numerator": {
+          "$bigint": "18446744073709551615"
+        }
+      },
+      "allocations": [
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "18446744073709551615"
+            }
+          },
+          "owner": "Alice"
+        },
+        {
+          "amount": {
+            "denominator": {
+              "$bigint": "2"
+            },
+            "numerator": {
+              "$bigint": "18446744073709551615"
+            }
+          },
+          "owner": "Bob"
+        }
+      ],
+      "pending": [],
+      "weights": [
+        {
+          "owner": "Alice",
+          "weight": {
+            "$bigint": "86400"
+          }
+        },
+        {
+          "owner": "Bob",
+          "weight": {
+            "$bigint": "86400"
+          }
+        }
+      ]
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.history.three-thirds-and-discharge",
+    "synthetic": true,
+    "oracle": [
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "claimed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "replay",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "replay",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      }
+    ],
+    "implementation": [
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "claimed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "replay",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "replay",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      }
+    ],
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.history.sold-rights-and-empty-holder-period",
+    "synthetic": true,
+    "oracle": [
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "target": "holder-pool"
+          }
+        ]
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "4"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "target": "holder-pool"
+          }
+        ]
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "claimed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "target": "holder-pool"
+          }
+        ]
+      }
+    ],
+    "implementation": [
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "target": "holder-pool"
+          }
+        ]
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "4"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "target": "holder-pool"
+          }
+        ]
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "3"
+          }
+        },
+        "claimed": {
+          "$bigint": "1"
+        },
+        "decision": "claimed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "1"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "target": "holder-pool"
+          }
+        ]
+      }
+    ],
+    "verdict": "agree"
+  },
+  {
+    "id": "f5.history.overlap-and-effect-reuse",
+    "synthetic": true,
+    "oracle": [
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "2"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "2"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      }
+    ],
+    "implementation": [
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "closed",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      },
+      {
+        "accrued": {
+          "denominator": {
+            "$bigint": "1"
+          },
+          "numerator": {
+            "$bigint": "1"
+          }
+        },
+        "claimed": {
+          "$bigint": "0"
+        },
+        "decision": "denied",
+        "outstanding": [
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Alice"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Bob"
+          },
+          {
+            "amount": {
+              "denominator": {
+                "$bigint": "3"
+              },
+              "numerator": {
+                "$bigint": "1"
+              }
+            },
+            "owner": "Carol"
+          }
+        ],
+        "pending": []
+      }
+    ],
+    "verdict": "disagree"
+  }
+]

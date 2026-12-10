@@ -14,7 +14,7 @@ A fixed audit reference alone does not qualify a separate frontier expectation.
 Each reason preserves the declared blocker; legacy references are exact per-test assignments
 in the generator. Future TODOs must carry a registered reference.
 
-**152 TODO declarations:** 147 in the root unit suite; 5 other test declarations (not in `npm test`).
+**154 TODO declarations:** 149 in the root unit suite; 5 other test declarations (not in `npm test`).
 
 | Suite | Source | Test name | Reason / evidence required | Registered reference(s) | Engineering owner |
 | --- | --- | --- | --- | --- | --- |
@@ -113,6 +113,8 @@ in the generator. Future TODOs must carry a registered reference.
 | unit | [packages/paper/test/repository-contract.synthetic.test.ts:7](../packages/paper/test/repository-contract.synthetic.test.ts#L7) | Q08: paper ledger file/SQL replay and atomic reset pair are not implemented | Q08: paper ledger file/SQL replay and atomic reset pair are not implemented | [Q08](frontier/decisions.json) (unanswered) | Sol |
 | unit | [packages/paper/test/simulator.test.ts:89](../packages/paper/test/simulator.test.ts#L89) | calibrated, uncertainty-aware simulation with sufficient history | TODO(frontier: F15) Q09 | [F15](frontier-todos.md), [Q09](frontier/decisions.json) (unanswered) | Astra |
 | unit | [packages/projection/test/pipeline.synthetic.test.ts:253](../packages/projection/test/pipeline.synthetic.test.ts#L253) | TODO(frontier: F4): authoritative lifecycle finality requires reconciled effects, not a synthetic projection link | TODO(frontier: F4): authoritative lifecycle finality requires reconciled effects, not a synthetic projection link | [F4](frontier-todos.md) | Astra |
+| unit | [packages/pumpfun/test/account-layouts.synthetic.test.ts:135](../packages/pumpfun/test/account-layouts.synthetic.test.ts#L135) | TODO(frontier: F3) qualify the observed Block-0 account extension semantics and fee policy independently | TODO(frontier: F3) qualify the observed Block-0 account extension semantics and fee policy independently | [F3](frontier-todos.md) | Astra |
+| unit | [packages/pumpfun/test/block0-events.synthetic.test.ts:125](../packages/pumpfun/test/block0-events.synthetic.test.ts#L125) | TODO(frontier: F3): reviewed Block-0 tax meaning and fee consent before authoritative accounting | TODO(frontier: F3): reviewed Block-0 tax meaning and fee consent before authoritative accounting | [F3](frontier-todos.md) | Astra |
 | unit | [packages/pumpfun/test/curve.test.ts:25](../packages/pumpfun/test/curve.test.ts#L25) | apply Block 0 tax to reference quotes (Q01) | TODO(frontier: F11) | [Q01](frontier/decisions.json) (unanswered), [F11](frontier-todos.md) | Astra |
 | unit | [packages/pumpfun/test/watch.test.ts:51](../packages/pumpfun/test/watch.test.ts#L51) | TODO(frontier: F16) AUD-068: verified event provenance in the protected launch watcher | TODO(frontier: F16) AUD-068: verified event provenance in the protected launch watcher | [F16](frontier-todos.md), [AUD-068](audit/findings.json) (partial) | Astra |
 | unit | [packages/quote/test/contract-kit.synthetic.test.ts:66](../packages/quote/test/contract-kit.synthetic.test.ts#L66) | TODO(frontier: F3) run F3 contract kit with actual synthetic fee sheets, complete review evidence and durable reservation adapter | TODO(frontier: F3) run F3 contract kit with actual synthetic fee sheets, complete review evidence and durable reservation adapter | [F3](frontier-todos.md) | Astra |
