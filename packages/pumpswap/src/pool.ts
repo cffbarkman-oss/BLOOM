@@ -1,12 +1,13 @@
 import { ByteReader, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
+import { describeLayout, type LayoutEvidence } from "./layout.js";
 
 /**
  * Pool account decoder.
  *
- * The IDL fields consume 279 bytes; live accounts are 301, leaving 14 bytes
- * unmapped at the tail. They are preserved verbatim rather than guessed at,
- * the same rule used for the pump.fun TradeEvent tail.
+ * The IDL fields consume 279 bytes plus an 8-byte discriminator. The 301-byte
+ * captured layout therefore has 14 unmapped bytes, preserved verbatim as
+ * extended-unknown rather than guessed at.
  *
  * Note that Pool does not store reserves: base and quote balances live in the
  * two token accounts it points at. Pricing reads those accounts, never this
@@ -16,7 +17,9 @@ import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
 export const POOL_DECODED_LENGTH = 287;
 export const POOL_OBSERVED_LENGTH = 301;
 
-export interface Pool {
+export type Pool = PoolFields & LayoutEvidence<"pool">;
+
+interface PoolFields {
   address: PublicKey;
   poolBump: number;
   index: number;
@@ -47,11 +50,14 @@ export function decodePool(address: PublicKey | string, data: Uint8Array): Pool 
   if (!matchesDiscriminator(data, DISCRIMINATORS.pool)) {
     throw new PoolDecodeError("Not a PumpSwap pool account");
   }
+  if (data.length < POOL_DECODED_LENGTH) {
+    throw new PoolDecodeError("Buffer underflow: pool account requires at least " + POOL_DECODED_LENGTH + " bytes, have " + data.length);
+  }
 
   const reader = new ByteReader(data);
   reader.skip(8);
 
-  const pool: Pool = {
+  const pool: PoolFields = {
     address: new PublicKey(address),
     poolBump: reader.u8(),
     index: reader.u16(),
@@ -75,5 +81,5 @@ export function decodePool(address: PublicKey | string, data: Uint8Array): Pool 
   };
 
   pool.trailing = reader.rest();
-  return pool;
+  return { ...pool, ...describeLayout("pool", pool.trailing) };
 }

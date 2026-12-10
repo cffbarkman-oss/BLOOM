@@ -12,8 +12,16 @@ export interface OtherVenueFact {
   readonly venue: "other";
   readonly fields: Readonly<Record<string, string | boolean | number | bigint>>;
 }
+interface UnknownTail {
+  readonly length: number;
+  readonly sha256: string;
+}
+interface ExtendedLayoutFact {
+  readonly layout: "extended-unknown";
+  readonly unknownTail: UnknownTail;
+}
 export type CurveFact =
-  | { readonly venue: "pumpfun"; readonly layout: "v1" | "v2"; readonly complete: boolean;
+  | { readonly venue: "pumpfun"; readonly layout: "v1" | "v2" | "extended-unknown"; readonly unknownTail?: UnknownTail; readonly complete: boolean;
       readonly virtualTokenReserves: bigint; readonly virtualQuoteReserves: bigint;
       readonly realTokenReserves: bigint; readonly realQuoteReserves: bigint; readonly tokenTotalSupply: bigint }
   | ({ readonly venue: "meteora-dbc" } & Readonly<DbcVirtualPool>)
@@ -22,7 +30,7 @@ export type CurveFact =
 
 export type PoolFact =
   | { readonly venue: "pumpswap"; readonly baseMint: string; readonly quoteMint: string;
-      readonly lpSupply: bigint }
+      readonly lpSupply: bigint; readonly extension?: ExtendedLayoutFact }
   | ({ readonly venue: "meteora-damm-v2" } & Omit<Readonly<DammV2Pool>, "tokenAAmount" | "tokenBAmount"> &
       ({ readonly tokenAmountsStatus: "observed"; readonly tokenAAmount: bigint; readonly tokenBAmount: bigint }
         | { readonly tokenAmountsStatus: "unavailable"; readonly tokenAAmount: null; readonly tokenBAmount: null;
@@ -43,6 +51,7 @@ export interface DecodedTradeFact {
   readonly quoteMint?: string;
   readonly side?: "buy" | "sell";
   readonly block0Fee?: bigint;
+  readonly extension?: ExtendedLayoutFact;
   /** Explicit participant from the decoded log, not account ownership. */
   readonly trader?: string;
 }
@@ -98,6 +107,7 @@ const referenceVenues: readonly VenueDefinition[] = [
         const c = decodeBondingCurve(payload.address, bytes(payload));
         // Do not expose missing legacy extension fields as decoder-default zero/false.
         return { kind: "curve", value: { venue: "pumpfun", layout: c.layout, complete: c.complete,
+          ...(c.unknownTail === undefined ? {} : {unknownTail: c.unknownTail}),
           virtualTokenReserves: c.virtualTokenReserves, virtualQuoteReserves: c.virtualQuoteReserves,
           realTokenReserves: c.realTokenReserves, realQuoteReserves: c.realQuoteReserves, tokenTotalSupply: c.tokenTotalSupply },
           block0: {createdAtSlot: c.createdAtSlot, taxExemptCreator: c.taxExemptCreator?.toString() ?? null} };
@@ -110,10 +120,12 @@ const referenceVenues: readonly VenueDefinition[] = [
     decodeTrade: (event, data) => {
       const trade = decodeTradeEvent(data);
       assertMint(event, trade.mint.toString());
-      return { baseSize: trade.tokenAmount, quoteSize: trade.layout === "v2" ? trade.quoteAmount : trade.solAmount,
-        ...(trade.layout === "v2" && trade.quoteMint !== null ? {quoteMint: trade.quoteMint.toString()} : {}),
-        side: trade.isBuy ? "buy" : "sell", trader: trade.user.toString(),
-        ...(trade.layout === "v2" && trade.block0Fee !== null ? {block0Fee: trade.block0Fee} : {}) };
+      // Never fall back to SOL merely because the known v2 prefix has an unknown tail.
+      return { baseSize: trade.tokenAmount, quoteSize: trade.layout !== "v1" ? trade.quoteAmount : trade.solAmount,
+        ...(trade.layout !== "v1" && trade.quoteMint !== null ? {quoteMint: trade.quoteMint.toString()} : {}),
+        ...(trade.layout === "extended-unknown" && trade.unknownTail !== undefined
+          ? {extension: {layout: trade.layout, unknownTail: trade.unknownTail}} : {}),
+        side: trade.isBuy ? "buy" : "sell", trader: trade.user.toString() };
     },
   },
   {
@@ -123,7 +135,9 @@ const referenceVenues: readonly VenueDefinition[] = [
         const p = decodePool(payload.address, bytes(payload));
         assertMint(event, p.baseMint.toString(), p.quoteMint.toString());
         return {kind: "pool", value: {venue: "pumpswap", baseMint: p.baseMint.toString(),
-          quoteMint: p.quoteMint.toString(), lpSupply: p.lpSupply}};
+          quoteMint: p.quoteMint.toString(), lpSupply: p.lpSupply,
+          ...(p.layout === "extended-unknown" && p.unknownTail !== undefined
+            ? {extension: {layout: p.layout, unknownTail: p.unknownTail}} : {})}};
       },
     },
   },

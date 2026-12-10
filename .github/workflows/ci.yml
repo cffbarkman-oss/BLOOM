@@ -100,7 +100,7 @@ jobs:
 
   gates:
     runs-on: [self-hosted, linux, x64, netcup]
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

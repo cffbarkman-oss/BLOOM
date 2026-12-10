@@ -63,7 +63,7 @@ These are supplied by the host/test runner, not application credential configura
 | `BARK_REFRESH_API_DOC_EXAMPLES` | `packages/integration/test/fixtures/api-docs-contract.synthetic.ts` (OpenAPI contract test) | Exact `1` refreshes the labelled, offline synthetic API example catalog. Unset: compare existing catalog without writes. |
 | `GITHUB_ACTIONS` | `scripts/unverified.mjs`, `scripts/check-commit-scope.mjs` | Enables CI reporting if set. In the commit scope gate, set means CI: the item areas file is required. |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs`, `scripts/validator.mjs` | Optional CI summary path. |
-| `PATH` | `scripts/verify-chain.mjs` (child process environment) | Inherited host search path with the validator binary path prepended. |
+| `PATH` | `scripts/verify-chain.mjs`, `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment) | Inherited host search path; the legacy verification script prepends its validator binary path. The hygiene suite passes only the host search path plus isolated Git/temp settings, not ambient provider or execution flags. |
 | `BARK_BASE_REF` | `scripts/base-ref.mjs`, `scripts/check-commit-scope.mjs` | Explicit Git comparison ref; default `origin/main`. |
 | `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced empty for local comparison; no transport protocols allowed. |
 | `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced to `1`; missing local objects fail instead of fetching. |
@@ -78,6 +78,11 @@ These are supplied by the host/test runner, not application credential configura
 | `BARK_GATE_MUTATIONS` | `scripts/gate-mutations.mjs` | Exact `1` opts in to all offline repository gate negative controls. Unset or another value refuses the full run; the small default unit-test subset is always exercised. |
 | `BARK_FLAKY` | `scripts/flaky.mjs` | Exact `1` opts in to repeated offline unit-suite runs with shuffled file scheduling. Unset or any other value refuses before running tests. Other live and extended-run options must be unset. |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs` | Optional host event metadata for the compatibility comparison. |
+| `GIT_DIR` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment only) | Points the disposable checkout preflight at the source Git metadata for read-only status; the ordinary preflight uses the target worktree context. |
+| `GIT_WORK_TREE` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment only) | Points that check at the external materialized HEAD, not the source checkout. |
+| `TMPDIR` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment) | Set to a fresh external scratch directory for each offline harness; every child must leave it empty. The runner should always use an OS temp directory outside every worktree. |
+| `TMP` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment) | Same isolated external scratch directory as `TMPDIR`, for platform fallback. |
+| `TEMP` | `packages/eval/test/tree-hygiene.synthetic.test.ts` (child process environment) | Same isolated external scratch directory as `TMPDIR`, for platform fallback. |
 | `GIT_OPTIONAL_LOCKS` | `scripts/handoff-index.mjs` (child process environment) | Set to 0 for the read-only Git history command. |
 | `NODE_TEST_CONTEXT` | `scripts/audit-regressions.synthetic.test.mjs`, `scripts/flaky.mjs` | Removed from isolated fixture subprocesses. The repeat runner refuses an inherited test context to avoid recursive test execution. |
 | `NODE_OPTIONS` | `scripts/flaky.mjs` | Must be unset or empty for the repeat runner so inherited options cannot change the suite or load code into its workers. |

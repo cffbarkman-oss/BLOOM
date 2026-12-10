@@ -15,7 +15,7 @@ needs a credential or a running system, partial-human needs a person to label or
 
 | # | Item | Status | Tests | Cited test | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Own the decoder layer | built | 185 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
+| 1 | Own the decoder layer | built | 188 | reproduces the captured buy including its output | one published rate shown before signing; per-venue attribution capability enforced by checkFee |
 | 2 | Managed data slice: Helius + Jupiter V2 + GoPlus | partial-deploy | 179 | parses a live V2 order with fees and expiry | adapters exist; no key, so live calls are unverified end to end |
 | 3 | Configurable launch parameters | built | 56 | bounds reject the configurations that make a launch unfair | launch config with named validation errors, plus an economic-risk assessment of extractive choices |
 | 4 | Execution state machine + settlement reconciliation | built | 71 | an expired blockhash is refused before submission | order lifecycle with pending reconciliation, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1 |
@@ -29,7 +29,7 @@ needs a credential or a running system, partial-human needs a person to label or
 | 12 | Referral graph + tiered cashback | built | 32 | referral splits a fee across three levels, exactly | tiers, three-level split with ceiling, dust to platform |
 | 13 | Wallet labels with provenance | partial-code | 43 | an unsourced label is rejected before it reaches the file | provenance, kind-scoped conflicts, staleness, a store, launch and trade-derived sources, and a wallet route that serves them |
 | 14 | Live launch discovery | built | 111 | derives the curve address seen in the launch event | watch command over websocket |
-| 15 | Graduated-token coverage via PumpSwap | built | 48 | decodes a live buy event | pool model reproduces captured trades to one lamport |
+| 15 | Graduated-token coverage via PumpSwap | built | 51 | decodes a live buy event | pool model reproduces captured trades to one lamport |
 | 16 | Authenticity: lookalike + signed claims | partial-code | 111 | tampering with any signed field breaks verification | lookalike detector plus creator-signed claims verified against the deployer key |
 | 17 | PnL from balance deltas | partial-deploy | 141 | events without a trader or side are counted, not invented | FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side |
 | 18 | Public explainable metrics API | partial-code | 487 | the envelope has items and a cursor only when more remain | eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys |

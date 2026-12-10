@@ -1,4 +1,5 @@
 import type { RpcInstruction, RpcTransaction } from "@bark/solana";
+import type { UnknownTail } from "./layout.js";
 import { decodeBase58, programDataLines, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, PUMPSWAP_PROGRAM_ID } from "./programs.js";
 import { decodeSwapEvent, type AmmSwapEvent } from "./events.js";
@@ -34,6 +35,9 @@ export interface AmmSwap {
   /** Virtual quote depth the curve prices against. */
   poolVirtualQuoteReserves: bigint;
   timestamp: number;
+  /** Present only when the event contains undecoded suffix bytes. */
+  layout?: "extended-unknown";
+  unknownTail?: UnknownTail;
 }
 
 export interface ParsedAmmTransaction {
@@ -61,9 +65,10 @@ function toSwap(event: AmmSwapEvent, context: { signature: string; slot: number;
     poolQuoteReserves: event.poolQuoteTokenReserves,
     poolVirtualQuoteReserves: event.virtualQuoteReserves,
     timestamp: event.timestamp,
+    ...(event.layout === "extended-unknown" ? { layout: event.layout, unknownTail: event.unknownTail } : {}),
   };
 
-  if (event.layout === "sell") {
+  if (event.side === "sell") {
     return {
       ...base,
       side: "sell",

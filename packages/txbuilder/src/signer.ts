@@ -57,32 +57,75 @@ export class UnsupportedVersionError extends Error {
 }
 
 /**
+ * Locates the signer keys a legacy or v0 message commits to: the header's required-signature count
+ * and the offset of the first account key. The first `required` account keys are the signers, in
+ * signature order. Anything that does not fit the layout throws instead of guessing.
+ */
+function messageSigners(message: Uint8Array): { required: number; keysAt: number } {
+  const first = message[0]!;
+  let offset = 0;
+  if ((first & 0x80) !== 0) {
+    const version = first & 0x7f;
+    if (version === 1) throw new UnsupportedVersionError(1);
+    if (version !== 0) throw new Error("cannot assemble a v" + version + " transaction: unknown message version");
+    offset = 1;
+  }
+  if (message.length < offset + 4) throw new Error("the message is shorter than its header");
+  const required = message[offset]!;
+  offset += 3;
+  // Compact-u16 account key count: up to three bytes, seven bits each.
+  let keyCount = 0;
+  for (let shift = 0; ; shift += 7) {
+    if (shift > 14 || offset >= message.length) throw new Error("the message account key count is malformed");
+    const byte = message[offset]!;
+    offset += 1;
+    keyCount |= (byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) break;
+  }
+  if (required === 0) throw new Error("the message header requires no signers; a transaction needs a fee payer");
+  if (required > keyCount) throw new Error("the message header requires more signers than it has account keys");
+  if (offset + required * 32 > message.length) throw new Error("the message is shorter than its signer keys");
+  return { required, keysAt: offset };
+}
+
+/**
  * Assembles the wire transaction: a signature count, the signatures, then the message.
  *
  * Refuses a v1 message (0x81). The layout differs fundamentally - signatures move to the end and
  * addresses are inline - so concatenating would produce bytes that look like a transaction and fail
- * verification. Refusing before signing is the difference between an error and a lost fee.
+ * verification. Refusing before signing is the difference between an error and a lost fee. Any
+ * other version except legacy and v0 is refused too, because its signer keys cannot be located.
  *
- * Signatures are ordered to match the message's required signers; this helper takes them in that
- * order and refuses a mismatch rather than producing a transaction that fails on chain.
+ * The signer set comes from the message itself, not from the caller: the header's
+ * required-signature count must equal both `required` and the number of signatures, and each
+ * signature must verify (ed25519, over the message bytes) against the account key at its index in
+ * the message. A missing, extra, reordered or foreign signature is refused here rather than
+ * producing a transaction that fails on chain or signs for someone else.
  */
 export function assembleTransaction(message: Uint8Array, signatures: Uint8Array[], required: number): Uint8Array {
   if (message.length === 0) {
     throw new Error("cannot assemble an empty message");
   }
-  const first = message[0]!;
-  if ((first & 0x80) !== 0) {
-    const version = first & 0x7f;
-    if (version === 1) throw new UnsupportedVersionError(1);
-  }
+  const signers = messageSigners(message);
   if (signatures.length !== required) {
     throw new Error("expected " + required + " signatures, got " + signatures.length);
   }
-  const parts: number[] = [signatures.length];
-  for (const signature of signatures) {
-    if (signature.length !== 64) throw new Error("an ed25519 signature is 64 bytes");
-    parts.push(...signature);
+  if (signers.required !== required) {
+    throw new Error("the message header requires " + signers.required + " signatures, not " + required);
   }
+  const parts: number[] = [signatures.length];
+  signatures.forEach((signature, index) => {
+    if (signature.length !== 64) throw new Error("an ed25519 signature is 64 bytes");
+    const key = message.subarray(signers.keysAt + index * 32, signers.keysAt + (index + 1) * 32);
+    let valid = false;
+    try {
+      valid = verifySignature(message, signature, key);
+    } catch {
+      valid = false;
+    }
+    if (!valid) throw new Error("signature " + index + " does not verify against message signer key " + index);
+    parts.push(...signature);
+  });
   parts.push(...message);
   return Uint8Array.from(parts);
 }

@@ -13,12 +13,17 @@
 
 import type { TradeEvent } from "./events.js";
 import { NATIVE_SOL_MINT, UNKNOWN_QUOTE_MINT, PublicKey } from "@bark/solana";
+import type { UnknownTail } from "./layout.js";
 
 interface TradeIdentity {
   mint: string;
   baseSize: bigint;
   trader: string;
   side: "buy" | "sell";
+  /** Forward-only observation metadata, not layout qualification. */
+  layout?: "extended-unknown";
+  prefixLayout?: "v2";
+  unknownTail?: UnknownTail;
 }
 
 export type IndexableTrade = TradeIdentity & (
@@ -42,6 +47,9 @@ export function toIndexableTrade(event: TradeEvent): IndexableTrade {
     baseSize: event.tokenAmount,
     trader: event.user.toBase58(),
     side: event.isBuy ? "buy" : "sell",
+    ...(event.layout === "extended-unknown" ? {
+      layout: event.layout, prefixLayout: event.prefixLayout, unknownTail: event.unknownTail,
+    } : {}),
   };
   // The decoded historical layout and the explicit v2 zero-mint sentinel
   // establish native SOL. A missing v2 field is not that sentinel.
