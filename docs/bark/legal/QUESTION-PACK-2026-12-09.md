@@ -1,16 +1,18 @@
-# Legal question pack: subscriptions, VAT, AI output, MiCA, AML and sanctions, sponsored slot, BNB and Base licences, data and RPC terms
+# Legal question pack: subscriptions, VAT, AI output, MiCA, AML and sanctions, sponsored slot, BNB and Base licences, data and RPC terms, OpenFour terms, private-alpha eligibility
 
 | | |
 | --- | --- |
-| Date | 9 Dec 2026 (Europe/Stockholm) |
+| Date | 9 Dec 2026 (Europe/Stockholm). Updated 10 Dec 2026 (see "10 Dec picks"). |
 | Status | **Draft question pack for Charlie to send to the existing legal team.** It asks questions. It gives no answers and no legal conclusions. |
-| Queue items | `legal-02-question-pack` (kind: docs). Continued by `legal-02-r2`, which adds the K7, D3, M4 and M9 questions and splits the pack so that each number asks one question. |
+| Queue items | `legal-02-question-pack` (kind: docs). Continued by `legal-02-r2`, which adds the K7, D3, M4 and M9 questions and splits the pack so that each number asks one question. Updated by `legal-03-pack-licence-openfour-regions` (10 Dec 2026), which adds Part 7 (Q116–Q123) and the Virtuals read-only note in Part 5.14. Q1–Q115 keep their numbers and wording. |
 | Owner basis | 8 Dec evening B9: Charlie sends the legal questions; legal answers gate "anything that makes the repository or product public (private alpha onward), not the import between two private repositories", and the Meteora invocation answer gates the devnet rehearsal. 6 Dec #10 (use the existing legal team, now), #11 (factual reference with attribution and exact licence verification), #14 (first-party informational alerts allowed), #18 (conduct list), #19 (data providers). 7 Dec 17:22 (zero-fee goal; Vercel/Supabase evaluation only). |
 | 9 Dec morning picks | C7: queue the legal question pack now, docs only. C2: the private alpha stays free; the first paid product is "Bark Pro"; nothing is charged before a payment rail is decided at the public-launch gate. C5: an always-free list (warnings, evidence states, recovery, support, first-party alerts, creator AI assistance, basic trading and charting); a paid plan never gives rank, badges or trust signals. C6: a sponsored slot comes later, after launch. B3: one free Etherscan v2 key; research items may use it read-only within the free limits. |
 | 9 Dec afternoon picks | K7: this pack gets one MiCA question (crypto-asset offers and white papers when users launch tokens) and one AML/KYC/sanctions-screening question before Charlie sends it. Both are in Part 3, as two groups with one question per number (Q28–Q36). K8: no RPC-provider sign-ups now. |
 | 9 Dec evening picks | D3: this pack also asks about the free RPC providers' terms (Pocket, Sentio, Tenderly, dRPC, NodeFlare; PublicNode "no standalone resale") and the Virtuals licence gap. They are Q100–Q107 (Part 6.13) and Q68–Q72 (Part 5.14). |
 | 9 Dec night picks (M1–M14) | M2: Bark's own slot-stamped mint-account read is primary for mint authority and Token-2022 facts; GoPlus, RugCheck and Jupiter show as labelled second sources. M4: RugCheck becomes a second free Solana safety provider, shown as a labelled provider view; Bark's decoder takes facts only from its raw on-chain fields; "Its terms go into the legal pack; nothing user-facing uses it before legal answers (B9)." The RugCheck questions are Q108–Q115 (Part 6.14). M9: free keyless sources with unclear commercial terms "may be used for **internal research and qualification only**: nothing shown to users, every source recorded, no product code depending on them. Legal confirms each before private alpha (B9)." Applied in Parts 6.3, 6.4, 6.7, 6.8 and 6.13. |
-| Overlap | The twelve questions in [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md) (MIT at the root, Meteora, Squads, Raydium, pump.fun reconstruction, retained docs, Python dependencies, sign-off) are **not repeated** here. Where a question overlaps the brief or the Base licence register, Part 7 says so. |
+| 10 Dec picks | Read in the live copy `/home/bark/bark-context/DECISIONS.md` on 10 Dec 2026 (**L**); the repository copy does not have these rows yet. **t189-6:** the root `LICENSE` reads "Copyright (c) 2026 Bark. All rights reserved." (supersedes 8 Dec I6 for that file). **Q26 A:** every own package manifest says `"license": "UNLICENSED"` and `"private": true`. These two rewrote LEGAL-BRIEF Q1 on 10 Dec; Q123 points to it. **Q18 A:** the private alpha admits adults only, with region checks from the legal team before the first invitation (Q119–Q122). **Settled item on bark-recon #61 (finding M3):** until legal answers, Bark reads OpenFour only through code hashes, its published interfaces and simulation (Q116–Q118). **Money 3 A:** the Four.meme and OpenFour disclosure text, quoted in 7.1. **Money 4 A:** Virtuals is read-only with a labelled venue disclosure and no trading route (note in Part 5.14). **Q25 B:** BLOOM is docs-only until the import. |
+| Overlap | The twelve questions in [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md) (the root licence, rewritten on 10 Dec for the all-rights-reserved root; Meteora, Squads, Raydium, pump.fun reconstruction, retained docs, Python dependencies, sign-off) are **not repeated** here. Q123 only points to brief Q1. Where a question overlaps the brief or the Base licence register, Part 8 says so. |
+| Questions | 123 numbers, Q1–Q123. Q123 is a pointer to LEGAL-BRIEF Q1, not a question of its own, so this pack asks 122 questions. The brief asks twelve more. |
 | Review kind | Same-model (Claude) research only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
 ## How to read this pack
@@ -22,7 +24,8 @@
   - **R** = quoted in a queue report (named in the row) and read on **2026-12-09**. Not re-fetched unless also tagged V. Treat it as the report's reading.
   - **L** = local read on **2026-12-09** of a file in this repository or in the live context copy (`/home/bark/bark-context/`), path named. Not fetched from the web.
   - **U** = unverified: not checked here, or the source could not be read.
-- Owner decisions are cited by date and row (for example "9 Dec morning C2"). They are local reads (**L**) of `docs/bark/context/DECISIONS.md`, after `origin/main` was merged into this branch on 9 Dec; that copy has the 9 Dec evening D rows and the 9 Dec night M rows (M1–M14).
+  - In the 10 Dec additions (Part 7 and the note in Part 5.14), **V**, **R** and **L** mean fetched or read on **2026-12-10**, and each line says so.
+- Owner decisions are cited by date and row (for example "9 Dec morning C2"). They are local reads (**L**) of `docs/bark/context/DECISIONS.md`, after `origin/main` was merged into this branch on 9 Dec; that copy has the 9 Dec evening D rows and the 9 Dec night M rows (M1–M14). The 10 Dec rows (t189-6, Q18 A, Q25 B, Q26 A, Money 3 A, Money 4 A, Money 8 A and the settled M3 item) are local reads (**L**) of the live copy `/home/bark/bark-context/DECISIONS.md` on 10 Dec 2026.
 - Missing evidence is never treated as a yes. Where a term is unknown, the question says so.
 
 ---
@@ -356,14 +359,17 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
   - Line 2 of `BondingV5.sol` reads: "// Modified from https://github.com/sourlodine/Pump.fun-Smart-Contract/blob/main/contracts/PumpFun.sol" (**V**, same URL). That repository returned HTTP 404 from the GitHub API (**V**, HTTP 404, `https://api.github.com/repos/sourlodine/Pump.fun-Smart-Contract`), so its licence is **unknown**.
   - bondv5-trader (W13): the README of `Virtual-Protocol/bondv5-trader`, "License" section, says: "MIT. Adapted from a private fleet-based market maker. Share at will — no warranty. You signed the txs, you own the outcome." (**V**, `https://raw.githubusercontent.com/Virtual-Protocol/bondv5-trader/main/README.md`; **R**, W13). GitHub reports its licence as `null` (**V**, `https://api.github.com/repos/Virtual-Protocol/bondv5-trader`; W13 says "none"), and `LICENSE` on `main` returns HTTP 404 (**V**, HTTP 404).
   - The Virtuals whitepaper names no licence (**R**, `res-base-venue-dossiers.md` E17).
+- **Current status (10 Dec Money 4 A):** "Read-only coverage. Bark shows Virtuals tokens with the single-key facts as a labelled venue disclosure. No trading route." (**L**, live `DECISIONS.md`, read 2026-12-10). Only read-only display is planned: Bark reads the deployed contracts and shows what it reads, with that disclosure. It does not trade through Virtuals. The single-key facts: two externally owned accounts control the whole BondingV5 stack on Base, and "Neither is a multisig and neither sits behind a timelock" (**R**, `res-virtuals-admin-map.md`, Summary, read 2026-12-10).
 - **Why Bark needs it:** Virtuals is a secondary Base venue (8 Dec evening B6). The Base licence register marks its copy status "unknown (BL5)" (**L**, `base-venues.md` §8).
-- **Gates:** A venue: Virtuals on Base. Watchlist only. Also any copy or adaptation of Virtuals or bondv5-trader code.
-- **Options:** (a) Watchlist and read only. (b) Invoke the deployed contracts after legal answers, with no copy. (c) Adapt code only after a written licence is found. (d) Drop Virtuals from the Base list.
+- **Gates:** A venue: Virtuals on Base, where only read-only display is planned (Money 4 A). Also any copy or adaptation of Virtuals or bondv5-trader code.
+- **Options:** (a) Watchlist and read only. (b) Invoke the deployed contracts after legal answers, with no copy. (c) Adapt code only after a written licence is found. (d) Drop Virtuals from the Base list. Money 4 A chose read-only display with a labelled venue disclosure and no trading route; the answer to Q68 decides whether that display may reach users (8 Dec evening B9).
 - **Q68.** May Bark invoke the deployed Virtuals BondingV5 contracts on Base?
+  - Only read-only calls are planned (Money 4 A): Bark reads the contracts and shows the results with the venue disclosure. It sends no trades.
 - **Q69.** May Bark adapt (copy and modify) the BondingV5 source?
 - **Q70.** Which text governs the BondingV5 source: the SPDX MIT lines in the deployed and repository files, or the repository's lack of any licence file?
 - **Q71.** Does the "Modified from …Pump.fun-Smart-Contract…" line in `BondingV5.sol`, which points to a repository that is no longer reachable, limit what Bark may do under Q69?
 - **Q72.** May Bark rely on the bondv5-trader README's "MIT" line, with no licence file and a note that the code is "Adapted from a private fleet-based market maker", to reuse that code?
+  - Money 4 A plans no trading route, so Bark has no planned use for this trading code today.
 
 ### 5.15 Venue fees next to a 0% Bark fee (Q73–Q74)
 
@@ -562,14 +568,67 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 
 ---
 
-## Part 7. Not in this pack
+## Part 7. OpenFour terms, private-alpha eligibility and the root licence (added 10 Dec 2026)
 
-- **LEGAL-BRIEF Q1–Q12** (MIT at the root, Meteora DBC and DAMM v2, Squads, Raydium SDK and cp-swap, pump.fun program code reconstruction, retained docs and files, Chart and SDK notices, Python dependencies, sign-off). See [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md).
+Added by `legal-03-pack-licence-openfour-regions` after the 10 Dec owner decisions in the header. In this Part, **V** means fetched with `curl -sL` on **2026-12-10** between 12:50 and 12:51 UTC, and **R** and **L** mean read on 2026-12-10.
+
+### 7.1 OpenFour: its "do not decompile" rule and Bark's read-only watch (Q116–Q118)
+
+- **Rests on:**
+  - OpenFour is Four.meme's newer launch system on BNB Chain. It is separate from Four.meme classic (Part 5.9), with its own contracts and its own docs repository (**R**, `res-openfour-terms.md`, scope note).
+  - OpenFour's public docs repository `four-meme-community/openfour-docs`, file `AGENTS.md`, line 31, in the list headed "Hard rules" (line 27): "Do not compile, decompile, or copy Core / Registry / FeeRouter / CreateDeployer implementations. Use `contracts/interfaces/` only." (**V**, `https://raw.githubusercontent.com/four-meme-community/openfour-docs/main/AGENTS.md`; `main` was at `079a45e9`, and the file last changed in commit `76cec8cc` of 2 Nov 2026, per the GitHub commits API). Line 3 of the same file: "This repo does **not** contain OpenFourCore, Registry, FeeRouter, or CreateDeployer implementation source." The other rules in that list address work with the repository's developer toolkit, for example line 29, "Write only to a **developer-owned Fork Registry**", and line 30, "Stop all chain writes when `chainId` is `56` or `4663`." (**V**, same file).
+  - The repository has no licence: the GitHub API reports `license: null` (**V**, `https://api.github.com/repos/four-meme-community/openfour-docs`). Each of the 32 files in `contracts/interfaces/` at `079a45e9` starts with the line `// SPDX-License-Identifier: MIT` (**V**, raw files at that commit). Whether such a line is a licence grant in a repository with no licence file is **U**; Q70 asks the same about Virtuals.
+  - openfour.dev shows no terms. The home page (HTTP 200, title "OpenFour — The Meme Launchpad OS") has no "terms of service", "terms of use", "license", "licence" or "decompile" text in its HTML, and `/terms`, `/terms-of-service`, `/tos` and `/legal` returned HTTP 404 (**V**). A browser might show text that the HTML does not (**U**). Four.meme's own terms were not read (**U**; Q57–Q58 ask about them).
+  - The Core, Registry and FeeRouter implementations have no verified source (Sourcify 404). The proxies in front of them are verified OpenZeppelin code, and all three are owned by the same Safe multisig as Four.meme classic (**R**, `res-openfour-terms.md` §2.1, §2.2 and §6). The same report's rule R-7: "Bark bytecode reading of these would be decompilation of closed code" (**R**, §7).
+  - Review finding M3 on bark-recon pull request #61, the EVM authority-watch spec: "OpenFour's own AGENTS.md forbids the bytecode reading that the spec requires for OpenFour", and "Unverified: whether AGENTS.md binds a third party that only reads the code. That is for legal." (**R**, `rev-night-61-b1f526fc.md`, M3).
+  - Settled on 10 Dec (the owner doc's "Settled without you" item, "published interfaces and code hashes only"), with an interim rule until the legal answer: Bark reads OpenFour only through code hashes, its published interfaces and simulation (`eth_call`); every OpenFour upgrade counts as an authority change, which pauses Bark's read-only OpenFour coverage; and a code-hash comparison plus a new simulation replaces any bytecode or selector comparison (**L**, live `DECISIONS.md`, the 10 Dec 13:45 note, point 2; 9 Dec evening D1).
+  - 9 Dec afternoon K3: OpenFour is read-only now; trading comes only after the C1 gates (a pinned authority disclosure on each token, the pause-on-change watcher and the net-receipt preview) and a CRITICAL review. 10 Dec Money 3 A sets the pinned disclosure text for Four.meme and OpenFour: "Venue admin: a 3-of-7 multisig can upgrade this contract, withdraw the BNB and tokens held by the curve, and block buys and sells. A single venue key can also stop buys and sells. None of this has a delay." (**L**, live `DECISIONS.md`).
+- **Why Bark needs it:** The interim rule lets Bark watch OpenFour's authority and halt state without decompiling anything. If even code hashes, the published interfaces and `eth_call` simulation fall outside OpenFour's terms, Bark cannot watch OpenFour at all, and without that watch it cannot show OpenFour tokens with a current authority disclosure and pause state. Missing evidence is never shown as safe (**L**, `VISION.md`, "Principles").
+- **Gates:** A venue: OpenFour on BNB Chain, read-only (K3). Q118 also gates showing any OpenFour result to users, private alpha onward (8 Dec evening B9). The terms of the public RPC endpoints used for the reads are asked separately (Part 6.13, Q100–Q107).
+- **Options:** (a) Keep the interim rule and show the results with the disclosure, once legal confirms. (b) Ask OpenFour or Four.meme for written permission first. (c) Watch OpenFour internally, with nothing shown to users, until legal answers. (d) No OpenFour coverage.
+- **Q116.** Does the rule in line 31 of OpenFour's `AGENTS.md` bind Bark, which does not use OpenFour's developer toolkit and only reads OpenFour's deployed contracts?
+- **Q117.** If that rule, or any other OpenFour or Four.meme term, binds Bark: may Bark read OpenFour's on-chain state, compare the code hashes of its deployed contracts (the hash of the deployed bytecode, read without disassembling or decompiling it), call the contracts through the function signatures in the published `contracts/interfaces/` files, and simulate calls with `eth_call` on public RPC endpoints?
+- **Q118.** May Bark show the results of those reads to its users, for example token data, the venue-authority disclosure, and a pause notice or an "upgraded at <time>, under review" banner?
+
+### 7.2 Private-alpha eligibility: adults only and region checks (10 Dec Q18 A) (Q119–Q122)
+
+- **Rests on:**
+  - 10 Dec Q18 A: "**Eligibility.** Adults only, plus region checks from the legal team before the first invitation." (**L**, live `DECISIONS.md`). It answers question 6 of the private-alpha draft (**L**, `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md`, "Question 6", option A).
+  - The draft's access rules (**L**, same file). The draft as a whole still awaits Charlie's approval; only its answered questions are decided.
+    - A2: the alpha "runs on devnet and localnet only. There are no real funds, no mainnet transactions and no custody."
+    - A6 and A10–A12: three waves, growing to 15, then 30, then 60 people in total. Wave 1 is invitation only, and Charlie or a person Charlie names issues every invitation. Later places come from a controlled waitlist.
+    - A8: "Participants are adults."
+    - A15: participants connect their own external wallets.
+    - A20: before joining, each participant agrees to a plain notice that includes "What Bark records about you, why, and how to ask for a copy or deletion".
+    - G3: no access while "The legal team has not answered for the participant's region or for the service. The service stays off for that region."
+  - 9 Dec morning C2 and 10 Dec Money 8 A: nothing is charged in the alpha. 8 Dec evening B9: legal answers gate the private alpha.
+  - No rule on age limits, regional restrictions or data protection was read for this group (**U**). Part 3's MiCA, AML and sanctions texts concern launches and trades with real value; whether any of them reach a devnet alpha with test tokens is part of Q119.
+- **Why Bark needs it:** Q18 A holds the first invitation until the legal team has said which regions are open (G3). Bark wants the age and region checks to collect as little personal data as possible, and the participant notice has to say what Bark records (A20).
+- **Gates:** Private alpha: the first invitation (Q18 A, B9), and each later wave.
+- **Options:** (a) The invitee declares their age and country when accepting; no document is collected, and only the answer is kept. (b) A self-declaration plus a check of the connection's country (for example from the IP address) at sign-up, keeping only the result. (c) A third-party age or identity check, keeping only the result. (d) Invitations only in a short list of regions that the legal team clears first.
+- **Q119.** For an invitation-only private alpha that runs only on Solana devnet, with test tokens that have no value, no real funds and nothing charged, which countries or regions must Bark exclude?
+- **Q120.** Which countries or regions need extra steps before Bark may invite someone there, and what are those steps (for example a notice in the local language, a different minimum age, or a registration)?
+- **Q121.** Which age check should Bark use so that it collects and keeps as little personal data as possible (for example a self-declaration with only the answer kept, a document check, or a third-party check)?
+- **Q122.** Which region check should Bark use so that it collects and keeps as little personal data as possible (for example a self-declaration, or a self-declaration plus a check of the connection's country)?
+
+### 7.3 Root licence of the combined repository (10 Dec t189-6 and Q26 A) (Q123)
+
+- **Rests on:** 10 Dec t189-6: the root `LICENSE` becomes "Copyright (c) 2026 Bark. All rights reserved.", superseding 8 Dec I6 for that file; bark-recon pull request #78 (`lic-01`) makes the change. 10 Dec Q26 A: every own package manifest and its lockfile entry get `"license": "UNLICENSED"` and `"private": true`, the README line and `docs/licences.md` follow, and the licence check accepts `UNLICENSED` only for the repository's own manifests (`lic-02`, before the import). Both **L**, live `DECISIONS.md`.
+- **Why Bark needs it:** The import makes that `LICENSE` the only licence file at the root of a repository that also keeps third-party research excerpts. LEGAL-BRIEF Q1 asked about the earlier root licence and was rewritten on 10 Dec for these decisions.
+- **Gates:** Private alpha and any later public step; not the import between the two private repositories (8 Dec evening B9).
+- **Options:** As in LEGAL-BRIEF Q1: a root `NOTICE` that limits the all-rights-reserved `LICENSE` to Bark's own work ([NOTICE-DRAFT.md](../recon-import/NOTICE-DRAFT.md)), or, if legal does not accept that root, a layout that keeps recon's files under a `recon/` sub-folder.
+- **Q123.** Please answer [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md) Q1 as rewritten on 10 Dec 2026. It is not repeated here; this number only points to it.
+
+---
+
+## Part 8. Not in this pack
+
+- **LEGAL-BRIEF Q1–Q12** (the root licence, rewritten on 10 Dec for the all-rights-reserved root and `UNLICENSED` private manifests, which Q123 points to; Meteora DBC and DAMM v2, Squads, Raydium SDK and cp-swap, pump.fun program code reconstruction, retained docs and files, Chart and SDK notices, Python dependencies, sign-off). See [LEGAL-BRIEF.md](../recon-import/LEGAL-BRIEF.md).
 - **Base licence register BL1–BL6** (`docs/bark/knowledge/licences/base-venues.md` §12, merged to `main` on 9 Dec, after this pack was first drafted). The register asks that they be merged with the BNB L1–L9 questions. This round does not merge them. Overlaps: BL2 with Q44–Q47 and Q67; BL3 with Q63; BL5 with Q52, Q54 and Q70. Charlie may send them together with this pack.
 - **Business decisions, not legal questions:** the payment rail (revenue report Q5, decided at the public-launch gate), alpha pricing (revenue report Q6; the alpha is free, 9 Dec morning C2), and the choice between premium tiers and creator add-ons (revenue report §5). Charlie decides these from the revenue report (9 Dec night P10).
 - **Fee code:** none. No item here changes a fee amount, rate or split (7 Dec 17:22; 8 Dec F-all).
 
-## Part 8. What stays unverified
+## Part 9. What stays unverified
 
 | Item | Status |
 | --- | --- |
@@ -614,8 +673,11 @@ Repeated from the BNB licence report (§8, **R**, `res-bnb-licence-artefacts.md`
 | Pocket RPC-specific terms (Q103–Q104) | **U**: the `/terms` page returned 404; the foundation terms do not mention RPC data. |
 | Sentio, Tenderly and dRPC RPC terms (Q105–Q107) | **U**: Sentio's page is a privacy notice; Tenderly returned 429; dRPC returned 404. Pocket and Sentio are research and qualification only until legal confirms (M9). |
 | RugCheck terms (Q108–Q115) | **U**: no terms text found by `curl -sL` on six rugcheck.xyz paths (one JavaScript shell for all) or in the API description (**V**). A `termsAccepted` field suggests terms exist (**V**); their text is **U**. The rate-limit window is **U** (**R**, L11). Nothing user-facing before legal answers (M4). |
+| OpenFour terms (Q116–Q118) | Line 31 of `AGENTS.md`, the repository's missing licence, the SPDX lines of the 32 interface files and the openfour.dev 404s are **V** (2026-12-10). Whether `AGENTS.md` binds a reader that does not use the toolkit is **U** (finding M3: "That is for legal"). Whether an SPDX line without a licence file is a grant is **U**. Four.meme's own terms are **U** (Q57–Q58). |
+| Alpha eligibility (Q119–Q122) | **U**: no rule on age limits, regional restrictions or data protection read. Q18 A is **L** (live `DECISIONS.md`). The draft's rules are **L** and still await Charlie's approval as a whole. |
+| Root licence (Q123) | See LEGAL-BRIEF Part B, B3: `lic-01` (pull request #78) and `lic-02` had not merged at bark-recon trunk `ad70f52e` (10 Dec 2026, 13:32). |
 
-## Part 9. Sources
+## Part 10. Sources
 
 Fetched with `curl -sL` on 2026-12-09 for this pack (**V**). HTTP 200 unless stated:
 
@@ -675,5 +737,27 @@ Read locally on 2026-12-09 (**L**):
 - `CLAUDE.md` ("Product honesty"; "Money, keys and networks")
 - `docs/bark/recon-import/LEGAL-BRIEF.md` (A2, Q1, Q7, the Q8 title, Q10)
 - `docs/bark/knowledge/licences/base-venues.md` ("Method", §7, §8, §12)
+
+Fetched with `curl -sL` on 2026-12-10, 12:50–12:51 UTC, for Part 7 (**V**). HTTP 200 unless stated:
+
+- https://raw.githubusercontent.com/four-meme-community/openfour-docs/main/AGENTS.md (Q116–Q117)
+- https://api.github.com/repos/four-meme-community/openfour-docs (Q116–Q117)
+- https://api.github.com/repos/four-meme-community/openfour-docs/commits/main and `.../commits?path=AGENTS.md` (Q116)
+- https://api.github.com/repos/four-meme-community/openfour-docs/contents/contracts/interfaces, and the 32 files in it at `https://raw.githubusercontent.com/four-meme-community/openfour-docs/079a45e9c3358c9f357c84f336c7d915c9f0e9fc/contracts/interfaces/<file>` (Q117)
+- https://openfour.dev (Q116–Q118)
+- https://openfour.dev/terms, https://openfour.dev/terms-of-service, https://openfour.dev/tos and https://openfour.dev/legal: **HTTP 404** (Q116–Q118)
+
+Quoted from the queue reports, read 2026-12-10 (**R**, not re-fetched unless listed above):
+
+- `/home/bark/code/bark-queue/reports/2026-12-09/res-openfour-terms.md` (Q116–Q118; scope note, §2.1, §2.2, §6, §7 R-7)
+- `/home/bark/code/bark-queue/reports/2026-12-10/rev-night-61-b1f526fc.md` (Q116–Q118; finding M3)
+- `/home/bark/code/bark-queue/reports/2026-12-09/res-virtuals-admin-map.md` (Part 5.14 note; Summary)
+
+Read locally on 2026-12-10 (**L**):
+
+- `/home/bark/bark-context/DECISIONS.md`, the live copy: row t189-6 in the "R12 (cont.)" table; the section "Owner decisions 10 Dec 2026 about 13:00-13:10" (Q18 A, Q25 B, Q26 A, Money 3 A, Money 4 A, Money 8 A); the 10 Dec 13:45 note, point 2 (the settled M3 item) (Part 5.14 and Part 7)
+- `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md` (A2, A6, A8, A10–A12, A15, A20, G3, "Question 6") (Q119–Q122)
+- `docs/bark/recon-import/LEGAL-BRIEF.md` (Q1 as rewritten on 10 Dec 2026) (Q123)
+- `docs/bark/context/VISION.md` ("Principles") (Q116–Q118)
 
 Same-model review only. Not an audit, not legal advice. Nothing here is cleared for real funds.
