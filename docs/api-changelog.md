@@ -442,6 +442,18 @@ against the base of the PR or push, not only the generated file in the checkout.
   mutations remain excluded from the generated read client. Existing routes
   and data shapes are unchanged. See [help content](help-content.md).
 
+## 0.1.0 — 2026-12-10 (acknowledge the compliance-pending error code against the trunk-to-main baseline)
+
+- The shared `ApiError.code` enum gained the additive value `compliance-pending`
+  on 6 Dec (wave4-102). The manual entries above record that change hop by hop,
+  but no single entry records the direct comparison from the trunk-to-main pull
+  request base (`d7704ce6`, `frontier/astra-2026-12-r2`, 5 Dec) to the current
+  trunk contract. This entry records that direct digest pair, as approved by the
+  owner on 10 Dec. No former error code, route or success field is removed.
+  Clients that validate error codes against a closed enum should regenerate to
+  accept the new value.
+- Contract: 05e204a18b2eb0089ca3ae60e6342b03f52ac2d82490df92665359ed4c98fd6c -> 53aeb4d6ff991a6459e055ca40b65307113e3cce2d1781c23cf61f2f262d0334
+
 <!-- bark-api-changelog:start absent 53aeb4d6ff991a6459e055ca40b65307113e3cce2d1781c23cf61f2f262d0334 23e37ada55aca1b073020d576f36ff7517df6db6 9c64516fc140b1eb5df952acc1e5643f8fe216453dde1a8bf338bb98f67e6d6f -->
 ## Automated comparison — `0.1.0`
 
