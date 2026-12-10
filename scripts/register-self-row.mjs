@@ -2,12 +2,14 @@
 import { spawnSync } from "node:child_process";
 import { nulFields } from "./security-scan-io.mjs";
 
-export function registerGit(root, args, input) {
+export function registerGit(root, args, input, statuses = [0]) {
   const command = spawnSync("git", args, {
     cwd: root, input, maxBuffer: 256 * 1024 * 1024,
     env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" },
   });
-  if (command.error || command.status !== 0) throw new Error("cannot read local register history");
+  // `statuses` lists the exit codes that are answers rather than failures (for
+  // example `git merge-base` exits 1 when two histories share no commit).
+  if (command.error || !statuses.includes(command.status)) throw new Error("cannot read local register history");
   return command.stdout;
 }
 

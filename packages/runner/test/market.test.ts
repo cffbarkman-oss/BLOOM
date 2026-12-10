@@ -113,6 +113,18 @@ test("AUD-159: mint-specific graduation requires positive attribution", () => {
   const s = store();
   s.append([event({ kind: "graduation", mint: undefined })]);
   for (const mint of [MINT, "other"]) assert.equal(marketFromStore(s, mint, NOW).lastEvent, undefined);
+
+  // F10 empty-mint edge: a graduation stored under an empty mint is not adopted by an empty query
+  // (the !mint guard in latestEventOf). Positive control first, so the negative cannot be vacuous.
+  const empty = store();
+  const emptyGraduation: EventEnvelope & { synthetic: true } = {
+    ...event({ id: "e:0", kind: "graduation", mint: "", payload: {} }),
+    synthetic: true,
+  };
+  empty.append([emptyGraduation]);
+  assert.equal(empty.all().length, 1);
+  assert.equal(marketFromStore(empty, "", NOW).lastEvent, undefined);
+  assert.equal(marketFromStore(empty, MINT, NOW).lastEvent, undefined);
 });
 
 test("F17: replay selects the same occurrence in both delivery orders", () => {

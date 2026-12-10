@@ -218,6 +218,11 @@ export class OrderReconciler {
    * Applies a chain status lookup.
    *
    * Missing status never proves absence, even beyond the quote deadline.
+   *
+   * Chain status is evidence about a signature. An order with none (quoted, or closed before
+   * signing) has nothing on chain to look up, so a status for it is refused rather than applied:
+   * applied, it would park a never-signed order in reconciliation or mark it landed with no
+   * signature (CLAUDE-execution-010).
    */
   applyChainStatus(
     requestId: string,
@@ -228,6 +233,9 @@ export class OrderReconciler {
     const record = this.get(requestId);
     if (record === null) {
       throw new OrderStateError("Unknown order: " + requestId);
+    }
+    if (record.signature === null) {
+      throw new OrderStateError("Chain status needs a signed order: " + requestId);
     }
     if (isTerminal(record.state)) {
       return record;
