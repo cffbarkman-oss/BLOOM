@@ -314,8 +314,8 @@ function shapedFilename(path, owned = false) {
     ["base58", "base58-key", "pem", "api-prefix", "seed-words", "byte-array", "hex-key", "credential-assignment", "credential-url"].includes(kind));
 }
 
-// `owned`: the path is BLOOM-owned. `oid`: the blob id when the bytes come from
-// history. `tally` counts what each combined-tree rule set aside.
+// `owned`: the path is BLOOM-owned. `oid`: the blob id of history bytes, which
+// the repository scan passes on only where the pin is present (CG-S6). `tally`: set-aside counts.
 export function scanBytes(path, bytes, approvals, { owned = false, oid, tally = new Map(), exact = bloomExact, history = historyExact } = {}) {
   const waive = (rule) => Boolean(tally.set(rule, (tally.get(rule) ?? 0) + 1));
   const text = utf8(bytes);
@@ -344,7 +344,7 @@ export function scanRepository(approvals, inputs = repositoryInputs(), tally = n
     const key = `${path}\0${digest(bytes)}`;
     if (seen.has(key)) return;
     seen.add(key);
-    for (const finding of scanBytes(path, bytes, approvals, { owned: owned.has(path), oid, tally })) {
+    for (const finding of scanBytes(path, bytes, approvals, { owned: owned.has(path), oid, tally, history: inputs.historyExact })) {
       const id = approvalKey(path, finding);
       if (reported.has(id)) continue;
       reported.add(id);
@@ -354,7 +354,7 @@ export function scanRepository(approvals, inputs = repositoryInputs(), tally = n
   for (const path of inputs.trackedPaths()) scan(path, inputs.readTreePath(path), "tree");
   const entries = inputs.historyEntries();
   const blobs = inputs.historyBlobs(entries);
-  for (const { path, oid } of entries) scan(path, blobs.get(oid), "history", oid);
+  for (const { path, oid } of entries) scan(path, blobs.get(oid), "history", owned.size ? oid : undefined);
   if (owned.size) tally.set("CG-0", owned.size);
   return result;
 }

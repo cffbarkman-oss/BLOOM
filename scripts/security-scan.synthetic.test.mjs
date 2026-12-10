@@ -793,6 +793,14 @@ test("combined tree: the repository scan applies the rules to BLOOM-owned paths 
   let output = "";
   assert.equal(checkSecretScan(new Set(), input(() => new Map([[ownedPath, blobOf(manifest)], [reconPath, blobOf(manifest)]])), (line) => { output += line; }), 0);
   assert.equal(output, "");
+  // CG-S6 is a combined-tree rule like the rest: a listed history entry is set aside only with the pin.
+  const listed = new Set([historyKey(reconPath, blobOf(older), scanBytes(reconPath, older, new Set())[0])]);
+  const entry = (bloomOwned) => ({ ...input(bloomOwned), historyExact: listed });
+  assert.deepEqual(summary(scanRepository(new Set(), entry())), before);
+  assert.deepEqual(summary(scanRepository(new Set(), entry(() => new Map()))), before);
+  const pinned = new Map();
+  assert.deepEqual(summary(scanRepository(new Set(), entry(() => new Map([[ownedPath, blobOf(manifest)]])), pinned)), ["tree " + reconPath + " base58"]);
+  assert.equal(pinned.get("CG-S6"), 2, "both runs on the one listed line");
 });
 
 test("combined-gate-scope.md carries the pin, every rule and every exact entry of the gates", () => {

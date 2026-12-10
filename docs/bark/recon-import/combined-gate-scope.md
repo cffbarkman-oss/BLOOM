@@ -186,7 +186,8 @@ With BLOOM `main` as base ref, all of bark-recon's history is in range, includin
 the range bark-recon's own CI scans (its base ref is bark-recon `main`). Three old file versions
 trip rules that are newer than they are. They are bark-recon history, not BLOOM history. Each entry
 binds path, blob id, finding kind and line digest (`historyKey`), and applies to history only,
-never to the working tree.
+never to the working tree. Like every other rule it is off without the pinned commit: on bark-recon
+alone the scan passes no blob id on, so a full-history scan there reports these three as before.
 
 | Key | Commit | Path | Blob | Kind | Why it is not a credential |
 | --- | --- | --- | --- | --- | --- |
@@ -507,4 +508,11 @@ above. A jump in any of them after a BLOOM change is worth a look.
 - With a base ref other than BLOOM `main` at the pin, old BLOOM file versions come into range and
   some of them fail (38 with bark-recon `main` as base). CG-S6 covers only the three listed.
 - Two gates were red in both trees at the rehearsal for other reasons (`review attack surface`,
-  `privacy data map`). They are not part of this item.
+  `privacy data map`). They are not part of this item. In a built bark-recon worktree both pass on
+  the trunk.
+- This change itself alters what `privacy data map` fingerprints as storage evidence in the five
+  gate scripts: in-memory maps and sets (the BLOOM-owned path map, the exact-entry sets, the rule
+  tallies) and, in `urls-check.mjs` and `findings-refs-check.mjs`, file reads moved into functions
+  so that fixtures can call them. Nothing is stored and the five rows stay `nonstore`, but their
+  footprints in `docs/privacy-data-map.md` have to be registered again. That document is outside
+  this item's areas and the owner decides; until then that gate fails on these five rows.
