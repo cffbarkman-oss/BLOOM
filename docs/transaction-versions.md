@@ -179,14 +179,19 @@ finding it required measuring the thing the map said was measurable and nobody h
 
 ## Read paths request version 1
 
-Every read path asks the provider for `maxSupportedTransactionVersion: 1`. With `0`, the provider answers
-a v1 transaction with error -32015, so a reader silently misses most pump.fun traffic. Asking for 1 does
-not mean every reader parses v1; each one states what it does with the format it gets back:
+The read paths in the table below ask the provider for `maxSupportedTransactionVersion: 1`. With `0`, the
+provider answers a v1 transaction with error -32015, so a reader cannot read most pump.fun traffic. Asking
+for 1 does not mean every reader parses v1; each one states what it does with the format it gets back:
 
 | Read path | v1 response |
 | --- | --- |
 | `RpcEventSource` (projection) | read from the provider's JSON like v0 (signatures, account keys, status); any other reported format is an `unsupported-version` gap |
 | `scripts/record-rpc.mjs` | requires 1 in the request shape and refuses anything else; records only a known format label |
-| `scripts/capture-tx.mjs` (and `discover-tx`) | refused by name before the second read: the fixture's wire digest reads the legacy/v0 layout |
+| `scripts/capture-tx.mjs` | refused by name ("v1 capture is not supported") on the first read, before the second: the fixture's wire digest reads the legacy/v0 layout |
+| `scripts/discover-tx.mjs` (through capture-tx) | not refused by name: it stops at the first v1 signature with its generic error "Discovery rejected: invalid or unavailable observation, configuration or corpus; resume with the last processed cursor", which drops capture-tx's reason; resuming from that cursor reaches the same signature and stops again |
 | `scripts/sample-pump-launches.mjs` | read: it uses only `Program data:` log lines, which are the same in every format |
 | `scripts/frontier/raydium-parity.mjs` | refused: its key resolution is the legacy/v0 layout |
+
+Outside tests, one read path still asks for `0`: `scripts/frontier/launchlab-observed.mjs` in its `--capture`
+mode, so its `getTransaction` reads of a v1 transaction fail with error -32015. It is left unchanged here
+because open PR #12 changes that file; the follow-up is tracked as BR-020c.
