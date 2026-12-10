@@ -61,7 +61,7 @@ These are supplied by the host/test runner, not application credential configura
 | `USER` | `packages/cli/src/main.ts` (label record creation) | Verifier provenance; defaults to `unknown`. |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts`, `packages/cli/test/page-html-golden.test.ts` | Only `1` opts into rewriting golden files; otherwise tests compare with existing fixtures. Leave unset for normal verification. |
 | `BARK_REFRESH_API_DOC_EXAMPLES` | `packages/integration/test/fixtures/api-docs-contract.synthetic.ts` (OpenAPI contract test) | Exact `1` refreshes the labelled, offline synthetic API example catalog. Unset: compare existing catalog without writes. |
-| `GITHUB_ACTIONS` | `scripts/unverified.mjs` | Enables CI reporting if set. |
+| `GITHUB_ACTIONS` | `scripts/unverified.mjs`, `scripts/check-commit-scope.mjs` | Enables CI reporting if set. In the commit scope gate, set means CI: the item areas file is required. |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs`, `scripts/validator.mjs` | Optional CI summary path. |
 | `PATH` | `scripts/verify-chain.mjs` (child process environment) | Inherited host search path with the validator binary path prepended. |
 | `BARK_BASE_REF` | `scripts/base-ref.mjs`, `scripts/check-commit-scope.mjs` | Explicit Git comparison ref; default `origin/main`. |
@@ -70,6 +70,7 @@ These are supplied by the host/test runner, not application credential configura
 | `GIT_OPTIONAL_LOCKS` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced to `0`; the comparison is read-only. |
 | `BARK_COMMIT_SCOPE_BASE` | `scripts/check-commit-scope.mjs`, CI workflow | Explicit review range base supplied by CI; local fallback is the base ref. |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs` | Runner-controlled absolute path outside the candidate worktree to an independent exception authorization manifest. Unset grants no new exceptions. |
+| `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs` | Absolute path outside the candidate worktree to the queue runner's item areas TSV (`id`, `areas`). Unset: in CI the runner's `/home/bark/code/bark-queue/state/commit-scope-areas.tsv`, and a missing or unreadable file fails; outside CI, item areas are not checked and one notice line says so. |
 | `BARK_PERF_RUN` | `scripts/perf-budgets.mjs`, CI workflow | Exact `1` runs the offline synthetic read benchmark; unset or any other value only checks the recorded budgets. Breaches are advisory unless enforcement is opted in. |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs` | Exact `1` runs the benchmark and fails on measured breaches; unset or any other value never fails on timing or RSS alone. Malformed evidence and execution errors always fail. |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` selects the offline million-event ingest/replay workload. Otherwise the test runs the 10,000-event smoke workload. |
