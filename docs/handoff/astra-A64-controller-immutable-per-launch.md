@@ -38,3 +38,10 @@ Evidence labels are synthetic, cluster localnet and profile test for validator r
 The complete opt-in localnet suite exited 0 with the runner’s cached Agave 2.3.13 validator and CPU affinity 4–11. Earlier attempts encountered a validator startup failure and a finality timeout under load. The successful run kept the original confirmation assertions.
 
 Gates to register after rebase — the controller properties run under npm test. The loopback rollback and integer corpus runs under the existing opt-in localnet command.
+
+## Open limits (fold-12b, 10 Dec 2026)
+
+- Seal-to-deposit window (rev12d-w-003, open limit). After a separate seal, one unsolicited unit sent to the sealed fee reserve or position vault makes the deposit refuse with 7 for good. In the sealed state claim, replace, refresh and a second seal refuse with 5, and there is no cancel or close path. The principal stays in the source, which the state signer owns. Until the creator-signed cancel lands (queue item `prog-01-seal-deposit-cancel`), clients send seal and deposit in one transaction (owner pick O3, 9 Dec 2026). The program is unchanged.
+- The 25-hour delay and floor rounding are confirmed for this localnet fixture only (O4). The lifetime fee cap is fixture-only, and no earned fee may be stranded in any real use (O5). The timer is bookkeeping only here (rev12d-w-004).
+- The deposit binding to the sealed rights and the refresh account checks now have host cases and one localnet case (rev12d-w-001). Before this, the mutated-rights coverage above was a re-seal refused as already sealed.
+- See [the controller fixture's open limits](../frontier/liquidity-controller-and-lp-locks.md#46-localnet-controller-fixture-open-limits-owner-picks-o3o5-9-dec-2026).
