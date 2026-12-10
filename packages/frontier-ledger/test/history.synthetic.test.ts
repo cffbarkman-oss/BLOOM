@@ -1,4 +1,5 @@
-import type { TradeEarning } from "../src/trade-earning.js";
+import { checkTradeEarning, type TradeEarning } from "../src/trade-earning.js";
+import { exact } from "../src/exact.js";
 import assert from "node:assert/strict";
 import test, { it } from "node:test";
 import { importSnapshot, openHistory, restoreHistory } from "../src/replay.js";
@@ -187,11 +188,8 @@ it("Q03 creator and beneficiary each carry one earned unit through 32 payout per
   const session = openSimulation({ ...policy([direction("Alice", 500000n), direction("Bob", 500000n)]),
     periodSeconds: 1n, thresholdCents: count }, () => now);
   const valuation = { ...price, centsPerUnit: { numerator: 1n, denominator: 1n } };
-  const trade = { notional: 9_999n, creatorBps: 3n };
-  const mismatched: TradeEarning = { ...earning(3n), trade };
-  assert.throws(() => session.accrue(mismatched), /creator leg/);
   for (let period = 0n; period < count; period++) {
-    const event: TradeEarning = { ...earning(2n), trade, occurrence: period, ...occurrence("trade-" + period) };
+    const event = { ...earning(2n), occurrence: period, ...occurrence("trade-" + period) };
     session.accrue(event);
     session.accrue(event);
     session.collect({ ...collection(2n), ...occurrence("backing-" + period) });
@@ -212,6 +210,20 @@ it("Q03 creator and beneficiary each carry one earned unit through 32 payout per
   }
   assert.equal(session.balance("beneficiary-liabilities", "reserved"), 2n * count);
   assert.equal(session.balance("bark-operating-money", "available"), 0n);
+});
+
+// Owner pick A2 (8 Dec 2026): F5 records the creator amount an earning carries, as on the trunk. On the
+// reviewed 60/3/5/12 sheet the live rule credits the creator 3 of a 9,999 notional (frontier-fees test
+// "A2: the reviewed quote keeps the trunk's ceiling rule ..."). A66's floor check is a candidate rule,
+// not approved, that nothing calls; it would refuse 3 and accept only 2.
+it("A2: F5 accrues the live creator amount and A66's floor check stays an uncalled candidate", () => {
+  const session = openSimulation(policy(), () => 10n);
+  const trade = { notional: 9_999n, creatorBps: 3n };
+  const live: TradeEarning = { ...earning(3n), trade };
+  session.accrue(live);
+  assert.deepEqual(session.snapshot().lots.map(l => [l.instruction, l.purpose, l.earned]), [["Alice", "creator", exact(3n)]]);
+  assert.throws(() => checkTradeEarning(trade, exact(3n)), /unmatched creator leg/);
+  assert.doesNotThrow(() => checkTradeEarning(trade, exact(2n)));
 });
 
 it("R3-G5-004 a detached snapshot restores a reservation and replays its historical authority tail", async () => {
