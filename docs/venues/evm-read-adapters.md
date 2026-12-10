@@ -6,6 +6,10 @@ work can start right after the bark-recon → BLOOM import.
 
 - **Queue item:** `spec-evm-venue-read-adapters` (bark-recon, docs only).
 - **Written:** 2026-12-09, against trunk `frontier/round3b-2026-12` at `97d64975`.
+- **Updated:** 2026-12-10 by `spec-evm-read-adapters-fix4` (PR #60), against
+  trunk `a84ea260`: the Aerodrome LP fee comes from the pool's `fee()`
+  (section 6.7), pin drift has the two pause kinds of D1 of 9 Dec evening
+  (section 3.3), and keyless sources follow M9 (sections 10 and 11).
 - **Review:** same-model review only. This is not an audit, and nothing here is
   cleared for real funds, mainnet sends or custody.
 
@@ -20,7 +24,10 @@ so the 8 Dec fee picks are written as "fee pick 2" and "fee pick 5", and the
 | --- | --- |
 | B5 (8 Dec evening) | Base and BNB are traded and read through existing venues, with their fees disclosed. Bark's own EVM launch contracts come later, as a separate critical build with an outside audit. |
 | B6 (8 Dec evening) | Primary venues: Clanker v5 (both chains), Four.meme (BNB), Uniswap v4 (both), PancakeSwap v2 and Infinity (BNB), Aerodrome (Base). Zora, Flaunch and Virtuals are secondary and are not covered by this spec. |
-| B7, P9 | Data is qualified on free sources first. No spend and no sign-ups. A paid plan goes back to Charlie with a price, and only if the free paths fail. |
+| B7, P9 | Data is qualified on free sources first. No spend and no sign-ups. A paid plan goes back to Charlie with a price, and only if the free paths fail. M9 below limits what a free source may be used for. |
+| B9 (8 Dec evening) | Legal answers gate anything that makes the repository or product public, from private alpha onward. |
+| M9 (9 Dec night) | Free keyless sources with unclear commercial terms, public RPCs included, are for internal research and qualification only: nothing read through them is shown to users, every source is recorded, and no product code depends on them. Legal confirms each source before private alpha (sections 10 and 11). |
+| D3 (9 Dec evening) | The legal question pack also asks about the free RPC providers' terms. |
 | B8 | EVM code uses one pinned, reviewed library (viem) inside a separate package, written after the import. The no-dependency rule stays for Solana and for the money core. |
 | 8 Dec 11:27, Q6 (b) | Code happens after the import, in BLOOM. This spec lives in bark-recon and reaches BLOOM through the import. |
 | Fee pick 2 (8 Dec) | Only Bark-controlled fee components are zeroed. Venue, LP and network fees are disclosed, never zeroed. |
@@ -28,8 +35,9 @@ so the 8 Dec fee picks are written as "fee pick 2" and "fee pick 5", and the
 | Fee picks, all (8 Dec) | No item changes a fee amount, rate or split without Charlie's sign-off. This spec changes none. |
 | 6 Dec #1 | Venue-exact atomic units. No float in any stored or compared amount. |
 | 6 Dec #2 | Upgrade keys and venue authorities are verified before integration. |
-| 6 Dec #4 (N6) | Mainnet reads are public and read-only. Each read keeps the transaction or call identity, block, finality and observation time. A detected program change pauses that integration. |
-| A8 (8 Dec evening) | On real mainnet-read data, an unknown contract layout pauses that venue and shows "unavailable: venue program changed" until a reviewed decoder update. In tests and on testnets it is counted and flagged. |
+| 6 Dec #4 (N6) | Mainnet reads are public and read-only. Each read keeps the transaction or call identity, block, finality and observation time. A detected program change pauses that integration; D1 (9 Dec evening) sets which reads that pause stops (section 3.3). |
+| A8 (8 Dec evening) | On real mainnet-read data, an unknown contract layout pauses that venue and shows "unavailable: venue program changed" until a reviewed decoder update. In tests and on testnets it is counted and flagged. A layout that no longer decodes still pauses every read (section 10); a code change whose reads still decode follows D1 (section 3.3). |
+| D1 (9 Dec evening) | After a detected upgrade of an EVM venue, read-only data (prices, charts, history) resumes at once with the banner "upgraded at {time}, under review" (D1 writes the placeholder as `<time>`). Quotes and trading stay paused until a CRITICAL-reviewed re-baseline merges. An authority change (owner, Safe owners or threshold, roles) pauses read-only data too. Section 3.3 gives every pin drift one of these two pause kinds. |
 | Q8 (a) (7 Dec 23:15) | Defaults are test networks. Mainnet reads need the explicit `BARK_MAINNET_READ` opt-in. |
 | B1 | Bark never uses a venue mode that takes custody of user funds. |
 | B2, 6 Dec #7 | An unknown outcome needs proof that the transaction cannot still land and did not execute. That flow is specified elsewhere (section 11). |
@@ -42,8 +50,12 @@ Inputs: the queue reports `res-base-bnb-survey` (2026-12-08),
 `res-base-venue-dossiers`, `res-bnb-venue-dossiers`, `res-evm-testnet-survey`
 and `res-evm-free-data-qualification` (all 2026-12-09), kept under
 `~/code/bark-queue/reports/` on netcup. Finding IDs below (D…, DV…, T…) are those
-reports' IDs. Every contract fact in this spec comes from those reports. Facts
-they mark unverified stay unverified here.
+reports' IDs. The owner picks D1 and D3 of 9 Dec evening are always written
+with their date, so they are not confused with the BNB dossier's findings D1
+(licences) and D3 (Four.meme upgradeable). Every contract fact in this spec
+comes from those reports, except the Aerodrome fee facts of section 6.7, which
+were read from the verified source on 2026-12-10. Facts the reports mark
+unverified stay unverified here.
 
 ## 2. Scope
 
@@ -137,11 +149,39 @@ Pin rules:
 - A pin is made from on-chain verification, not from one document table (survey
   finding 15, DV-01, T5). Where two official tables disagree, the role stays
   unpinned until the runtime code of both candidates has been compared.
-- At every read session the adapter compares `eth_getCode` (and, for a proxy,
-  the implementation slot and the implementation's code) against the pin. A
-  difference is the A8 case: on mainnet-read data the venue is paused with
-  "unavailable: venue program changed". On a test network the read still
-  returns, flagged `pinDrift`, and the drift is counted.
+- At every read session the adapter compares `eth_getCode` and, for a proxy,
+  the implementation slot, the implementation's code and the EIP-1967 admin
+  slot against the pin. Each difference has one of the two pause kinds of D1
+  of 9 Dec evening (`PauseKind`, section 6.1; the names match the companion
+  authority watcher spec, `docs/venues/evm-authority-watch.md`, draft PR #61):
+  - `upgrade`: the runtime code of a pinned contract, a proxy's implementation
+    slot or the implementation's code changed. On mainnet-read data, quotes and
+    previews are paused: a quote returns `unavailable` with reason
+    `venue-paused`, and `previewReceipt` returns `executable: false` with the
+    blocker `venue-paused`. Display reads (`readPool`, `readFees` and `readEvents`:
+    prices, charts, pool and curve state, fees and trade history) continue,
+    each labelled with the banner "upgraded at {time}, under review".
+    `{time}` is the block timestamp of the first read block at which the drift
+    was seen, never the local clock. A fact that came from the reviewed source
+    rather than from the read, such as a fee's `changeableBy` bounds, is shown
+    as `unknown` while the pause lasts.
+  - `authority`: the admin slot changed, or a venue-specific wiring pin did
+    (Aerodrome's fee module, section 6.7). On mainnet-read data every read of
+    the venue, display reads included, returns `unavailable` with reason
+    `venue-paused`, and only "unavailable: venue program changed" and the time
+    of the last observation are shown. `checkPins` keeps running for both
+    kinds and keeps reporting the drift.
+  - A session that finds both kinds gives `authority`. Either pause lasts until
+    a CRITICAL-reviewed re-pin merges; a value that returns to the pin does not
+    clear it. On a test network the read still returns, flagged `pinDrift`,
+    and the drift is counted with its kind.
+- An answer that no longer decodes on mainnet-read data is the A8 case: it
+  pauses every read of the venue, display reads included, until a reviewed
+  decoder update (section 10). D1's display rule applies only while the reads
+  still decode.
+- Owner, role and Safe changes that no pinned slot shows are the authority
+  watcher's job (draft PR #61). Once its venue status exists, the adapter
+  applies the stricter of the two pauses.
 - A role with no pin makes every read that needs it `unavailable` with reason
   `unpinned-contract`. The adapter never falls back to a hardcoded default.
 
@@ -228,6 +268,7 @@ interface Observation<T> {
   readonly observedAt: string;            // local wall clock, ISO-8601 UTC
   readonly endpoint: string;              // RPC host only; never a key or query string
   readonly pinDrift?: true;               // test networks only, section 3.3
+  readonly upgradeBanner?: string;        // "upgraded at {time}, under review" during an upgrade pause (section 3.3)
 }
 
 interface CallRecord {
@@ -235,6 +276,7 @@ interface CallRecord {
   readonly role: string;
   readonly selector: Hex;                 // 4-byte function selector
   readonly argsDigest: Hex;               // keccak256 of the encoded call data
+  readonly from: EvmAddress | null;       // eth_call sender, which is also tx.origin (section 6.7); null for code and storage reads
   readonly outcome: "ok" | "revert" | "error";
 }
 ```
@@ -243,6 +285,9 @@ Rules:
 
 - The block timestamp and the local `observedAt` are both kept and never
   merged. Age shown to a user is measured from the block timestamp.
+- Every `eth_call` sets `from` explicitly and records it in its `CallRecord`.
+  A result can depend on the sender: the EVM also uses the `from` address as
+  `tx.origin`, and Aerodrome's fee discount is keyed by it (section 6.7).
 - A label names its stage. "Final" without a stage is not allowed (DV-16). On
   Base, an irreversible claim needs `base:finalized`. `base:unsafe` is shown as
   "included". On BSC, use the `safe` and `finalized` tags or
@@ -331,10 +376,18 @@ interface EvmVenueReadAdapter<V extends EvmVenueId> {
 
 type BlockSelector = { readonly tag: "safe" | "finalized" } | { readonly blockHash: Hex };
 type TradeSide = "buy" | "sell";
+type PauseKind = "upgrade" | "authority"; // D1 of 9 Dec evening, section 3.3; same names as draft PR #61
 
 interface PinCheck {
   readonly ok: boolean;
-  readonly drifted: readonly { readonly role: string; readonly expected: Hex; readonly actual: Hex }[];
+  readonly drifted: readonly {
+    readonly role: string;
+    readonly item: "code" | "implementation-slot" | "implementation-code" | "admin-slot" | "wiring";
+    readonly expected: Hex;
+    readonly actual: Hex;
+    readonly pauseKind: PauseKind;          // "authority" for admin-slot and wiring, else "upgrade"
+  }[];
+  readonly pauseKind: PauseKind | null;     // "authority" if any drift is, else "upgrade"; null when ok
 }
 ```
 
@@ -443,8 +496,10 @@ Rules:
   `unavailable` with reason `unpinned-contract`.
 - TokenManager2 is an EIP-1967 proxy with a non-public admin surface (D3). Its
   pin records the implementation slot, the implementation code hash and the
-  admin slot. Any change triggers the A8 pause. The read-only authority probe in
-  P8 is a separate item; this adapter only records and compares.
+  admin slot. A changed implementation slot or code is an `upgrade` pause and a
+  changed admin slot an `authority` pause (section 3.3, D1 of 9 Dec evening).
+  The read-only authority probe in P8 and the owner-Safe watch are separate
+  items (draft PR #61); this adapter only records and compares.
 - Graduation: `liquidityAdded == true` means curve trading has stopped. The
   adapter then reports `graduated` with the PancakeSwap v2 pair from
   `PancakeFactory.getPair(token, quote)` (lazily created; a zero address is
@@ -516,25 +571,87 @@ Rules:
 Read-only, like every adapter here; trading through Aerodrome is not specified
 (the Base dossier recommends deferring it).
 
-Calls:
+Source. The fee facts below were read on 2026-12-10 (03:41 UTC) from the
+Sourcify v2 records for chain 8453 (host `sourcify.dev`, path
+`server/v2/contract/8453/<address>`), read-only, with no RPC call and no
+transaction:
+
+- `DynamicSwapFeeModule` at `0x87D8f999BBa9343E8099552426775B51C338E8CB`:
+  `exact_match` for creation and runtime code, verified 2026-04-07, solc 0.7.6.
+  Its immutable `factory` (first constructor argument) is the `CLFactory` below.
+- Gauges V3 `CLFactory` at `0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef`
+  (Appendix A's PoolFactory): `exact_match`, verified 2026-06-25. Its record
+  also carries `CLPool.sol`.
+
+Line numbers below refer to `DynamicSwapFeeModule.sol`, `CLFactory.sol` and
+`CLPool.sol` in those records.
+
+Calls (one session, one pinned block, section 5.1):
 
 - Pool `slot0()` for price and tick, `liquidity()`, `token0()`, `token1()`,
-  `tickSpacing()`, and the pool's current fee (view name pinned from the verified
-  Slipstream source).
-- `DynamicSwapFeeModule.customFee(pool)` and the module's effective-fee view.
+  `tickSpacing()`.
+- Pool `fee()`: the LP fee in pips (1,000,000 = 100%) that the pool charges at
+  that block, for the call's `from` (rules below).
+- Factory `swapFeeModule()`, `swapFeeManager()` and
+  `tickSpacingToFee(tickSpacing)`.
+- Module `dynamicFeeConfig(pool)` (base fee, fee cap, scaling factor,
+  initial-fee flag, initial fee), `defaultScalingFactor()`, `defaultFeeCap()`,
+  `secondsAgo()` and `discounted(from)`, as configuration facts only.
 - Quoter (`Quoter` or `MixedQuoterV3`, Gauges V3 generation) by `eth_call`.
 - Events: not verified by the dossier; pinned at implementation.
 
 Rules:
 
-- `customFee(pool)` returns the raw stored value. The sentinel
-  `ZERO_FEE_INDICATOR = 420` means an explicit 0%. The adapter maps 420 to an
-  observed 0 only when the pinned module's code hash matches the reviewed
-  source; otherwise the fee is `unknown`. Raw 420 is never shown as 0.042%
-  (DV-06).
-- `swapFeeManager` can change a pool's fee (up to 3% base, 5% cap) after a quote
-  (DV-07). Fees are re-read for every quote, and its holder is reported as an
-  authority fact once read.
+- **The `lp` rate is the pool's `fee()` at the pinned block, with its `from`
+  recorded (section 5.1).** `fee()` returns `factory.getSwapFee(pool)`
+  (`CLPool.sol:181-183`), and a swap reads it once, at its start (`:716`).
+  `getSwapFee` calls the factory's current `swapFeeModule` with
+  `getFee(pool)` and at most 200,000 gas, and uses the answer only when the
+  call succeeds and returns at most 100,000 pips (10%). Otherwise it returns
+  `tickSpacingToFee` for the pool's tick spacing (`CLFactory.sol:159-172`).
+  Reading the module's `getFee` directly would miss that fallback, so `lp` is
+  never taken from the module. In the normal case the two are equal.
+- **`customFee(pool)` is configuration, never the fee.** It returns the stored
+  base fee, the first field of `dynamicFeeConfig(pool)`
+  (`DynamicSwapFeeModule.sol:69-71`). A stored 0 means "no custom fee
+  set" (`:22-24`): `getFee` then starts from the tick-spacing default (`:163`)
+  and adds the dynamic part below. The sentinel `ZERO_FEE_INDICATOR = 420`
+  means an explicit 0 base, and `getFee` returns 0 at once (`:162`). Raw 420
+  is never shown as 0.042% (DV-06), and no `customFee` or other
+  `dynamicFeeConfig` value is ever shown as the `lp` rate.
+- **The fee module is a wiring pin.** The factory's `swapFeeModule()` at the
+  read block must equal the pinned module; `swapFeeManager` can replace it at
+  any time (`setSwapFeeModule`, `CLFactory.sol:132-138`). A mismatch is drift
+  of pause kind `authority` (section 3.3), because an unreviewed module brings
+  bounds and controllers that no review has seen.
+- **What can change the fee before inclusion** (`changeableBy`, section 7.2
+  rule 5). The `lp` rate holds only at its block and for its `from`, so it is
+  re-read for every quote and never cached:
+  - `swapFeeManager` (its holder is reported as an authority fact once read)
+    can set a pool's base fee up to 3% or to the sentinel, its fee cap up to
+    5%, its scaling factor, an initial fee up to 5% or the sentinel, the
+    module-wide defaults, `secondsAgo`, and discounts of up to 50% per address
+    (`DynamicSwapFeeModule.sol:20-28`, `:74-153`, `:195-211`). It can also
+    replace the module; after that only the factory's 10% ceiling bounds the
+    fee. The 3% and 5% limits (DV-07) hold only for the pinned module.
+  - A dynamic part grows with the distance between the pool's current tick and
+    its time-weighted average tick over `secondsAgo` (`:213-233`), so it can
+    change with every swap. The total is capped at the pool's fee cap, or at
+    `defaultFeeCap` when the pool has no scaling factor of its own
+    (`:178-183`).
+  - With the initial fee enabled, a swap that runs before any oracle
+    observation has been written in its block pays the initial fee (the base
+    fee if the initial fee is 0, and 0 for the sentinel), without the dynamic
+    part, the cap or the discount (`:165-176`). The first swap that moves the
+    tick, or the first in-range liquidity change, writes that observation
+    (`CLPool.sol:344-356`, `:820-830`). So `fee()` at the pinned block depends
+    on whether that block already had such a write, and which case applies at
+    inclusion cannot be known in advance.
+  - The discount is keyed by `tx.origin` (`DynamicSwapFeeModule.sol:186-189`),
+    and in an `eth_call` the `from` address is `tx.origin`. A read from an
+    address with no discount (`discounted(from)` is 0) gives the undiscounted
+    fee for that block's state. It is not an upper bound on what the user pays
+    at inclusion, because each item above can change first.
 - Three deployment generations exist (DV-08). Each pin records its generation;
   a pool from an unpinned generation is `unavailable`.
 
@@ -602,7 +719,7 @@ interface FeeDisclosure {
 | Four.meme | launchpad-protocol (with minimum), anti-snipe (if `feeSetting > 0`; schedule unknown), token-transfer-tax (by `creatorType`), integrator (router cut on sells; Bark's is 0), network |
 | PancakeSwap v2 | lp (0.25%), protocol-split-of-lp (on or off by `feeTo`), token-transfer-tax (per token), network |
 | PancakeSwap Infinity | lp, protocol (directional, changeable at any time), hook (if a hook is set), token-transfer-tax (per token; an observed non-zero or unknown tax makes the pool not routable, section 6.6), network |
-| Aerodrome Slipstream | lp (dynamic, with sentinel mapping), token-transfer-tax (per token; unknown until read), network |
+| Aerodrome Slipstream | lp (the pool's `fee()` at the block, for the recorded `from`; dynamic; never `customFee`; section 6.7), token-transfer-tax (per token; unknown until read), network |
 
    A token's transfer tax counts as observed 0 only when a read that establishes
    it is recorded with its `BlockRef` (the method is chosen and pinned by the
@@ -685,7 +802,9 @@ Rules:
    - No deduction is `unknown` or `unavailable`.
    - The venue enforces an expiry (`venue-deadline`). Without one, the request
      is not executable until the unknown-outcome flow for EVM (section 11) exists.
-   - The pins are current (no drift) and the venue is not paused (A8).
+   - The pins are current (no drift of either pause kind, section 3.3) and the
+     venue is not paused (D1 of 9 Dec evening, A8); otherwise the blocker is
+     `venue-paused`.
    - The read package never returns `executable: true` for Four.meme (P8).
 3. Known guard semantics, from the dossiers:
 
@@ -759,13 +878,20 @@ Rules:
   `chain-mismatch`, `unpinned-contract`, `pin-drift`, `venue-paused`,
   `rpc-error`, `rate-limited`, `logs-refused`, `revert`, `decode-failed`,
   `mainnet-read-not-enabled`. A decode failure on mainnet-read data is the A8
-  case and pauses the venue.
+  case and pauses the venue, display reads included (section 3.3).
 - Mainnet chain IDs are refused unless `BARK_MAINNET_READ` is set (Q8 (a)). The
   default chains are Base Sepolia and BSC testnet. The env read must be
   inventoried in `docs/env.md` by the implementing item.
 - Public RPC endpoints only, keyless. No API keys, no sign-ups and no paid
   providers (B7). Requests back off on 403/429 and on `-32005`, with jitter; the
   adapter does not retry a revert.
+- Keyless endpoints follow M9. The adapters may be built and qualified against
+  them now, for internal research and qualification. Nothing read through an
+  endpoint is shown to users, and no product path depends on it, until legal
+  has confirmed that endpoint's terms (the free RPC providers' terms are in the
+  legal question pack, D3 of 9 Dec evening). The endpoint configuration
+  records, per host, whether that confirmation exists. Legal answers gate
+  private alpha onward (B9).
 - No logging of full RPC URLs with query strings. The recorded `endpoint` is the
   host only.
 - The read package has no wallet client and imports no signing or sending code
@@ -786,7 +912,7 @@ Rules:
 | P9 BNB free event data qualification | Which free endpoints or aggregators fill the BSC `eth_getLogs` gap | Separate research item. |
 | Address pinning research (Base dossier `res-base-address-pin`, BNB `res-bnb-licence-artefacts`) | Resolving DV-01 (Base Quoter conflict), D16 (Clanker BNB Quoter/StateView), unverified addresses | Open. Until pinned, the dependent roles are `unavailable`. |
 | Clanker v5 licence (T9) | Whether any Clanker source may be copied | The two dossiers disagree (all MIT vs mixed MIT, BUSL-1.1 and UNLICENSED). This spec only invokes deployed contracts and reads ABIs. |
-| Legal (B9) | Invocation of Clanker, Aerodrome and Uniswap v4 contracts in a public product | Gates public release, not the reads specified here. |
+| Legal (B9, M9, D3 of 9 Dec evening) | Invocation of Clanker, Aerodrome and Uniswap v4 contracts in a public product; the terms of each keyless RPC endpoint | The adapters may be built and qualified now, for internal research and qualification only (M9). User-facing use of each keyless endpoint waits for legal confirmation of its terms (section 10), and legal answers gate private alpha onward (B9). |
 
 ## 12. Acceptance criteria for the implementing item
 
@@ -796,15 +922,30 @@ set when it is queued, not by this spec.
 1. No `FeeComponent` can serialise with a missing rate as 0. A property test
    feeds `unknown` and `unavailable` rates through the serialiser and the UI
    view model and checks that no `0` appears.
-2. Aerodrome: raw `customFee` 420 maps to observed 0 only with a matching module
-   code hash; any other raw value is passed through with its scale; a drifted
-   module gives `unknown`.
+2. Aerodrome: `lp` is never derived from `customFee`. A fixture with
+   `customFee` 0 and a non-zero tick-spacing default yields that non-zero
+   `fee()` as the `lp` rate. `lp` equals the pool's `fee()` at the block, with
+   the `from` used recorded in its `CallRecord`, and in the normal case also
+   equals the pinned module's `getFee`. In a fixture whose module call fails,
+   or returns more than 100,000 pips, `lp` is the pool's `fee()` (there the
+   tick-spacing fee), not the module's answer. Raw `customFee` values 420 and
+   0 appear only as configuration, never as the `lp` rate. A factory
+   `swapFeeModule()` that differs from the pinned module gives an `authority`
+   drift (section 3.3).
 3. Uniswap v4 and Infinity: the directional protocol fee half is selected
    correctly for both directions; the pool id is recomputed from the key and a
    mismatch is refused.
 4. Four.meme: `previewReceipt` never returns `executable: true`; a `sellToken`
-   preview reports `subject: "gross-before-fees"`; a changed implementation slot
-   pauses the venue on mainnet-read data and flags it on test data.
+   preview reports `subject: "gross-before-fees"`. Pin drift (D1 of 9 Dec
+   evening): on mainnet-read data, a changed implementation slot gives an
+   `upgrade` pause, in which `readPool` still answers, labelled with the
+   banner "upgraded at {time}, under review" (`{time}` from the block of the
+   first read that saw the drift), and every preview carries the blocker
+   `venue-paused`; a changed admin slot gives an `authority` pause, in which
+   `readPool` returns `unavailable` with reason `venue-paused`; a session that
+   sees both gives `authority`; neither clears when the slot returns to the
+   pin. On test data each drift is flagged `pinDrift` with its kind, not
+   paused. A decode failure on mainnet-read data still pauses every read (A8).
 5. Permit2: a venue paired with the other venue's Permit2 is refused.
 6. Events: an RPC error, 403, 429 or `-32005` produces `coverage: "unavailable"`,
    never an empty `complete` page.
