@@ -417,6 +417,41 @@ test("the order route says whether a store exists, then whether the order does",
     const unknown = await fetch("http://127.0.0.1:" + address.port + "/orders/nope", { headers: auth });
     assert.equal(unknown.status, 404);
     assert.equal(unknown.headers.get("cache-control"), "no-store");
+
+    // CLAUDE-server-api-008 (closed DTO part): before, the stored record went out as is, with the
+    // upstream error object, the sender's reason text in the history and any stored extra field.
+    assert.deepEqual(Object.keys(record).sort(), ["createdAt", "error", "history", "lastValidBlockHeight",
+      "requestId", "signature", "slot", "state", "updatedAt"]);
+    const { OrderReconciler } = await import("@bark/execution");
+    const reconciler = new OrderReconciler({ persister: store });
+    reconciler.register({ requestId: "r-rejected", lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+    reconciler.markRejected("r-rejected", { upstream: "synthetic-secret-detail" }, 1_700_000_000_001);
+    reconciler.register({ requestId: "r-failed", lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+    reconciler.markSigned("r-failed", "synthetic-signature", 1_700_000_000_001);
+    reconciler.markSubmitted("r-failed", 1_700_000_000_002);
+    reconciler.applyChainStatus("r-failed", { slot: 7, err: { InstructionError: [0, "synthetic"] }, confirmationStatus: "finalized" }, 21n, 1_700_000_000_003);
+    reconciler.register({ requestId: "r-unknown", lastValidBlockHeight: 20n, now: 1_700_000_000_000 });
+    reconciler.markSigned("r-unknown", "synthetic-signature-2", 1_700_000_000_001);
+    reconciler.expireStale(21n, 1_700_000_000_002);
+    const view = async (id: string) => {
+      const response = await fetch("http://127.0.0.1:" + address.port + "/orders/" + id, { headers: auth });
+      assert.equal(response.status, 200);
+      return (await response.json()) as { error: unknown; state: string; signature: string | null; replaceable?: unknown;
+        history: Array<{ state: string; at: number; note?: string }> };
+    };
+    const rejected = await view("r-rejected");
+    assert.equal(rejected.error, "sender-rejected");
+    assert.deepEqual(rejected.history, [{ state: "quoted", at: 1_700_000_000_000 }, { state: "rejected", at: 1_700_000_000_001 }]);
+    assert.equal(JSON.stringify(rejected).includes("synthetic-secret-detail"), false);
+    const failed = await view("r-failed");
+    assert.equal(failed.state, "failed");
+    assert.equal(failed.error, "transaction-reverted");
+    assert.equal(failed.signature, "synthetic-signature");
+    assert.equal(failed.history.at(-1)?.note, "landed and reverted");
+    const parked = await view("r-unknown");
+    assert.equal(parked.state, "unknown-pending-reconciliation");
+    assert.equal(parked.error, null);
+    assert.equal(Object.hasOwn(parked, "replaceable"), false);
   } finally {
     own.close();
   }

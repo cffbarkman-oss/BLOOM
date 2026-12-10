@@ -181,10 +181,37 @@ test("state order is enforced", async (t) => {
     refused(() => r.markSigned("ok", "sig", 2.5), "updatedAt");
     refused(() => r.markSigned("ok", 9 as unknown as string, 2), "signature");
     refused(() => r.markRejected("ok", "no", Number.POSITIVE_INFINITY), "updatedAt");
-    refused(() => r.applyChainStatus("ok", null, 21n, 0.1), "updatedAt");
+    assert.throws(() => r.applyChainStatus("ok", null, 21n, 0.1), /Chain status needs a signed order: ok/);
     refused(() => r.expireStale(21n, 3.5), "updatedAt");
     assert.deepEqual(r.get("ok"), before);
     assert.equal(r.markSigned("ok", "sig", 2).state, "signed");
+    refused(() => r.applyChainStatus("ok", null, 21n, 0.1), "updatedAt");
+  });
+
+  await t.test("CLAUDE-execution-010: chain status for an order with no signature is refused", () => {
+    const statuses = [null, undefined, { slot: 9, err: null, confirmationStatus: "finalized" as const },
+      { slot: 9, err: "reverted", confirmationStatus: "confirmed" as const }];
+    const r = new OrderReconciler();
+    const before = r.register({ requestId: "unsigned", lastValidBlockHeight: 20n, now: 1 });
+    for (const status of statuses) {
+      // Before: null parked it in reconciliation for good; finalized marked it landed with no signature.
+      assert.throws(() => r.applyChainStatus("unsigned", status, 19n, 2), (error: unknown) =>
+        error instanceof OrderStateError && error.message === "Chain status needs a signed order: unsigned");
+    }
+    assert.deepEqual(r.get("unsigned"), before);
+    assert.deepEqual(r.inFlight(), []);
+
+    // Closed before signing: still no signature, still refused, still closed.
+    r.markRejected("unsigned", "synthetic refusal", 3);
+    assert.throws(() => r.applyChainStatus("unsigned", null, 19n, 4), /Chain status needs a signed order/);
+    assert.equal(r.get("unsigned")?.state, "rejected");
+
+    // A quoted order can still be signed afterwards, and a signed one takes chain status as before.
+    const fresh = new OrderReconciler();
+    fresh.register({ requestId: "later", lastValidBlockHeight: 20n, now: 1 });
+    assert.throws(() => fresh.applyChainStatus("later", null, 19n, 2), OrderStateError);
+    fresh.markSigned("later", "synthetic", 3);
+    assert.equal(fresh.applyChainStatus("later", statuses[2], 19n, 4).state, "landed");
   });
 });
 
