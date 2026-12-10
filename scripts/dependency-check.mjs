@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { DEPENDENCY_FIELDS, dependencyLocation, dependencyMap, document, installedName, isImplementationWorkspace, runCli } from "./supply-chain-inventory.mjs";
+import { checkLockfile } from "./lockfile-check.mjs";
+import { collectLicenceFindings } from "./licence-check.mjs";
+
+// A newly introduced external tool (including a transitive one) needs an
+// explicit justification in this reviewed list and the refreshed inventory.
+const DIRECT_DEV = new Map([
+  ["@types/node", "Node standard-library and node:test type declarations for strict TypeScript."],
+  ["fast-check", "Property-based and model-based tests; not imported by runtime code."],
+  ["typescript", "TypeScript project-reference build and type checking."],
+]);
+const TRANSITIVE_DEV = new Map([
+  ["pure-rand", "Random generator used by fast-check for reproducible property tests."],
+  ["undici-types", "Fetch/HTTP type declarations required by @types/node."],
+]);
+
+// Track external lockfile locations actually reachable from each workspace
+// class. A nested or hoisted install is not exempt simply because some
+// frontier package exists; every exempt entry needs an isolated dependency edge.
+function externalClosure(entries, manifests, seeds) {
+  const reached = new Set();
+  const visit = (path, fields) => {
+    const entry = entries.get(path);
+    for (const field of fields) {
+      for (const name of Object.keys(dependencyMap(entry, field, path || "root"))) {
+        const target = dependencyLocation(entries, path, name);
+        if (target === undefined) throw new Error(path + ": unresolved dependency: " + name);
+        if (entries.get(target).link === true || manifests.has(target) || reached.has(target)) continue;
+        reached.add(target);
+        visit(target, ["dependencies", "optionalDependencies", "peerDependencies"]);
+      }
+    }
+  };
+  for (const [path, fields] of seeds) visit(path, fields);
+  return reached;
+}
+
+export function checkDependencies(root) {
+  const { lock, manifests, workspaces } = checkLockfile(root);
+  const direct = new Set();
+  const recon = [];
+  const isolated = [];
+  for (const [path, manifest] of manifests) {
+    const label = path || "root";
+    const implementation = isImplementationWorkspace(path);
+    (implementation ? isolated : recon).push([path, implementation ? DEPENDENCY_FIELDS : ["devDependencies"]]);
+    for (const field of DEPENDENCY_FIELDS) {
+      for (const [name, spec] of Object.entries(dependencyMap(manifest, field, label))) {
+        if (workspaces.has(name)) {
+          const target = workspaces.get(name);
+          if (!implementation && isImplementationWorkspace(target)) throw new Error(label + ": recon dependency on frontier implementation or app: " + name);
+          if (spec !== manifests.get(target).version) throw new Error(label + ": workspace dependency must be pinned to the local version: " + name);
+        } else if (implementation) {
+          // Licence and lockfile gates still apply to the complete install.
+        } else if (field === "devDependencies") {
+          if (!DIRECT_DEV.has(name)) throw new Error(label + ": undocumented development dependency: " + name);
+          direct.add(name);
+        } else {
+          throw new Error(label + ": external runtime dependency in " + field + ": " + name);
+        }
+      }
+    }
+  }
+  const entries = new Map(Object.entries(lock.packages));
+  const implementationDeps = externalClosure(entries, manifests, isolated);
+  const reconDeps = externalClosure(entries, manifests, recon);
+  const external = [];
+  for (const [path, entry] of entries) {
+    if (manifests.has(path) || entry.link === true) continue;
+    const name = installedName(path, manifests);
+    // Implementation-only dependencies are governed by the existing licence
+    // inventory, not the recon tool allowlist. Shared dependencies retain the
+    // recon justification even if npm no longer marks them dev-only.
+    const implementation = implementationDeps.has(path);
+    if (implementation && !reconDeps.has(path)) continue;
+    if (!implementation && entry.dev !== true) throw new Error(path + ": external package is not marked dev-only in the lockfile");
+    const reason = direct.has(name) ? DIRECT_DEV.get(name) : TRANSITIVE_DEV.get(name);
+    if (reason === undefined) throw new Error(path + ": undocumented external development package");
+    if (!reconDeps.has(path)) throw new Error(path + ": unreachable locked package");
+    external.push({ path, name, version: entry.version, direct: direct.has(name), reason });
+  }
+  for (const name of direct) {
+    if (!external.some((row) => row.name === name)) throw new Error(name + ": required development dependency is missing from the lockfile");
+  }
+  return external.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+export function renderDevDependencies(rows) {
+  return [
+    "# Development dependencies", "",
+    "Generated by `node scripts/dependency-check.mjs` from the lockfile and reviewed justifications.",
+    "Use `--check` to verify the inventory offline; CI fails for a new undocumented recon development package.",
+    "No third-party dependencies, optional dependencies, peer dependencies or bundled dependencies",
+    "are permitted at runtime in root/recon manifests. Internal workspace dependencies must",
+    "use the pinned local version. Frontier implementation and app dependencies instead require",
+    "the checked frontier/DEPENDENCIES.md register, licence and lockfile checks.", "",
+    "| External package (lock path) | Locked version | Scope | Justification |",
+    "| --- | --- | --- | --- |",
+    ...rows.map((row) => "| `" + row.path + "` | " + row.version + " | " + (row.direct ? "Direct dev" : "Transitive dev") + " | " + row.reason + " |"),
+    "",
+  ].join("\n");
+}
+
+const RUNTIME_FIELDS = DEPENDENCY_FIELDS.filter(field => field !== "devDependencies");
+const REGISTER = "docs/frontier/DEPENDENCIES.md";
+const cell = value => String(value ?? "unknown").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;").replaceAll("|", "&#124;").replaceAll("`", "&#96;").replace(/[\r\n]/g, " ");
+const row = cells => "| " + cells.map(cell).join(" | ") + " |";
+
+// Match the physical installation, not just a package name/version. Include
+// separate direct declaration rows and external closure rows, including shared
+// tools and nested copies, without propagating dependency-owned dev edges.
+export function renderImplementationDependencies({ lock, manifests }) {
+  const entries = new Map(Object.entries(lock.packages));
+  const workspaces = [...manifests.keys()].filter(isImplementationWorkspace).sort();
+  const directRows = [];
+  const closureRows = [];
+  const resolve = (from, name) => {
+    const location = dependencyLocation(entries, from, name);
+    if (location === undefined) throw new Error(from + ": unresolved dependency: " + name);
+    const entry = entries.get(location);
+    return entry.link === true ? entry.resolved : location;
+  };
+  for (const workspace of workspaces) {
+    for (const field of DEPENDENCY_FIELDS) {
+      for (const [name, spec] of Object.entries(dependencyMap(entries.get(workspace), field, workspace)).sort()) {
+        const target = resolve(workspace, name);
+        const entry = entries.get(target);
+        directRows.push(row([workspace, field, name, spec, entry.version, entry.license, target]));
+      }
+    }
+    for (const [scope, fields] of [["runtime", RUNTIME_FIELDS], ["development", ["devDependencies"]]]) {
+      const seen = new Set([workspace]);
+      const visit = (from, edgeFields) => {
+        for (const field of edgeFields) {
+          for (const name of Object.keys(dependencyMap(entries.get(from), field, from)).sort()) {
+            const target = resolve(from, name);
+            if (seen.has(target)) continue;
+            seen.add(target);
+            visit(target, RUNTIME_FIELDS);
+          }
+        }
+      };
+      visit(workspace, fields);
+      for (const target of [...seen].sort()) {
+        if (manifests.has(target)) continue;
+        const entry = entries.get(target);
+        closureRows.push(row([workspace, scope, installedName(target, manifests), entry.version, entry.license, target]));
+      }
+    }
+  }
+  return [
+    "## Current locked dependency inventory", "",
+    "Generated by `node scripts/dependency-check.mjs`; `--check` compares this section byte for byte.",
+    "The direct table covers every declaration field of all frontier implementation and app workspaces.",
+    "The external closure includes direct and transitive registry dependencies reached through runtime,",
+    "optional and peer edges; development scope starts from the consumer's own devDependencies only.",
+    "A package may occur in both scopes. Workspace links are represented by their target path.",
+    "Empty workspaces are included in the workspace list. This inventory is not an approval to deploy.", "",
+    "Workspaces: " + workspaces.map(cell).join(", ") + ".", "",
+    "### Direct declarations", "",
+    "| Workspace | Field | Dependency | Declared spec | Locked version | Licence | Lock path |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    ...directRows, "",
+    "### External dependency closure", "",
+    "| Workspace | Scope | Package | Locked version | Licence | Lock path |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...closureRows, "",
+  ].join("\n");
+}
+
+function replaceSection(content, name, rendered) {
+  const begin = "<!-- BEGIN GENERATED " + name + " -->";
+  const end = "<!-- END GENERATED " + name + " -->";
+  const start = content.indexOf(begin);
+  const finish = content.indexOf(end);
+  if (start < 0 || finish < start || content.lastIndexOf(begin) !== start || content.lastIndexOf(end) !== finish) {
+    throw new Error(REGISTER + ": missing, duplicate or unordered section markers: " + name);
+  }
+  return content.slice(0, start + begin.length) + "\n" + rendered + content.slice(finish);
+}
+
+function renderFindings(findings) {
+  return [
+    "## Current licence findings", "",
+    "Generated after inspecting the complete installed npm inventory, not just frontier and app dependencies.",
+    "Any missing, disallowed or contradictory licence is `needs-review` and rejects the gate,",
+    "even if this report is up to date.",
+    findings.length === 0 ? "No needs-review licence findings." : "", "",
+    "| Path | Package | Version | Status | Evidence |",
+    "| --- | --- | --- | --- | --- |",
+    ...findings.map(finding => row([finding.path, finding.name, finding.version, "needs-review", finding.issues.join("; ")])),
+    "",
+  ].join("\n");
+}
+
+runCli(import.meta.url, (root, check) => {
+  const findings = collectLicenceFindings(root);
+  const register = readFileSync(join(root, REGISTER), "utf8");
+  let rendered = replaceSection(register, "LICENCE FINDINGS", renderFindings(findings));
+  if (findings.length > 0) {
+    // A generation run can record the whole findings list before refusing;
+    // check mode is read-only and must never bless an updated report.
+    if (!check) document(root, REGISTER, rendered, false);
+    throw new Error(REGISTER + ": " + findings.length + " licence findings need review (needs-review); run the generator to record findings");
+  }
+  const rows = checkDependencies(root);
+  rendered = replaceSection(rendered, "FRONTIER DEPENDENCIES", renderImplementationDependencies(checkLockfile(root)));
+  document(root, REGISTER, rendered, check);
+  document(root, "docs/dev-dependencies.md", renderDevDependencies(rows), check);
+  console.log("dependencies: " + rows.length + " external recon development packages; no external recon runtime dependencies; frontier/app register matches");
+});

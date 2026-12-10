@@ -1,0 +1,138 @@
+{
+  "screen": "R1-09",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "partial",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "projectId": "synthetic-project-01",
+    "snapshot": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "announcements": [
+            {
+              "id": "synthetic-announcement",
+              "projectId": "synthetic-project-01",
+              "kind": "announcement",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Synthetic creator update: requested configuration only."
+                }
+              ],
+              "createdAt": 1796289300,
+              "authorRole": "creator",
+              "attribution": {
+                "origin": "bark",
+                "verification": {
+                  "state": "unknown"
+                },
+                "statement": "creator-statement",
+                "endorsement": "not-implied"
+              }
+            }
+          ],
+          "chat": [
+            {
+              "id": "synthetic-chat-message",
+              "projectId": "synthetic-project-01",
+              "kind": "chat",
+              "content": [
+                {
+                  "kind": "text",
+                  "text": "Synthetic question about the status record."
+                }
+              ],
+              "createdAt": 1796289300,
+              "attribution": {
+                "origin": "bark",
+                "verification": {
+                  "state": "unknown"
+                },
+                "statement": "user-statement",
+                "endorsement": "not-implied"
+              }
+            }
+          ],
+          "moderation": [
+            {
+              "state": "active",
+              "action": {
+                "id": "synthetic-moderation",
+                "projectId": "synthetic-project-01",
+                "action": "hide",
+                "role": "project-moderator",
+                "ground": "spam",
+                "reason": "Synthetic review reason.",
+                "createdAt": 1796289300
+              }
+            }
+          ],
+          "appeals": [
+            {
+              "state": "pending",
+              "appeal": {
+                "id": "synthetic-appeal",
+                "actionId": "synthetic-moderation",
+                "reason": "Synthetic appeal request.",
+                "createdAt": 1796289300
+              }
+            }
+          ],
+          "feed": [
+            {
+              "id": "synthetic-community-event",
+              "projectId": "synthetic-project-01",
+              "sequence": 1,
+              "recordedAt": 1796289300,
+              "kind": "community-visibility-changed",
+              "refresh": "project-posts"
+            }
+          ]
+        },
+        "source": "community.synthetic-query",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "observed"
+      }
+    },
+    "authorAttribution": {
+      "status": "unavailable",
+      "reason": "no-approved-public-author"
+    },
+    "permissions": {
+      "status": "unavailable",
+      "reason": "no-reviewed-posting-transport"
+    },
+    "continuation": {
+      "status": "unavailable",
+      "reason": "no-reviewed-private-cursor-transport"
+    },
+    "unread": {
+      "status": "unavailable",
+      "reason": "no-unread-state"
+    },
+    "report": {
+      "status": "unavailable",
+      "reason": "no-reviewed-report-transport"
+    },
+    "reputation": {
+      "status": "unavailable",
+      "reason": "not-qualified"
+    },
+    "performance": {
+      "status": "unavailable",
+      "reason": "not-qualified"
+    },
+    "subscription": {
+      "status": "unavailable",
+      "reason": "not-qualified"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  }
+}

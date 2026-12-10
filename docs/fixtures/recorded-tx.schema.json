@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "recorded-tx.schema.json",
+  "description": "Synthetic-only F2 recorded-transaction transport scaffold; not evidence of an executed transaction.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "synthetic", "programId", "slot",
+    "preTokenBalances", "postTokenBalances", "providerIntegers", "source", "licenceNote"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "synthetic": { "type": "boolean", "const": true },
+    "programId": { "$ref": "#/$defs/text" },
+    "slot": { "$ref": "#/$defs/unsignedIntegerText" },
+    "preTokenBalances": { "$ref": "#/$defs/balances" },
+    "postTokenBalances": { "$ref": "#/$defs/balances" },
+    "providerIntegers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/providerInteger" }
+    },
+    "source": { "$ref": "#/$defs/text" },
+    "licenceNote": { "$ref": "#/$defs/text" }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "unsignedIntegerText": { "type": "string", "pattern": "^(?:0|[1-9][0-9]*)(?![\\s\\S])" },
+    "signedIntegerText": { "type": "string", "pattern": "^(?:0|-?[1-9][0-9]*)(?![\\s\\S])" },
+    "tokenBalance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokenAccount", "mint", "tokenProgramId", "decimals", "amount"],
+      "properties": {
+        "tokenAccount": { "$ref": "#/$defs/text" },
+        "mint": { "$ref": "#/$defs/text" },
+        "tokenProgramId": { "$ref": "#/$defs/text" },
+        "decimals": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "amount": { "$ref": "#/$defs/unsignedIntegerText" }
+      }
+    },
+    "balances": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/tokenBalance" }
+    },
+    "providerInteger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "value": { "$ref": "#/$defs/signedIntegerText" }
+      }
+    }
+  }
+}

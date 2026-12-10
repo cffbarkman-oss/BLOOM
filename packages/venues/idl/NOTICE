@@ -1,0 +1,16 @@
+{
+  "artifacts": [
+    {
+      "path": "raydium-cpmm-initialize.json",
+      "source": "https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/cpmm/2026-10-30/raydium_cp_swap.json",
+      "version": "2026-10-30",
+      "licence": "MIT"
+    },
+    {
+      "path": "raydium-launchlab-migration.json",
+      "source": "https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/public/idl/launchlab/2026-09-09/raydium_launchpad.json",
+      "version": "2026-09-09",
+      "licence": "MIT"
+    }
+  ]
+}

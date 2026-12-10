@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "moderation verify JSON output v1",
+  "type": "object",
+  "properties": {
+    "synthetic": { "const": true },
+    "count": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "head": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "checkpoint": { "enum": ["not-supplied", "matched"] }
+  },
+  "required": ["synthetic", "count", "head", "checkpoint"],
+  "additionalProperties": false
+}

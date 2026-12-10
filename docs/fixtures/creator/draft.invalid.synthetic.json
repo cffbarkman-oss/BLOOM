@@ -1,0 +1,30 @@
+{
+  "synthetic": true,
+  "projectId": "synthetic-project",
+  "version": 2,
+  "createdAt": 1700000001,
+  "metadata": {
+    "name": "Synthetic Fox",
+    "ticker": "F0X",
+    "description": "Local fixture only",
+    "links": [
+      {
+        "label": "Synthetic project site",
+        "url": "https://synthetic.invalid"
+      }
+    ],
+    "mediaIds": [
+      "media-a7d78ef25897b6c5d85ebf22122d718c130d63f48cf20e329283358a8dfe3ad1"
+    ]
+  },
+  "validation": {
+    "status": "invalid",
+    "policy": "local-planning-Q04",
+    "issues": [
+      {
+        "field": "ticker",
+        "code": "confusable-ticker"
+      }
+    ]
+  }
+}

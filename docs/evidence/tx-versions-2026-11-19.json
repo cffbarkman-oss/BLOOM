@@ -1,0 +1,42 @@
+{
+  "id": "tx-versions-2026-11-19",
+  "capturedAt": "2026-11-19T13:15:21.846Z",
+  "endpoint": "https://solana-rpc.publicnode.com",
+  "address": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+  "method": "getTransaction with encoding base64, then detectTransactionVersion on the raw bytes",
+  "sampled": 30,
+  "counts": {
+    "legacy": 6,
+    "v0": 5,
+    "v1": 19,
+    "unknown": 0
+  },
+  "failures": [],
+  "samples": [
+    {
+      "signature": "MG2u3yGJ1uUU5mNJzFVsk56dBSDg3aeJMzvCbrdHiyRFPprJrmsxfuzkwPk7dK6UDuvh9x9kJki5F921wjBDUzG",
+      "version": 0,
+      "bytes": 1092
+    },
+    {
+      "signature": "59uf5GHzDFwSxShe6vKQPPfxYjJRoWP4FStVWMFSuKBzWHuo93n22zzsB2TSD3JysHshwKskqq9XrX2dMQCnANZ1",
+      "version": 1,
+      "bytes": 2448
+    },
+    {
+      "signature": "3y3cozJidvBjMTrpm8kWRBgMGRW1zRzGHFqhftpctT8mBpbB15tbdduWSyDzzF1S3PALJi5bMbBtmjwrrgvFtSUi",
+      "version": 1,
+      "bytes": 1136
+    },
+    {
+      "signature": "gpTm4zJCBqk1NsVh8YEWXHSJr3QnApu4C6EhzSqZoV9udU1qjcWq6Ruebo4hLM8jQW3dbCLwoa7pqFFT5SDPFQE",
+      "version": 1,
+      "bytes": 2412
+    },
+    {
+      "signature": "4dKCFYQZ1riQtdfR51X1quPZZhRL6gd2mjRWgv396uo2KWPBV7wYBte7FtetEicH1bUiQJnignVCu2EZGnAEebUd",
+      "version": 1,
+      "bytes": 1200
+    }
+  ]
+}

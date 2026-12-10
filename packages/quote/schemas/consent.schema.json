@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "consent.schema.json",
+  "title": "Consent",
+  "description": "Consent record shape only; this schema does not authorize or consume consent.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "quoteHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "scope": {
+      "$ref": "#/$defs/ConsentScope"
+    },
+    "grantedAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "use": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unconsumed"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "consumed"
+            },
+            "consumedAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "status",
+            "consumedAt"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "quoteHash",
+    "scope",
+    "grantedAt",
+    "expiresAt",
+    "use"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "ConsentScope": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "quote-review"
+        },
+        "action": {
+          "$ref": "quote.schema.json#/$defs/QuoteAction"
+        },
+        "accountId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "quoteId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "routeId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "recipient": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "kind",
+        "action",
+        "accountId",
+        "quoteId",
+        "routeId",
+        "recipient",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "screen": "R1-06",
+  "mode": "demo",
+  "state": "error",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "lifecycle": {
+      "evidence": {
+        "state": "unknown",
+        "value": null,
+        "source": null,
+        "observedAt": null,
+        "coverage": "unknown"
+      }
+    },
+    "pathAndAttachments": {
+      "status": "unavailable",
+      "reason": "lifecycle reader lacks project attachments and path-specific rail"
+    },
+    "timeline": {
+      "status": "unavailable",
+      "reason": "single stored step is not a complete timeline"
+    },
+    "finalFill": {
+      "status": "frontier-pending",
+      "item": "F2"
+    },
+    "actualNetReserves": {
+      "status": "frontier-pending",
+      "item": "F2"
+    },
+    "graduationThreshold": {
+      "status": "frontier-pending",
+      "item": "F2"
+    },
+    "migration": {
+      "status": "frontier-pending",
+      "item": "F8"
+    },
+    "successorPool": {
+      "status": "frontier-pending",
+      "item": "F8"
+    },
+    "netLiquidity": {
+      "status": "frontier-pending",
+      "item": "F8"
+    },
+    "dualParity": {
+      "status": "frontier-pending",
+      "item": "F8"
+    },
+    "protection": {
+      "status": "frontier-pending",
+      "item": "F7"
+    },
+    "pause": {
+      "status": "frontier-pending",
+      "item": "F7"
+    },
+    "ownership": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "transferReceipts": {
+      "sourceDebit": {
+        "status": "frontier-pending",
+        "item": "F4"
+      },
+      "inTransit": {
+        "status": "frontier-pending",
+        "item": "F4"
+      },
+      "destinationSpendability": {
+        "status": "frontier-pending",
+        "item": "F4"
+      }
+    },
+    "reconciliation": {
+      "status": "frontier-pending",
+      "item": "F4"
+    }
+  },
+  "synthetic": true
+}

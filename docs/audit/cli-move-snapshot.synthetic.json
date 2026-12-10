@@ -1,0 +1,1470 @@
+{
+  "synthetic": true,
+  "baselineCommit": "245cc88",
+  "node": "v22.23.5",
+  "description": "Byte-identical raw stdout, stderr, argv and exit statuses at the same fixture directory, fixed UTC clock and synthetic correlation context. Case digests below substitute only the absolute fixture directory and repository root to make the recorded evidence portable.",
+  "beforeRawSha256": "f2166dd94041b8fe8900a6a238ff631e21ad67a2e70a5c57b3b0d5b95d554754",
+  "afterRawSha256": "f2166dd94041b8fe8900a6a238ff631e21ad67a2e70a5c57b3b0d5b95d554754",
+  "commandCount": 33,
+  "caseCount": 120,
+  "cases": [
+    {
+      "name": "help prints usage",
+      "args": [
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "cdbc9d8ec8224bbbd4a1f5fecb65741d99d86128d0faf9d84fbcb365c47dbb01",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "help includes the read-only project usage",
+      "args": [
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "cdbc9d8ec8224bbbd4a1f5fecb65741d99d86128d0faf9d84fbcb365c47dbb01",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "an unknown command with no target is a usage error",
+      "args": [
+        "nonsense"
+      ],
+      "status": 2,
+      "stdoutSha256": "6f6cbe60cd27315ca5baaf77a6c282d91ea0d18fd4f7f4740e41568084378e65",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a malformed pair is refused",
+      "args": [
+        "basis",
+        "SOLUSDC"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "6fb1001891e34f0bb308a0a9ae38e44128b5582e6b14f1f063b129a6f8c607ea"
+    },
+    {
+      "name": "a lag file is not a basis series",
+      "args": [
+        "basis",
+        "--summary",
+        "<fixture-dir>/lag.jsonl"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "80f7875e73dc44d19eeebad09d7087b789336c95855b774d2279141d1fc09538"
+    },
+    {
+      "name": "a basis file summarises",
+      "args": [
+        "basis",
+        "--summary",
+        "<fixture-dir>/basis.jsonl"
+      ],
+      "status": 0,
+      "stdoutSha256": "7c98669ddb24ca19b390e1bb88f09c7f91f0891bba777408a7901664d330bb85",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a basis file is not a lag series",
+      "args": [
+        "lag",
+        "--summary",
+        "<fixture-dir>/basis.jsonl"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "d5288bc0c75c0134e2c47d435fa4ef19fdcf3c53335fe31d502320b253521222"
+    },
+    {
+      "name": "label status counts",
+      "args": [
+        "label",
+        "status",
+        "--file",
+        "<fixture-dir>/labels.jsonl"
+      ],
+      "status": 0,
+      "stdoutSha256": "f9ac35cf5ee7e22fcfed8448d2e2db14a86fbe9926197b22a7bfae33ce929d17",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a duplicate label is refused",
+      "args": [
+        "label",
+        "add",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--verdict",
+        "survivor",
+        "--notes",
+        "a second opinion",
+        "--file",
+        "<fixture-dir>/labels.jsonl"
+      ],
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "7496bafb25948c1b4fe885fd02d8a5a1ebbcadc738b4f86b04ecf4bd3345fe61"
+    },
+    {
+      "name": "label export joins both halves",
+      "args": [
+        "label",
+        "export",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--labels",
+        "<fixture-dir>/labels.jsonl",
+        "--out",
+        "<fixture-dir>/dataset.jsonl"
+      ],
+      "status": 0,
+      "stdoutSha256": "2aa26b5992b9c80219af6006ff8ecdf77bc81a8ada89e4c4fb7b57dc921b79db",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a one-row dataset is not ready",
+      "args": [
+        "label",
+        "audit",
+        "--dataset",
+        "<fixture-dir>/dataset.jsonl"
+      ],
+      "status": 1,
+      "stdoutSha256": "86f22b8b42fb97b6a005a5ac5e836f05cf078161e24050d19382506844eace06",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a non-discord webhook is refused as a usage error",
+      "args": [
+        "alerts",
+        "--rules",
+        "<fixture-dir>/rules.json",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--channel",
+        "discord",
+        "--webhook",
+        "https://example.com/x",
+        "--json"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "fe0b145dc2d516cd44c2f65156700b18e1e1b1ad53fc34dca1de5d53236f05ce"
+    },
+    {
+      "name": "alerts previews a discord payload with mentions suppressed",
+      "args": [
+        "alerts",
+        "--rules",
+        "<fixture-dir>/rules.json",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--channel",
+        "discord",
+        "--webhook",
+        "https://discord.com/api/webhooks/1/abc",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "19df2dd376e03b9f917e1023f3ad5b4c794b5b53fa68d585605c504077447c9b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "alerts previews a webhook payload with the rule and time",
+      "args": [
+        "alerts",
+        "--rules",
+        "<fixture-dir>/rules.json",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--channel",
+        "webhook",
+        "--webhook",
+        "https://example.com/hook",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "cbc3d4a7dbe72b1f146a836e72d87ae408e90bf92cdd34b2c57dc5046068a497",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "alerts previews a telegram payload without sending",
+      "args": [
+        "alerts",
+        "--rules",
+        "<fixture-dir>/rules.json",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--channel",
+        "telegram",
+        "--chat",
+        "123",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "405fcb76e418548ad5b7395f0434fbc79ef8a9e50b8477b15a6292752484b54c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "the dry run delivers nothing",
+      "args": [
+        "alerts",
+        "--rules",
+        "<fixture-dir>/rules.json",
+        "--store",
+        "<fixture-dir>/events.jsonl"
+      ],
+      "status": 0,
+      "stdoutSha256": "bfef8b836abcb6652924c7cecc3cbbdc43624e795d6f26b1e784a1734a427e05",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "alerts from proposes rules",
+      "args": [
+        "alerts",
+        "from",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump"
+      ],
+      "status": 0,
+      "stdoutSha256": "64d2932fb08d9bb16247d4d0aef44db1501d91bb72d17ceba26aad93b9c66bef",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a page renders with configured facts",
+      "args": [
+        "page",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--launch",
+        "<fixture-dir>/launch.json",
+        "--risks",
+        "<fixture-dir>/risks.json",
+        "--holders",
+        "<fixture-dir>/holders.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "40ee74dba94da3c63977244d60391d3004cc198e7c5aab147994c8c9e831f730",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a malformed risks file refuses the page",
+      "args": [
+        "page",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--risks",
+        "<fixture-dir>/bad-risks.json"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "7b551e83582490c16e2f73a457e85db66055d4e85994b8156fd2e73c54b6b493"
+    },
+    {
+      "name": "believe renders a coin page with the product-label caveat",
+      "args": [
+        "believe",
+        "<repo>/packages/cli/test/fixtures/believe-record.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "3e26d98609f89270fe6a7fb60b9bfd73b979f92a3045d2b12f7cb6afe638ebfe",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "believe --json has the record keys",
+      "args": [
+        "believe",
+        "<repo>/packages/cli/test/fixtures/believe-record.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "6068a105ec0cdf4f7c5c0bd313fd759f596d1bd2642b140722f791ba956517dc",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a missing believe record is a usage error",
+      "args": [
+        "believe",
+        "<fixture-dir>/no-record.json"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "0a0faeeed6634110b8c220111d84b27233f412c844047cbc9504cfdc78ffce36"
+    },
+    {
+      "name": "liqalert seeds a baseline without alerting",
+      "args": [
+        "liqalert",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--state",
+        "<fixture-dir>/liq-state.json",
+        "--fixture",
+        "<fixture-dir>/liq-high.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "4b150bf726035830ebb43daf13dad89550d76cdf125d3bacdaf73ab179b67076",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "liqalert alerts when the next reading collapses",
+      "args": [
+        "liqalert",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--state",
+        "<fixture-dir>/liq-state.json",
+        "--fixture",
+        "<fixture-dir>/liq-low.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "369151f8707bebee9f173f193b9afe00bdedb67bcf639d1a9ed35e26ce831c70",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "liqalert --json has liquidity and alert",
+      "args": [
+        "liqalert",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--state",
+        "<fixture-dir>/liq-state.json",
+        "--fixture",
+        "<fixture-dir>/liq-low.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "1a59404361c105d300c53d12be202311daad1c93f457c03063be0aaf6d62fe37",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "liqalert with no pair exits 1",
+      "args": [
+        "liqalert",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--state",
+        "<fixture-dir>/liq-empty-state.json",
+        "--fixture",
+        "<fixture-dir>/liq-empty.json"
+      ],
+      "status": 1,
+      "stdoutSha256": "152f05b8bf2536b08cd290fb444d96a1ae127c21d0f1ac5685d8068567e3aef0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "leaderboard ranks wallets by realized PnL",
+      "args": [
+        "leaderboard",
+        "<fixture-dir>/fills.jsonl",
+        "--top",
+        "2"
+      ],
+      "status": 0,
+      "stdoutSha256": "1985b0a4cdacc0256be3f71c586804eb8fc2c02a04a8b5df3fe9ba9aa4132299",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "leaderboard --json has count and rows",
+      "args": [
+        "leaderboard",
+        "<fixture-dir>/fills.jsonl",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "15c0b73ba20b14b7720d4c4f0fffe64f424b58de50749df5ed37d5f919da0164",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a missing fills file is a usage error",
+      "args": [
+        "leaderboard",
+        "<fixture-dir>/no-fills.jsonl"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "65af3a75f3418917ae9d0f0dbc2af9489716d13f96f3936cf43284e5d214b4d9"
+    },
+    {
+      "name": "sentiment summarises an exported posts file",
+      "args": [
+        "sentiment",
+        "<fixture-dir>/posts.jsonl"
+      ],
+      "status": 0,
+      "stdoutSha256": "eb34605d69ab7ea13bf70856cd1c84417187f342bf9791912e836d4573e1f313",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sentiment --json has summary and skip counts",
+      "args": [
+        "sentiment",
+        "<fixture-dir>/posts.jsonl",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "cd0e66f7f2dccadff8a39acb82c73805cf4e8477022a9533ad43c464291ec0aa",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a missing posts file is a usage error",
+      "args": [
+        "sentiment",
+        "<fixture-dir>/no-posts.jsonl"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "81c1befe96c06f31113d39b933145065ead32e8ddf4975399dce6ea14e8dd18b"
+    },
+    {
+      "name": "pnlcard renders an svg for the wallet",
+      "args": [
+        "pnlcard",
+        "<fixture-dir>/fills.jsonl",
+        "--wallet",
+        "alice"
+      ],
+      "status": 0,
+      "stdoutSha256": "5a9f322b5acc59aa4084928c46cca5c2cbc176073bf7126fe2f5d0f9c54c96f8",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "pnlcard writes to a file when asked",
+      "args": [
+        "pnlcard",
+        "<fixture-dir>/fills.jsonl",
+        "--wallet",
+        "alice",
+        "--out",
+        "<fixture-dir>/card.svg"
+      ],
+      "status": 0,
+      "stdoutSha256": "b75321f912e8dd049c4706108d14cfb478d183c117b28d35f3e4de6610faaf05",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "pnlcard without a wallet is a usage error",
+      "args": [
+        "pnlcard",
+        "<fixture-dir>/fills.jsonl"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "23a7b980c5f589772543675edbbe0cd7fe096c140fd7d494a73bddc68345b175"
+    },
+    {
+      "name": "believe renders a coin page with the product-label caveat",
+      "args": [
+        "believe",
+        "<repo>/packages/cli/test/fixtures/believe-record.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "3e26d98609f89270fe6a7fb60b9bfd73b979f92a3045d2b12f7cb6afe638ebfe",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "believe --json has the record keys",
+      "args": [
+        "believe",
+        "<repo>/packages/cli/test/fixtures/believe-record.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "6068a105ec0cdf4f7c5c0bd313fd759f596d1bd2642b140722f791ba956517dc",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a missing believe record is a usage error",
+      "args": [
+        "believe",
+        "<fixture-dir>/no-record.json"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "0a0faeeed6634110b8c220111d84b27233f412c844047cbc9504cfdc78ffce36"
+    },
+    {
+      "name": "curve --json decodes a recorded account",
+      "args": [
+        "curve",
+        "DGfgKzvaiBnU3nfPywB952u3QAeCBAsDySXtPDgMn5GB",
+        "--account",
+        "<fixture-dir>/curve-fixture.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "573fac35f1ea6f03d7eec21ba7f3241a0c897941b0a33eb693d38bd8497ad1b6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "moonshot --json reports sold share",
+      "args": [
+        "moonshot",
+        "11D2yp7vtZvoPHdkwy3jKT1yAJRw12Sokg2FAQLnreF",
+        "--fixture",
+        "<repo>/packages/venues/test/fixtures/moonshot-curve.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "2300d465ff15c0338c59e766b0a42f8c41a2bdc8c2874afc4886d476d8cabe9b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "launchlab --watch repeats a fixture without inventing signals",
+      "args": [
+        "launchlab",
+        "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E",
+        "--fixture",
+        "<repo>/packages/venues/test/fixtures/raydium-launchlab-pool.json",
+        "--watch",
+        "1",
+        "--iterations",
+        "2"
+      ],
+      "status": 0,
+      "stdoutSha256": "cacb83e871a1379f4b3fda43379ed6c931bc412a196ce9e461c48b5f7398944b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "launchlab --json reports progress and state",
+      "args": [
+        "launchlab",
+        "114cttHr3d3LTZJhMFxmta14tXRtAyhC4e3i6ZJz17E",
+        "--fixture",
+        "<repo>/packages/venues/test/fixtures/raydium-launchlab-pool.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "d78d318e9781e478c06a2bfcb473619a8a18472679a4df677eda84546a1fdd77",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "holders --json works from a recorded fixture",
+      "args": [
+        "holders",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--fixture",
+        "<fixture-dir>/holders-fixture.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "8a390485041e8fb2246de2f7252174e10b7b6c898772f5f51a79f93a0ba813ff",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "prices --json has quotes, summary and alert",
+      "args": [
+        "prices",
+        "SOL/USDC",
+        "--fixture",
+        "<fixture-dir>/quotes.json",
+        "--alert-bps",
+        "50",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "d13d2bbf9d066f9f3819d6cc545e17e505849a78f73d8e1846ad5ab593dc902e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "prices --watch fires once and then stays quiet",
+      "args": [
+        "prices",
+        "SOL/USDC",
+        "--fixture",
+        "<fixture-dir>/quotes.json",
+        "--alert-bps",
+        "50",
+        "--watch",
+        "1",
+        "--iterations",
+        "2"
+      ],
+      "status": 0,
+      "stdoutSha256": "74decd91b5921ed59bdee8b05a0ab54a6574e6f1b82102e3919e6454df4836b9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "demo writes the html artifact",
+      "args": [
+        "demo",
+        "--mint",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--out",
+        "<fixture-dir>/demo.html",
+        "--server",
+        "http://127.0.0.1:8080",
+        "--believe",
+        "<repo>/packages/cli/test/fixtures/believe-record.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "7881e17fe7c6410612a84f36466f10d2e88e8f951fe0057b3cdc7ee6792afdaf",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a missing believe record is a demo usage error",
+      "args": [
+        "demo",
+        "--believe",
+        "<fixture-dir>/no-believe.json"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "1e4759f3bed87d50d1742d89ac56c22278c5c46198e8f69007b4af80cba2fb2b"
+    },
+    {
+      "name": "page writes the html artifact",
+      "args": [
+        "page",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--html",
+        "<fixture-dir>/page.html"
+      ],
+      "status": 0,
+      "stdoutSha256": "246f86d01520cb2f3705a2a17d3529b0e0bfd28fb550fa56838fc09a46325c66",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "basis --venues resolves a symbol from an asset fixture",
+      "args": [
+        "basis",
+        "BONK",
+        "--venues",
+        "--assets",
+        "<fixture-dir>/assets.json",
+        "--venues-file",
+        "<fixture-dir>/dex-pairs.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "ff909b1d7d127cd2f849f8920d7561a72233df5e11580eb7a66d9299a81d43a5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "basis --venues reports the spread from a fixture",
+      "args": [
+        "basis",
+        "BONK",
+        "--assets",
+        "<fixture-dir>/assets.json",
+        "--venues-file",
+        "<fixture-dir>/dex-pairs.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "ff909b1d7d127cd2f849f8920d7561a72233df5e11580eb7a66d9299a81d43a5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "resolve --json has the documented keys",
+      "args": [
+        "resolve",
+        "USDC",
+        "--assets",
+        "<fixture-dir>/assets.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "77243072bb122d42b60e68cd875e1142a7bd72bf6ef662b6b8ec8cda29315faa",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "resolve serves a fresh cache and says so",
+      "args": [
+        "resolve",
+        "USDC",
+        "--cache",
+        "<fixture-dir>/cache.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "befba15ceaa4b16821e772e85e8cca0d520220519e3effc5f40cc9695c6d4add",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "resolve picks the policy chain",
+      "args": [
+        "resolve",
+        "USDC",
+        "--assets",
+        "<fixture-dir>/assets.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "c840a9c0dbd8443ec29867386af50e72c271ef642ae252870f9383a1a5d6b200",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "resolve honours an exact chain",
+      "args": [
+        "resolve",
+        "USDC",
+        "--chain",
+        "base",
+        "--assets",
+        "<fixture-dir>/assets.json"
+      ],
+      "status": 0,
+      "stdoutSha256": "e8a658bfa8ca43918cfecb71543075c3e48557571d7cbe3ceda20948ef818551",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "resolve exits 1 for an unknown symbol",
+      "args": [
+        "resolve",
+        "NOPE",
+        "--assets",
+        "<fixture-dir>/assets.json"
+      ],
+      "status": 1,
+      "stdoutSha256": "6c3c7f91406ebc10176efee9433f4ab164d46daeb751e4c41e77056a4f340967",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "resolve exits 2 when one chain has two contracts",
+      "args": [
+        "resolve",
+        "TWO",
+        "--assets",
+        "<fixture-dir>/assets.json"
+      ],
+      "status": 2,
+      "stdoutSha256": "7e6b7b72791cf9cc5e7393c51a5e89f33dd6a68bf08cb6d5357e4ab2f4ef2dd2",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "a missing store is a usage error",
+      "args": [
+        "page",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--store",
+        "<fixture-dir>/absent.jsonl"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "faa3d15872bbb366137db3cee6793484761048f3e60aaa7359698d77d12e8205"
+    },
+    {
+      "name": "page --json has the documented keys",
+      "args": [
+        "page",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "6d42cf5a7afe68ae1364032c98d996625b83841ac03efe6c1ae8f67d15809106",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "basis --summary --json has summary, gaps and malformed",
+      "args": [
+        "basis",
+        "--summary",
+        "<fixture-dir>/basis.jsonl",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "41fd74b4410eb7e79cdfdd09223e51bade039bc10ceed52a41f4c3ad1bcbfe24",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "alerts --json has per-rule results",
+      "args": [
+        "alerts",
+        "--rules",
+        "<fixture-dir>/rules.json",
+        "--store",
+        "<fixture-dir>/events.jsonl",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "2e2451c4647eae1728ba1478e935ba383a265f5dd9926d61aa961567f379046f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "project-index exposes its read-only coverage",
+      "args": [
+        "project-index",
+        "--source",
+        "fixtures",
+        "--from",
+        "1",
+        "--to",
+        "1",
+        "--data-dir",
+        "<fixture-dir>/project-index",
+        "--fixture",
+        "<fixture-dir>/project-events.synthetic.json",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "e92690433c7eb57582bd1d51b32942c29c5623d78e0c192cc834d02b2146b40d",
+      "stderrSha256": "5821ea33bfaa01c37695ca9eb5611beed22d4662aedcb4c9bc334c42ba075554"
+    },
+    {
+      "name": "project-status reads persisted project evidence",
+      "args": [
+        "project-status",
+        "synthetic-project",
+        "--data-dir",
+        "<fixture-dir>/project-index",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "70f5c3308e91bc335e4b864c94ff5cfece472a1e42adc157afbe04e0b8d53465",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "project-status missing project is unknown",
+      "args": [
+        "project-status",
+        "missing-project",
+        "--data-dir",
+        "<fixture-dir>/project-index"
+      ],
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "2ae2765797fd37cc0b3ef1d8b726e41ea430f9f9b529d66b8e6d6c5af61ed646"
+    },
+    {
+      "name": "project-index RPC path fails closed",
+      "args": [
+        "project-index",
+        "--source",
+        "rpc",
+        "--from",
+        "1",
+        "--to",
+        "1",
+        "--data-dir",
+        "<fixture-dir>/project-index"
+      ],
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "5f574ff2ac640c43c88a32dc830b19769662a1d90e18335117a79dde4db74a76"
+    },
+    {
+      "name": "help includes read tools",
+      "args": [
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "cdbc9d8ec8224bbbd4a1f5fecb65741d99d86128d0faf9d84fbcb365c47dbb01",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "project list JSON",
+      "args": [
+        "project",
+        "list",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "f127f1de7e21cf6e3502fcb2d01fbc08bfa9db250536bae50de2d6794902e534",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "project show JSON",
+      "args": [
+        "project",
+        "show",
+        "SYNTHETIC-seed-13-project-curve-trading",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "59448677ba00168c5c1a37fb0d4276f71ef20ecd459c4b57efca1c166a2a8766",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "discovery list JSON",
+      "args": [
+        "discovery",
+        "list",
+        "--group",
+        "near-graduation",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "33d43317d109e75d5de250921f4e00bea8149406ddd500ce4ea25cc8fc525762",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "token evidence JSON",
+      "args": [
+        "evidence",
+        "token",
+        "SYNTHETIC-seed-13-token-curve-trading",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "d6fc00dd5c8610af7705e2521640e481c5cab6d3188376a3b437a780d4a63a63",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "creator evidence JSON",
+      "args": [
+        "evidence",
+        "creator",
+        "SYNTHETIC-seed-13-address-developer",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "376ebd9e674c954d6c92b5c5d174c8e90ae8baa3a951716c04e1cfc50bfd3815",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ledger status JSON",
+      "args": [
+        "ledger",
+        "status",
+        "SYNTHETIC-seed-13-project-curve-trading",
+        "SYNTHETIC-seed-13-beneficiary-launch",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "0f070750aed5cbd448d883b4d8b7710f6987c3104336bd4b2dc27eece4e09b12",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "support case JSON",
+      "args": [
+        "support",
+        "case",
+        "SYNTHETIC-seed-13-case-launch",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "cc0d64ec139b9c6a5d9e6fecb1fc29f1ff65199d820fed6958652df0ce7eaaa7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "harness selected offline scenario JSON",
+      "args": [
+        "harness",
+        "run",
+        "--scenario",
+        "missing-evidence",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "6d9ffa1a3c9b2c635f2ab199561e4a9e86fad3fecdfa199e3aa60f856776b51e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "seed inspect JSON",
+      "args": [
+        "seed",
+        "inspect",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "9f7721e3e15b16f5847a8bb6c635b174299f2547bb6d8a48610e6d5236f97ddf",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "frontier todos JSON",
+      "args": [
+        "frontier",
+        "todos",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "5cde7c9c0f2a738adc19c417bfa240d19b06d2f707ef454f3a6a5b772b62c529",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "project table shows unknown",
+      "args": [
+        "project",
+        "list",
+        "--data-dir",
+        "<fixture-dir>/read-seed"
+      ],
+      "status": 0,
+      "stdoutSha256": "72eb58a695a8e9418071310211e52af60e4f6241f39bd9e52a7f94ecf8a5d99f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "read command disallows foreign flag",
+      "args": [
+        "project",
+        "list",
+        "--data-dir",
+        "<fixture-dir>/read-seed",
+        "--rpc",
+        "ignored"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "df404312c95b50ce1039723f2376ac12a7871b25da78dd702319ec7373c02c2a"
+    },
+    {
+      "name": "discovery rejects invalid numeric limit",
+      "args": [
+        "discovery",
+        "list",
+        "--group",
+        "new",
+        "--limit",
+        "NaN",
+        "--data-dir",
+        "<fixture-dir>/read-seed"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "744afa29807c4bbe6d309f0083a93eac726668cc70c34431934fc462c46fec93"
+    },
+    {
+      "name": "missing seed is unavailable",
+      "args": [
+        "seed",
+        "inspect",
+        "--data-dir",
+        "<fixture-dir>/absent"
+      ],
+      "status": 3,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "9d2988597e7901b5a1413d4f05b8a73a8489a390062a084e6c70f6f86b6a73cb"
+    },
+    {
+      "name": "missing synthetic marker refused",
+      "args": [
+        "seed",
+        "inspect",
+        "--data-dir",
+        "<fixture-dir>/markerless"
+      ],
+      "status": 4,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "426a9123fbde60420cad4628a88dc4df19fa0ee71597acb7a1ec4691dc6a6d0e"
+    },
+    {
+      "name": "capture --help",
+      "args": [
+        "capture",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "curve --help",
+      "args": [
+        "curve",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "holders --help",
+      "args": [
+        "holders",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "prices --help",
+      "args": [
+        "prices",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "launchlab --help",
+      "args": [
+        "launchlab",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "moonshot --help",
+      "args": [
+        "moonshot",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "origin --help",
+      "args": [
+        "origin",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "demo --help",
+      "args": [
+        "demo",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "pool --help",
+      "args": [
+        "pool",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "quote --help",
+      "args": [
+        "quote",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "risk --help",
+      "args": [
+        "risk",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "watch --help",
+      "args": [
+        "watch",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "basis --help",
+      "args": [
+        "basis",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "lag --help",
+      "args": [
+        "lag",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "label --help",
+      "args": [
+        "label",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "alerts --help",
+      "args": [
+        "alerts",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "page --help",
+      "args": [
+        "page",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "believe --help",
+      "args": [
+        "believe",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "liqalert --help",
+      "args": [
+        "liqalert",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "leaderboard --help",
+      "args": [
+        "leaderboard",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "sentiment --help",
+      "args": [
+        "sentiment",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "pnlcard --help",
+      "args": [
+        "pnlcard",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "resolve --help",
+      "args": [
+        "resolve",
+        "--help"
+      ],
+      "status": 2,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e4154eaafe53d79311aed4774abc8f366faa9804e6be90d9c1f0d121f2406783"
+    },
+    {
+      "name": "project-index --help",
+      "args": [
+        "project-index",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "b0be8ac4a12ad4b3fa33f360472740641a8b2a9a270d9269ad6e73d34aac01c8",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "project-status --help",
+      "args": [
+        "project-status",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "b0be8ac4a12ad4b3fa33f360472740641a8b2a9a270d9269ad6e73d34aac01c8",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "project --help",
+      "args": [
+        "project",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "a8e75253f3a41720c737a60f5cf0e5027b2894ae5ce40af88348acfc116e4bb0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "discovery --help",
+      "args": [
+        "discovery",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "a8e75253f3a41720c737a60f5cf0e5027b2894ae5ce40af88348acfc116e4bb0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "evidence --help",
+      "args": [
+        "evidence",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "a8e75253f3a41720c737a60f5cf0e5027b2894ae5ce40af88348acfc116e4bb0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ledger --help",
+      "args": [
+        "ledger",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "a8e75253f3a41720c737a60f5cf0e5027b2894ae5ce40af88348acfc116e4bb0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "support --help",
+      "args": [
+        "support",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "a8e75253f3a41720c737a60f5cf0e5027b2894ae5ce40af88348acfc116e4bb0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "harness --help",
+      "args": [
+        "harness",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "a8e75253f3a41720c737a60f5cf0e5027b2894ae5ce40af88348acfc116e4bb0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "seed --help",
+      "args": [
+        "seed",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "a8e75253f3a41720c737a60f5cf0e5027b2894ae5ce40af88348acfc116e4bb0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "frontier --help",
+      "args": [
+        "frontier",
+        "--help"
+      ],
+      "status": 0,
+      "stdoutSha256": "a8e75253f3a41720c737a60f5cf0e5027b2894ae5ce40af88348acfc116e4bb0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "capture synthetic missing transaction",
+      "args": [
+        "capture",
+        "synthetic-signature",
+        "--rpc",
+        "https://rpc.synthetic.invalid"
+      ],
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "286c5e2fe6737ff81f9b800aa7b9ed4249f03275f6644b623db28e29838c108a"
+    },
+    {
+      "name": "pool synthetic missing account",
+      "args": [
+        "pool",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--rpc",
+        "https://rpc.synthetic.invalid"
+      ],
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e23a48d24b154889700c1d910649af40a76e5c1d222023cbc0fa9a2fe7231de3"
+    },
+    {
+      "name": "origin synthetic empty history",
+      "args": [
+        "origin",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "--rpc",
+        "https://rpc.synthetic.invalid",
+        "--json"
+      ],
+      "status": 0,
+      "stdoutSha256": "d7c9a57d5a3acf7db10dd0fe31151096b6d75d5127b779d0d06709a0d55e8854",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "quote synthetic unavailable",
+      "args": [
+        "quote",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump",
+        "synthetic-output",
+        "1"
+      ],
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "9e1a69089de342aba4830bc58962903841d7586940a84fe45df50918a135243e"
+    },
+    {
+      "name": "risk synthetic missing record",
+      "args": [
+        "risk",
+        "8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump"
+      ],
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "2e1b39f23276a1c3cd63136930c44a0c3d3efbb04f8840090c161a9c8bc8a392"
+    },
+    {
+      "name": "watch synthetic empty stream",
+      "args": [
+        "watch",
+        "--seconds",
+        "0.001"
+      ],
+      "status": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "760275e50cd23370cb7fe3742903a26d1d7f9f355f7b27ba97aace2321297f69"
+    },
+    {
+      "name": "lag synthetic summary",
+      "args": [
+        "lag",
+        "--summary",
+        "<fixture-dir>/lag.jsonl"
+      ],
+      "status": 0,
+      "stdoutSha256": "780d1583846ee527486cb212c44e3b0bdb2480cd30f670e41282de19c48931c1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

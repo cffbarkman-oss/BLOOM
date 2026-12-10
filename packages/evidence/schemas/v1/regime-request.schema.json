@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "regime-request.schema.json",
+  "title": "AstraSol v1 regime request (synthetic contract)",
+  "$ref": "common.schema.json#/$defs/request",
+  "properties": {
+    "capability": {
+      "const": "regime"
+    }
+  }
+}

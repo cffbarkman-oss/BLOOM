@@ -1,0 +1,27 @@
+{
+  "name": "@bark/frontier-localnet",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Test-only loopback validator lifecycle and synthetic SPL fixtures.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./test": {
+      "types": "./dist/src/harness.localnet.d.ts",
+      "default": "./dist/src/harness.localnet.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/solana": "0.1.0"
+  },
+  "private": true
+}

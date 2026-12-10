@@ -1,0 +1,30 @@
+{
+  "decisions": [
+    { "question": "Q01", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q02", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q03", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q04", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q05", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q06", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q07", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q08", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q09", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q10", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q11", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q12", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q13", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q14", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q15", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q16", "status": "unanswered", "source": null, "date": null },
+    { "question": "Q17", "status": "unanswered", "source": null, "date": null },
+    { "question": "N1", "status": "unanswered", "source": null, "date": null },
+    { "question": "N2", "status": "unanswered", "source": null, "date": null },
+    { "question": "N3", "status": "unanswered", "source": null, "date": null },
+    { "question": "N4", "status": "unanswered", "source": null, "date": null },
+    { "question": "N5", "status": "unanswered", "source": null, "date": null },
+    { "question": "N6", "status": "unanswered", "source": null, "date": null },
+    { "question": "N7", "status": "unanswered", "source": null, "date": null },
+    { "question": "N8", "status": "unanswered", "source": null, "date": null },
+    { "question": "N9", "status": "unanswered", "source": null, "date": null }
+  ]
+}

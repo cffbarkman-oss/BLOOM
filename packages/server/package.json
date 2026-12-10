@@ -1,0 +1,56 @@
+{
+  "name": "@bark/server",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "HTTP server implementing the @bark/api read routes over the file store.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "sql"
+  ],
+  "dependencies": {
+    "@bark/i18n": "0.1.0",
+    "@bark/api": "0.1.0",
+    "@bark/auth": "0.1.0",
+    "@bark/chart": "0.1.0",
+    "@bark/community": "0.1.0",
+    "@bark/execution": "0.1.0",
+    "@bark/labels": "0.1.0",
+    "@bark/market-intel": "0.1.0",
+    "@bark/pnl": "0.1.0",
+    "@bark/runner": "0.1.0",
+    "@bark/stream": "0.1.0",
+    "@bark/telemetry": "0.1.0",
+    "@bark/tokenpage": "0.1.0",
+    "@bark/frontier": "0.1.0",
+    "@bark/messaging": "0.1.0",
+    "@bark/notify": "0.1.0",
+    "@bark/search": "0.1.0",
+    "@bark/wallet-tracking": "0.1.0",
+    "@bark/compliance": "0.1.0",
+    "@bark/webhooks": "0.1.0",
+    "@bark/alerts": "0.1.0",
+    "@bark/paper": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/project": "0.1.0",
+    "@bark/projection": "0.1.0",
+    "@bark/lifecycle": "0.1.0",
+    "@bark/ledger": "0.1.0",
+    "@bark/quote": "0.1.0",
+    "@bark/market": "0.1.0",
+    "@bark/evidence": "0.1.0"
+  }
+}

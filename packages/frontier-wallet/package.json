@@ -1,0 +1,25 @@
+{
+  "name": "@bark/frontier-wallet",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Scoped external-wallet session and exact signing qualification for F9.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/solana": "0.1.0",
+    "@bark/server": "0.1.0",
+    "@bark/frontier-compliance": "0.1.0"
+  },
+  "private": true
+}

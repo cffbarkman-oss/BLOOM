@@ -1,0 +1,119 @@
+{
+  "address": "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj",
+  "metadata": {
+    "name": "raydium_launchpad",
+    "version": "0.2.0",
+    "spec": "0.1.0"
+  },
+  "release": "2026-09-09",
+  "instructions": [
+    {
+      "name": "migrate_to_cpswap",
+      "discriminator": [
+        136,
+        92,
+        200,
+        103,
+        28,
+        218,
+        144,
+        140
+      ],
+      "accounts": [
+        {
+          "name": "payer"
+        },
+        {
+          "name": "base_mint"
+        },
+        {
+          "name": "quote_mint"
+        },
+        {
+          "name": "platform_config"
+        },
+        {
+          "name": "cpswap_program",
+          "address": "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C"
+        },
+        {
+          "name": "cpswap_pool"
+        },
+        {
+          "name": "cpswap_authority"
+        },
+        {
+          "name": "cpswap_lp_mint"
+        },
+        {
+          "name": "cpswap_base_vault"
+        },
+        {
+          "name": "cpswap_quote_vault"
+        },
+        {
+          "name": "cpswap_config"
+        },
+        {
+          "name": "cpswap_create_pool_fee"
+        },
+        {
+          "name": "cpswap_observation"
+        },
+        {
+          "name": "lock_program",
+          "address": "LockrWmn6K5twhz3y9w1dQERbmgSaRkfnTeTKbpofwE"
+        },
+        {
+          "name": "lock_authority"
+        },
+        {
+          "name": "lock_lp_vault"
+        },
+        {
+          "name": "authority"
+        },
+        {
+          "name": "pool_state"
+        },
+        {
+          "name": "global_config"
+        },
+        {
+          "name": "base_vault"
+        },
+        {
+          "name": "quote_vault"
+        },
+        {
+          "name": "pool_lp_token"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_program_2022",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "rent_program",
+          "address": "SysvarRent111111111111111111111111111111111"
+        },
+        {
+          "name": "metadata_program",
+          "address": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+        }
+      ],
+      "args": []
+    }
+  ]
+}

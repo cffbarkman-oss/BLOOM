@@ -1,0 +1,25 @@
+token 8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump
+
+  store      fixture://store
+  trades     3
+  window     120s between first and last trade
+  quote mint synthetic-quote (precision 6)
+  last price 0.0000360000
+  phase      curve (from the supplied launch config)
+  risks      2 supplied by file (not fetched):
+             [high] mint-authority: the mint authority can still print tokens
+             [medium] thin-liquidity: liquidity is thin enough to move the price sharply
+  holders    top 10 hold 66.0% of supply, HHI 0.212 (from the supplied file)
+
+  not shown  identity, authenticity (need config, not inferred)
+
+token chart 8KWea9MNs6rzsTa1DczecKfEYtTBDx5S12H3jEbXpump
+
+  store      fixture://store
+  candles    3
+  quote mint synthetic-quote (precision 6)
+  close      0.0000310000 -> 0.0000360000 (16.1% over this window)
+  range      0.0000310000 .. 0.0000380000
+
+  chart only: identity comes from config, not from here
+  the percentage describes the stored window, not the token's life

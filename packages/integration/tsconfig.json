@@ -1,0 +1,128 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildInfo"
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../solana"
+    },
+    {
+      "path": "../stream"
+    },
+    {
+      "path": "../chart"
+    },
+    {
+      "path": "../tokenpage"
+    },
+    {
+      "path": "../indexer"
+    },
+    {
+      "path": "../runner"
+    },
+    {
+      "path": "../rpc"
+    },
+    {
+      "path": "../orders"
+    },
+    {
+      "path": "../pnl"
+    },
+    {
+      "path": "../labels"
+    },
+    {
+      "path": "../authenticity"
+    },
+    {
+      "path": "../txbuilder"
+    },
+    {
+      "path": "../venues"
+    },
+    {
+      "path": "../bags"
+    },
+    {
+      "path": "../market-intel"
+    },
+    {
+      "path": "../pumpfun"
+    },
+    {
+      "path": "../pumpswap"
+    },
+    {
+      "path": "../api"
+    },
+    {
+      "path": "../auth"
+    },
+    {
+      "path": "../community"
+    },
+    {
+      "path": "../ledger"
+    },
+    {
+      "path": "../lifecycle"
+    },
+    {
+      "path": "../market"
+    },
+    {
+      "path": "../project"
+    },
+    {
+      "path": "../projection"
+    },
+    {
+      "path": "../quote"
+    },
+    {
+      "path": "../server"
+    },
+    {
+      "path": "../support"
+    },
+    {
+      "path": "../api-client"
+    },
+    {
+      "path": "../messaging"
+    },
+    {
+      "path": "../paper"
+    },
+    {
+      "path": "../evidence"
+    },
+    {
+      "path": "../notify"
+    },
+    {
+      "path": "../search"
+    },
+    {
+      "path": "../wallet-tracking"
+    },
+    {
+      "path": "../compliance"
+    },
+    {
+      "path": "../webhooks"
+    },
+    {
+      "path": "../alerts"
+    }
+  ]
+}

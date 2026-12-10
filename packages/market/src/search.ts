@@ -1,0 +1,232 @@
+import { requireReconCompliance } from "@bark/compliance";
+import { isDeepStrictEqual } from "node:util";
+import type { Evidence } from "@bark/evidence";
+import type { CanonicalTokenId, ProjectId, Repository } from "@bark/project";
+import type { MarketSnapshot } from "@bark/venues";
+import { assertEvidence, marketCopy } from "./data.js";
+
+export const MARKET_SORTS = ["recency", "volume", "holders", "graduationProgress"] as const;
+export type MarketSort = typeof MARKET_SORTS[number];
+
+export interface RankingInputs {
+  /** Last observed activity, Unix seconds. */
+  readonly recency: Evidence<number>;
+  /** Source-reported trailing 24h USD volume (display units, not chain base units). */
+  readonly volume: Evidence<NonNullable<MarketSnapshot["volume24hUsd"]>>;
+  /** Owner count from a provider with a disclosed population, never top account count. */
+  readonly holders: Evidence<number>;
+  /** Source-reported graduation progress, basis points. No curve computation. */
+  readonly graduationProgress: Evidence<number>;
+}
+
+export interface SearchDocument {
+  readonly id: ProjectId;
+  readonly name: Evidence<string>;
+  readonly symbol: Evidence<string>;
+  readonly address: Evidence<CanonicalTokenId>;
+  readonly rankingInputs: RankingInputs;
+}
+
+/** Derived cache only. The host supplies a stable id scoped to its data
+ * source and commitment; a snapshot does not grant listing admission. */
+export interface SearchIndexSnapshot {
+  readonly id: string;
+  readonly documents: readonly SearchDocument[];
+}
+export type SearchMatch = "exact-address" | "prefix" | "approximate-prefix" | "browse";
+export interface SearchHit extends SearchDocument { readonly match: SearchMatch }
+export interface SearchResult {
+  readonly query: string;
+  readonly sort: MarketSort;
+  readonly ordering: readonly ["exact-address", "selected-data-desc", "prefix", "approximate-prefix", "project-id-asc"];
+  readonly rankingInputs: readonly MarketSort[];
+  readonly total: number;
+  readonly results: readonly SearchHit[];
+}
+
+const compareText = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
+const normalize = (text: string): string => text.normalize("NFKC").trim().toLowerCase();
+const nonempty = (text: string): boolean => typeof text === "string" && text.trim() !== "";
+const nonnegative = (value: number): boolean => Number.isFinite(value) && value >= 0;
+const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
+const observed = <T>(entry: Evidence<T>): T | null => entry.state === "observed" ? entry.value : null;
+
+/** Canonical plain data gives the same snapshot bytes for equivalent input
+ * ordering (including nested object properties). The named rank inputs above
+ * are exhaustive; additional placement metadata cannot escape via evidence. */
+function searchCopy<T>(value: T): T {
+  const canonical = (item: unknown): unknown => {
+    // Match the project repository's canonical numeric domain in both the
+    // standalone index and its durable checkpoint.
+    if (Object.is(item, -0)) throw new TypeError("Invalid search numeric representation");
+    if (Array.isArray(item)) return item.map(canonical);
+    if (item === null || typeof item !== "object") return item;
+    return Object.fromEntries(Object.entries(item).sort(([a], [b]) => compareText(a, b))
+      .map(([key, child]) => [key, canonical(child)]));
+  };
+  return canonical(marketCopy(value)) as T;
+}
+
+/** Keep declared evidence fields, not arbitrary provider extensions. Model
+ * card information is retained as supplied by the evidence layer. */
+function rankEvidence<T>(
+  entry: Evidence<T>, valid: (value: T) => boolean, project: (value: T) => T = value => value,
+): Evidence<T> {
+  assertEvidence(entry, valid);
+  const { kind, source, method, observedAt, coverage, confidence, modelCard } = entry;
+  if (kind !== "fact" && kind !== "interpretation" && kind !== "risk" ||
+      source !== null && !nonempty(source) || !nonempty(method) ||
+      observedAt !== null && !nonnegative(observedAt) ||
+      modelCard !== null && (typeof modelCard !== "object" || Array.isArray(modelCard)))
+    throw new TypeError("Invalid search evidence metadata");
+  if (confidence !== null &&
+      !(confidence?.basis === "source-reported" && nonnegative(confidence.score) && confidence.score <= 1) &&
+      !(confidence?.basis === "heuristic" && ["low", "medium", "high"].includes(confidence.level)))
+    throw new TypeError("Invalid search confidence");
+  const base = {
+    kind, source, method, observedAt,
+    coverage: { examined: coverage.examined, total: coverage.total },
+    confidence: confidence === null ? null : confidence.basis === "source-reported"
+      ? { basis: confidence.basis, score: confidence.score } : { basis: confidence.basis, level: confidence.level },
+    modelCard,
+  };
+  return entry.state === "observed"
+    ? { ...base, state: "observed", value: project(entry.value) }
+    : { ...base, state: entry.state, value: null };
+}
+
+function oneEdit(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length === b.length && a[i] === b[j + 1] && a[i + 1] === b[j]) {
+      i += 2; j += 2; continue;
+    }
+    if (a.length >= b.length) i++;
+    if (b.length >= a.length) j++;
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+
+/** Bounded prefix matching, no dictionary, language-specific collation, or provider ranking. */
+function approximatePrefix(query: string, field: string): boolean {
+  return query.length >= 3 && [query.length - 1, query.length, query.length + 1]
+    .some(length => length <= field.length && oneEdit(query, field.slice(0, length)));
+}
+
+function match(document: SearchDocument, query: string): SearchMatch | null {
+  if (!query) return "browse";
+  const address = observed(document.address)?.address;
+  if (address === query) return "exact-address"; // case-sensitive chain address
+  const text = [document.id, observed(document.name), observed(document.symbol)]
+    .filter((value): value is string => value !== null).map(normalize);
+  const q = normalize(query);
+  if (address?.startsWith(query) || text.some(field => field.startsWith(q))) return "prefix";
+  if ((address !== undefined && approximatePrefix(query, address)) || text.some(field => approximatePrefix(q, field)))
+    return "approximate-prefix";
+  return null;
+}
+
+const MATCH_ORDER: Record<SearchMatch, number> = { "exact-address": 0, prefix: 1, "approximate-prefix": 2, browse: 3 };
+
+function compareMetric(a: Evidence<number>, b: Evidence<number>): number {
+  const left = observed(a), right = observed(b);
+  if (left === null) return right === null ? 0 : 1;
+  if (right === null) return -1;
+  return left > right ? -1 : left < right ? 1 : 0;
+}
+
+/** Detached snapshot, one record per project. Only the listed documents supplied by
+ * the caller are indexed; listing filtering is performed before constructing it.
+ */
+export class MarketSearchIndex {
+  private readonly documents: readonly SearchDocument[];
+
+  constructor(documents: readonly SearchDocument[]) {
+    if (!Array.isArray(documents)) throw new TypeError("Search documents require an array");
+    if (documents.length > 0) requireReconCompliance("promotion");
+    const ids = new Set<ProjectId>();
+    this.documents = Array.from(documents, ({ id, name, symbol, address, rankingInputs }: SearchDocument) => {
+      if (!nonempty(id) || ids.has(id)) throw new TypeError("Invalid or duplicate project id");
+      ids.add(id);
+      const { recency, volume, holders, graduationProgress } = rankingInputs;
+      return searchCopy({
+        id,
+        name: rankEvidence(name, nonempty),
+        symbol: rankEvidence(symbol, nonempty),
+        address: rankEvidence(address, value => nonempty(value?.chain) && nonempty(value?.address),
+          ({ chain, address }) => ({ chain, address })),
+        rankingInputs: {
+          recency: rankEvidence(recency, nonnegative),
+          volume: rankEvidence(volume, nonnegative),
+          holders: rankEvidence(holders, count),
+          graduationProgress: rankEvidence(graduationProgress, value => count(value) && value <= 10_000),
+        },
+      });
+    }).sort((a, b) => compareText(a.id, b.id));
+  }
+
+  snapshot(id: string): SearchIndexSnapshot {
+    if (this.documents.length > 0) requireReconCompliance("promotion");
+    if (!nonempty(id)) throw new TypeError("Missing search snapshot id");
+    return marketCopy({ id, documents: this.documents });
+  }
+
+  search(query: string, sort: MarketSort = "recency", limit = 50): SearchResult {
+    const q = query.trim();
+    if (q.length > 128 || !MARKET_SORTS.includes(sort) || !Number.isSafeInteger(limit) || limit < 1 || limit > 200)
+      throw new TypeError("Invalid search parameters");
+    // An old listed index in memory is subject to current approval on every
+    // read. Unlike cross-entity factual search, this contract is all publication.
+    requireReconCompliance("promotion");
+    const matches = this.documents.flatMap(document => {
+      const matched = match(document, q);
+      return matched === null ? [] : [{ ...document, match: matched }];
+    }).sort((a, b) => Number(b.match === "exact-address") - Number(a.match === "exact-address")
+      || compareMetric(a.rankingInputs[sort], b.rankingInputs[sort])
+      || MATCH_ORDER[a.match] - MATCH_ORDER[b.match] || compareText(a.id, b.id));
+    return marketCopy({
+      query: q, sort,
+      ordering: ["exact-address", "selected-data-desc", "prefix", "approximate-prefix", "project-id-asc"],
+      rankingInputs: MARKET_SORTS,
+      total: matches.length, results: matches.slice(0, limit),
+    });
+  }
+}
+
+/** Local append-only search checkpoint, using the same detached repository
+ * contract as listing metadata (memory or file). TODO(Q08): no cross-store
+ * atomicity or production datastore. Rebuild from currently listed facts;
+ * never use a retained checkpoint to establish a listing or projection. */
+export class MarketSearchStore {
+  constructor(private readonly repository: Repository<SearchIndexSnapshot>, readonly id: string) {
+    if (!nonempty(id)) throw new TypeError("Missing search snapshot id");
+  }
+
+  private restore(snapshot: SearchIndexSnapshot): MarketSearchIndex {
+    const index = new MarketSearchIndex(snapshot.documents);
+    if (!isDeepStrictEqual(index.snapshot(this.id), snapshot)) throw new TypeError("Invalid search snapshot");
+    return index;
+  }
+
+  get(): MarketSearchIndex | null {
+    requireReconCompliance("promotion");
+    const previous = this.repository.get(this.id);
+    return previous === undefined ? null : this.restore(previous.value);
+  }
+
+  rebuild(documents: readonly SearchDocument[]): MarketSearchIndex {
+    requireReconCompliance("promotion");
+    const index = new MarketSearchIndex(documents);
+    const snapshot = index.snapshot(this.id);
+    const previous = this.repository.get(this.id);
+    if (previous !== undefined) {
+      this.restore(previous.value);
+      if (isDeepStrictEqual(previous.value, snapshot)) return index;
+    }
+    this.repository.append(snapshot, previous?.version ?? 0);
+    return index;
+  }
+}

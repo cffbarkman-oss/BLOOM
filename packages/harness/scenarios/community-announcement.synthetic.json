@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "id": "community-announcement",
+  "name": "SYNTHETIC Community announcement replay and scope",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "community-announcement",
+      "expected": {
+        "sameRecord": true,
+        "recordCount": 1,
+        "attribution": "creator-statement",
+        "nonCreatorRejected": true
+      }
+    }
+  ]
+}

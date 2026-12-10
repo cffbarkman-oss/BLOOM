@@ -1,0 +1,79 @@
+[
+  {
+    "id": "G1",
+    "status": "open",
+    "definition": "Integration, green CI and F17 disposition",
+    "signers": "T3 and Charlie",
+    "evidence": "wave2-14 handoff and CI (docs/handoff, wave2-14 and wave2-16)"
+  },
+  {
+    "id": "G2",
+    "status": "open",
+    "definition": "Curve invariants and independent arithmetic oracle",
+    "signers": "Independent F1 reviewer",
+    "evidence": "F1 qualification report (docs/handoff, A02)"
+  },
+  {
+    "id": "G3",
+    "status": "open",
+    "definition": "Fee waterfall and consent",
+    "signers": "Independent F3 reviewer",
+    "evidence": "F3 oracle and replay report (docs/handoff, A03)"
+  },
+  {
+    "id": "G4",
+    "status": "open",
+    "definition": "Reconciliation and lifecycle guards",
+    "signers": "Independent F4 reviewer",
+    "evidence": "F4 model and guard report (docs/handoff, A04)"
+  },
+  {
+    "id": "G5",
+    "status": "open",
+    "definition": "Claims, backing and accounting",
+    "signers": "Independent accounting reviewer",
+    "evidence": "F5 accounting audit (docs/handoff, A05)"
+  },
+  {
+    "id": "G6",
+    "status": "open",
+    "definition": "API, projection, ingest and frontier security boundaries",
+    "signers": "Independent F13 reviewer and Charlie for assumptions",
+    "evidence": "F13 findings and A01 handoff (docs/handoff, A01 and A21)"
+  },
+  {
+    "id": "G7",
+    "status": "open",
+    "definition": "Localnet create, trade, graduate and protected principal",
+    "signers": "Frontier reviewer and external F7 reviewer",
+    "evidence": "F2/F6/F7/F8 execution evidence (docs/handoff, A08–A10 and A12–A13)"
+  },
+  {
+    "id": "G8",
+    "status": "open",
+    "definition": "Funded-use security review and F16 closure",
+    "signers": "Frontier and external reviewers and Charlie",
+    "evidence": "F7/F9/F10 audits, F11 evidence and F16 dispositions (docs/handoff, A06–A07, A11–A12 and A14–A15)"
+  },
+  {
+    "id": "G9",
+    "status": "open",
+    "definition": "UI accessibility and disclosure",
+    "signers": "Independent frontier UI reviewer",
+    "evidence": "F12 journey and accessibility review (docs/handoff, A18–A20)"
+  },
+  {
+    "id": "G10",
+    "status": "open",
+    "definition": "Release eligibility and compliance",
+    "signers": "Charlie and counsel",
+    "evidence": "F14 counsel decision and F12 release review (docs/handoff, A16 and A18–A20)"
+  },
+  {
+    "id": "G11",
+    "status": "open",
+    "definition": "Final release authorization",
+    "signers": "Charlie",
+    "evidence": "F13 final dispositions and release record (docs/handoff, A17 and A21)"
+  }
+]

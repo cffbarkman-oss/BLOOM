@@ -1,0 +1,741 @@
+{
+  "screen": "R2-02",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "partial",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "project": {
+      "id": "synthetic-project",
+      "name": {
+        "kind": "fact",
+        "state": "observed",
+        "value": "Synthetic Token",
+        "source": "synthetic-fixture",
+        "observedAt": 1700000000,
+        "method": "synthetic.measurement",
+        "coverage": {
+          "examined": 1,
+          "total": null
+        },
+        "confidence": {
+          "basis": "source-reported",
+          "score": 0.65
+        },
+        "modelCard": null
+      },
+      "symbol": {
+        "kind": "fact",
+        "state": "observed",
+        "value": "SYN",
+        "source": "synthetic-fixture",
+        "observedAt": 1700000000,
+        "method": "synthetic.measurement",
+        "coverage": {
+          "examined": 1,
+          "total": null
+        },
+        "confidence": {
+          "basis": "source-reported",
+          "score": 0.65
+        },
+        "modelCard": null
+      },
+      "address": {
+        "kind": "fact",
+        "state": "observed",
+        "value": {
+          "chain": "solana-localnet",
+          "address": "synthetic-token"
+        },
+        "source": "synthetic-fixture",
+        "observedAt": 1700000000,
+        "method": "synthetic.measurement",
+        "coverage": {
+          "examined": 1,
+          "total": null
+        },
+        "confidence": {
+          "basis": "source-reported",
+          "score": 0.65
+        },
+        "modelCard": null
+      },
+      "rankingInputs": {
+        "recency": {
+          "kind": "fact",
+          "state": "observed",
+          "value": 1700000000,
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        },
+        "volume": {
+          "kind": "fact",
+          "state": "unknown",
+          "value": null,
+          "source": null,
+          "observedAt": null,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": null,
+            "total": null
+          },
+          "confidence": null,
+          "modelCard": null
+        },
+        "holders": {
+          "kind": "fact",
+          "state": "observed",
+          "value": 0,
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        },
+        "graduationProgress": {
+          "kind": "fact",
+          "state": "observed",
+          "value": 0,
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        }
+      },
+      "listing": {
+        "kind": "fact",
+        "state": "observed",
+        "value": {
+          "status": "listed",
+          "admission": {
+            "state": "admitted",
+            "reason": "bark-origin-observed",
+            "evidenceReferences": [
+              {
+                "id": "synthetic-reference",
+                "source": "synthetic-fixture",
+                "observedAt": "2023-11-14T22:13:20.000Z"
+              }
+            ]
+          },
+          "originState": "observed",
+          "delistReason": null,
+          "history": [
+            {
+              "action": "admission",
+              "at": "2023-11-14T22:13:20.000Z",
+              "reason": "bark-origin-observed",
+              "status": "listed"
+            }
+          ]
+        },
+        "source": "synthetic-fixture",
+        "observedAt": 1700000000,
+        "method": "market.listing",
+        "coverage": {
+          "examined": 1,
+          "total": null
+        },
+        "confidence": {
+          "basis": "source-reported",
+          "score": 0.65
+        },
+        "modelCard": null
+      },
+      "commitment": "confirmed",
+      "stage": {
+        "kind": "fact",
+        "state": "observed",
+        "value": "published",
+        "source": "synthetic-fixture",
+        "observedAt": 1700000000,
+        "method": "synthetic.measurement",
+        "coverage": {
+          "examined": 1,
+          "total": null
+        },
+        "confidence": {
+          "basis": "source-reported",
+          "score": 0.65
+        },
+        "modelCard": null
+      },
+      "group": "new",
+      "streamCoverage": {
+        "kind": "fact",
+        "state": "unknown",
+        "value": null,
+        "source": null,
+        "observedAt": null,
+        "method": "synthetic.measurement",
+        "coverage": {
+          "examined": null,
+          "total": null
+        },
+        "confidence": null,
+        "modelCard": null
+      },
+      "projectionAge": {
+        "observedAt": 1700000000,
+        "asOf": 1700000060,
+        "ageSeconds": 60,
+        "freshness": "unknown",
+        "limitSeconds": null
+      },
+      "fieldAges": {
+        "name": {
+          "observedAt": 1700000000,
+          "asOf": 1700000060,
+          "ageSeconds": 60,
+          "freshness": "unknown",
+          "limitSeconds": null
+        },
+        "symbol": {
+          "observedAt": 1700000000,
+          "asOf": 1700000060,
+          "ageSeconds": 60,
+          "freshness": "unknown",
+          "limitSeconds": null
+        },
+        "address": {
+          "observedAt": 1700000000,
+          "asOf": 1700000060,
+          "ageSeconds": 60,
+          "freshness": "unknown",
+          "limitSeconds": null
+        },
+        "stage": {
+          "observedAt": 1700000000,
+          "asOf": 1700000060,
+          "ageSeconds": 60,
+          "freshness": "unknown",
+          "limitSeconds": null
+        },
+        "rankingInputs": {
+          "recency": {
+            "observedAt": 1700000000,
+            "asOf": 1700000060,
+            "ageSeconds": 60,
+            "freshness": "unknown",
+            "limitSeconds": null
+          },
+          "volume": {
+            "observedAt": null,
+            "asOf": null,
+            "ageSeconds": null,
+            "freshness": "unknown",
+            "limitSeconds": null
+          },
+          "holders": {
+            "observedAt": 1700000000,
+            "asOf": 1700000060,
+            "ageSeconds": 60,
+            "freshness": "unknown",
+            "limitSeconds": null
+          },
+          "graduationProgress": {
+            "observedAt": 1700000000,
+            "asOf": 1700000060,
+            "ageSeconds": 60,
+            "freshness": "unknown",
+            "limitSeconds": null
+          }
+        }
+      }
+    },
+    "priceUsd": {
+      "kind": "fact",
+      "state": "observed",
+      "value": 0.125,
+      "source": "synthetic-fixture",
+      "observedAt": 1700000000,
+      "method": "synthetic.measurement",
+      "coverage": {
+        "examined": 1,
+        "total": null
+      },
+      "confidence": {
+        "basis": "source-reported",
+        "score": 0.65
+      },
+      "modelCard": null
+    },
+    "liquidityUsd": {
+      "kind": "fact",
+      "state": "unknown",
+      "value": null,
+      "source": null,
+      "observedAt": null,
+      "method": "synthetic.measurement",
+      "coverage": {
+        "examined": null,
+        "total": null
+      },
+      "confidence": null,
+      "modelCard": null
+    },
+    "chart": {
+      "kind": "fact",
+      "state": "observed",
+      "value": {
+        "interval": "1m",
+        "candles": [
+          {
+            "time": 1700000000,
+            "open": 0.1,
+            "high": 0.125,
+            "low": 0.1,
+            "close": 0.125,
+            "trades": 2,
+            "quoteMint": null,
+            "quoteDecimals": null
+          }
+        ],
+        "markers": [
+          {
+            "time": 1700000000,
+            "kind": "launch",
+            "label": "Recorded launch"
+          }
+        ]
+      },
+      "source": "synthetic-fixture",
+      "observedAt": 1700000000,
+      "method": "synthetic.measurement",
+      "coverage": {
+        "examined": 1,
+        "total": null
+      },
+      "confidence": {
+        "basis": "source-reported",
+        "score": 0.65
+      },
+      "modelCard": null
+    },
+    "history": {
+      "kind": "fact",
+      "state": "observed",
+      "value": [
+        {
+          "kind": "fact",
+          "state": "observed",
+          "value": {
+            "id": "synthetic-event",
+            "blockTime": 1700000000,
+            "price": {
+              "kind": "fact",
+              "state": "unknown",
+              "value": null,
+              "source": null,
+              "observedAt": null,
+              "method": "synthetic.measurement",
+              "coverage": {
+                "examined": null,
+                "total": null
+              },
+              "confidence": null,
+              "modelCard": null
+            },
+            "side": {
+              "kind": "fact",
+              "state": "observed",
+              "value": "buy",
+              "source": "synthetic-fixture",
+              "observedAt": 1700000000,
+              "method": "synthetic.measurement",
+              "coverage": {
+                "examined": 1,
+                "total": null
+              },
+              "confidence": {
+                "basis": "source-reported",
+                "score": 0.65
+              },
+              "modelCard": null
+            },
+            "pool": {
+              "kind": "fact",
+              "state": "unknown",
+              "value": null,
+              "source": null,
+              "observedAt": null,
+              "method": "synthetic.measurement",
+              "coverage": {
+                "examined": null,
+                "total": null
+              },
+              "confidence": null,
+              "modelCard": null
+            }
+          },
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        }
+      ],
+      "source": "synthetic-fixture",
+      "observedAt": 1700000000,
+      "method": "synthetic.measurement",
+      "coverage": {
+        "examined": 1,
+        "total": null
+      },
+      "confidence": {
+        "basis": "source-reported",
+        "score": 0.65
+      },
+      "modelCard": null
+    },
+    "fieldAges": {
+      "priceUsd": {
+        "observedAt": 1700000000,
+        "asOf": 1700000060,
+        "ageSeconds": 60,
+        "freshness": "unknown",
+        "limitSeconds": null
+      },
+      "liquidityUsd": {
+        "observedAt": null,
+        "asOf": null,
+        "ageSeconds": null,
+        "freshness": "unknown",
+        "limitSeconds": null
+      },
+      "chart": {
+        "observedAt": 1700000000,
+        "asOf": 1700000060,
+        "ageSeconds": 60,
+        "freshness": "unknown",
+        "limitSeconds": null
+      },
+      "history": {
+        "observedAt": 1700000000,
+        "asOf": 1700000060,
+        "ageSeconds": 60,
+        "freshness": "unknown",
+        "limitSeconds": null
+      }
+    },
+    "chartAndAmounts": {
+      "status": "unavailable",
+      "reason": "unqualified series, window and denomination mapping; no computed volume or trade amounts"
+    },
+    "priceMeaning": "indicative-only",
+    "disclosureRegions": [
+      "identity",
+      "warnings",
+      "authority",
+      "fees"
+    ],
+    "warnings": {
+      "status": "unavailable",
+      "reason": "qualified project warning observations not supplied"
+    },
+    "authority": {
+      "status": "unavailable",
+      "reason": "qualified authority observations not supplied"
+    },
+    "preview": {
+      "label": "non-binding",
+      "state": "observed",
+      "data": {
+        "kind": "route-quote-preview",
+        "request": {
+          "inputMint": "synthetic-other",
+          "outputMint": "synthetic-token",
+          "amount": "9007199254740993123",
+          "network": "simulation"
+        },
+        "state": "observed",
+        "coverage": {
+          "examined": null,
+          "total": null
+        },
+        "quote": {
+          "inAmount": {
+            "kind": "fact",
+            "state": "observed",
+            "value": "9007199254740993123",
+            "source": "synthetic-fixture",
+            "observedAt": 1700000000,
+            "method": "venue.route-quote.inAmount",
+            "coverage": {
+              "examined": 1,
+              "total": null
+            },
+            "confidence": {
+              "basis": "source-reported",
+              "score": 0.65
+            },
+            "modelCard": null
+          },
+          "outAmount": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.outAmount",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "otherAmountThreshold": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.otherAmountThreshold",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "slippageBps": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.slippageBps",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "priceImpactPct": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.priceImpactPct",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "swapUsdValue": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.swapUsdValue",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "contextSlot": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.contextSlot",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "timeTaken": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.timeTaken",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "routePlan": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.routePlan",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          }
+        },
+        "fees": {
+          "feeBps": {
+            "kind": "fact",
+            "state": "observed",
+            "value": 0,
+            "source": "synthetic-fixture",
+            "observedAt": 1700000000,
+            "method": "venue.route-quote.feeBps",
+            "coverage": {
+              "examined": 1,
+              "total": null
+            },
+            "confidence": {
+              "basis": "source-reported",
+              "score": 0.65
+            },
+            "modelCard": null
+          },
+          "feeMint": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.feeMint",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "signatureFeeLamports": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.signatureFeeLamports",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "prioritizationFeeLamports": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.prioritizationFeeLamports",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "rentFeeLamports": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.rentFeeLamports",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          }
+        },
+        "expiry": {
+          "expiresAt": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.expiresAt",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "lastValidBlockHeight": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "venue.route-quote.lastValidBlockHeight",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          }
+        }
+      },
+      "validity": {
+        "status": "unavailable",
+        "reason": "qualified provider expiry and block-height validity not established"
+      }
+    },
+    "executableQuote": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "execution": {
+      "status": "frontier-pending",
+      "item": "F6"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@bark/community",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Offline project community, private-by-default social profiles and posts, and auditable moderation.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "sql",
+    "migrations"
+  ],
+  "dependencies": {
+    "@bark/compliance": "0.1.0",
+    "@bark/project": "0.1.0",
+    "@bark/api": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/auth": "0.1.0",
+    "@bark/stream": "0.1.0"
+  }
+}

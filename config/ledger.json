@@ -1,0 +1,15 @@
+{
+  "status": "PREFERRED planning values, not final",
+  "holderPeriodHours": 24,
+  "splitChangeNoticeDays": 7,
+  "charityReplacementDays": 30,
+  "claimThresholdUsdCents": 500,
+  "claimChargeCapBps": 200,
+  "boostCap": {
+    "kind": "lesser-of",
+    "usdCents": 100000,
+    "eligibleProgrammeFundsBps": 500,
+    "scope": "per-project",
+    "windowDays": 30
+  }
+}

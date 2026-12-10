@@ -1,0 +1,26 @@
+{
+  "name": "@bark/frontier-solana",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Read-only Raydium instruction-data fixtures for F6 qualification.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/projection": "0.1.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@bark/txbuilder": "0.1.0"
+  }
+}

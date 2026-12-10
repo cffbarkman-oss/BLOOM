@@ -1,0 +1,4 @@
+{
+  "synthetic": true, "profile": "test", "provisional": true, "version": "synthetic-v1",
+  "rates": { "service": "60", "creator": "3", "restrictedSupport": "5", "venueOrLp": "12" }
+}

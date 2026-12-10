@@ -1,0 +1,77 @@
+{
+  "synthetic": true,
+  "queues": [
+    {
+      "queueId": "wallet-review",
+      "cases": []
+    },
+    {
+      "queueId": "fees-review",
+      "cases": []
+    },
+    {
+      "queueId": "claims-review",
+      "cases": []
+    },
+    {
+      "queueId": "account-review",
+      "cases": []
+    },
+    {
+      "queueId": "abuse-review",
+      "cases": []
+    },
+    {
+      "queueId": "language-review",
+      "cases": [
+        {
+          "synthetic": true,
+          "caseId": "synthetic-support-case",
+          "category": "fees",
+          "language": "en",
+          "version": 2,
+          "assignment": {
+            "state": "assigned",
+            "queueId": "language-review"
+          },
+          "history": [
+            {
+              "synthetic": true,
+              "caseId": "synthetic-support-case",
+              "version": 1,
+              "kind": "routed",
+              "actorId": "synthetic-support-reviewer",
+              "at": "2026-01-01T00:00:00.000Z",
+              "category": "fees",
+              "language": "en",
+              "assignment": {
+                "state": "assigned",
+                "queueId": "fees-review"
+              },
+              "previous": null
+            },
+            {
+              "synthetic": true,
+              "caseId": "synthetic-support-case",
+              "version": 2,
+              "kind": "reassigned",
+              "actorId": "synthetic-support-reviewer",
+              "at": "2026-01-01T00:00:00.000Z",
+              "category": "fees",
+              "language": "en",
+              "assignment": {
+                "state": "assigned",
+                "queueId": "language-review"
+              },
+              "previous": {
+                "state": "assigned",
+                "queueId": "fees-review"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unassigned": []
+}

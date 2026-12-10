@@ -1,0 +1,33 @@
+{
+  "name": "@bark/frontier-compliance",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Scoped terms acceptance and retention review for synthetic F14 qualification.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./hooks": {
+      "types": "./dist/src/hooks.d.ts",
+      "default": "./dist/src/hooks.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/compliance": "0.1.0",
+    "@bark/community": "0.1.0",
+    "@bark/market": "0.1.0"
+  },
+  "private": true
+}

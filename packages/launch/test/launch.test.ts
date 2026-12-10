@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  BOUNDS,
+  LAMPORTS_PER_SOL,
+  assertLaunchConfig,
+  validateLaunchConfig,
+  type LaunchConfig,
+} from "../src/config.js";
+import { feeAtPeriod, isMonotonic, scheduleTable } from "../src/fee-schedule.js";
+import { assertSplitBalances, splitFee, totalPlatformFeeBps } from "../src/fees.js";
+
+function config(overrides: Partial<LaunchConfig> = {}): LaunchConfig {
+  return {
+    totalSupply: 1_000_000_000n * 1_000_000n,
+    onCurveBps: 6_500,
+    targetLamports: 85n * LAMPORTS_PER_SOL,
+    protocolFeeBps: 95,
+    creatorFeeBps: 30,
+    referralFeeBps: 10,
+    feeSchedule: { mode: "linear", cliffBps: 500, floorBps: 100, periods: 10 },
+    migration: "cpmm",
+    ...overrides,
+  };
+}
+
+process.env.BARK_FRONTIER_PROFILE = "test";
+
+test("a sane configuration validates", () => {
+  assert.deepEqual(validateLaunchConfig(config()), []);
+});
+
+test("bounds reject the configurations that make a launch unfair", () => {
+  assert.equal(validateLaunchConfig(config({ totalSupply: 0n }))[0]?.code, "supply-zero");
+  assert.equal(validateLaunchConfig(config({ onCurveBps: 500 }))[0]?.code, "on-curve-out-of-range");
+  assert.equal(validateLaunchConfig(config({ onCurveBps: 9_500 }))[0]?.code, "on-curve-out-of-range");
+  assert.equal(
+    validateLaunchConfig(config({ targetLamports: 10n * LAMPORTS_PER_SOL }))[0]?.code,
+    "target-too-small",
+  );
+  assert.throws(() => assertLaunchConfig(config({ targetLamports: 1n })), /invalid launch config/);
+});
+
+test("fees cannot exceed the ceiling or go negative", () => {
+  const greedy = config({ protocolFeeBps: 400, creatorFeeBps: 400, referralFeeBps: 400 });
+  assert.ok(validateLaunchConfig(greedy).some((e) => e.code === "fee-bps-sum-too-high"));
+  assert.ok(
+    validateLaunchConfig(config({ referralFeeBps: -1 })).some((e) => e.code === "fee-bps-negative"),
+  );
+});
+
+test("a fixed schedule never moves", () => {
+  const fixed = { mode: "fixed" as const, cliffBps: 300, floorBps: 300, periods: 0 };
+  assert.equal(feeAtPeriod(fixed, 0), 300);
+  assert.equal(feeAtPeriod(fixed, 99), 300);
+  assert.equal(isMonotonic(fixed), true);
+});
+
+test("a linear schedule starts at the cliff and lands exactly on the floor", () => {
+  const linear = { mode: "linear" as const, cliffBps: 500, floorBps: 100, periods: 10 };
+  assert.equal(feeAtPeriod(linear, 0), 500);
+  assert.equal(feeAtPeriod(linear, 10), 100);
+  assert.equal(feeAtPeriod(linear, 11), 100);
+  assert.equal(feeAtPeriod(linear, -3), 500);
+  assert.equal(isMonotonic(linear), true);
+  const table = scheduleTable(linear);
+  assert.equal(table.length, 11);
+  assert.equal(table[5]?.feeBps, 300);
+});
+
+test("an exponential schedule converges on the floor without undershooting", () => {
+  const exp = { mode: "exponential" as const, cliffBps: 500, floorBps: 100, periods: 8 };
+  assert.equal(feeAtPeriod(exp, 0), 500);
+  assert.equal(feeAtPeriod(exp, 8), 100);
+  assert.equal(feeAtPeriod(exp, 50), 100);
+  assert.equal(isMonotonic(exp), true);
+  for (const row of scheduleTable(exp)) {
+    assert.ok(row.feeBps >= 100 && row.feeBps <= 500, "fee out of range at period " + row.period);
+  }
+});
+
+test("an exponential schedule needs a floor to converge on", () => {
+  const exp = config({ feeSchedule: { mode: "exponential", cliffBps: 500, floorBps: 0, periods: 5 } });
+  assert.ok(validateLaunchConfig(exp).some((e) => e.code === "schedule-exponential-needs-floor"));
+});
+
+test("fee splitting is exact for awkward amounts", () => {
+  const cfg = config();
+  for (const gross of [0n, 1n, 7n, 999n, 1_000_003n, 123_456_789n]) {
+    const split = splitFee(gross, cfg);
+    assert.doesNotThrow(() => assertSplitBalances(split));
+    assert.equal(split.protocol + split.creator + split.referral, gross);
+  }
+});
+
+test("rounding dust is assigned to the protocol, never lost", () => {
+  const cfg = config({ protocolFeeBps: 0, creatorFeeBps: 33, referralFeeBps: 33 });
+  const split = splitFee(101n, cfg);
+  assert.equal(split.creator, 0n);
+  assert.equal(split.referral, 0n);
+  assert.equal(split.protocol, 101n);
+  assert.equal(split.dust, 101n);
+});
+
+test("total platform fee is the sum of the three takes", () => {
+  assert.equal(totalPlatformFeeBps(config()), 135);
+  assert.equal(totalPlatformFeeBps(config({ referralFeeBps: 0 })), 125);
+});
+
+test("documented bounds are the ones enforced", () => {
+  assert.equal(BOUNDS.maxTotalFeeBps, 1_000);
+  assert.equal(BOUNDS.minTargetLamports, 24n * LAMPORTS_PER_SOL);
+});
+
+test("AUD-105 refuses non-integral period counts before table expansion", () => {
+  for (const periods of [2.5, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => scheduleTable({ mode: "linear", periods, cliffBps: 10, floorBps: 2 }), /period/);
+  }
+});

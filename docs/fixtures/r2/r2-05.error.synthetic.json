@@ -1,0 +1,59 @@
+{
+  "screen": "R2-05",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "error",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "projectId": "synthetic-project",
+    "announcements": {
+      "state": "unavailable",
+      "value": null,
+      "observedAt": null,
+      "source": null,
+      "coverage": "unknown",
+      "confidence": null
+    },
+    "discussion": {
+      "state": "unavailable",
+      "value": null,
+      "observedAt": null,
+      "source": null,
+      "coverage": "unknown",
+      "confidence": null
+    },
+    "feed": {
+      "state": "unavailable",
+      "value": null,
+      "observedAt": null,
+      "source": null,
+      "coverage": "unknown",
+      "confidence": null
+    },
+    "authorAttribution": {
+      "status": "unavailable",
+      "reason": "no-approved-display-author"
+    },
+    "continuation": {
+      "status": "unavailable",
+      "reason": "no-reviewed-private-cursor-transport"
+    },
+    "freshnessPolicy": {
+      "status": "unavailable",
+      "reason": "no-qualified-freshness-policy"
+    },
+    "posting": {
+      "status": "unavailable",
+      "reason": "no-reviewed-posting-transport"
+    },
+    "report": {
+      "status": "unavailable",
+      "reason": "no-reviewed-report-transport"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  }
+}

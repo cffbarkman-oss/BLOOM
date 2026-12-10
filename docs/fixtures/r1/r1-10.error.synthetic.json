@@ -1,0 +1,47 @@
+{
+  "screen": "R1-10",
+  "mode": "demo",
+  "state": "error",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "snapshot": {
+      "evidence": {
+        "state": "unavailable",
+        "value": null,
+        "source": null,
+        "observedAt": null,
+        "coverage": "unknown"
+      }
+    },
+    "subject": {
+      "status": "unavailable",
+      "reason": "no-reviewed-subject-binding"
+    },
+    "links": {
+      "status": "unavailable",
+      "reason": "no-scoped-reference-resolution"
+    },
+    "responseTarget": {
+      "status": "unavailable",
+      "reason": "no-approved-response-policy"
+    },
+    "continuation": {
+      "status": "unavailable",
+      "reason": "no-reviewed-private-cursor-transport"
+    },
+    "notifications": {
+      "status": "unavailable",
+      "reason": "no-reviewed-delivery"
+    },
+    "paymentAmount": {
+      "status": "frontier-pending",
+      "item": "F15"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  },
+  "synthetic": true
+}

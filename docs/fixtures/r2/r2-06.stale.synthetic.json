@@ -1,0 +1,85 @@
+{
+  "screen": "R2-06",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "stale",
+  "freshness": "stale",
+  "action": "blocked",
+  "data": {
+    "audience": "own",
+    "identity": {
+      "state": "observed",
+      "value": {
+        "handle": "synthetic",
+        "displayName": "Synthetic Profile",
+        "bio": [
+          {
+            "kind": "text",
+            "text": "Synthetic description."
+          }
+        ]
+      },
+      "observedAt": "1796342400",
+      "source": "social.synthetic-profile",
+      "coverage": "observed",
+      "confidence": null
+    },
+    "reputation": {
+      "state": "observed",
+      "value": {
+        "meaning": "community-participation-only-not-safety",
+        "evidenceReference": "synthetic-participation-evidence",
+        "participationReference": "synthetic-participation"
+      },
+      "observedAt": "1796338800",
+      "source": "community.synthetic-reputation",
+      "coverage": "observed",
+      "confidence": null
+    },
+    "subscription": {
+      "state": "unknown",
+      "value": null,
+      "observedAt": null,
+      "source": null,
+      "coverage": "unknown",
+      "confidence": null
+    },
+    "communityPreferences": {
+      "state": "observed",
+      "value": {
+        "muted": [
+          "synthetic-muted-target"
+        ],
+        "blocked": []
+      },
+      "observedAt": "1796342400",
+      "source": "community.synthetic-preferences",
+      "coverage": "observed",
+      "confidence": null
+    },
+    "socialPreferences": {
+      "state": "unavailable",
+      "value": null,
+      "observedAt": null,
+      "source": null,
+      "coverage": "unknown",
+      "confidence": null
+    },
+    "performance": {
+      "status": "unavailable",
+      "reason": "no-independently-qualified-performance"
+    },
+    "preferenceMutation": {
+      "status": "unavailable",
+      "reason": "read-only-view"
+    },
+    "authority": {
+      "status": "unavailable",
+      "reason": "subscription-is-not-authority"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  }
+}

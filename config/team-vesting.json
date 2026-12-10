@@ -1,0 +1,8 @@
+{
+  "status": "preferred",
+  "inventorySource": "fixedSupply",
+  "pilots": [
+    { "maxAllocationBps": 500, "cliffMonths": 3, "linearMonths": 12 },
+    { "maxAllocationBps": 1000, "cliffMonths": 6, "linearMonths": 24 }
+  ]
+}

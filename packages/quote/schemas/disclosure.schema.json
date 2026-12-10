@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "disclosure.schema.json",
+  "title": "Disclosure",
+  "description": "Wire representation of structurally reviewed disclosure data (not authority).",
+  "$ref": "quote.schema.json#/$defs/DisclosureData"
+}

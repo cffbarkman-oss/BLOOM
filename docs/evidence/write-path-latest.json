@@ -1,0 +1,17 @@
+{
+  "id": "write-path-latest",
+  "capturedAt": "2026-11-19T13:30:12.392Z",
+  "endpoint": "http://127.0.0.1:8899",
+  "durationMs": 1455,
+  "ok": true,
+  "mint": null,
+  "poolAta": null,
+  "signature": null,
+  "assertions": {
+    "confirmed": false,
+    "mintOwner": null,
+    "authorityRevoked": true,
+    "verified": true
+  },
+  "output": "plan: create-account -> initialize-mint -> create-ata -> mint-supply -> revoke-mint-authority\nmint: 55uzmHr1QSpqCZtVzQnpCfrw2BmrdKhEY1qcK2XGZk1K\npool ata: A6zQFRJ2gs6Vi6RSLa6SkJewq69FdZucemo219EBg315\nsent: 4oywd1wx4KQ1EiejxRxFJ8BT8HwGwS6smMFrUskR1cpcVN3QkZB5RShma7WacqmLYoLm3sbGGbnUo5qUHmMvfB4w\nstatus: confirmed ok\nmint owner: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA\nmint authority present: false | supply: 1000000000000000 | decimals: 6\npool token balance: 1000000000000000\nverified on chain: mint exists, supply matches, authority revoked, pool funded"
+}

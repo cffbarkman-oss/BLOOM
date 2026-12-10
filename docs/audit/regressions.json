@@ -1,0 +1,3553 @@
+{
+  "regressions": [
+    {
+      "id": "AUD-001",
+      "tests": [
+        {
+          "file": "packages/integration/dist/test/fetch-history.synthetic.test.js",
+          "name": "AUD-001/005: actual RPC rejection evidence reaches restart-safe scheduler diagnostics, including unattempted items"
+        },
+        {
+          "file": "packages/rpc/dist/test/fetcher.test.js",
+          "name": "a failed poll does not lose transactions fetched before the failure"
+        },
+        {
+          "file": "packages/rpc/dist/test/replay-durability.synthetic.test.js",
+          "name": "AUD-001: a permanent transaction read failure cannot indefinitely retain a successfully fetched prefix"
+        },
+        {
+          "file": "packages/runner/dist/test/durability.synthetic.test.js",
+          "name": "AUD-001: a rejected poll leaves gap evidence before backoff, even if stopped"
+        },
+        {
+          "file": "packages/runner/dist/test/durability.synthetic.test.js",
+          "name": "AUD-001: pending marker removal retries after event persistence without re-decoding or refetching"
+        },
+        {
+          "file": "packages/runner/dist/test/durability.synthetic.test.js",
+          "name": "AUD-001/015: stopped failed append is not success; restart retains gap after window advances"
+        },
+        {
+          "file": "packages/runner/dist/test/durability.synthetic.test.js",
+          "name": "AUD-005/001: an empty poll carrying unresolved identities persists unknown slot evidence"
+        }
+      ]
+    },
+    {
+      "id": "AUD-002",
+      "tests": [
+        {
+          "file": "packages/projection/dist/test/pipeline.synthetic.test.js",
+          "name": "AUD-002 pipeline crash after decoding but before durable event append never creates a checkpoint"
+        },
+        {
+          "file": "packages/projection/dist/test/pipeline.synthetic.test.js",
+          "name": "AUD-002 pipeline crash after durable events before checkpoint is replayable and idempotent"
+        },
+        {
+          "file": "packages/stream/dist/test/backfill-run.test.js",
+          "name": "a checkpoint save failure leaves the failed batch pending for retry"
+        },
+        {
+          "file": "packages/stream/dist/test/backfill-run.test.js",
+          "name": "an event sink failure leaves the batch pending without saving its checkpoint"
+        },
+        {
+          "file": "packages/stream/dist/test/backfill-run.test.js",
+          "name": "restart between event and checkpoint commits replays the batch without duplicating stored events"
+        }
+      ]
+    },
+    {
+      "id": "AUD-003",
+      "tests": [
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "a failed label write can be retried with the same store and batch"
+        },
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "a partial label write is reconciled before retrying"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "a failed store write retries the fetched batch before fetching again"
+        },
+        {
+          "file": "packages/runner/dist/test/store-index.test.js",
+          "name": "a failed append can be retried without losing events or double-counting duplicates"
+        },
+        {
+          "file": "packages/runner/dist/test/store-index.test.js",
+          "name": "retry reconciles complete records from a partial append and writes the remaining events"
+        }
+      ]
+    },
+    {
+      "id": "AUD-004",
+      "tests": [
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "a complete label without a final newline survives the next append"
+        },
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "a torn first label does not consume the next append after reopening"
+        },
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "a torn label tail does not consume the next append after reopening"
+        },
+        {
+          "file": "packages/runner/dist/test/runner.test.js",
+          "name": "a complete event without a final newline survives the next append"
+        },
+        {
+          "file": "packages/runner/dist/test/runner.test.js",
+          "name": "a torn event tail does not consume the next append after reopening"
+        }
+      ]
+    },
+    {
+      "id": "AUD-005",
+      "tests": [
+        {
+          "file": "packages/integration/dist/test/fetch-history.synthetic.test.js",
+          "name": "AUD-001/005: actual RPC rejection evidence reaches restart-safe scheduler diagnostics, including unattempted items"
+        },
+        {
+          "file": "packages/integration/dist/test/fetch-history.synthetic.test.js",
+          "name": "AUD-005: direct runOnce preserves an unavailable signature even when the fetched batch is empty"
+        },
+        {
+          "file": "packages/rpc/dist/test/fetcher.test.js",
+          "name": "the fetcher retries a transaction that was temporarily unavailable"
+        },
+        {
+          "file": "packages/rpc/dist/test/replay-durability.synthetic.test.js",
+          "name": "AUD-005: a temporarily null transaction is retried after leaving the recent window"
+        },
+        {
+          "file": "packages/rpc/dist/test/replay-durability.synthetic.test.js",
+          "name": "AUD-005: queue overflow and attempt exhaustion remain explicit unknown history"
+        },
+        {
+          "file": "packages/runner/dist/test/durability.synthetic.test.js",
+          "name": "AUD-005/001: an empty poll carrying unresolved identities persists unknown slot evidence"
+        }
+      ]
+    },
+    {
+      "id": "AUD-006",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-006: null lookups across the height deadline keep polling"
+        },
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-006: processed at height 20 remains pollable until finality at 21"
+        }
+      ]
+    },
+    {
+      "id": "AUD-007",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-007: failed saves leave registration and transition retryable"
+        },
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-007: uncertain acknowledgement fences new writes until durable recovery"
+        },
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-007: failed rename leaves no staged file-store record in memory"
+        }
+      ]
+    },
+    {
+      "id": "AUD-008",
+      "tests": [
+        {
+          "file": "packages/orderentry/dist/test/entry.test.js",
+          "name": "AUD-008: cancelled completions cannot occupy a new request"
+        }
+      ]
+    },
+    {
+      "id": "AUD-009",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-009: restart restores polling and duplicate protection"
+        },
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-009: legacy expiry of a submitted signature resumes reconciliation"
+        }
+      ]
+    },
+    {
+      "id": "AUD-010",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-script.test.js",
+          "name": "AUD-010/130: liquidity watch preserves last-good baseline on unrelated or malformed provider rows"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-alert.test.js",
+          "name": "AUD-010: an unavailable provider response preserves the last liquidity observation"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-alert.test.js",
+          "name": "AUD-010/130: liquidity preview only persists complete scoped observations"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "AUD-010: provider failure, timeout, malformed response, mismatch and empty are distinct outcomes"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "AUD-010/130: decay leaves mismatched or incomplete pair identities unchanged"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "AUD-010/130: identity mismatches cannot become labels; explicit empty still can"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "capture defers provider failures without blocking later capture"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "capture retains explicit empty and positive measurements and bounds pair reads"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "capture skips malformed pair evidence but continues to a measured candidate"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "decay changes only records with valid evidence of liquidity loss"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "decay malformed liquidity leaves the labels file byte-for-byte unchanged"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "decay provider failures leave the labels file byte-for-byte unchanged"
+        },
+        {
+          "file": "packages/eval/dist/test/sampler-provider.test.js",
+          "name": "AUD-010/130: sampling defers wrong-chain market evidence"
+        },
+        {
+          "file": "packages/eval/dist/test/sampler-provider.test.js",
+          "name": "LaunchLab sampling defers a rejected provider request without labelling it a rug"
+        },
+        {
+          "file": "packages/eval/dist/test/sampler-provider.test.js",
+          "name": "launchpad sampling defers non-2xx pairs responses even with an empty pairs array"
+        },
+        {
+          "file": "packages/eval/dist/test/sampler-provider.test.js",
+          "name": "pool sampling defers a malformed provider response instead of treating missing pairs as empty"
+        },
+        {
+          "file": "packages/eval/dist/test/sampler-provider.test.js",
+          "name": "pump event sampling defers unparseable provider data rather than writing a rug label"
+        },
+        {
+          "file": "packages/venues/dist/test/watchlist-identity.synthetic.test.js",
+          "name": "AUD-010/130: discovery watchlist only ranks measured scoped pairs"
+        }
+      ]
+    },
+    {
+      "id": "AUD-011",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/render.test.js",
+          "name": "renders unknown GoPlus authority evidence without a benign percentage"
+        },
+        {
+          "file": "packages/venues/dist/test/providers.test.js",
+          "name": "explicit GoPlus revoked status remains benign"
+        },
+        {
+          "file": "packages/venues/dist/test/providers.test.js",
+          "name": "GoPlus active authorities remain risk factors even without an address"
+        },
+        {
+          "file": "packages/venues/dist/test/providers.test.js",
+          "name": "missing or invalid GoPlus authority evidence remains unknown"
+        }
+      ]
+    },
+    {
+      "id": "AUD-012",
+      "tests": [
+        {
+          "file": "packages/pnl/dist/test/pnl.test.js",
+          "name": "a sell across multiple lots realizes all proceeds despite rounding"
+        },
+        {
+          "file": "packages/pnl/dist/test/pnl.test.js",
+          "name": "a sell ending partway through a lot still realizes all proceeds"
+        },
+        {
+          "file": "packages/pnl/dist/test/pnl.test.js",
+          "name": "an oversold fill allocates only the proportional matched proceeds across lots"
+        }
+      ]
+    },
+    {
+      "id": "AUD-013",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/holdout-metrics.test.js",
+          "name": "held-out AUD-013 disabled threshold flags nothing, even at score one"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "a disabled threshold does not flag even maximum scores in the test set"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "a positive with score zero can be flagged when the precision floor permits it"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "a precision floor achievable only at the maximum score selects threshold one"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "a precision floor that cannot be met disables threshold selection even with positives"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "an unreachable floor with no positives disables threshold selection"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "AUD-013: score boundaries between grid points are candidates"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "AUD-013: sweep matches exhaustive boundary candidates including tied scores"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "AUD-013: thresholds reject invalid precision floors and training scores"
+        },
+        {
+          "file": "packages/eval/dist/test/threshold.test.js",
+          "name": "empty or all-negative training data disables selection even with a zero precision floor"
+        }
+      ]
+    },
+    {
+      "id": "AUD-014",
+      "tests": [
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "trades with equal timestamps retain their input order"
+        },
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "unsorted trades use chronological open and close without changing the input"
+        }
+      ]
+    },
+    {
+      "id": "AUD-015",
+      "tests": [
+        {
+          "file": "packages/rpc/dist/test/sampling.test.js",
+          "name": "stopping a sampled poll cancels the provider without committing an incomplete batch"
+        },
+        {
+          "file": "packages/runner/dist/test/durability.synthetic.test.js",
+          "name": "AUD-001/015: stopped failed append is not success; restart retains gap after window advances"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "a fetch arriving after the shutdown deadline does not write"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "stopping interrupts a pending backoff"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "stopping signals a pending cooperative fetch without reporting a failure"
+        },
+        {
+          "file": "packages/server/dist/test/shutdown.test.js",
+          "name": "a slow indexer and a hung HTTP close share the same deadline"
+        },
+        {
+          "file": "packages/server/dist/test/shutdown.test.js",
+          "name": "AUD-015: stopping a real scheduler during failed append backoff is not a successful shutdown"
+        },
+        {
+          "file": "packages/server/dist/test/shutdown.test.js",
+          "name": "indexer stop failure does not prevent HTTP shutdown"
+        },
+        {
+          "file": "packages/server/dist/test/shutdown.test.js",
+          "name": "invalid shutdown timeouts are rejected before shutdown begins"
+        },
+        {
+          "file": "packages/server/dist/test/shutdown.test.js",
+          "name": "shutdown bounds an unresolved indexer stop and stops accepting promptly"
+        }
+      ]
+    },
+    {
+      "id": "AUD-017",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/replay-store.synthetic.test.js",
+          "name": "AUD-016/017 legacy replay enriches ordering metadata durably and retains distinct occurrences"
+        },
+        {
+          "file": "packages/runner/dist/test/runner.test.js",
+          "name": "independent venue decodes of the same transaction persist and replay independently"
+        },
+        {
+          "file": "packages/runner/dist/test/runner.test.js",
+          "name": "legacy envelopes appended together receive distinct qualified ids"
+        },
+        {
+          "file": "packages/runner/dist/test/runner.test.js",
+          "name": "legacy event ids deduplicate against new ids without hiding another venue"
+        },
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "AUD-017/063 trades cursor traverses distinct full legacy occurrences sharing their display ID"
+        },
+        {
+          "file": "packages/stream/dist/test/backfill.test.js",
+          "name": "backfill aliases complete legacy identities but does not confuse venues"
+        },
+        {
+          "file": "packages/stream/dist/test/backfill.test.js",
+          "name": "mixed qualified and legacy lightweight ids keep transaction grouping and numeric ordinals"
+        },
+        {
+          "file": "packages/stream/dist/test/replay-merge.synthetic.test.js",
+          "name": "AUD-017/018: same occurrence across ID formats but a contradictory slot is not finality repair"
+        },
+        {
+          "file": "packages/stream/dist/test/stream.test.js",
+          "name": "deduplication aliases complete legacy identities while preserving other sources and kinds"
+        },
+        {
+          "file": "packages/stream/dist/test/stream.test.js",
+          "name": "qualified ids distinguish sources, event kinds and occurrence ordinals"
+        },
+        {
+          "file": "packages/stream/dist/test/stream.test.js",
+          "name": "qualified ids validate only against their complete occurrence identity"
+        }
+      ]
+    },
+    {
+      "id": "AUD-018",
+      "tests": [
+        {
+          "file": "packages/integration/dist/test/finalized-history.test.js",
+          "name": "only finalized history reaches persistent storage, including after a restart"
+        },
+        {
+          "file": "packages/runner/dist/test/replay-store.synthetic.test.js",
+          "name": "AUD-018 finalized replay at a different slot records a conflict without rewriting old history"
+        },
+        {
+          "file": "packages/stream/dist/test/replay-merge.synthetic.test.js",
+          "name": "AUD-017/018: same occurrence across ID formats but a contradictory slot is not finality repair"
+        }
+      ]
+    },
+    {
+      "id": "AUD-019",
+      "tests": [
+        {
+          "file": "packages/pumpfun/dist/test/parse.test.js",
+          "name": "extracts a sell from base58 jsonParsed inner instruction data when logs are missing"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "parses a base58 inner-instruction event when logs are absent"
+        }
+      ]
+    },
+    {
+      "id": "AUD-020",
+      "tests": [
+        {
+          "file": "packages/pumpfun/dist/test/parse.test.js",
+          "name": "counts identical trade payloads at separate CPI positions"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/parse.test.js",
+          "name": "counts identical trade payloads in separate logged invocations without counting CPI copies"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/parse.test.js",
+          "name": "preserves trades with equal SOL amounts and different token amounts in CPI order"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/parse.test.js",
+          "name": "preserves trades with equal SOL amounts and different token amounts in log order"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "counts each sell once when the complete trace appears in logs and inner instructions"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "counts identical sell payloads at separate CPI positions"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "counts identical sell payloads in separate logged invocations"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "keeps equal-base sells with different quote outputs in inner instructions"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "keeps equal-base sells with different quote outputs in logs"
+        }
+      ]
+    },
+    {
+      "id": "AUD-021",
+      "tests": [
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "AUD-021: candles preserve supplied quote precision and reject inconsistent evidence"
+        },
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "candles retain quote denominations and cannot combine unlike quotes"
+        },
+        {
+          "file": "packages/cli/dist/test/chart-page.test.js",
+          "name": "AUD-021/AUD-064: CLI summaries require one known quote unit and preserve its metadata"
+        },
+        {
+          "file": "packages/cli/dist/test/denomination.synthetic.test.js",
+          "name": "AUD-021/AUD-054: CLI fill imports preserve quote mint and never aggregate unresolved or mixed quote units"
+        },
+        {
+          "file": "packages/cli/dist/test/denomination.synthetic.test.js",
+          "name": "AUD-021/AUD-064: legacy CLI candles and chart summaries refuse missing denomination and select a named quote series"
+        },
+        {
+          "file": "packages/cli/dist/test/denomination.synthetic.test.js",
+          "name": "AUD-021/AUD-066: CLI dry-run thresholds require a compatible explicit denomination"
+        },
+        {
+          "file": "packages/cli/dist/test/fill-input.synthetic.test.js",
+          "name": "AUD-021: known quote mint with unavailable precision stays explicitly unknown in the report"
+        },
+        {
+          "file": "packages/cli/dist/test/output-contract.synthetic.test.js",
+          "name": "AUD-021/AUD-064: unresolved or mixed chart history refuses JSON and artifacts"
+        },
+        {
+          "file": "packages/integration/dist/test/quote-indexing.test.js",
+          "name": "a token-quoted trade retains its denomination through indexing, storage and charting"
+        },
+        {
+          "file": "packages/pnl/dist/test/fills.test.js",
+          "name": "AUD-021/AUD-054: extraction preserves quote evidence without inventing a mint or precision"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/index-trades.test.js",
+          "name": "non-SOL v2 trades use the quote amount and retain its denomination"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/index-trades.test.js",
+          "name": "SOL-quoted v2 and legacy v1 trades retain lamport pricing"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/index-trades.synthetic.test.js",
+          "name": "AUD-021: explicit native quote provenance survives legacy and zero-sentinel v2 indexing"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/index-trades.synthetic.test.js",
+          "name": "AUD-021: an unknown v2 quote mint cannot fall back to a native SOL amount or price"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/index-trades.synthetic.test.js",
+          "name": "AUD-021: an explicit wrapped-native v2 quote also uses its own raw quote amount"
+        },
+        {
+          "file": "packages/integration/dist/test/unknown-quote-indexing.synthetic.test.js",
+          "name": "AUD-021: unknown-quote activity and observed raw amount survive index/store replay without a chart price"
+        },
+        {
+          "file": "packages/market-intel/dist/test/denomination.synthetic.test.js",
+          "name": "AUD-021: unpriced explicit unknown quote is counted and withholds single-quote totals"
+        }
+      ]
+    },
+    {
+      "id": "AUD-022",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/commands.test.js",
+          "name": "renders an unattributed settlement without per-trade costs or credits"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/settlement.test.js",
+          "name": "does not attribute transaction-wide balance changes to multiple trades"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/settlement.test.js",
+          "name": "does not attribute unrelated instruction flows to a trade"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/settlement.test.js",
+          "name": "does not reconcile native balance changes as non-native quote costs"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/settlement.test.js",
+          "name": "reconciles a buy against the user's native quote outflow"
+        }
+      ]
+    },
+    {
+      "id": "AUD-023",
+      "tests": [
+        {
+          "file": "packages/pumpfun/dist/test/settlement.test.js",
+          "name": "native flows reject unsafe balances instead of losing a lamport delta"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/settlement.test.js",
+          "name": "native flows retain one-lamport deltas at the safe integer boundary"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/settlement.test.js",
+          "name": "reconciliation rejects an unsafe native network fee"
+        },
+        {
+          "file": "packages/solana/dist/test/rpc.test.js",
+          "name": "preserves safe account lamports and null accounts"
+        },
+        {
+          "file": "packages/solana/dist/test/rpc.test.js",
+          "name": "preserves safe native transaction amounts and null metadata"
+        },
+        {
+          "file": "packages/solana/dist/test/rpc.test.js",
+          "name": "rejects unsafe account lamports from raw JSON"
+        },
+        {
+          "file": "packages/solana/dist/test/rpc.test.js",
+          "name": "rejects unsafe native transaction amounts from raw JSON"
+        }
+      ]
+    },
+    {
+      "id": "AUD-024",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "AUD-024: conflicting canonical occurrences report partial data and keep first evidence"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "AUD-024: full lightweight identity deduplicates and malformed exact amounts are not counted"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "AUD-024: lightweight trade rows distinguish absent time from malformed identity or time"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "non-trade envelopes neither count as trades nor update the last trade time"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "replayed trade occurrences count once across legacy and qualified event ids"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "unknown kinds cannot supply trades but lightweight trade records remain supported"
+        }
+      ]
+    },
+    {
+      "id": "AUD-025",
+      "tests": [
+        {
+          "file": "packages/labels/dist/test/from-trades.test.js",
+          "name": "only buys determine early-buyer ranks and evidence"
+        },
+        {
+          "file": "packages/labels/dist/test/from-trades.test.js",
+          "name": "trades with missing or unrecognized sides are not assumed to be buys"
+        }
+      ]
+    },
+    {
+      "id": "AUD-026",
+      "tests": [
+        {
+          "file": "packages/api/dist/test/api.test.js",
+          "name": "a fresh rate-limit window uses the declared duration"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "authenticated budgets belong to a verified caller and route, not anonymous requests"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "public route budgets follow the route table and reset independently"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "public route templates share a budget across parameter values"
+        }
+      ]
+    },
+    {
+      "id": "AUD-027",
+      "tests": [
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "invalid candle times, prices and volumes are rejected"
+        },
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "merging candles rejects invalid inputs before combining their volumes"
+        },
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "timestamps must be finite and nonnegative"
+        },
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "trade sizes must be nonnegative bigints"
+        },
+        {
+          "file": "packages/chart/dist/test/chart.test.js",
+          "name": "unsupported interval values are refused even for an empty series"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "candles rejects unsupported intervals even without trades"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "chart.svg rejects unsupported intervals even without trades"
+        }
+      ]
+    },
+    {
+      "id": "AUD-028",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/metrics.test.js",
+          "name": "metrics retain only registered route labels and one unmatched bucket"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "unmatched requests share a single metric and log route label"
+        }
+      ]
+    },
+    {
+      "id": "AUD-030",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "AUD-030: label export preserves both source files when an output aliases a source"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export cleans up its staging files when output replacement fails"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export does not publish partial data from a malformed store"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export does not publish partial data from malformed labels"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export permits two genuinely empty source files"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export preserves the dataset when a label has no observation"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export preserves the dataset when a source cannot be read as a file"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export preserves the dataset when the labels file is missing"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export preserves the dataset when the store is missing"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "label export still publishes a valid dataset to a file or stdout"
+        }
+      ]
+    },
+    {
+      "id": "AUD-031",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run accepts omitted options and valid zero and boolean options"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run applies a decimal-string minQuote to the same trade"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run preserves minQuote precision above the safe integer range"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run rejects a numeric minQuote instead of disabling the filter"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run rejects invalid explicitly supplied minQuote values"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run rejects invalid flags and throttles"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run validates rule IDs and source addresses without coercion"
+        }
+      ]
+    },
+    {
+      "id": "AUD-032",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/chart-page-holders.test.js",
+          "name": "quoted amounts above the safe integer boundary retain their exact value"
+        },
+        {
+          "file": "packages/cli/dist/test/chart-page-holders.test.js",
+          "name": "safe numeric amounts remain supported up to the safe integer boundary"
+        },
+        {
+          "file": "packages/cli/dist/test/chart-page-holders.test.js",
+          "name": "unsafe numeric holder amounts are refused instead of silently rounded"
+        },
+        {
+          "file": "packages/cli/dist/test/chart-page-holders.test.js",
+          "name": "unsafe numeric supply is refused instead of silently rounded"
+        }
+      ]
+    },
+    {
+      "id": "AUD-033",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/json-output.test.js",
+          "name": "capture JSON preserves exact trade and nested settlement amounts"
+        },
+        {
+          "file": "packages/cli/dist/test/json-output.test.js",
+          "name": "chain basis JSON preserves exact quote amounts"
+        },
+        {
+          "file": "packages/cli/dist/test/json-output.test.js",
+          "name": "AUD-033: every unprotected CLI JSON output path uses the shared serializer"
+        },
+        {
+          "file": "packages/cli/dist/test/json-output.test.js",
+          "name": "AUD-033: chain basis JSON discloses amount asset evidence and never infers an absent response mint"
+        }
+      ]
+    },
+    {
+      "id": "AUD-034",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/label-audit.test.js",
+          "name": "label audit rejects malformed rows even when the valid dataset is ready"
+        },
+        {
+          "file": "packages/cli/dist/test/label-audit.test.js",
+          "name": "label audit still reports a complete dataset ready, ignoring blank lines"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset-audit.test.js",
+          "name": "AUD-034: duplicate or conflicting units cannot satisfy readiness"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset-audit.test.js",
+          "name": "AUD-034: negative trade timestamps block readiness"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset-audit.test.js",
+          "name": "invalid rows cannot contribute to readiness or class balance"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "AUD-034: a directly supplied conflicting label does not create two benchmark units"
+        }
+      ]
+    },
+    {
+      "id": "AUD-035",
+      "tests": [
+        {
+          "file": "packages/tokenpage/dist/test/page.test.js",
+          "name": "negative priority cost is refused even when rent offsets it"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/page.test.js",
+          "name": "negative rent is refused even when priority cost offsets it"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/page.test.js",
+          "name": "negative total cost is refused"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/page.test.js",
+          "name": "platform fee must be a finite integer within the basis-point range"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/page.test.js",
+          "name": "total cost cannot be below the sum of its known components"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/page.test.js",
+          "name": "valid cost boundaries and totals above the known components are preserved"
+        }
+      ]
+    },
+    {
+      "id": "AUD-036",
+      "tests": [
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "backwards or skipped phases are refused even with increasing timestamps"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "consecutive nonterminal retries retain the first timestamp of each phase"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "failure and confirmation end the trace"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "finite timestamps must also produce a finite elapsed interval"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "incomplete prefixes may stop or end in failure, including at equal timestamps"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "nonfinite timestamps are refused anywhere in a trace"
+        }
+      ]
+    },
+    {
+      "id": "AUD-037",
+      "tests": [
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "boundary ranks and summaries use a sorted copy without changing the input"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "budget checks reject empty or malformed summaries even for unbudgeted metrics"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "budget thresholds must be finite and nonnegative"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "percentile ranks must be finite and within the supported range"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "percentiles and summaries reject nonfinite or missing samples"
+        },
+        {
+          "file": "packages/telemetry/dist/test/telemetry.test.js",
+          "name": "summaries handle large sample batches without a spread-argument limit"
+        }
+      ]
+    },
+    {
+      "id": "AUD-038",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/audit-files.test.js",
+          "name": "audit-agree counts all rows in a complete sheet, including unclear verdicts"
+        },
+        {
+          "file": "packages/eval/dist/test/audit-files.test.js",
+          "name": "audit-agree refuses mismatched or duplicate IDs in the sheet or key"
+        },
+        {
+          "file": "packages/eval/dist/test/audit-files.test.js",
+          "name": "audit-agree refuses partially completed sheets with blank, missing or invalid verdicts"
+        },
+        {
+          "file": "packages/eval/dist/test/audit.test.js",
+          "name": "agreement rejects duplicate IDs on either side"
+        },
+        {
+          "file": "packages/eval/dist/test/audit.test.js",
+          "name": "agreement rejects incomplete or mismatched ID sets on either side"
+        },
+        {
+          "file": "packages/eval/dist/test/audit.test.js",
+          "name": "agreement rejects invalid verdicts from untyped input on either side"
+        },
+        {
+          "file": "packages/eval/dist/test/audit.test.js",
+          "name": "agreement rejects missing or blank IDs even when both inputs match"
+        },
+        {
+          "file": "packages/eval/dist/test/audit.test.js",
+          "name": "AUD-038: audit sampling uses one valid unit per mint and does not silently normalize IDs"
+        }
+      ]
+    },
+    {
+      "id": "AUD-039",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-script.test.js",
+          "name": "liquidity-watch keeps valid scheduler delays including the default and timer limit"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-script.test.js",
+          "name": "liquidity-watch refuses invalid, subminimum and overflowing scheduler intervals"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-script.test.js",
+          "name": "liquidity-watch refuses missing or misspelled interval options"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-script.test.js",
+          "name": "liquidity-watch validates a supplied interval even for one round, without requiring a delay"
+        }
+      ]
+    },
+    {
+      "id": "AUD-040",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/settlement.test.js",
+          "name": "AUD-040: excess input is visible independently of output shortfall"
+        }
+      ]
+    },
+    {
+      "id": "AUD-041",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/copy-trade.test.js",
+          "name": "AUD-041: Q14 refuses free and premium wallet configurations"
+        },
+        {
+          "file": "packages/execution/dist/test/copy-trade.test.js",
+          "name": "AUD-041: Q14 refuses Solana frontrun configuration"
+        },
+        {
+          "file": "packages/execution/dist/test/copy-trade.test.js",
+          "name": "AUD-041: Q14 refuses fixed and proportional copy plans"
+        },
+        {
+          "file": "packages/execution/dist/test/copy-trade.test.js",
+          "name": "AUD-041: Q14 refuses duplicate wallets and invalid sizing"
+        }
+      ]
+    },
+    {
+      "id": "AUD-042",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses symbol and mint configurations"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses invalid amounts and slippage"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses equal distribution"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses split distribution"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses custom and duplicate wallet distributions"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses eligible migration"
+        },
+        {
+          "file": "packages/execution/dist/test/sniper.test.js",
+          "name": "AUD-042: Q14 refuses filtered and disabled migrations"
+        }
+      ]
+    },
+    {
+      "id": "AUD-044",
+      "tests": [
+        {
+          "name": "an unattributed custom error reverts and is not attributed to the token program",
+          "file": "packages/simulate/dist/test/honeypot.test.js"
+        },
+        {
+          "name": "AUD-044 attributes a direct token failure only at the verified instruction index",
+          "file": "packages/simulate/dist/test/honeypot.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-045",
+      "tests": [
+        {
+          "file": "packages/orders/dist/test/keeper.test.js",
+          "name": "AUD-045: expiry wins before trailing price and state updates"
+        }
+      ]
+    },
+    {
+      "id": "AUD-046",
+      "tests": [
+        {
+          "file": "packages/orders/dist/test/orders.test.js",
+          "name": "AUD-046: invalid prices preserve the last valid high water"
+        }
+      ]
+    },
+    {
+      "id": "AUD-047",
+      "tests": [
+        {
+          "file": "packages/orders/dist/test/keeper.test.js",
+          "name": "AUD-047: explicit price age bounds apply before firing or changing trailing state"
+        },
+        {
+          "file": "packages/orders/dist/test/orders.test.js",
+          "name": "AUD-047: price-dependent order admission requires an explicit freshness limit"
+        },
+        {
+          "file": "packages/runner/dist/test/market.test.js",
+          "name": "AUD-047: snapshot retains price time and slot through outage and recovery"
+        }
+      ]
+    },
+    {
+      "id": "AUD-048",
+      "tests": [
+        {
+          "name": "AUD-048 separates fees from the native-funded balance including the input limit",
+          "file": "packages/venues/dist/test/providers.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-049",
+      "tests": [
+        {
+          "name": "AUD-049 ambiguous provider outcome leaves the F4 exposure fenced across restart",
+          "file": "packages/frontier-reconcile/dist/test/jupiter.synthetic.test.js"
+        },
+        {
+          "name": "AUD-049 ambiguous execution remains unknown and cannot retry",
+          "file": "packages/venues/dist/test/providers.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-050",
+      "tests": [
+        {
+          "name": "AUD-050 characterizes the residual pending the Q03 rate basis",
+          "file": "packages/launch/dist/test/fee-basis.synthetic.test.js"
+        },
+        {
+          "name": "AUD-050 refuses non-test fee splitting before reading any amounts",
+          "file": "packages/launch/dist/test/fee-basis.synthetic.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-051",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "a collapsed pool stays observable through repeated zeros and recovery"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "an initial zero baseline can persist and then recover without a false drop"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "invalid liquidity is rejected without replacing or seeding baselines"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-alert.test.js",
+          "name": "liqalert rejects invalid liquidity without corrupting the persisted baseline"
+        }
+      ]
+    },
+    {
+      "id": "AUD-052",
+      "tests": [
+        {
+          "file": "packages/orders/dist/test/orders.test.js",
+          "name": "AUD-052: numeric settings and timestamp domains are validated"
+        }
+      ]
+    },
+    {
+      "id": "AUD-053",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/pnl-order.test.js",
+          "name": "leaderboard JSONL import preserves same-second transaction order"
+        },
+        {
+          "file": "packages/cli/dist/test/pnl-order.test.js",
+          "name": "pnlcard JSONL import preserves numeric event order inside a transaction"
+        },
+        {
+          "file": "packages/cli/dist/test/pnl-order.test.js",
+          "name": "pnlcard labels same-second legacy fills with unknown order as provisional"
+        },
+        {
+          "file": "packages/pnl/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-053: a legacy row between known observations cannot hide a reversed local ordinal"
+        },
+        {
+          "file": "packages/pnl/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-053: malformed timestamps cannot enter timestamp fallback as chronological evidence"
+        },
+        {
+          "file": "packages/pnl/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-053: mixed timestamp fallback reversing a known same-slot transaction sequence is provisional"
+        },
+        {
+          "file": "packages/pnl/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-053: source-less occurrence ordinals are not authoritative"
+        },
+        {
+          "file": "packages/pnl/dist/test/fills.test.js",
+          "name": "same-second events preserve FIFO order across slots, transactions and event ordinals"
+        },
+        {
+          "file": "packages/pnl/dist/test/leaderboard.test.js",
+          "name": "same-second legacy fills make the rank provisional even without an oversell"
+        },
+        {
+          "file": "packages/pnl/dist/test/pnl.test.js",
+          "name": "ambiguous same-second legacy and partial order metadata is explicitly flagged"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "wallet PnL uses indexed same-second order and discloses unresolved fill order"
+        },
+        {
+          "file": "packages/pnl/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-053: same-slot ambiguous estimates do not depend on signature or id text"
+        },
+        {
+          "file": "packages/pnl/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-053: a shared numeric transaction position and event source establish instruction order"
+        }
+      ]
+    },
+    {
+      "id": "AUD-054",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/denomination.synthetic.test.js",
+          "name": "AUD-021/AUD-054: CLI fill imports preserve quote mint and never aggregate unresolved or mixed quote units"
+        },
+        {
+          "file": "packages/pnl/dist/test/fills.test.js",
+          "name": "a null or non-string trader cannot produce an attributed fill"
+        },
+        {
+          "file": "packages/pnl/dist/test/fills.test.js",
+          "name": "an explicit zero bigint quote amount remains a valid fill"
+        },
+        {
+          "file": "packages/pnl/dist/test/fills.test.js",
+          "name": "AUD-021/AUD-054: extraction preserves quote evidence without inventing a mint or precision"
+        },
+        {
+          "file": "packages/pnl/dist/test/fills.test.js",
+          "name": "AUD-054: malformed supplied quote evidence is diagnosed, not promoted to a fill"
+        },
+        {
+          "file": "packages/pnl/dist/test/fills.test.js",
+          "name": "incomplete or invalid trade amounts are counted instead of converted into fills"
+        },
+        {
+          "file": "packages/pnl/dist/test/fills.test.js",
+          "name": "null and non-object trade payloads are counted without throwing"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "wallet PnL skips malformed trade amounts and reports incomplete coverage"
+        },
+        {
+          "file": "packages/pnl/dist/test/unknown-cost.synthetic.test.js",
+          "name": "AUD-054: unknown trade amounts have a distinct excluded-cost count, not an invented zero"
+        },
+        {
+          "file": "packages/pnl/dist/test/unknown-cost.synthetic.test.js",
+          "name": "AUD-054: invalid outer trade envelopes are counted without reaching totals"
+        },
+        {
+          "file": "packages/pnl/dist/test/unknown-cost.synthetic.test.js",
+          "name": "AUD-054: direct callers cannot bypass extraction with an absent quote amount"
+        }
+      ]
+    },
+    {
+      "id": "AUD-055",
+      "tests": [
+        {
+          "file": "packages/market-intel/dist/test/bundles.test.js",
+          "name": "applies a custom minimum to distinct wallets, not buys"
+        },
+        {
+          "file": "packages/market-intel/dist/test/bundles.test.js",
+          "name": "counts distinct wallets while retaining every buy in a qualifying run"
+        },
+        {
+          "file": "packages/market-intel/dist/test/bundles.test.js",
+          "name": "does not claim a wallet again in a later disjoint run"
+        },
+        {
+          "file": "packages/market-intel/dist/test/bundles.test.js",
+          "name": "does not treat repeated buys from one wallet as a bundle"
+        },
+        {
+          "file": "packages/market-intel/dist/test/risk.test.js",
+          "name": "does not elevate bundled-entry risk for repeated buys from a single wallet"
+        }
+      ]
+    },
+    {
+      "id": "AUD-056",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/eval.test.js",
+          "name": "a temporal split preserves every sample and assigns boundary equality to test"
+        },
+        {
+          "file": "packages/eval/dist/test/eval.test.js",
+          "name": "invalid timestamps are refused even with valid samples on both sides"
+        },
+        {
+          "file": "packages/eval/dist/test/eval.test.js",
+          "name": "nonfinite split points are refused"
+        },
+        {
+          "file": "packages/eval/dist/test/eval.test.js",
+          "name": "the leakage check refuses an empty training or test set"
+        },
+        {
+          "file": "packages/eval/dist/test/eval.test.js",
+          "name": "the leakage check refuses missing or invalid timestamps on either side"
+        }
+      ]
+    },
+    {
+      "id": "AUD-057",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/json-output.test.js",
+          "name": "GoPlus risk JSON preserves exact total supply and unknown supply"
+        },
+        {
+          "file": "packages/venues/dist/test/providers.test.js",
+          "name": "GoPlus preserves exact whole supplies at and beyond the safe integer boundary"
+        },
+        {
+          "file": "packages/venues/dist/test/providers.test.js",
+          "name": "GoPlus preserves fractional decimal supplies without truncating or scaling them"
+        },
+        {
+          "file": "packages/venues/dist/test/providers.test.js",
+          "name": "missing or invalid GoPlus supplies remain unknown without losing the security record"
+        }
+      ]
+    },
+    {
+      "id": "AUD-058",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "a spread whose ratio or displayed percentage overflows is unavailable"
+        },
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "invalid prices are unpriced and cannot create a spread with one valid quote"
+        },
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "liquidity and volume must be finite and nonnegative, including valid zero values"
+        },
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "only finite positive prices participate in the spread, even without parsing"
+        },
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "overflowing finite liquidity or volume values are refused rather than reported as totals"
+        }
+      ]
+    },
+    {
+      "id": "AUD-059",
+      "tests": [
+        {
+          "file": "packages/market-intel/dist/test/risk.test.js",
+          "name": "accepts rounding at the upper endpoint of computed holder concentration"
+        },
+        {
+          "file": "packages/market-intel/dist/test/risk.test.js",
+          "name": "preserves valid zero and upper-endpoint risk severities"
+        },
+        {
+          "file": "packages/market-intel/dist/test/risk.test.js",
+          "name": "rejects invalid numeric risk evidence, including nested metrics and explanation counts"
+        }
+      ]
+    },
+    {
+      "id": "AUD-060",
+      "tests": [
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "cashback accepts zero and whole-fee rates and ceilings"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "cashback calculation rejects invalid rates without prior program validation"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "cashback validation rejects invalid ceilings even with a zero rate"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "cashback validation rejects noninteger and out-of-range tier rates"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "milestone validation accepts zero and the maximum creator fee rate"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "milestone validation rejects invalid ceilings even with a zero rate"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "milestone validation rejects noninteger and out-of-range rates"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "referral accepts zero and the largest ceiling below the whole fee"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "referral validation rejects invalid ceilings even with a zero share"
+        },
+        {
+          "file": "packages/rewards/dist/test/rewards.test.js",
+          "name": "referral validation rejects noninteger and out-of-range shares"
+        }
+      ]
+    },
+    {
+      "id": "AUD-061",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/decay.test.js",
+          "name": "decay becomes decisive exactly at the horizon in Unix seconds"
+        },
+        {
+          "file": "packages/eval/dist/test/decay.test.js",
+          "name": "decay rejects nonfinite and negative horizon options"
+        },
+        {
+          "file": "packages/eval/dist/test/decay.test.js",
+          "name": "invalid capture timestamps count as untimed decay candidates"
+        },
+        {
+          "file": "packages/eval/dist/test/decay.test.js",
+          "name": "invalid or reversed timestamps cannot establish a decay horizon"
+        }
+      ]
+    },
+    {
+      "id": "AUD-062",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/engine.test.js",
+          "name": "overlapping events preserve first-touch order across rules during slow delivery"
+        }
+      ]
+    },
+    {
+      "id": "AUD-063",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/replay-store.synthetic.test.js",
+          "name": "AUD-063/129 persisted envelope validation keeps valid neighbors and reports malformed identities"
+        },
+        {
+          "file": "packages/runner/dist/test/store-index.test.js",
+          "name": "reload deduplicates repeated JSONL rows by canonical id and retains the first published id"
+        },
+        {
+          "file": "packages/runner/dist/test/store-index.test.js",
+          "name": "reload does not double-count trades persisted by overlapping store instances"
+        },
+        {
+          "file": "packages/runner/dist/test/store-index.test.js",
+          "name": "reload keeps the first event and reports conflicting persisted duplicates"
+        },
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "AUD-017/063 trades cursor traverses distinct full legacy occurrences sharing their display ID"
+        }
+      ]
+    },
+    {
+      "id": "AUD-064",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/chart-page-facts.test.js",
+          "name": "AUD-064: the page's last observation follows time, retaining supplied order for ties"
+        },
+        {
+          "file": "packages/cli/dist/test/chart-page.test.js",
+          "name": "AUD-021/AUD-064: CLI summaries require one known quote unit and preserve its metadata"
+        },
+        {
+          "file": "packages/cli/dist/test/denomination.synthetic.test.js",
+          "name": "AUD-021/AUD-064: legacy CLI candles and chart summaries refuse missing denomination and select a named quote series"
+        },
+        {
+          "file": "packages/cli/dist/test/output-contract.synthetic.test.js",
+          "name": "AUD-021/AUD-064: unresolved or mixed chart history refuses JSON and artifacts"
+        },
+        {
+          "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-064: conflicting complete chain chronology flags event-time endpoints provisional"
+        },
+        {
+          "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-064: mixed timestamp fallback marks same-slot contradictions across intervening legacy rows"
+        },
+        {
+          "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-064: same-time signature/id fallback has no authoritative order"
+        },
+        {
+          "file": "packages/market-intel/dist/test/metrics.test.js",
+          "name": "a zero opening price is not replaced by the next trade"
+        },
+        {
+          "file": "packages/market-intel/dist/test/metrics.test.js",
+          "name": "open and last prices follow block time, not append order"
+        },
+        {
+          "file": "packages/market-intel/dist/test/metrics.test.js",
+          "name": "same-time prices follow deterministic replay order in either append order"
+        },
+        {
+          "file": "packages/server/dist/test/server.test.js",
+          "name": "metrics open and last agree with candles for out-of-order trades"
+        },
+        {
+          "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-064: event time precedes slot order within each quote series"
+        }
+      ]
+    },
+    {
+      "id": "AUD-065",
+      "tests": [
+        {
+          "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-065: negative amount or price observations do not enter read-side aggregates"
+        },
+        {
+          "file": "packages/market-intel/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-065: price-only evidence does not imply full amounts or an attributable balance"
+        },
+        {
+          "file": "packages/market-intel/dist/test/metrics.test.js",
+          "name": "malformed trade payloads have no attribution or price statistics"
+        },
+        {
+          "file": "packages/market-intel/dist/test/metrics.test.js",
+          "name": "malformed trades are counted separately without skewing usable trade metrics"
+        }
+      ]
+    },
+    {
+      "id": "AUD-066",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run ignores malformed trades without consuming alert state"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run reports every configured rule for an empty store"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run skips non-trades before evaluating first-touch rules"
+        },
+        {
+          "file": "packages/cli/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-066: historical replay validates and canonicalizes occurrences before evaluating alerts"
+        },
+        {
+          "file": "packages/cli/dist/test/denomination.synthetic.test.js",
+          "name": "AUD-021/AUD-066: CLI dry-run thresholds require a compatible explicit denomination"
+        }
+      ]
+    },
+    {
+      "id": "AUD-067",
+      "tests": [
+        {
+          "file": "packages/pumpfun/dist/test/parse.test.js",
+          "name": "AUD-067: a partial recorded log trace is supplemented once by CPI events"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/parse.test.js",
+          "name": "AUD-067: log and CPI copies are matched by occurrence, not just payload equality"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "AUD-067: a partial recorded log trace is supplemented once by CPI events"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "AUD-067: log and CPI copies are matched by occurrence, not just payload equality"
+        }
+      ]
+    },
+    {
+      "id": "AUD-068",
+      "tests": [
+        {
+          "file": "packages/pumpfun/dist/test/decode-transaction.test.js",
+          "name": "AUD-068: ordinary CPI data does not prevent decoding the surrounding program events"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/parse.test.js",
+          "name": "AUD-068: a repeated log fragment without invocation context is unattributed"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/decode-transaction.test.js",
+          "name": "AUD-068: an unframed data fragment is reported as unattributed"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/markers.test.js",
+          "name": "AUD-068: an unframed data fragment cannot establish a marker"
+        },
+        {
+          "file": "packages/pumpswap/dist/test/parse.test.js",
+          "name": "AUD-068: a repeated log fragment without invocation context is unattributed"
+        },
+        {
+          "file": "packages/solana/dist/test/program-data.synthetic.test.js",
+          "name": "AUD-068: interleaved CPI traces attribute ordinary data to the active invocation"
+        },
+        {
+          "file": "packages/solana/dist/test/program-data.synthetic.test.js",
+          "name": "AUD-068: partial invocation traces lose context until a new rooted frame"
+        }
+      ]
+    },
+    {
+      "id": "AUD-069",
+      "tests": [
+        {
+          "file": "packages/market-intel/dist/test/full-holders.test.js",
+          "name": "AUD-069: a holder scan requires program ownership and initialized account metadata"
+        },
+        {
+          "file": "packages/cli/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: LaunchLab and Moonshot CLI accept program-owned accounts with reported base58 encoding"
+        },
+        {
+          "file": "packages/cli/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: CLI inspects direct and derived program-owned bonding curves"
+        },
+        {
+          "file": "packages/cli/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: CLI inspects a program-owned pool with its initialized legacy and extended vaults"
+        },
+        {
+          "file": "packages/solana/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: account boundary returns bytes of a supported program-owned data record"
+        },
+        {
+          "file": "packages/solana/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: absent provenance and unsupported layout are rejected before field decoding"
+        },
+        {
+          "file": "packages/venues/dist/test/account-validation.synthetic.test.js",
+          "name": "AUD-069: venue account reads honor supported program-owned layouts and reported encoding"
+        }
+      ]
+    },
+    {
+      "id": "AUD-070",
+      "tests": [
+        {
+          "file": "packages/pumpfun/dist/test/v3.test.js",
+          "name": "AUD-070: V3 and fee tier length fields are unsigned and respect decoder bounds"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/v3.test.js",
+          "name": "AUD-070: vector decoding is bounded by the supplied byte view"
+        }
+      ]
+    },
+    {
+      "id": "AUD-071",
+      "tests": [
+        {
+          "file": "packages/solana/dist/test/ws.test.js",
+          "name": "AUD-071: subscription reporting follows the requested lifecycle"
+        },
+        {
+          "file": "packages/solana/dist/test/ws.test.js",
+          "name": "AUD-071: reconnect scheduling follows active subscription intent"
+        }
+      ]
+    },
+    {
+      "id": "AUD-072",
+      "tests": [
+        {
+          "file": "packages/indexer/dist/test/indexer.test.js",
+          "name": "AUD-072: missing transaction metadata is counted as unavailable, separately from reverts"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/reasons.test.js",
+          "name": "AUD-072: absent and null metadata are unavailable, not a successful decode"
+        }
+      ]
+    },
+    {
+      "id": "AUD-073",
+      "tests": [
+        {
+          "name": "AUD-073: decimal strings preserve exact lamport units and reject excess precision",
+          "file": "packages/solana/dist/test/units.test.js"
+        },
+        {
+          "name": "AUD-073 rejects floating inputs at the exact decimal boundary",
+          "file": "packages/solana/dist/test/units.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-074",
+      "tests": [
+        {
+          "file": "packages/solana/dist/test/units.test.js",
+          "name": "AUD-074: integer-denominated formatAmount round-trips under both trim modes"
+        }
+      ]
+    },
+    {
+      "id": "AUD-075",
+      "tests": [
+        {
+          "file": "packages/stream/dist/test/backfill-progress.test.js",
+          "name": "AUD-075: overlapping pending batches are returned without redundant slot work"
+        },
+        {
+          "file": "packages/stream/dist/test/backfill-run.test.js",
+          "name": "AUD-075: overlapping gaps only fetch each pending slot once"
+        },
+        {
+          "file": "packages/stream/dist/test/backfill.test.js",
+          "name": "AUD-075: overlapping, adjacent and unordered gaps are counted and planned once"
+        }
+      ]
+    },
+    {
+      "id": "AUD-076",
+      "tests": [
+        {
+          "file": "packages/integration/dist/test/finalized-history.test.js",
+          "name": "AUD-076: a mint loaded from a lookup table is present in indexer diagnostics"
+        },
+        {
+          "file": "packages/rpc/dist/test/fetcher.test.js",
+          "name": "AUD-076: incomplete loaded-address metadata is a typed error, not a successful partial account list"
+        },
+        {
+          "file": "packages/rpc/dist/test/fetcher.test.js",
+          "name": "AUD-076: parsed account keys that are already expanded are not appended again"
+        },
+        {
+          "file": "packages/rpc/dist/test/fetcher.test.js",
+          "name": "AUD-076: raw lookup-table account keys are appended writable then readonly"
+        }
+      ]
+    },
+    {
+      "id": "AUD-077",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/lag.test.js",
+          "name": "AUD-077: event counts round trip with the lag sample and legacy absence remains unknown"
+        }
+      ]
+    },
+    {
+      "id": "AUD-078",
+      "tests": [
+        {
+          "file": "packages/series/dist/test/sampler.test.js",
+          "name": "AUD-078: a failed sample sink does not acknowledge a point"
+        }
+      ]
+    },
+    {
+      "id": "AUD-079",
+      "tests": [
+        {
+          "file": "packages/series/dist/test/series.test.js",
+          "name": "AUD-079: accept only valid ISO timestamps with an explicit zone"
+        }
+      ]
+    },
+    {
+      "id": "AUD-080",
+      "tests": [
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "AUD-080: label handles refresh committed records and deduplicate a persisted replay"
+        }
+      ]
+    },
+    {
+      "id": "AUD-081",
+      "tests": [
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "AUD-081: incoming records and query results are independent of persisted labels"
+        }
+      ]
+    },
+    {
+      "id": "AUD-082",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/labelling.test.js",
+          "name": "AUD-082: a label requires an unambiguous ISO decision timestamp"
+        }
+      ]
+    },
+    {
+      "id": "AUD-083",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "a target is read once, and telemetry reuses the matched route template"
+        },
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "request-target acquisition failure is a typed bad request and leaves the server usable"
+        }
+      ]
+    },
+    {
+      "id": "AUD-084",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/health-contract.test.js",
+          "name": "a failing indexer keeps the same shape and flips only the verdict"
+        },
+        {
+          "file": "packages/server/dist/test/launchpad-read.test.js",
+          "name": "read failures map to typed, request-correlated errors without provider payloads"
+        },
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "ordinary legacy read failure uses the shared public error envelope and request ID"
+        }
+      ]
+    },
+    {
+      "id": "AUD-085",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/signal-cache.test.js",
+          "name": "AUD-085 complete signal observations preserve measured zero"
+        },
+        {
+          "file": "packages/eval/dist/test/signal-cache.test.js",
+          "name": "AUD-085 latest unavailable cache observations are excluded from the matrix"
+        }
+      ]
+    },
+    {
+      "id": "AUD-086",
+      "tests": [
+        {
+          "name": "AUD-086 validates key metadata and isolates stored scopes",
+          "file": "packages/auth/dist/test/keys.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-087",
+      "tests": [
+        {
+          "name": "AUD-087 prunes expired pending records during serialization and restore",
+          "file": "packages/auth/dist/test/telegram-binding.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-088",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/asset-cache.test.js",
+          "name": "AUD-088: a cache requires an object root with its recorded fields"
+        },
+        {
+          "file": "packages/cli/dist/test/asset-cache.test.js",
+          "name": "AUD-088: cache freshness uses actual elapsed time and never treats future timestamps as fresh"
+        }
+      ]
+    },
+    {
+      "id": "AUD-089",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "AUD-089: label add refuses to append to a damaged label file"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "AUD-089: label add rejects a mint that does not satisfy the reader's schema"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "AUD-089: label add rejects an invalid verifier without appending"
+        },
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "AUD-089: label add writes a new valid file and keeps JSONL framing on append"
+        }
+      ]
+    },
+    {
+      "id": "AUD-090",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/lag.test.js",
+          "name": "AUD-090: invalid health measurements remain unavailable, not observed lag or batches"
+        }
+      ]
+    },
+    {
+      "id": "AUD-091",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/series-cli.test.js",
+          "name": "AUD-091: explicit watch duration must be a positive bounded number"
+        }
+      ]
+    },
+    {
+      "id": "AUD-092",
+      "tests": [
+        {
+          "file": "packages/api/dist/test/pagination-contract.test.js",
+          "name": "cursor contract rejects noncanonical and out-of-budget representations"
+        },
+        {
+          "file": "packages/api/dist/test/pagination-contract.test.js",
+          "name": "scoped cursor positions round-trip, including Unicode IDs"
+        },
+        {
+          "file": "packages/server/dist/test/launchpad-read.test.js",
+          "name": "malformed cursors fail with a typed 400 before reading either list"
+        },
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "trades accepts a same-route stale cursor and rejects unrelated or invalid cursor representations"
+        }
+      ]
+    },
+    {
+      "id": "AUD-093",
+      "tests": [
+        {
+          "file": "packages/chart/dist/test/svg.test.js",
+          "name": "AUD-093: chart dimensions and plot spacing are finite and bounded"
+        },
+        {
+          "file": "packages/chart/dist/test/svg.test.js",
+          "name": "AUD-093: chart styling accepts only supported paint values"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/html.test.js",
+          "name": "AUD-093: the HTML chart slot accepts the static candle renderer's output"
+        }
+      ]
+    },
+    {
+      "id": "AUD-094",
+      "tests": [
+        {
+          "file": "packages/tokenpage/dist/test/demo.test.js",
+          "name": "AUD-094: demo links preserve an API base path and an ordinary apostrophe in a segment"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/demo.test.js",
+          "name": "AUD-094: the demo base is an HTTP(S) origin and optional path, not a whole resource URL"
+        }
+      ]
+    },
+    {
+      "id": "AUD-095",
+      "tests": [
+        {
+          "file": "packages/tokenpage/dist/test/demo.test.js",
+          "name": "AUD-095: demo deliveries display exact bigint amounts as decimal strings"
+        }
+      ]
+    },
+    {
+      "id": "AUD-096",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "AUD-096: a malformed HTTPS destination is refused without a preview"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "AUD-096: Discord preview shows only the origin and keeps mentions suppressed"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "AUD-096: webhook preview shows only the origin and keeps the delivery body in both formats"
+        }
+      ]
+    },
+    {
+      "id": "AUD-097",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "AUD-097 a long valid poll interval does not back off to a shorter delay"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "AUD-097 launcher rejects invalid startup flags before creating a data directory"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "AUD-097 serve startup validates flag arity and timer/port ranges before side effects"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "AUD-097 validates scheduler timing configuration before invoking the fetcher"
+        }
+      ]
+    },
+    {
+      "id": "AUD-098",
+      "tests": [
+        {
+          "file": "packages/tokenpage/dist/test/believe-page.test.js",
+          "name": "AUD-098: invalid observations in a supplied view model are shown as unknown"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/believe-record.test.js",
+          "name": "AUD-098: out-of-domain Believe observations remain unknown"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/believe-record.test.js",
+          "name": "AUD-098: valid measured zero, positive fractional supply and signed changes are preserved"
+        }
+      ]
+    },
+    {
+      "id": "AUD-099",
+      "tests": [
+        {
+          "name": "AUD-099 counts pool inventory and receiver inventory independently",
+          "file": "packages/launch/dist/test/migration.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-100",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/dca.test.js",
+          "name": "AUD-100: every tranche requires at least one base unit"
+        }
+      ]
+    },
+    {
+      "id": "AUD-101",
+      "tests": [
+        {
+          "file": "packages/orderentry/dist/test/entry.test.js",
+          "name": "AUD-101: preview rounds maximum slippage upward"
+        }
+      ]
+    },
+    {
+      "id": "AUD-102",
+      "tests": [
+        {
+          "name": "AUD-102 displays the inclusive validity boundary and unknown expiry",
+          "file": "packages/cli/dist/test/order-display.synthetic.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-103",
+      "tests": [
+        {
+          "name": "AUD-103 displays the threshold in its own mint for both modes",
+          "file": "packages/cli/dist/test/order-display.synthetic.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-104",
+      "tests": [
+        {
+          "name": "AUD-104 refuses noncanonical public key widths",
+          "file": "packages/txbuilder/dist/test/txbuilder.test.js"
+        },
+        {
+          "name": "AUD-104 rejects addresses with insufficient decoded width",
+          "file": "packages/wallet/dist/test/wallet.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-105",
+      "tests": [
+        {
+          "name": "AUD-105 refuses non-integral period counts before table expansion",
+          "file": "packages/launch/dist/test/launch.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-106",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/market.test.js",
+          "name": "AUD-106: adapter explicitly reports migration observations unsupported"
+        }
+      ]
+    },
+    {
+      "id": "AUD-107",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "AUD-107 a diagnostic observer is isolated from scheduler recovery"
+        }
+      ]
+    },
+    {
+      "id": "AUD-108",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "AUD-108: a JSON round trip retains cooldown through its configured interval"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "AUD-108: legacy entries restore and malformed cooldown timestamps are counted"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-alert.test.js",
+          "name": "AUD-108: script and CLI preserve persisted cooldown between invocations"
+        }
+      ]
+    },
+    {
+      "id": "AUD-109",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/engine.test.js",
+          "name": "AUD-109: partial delivery explicitly accounts for every requested channel"
+        }
+      ]
+    },
+    {
+      "id": "AUD-110",
+      "tests": [
+        {
+          "name": "AUD-110 uses Unix seconds when no claim clock is supplied",
+          "file": "packages/authenticity/dist/test/claims.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-111",
+      "tests": [
+        {
+          "name": "AUD-111 rejects invalid observation windows and nonfinite usage",
+          "file": "packages/embedded/dist/test/cost.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-112",
+      "tests": [
+        {
+          "name": "AUD-112 a whole fee comprises one million centi-basis points",
+          "file": "packages/rewards/dist/test/cashback-precise.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-113",
+      "tests": [
+        {
+          "file": "packages/rpc/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-113/121: RPC HTTP errors have a shared, host-only public diagnostic"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-113: public venue read failures expose a common status, code and host"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-113: pumpfun token absence retains its established 404/null contract"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-113: read boundary preserves retry status and explicit debug access"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-113: read-only transport reports local failures without inventing a status"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-125/113: DAS HTTP failure is a typed shared diagnostic rather than an empty observation"
+        },
+        {
+          "file": "packages/solana/dist/test/read-transport-error.synthetic.test.js",
+          "name": "AUD-113: shared error metadata contains only host and bounded body summary"
+        },
+        {
+          "file": "packages/venues/dist/test/http.test.js",
+          "name": "AUD-113: HTTP diagnostic metadata is bounded and host-only"
+        }
+      ]
+    },
+    {
+      "id": "AUD-115",
+      "tests": [
+        {
+          "file": "packages/market-intel/dist/test/lookalike.test.js",
+          "name": "AUD-115: containment uses evidence from both supported symbols"
+        }
+      ]
+    },
+    {
+      "id": "AUD-116",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/labelling.test.js",
+          "name": "AUD-116: mixed JSONL shapes produce line-level problems and retain valid labels"
+        }
+      ]
+    },
+    {
+      "id": "AUD-117",
+      "tests": [
+        {
+          "file": "packages/market-intel/dist/test/holders.test.js",
+          "name": "AUD-117: fractional and scientific-notation whale shares have explicit endpoints"
+        },
+        {
+          "file": "packages/market-intel/dist/test/holders.test.js",
+          "name": "AUD-117: whale counts use the exact inclusive integer threshold"
+        }
+      ]
+    },
+    {
+      "id": "AUD-118",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/network-channels.test.js",
+          "name": "AUD-118: Telegram truncates whole escaped tokens"
+        },
+        {
+          "file": "packages/alerts/dist/test/network-channels.test.js",
+          "name": "AUD-118: truncation keeps complete surrogate pairs and combining sequences"
+        }
+      ]
+    },
+    {
+      "id": "AUD-119",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/engine.test.js",
+          "name": "AUD-119: engine validates identifiers before accepting a rule configuration"
+        },
+        {
+          "file": "packages/alerts/dist/test/from-context.test.js",
+          "name": "AUD-119: proposals use full identities and repeated holder rows do not spend wallet capacity"
+        }
+      ]
+    },
+    {
+      "id": "AUD-120",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-120: distinct metadata is unknown while distinct contracts remain ambiguous"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-120: repeated registry identities are one candidate across all resolvers"
+        }
+      ]
+    },
+    {
+      "id": "AUD-121",
+      "tests": [
+        {
+          "file": "packages/rpc/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-113/121: RPC HTTP errors have a shared, host-only public diagnostic"
+        },
+        {
+          "file": "packages/rpc/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-121: incomplete and wrong-method responses have a typed protocol classification"
+        },
+        {
+          "file": "packages/rpc/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-121: JSON-RPC success preserves explicit empty results and unavailable metadata"
+        }
+      ]
+    },
+    {
+      "id": "AUD-122",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-122: both DexScreener reads and the offline parser accept explicit empty observations"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-122: incompatible DexScreener envelopes are unavailable, not empty observations"
+        }
+      ]
+    },
+    {
+      "id": "AUD-123",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/chart-page.test.js",
+          "name": "AUD-123: data summaries compute extrema over a long stored history"
+        },
+        {
+          "file": "packages/eval/dist/test/eval.test.js",
+          "name": "AUD-123: temporal splitting and checking scale to offline history"
+        },
+        {
+          "file": "packages/market-intel/dist/test/bundles.test.js",
+          "name": "AUD-123: same-funder history reports its observed slot range"
+        },
+        {
+          "file": "packages/venues/dist/test/chain-prices.test.js",
+          "name": "AUD-123: read-only price summary handles an offline observation history"
+        }
+      ]
+    },
+    {
+      "id": "AUD-124",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "metric and sink observer failures are isolated from responses and one another"
+        }
+      ]
+    },
+    {
+      "id": "AUD-125",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-125: DAS distinguishes explicit empty and nonempty successful reads"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-125: incomplete successful DAS response envelopes are protocol errors"
+        },
+        {
+          "file": "packages/venues/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-125/113: DAS HTTP failure is a typed shared diagnostic rather than an empty observation"
+        }
+      ]
+    },
+    {
+      "id": "AUD-127",
+      "tests": [
+        {
+          "file": "packages/integration/dist/test/source-probe.test.js",
+          "name": "AUD-127 a document move across origins is reported for review"
+        },
+        {
+          "file": "packages/integration/dist/test/source-probe.test.js",
+          "name": "AUD-127 checks approved public sources using headers only"
+        },
+        {
+          "file": "packages/integration/dist/test/source-probe.test.js",
+          "name": "AUD-127 source policy follows reviewed same-origin document moves only"
+        }
+      ]
+    },
+    {
+      "id": "AUD-128",
+      "tests": [
+        {
+          "file": "packages/pumpfun/dist/test/events.test.js",
+          "name": "historical TradeEvent decodes the actual fee amounts"
+        },
+        {
+          "file": "packages/pumpfun/dist/test/events.test.js",
+          "name": "legacy TradeEvent requires exactly the historical body length"
+        }
+      ]
+    },
+    {
+      "id": "AUD-129",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/replay-store.synthetic.test.js",
+          "name": "AUD-063/129 persisted envelope validation keeps valid neighbors and reports malformed identities"
+        },
+        {
+          "file": "packages/stream/dist/test/stream.test.js",
+          "name": "both id formats reject event ordinals outside the nonnegative safe integer range"
+        },
+        {
+          "file": "packages/stream/dist/test/stream.test.js",
+          "name": "both id formats require a known event source"
+        },
+        {
+          "file": "packages/stream/dist/test/stream.test.js",
+          "name": "slots must be nonnegative safe integers"
+        },
+        {
+          "file": "packages/stream/dist/test/stream.test.js",
+          "name": "valid ordinal boundaries validate and legacy ids alias qualified ids"
+        }
+      ]
+    },
+    {
+      "id": "AUD-130",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-script.test.js",
+          "name": "AUD-010/130: liquidity watch preserves last-good baseline on unrelated or malformed provider rows"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-alert.test.js",
+          "name": "AUD-010/130: liquidity preview only persists complete scoped observations"
+        },
+        {
+          "file": "packages/cli/dist/test/venues-cmd.test.js",
+          "name": "basis --venues-file compares prices only for the requested Solana mint"
+        },
+        {
+          "file": "packages/cli/dist/test/venues-cmd.test.js",
+          "name": "page --venues-file does not attribute another token's price to the page mint"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "AUD-010/130: decay leaves mismatched or incomplete pair identities unchanged"
+        },
+        {
+          "file": "packages/eval/dist/test/capture-provider.test.js",
+          "name": "AUD-010/130: identity mismatches cannot become labels; explicit empty still can"
+        },
+        {
+          "file": "packages/eval/dist/test/sampler-provider.test.js",
+          "name": "AUD-010/130: sampling defers wrong-chain market evidence"
+        },
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "a matching base address on another chain cannot produce a price spread"
+        },
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "a mint-scoped report retains quote-side liquidity but only compares its base-side prices"
+        },
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "reversed base and quote identities cannot produce a price spread"
+        },
+        {
+          "file": "packages/venues/dist/test/dexscreener-pairs.test.js",
+          "name": "rows without complete pair identities are skipped rather than attributed to the mint"
+        },
+        {
+          "file": "packages/venues/dist/test/identity-observation.synthetic.test.js",
+          "name": "AUD-130: a blank or invalid price is unknown in both market and spread reports"
+        },
+        {
+          "file": "packages/venues/dist/test/identity-observation.synthetic.test.js",
+          "name": "AUD-130: direct summarisation excludes malformed identities before totals"
+        },
+        {
+          "file": "packages/venues/dist/test/identity-observation.synthetic.test.js",
+          "name": "AUD-130: missing pair or venue identity cannot produce a market snapshot or report"
+        },
+        {
+          "file": "packages/venues/dist/test/venues.test.js",
+          "name": "dexscreener ignores unrelated, non-Solana and unidentified pairs"
+        },
+        {
+          "file": "packages/venues/dist/test/venues.test.js",
+          "name": "dexscreener prefers pairs priced in the requested base mint"
+        },
+        {
+          "file": "packages/venues/dist/test/venues.test.js",
+          "name": "dexscreener quote-only pairs retain pair totals but not base-token metrics"
+        },
+        {
+          "file": "packages/venues/dist/test/watchlist-identity.synthetic.test.js",
+          "name": "AUD-010/130: discovery watchlist only ranks measured scoped pairs"
+        }
+      ]
+    },
+    {
+      "id": "AUD-131",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/chart-page-holders.test.js",
+          "name": "a snapshot whose combined balances exceed supply is refused"
+        },
+        {
+          "file": "packages/market-intel/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-131: a known zero supply cannot be replaced with the observed amount"
+        },
+        {
+          "file": "packages/market-intel/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-131: duplicate source account rows cannot double count an observation"
+        },
+        {
+          "file": "packages/market-intel/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-131: snapshots distinguish unknown supply from observed zero and reject exact overages"
+        },
+        {
+          "file": "packages/market-intel/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-131: validate negative rows before merging or exclusions"
+        },
+        {
+          "file": "packages/market-intel/dist/test/holders.test.js",
+          "name": "excluded owners cannot hide a snapshot whose balances exceed total supply"
+        },
+        {
+          "file": "packages/market-intel/dist/test/holders.test.js",
+          "name": "rejects observed balances above total supply using exact integers"
+        },
+        {
+          "file": "packages/server/dist/test/intel.synthetic.test.js",
+          "name": "AUD-131 regression: new distribution rejects impossible totals before applying exclusions"
+        }
+      ]
+    },
+    {
+      "id": "AUD-132",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-132/133: RPC holder reader validates amount and precision before an empty response"
+        },
+        {
+          "file": "packages/cli/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-132/133: RPC-derived alert proposal output retains measured holder coverage and context"
+        },
+        {
+          "file": "packages/cli/dist/test/holders-data.test.js",
+          "name": "holder shares use balances read with the resolved owner"
+        },
+        {
+          "file": "packages/cli/dist/test/holders-data.test.js",
+          "name": "largest token accounts produce one alert for their owner, not the accounts"
+        },
+        {
+          "file": "packages/cli/dist/test/holders-data.test.js",
+          "name": "owner resolution rejects missing or mismatched token account metadata"
+        },
+        {
+          "file": "packages/market-intel/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-132: an unresolved account is not merged into an owner with the same identity string"
+        }
+      ]
+    },
+    {
+      "id": "AUD-133",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-132/133: RPC holder reader validates amount and precision before an empty response"
+        },
+        {
+          "file": "packages/cli/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-132/133: RPC-derived alert proposal output retains measured holder coverage and context"
+        },
+        {
+          "file": "packages/cli/dist/test/holder-conservation.synthetic.test.js",
+          "name": "AUD-133: holder fixture amounts require canonical nonnegative decimal units"
+        },
+        {
+          "file": "packages/cli/dist/test/holders.test.js",
+          "name": "holders fixtures preserve exact quoted amounts above the safe integer boundary"
+        },
+        {
+          "file": "packages/cli/dist/test/holders.test.js",
+          "name": "holders fixtures reject unsafe numeric amounts before string coercion"
+        },
+        {
+          "file": "packages/cli/dist/test/holders.test.js",
+          "name": "holders fixtures still accept safe numeric amounts"
+        }
+      ]
+    },
+    {
+      "id": "AUD-134",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/label-export.test.js",
+          "name": "AUD-134: export diagnostics count rejected source label rows"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "AUD-134: joining just records does not establish upstream import coverage"
+        },
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "AUD-134: rejected source labels keep a surviving dataset partial"
+        },
+        {
+          "file": "packages/eval/dist/test/labelling.test.js",
+          "name": "AUD-134: malformed imported evidence is diagnosed rather than silently dropped"
+        },
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "an invalid imported tail does not block a corrected label during recovery"
+        },
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "AUD-134: imported conflicting claims and malformed rows are reported in the resolution"
+        },
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "imported labels must satisfy the same provenance rules as new labels"
+        },
+        {
+          "file": "packages/labels/dist/test/store.test.js",
+          "name": "invalid imported row shapes do not prevent loading valid labels"
+        }
+      ]
+    },
+    {
+      "id": "AUD-135",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/decoder-validation.synthetic.test.js",
+          "name": "AUD-135: a Pyth observation requires complete, representable price and uncertainty"
+        }
+      ]
+    },
+    {
+      "id": "AUD-136",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/venues-cmd.test.js",
+          "name": "AUD-136: a missing finite spread is not always missing price coverage"
+        },
+        {
+          "file": "packages/venues/dist/test/decoder-validation.synthetic.test.js",
+          "name": "AUD-136: agreeing prices from two venues measure zero spread"
+        }
+      ]
+    },
+    {
+      "id": "AUD-137",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/decoder-validation.synthetic.test.js",
+          "name": "AUD-137: Moonshot's read-only sold-share report requires consistent inventory"
+        }
+      ]
+    },
+    {
+      "id": "AUD-138",
+      "tests": [
+        {
+          "file": "packages/solana/dist/test/bytes.test.js",
+          "name": "AUD-138: ByteReader bytes and rest are independent snapshots for Uint8Array and Buffer"
+        }
+      ]
+    },
+    {
+      "id": "AUD-139",
+      "tests": [
+        {
+          "file": "packages/solana/dist/test/bytes.test.js",
+          "name": "AUD-139: hex captures require complete hexadecimal byte pairs"
+        }
+      ]
+    },
+    {
+      "id": "AUD-140",
+      "tests": [
+        {
+          "file": "packages/stream/dist/test/backfill-progress.test.js",
+          "name": "AUD-140: checkpoints never acquire coverage outside the safe integer slot domain"
+        },
+        {
+          "file": "packages/stream/dist/test/backfill.test.js",
+          "name": "AUD-140: slot counts and batch sizes must be safely representable"
+        }
+      ]
+    },
+    {
+      "id": "AUD-141",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/holders.test.js",
+          "name": "AUD-141: a fixture stays partial even with full scan requested"
+        },
+        {
+          "file": "packages/cli/dist/test/holders.test.js",
+          "name": "AUD-141: complete and incomplete program scans report account and owner coverage separately"
+        },
+        {
+          "file": "packages/market-intel/dist/test/full-holders.test.js",
+          "name": "AUD-141: scan counts distinguish rows seen, decoded, skipped and owners"
+        }
+      ]
+    },
+    {
+      "id": "AUD-142",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/decoder-validation.synthetic.test.js",
+          "name": "AUD-142: Backpack ticker identity must match both requested basis instruments"
+        }
+      ]
+    },
+    {
+      "id": "AUD-143",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/decoder-validation.synthetic.test.js",
+          "name": "AUD-143: blank Backpack registry contracts cannot resolve as known addresses"
+        }
+      ]
+    },
+    {
+      "id": "AUD-144",
+      "tests": [
+        {
+          "file": "packages/venues/dist/test/decoder-validation.synthetic.test.js",
+          "name": "AUD-144: GoPlus holder counts accept only nonnegative safe integers"
+        }
+      ]
+    },
+    {
+      "id": "AUD-145",
+      "tests": [
+        {
+          "file": "packages/series/dist/test/series.test.js",
+          "name": "AUD-145: summary retains finite extreme and exact integer measurements"
+        }
+      ]
+    },
+    {
+      "id": "AUD-146",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/basis-series.test.js",
+          "name": "AUD-146: CLI basis watch associates each recorded sample with its own legs and reports unmeasured reads"
+        },
+        {
+          "file": "packages/cli/dist/test/basis-series.test.js",
+          "name": "AUD-146: series writers and readers admit only usable basis observations"
+        },
+        {
+          "file": "packages/cli/dist/test/chain-basis.test.js",
+          "name": "AUD-146: measured flat and unavailable basis are distinct"
+        }
+      ]
+    },
+    {
+      "id": "AUD-147",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/label-audit.test.js",
+          "name": "AUD-147: label cost diagnoses malformed rows and does not publish estimates"
+        },
+        {
+          "file": "packages/cli/dist/test/label-audit.test.js",
+          "name": "AUD-147: label cost estimates elapsed decision time from a complete file"
+        }
+      ]
+    },
+    {
+      "id": "AUD-148",
+      "tests": [
+        {
+          "file": "packages/eval/dist/test/dataset.test.js",
+          "name": "AUD-148: unclear review is separate from fresh unlabelled backlog"
+        }
+      ]
+    },
+    {
+      "id": "AUD-149",
+      "tests": [
+        {
+          "name": "AUD-149 reports an incomplete event and continues within the same notification",
+          "file": "packages/pumpfun/dist/test/watch.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-150",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/durability.synthetic.test.js",
+          "name": "AUD-150: configurable decode quarantine stays unknown after a good poll and reopening"
+        },
+        {
+          "file": "packages/runner/dist/test/durability.synthetic.test.js",
+          "name": "AUD-150: invalid attempt counts are rejected before any fetch or decode"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "a persistent decoder failure leaves a recoverable gap and does not block later polls"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler.test.js",
+          "name": "failed gap and event writes retain the decoded batch without running the decoder again"
+        }
+      ]
+    },
+    {
+      "id": "AUD-151",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-151: a provisional error can reconcile to success"
+        }
+      ]
+    },
+    {
+      "id": "AUD-152",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-152: returned histories are detached from reconciler and store"
+        }
+      ]
+    },
+    {
+      "id": "AUD-153",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run deterministically orders lightweight equal-time trades by their event ids"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run first-touch follows event time and transaction order on ties"
+        },
+        {
+          "file": "packages/cli/dist/test/alerts.test.js",
+          "name": "alert dry run throttles in event-time order regardless of store order"
+        },
+        {
+          "file": "packages/cli/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-153: conflicting replay observations retain the first accepted occurrence before time sorting"
+        },
+        {
+          "file": "packages/cli/dist/test/chronology.synthetic.test.js",
+          "name": "AUD-153: equal-time fallback order is deterministic and explicitly uncertain"
+        }
+      ]
+    },
+    {
+      "id": "AUD-154",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-recovery.synthetic.test.js",
+          "name": "AUD-154: an unreadable existing state is not a cold baseline and is not overwritten"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-recovery.synthetic.test.js",
+          "name": "AUD-154: even a stalled response body is bounded and preserves the last-good baseline"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-recovery.synthetic.test.js",
+          "name": "AUD-154: orderly SIGTERM on a pending uncooperative read releases ownership without saving a partial round"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-recovery.synthetic.test.js",
+          "name": "AUD-154: two concurrent script writers cannot lose committed observations"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-alert.test.js",
+          "name": "liquidity CLI ownership prevents script overlap and preserves same-mint chronology"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-alert.test.js",
+          "name": "liquidity script and CLI share exclusive state ownership for independent mints"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-alert.test.js",
+          "name": "liquidity writer releases ownership and staging files when saving fails"
+        }
+      ]
+    },
+    {
+      "id": "AUD-155",
+      "tests": [
+        {
+          "file": "packages/rpc/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-155: concurrent poll callers are serialized, with distinct successful deliveries"
+        },
+        {
+          "file": "packages/rpc/dist/test/read-contract.synthetic.test.js",
+          "name": "AUD-155: failed poll does not poison a later queued poll"
+        }
+      ]
+    },
+    {
+      "id": "AUD-156",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/store-index.test.js",
+          "name": "AUD-156 stored records and query snapshots independently own their event data"
+        }
+      ]
+    },
+    {
+      "id": "AUD-157",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-state.test.js",
+          "name": "AUD-157: repeated observations preserve the last transition and write count"
+        }
+      ]
+    },
+    {
+      "id": "AUD-158",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/order-store.test.js",
+          "name": "AUD-158: invalid storage refuses reconciliation and preserves evidence"
+        }
+      ]
+    },
+    {
+      "id": "AUD-159",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/market.test.js",
+          "name": "AUD-159: mint-specific graduation requires positive attribution"
+        }
+      ]
+    },
+    {
+      "id": "AUD-160",
+      "tests": [
+        {
+          "file": "packages/execution/dist/test/gates.test.js",
+          "name": "AUD-160: unavailable and inconsistent observations refuse readiness"
+        }
+      ]
+    },
+    {
+      "id": "AUD-161",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "AUD-161: an observation with an older round timestamp cannot replace the last-good baseline"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "AUD-161: queued rounds use one provider at a time and publish in timestamp order"
+        }
+      ]
+    },
+    {
+      "id": "AUD-162",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/alerts.test.js",
+          "name": "AUD-162: standalone value-state evaluation retains only the configured first-touch window"
+        },
+        {
+          "file": "packages/alerts/dist/test/engine.test.js",
+          "name": "AUD-162: first-touch retention has a count window independent of event dedupe"
+        }
+      ]
+    },
+    {
+      "id": "AUD-163",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch-script.test.js",
+          "name": "AUD-163: round subtotal counts only fresh measurements and retains last-good baselines"
+        },
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "AUD-163: accepted readings distinguish measured zero, unavailable pair and failed read"
+        }
+      ]
+    },
+    {
+      "id": "AUD-164",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/series-cli.test.js",
+          "name": "AUD-164: watch notes separately report late read completions"
+        },
+        {
+          "file": "packages/series/dist/test/sampler.test.js",
+          "name": "AUD-164 a delayed timer cannot schedule a read past the end of the watch"
+        },
+        {
+          "file": "packages/series/dist/test/sampler.test.js",
+          "name": "AUD-164 a wall-clock correction does not extend the elapsed read budget"
+        },
+        {
+          "file": "packages/series/dist/test/sampler.test.js",
+          "name": "AUD-164 checks the budget immediately before read invocation"
+        },
+        {
+          "file": "packages/series/dist/test/sampler.test.js",
+          "name": "AUD-164 exact-end completion is not late; sink time is not read time"
+        },
+        {
+          "file": "packages/series/dist/test/sampler.test.js",
+          "name": "AUD-164 finishes an already-started slow read without starting a new one"
+        },
+        {
+          "file": "packages/series/dist/test/sampler.test.js",
+          "name": "AUD-164 reports late completion independently of the read outcome"
+        },
+        {
+          "file": "packages/series/dist/test/sampler.test.js",
+          "name": "AUD-164 starts reads only within the elapsed budget, with independent sample timestamps"
+        }
+      ]
+    },
+    {
+      "id": "AUD-165",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/lag.test.js",
+          "name": "AUD-165: CLI lag watch pairs current event count and lag; an unavailable count never inherits a previous count"
+        }
+      ]
+    },
+    {
+      "id": "AUD-166",
+      "tests": [
+        {
+          "file": "packages/market-intel/dist/test/clusters.test.js",
+          "name": "AUD-166: querying a cluster is a lookup, not evidence ingestion"
+        }
+      ]
+    },
+    {
+      "id": "AUD-167",
+      "tests": [
+        {
+          "file": "packages/market-intel/dist/test/clusters.test.js",
+          "name": "AUD-167: a conflicting occurrence identity does not change the evidence graph"
+        },
+        {
+          "file": "packages/market-intel/dist/test/clusters.test.js",
+          "name": "AUD-167: distinct transfer identities retain independent funding evidence"
+        },
+        {
+          "file": "packages/market-intel/dist/test/clusters.test.js",
+          "name": "AUD-167: replayed funding observations are idempotent"
+        }
+      ]
+    },
+    {
+      "id": "AUD-168",
+      "tests": [
+        {
+          "name": "AUD-168 sleeps only between eligible read attempts",
+          "file": "packages/venues/dist/test/http.test.js"
+        }
+      ]
+    },
+    {
+      "id": "AUD-169",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/store-freshness.synthetic.test.js",
+          "name": "AUD-169 a changed oversized file or disappearing path is not a fresh empty view"
+        },
+        {
+          "file": "packages/runner/dist/test/store-freshness.synthetic.test.js",
+          "name": "AUD-169 a finished corrupt line is observed as degraded without inventing recency"
+        },
+        {
+          "file": "packages/runner/dist/test/store-freshness.synthetic.test.js",
+          "name": "AUD-169 a running reader reflects a separate writer's append and restart"
+        },
+        {
+          "file": "packages/runner/dist/test/store-freshness.synthetic.test.js",
+          "name": "AUD-169 a torn external tail is explicitly stale until a complete record can be read"
+        },
+        {
+          "file": "packages/runner/dist/test/store-freshness.synthetic.test.js",
+          "name": "AUD-169 concurrent append during a refresh does not publish a mismatched image"
+        },
+        {
+          "file": "packages/runner/dist/test/store-freshness.synthetic.test.js",
+          "name": "AUD-169 same-size external edits and truncation are unsupported, not silently reloaded"
+        },
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "AUD-169: loss of an observed event file is not silently reported as current"
+        },
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "AUD-169: running read server observes ordinary appends and writer reopen"
+        }
+      ]
+    },
+    {
+      "id": "AUD-170",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/scheduler-freshness.synthetic.test.js",
+          "name": "AUD-170 rejects invalid freshness windows before invoking the fetcher"
+        },
+        {
+          "file": "packages/runner/dist/test/scheduler-freshness.synthetic.test.js",
+          "name": "AUD-170 reports a fixed freshness policy independent of the scheduler's current delay"
+        },
+        {
+          "file": "packages/server/dist/test/observability.synthetic.test.js",
+          "name": "AUD-170 distinguishes a terminal loop failure from an orderly stop"
+        },
+        {
+          "file": "packages/server/dist/test/observability.synthetic.test.js",
+          "name": "AUD-170 external adapters without a valid freshness policy report unknown even with recent success"
+        },
+        {
+          "file": "packages/server/dist/test/observability.synthetic.test.js",
+          "name": "AUD-170 scheduler transitions from starting through success to stale and stopped"
+        },
+        {
+          "file": "packages/server/dist/test/observability.synthetic.test.js",
+          "name": "AUD-170 stopped, starting, invalid-time and stale indexers never look ready"
+        }
+      ]
+    },
+    {
+      "id": "AUD-171",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/runner.test.js",
+          "name": "AUD-171: a page trade series retains its scope before projecting to anonymous chart trades"
+        },
+        {
+          "file": "packages/runner/dist/test/runner.test.js",
+          "name": "AUD-171: page inputs are validated against the mint-scoped Solana store"
+        },
+        {
+          "file": "packages/server/dist/test/page-subject.synthetic.test.js",
+          "name": "AUD-171: a snapshot lacking its own subject is not treated as verified"
+        },
+        {
+          "file": "packages/server/dist/test/page-subject.synthetic.test.js",
+          "name": "AUD-171: inconsistent local page registration is a conflict on either surface"
+        },
+        {
+          "file": "packages/server/dist/test/page-subject.synthetic.test.js",
+          "name": "AUD-171: inconsistent local snapshot registration is a conflict on either surface"
+        },
+        {
+          "file": "packages/server/dist/test/page-subject.synthetic.test.js",
+          "name": "AUD-171: matching registration and snapshot can be rendered"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/page.test.js",
+          "name": "AUD-171: page composition requires one exact trade and identity subject"
+        }
+      ]
+    },
+    {
+      "id": "AUD-172",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/launch-config.synthetic.test.js",
+          "name": "AUD-172: canonical base-unit strings and safe integers retain ordinary launch phase controls"
+        },
+        {
+          "file": "packages/cli/dist/test/launch-config.synthetic.test.js",
+          "name": "AUD-172: launch phase preserves exact base units and rejects unsafe JSON numbers"
+        },
+        {
+          "file": "packages/cli/dist/test/launch-config.synthetic.test.js",
+          "name": "AUD-172: malformed launch configurations are refused with a field-specific error"
+        },
+        {
+          "file": "packages/cli/dist/test/launch-config.synthetic.test.js",
+          "name": "AUD-172: missing raised evidence is unavailable rather than a zero raise"
+        },
+        {
+          "file": "packages/cli/dist/test/launch-config.synthetic.test.js",
+          "name": "AUD-172: numeric launch amounts must be integer tokens before JSON number decoding"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/page.test.js",
+          "name": "AUD-172: the complete page composer rejects absent or invalid launch evidence"
+        }
+      ]
+    },
+    {
+      "id": "AUD-173",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/fill-input.synthetic.test.js",
+          "name": "AUD-173: non-JSON fill line is reported by its physical line number"
+        },
+        {
+          "file": "packages/cli/dist/test/fill-input.synthetic.test.js",
+          "name": "AUD-173: numeric base-unit inputs must be integer tokens before JSON number decoding"
+        },
+        {
+          "file": "packages/pnl/dist/test/fill-input.synthetic.test.js",
+          "name": "AUD-173: the position input boundary rejects an unsupported fill direction"
+        }
+      ]
+    },
+    {
+      "id": "AUD-174",
+      "tests": [
+        {
+          "file": "packages/alerts/dist/test/liquidity-watch.test.js",
+          "name": "AUD-174: restore distinguishes a valid map, malformed root and partial entries"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: a failed provider round cannot create a missing baseline"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: ambiguous CLI recovery flags cannot authorize state replacement"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: explicit recovery obeys existing writer ownership"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: explicit recovery of a torn baseline waits for an observation and backs up original bytes"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: explicit recovery salvages valid rows and preserves every prior backup"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: mixed-invalid baseline requires deliberate recovery even with fresh observations"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: no observation neither rewrites a valid baseline nor creates a missing one"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: recovery never replaces a non-regular state path"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: torn baseline without pair evidence is refused and preserved by both entry points"
+        },
+        {
+          "file": "packages/cli/dist/test/liquidity-state-preservation.synthetic.test.js",
+          "name": "AUD-174: unsupported baseline root shapes are not mistaken for missing files"
+        }
+      ]
+    },
+    {
+      "id": "AUD-175",
+      "tests": [
+        {
+          "file": "packages/runner/dist/test/store-freshness.synthetic.test.js",
+          "name": "AUD-175 newest event time is a monotonic maximum independent of append order"
+        },
+        {
+          "file": "packages/server/dist/test/surface-contract.synthetic.test.js",
+          "name": "AUD-175: historical backfill preserves newest event time across append and reopen"
+        }
+      ]
+    },
+    {
+      "id": "AUD-176",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/launches-contract.synthetic.test.js",
+          "name": "AUD-176 launch discovery uses its own cursor scope and restarts a stale position"
+        },
+        {
+          "file": "packages/server/dist/test/launches-contract.synthetic.test.js",
+          "name": "AUD-176 launch observations traverse a bounded ordered page with an exclusive continuation"
+        },
+        {
+          "file": "packages/server/dist/test/launches-contract.synthetic.test.js",
+          "name": "AUD-176 route metadata and wire contract describe observed first-trade pages without status filtering"
+        },
+        {
+          "file": "packages/server/dist/test/launches-contract.synthetic.test.js",
+          "name": "AUD-176 unsupported launch status is not inferred from stored trades or silently ignored"
+        }
+      ]
+    },
+    {
+      "id": "AUD-177",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/history-window.synthetic.test.js",
+          "name": "AUD-177: a temporarily unavailable journal leaves explicitly stale last-known history"
+        },
+        {
+          "file": "packages/server/dist/test/history-window.synthetic.test.js",
+          "name": "AUD-177: candle pages preserve whole buckets, including after ordinary backfill and separate-writer refresh"
+        },
+        {
+          "file": "packages/server/dist/test/history-window.synthetic.test.js",
+          "name": "AUD-177: history budgets cap ordinary indexed pages and detached reads preserve the next window"
+        },
+        {
+          "file": "packages/server/dist/test/history-window.synthetic.test.js",
+          "name": "AUD-177: ordinary trade and marker pages use mint-local indices and exclusive continuation"
+        },
+        {
+          "file": "packages/server/dist/test/history-window.synthetic.test.js",
+          "name": "AUD-177: SVG and registered page continuation identify older complete candles without unbounded history reads"
+        }
+      ]
+    },
+    {
+      "id": "AUD-178",
+      "tests": [
+        {
+          "file": "packages/chart/dist/test/svg.test.js",
+          "name": "AUD-178: flat charts have one grid line at the midpoint labelled with their actual price"
+        },
+        {
+          "file": "packages/chart/dist/test/svg.test.js",
+          "name": "AUD-178: nonflat charts retain their three-tick price scale and full-height wick"
+        },
+        {
+          "file": "packages/chart/dist/test/svg.test.js",
+          "name": "AUD-178: valid flat and varying finite price series always parse as finite static SVG"
+        }
+      ]
+    },
+    {
+      "id": "AUD-179",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/page-subject.synthetic.test.js",
+          "name": "AUD-179: supplied verification or unavailable caution state is explicit on both surfaces"
+        },
+        {
+          "file": "packages/server/dist/test/page-subject.synthetic.test.js",
+          "name": "AUD-179: the registered page keeps all supplied cautions on the two surfaces"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/html.test.js",
+          "name": "AUD-179: empty or absent authenticity evidence is explicit, not an all-clear"
+        },
+        {
+          "file": "packages/tokenpage/dist/test/html.test.js",
+          "name": "AUD-179: every supplied authenticity caution is shown as escaped text"
+        }
+      ]
+    },
+    {
+      "id": "AUD-180",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/output-contract.synthetic.test.js",
+          "name": "AUD-180: optional input and artifact failures do not print a JSON success result"
+        },
+        {
+          "file": "packages/cli/dist/test/output-contract.synthetic.test.js",
+          "name": "AUD-180: page JSON is one document and requested HTML and SVG go to files"
+        }
+      ]
+    },
+    {
+      "id": "AUD-181",
+      "tests": [
+        {
+          "file": "packages/cli/dist/test/output-contract.synthetic.test.js",
+          "name": "AUD-181: liquidity observation exit status is independent of output format"
+        }
+      ]
+    },
+    {
+      "id": "AUD-182",
+      "tests": [
+        {
+          "file": "packages/embed/dist/test/embed.test.js",
+          "name": "the exact expiry second is excluded"
+        },
+        {
+          "file": "packages/embed/dist/test/schema.synthetic.test.js",
+          "name": "configured and observed origins must be exact serialized web origins"
+        },
+        {
+          "file": "packages/embed/dist/test/schema.synthetic.test.js",
+          "name": "embed failures share one unavailable state"
+        },
+        {
+          "file": "packages/embed/dist/test/schema.synthetic.test.js",
+          "name": "embed requests require records, a partner ID and a supported theme"
+        },
+        {
+          "file": "packages/embed/dist/test/schema.synthetic.test.js",
+          "name": "expiry must provide an exact nonnegative Unix second"
+        },
+        {
+          "file": "packages/embed/dist/test/schema.synthetic.test.js",
+          "name": "mint must be an explicit string"
+        },
+        {
+          "file": "packages/embed/dist/test/schema.synthetic.test.js",
+          "name": "policy records require nonempty configuration material, boolean flags and origin arrays"
+        },
+        {
+          "file": "packages/embed/dist/test/schema.synthetic.test.js",
+          "name": "the clock must provide an exact nonnegative Unix second"
+        },
+        {
+          "file": "packages/embed/dist/test/schema.synthetic.test.js",
+          "name": "valid schema and clock boundaries reach the missing-signature state"
+        }
+      ]
+    },
+    {
+      "id": "AUD-183",
+      "tests": [
+        {
+          "name": "AUD-183 binds a proof to its chat and time domain",
+          "file": "packages/auth/dist/test/telegram-binding.test.js"
+        },
+        {
+          "file": "packages/auth/dist/test/persistence.synthetic.test.js",
+          "name": "AUD-183 non-test file binding refuses before reading the provided path"
+        }
+      ]
+    },
+    {
+      "id": "AUD-185",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/serve-venues.synthetic.test.js",
+          "name": "AUD-185 serve also rejects venue freshness configuration before startup"
+        },
+        {
+          "file": "packages/server/dist/test/serve-venues.synthetic.test.js",
+          "name": "AUD-185 serve rejects unrenderable venue snapshots before startup"
+        }
+      ]
+    },
+    {
+      "id": "AUD-186",
+      "tests": [
+        {
+          "file": "packages/server/dist/test/auth-challenge.synthetic.test.js",
+          "name": "all key-gated HTTP routes challenge with Bearer on missing or malformed authorization"
+        },
+        {
+          "file": "packages/server/dist/test/auth-challenge.synthetic.test.js",
+          "name": "ordinary success, not-found and exhausted quota responses do not carry a Bearer challenge"
+        }
+      ]
+    },
+    {
+      "id": "AUD-187",
+      "tests": [
+        {
+          "file": "packages/embed/dist/test/guidance.test.js",
+          "name": "AUD-187 embed integration guidance retains server-only and browser framing requirements"
+        }
+      ]
+    }
+  ]
+}

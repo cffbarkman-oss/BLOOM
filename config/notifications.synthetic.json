@@ -1,0 +1,6 @@
+{
+  "synthetic": true,
+  "retentionSeconds": 604800,
+  "dedupeWindowSeconds": 300,
+  "maxEntries": 10000
+}

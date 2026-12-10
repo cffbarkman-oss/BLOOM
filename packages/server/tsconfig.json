@@ -1,0 +1,41 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildInfo"
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "test-kit/**/*.ts"],
+  "references": [
+    { "path": "../i18n" },
+    { "path": "../frontier" },
+    { "path": "../labels" },
+    { "path": "../execution" },
+    { "path": "../pnl" },
+    { "path": "../market-intel" },
+    { "path": "../auth" },
+    { "path": "../api" },
+    { "path": "../community" },
+    { "path": "../chart" },
+    { "path": "../stream" },
+    { "path": "../tokenpage" },
+    { "path": "../indexer" },
+    { "path": "../runner" },
+    { "path": "../telemetry" },
+    { "path": "../project" },
+    { "path": "../projection" },
+    { "path": "../lifecycle" },
+    { "path": "../ledger" },
+    { "path": "../quote" },
+    { "path": "../market" },
+    { "path": "../paper" },
+    { "path": "../evidence" },
+    { "path": "../messaging" },
+    { "path": "../notify" },
+    { "path": "../search" },
+    { "path": "../wallet-tracking" },
+    { "path": "../compliance" },
+    { "path": "../webhooks" },
+    { "path": "../alerts" }
+  ]
+}

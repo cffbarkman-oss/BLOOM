@@ -1,0 +1,29 @@
+{
+  "name": "@bark/frontier-reconcile",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Test-profile evidence reconciliation, journal recovery and synthetic lifecycle guards.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/frontier-fees": "0.1.0",
+    "@bark/lifecycle": "0.1.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@bark/venues": "0.1.0",
+    "@bark/auth": "0.1.0",
+    "@bark/launch": "0.1.0"
+  }
+}

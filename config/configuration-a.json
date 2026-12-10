@@ -1,0 +1,15 @@
+{
+  "status": "PREFERRED planning values, not final",
+  "maxSupply": 1000000000,
+  "saleInventory": 800000000,
+  "teamTokens": 0,
+  "netPoolTokens": 200000000,
+  "netQuoteEquivalent": 25000,
+  "serviceBps": 60,
+  "creatorBps": 3,
+  "restrictedSupportBps": 5,
+  "poolBps": 12,
+  "graduatedPoolFeeNote": "Graduated-pool fees are a separate policy from curve fees; provider, applicable rate and fee composition remain undecided (Q01, Q03).",
+  "openingPrice": "0.0000078125",
+  "terminalPrice": "0.000125"
+}

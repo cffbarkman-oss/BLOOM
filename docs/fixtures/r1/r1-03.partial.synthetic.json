@@ -1,0 +1,203 @@
+{
+  "screen": "R1-03",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "partial",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "draft": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "id": "synthetic-project-01",
+          "identity": {
+            "name": "Synthetic launch",
+            "symbol": "SYN",
+            "description": "Synthetic requested configuration, not a published project."
+          },
+          "chain": "solana:localnet",
+          "templateVersion": "synthetic-template-v1",
+          "path": {
+            "kind": "curve"
+          },
+          "supply": {
+            "fixedSupply": {
+              "status": "frontier-pending",
+              "item": "F1"
+            },
+            "team": {
+              "kind": "none",
+              "allocationBps": {
+                "status": "frontier-pending",
+                "item": "F5"
+              }
+            },
+            "ecosystemBps": {
+              "status": "frontier-pending",
+              "item": "F5"
+            }
+          }
+        },
+        "source": "synthetic-project-draft",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "unknown"
+      }
+    },
+    "presentation": "requested-configuration",
+    "disclosures": {
+      "regions": [
+        "identity",
+        "warnings",
+        "authority",
+        "fees"
+      ],
+      "warnings": {
+        "status": "unavailable",
+        "reason": "reviewed warning disclosure not supplied by the draft reader"
+      },
+      "authority": {
+        "status": "unavailable",
+        "reason": "requested and observed authority disclosure not supplied"
+      },
+      "fees": {
+        "status": "frontier-pending",
+        "item": "F3"
+      }
+    },
+    "lifecycle": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "state": "graduation-pending",
+          "step": {
+            "stepId": "synthetic-step",
+            "actualStage": {
+              "state": "observed",
+              "value": "graduation-pending",
+              "source": "synthetic-lifecycle",
+              "observedAt": "2026-12-03T09:15:00.000Z",
+              "coverage": "observed"
+            },
+            "confirmation": {
+              "state": "observed",
+              "value": "confirmed",
+              "source": "synthetic-lifecycle",
+              "observedAt": "2026-12-03T09:15:00.000Z",
+              "coverage": "observed"
+            },
+            "finality": {
+              "state": "unknown",
+              "value": null,
+              "source": null,
+              "observedAt": null,
+              "coverage": "unknown"
+            },
+            "amountsSpent": {
+              "status": "frontier-pending",
+              "item": "F4"
+            },
+            "unusedReserves": {
+              "status": "frontier-pending",
+              "item": "F4"
+            },
+            "permittedNextActions": {
+              "state": "observed",
+              "value": [
+                "inspect-record"
+              ],
+              "source": "synthetic-lifecycle",
+              "observedAt": "2026-12-03T09:15:00.000Z",
+              "coverage": "observed"
+            }
+          }
+        },
+        "source": "synthetic-lifecycle",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "partial"
+      }
+    },
+    "tokenAndPool": {
+      "status": "unavailable",
+      "reason": "no keyed project projection attachment read"
+    },
+    "chart": {
+      "status": "unavailable",
+      "reason": "qualified price and chart observations not supplied"
+    },
+    "trades": {
+      "status": "unavailable",
+      "reason": "qualified project trade history not supplied"
+    },
+    "riskAndHolders": {
+      "status": "unavailable",
+      "reason": "qualified project evidence not supplied"
+    },
+    "inventory": {
+      "fixed": {
+        "status": "frontier-pending",
+        "item": "F1"
+      },
+      "sold": {
+        "status": "frontier-pending",
+        "item": "F1"
+      },
+      "team": {
+        "status": "frontier-pending",
+        "item": "F5"
+      },
+      "remaining": {
+        "status": "frontier-pending",
+        "item": "F1"
+      }
+    },
+    "reserves": {
+      "actualQuoteBacking": {
+        "status": "frontier-pending",
+        "item": "F2"
+      },
+      "netPoolToken": {
+        "status": "frontier-pending",
+        "item": "F8"
+      },
+      "netPoolQuote": {
+        "status": "frontier-pending",
+        "item": "F8"
+      },
+      "virtualPricing": {
+        "status": "frontier-pending",
+        "item": "F1"
+      }
+    },
+    "finalFill": {
+      "status": "frontier-pending",
+      "item": "F2"
+    },
+    "graduationThreshold": {
+      "status": "frontier-pending",
+      "item": "F2"
+    },
+    "migration": {
+      "status": "frontier-pending",
+      "item": "F8"
+    },
+    "protection": {
+      "status": "frontier-pending",
+      "item": "F7"
+    },
+    "pause": {
+      "status": "frontier-pending",
+      "item": "F7"
+    },
+    "balance": {
+      "status": "frontier-pending",
+      "item": "F9"
+    },
+    "tradeIntent": {
+      "status": "frontier-pending",
+      "item": "F3"
+    }
+  }
+}

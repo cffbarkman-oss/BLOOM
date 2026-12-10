@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "temporal-response.schema.json",
+  "title": "AstraSol v1 temporal response (synthetic contract)",
+  "$ref": "common.schema.json#/$defs/response",
+  "properties": {
+    "capability": {
+      "const": "temporal"
+    }
+  }
+}

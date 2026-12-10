@@ -1,0 +1,46 @@
+{
+  "flags": [
+    {
+      "flag": "--port",
+      "takes": "number",
+      "default": "8080",
+      "why": "HTTP listener port, integer 0..65535; 0 requests an OS-assigned ephemeral port"
+    },
+    {
+      "flag": "--data",
+      "takes": "directory",
+      "default": ".bark-data",
+      "why": "where events.jsonl lives; a supplied value must be nonblank; there is no --store"
+    },
+    {
+      "flag": "--interval",
+      "takes": "milliseconds",
+      "default": "3000",
+      "why": "indexing poll interval, integer 1..2147483647 milliseconds; validated even without a fetcher"
+    },
+    {
+      "flag": "--fetcher",
+      "takes": "module path",
+      "default": "none",
+      "why": "a module exporting fetchBatch() and decode(tx); a supplied path must be nonblank; without it /health reports indexer: null"
+    },
+    {
+      "flag": "--self-test",
+      "takes": "nothing",
+      "default": "off",
+      "why": "start, hit /health, exit 0 or 1; used by CI"
+    },
+    {
+      "flag": "--venues",
+      "takes": "mint=path",
+      "default": "none",
+      "why": "unsupported; rejected at startup (exit 2) because the launcher has no page registrations"
+    },
+    {
+      "flag": "--venues-max-age",
+      "takes": "seconds",
+      "default": "none",
+      "why": "unsupported; rejected at startup (exit 2) even without --venues"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@bark/projection",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Synthetic project/discovery replay and opt-in read-only RPC observations.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "sql"
+  ],
+  "dependencies": {
+    "@bark/stream": "0.1.0",
+    "@bark/rpc": "0.1.0",
+    "@bark/runner": "0.1.0",
+    "@bark/pumpfun": "0.1.0",
+    "@bark/pumpswap": "0.1.0",
+    "@bark/bags": "0.1.0",
+    "@bark/venues": "0.1.0",
+    "@bark/api": "0.1.0",
+    "@bark/market-intel": "0.1.0",
+    "@bark/evidence": "0.1.0",
+    "@bark/telemetry": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/project": "0.1.0",
+    "@bark/lifecycle": "0.1.0",
+    "@bark/solana": "0.1.0"
+  }
+}

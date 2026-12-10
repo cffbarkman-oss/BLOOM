@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reasoning-request.schema.json",
+  "title": "AstraSol v1 reasoning request (synthetic contract)",
+  "$ref": "common.schema.json#/$defs/request",
+  "properties": {
+    "capability": {
+      "const": "reasoning"
+    }
+  }
+}

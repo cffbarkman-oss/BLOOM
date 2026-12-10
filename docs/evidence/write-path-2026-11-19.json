@@ -1,0 +1,24 @@
+{
+  "id": "write-path-2026-11-19",
+  "capturedAt": "2026-11-19T13:28:00Z",
+  "network": "solana-test-validator 4.4.1 (Agave), local, --reset",
+  "payer": "9WTVfcws4rYesEiNd5LHbXQwceZZDZ1YcVGCn5BBg5jE",
+  "mint": "7DjnzQLX1S381Z1PYwB2FcCFHw2qBo6RXThEe5a1Lt82",
+  "poolAta": "pCHiQMh3qa2fPHciBpQXeUzntAogB4M199sPHtSV6Kd",
+  "signature": "3zmZm9kB1oW961BTbtsd2nCeefM1iJwoQQZFPvBrw4uxPr4zRiTXUdk4D22uK9yYDrCvQ8CvipCvAkpyG8egE3kq",
+  "slot": 227,
+  "plan": ["create-account", "initialize-mint", "create-ata", "mint-supply", "revoke-mint-authority"],
+  "assertions": {
+    "confirmed": true,
+    "mintOwner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "mintAuthorityPresent": false,
+    "supply": "1000000000000000",
+    "decimals": 6,
+    "poolTokenBalance": "1000000000000000"
+  },
+  "observedDifficulties": [
+    "preflight reports BlockhashNotFound for a valid transaction; the identical bytes confirm with skipPreflight true",
+    "a confirmed transaction can still be a moment ahead of an account read at finalised commitment"
+  ],
+  "note": "First time the write path executed on chain. The instructions, signature and revoke are the repository's own construction."
+}

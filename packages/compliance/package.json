@@ -1,0 +1,21 @@
+{
+  "name": "@bark/compliance",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Synthetic-only eligibility matrix and fail-closed terms, promotion and retention contracts.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier": "0.1.0"
+  }
+}

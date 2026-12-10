@@ -1,0 +1,19 @@
+{
+  "name": "@bark/stream",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "The indexer event envelope: identity, ordering, deduplication and validation.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@bark/chart": "0.1.0"
+  }
+}

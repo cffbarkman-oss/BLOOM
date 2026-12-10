@@ -1,0 +1,92 @@
+{
+  "screen": "R2-10",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "frontier-pending",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "projectId": "synthetic-project",
+    "address": {
+      "kind": "fact",
+      "state": "observed",
+      "value": {
+        "chain": "solana-localnet",
+        "address": "synthetic-token"
+      },
+      "source": "synthetic-fixture",
+      "observedAt": 1700000000,
+      "method": "synthetic.measurement",
+      "coverage": {
+        "examined": 1,
+        "total": null
+      },
+      "confidence": {
+        "basis": "source-reported",
+        "score": 0.65
+      },
+      "modelCard": null
+    },
+    "listing": {
+      "kind": "fact",
+      "state": "observed",
+      "value": {
+        "status": "listed",
+        "admission": {
+          "state": "admitted",
+          "reason": "bark-origin-observed",
+          "evidenceReferences": [
+            {
+              "id": "synthetic-reference",
+              "source": "synthetic-fixture",
+              "observedAt": "2023-11-14T22:13:20.000Z"
+            }
+          ]
+        },
+        "originState": "observed",
+        "delistReason": null,
+        "history": [
+          {
+            "action": "admission",
+            "at": "2023-11-14T22:13:20.000Z",
+            "reason": "bark-origin-observed",
+            "status": "listed"
+          }
+        ]
+      },
+      "source": "synthetic-fixture",
+      "observedAt": 1700000000,
+      "method": "market.listing",
+      "coverage": {
+        "examined": 1,
+        "total": null
+      },
+      "confidence": {
+        "basis": "source-reported",
+        "score": 0.65
+      },
+      "modelCard": null
+    },
+    "projectionAge": {
+      "observedAt": 1700000000,
+      "asOf": 1700000060,
+      "ageSeconds": 60,
+      "freshness": "unknown",
+      "limitSeconds": null
+    },
+    "policy": "default-bark-origin-only",
+    "policyMeaning": "administrative-not-trade-authority",
+    "review": {
+      "status": "unavailable",
+      "reason": "read-only view; no admission review or mutation"
+    },
+    "delist": {
+      "status": "unavailable",
+      "reason": "read-only view; no delist mutation"
+    },
+    "appeal": {
+      "status": "unavailable",
+      "reason": "listing appeal policy not established"
+    }
+  }
+}

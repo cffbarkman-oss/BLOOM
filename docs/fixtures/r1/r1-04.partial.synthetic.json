@@ -1,0 +1,186 @@
+{
+  "screen": "R1-04",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "partial",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "quoteId": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "action": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "project": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "route": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "asset": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "payer": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "physicalSources": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "recipient": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "fundClasses": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "requestedAmount": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "minimumReceipt": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "expectedReceipt": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "totalPotentialDebit": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "waterfall": {
+      "service": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "creator": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "restrictedSupport": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "venueOrLp": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "provider": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "gas": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "bridge": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "spreadOrImpact": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "financing": {
+        "status": "frontier-pending",
+        "item": "F3"
+      }
+    },
+    "costs": {
+      "actualCost": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "potentialCost": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "conditionalCost": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "predictedCost": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "cappedCost": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "recoverableReserve": {
+        "status": "frontier-pending",
+        "item": "F3"
+      },
+      "feeBearer": {
+        "status": "frontier-pending",
+        "item": "F3"
+      }
+    },
+    "aggregateRetryBound": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "remainingRetryBound": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "maxAttempts": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "creationTerms": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "expiry": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "freshness": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "quoteHash": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "disclosureRevision": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "feeSheet": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "policyRevision": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "intentBinding": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "cancellation": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "recovery": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "consent": {
+      "status": "frontier-pending",
+      "item": "F3"
+    }
+  }
+}

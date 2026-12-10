@@ -1,0 +1,1207 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "headroomPercent": 30,
+  "calibration": {
+    "synthetic": true,
+    "machine": {
+      "node": "v22.23.5",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "6.12.118+deb13-amd64",
+      "cpu": "QEMU Virtual CPU version 2.5+",
+      "logicalCpus": 16,
+      "totalMemoryBytes": 33659371520,
+      "heapLimitBytes": 4345298944
+    },
+    "runs": [
+      {
+        "schemaVersion": 1,
+        "synthetic": true,
+        "startedAt": "2026-12-06T15:29:56.008Z",
+        "machine": {
+          "node": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64",
+          "release": "6.12.118+deb13-amd64",
+          "cpu": "QEMU Virtual CPU version 2.5+",
+          "logicalCpus": 16,
+          "totalMemoryBytes": 33659371520,
+          "heapLimitBytes": 4345298944
+        },
+        "sizes": [
+          {
+            "synthetic": true,
+            "events": 1000,
+            "warmups": 3,
+            "seedMs": 3.008510000000001,
+            "storeOpenMs": 28.941145000000006,
+            "peakRssBytes": 127078400,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 100,
+                "p50Ms": 0.737842999999998,
+                "p95Ms": 1.8667590000000018,
+                "p99Ms": 4.621214000000009
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 100,
+                "p50Ms": 0.5854130000000168,
+                "p95Ms": 0.967318999999975,
+                "p99Ms": 1.6650560000000496
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 100,
+                "p50Ms": 0.5716770000000224,
+                "p95Ms": 0.7313709999999674,
+                "p99Ms": 1.6113430000000335
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 100,
+                "p50Ms": 0.8004710000000159,
+                "p95Ms": 1.124467999999979,
+                "p99Ms": 1.6251399999999876
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 100,
+                "p50Ms": 0.7436840000000302,
+                "p95Ms": 0.987797999999998,
+                "p99Ms": 1.9583820000000287
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 100,
+                "p50Ms": 0.6359489999999823,
+                "p95Ms": 0.891676000000075,
+                "p99Ms": 1.5468909999999596
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 100,
+                "p50Ms": 0.4858639999999923,
+                "p95Ms": 0.6068139999999858,
+                "p99Ms": 1.2720279999999775
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 100,
+                "p50Ms": 0.5473899999999503,
+                "p95Ms": 0.8689519999998083,
+                "p99Ms": 1.8625520000000506
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 100,
+                "p50Ms": 0.549935000000005,
+                "p95Ms": 0.7978060000000369,
+                "p99Ms": 1.5787000000000262
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 100,
+                "p50Ms": 0.6284850000001825,
+                "p95Ms": 0.8077650000000176,
+                "p99Ms": 1.7780910000001313
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 100,
+                "p50Ms": 4.634990000000016,
+                "p95Ms": 13.27563699999996,
+                "p99Ms": 15.095483999999942
+              }
+            ]
+          },
+          {
+            "synthetic": true,
+            "events": 100000,
+            "warmups": 3,
+            "seedMs": 292.936773,
+            "storeOpenMs": 1273.0768229999999,
+            "peakRssBytes": 1018040320,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 100,
+                "p50Ms": 5.189675000000079,
+                "p95Ms": 14.649657999999818,
+                "p99Ms": 17.482784000000265
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 100,
+                "p50Ms": 1.0242669999997815,
+                "p95Ms": 1.6087680000000546,
+                "p99Ms": 2.7703749999996035
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 100,
+                "p50Ms": 0.8331140000000232,
+                "p95Ms": 1.4042300000000978,
+                "p99Ms": 2.5199610000004213
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 100,
+                "p50Ms": 1.0421510000001035,
+                "p95Ms": 1.6377040000002125,
+                "p99Ms": 10.896343999999772
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 100,
+                "p50Ms": 0.9400869999999486,
+                "p95Ms": 1.1998600000001716,
+                "p99Ms": 2.8044910000003256
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 100,
+                "p50Ms": 8.635785999999825,
+                "p95Ms": 18.288194000000203,
+                "p99Ms": 19.638920999999755
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 100,
+                "p50Ms": 0.6854629999997996,
+                "p95Ms": 0.9893499999998312,
+                "p99Ms": 2.467000000000553
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 100,
+                "p50Ms": 1.1433630000001358,
+                "p95Ms": 1.5549950000004173,
+                "p99Ms": 10.562068000000181
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 100,
+                "p50Ms": 1.0277340000002368,
+                "p95Ms": 1.366476999999577,
+                "p99Ms": 3.0876079999998183
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 100,
+                "p50Ms": 1.7087380000002668,
+                "p95Ms": 3.3021969999999783,
+                "p99Ms": 11.237442000000556
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 100,
+                "p50Ms": 613.0341650000009,
+                "p95Ms": 761.8733260000008,
+                "p99Ms": 822.6838160000007
+              }
+            ]
+          },
+          {
+            "synthetic": true,
+            "events": 1000000,
+            "warmups": 3,
+            "seedMs": 2950.433528,
+            "storeOpenMs": 14621.850105000001,
+            "peakRssBytes": 3919372288,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 20,
+                "p50Ms": 70.41567600000053,
+                "p95Ms": 80.6123570000018,
+                "p99Ms": 85.72038800000155
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 20,
+                "p50Ms": 0.9452970000020287,
+                "p95Ms": 1.3771679999990738,
+                "p99Ms": 4.991268999998283
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 20,
+                "p50Ms": 0.8161419999996724,
+                "p95Ms": 1.0347170000022743,
+                "p99Ms": 5.281269000002794
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 20,
+                "p50Ms": 0.8232349999998405,
+                "p95Ms": 1.111614000001282,
+                "p99Ms": 13.205893999998807
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 20,
+                "p50Ms": 0.7992290000001958,
+                "p95Ms": 1.345578000000387,
+                "p99Ms": 3.9749250000022585
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 20,
+                "p50Ms": 71.80801199999769,
+                "p95Ms": 80.83217599999989,
+                "p99Ms": 85.20646000000124
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 20,
+                "p50Ms": 0.6203889999997045,
+                "p95Ms": 0.8035979999986012,
+                "p99Ms": 7.042026999999507
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 20,
+                "p50Ms": 1.0292369999988296,
+                "p95Ms": 1.474702999999863,
+                "p99Ms": 6.123650999998063
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 20,
+                "p50Ms": 0.8491849999991246,
+                "p95Ms": 1.3574200000002747,
+                "p99Ms": 4.2003939999995055
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 20,
+                "p50Ms": 2.147501999999804,
+                "p95Ms": 2.7288970000008703,
+                "p99Ms": 5.350409999999101
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 20,
+                "p50Ms": 7708.5543520000065,
+                "p95Ms": 9283.327412000013,
+                "p99Ms": 9406.741706
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "schemaVersion": 1,
+        "synthetic": true,
+        "startedAt": "2026-12-06T15:34:34.206Z",
+        "machine": {
+          "node": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64",
+          "release": "6.12.118+deb13-amd64",
+          "cpu": "QEMU Virtual CPU version 2.5+",
+          "logicalCpus": 16,
+          "totalMemoryBytes": 33659371520,
+          "heapLimitBytes": 4345298944
+        },
+        "sizes": [
+          {
+            "synthetic": true,
+            "events": 1000,
+            "warmups": 3,
+            "seedMs": 3.163392999999985,
+            "storeOpenMs": 28.39378499999998,
+            "peakRssBytes": 127983616,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 100,
+                "p50Ms": 0.7246979999999894,
+                "p95Ms": 1.5416799999999284,
+                "p99Ms": 4.1712100000000305
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 100,
+                "p50Ms": 0.5776079999999411,
+                "p95Ms": 0.972217999999998,
+                "p99Ms": 2.0620699999999488
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 100,
+                "p50Ms": 0.4638719999999239,
+                "p95Ms": 0.6023440000000164,
+                "p99Ms": 1.5825379999999996
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 100,
+                "p50Ms": 0.7403769999999668,
+                "p95Ms": 0.983789999999999,
+                "p99Ms": 1.8844419999999218
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 100,
+                "p50Ms": 0.7440439999999171,
+                "p95Ms": 1.2135269999999991,
+                "p99Ms": 2.536611999999991
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 100,
+                "p50Ms": 0.6534630000001016,
+                "p95Ms": 0.9140579999999545,
+                "p99Ms": 1.9003730000000587
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 100,
+                "p50Ms": 0.48582299999998213,
+                "p95Ms": 0.5969140000000834,
+                "p99Ms": 1.6205309999999145
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 100,
+                "p50Ms": 0.5424509999998008,
+                "p95Ms": 0.8689320000000862,
+                "p99Ms": 1.833755999999994
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 100,
+                "p50Ms": 0.51882599999999,
+                "p95Ms": 0.7519889999998668,
+                "p99Ms": 1.4607269999999062
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 100,
+                "p50Ms": 0.6169330000000173,
+                "p95Ms": 0.7724679999998898,
+                "p99Ms": 1.5590829999998732
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 100,
+                "p50Ms": 5.457595000000083,
+                "p95Ms": 14.253665000000183,
+                "p99Ms": 17.938859999999977
+              }
+            ]
+          },
+          {
+            "synthetic": true,
+            "events": 100000,
+            "warmups": 3,
+            "seedMs": 302.205377,
+            "storeOpenMs": 1294.3215920000002,
+            "peakRssBytes": 1006833664,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 100,
+                "p50Ms": 4.739628999999923,
+                "p95Ms": 14.068121999999676,
+                "p99Ms": 15.665187999999944
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 100,
+                "p50Ms": 0.8999509999998736,
+                "p95Ms": 1.2943900000000212,
+                "p99Ms": 2.7354089999998905
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 100,
+                "p50Ms": 0.7824380000001838,
+                "p95Ms": 1.0461490000002414,
+                "p99Ms": 2.1789420000000064
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 100,
+                "p50Ms": 0.7951810000004116,
+                "p95Ms": 1.3283950000000004,
+                "p99Ms": 2.192899000000125
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 100,
+                "p50Ms": 0.7578210000001491,
+                "p95Ms": 1.0174130000000332,
+                "p99Ms": 2.2835610000001907
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 100,
+                "p50Ms": 6.943087999999989,
+                "p95Ms": 17.0080710000002,
+                "p99Ms": 19.210145999999895
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 100,
+                "p50Ms": 0.5249669999998332,
+                "p95Ms": 0.750246000000061,
+                "p99Ms": 1.528374999999869
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 100,
+                "p50Ms": 0.8499760000004244,
+                "p95Ms": 1.1989080000003014,
+                "p99Ms": 2.1979590000000826
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 100,
+                "p50Ms": 0.7799230000000534,
+                "p95Ms": 1.1705349999997452,
+                "p99Ms": 2.2314720000003945
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 100,
+                "p50Ms": 1.4208909999997559,
+                "p95Ms": 2.484472999999525,
+                "p99Ms": 11.425568999999996
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 100,
+                "p50Ms": 619.4434070000061,
+                "p95Ms": 768.879191,
+                "p99Ms": 816.7731639999984
+              }
+            ]
+          },
+          {
+            "synthetic": true,
+            "events": 1000000,
+            "warmups": 3,
+            "seedMs": 2788.664589,
+            "storeOpenMs": 14720.656020999999,
+            "peakRssBytes": 3928862720,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 20,
+                "p50Ms": 73.18852400000105,
+                "p95Ms": 91.28888200000074,
+                "p99Ms": 102.3227369999986
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 20,
+                "p50Ms": 1.1333839999970223,
+                "p95Ms": 5.291809000002104,
+                "p99Ms": 10.569299999999203
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 20,
+                "p50Ms": 0.8814949999978126,
+                "p95Ms": 1.1977880000013101,
+                "p99Ms": 4.526795000001584
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 20,
+                "p50Ms": 1.0316009999987727,
+                "p95Ms": 4.128097000000707,
+                "p99Ms": 11.940307000000757
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 20,
+                "p50Ms": 0.9141279999967082,
+                "p95Ms": 1.238074000000779,
+                "p99Ms": 4.447605000001204
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 20,
+                "p50Ms": 75.08245399999942,
+                "p95Ms": 87.3819250000015,
+                "p99Ms": 88.60906700000123
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 20,
+                "p50Ms": 0.5670680000002903,
+                "p95Ms": 0.6510479999997187,
+                "p99Ms": 7.76085299999977
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 20,
+                "p50Ms": 1.1393759999991744,
+                "p95Ms": 1.4366609999997308,
+                "p99Ms": 5.773795999997674
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 20,
+                "p50Ms": 1.1625400000011723,
+                "p95Ms": 1.6442860000024666,
+                "p99Ms": 5.5440380000000005
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 20,
+                "p50Ms": 2.1782400000010966,
+                "p95Ms": 5.989024999998946,
+                "p99Ms": 10.21294399999897
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 20,
+                "p50Ms": 7580.726444999993,
+                "p95Ms": 9716.078576999993,
+                "p99Ms": 9745.602972000008
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "schemaVersion": 1,
+        "synthetic": true,
+        "startedAt": "2026-12-06T15:39:14.435Z",
+        "machine": {
+          "node": "v22.23.5",
+          "platform": "linux",
+          "arch": "x64",
+          "release": "6.12.118+deb13-amd64",
+          "cpu": "QEMU Virtual CPU version 2.5+",
+          "logicalCpus": 16,
+          "totalMemoryBytes": 33659371520,
+          "heapLimitBytes": 4345298944
+        },
+        "sizes": [
+          {
+            "synthetic": true,
+            "events": 1000,
+            "warmups": 3,
+            "seedMs": 3.6080290000000446,
+            "storeOpenMs": 34.71990999999997,
+            "peakRssBytes": 126623744,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 100,
+                "p50Ms": 0.8669380000000046,
+                "p95Ms": 2.171328000000017,
+                "p99Ms": 6.709224000000006
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 100,
+                "p50Ms": 0.7040569999999207,
+                "p95Ms": 1.0410289999999804,
+                "p99Ms": 1.841780999999969
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 100,
+                "p50Ms": 0.6906629999999723,
+                "p95Ms": 0.8970349999999598,
+                "p99Ms": 1.6807450000000017
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 100,
+                "p50Ms": 0.7660960000000614,
+                "p95Ms": 1.0727789999999686,
+                "p99Ms": 1.8933390000000827
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 100,
+                "p50Ms": 0.6914349999999558,
+                "p95Ms": 0.9601450000000114,
+                "p99Ms": 1.795404000000076
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 100,
+                "p50Ms": 0.6504259999999249,
+                "p95Ms": 1.4696030000000064,
+                "p99Ms": 21.007262999999966
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 100,
+                "p50Ms": 0.4671080000000529,
+                "p95Ms": 0.7045900000000529,
+                "p99Ms": 1.3311400000000049
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 100,
+                "p50Ms": 0.5240969999999834,
+                "p95Ms": 0.6714469999999437,
+                "p99Ms": 1.3500259999998434
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 100,
+                "p50Ms": 0.4951410000001033,
+                "p95Ms": 0.6822670000001381,
+                "p99Ms": 1.5332850000002054
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 100,
+                "p50Ms": 0.6035779999999704,
+                "p95Ms": 0.8120040000001154,
+                "p99Ms": 1.488879999999881
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 100,
+                "p50Ms": 5.0793250000001535,
+                "p95Ms": 14.311766000000034,
+                "p99Ms": 15.79723799999988
+              }
+            ]
+          },
+          {
+            "synthetic": true,
+            "events": 100000,
+            "warmups": 3,
+            "seedMs": 306.61408300000005,
+            "storeOpenMs": 1383.939323,
+            "peakRssBytes": 1013547008,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 100,
+                "p50Ms": 4.747996000000057,
+                "p95Ms": 13.909732000000076,
+                "p99Ms": 16.491219
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 100,
+                "p50Ms": 0.8527210000002015,
+                "p95Ms": 1.3352380000001176,
+                "p99Ms": 2.4507589999998345
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 100,
+                "p50Ms": 0.7214410000001408,
+                "p95Ms": 1.0658359999997629,
+                "p99Ms": 3.5074369999997543
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 100,
+                "p50Ms": 0.7351980000003095,
+                "p95Ms": 1.0528620000000046,
+                "p99Ms": 2.2074860000002445
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 100,
+                "p50Ms": 0.7692419999998492,
+                "p95Ms": 1.1556180000002314,
+                "p99Ms": 2.3150399999999536
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 100,
+                "p50Ms": 7.441585000000032,
+                "p95Ms": 16.547143999999662,
+                "p99Ms": 20.551768000000266
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 100,
+                "p50Ms": 0.5223629999995865,
+                "p95Ms": 0.8508679999999913,
+                "p99Ms": 1.975496000000021
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 100,
+                "p50Ms": 0.9340350000002218,
+                "p95Ms": 1.5823380000001634,
+                "p99Ms": 3.1557880000000296
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 100,
+                "p50Ms": 0.7732599999999366,
+                "p95Ms": 1.0983079999996335,
+                "p99Ms": 2.2952630000008867
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 100,
+                "p50Ms": 1.2703339999998207,
+                "p95Ms": 2.361949000000095,
+                "p99Ms": 4.036211000000549
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 100,
+                "p50Ms": 603.9232080000002,
+                "p95Ms": 742.0313580000002,
+                "p99Ms": 769.7429049999992
+              }
+            ]
+          },
+          {
+            "synthetic": true,
+            "events": 1000000,
+            "warmups": 3,
+            "seedMs": 2772.869968,
+            "storeOpenMs": 13852.502996000001,
+            "peakRssBytes": 3928809472,
+            "routes": [
+              {
+                "synthetic": true,
+                "route": "/health",
+                "samples": 20,
+                "p50Ms": 66.95784900000217,
+                "p95Ms": 72.99068700000134,
+                "p99Ms": 77.76112699999794
+              },
+              {
+                "synthetic": true,
+                "route": "/trades",
+                "samples": 20,
+                "p50Ms": 0.9878790000002482,
+                "p95Ms": 1.135097999998834,
+                "p99Ms": 1.240257000001293
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/candles",
+                "samples": 20,
+                "p50Ms": 0.9583530000018072,
+                "p95Ms": 1.438282999999501,
+                "p99Ms": 14.148976999997103
+              },
+              {
+                "synthetic": true,
+                "route": "/launches",
+                "samples": 20,
+                "p50Ms": 0.8733099999990372,
+                "p95Ms": 1.0730699999985518,
+                "p99Ms": 1.2157609999994747
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/search",
+                "samples": 20,
+                "p50Ms": 0.8482829999993555,
+                "p95Ms": 1.2197479999995267,
+                "p99Ms": 4.731173000000126
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/metrics",
+                "samples": 20,
+                "p50Ms": 67.50959900000089,
+                "p95Ms": 80.8514290000021,
+                "p99Ms": 86.52211999999781
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/markers",
+                "samples": 20,
+                "p50Ms": 0.5348360000025423,
+                "p95Ms": 0.6934670000009646,
+                "p99Ms": 3.6803170000021055
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/chart.svg",
+                "samples": 20,
+                "p50Ms": 0.870043999999325,
+                "p95Ms": 1.1629009999996924,
+                "p99Ms": 4.20962199999849
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint",
+                "samples": 20,
+                "p50Ms": 0.9610670000001846,
+                "p95Ms": 1.1873580000028596,
+                "p99Ms": 1.2426330000016605
+              },
+              {
+                "synthetic": true,
+                "route": "/tokens/:mint/page",
+                "samples": 20,
+                "p50Ms": 1.4951819999987492,
+                "p95Ms": 2.2879890000003797,
+                "p99Ms": 5.34206500000073
+              },
+              {
+                "synthetic": true,
+                "route": "/wallets/:address",
+                "samples": 20,
+                "p50Ms": 7459.086328000005,
+                "p95Ms": 9285.330578000008,
+                "p99Ms": 9544.711256999995
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sizes": [
+    {
+      "synthetic": true,
+      "events": 1000,
+      "peakRssBytes": 166378701,
+      "routes": [
+        {
+          "synthetic": true,
+          "route": "/health",
+          "p50Ms": 1.128,
+          "p95Ms": 2.823,
+          "p99Ms": 8.722
+        },
+        {
+          "synthetic": true,
+          "route": "/trades",
+          "p50Ms": 0.916,
+          "p95Ms": 1.354,
+          "p99Ms": 2.681
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/candles",
+          "p50Ms": 0.898,
+          "p95Ms": 1.167,
+          "p99Ms": 2.185
+        },
+        {
+          "synthetic": true,
+          "route": "/launches",
+          "p50Ms": 1.041,
+          "p95Ms": 1.462,
+          "p99Ms": 2.462
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/search",
+          "p50Ms": 0.968,
+          "p95Ms": 1.578,
+          "p99Ms": 3.298
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/metrics",
+          "p50Ms": 0.85,
+          "p95Ms": 1.911,
+          "p99Ms": 27.31
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/markers",
+          "p50Ms": 0.632,
+          "p95Ms": 0.916,
+          "p99Ms": 2.107
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/chart.svg",
+          "p50Ms": 0.712,
+          "p95Ms": 1.13,
+          "p99Ms": 2.422
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint",
+          "p50Ms": 0.715,
+          "p95Ms": 1.038,
+          "p99Ms": 2.053
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/page",
+          "p50Ms": 0.818,
+          "p95Ms": 1.056,
+          "p99Ms": 2.312
+        },
+        {
+          "synthetic": true,
+          "route": "/wallets/:address",
+          "p50Ms": 7.095,
+          "p95Ms": 18.606,
+          "p99Ms": 23.321
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "events": 100000,
+      "peakRssBytes": 1323452416,
+      "routes": [
+        {
+          "synthetic": true,
+          "route": "/health",
+          "p50Ms": 6.747,
+          "p95Ms": 19.045,
+          "p99Ms": 22.728
+        },
+        {
+          "synthetic": true,
+          "route": "/trades",
+          "p50Ms": 1.332,
+          "p95Ms": 2.092,
+          "p99Ms": 3.602
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/candles",
+          "p50Ms": 1.084,
+          "p95Ms": 1.826,
+          "p99Ms": 4.56
+        },
+        {
+          "synthetic": true,
+          "route": "/launches",
+          "p50Ms": 1.355,
+          "p95Ms": 2.13,
+          "p99Ms": 14.166
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/search",
+          "p50Ms": 1.223,
+          "p95Ms": 1.56,
+          "p99Ms": 3.646
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/metrics",
+          "p50Ms": 11.227,
+          "p95Ms": 23.775,
+          "p99Ms": 26.718
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/markers",
+          "p50Ms": 0.892,
+          "p95Ms": 1.287,
+          "p99Ms": 3.208
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/chart.svg",
+          "p50Ms": 1.487,
+          "p95Ms": 2.058,
+          "p99Ms": 13.731
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint",
+          "p50Ms": 1.337,
+          "p95Ms": 1.777,
+          "p99Ms": 4.014
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/page",
+          "p50Ms": 2.222,
+          "p95Ms": 4.293,
+          "p99Ms": 14.854
+        },
+        {
+          "synthetic": true,
+          "route": "/wallets/:address",
+          "p50Ms": 805.277,
+          "p95Ms": 999.543,
+          "p99Ms": 1069.489
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "events": 1000000,
+      "peakRssBytes": 5107521536,
+      "routes": [
+        {
+          "synthetic": true,
+          "route": "/health",
+          "p50Ms": 95.146,
+          "p95Ms": 118.676,
+          "p99Ms": 133.02
+        },
+        {
+          "synthetic": true,
+          "route": "/trades",
+          "p50Ms": 1.474,
+          "p95Ms": 6.88,
+          "p99Ms": 13.741
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/candles",
+          "p50Ms": 1.246,
+          "p95Ms": 1.87,
+          "p99Ms": 18.394
+        },
+        {
+          "synthetic": true,
+          "route": "/launches",
+          "p50Ms": 1.342,
+          "p95Ms": 5.367,
+          "p99Ms": 17.168
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/search",
+          "p50Ms": 1.189,
+          "p95Ms": 1.75,
+          "p99Ms": 6.151
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/metrics",
+          "p50Ms": 97.608,
+          "p95Ms": 113.597,
+          "p99Ms": 115.192
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/markers",
+          "p50Ms": 0.807,
+          "p95Ms": 1.045,
+          "p99Ms": 10.09
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/chart.svg",
+          "p50Ms": 1.482,
+          "p95Ms": 1.918,
+          "p99Ms": 7.961
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint",
+          "p50Ms": 1.512,
+          "p95Ms": 2.138,
+          "p99Ms": 7.208
+        },
+        {
+          "synthetic": true,
+          "route": "/tokens/:mint/page",
+          "p50Ms": 2.832,
+          "p95Ms": 7.786,
+          "p99Ms": 13.277
+        },
+        {
+          "synthetic": true,
+          "route": "/wallets/:address",
+          "p50Ms": 10021.121,
+          "p95Ms": 12630.903,
+          "p99Ms": 12669.284
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,434 @@
+{
+  "entries": [
+    {
+      "command": "node scripts/frontier-gates.mjs",
+      "proves": "Frontier assumption calls name registered records and environment reads respect the key boundary.",
+      "fails": "An unknown assumption, unsafe environment read or stale gate register is present."
+    },
+    {
+      "command": "node scripts/recon-decisions.mjs --check",
+      "proves": "the packaged recon decision data exactly matches the canonical owner register",
+      "fails": "a missing or stale package copy of the canonical register"
+    },
+    {
+      "command": "node scripts/recon-fence-sites.mjs --check",
+      "proves": "the generated owner-decision fence inventory matches statically resolved package, app and script call sites, with test-only calls separated",
+      "fails": "a missing or stale generated call-site register"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/recon-fence-sites.synthetic.test.mjs",
+      "proves": "synthetic direct, alias, namespace and reexport calls are inventoried, unrelated references excluded, and stale inventory rejected",
+      "fails": "a regression in static fence inventory or check mode"
+    },
+    {
+      "command": "test \"$(git rev-parse --is-shallow-repository)\" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'",
+      "proves": "CI checkout has a non-shallow history and the remote main branch resolves to a commit",
+      "fails": "the checkout is shallow, the base ref is absent or Git cannot read it"
+    },
+    {
+      "command": "node scripts/lockfile-check.mjs",
+      "proves": "the lockfile has registry-only sources, integrity metadata and consistent dependency manifests before installation",
+      "fails": "an unapproved origin, missing integrity, malformed entry or manifest drift"
+    },
+    {
+      "command": "node scripts/lockfile-check.mjs --check",
+      "proves": "the same lockfile validation passes in the local aggregate and after CI installation",
+      "fails": "an unapproved origin, missing integrity, malformed entry or manifest drift"
+    },
+    {
+      "command": "node scripts/dependency-check.mjs --check",
+      "proves": "root and recon have no external runtime dependency or reverse implementation dependency; all frontier/app direct declarations and external dependency closures match the checked register and package licence findings are absent",
+      "fails": "an external recon runtime dependency, a recon-to-implementation declaration, an undocumented recon dev dependency, an unreachable or unresolved external dependency, an unresolved licence finding, or a stale frontier/app dependency register"
+    },
+    {
+      "command": "node scripts/licence-check.mjs --check",
+      "proves": "installed and workspace package licences are allowlisted and vendored interfaces have provenance notices",
+      "fails": "an absent or unapproved licence, package drift or a missing or incomplete NOTICE"
+    },
+    {
+      "command": "node scripts/sbom.mjs",
+      "proves": "a deterministic local CycloneDX software bill of materials records every locked npm component, registry integrity and workspace consumer attribution",
+      "fails": "missing or inconsistent package metadata or dependency relationships"
+    },
+    {
+      "command": "node scripts/secret-scan.mjs --check",
+      "proves": "the tree and committed branch history pass the offline secret-shape scan with scoped synthetic exceptions",
+      "fails": "a secret-like finding outside the allowlist or an inaccessible scan input, or a missing configured base ref"
+    },
+    {
+      "command": "node scripts/forbidden-source-check.mjs --check",
+      "proves": "the source tree has no detected excluded-provider source markers outside documented references",
+      "fails": "a detected excluded source marker"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/supply-chain.test.mjs scripts/sbom.test.mjs scripts/security-scan.synthetic.test.mjs",
+      "proves": "supply-chain gate regression cases detect synthetic invalid metadata, registry integrity and source drift, licence findings, stale dependency register, SBOM attribution errors and secret-shaped inputs",
+      "fails": "a regression in an offline security gate or its failure handling"
+    },
+    {
+      "command": "node scripts/check-recorded-fixtures.mjs",
+      "proves": "recorded fixtures and devnet program corpora conform to closed schemas, paths, discriminator witnesses, manifest membership and counts, integrity digests and secret-shape checks; aggregate devnet file bytes are strictly below 50 MB",
+      "fails": "an invalid or misplaced fixture, suspicious data, inconsistent classification, digest or manifest, inaccessible corpus, or devnet corpus at or above 50,000,000 bytes"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/capture-tx.synthetic.test.mjs scripts/discover-tx.synthetic.test.mjs scripts/devnet-programs.synthetic.test.mjs scripts/recorded-corpus.synthetic.test.mjs",
+      "proves": "opt-in capture and paginated devnet discovery, discriminator catalog, resume behavior and offline corpus gates are exercised with synthetic RPC replies and invalid fixtures",
+      "fails": "a capture or discovery boundary, transport, classification, resume, evidence, integrity or validation regression"
+    },
+    {
+      "command": "npm ci",
+      "proves": "the lockfile installs exactly what CI will build",
+      "fails": "a dependency changed without a lockfile update"
+    },
+    {
+      "command": "npm run build",
+      "proves": "TypeScript compiles across all workspaces",
+      "fails": "a type error or a missing project reference"
+    },
+    {
+      "command": "npm run typecheck",
+      "proves": "the root TypeScript project references typecheck across the workspaces",
+      "fails": "a type error or inconsistent project references"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/program-drift.synthetic.test.mjs",
+      "proves": "synthetic account observations exercise opt-in read-only program monitoring, loader and IDL validation, pinned comparisons and unavailable-state reporting",
+      "fails": "a network gate, account validation, comparison or fail-closed reporting regression"
+    },
+    {
+      "command": "node scripts/claims.mjs --check",
+      "proves": "every ledger status cites a test that exists, with the quoted name",
+      "fails": "a status outrunning its test, or a renamed test"
+    },
+    {
+      "command": "node scripts/package-readmes.mjs",
+      "proves": "every package has a substantive README at its root or a companion outside a sealed whole-package path",
+      "fails": "a package is undocumented, its README is not a regular file, or required sections are missing or empty"
+    },
+    {
+      "command": "node scripts/index.mjs --check",
+      "proves": "the package index includes current purposes, public API, registered frontier markers, manifest dependencies and source test counts; README and prose counts agree",
+      "fails": "a stale package section, README table or generated count"
+    },
+    {
+      "command": "node scripts/counts.mjs --check",
+      "proves": "the prose counts in README, architecture, project state and research map are generated from repository data without writes",
+      "fails": "a stale or missing count or malformed source data"
+    },
+    {
+      "command": "node scripts/frontier-todos.mjs --check",
+      "proves": "every frontier marker names a known FRONTIER-WORK item and the generated source-location registry is current",
+      "fails": "an untagged or unknown item, or a stale registry"
+    },
+    {
+      "command": "node scripts/test-todos.mjs --check",
+      "proves": "TODO test declarations have registered blocker references and responsible owners, and their generated inventory is current",
+      "fails": "a missing or unknown reference, missing ownership, or stale inventory"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/test-todos.synthetic.test.mjs scripts/flaky.synthetic.test.mjs",
+      "proves": "synthetic TODO inventory and shuffled-suite outcome detector regressions are exercised offline without repeated workspace runs",
+      "fails": "inventory validation, shuffled ordering, identity or outcome comparison regressions"
+    },
+    {
+      "command": "node scripts/handoff-index.mjs --check",
+      "proves": "the wave and hardening handoff index matches recorded prompt metadata, test counts, known STOP notes and skip attempts",
+      "fails": "a stale or missing handoff index entry"
+    },
+    {
+      "command": "node scripts/frontier-status.mjs --check",
+      "proves": "the frontier status register and skip-runs table match available HEAD history, handoffs, skip records, STOP classes, decision blockers and assumption evidence without consulting runner logs",
+      "fails": "a stale or missing register, ambiguous or unreadable frontier commit metadata, missing handoff disposition, or unknown question ID"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/skip-record.synthetic.test.mjs",
+      "proves": "offline synthetic runner evidence is redacted before retention and skip-record shape and provenance reject unsafe or contradictory input",
+      "fails": "a redaction, truncation, skip schema or skip provenance regression"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/frontier-status.synthetic.test.mjs",
+      "proves": "synthetic commit history and handoffs exercise result precedence, blocker and assumption extraction, and failure on invalid or drifting evidence",
+      "fails": "a frontier status parsing, generation or check-mode regression"
+    },
+    {
+      "command": "node scripts/arch-graph.mjs --check",
+      "proves": "the generated graph reflects workspace dependency declarations, including dependency scopes",
+      "fails": "a stale graph, unknown workspace dependency or malformed manifest"
+    },
+    {
+      "command": "node scripts/check-protected.mjs",
+      "proves": "every money-moving citation has a uniquely resolved protected source region and individual package/app/crate scopes retain their original baseline digests unless a commit-bound pending-review exception is recorded",
+      "fails": "a missing, ambiguous, changed or unmapped region, missing package scope or malformed/unrecorded frontier-review exception"
+    },
+    {
+      "command": "node scripts/audit-status.mjs --check",
+      "proves": "the audit catalog and unresolved inventory match the status tables and recorded Git commits",
+      "fails": "stale generated status, an unknown audit ID or a missing fixed-row commit"
+    },
+    {
+      "command": "node scripts/r3-audit-status.mjs --check",
+      "proves": "the unresolved round-3 and F13 findings summary matches the recorded status and model-review evidence",
+      "fails": "a missing or stale summary, duplicate or unknown finding status, or incomplete round-3 closure verdict"
+    },
+    {
+      "command": "node scripts/audit-regressions.mjs",
+      "proves": "each locally fixed or partial audit ID has named compiled regression tests which run and pass without a TODO or skip",
+      "fails": "a fixed or partial audit ID lacks mapped tests, a mapped test is missing, ambiguous, skipped, TODO or failing, or the map is malformed"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/audit-regressions.synthetic.test.mjs",
+      "proves": "the regression map checker rejects incomplete and invalid test evidence using synthetic test fixtures",
+      "fails": "the regression map check accepts missing or inactive test evidence or refuses valid evidence"
+    },
+    {
+      "command": "node scripts/project-docs.mjs --check",
+      "proves": "the state document lists the recorded open audit residuals and money-moving deferrals; frontier references are portable and superseded snapshots are marked",
+      "fails": "a stale audit summary, machine-specific reference or absent historical header"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/handoff-index.test.mjs scripts/package-sections.test.mjs scripts/arch-graph.test.mjs scripts/project-docs.test.mjs scripts/audit-status.test.mjs scripts/check-protected.synthetic.test.mjs scripts/review-surface.synthetic.test.mjs scripts/package-readmes.synthetic.test.mjs scripts/ci-workflow-schema.synthetic.test.mjs scripts/ci-gate-summary.synthetic.test.mjs scripts/ci-optional.synthetic.test.mjs",
+      "proves": "documentation generator regression cases exercise the derivations and reject stale or malformed inputs; synthetic region fixtures verify scoped integrity checks and pending-review records; synthetic route/environment drift and extraction checks pin the review inventory gate; CI schema mutations, gate summary coverage and keyless manual lane controls pin the offline CI contract",
+      "fails": "a regression in a documentation generator, protected-region gate, workflow schema, gate summary or optional lane control"
+    },
+    {
+      "command": "node scripts/migrations-check.mjs",
+      "proves": "legacy and parity reference SQL names are sequential and unique; tables have primary keys, exact base units and declared parity mutation policies; append-only protection clauses exist and literal repository SQL has no mutation paths",
+      "fails": "malformed migration identities, missing primary keys or parity policy/protections, destructive migration statements, nonexact base-unit types, or literal repository mutations of append-only tables"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/sql-migrations-inventory.synthetic.test.mjs scripts/sql-lint.synthetic.test.mjs",
+      "proves": "the package SQL reference inventory contains the pinned paths and tables; synthetic candidates exercise the standalone SQL convention lint",
+      "fails": "missing or unexpected reference paths or tables, or a lint regression"
+    },
+    {
+      "command": "node scripts/privacy-data-map.mjs",
+      "proves": "storage evidence in workspace source and SQL matches the reviewed data map and synthetic runtime inventory; every group has a validated retention placeholder or explicit Q05 deferral in the synthetic test fixture (not an operational policy)",
+      "fails": "missing or stale registration, changed storage surface, inconsistent retention key or model disposition, missing or extra fixture policy, or a purge placeholder for history or review-required data"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/privacy-data-map.synthetic.test.mjs",
+      "proves": "the inventory tripwire detects new storage signals and missing, changed, stale or inconsistent registrations; retention coverage cases reject missing, extra and duplicate policies or inappropriate purge placeholders",
+      "fails": "regression in the offline inventory check"
+    },
+    {
+      "command": "node scripts/selftest.mjs",
+      "proves": "the checkers reject deliberate mutations and the real tree still passes",
+      "fails": "a guard that stopped guarding, or a restore that did not restore"
+    },
+    {
+      "command": "node scripts/map-check.mjs",
+      "proves": "map paths, findings, rankings, matrix cells, prose numbers, audit counts, gaps and open questions all hold",
+      "fails": "the report disagreeing with its own evidence"
+    },
+    {
+      "command": "node scripts/calibration.mjs --check",
+      "proves": "the synthetic calibration reproduces its published figures",
+      "fails": "the harness, split or rules changing silently"
+    },
+    {
+      "command": "node scripts/eval-holdout.mjs --check",
+      "proves": "the retrospective held-out results match the pinned protocol, label and signal snapshots and frozen split IDs, including intervals and report caveats",
+      "fails": "input, split or generated report drift"
+    },
+    {
+      "command": "node scripts/astrasol-modelcards.mjs",
+      "proves": "every synthetic v1 capability has a complete model card and a local evaluation summary link",
+      "fails": "a card missing or invalid, a duplicate capability, a model qualification claim or a missing summary"
+    },
+    {
+      "command": "npm run test:system",
+      "proves": "the failure scenario and cross-package flows behave",
+      "fails": "a component contract breaking in composition"
+    },
+    {
+      "command": "node scripts/e2e.mjs",
+      "proves": "the default offline end-to-end fixture steps compose successfully",
+      "fails": "an offline composition step fails"
+    },
+    {
+      "command": "node scripts/e2e.mjs --dry-run --check",
+      "proves": "the pinned offline end-to-end steps run and the step list has not shrunk",
+      "fails": "a step renamed, removed or replaced by a trivial one"
+    },
+    {
+      "command": "npm test",
+      "proves": "all registered workspace tests run offline (including system tests and the default synthetic gate mutation controls); explicit TODOs remain unverified",
+      "fails": "any behaviour change the tests pin, a missing mutation case, stale gate guide or a missed default negative control"
+    },
+    {
+      "command": "node scripts/validator.mjs",
+      "proves": "the validator toolchain is present; a skip is reported with its reason",
+      "fails": "nothing - it exits 0, and says so in the run summary"
+    },
+    {
+      "command": "node scripts/unverified.mjs --check",
+      "proves": "the five unverified claims are well formed, linked to ledger items and still blocked",
+      "fails": "a claim without a blocker, or an expired exemption"
+    },
+    {
+      "command": "node scripts/serve.mjs --self-test",
+      "proves": "store, scheduler and server start together and /health answers",
+      "fails": "the wiring between three tested parts"
+    },
+    {
+      "command": "node scripts/cli-check.mjs",
+      "proves": "the CLI contract cases pass with the expected exit codes and JSON keys",
+      "fails": "a command's contract changing"
+    },
+    {
+      "command": "node scripts/verify-index.mjs --check",
+      "proves": "parsed CI YAML pins independent required jobs, cached install, both Node versions, read-only optional lanes and exact artifact paths; CI delegates to the same local runner and this document describes every effective gate",
+      "fails": "unsafe YAML or workflow shape, missing or extra command, unsupported input or artifact, aggregate runner drift, duplicate gate, or stale documentation"
+    },
+    {
+      "command": "node scripts/commands-doc.mjs --check",
+      "proves": "every CLI command is described, and every --json command is shape-checked or says why not",
+      "fails": "a command added or removed without updating docs/commands.json"
+    },
+    {
+      "command": "node scripts/routes-doc.mjs --check",
+      "proves": "the route reference matches the route table, including launchpad and market policies and evidence shapes",
+      "fails": "a stale route reference, unknown path, missing evidence shape or inconsistent route metadata"
+    },
+    {
+      "command": "node scripts/openapi.mjs --check",
+      "proves": "OpenAPI and standalone client agree with typed routes and wire shapes; committed breaking changes require a matching changelog entry",
+      "fails": "missing or stale generated contract, undocumented route, or unacknowledged breaking change, or a missing configured base ref"
+    },
+    {
+      "command": "node scripts/gen-api-client.mjs --check",
+      "proves": "the standalone client source exactly matches deterministic generation from the checked-in OpenAPI document",
+      "fails": "missing or stale client output, including a missing typed read method"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/gen-api-client.synthetic.test.mjs",
+      "proves": "offline generation covers the declared read operation methods and refuses drift",
+      "fails": "a generated method or drift-check regression"
+    },
+    {
+      "command": "node scripts/gen-api-docs.mjs --check",
+      "proves": "the Markdown API reference accurately regenerates from the checked OpenAPI contract and synthetic contract-test examples",
+      "fails": "missing or stale reference, missing or invalid example provenance, or generation failure"
+    },
+    {
+      "command": "node scripts/gen-api-changelog.mjs --check",
+      "proves": "the comparator-generated API change inventory matches the local base and current OpenAPI contracts",
+      "fails": "missing base evidence, missing or stale generated inventory, or comparison failure"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/gen-api-docs.synthetic.test.mjs scripts/gen-api-changelog.synthetic.test.mjs scripts/api-docs-gate.synthetic.test.mjs",
+      "proves": "offline synthetic regressions cover reference generation, availability labels, compatibility classification, drift rejection and gate registration",
+      "fails": "a documentation generation, classification, provenance, drift or gate registration regression"
+    },
+    {
+      "command": "node scripts/plan-check.mjs",
+      "proves": "every build-plan item marked done cites a path that exists",
+      "fails": "a done item with no path, or a path that has been renamed or removed"
+    },
+    {
+      "command": "node scripts/blockers-check.mjs",
+      "proves": "every unverified claim has one blocker entry naming what would settle it, with existing evidence",
+      "fails": "a claim without a blocker, a blocker for a claim that is not unverified, or evidence that does not exist"
+    },
+    {
+      "command": "node scripts/sources-check.mjs --offline",
+      "proves": "every dated appendix source is cited in the body, no URL repeats, and the generated summary matches the table",
+      "fails": "a malformed or undated source, uncited row, duplicate URL or stale count"
+    },
+    {
+      "command": "node scripts/urls-check.mjs",
+      "proves": "every docs host is a bibliography host or an exception with a reason and a namedIn document that contains it",
+      "fails": "an unnamed host, an exception without a reason, or a stale exception"
+    },
+    {
+      "command": "node scripts/findings-refs-check.mjs",
+      "proves": "every F-number cited anywhere in docs/, including the map itself, names a finding the map has",
+      "fails": "a reference to a deleted or renumbered finding"
+    },
+    {
+      "command": "node scripts/ranks-check.mjs",
+      "proves": "both top-25 rankings have 25 rows with ranks 1..25, no gaps and no duplicates",
+      "fails": "a duplicated rank, a missing rank, or a row lost in an edit"
+    },
+    {
+      "command": "node scripts/ledger-refs-check.mjs",
+      "proves": "the final ranking cites 25 existing ledger items and every status column agrees with docs/claims.json",
+      "fails": "a citation to a nonexistent ledger item, or a status that drifted from the ledger"
+    },
+    {
+      "command": "node scripts/matrix-check.mjs",
+      "proves": "the capability matrix distribution recomputes from its cells, with no unknown symbol",
+      "fails": "an edited cell without the sentence, or a cell the summary does not count"
+    },
+    {
+      "command": "node scripts/serve-doc.mjs --check",
+      "proves": "every serve flag that is parsed is described, and every described flag is still parsed",
+      "fails": "a new flag without a description, a removed flag still documented, or a stale table"
+    },
+    {
+      "command": "node scripts/check-frontier-boundary.mjs",
+      "proves": "tracked and prospective package sources respect the recon-to-frontier/app prohibition and frontier-to-recon public index boundary",
+      "fails": "a prohibited static module reference or workspace dependency"
+    },
+    {
+      "command": "node scripts/check-commit-scope.mjs",
+      "proves": "wave3 commits preserve the historical protections; round-3 commits respect role-specific scope, independently authorized exact exceptions and commit-bound protected approvals against every parent; runner skip commits add only the matching validated skip record",
+      "fails": "a forbidden path or region edit, mismatched or duplicate prompt trailer, missing approval or audit exception, or unreadable history"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/check-frontier-boundary.synthetic.test.mjs scripts/check-commit-scope.synthetic.test.mjs scripts/frontier-source-policy.test.mjs",
+      "proves": "synthetic package trees, commit histories and trailer/approval cases pin permitted and prohibited scope changes without external calls",
+      "fails": "a regression in the source-boundary or commit-scope gate"
+    },
+    {
+      "command": "node scripts/review-surface.mjs --check",
+      "proves": "the F13 review inventory matches the compiled route registry, statically discovered environment names and source surface index",
+      "fails": "a stale or missing inventory, a new route or environment name not reflected in it, or an unresolved computed runtime environment key"
+    },
+    {
+      "command": "node scripts/test-reporter-pinned.mjs --check",
+      "proves": "literal Node test argument lists, shell commands and root npm entry points explicitly choose a reporter",
+      "fails": "a test invocation relies on the Node or terminal-dependent default reporter"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/test-reporter-pinned.test.mjs",
+      "proves": "synthetic reporter lint regression cases and root Node engine and runner-version metadata satisfy the portability contract",
+      "fails": "an unpinned invocation escapes the lint, a pinned invocation is rejected, or the runtime metadata drifts"
+    },
+    {
+      "command": "node scripts/compliance-sites.mjs --check",
+      "proves": "all OpenAPI routes tagged effectful or publication map to explicit recon Q05 hook calls, including the search audience delegate; generated call-site inventory is current",
+      "fails": "unmapped or missing route tag, absent or incorrect mapped hook call, or stale inventory"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/compliance-sites.synthetic.test.mjs",
+      "proves": "fixture route coverage and alias identity are checked, shadowed or misplaced hooks rejected, stale documentation and missing routes rejected",
+      "fails": "a regression in static compliance coverage or check mode"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/perf-budgets.synthetic.test.mjs scripts/bench-api.synthetic.test.mjs",
+      "proves": "synthetic workload dispatch, calibration, coverage, comparison and report-only versus enforced behavior are checked offline without timing thresholds",
+      "fails": "a calibration, measurement validation, comparison or opt-in behavior regression"
+    },
+    {
+      "command": "node scripts/perf-budgets.mjs --check",
+      "proves": "three complete calibrated local synthetic reports cover the benchmark inventory with 30% headroom; CI also measures the inventory and writes the advisory report artifact",
+      "fails": "invalid calibration or benchmark execution, or an over-budget measurement with explicit BARK_PERF_ENFORCE=1 only"
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/slo.synthetic.test.mjs",
+      "proves": "synthetic SLO compiler fixtures match emitted metric, route and view registries; deterministic rule and panel rendering, runbook coverage and drift detection are exercised in temporary test directories only; operational artifacts are blocked by scope",
+      "fails": "a compiler validation, deterministic output, missing or stale test artifact rejection, or alert runbook coverage assertion fails"
+    },
+    {
+      "command": "node scripts/i18n-check.mjs --check",
+      "proves": "Both catalogues contain exactly the literal runtime message IDs, matching placeholder contracts and the Swedish draft marker.",
+      "fails": "A missing or unused message, dynamic ID, malformed template, draft marker or placeholder drift."
+    },
+    {
+      "command": "node --test --test-reporter=tap scripts/i18n-check.synthetic.test.mjs",
+      "proves": "Catalogue inventory recognizes static runtime calls and rejects hidden or dynamic message IDs.",
+      "fails": "A regression in the source inventory or catalogue gate."
+    }
+  ]
+}

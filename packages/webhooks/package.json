@@ -1,0 +1,24 @@
+{
+  "name": "@bark/webhooks",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Scoped synthetic read-only webhook subscriptions and delivery worker.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@bark/alerts": "0.1.0",
+    "@bark/compliance": "0.1.0",
+    "@bark/market": "0.1.0",
+    "@bark/notify": "0.1.0",
+    "@bark/project": "0.1.0",
+    "@bark/projection": "0.1.0"
+  }
+}

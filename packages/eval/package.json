@@ -1,0 +1,19 @@
+{
+  "name": "@bark/eval",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Honest evaluation for detectors: temporal splits, activity-matched placebos, confusion matrices.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "@bark/stream": "0.1.0"
+  }
+}

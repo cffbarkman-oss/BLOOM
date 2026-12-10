@@ -1,0 +1,33 @@
+{
+  "name": "@bark/frontier-settlement",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Localnet-only synthetic fee-vault reconciliation and F10 destination assessment.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./localnet": {
+      "types": "./dist/src/destination.localnet.d.ts",
+      "default": "./dist/src/destination.localnet.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/frontier-migration": "0.1.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@bark/frontier-ledger": "0.1.0",
+    "@bark/frontier-localnet": "0.1.0",
+    "@bark/solana": "0.1.0",
+    "@bark/txbuilder": "0.1.0"
+  }
+}
