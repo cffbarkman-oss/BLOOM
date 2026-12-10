@@ -439,9 +439,16 @@ after eight characters.
 
 ## Moving the pin at import
 
-BLOOM `main` has moved since the pin (`9290606c` on 10 December 2026). The pin must be moved to the
-commit the import really starts from, in the same pull request that does the import or just before
-it. Until then, files BLOOM added or changed after the pin simply get every gate.
+BLOOM `main` has moved since the pin (`9290606c` on 10 December 2026, and further later that day:
+nine commits past the pin at the last reading, five documents under `docs/bark/` modified, no path
+added or removed). The pin must be moved to the commit the import really starts from, in the same
+pull request that does the import or just before it.
+
+Until then a file BLOOM added after the pin gets every gate. A file BLOOM changed after the pin
+keeps its BLOOM-owned path, so the three path rules (CG-R1, CG-U1, CG-N1) and the four content rules
+(CG-S1 to CG-S4) still apply to it. It gets the marker gate again, because CG-P1 needs the pinned
+bytes, and the secret scan reports a changed line unless its new content is listed, because CG-S5
+matches content.
 
 1. Set `BLOOM_PIN` to the new commit, its path count and its names digest (generator in CG-0).
 2. Build the combined tree in a scratch clone and run the five gates with the BLOOM base ref.
@@ -516,3 +523,12 @@ above. A jump in any of them after a BLOOM change is worth a look.
   so that fixtures can call them. Nothing is stored and the five rows stay `nonstore`, but their
   footprints in `docs/privacy-data-map.md` have to be registered again. That document is outside
   this item's areas and the owner decides; until then that gate fails on these five rows.
+- All 80 gates were run once on the scratch combined tree with this change (BLOOM `main` as base
+  ref): 77 pass, among them the five above, `selftest` and `review attack surface`. Of the three
+  that fail, `commit scope` fails only on the scratch commits' own subjects and passes once the
+  merge's second parent is this branch's head, and `privacy data map` fails on the five rows just
+  named and on nothing from BLOOM. The third is new and not part of this item: `unit tests`. The
+  suite `offline tool tree hygiene` in `packages/eval/test/tree-hygiene.synthetic.test.ts` reads
+  `git archive HEAD` into a 128 MiB buffer, and the combined tree's archive is about 231 MiB
+  (bark-recon alone: about 35 MiB). That test joined the trunk after the rehearsal's trunk, so the
+  rehearsal could not see it.
