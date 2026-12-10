@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { FileEventStore } from "../src/store.js";
 import { fetchEvidence, pageFromStore, runOnce, type HistoryBatch } from "../src/runner.js";
+import { startScheduler } from "../src/scheduler.js";
 import { marketFromStore } from "../src/market.js";
 import type { RpcTransaction } from "@bark/indexer";
 import type { EventEnvelope } from "@bark/stream";
@@ -82,6 +83,19 @@ test("the store appends, reloads and preserves bigints", async (t) => {
     assert.deepEqual(fetchEvidence({ historyGaps: [
       { signature: "s", slot: 1, reason: "fetch-expired", message: "provider secret text", stack: "trace" },
     ] }, source), [{ source, signature: "s", slot: 1, reason: "fetch-expired" }]);
+    // Boundaries: slot 0 and attempts 0 are valid; a non-integer or past-safe-range number is not.
+    assert.deepEqual(fetchEvidence({ historyGaps: [
+      { signature: "z", slot: 0, reason: "fetch-expired", attempts: 0 },
+    ] }, source), [{ source, signature: "z", slot: 0, reason: "fetch-expired", attempts: 0 }]);
+    const boundaryRows: unknown[] = [
+      { slot: Number.MAX_SAFE_INTEGER + 1, reason: "fetch-unavailable" },
+      { slot: Number.NaN, reason: "fetch-unavailable" },
+      { slot: 5, reason: "fetch-unavailable", attempts: Number.MAX_SAFE_INTEGER + 1 },
+      { slot: 5, reason: "fetch-unavailable", signature: null },
+    ];
+    boundaryRows.forEach((row, index) => {
+      assert.deepEqual(fetchEvidence({ historyGaps: [row] }, source), [unknown], `boundary row ${index}`);
+    });
   });
 
   await t.test("F7: a fetch-unresolved journal reason is downgraded to an unknown fetch gap", () => {
@@ -108,6 +122,122 @@ test("the store appends, reloads and preserves bigints", async (t) => {
       { source: "pumpfun", slot: null, reason: "fetch-unavailable" },
     ]);
     assert.equal(raw.includes("provider exception text"), false);
+  });
+
+  // F9 stop-with-failed-write: when the retained fetch-gap evidence cannot be written, stop must
+  // reject with the distinct evidence fault instead of reporting a clean shutdown.
+  await t.test("F9: stop rejects with the evidence fault when retained fetch-gap evidence cannot be written", async () => {
+    const path = storePath();
+    const store = new FileEventStore(path);
+    // Obstruct the history-gaps sidecar so the evidence write fails with EISDIR.
+    mkdirSync(path + ".history-gaps.jsonl");
+    const handle = startScheduler({
+      store,
+      // synthetic provider failure carrying one synthetic fetch gap
+      fetchBatch: async () => {
+        throw Object.assign(new Error("synthetic provider down"), {
+          historyGaps: [{ signature: "synthetic-gap-sig", slot: 7, reason: "fetch-unavailable", attempts: 1 }],
+        });
+      },
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      sleep: () => new Promise<void>(() => {}),
+    });
+    // One macrotask drains the rejected fetch and its failed evidence write; the injected sleep never wakes.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(handle.status().failures, 1);
+    await assert.rejects(handle.stop(), { message: "indexer stopped with unpersisted history evidence" });
+    assert.equal(handle.status().running, false);
+    assert.equal(store.size(), 0);
+  });
+
+  // F8 one-shot unknown fetch gap (scheduler.ts unknownFetchFailureRecorded): consecutive fetch
+  // failures without evidence journal one unknown gap, not one per retry; a successful fetch
+  // journals none and re-arms the flag, so the next evidence-less failure journals one more.
+  await t.test("F8: evidence-less fetch failures journal one unknown gap until a successful fetch re-arms it", async (st) => {
+    const path = storePath();
+    st.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+    const store = new FileEventStore(path);
+    const journalPath = path + ".history-gaps.jsonl";
+    const journal = (): unknown[] => {
+      try {
+        return readFileSync(journalPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+      } catch (error) {
+        if ((error as { code?: unknown }).code === "ENOENT") return [];
+        throw error;
+      }
+    };
+    const unknown = { source: "pumpfun", slot: null, reason: "fetch-unavailable" };
+    // synthetic provider script: fail, fail, succeed, fail, then park until stop aborts the fetch
+    const script = ["fail", "fail", "ok", "fail"] as const;
+    const journalLinesAtFetch: number[] = [];
+    let parked!: () => void;
+    const reachedPark = new Promise<void>((resolve) => { parked = resolve; });
+    const handle = startScheduler({
+      store,
+      fetchBatch: async (signal) => {
+        // Snapshot what earlier polls journalled before this poll starts.
+        journalLinesAtFetch.push(journal().length);
+        const step = script[journalLinesAtFetch.length - 1];
+        // A plain Error carries no historyGaps, so fetchEvidence returns no evidence for it.
+        if (step === "fail") throw new Error("synthetic provider down");
+        if (step === "ok") return [tx("synthetic-f8-ok", 100, 1.5)];
+        parked();
+        return new Promise<HistoryBatch>((_resolve, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      },
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      // Yield one macrotask per backoff so the loop advances without real time.
+      sleep: () => new Promise<void>((resolve) => setImmediate(resolve)),
+    });
+    await reachedPark;
+    // Before polls 1..5: nothing; one unknown gap after the first failure; still one after the
+    // second (one-shot); still one after the success (it journals none); two after the next failure.
+    assert.deepEqual(journalLinesAtFetch, [0, 1, 1, 1, 2]);
+    assert.equal(handle.status().failures, 3);
+    assert.equal(handle.status().runs, 1);
+    await handle.stop();
+    assert.deepEqual(journal(), [unknown, unknown]);
+    // A slot-less gap leaves the history extent unknown after reopening.
+    assert.equal(new FileEventStore(path).historyStatus().unknownExtent, true);
+    assert.equal(store.size(), 1);
+  });
+
+  // F9 loopFailed: a fault outside the per-batch try (here the injected sleep) terminates the
+  // loop; status must say the loop failed rather than look like an orderly stop.
+  await t.test("F9: a fault outside the batch try ends the loop with loopFailed: true", async (st) => {
+    const path = storePath();
+    st.after(() => rmSync(dirname(path), { recursive: true, force: true }));
+    const store = new FileEventStore(path);
+    let faulted!: () => void;
+    const fault = new Promise<void>((resolve) => { faulted = resolve; });
+    const handle = startScheduler({
+      store,
+      // synthetic provider: one successful empty poll, so the loop reaches its sleep
+      fetchBatch: async () => [],
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      sleep: () => {
+        faulted();
+        throw new Error("synthetic sleep fault");
+      },
+    });
+    await fault;
+    // One macrotask drains the loop's rejection into its terminal catch.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const failed = handle.status();
+    assert.equal(failed.loopFailed, true);
+    assert.equal(failed.running, false);
+    assert.equal(failed.lastError, "internal");
+    assert.equal(failed.runs, 1);
+    assert.equal(failed.failures, 0);
+    await handle.stop();
+    assert.equal(handle.status().loopFailed, true);
   });
 });
 
