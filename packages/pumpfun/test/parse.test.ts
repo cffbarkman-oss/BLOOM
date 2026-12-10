@@ -176,7 +176,8 @@ test("extracts one sell from captured payload bytes in a synthetic invocation tr
     assert.equal(legacy.mayhemMode, false);
     // characterization, not qualification: F12. The payload carries 95 / 30 bps, but the
     // v1 projection reports 0 for both, which reads as "no fee rate" rather than unknown
-    // (compare DECISIONS 8 Dec F5). Changing this needs a source change, not a test change.
+    // (compare owner pick 8 Dec F5: an unreported venue fee shows as unknown, never as
+    // 0 bps). Changing this needs a source change, not a test change.
     assert.notEqual(SYNTHETIC_V1_TRADE.feeBasisPoints, 0n);
     assert.notEqual(SYNTHETIC_V1_TRADE.creatorFeeBasisPoints, 0n);
     assert.equal(legacy.feeBasisPoints, 0);
