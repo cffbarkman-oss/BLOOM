@@ -1,14 +1,83 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { encodeBase58 } from "@bark/solana";
-import { parsePumpLogs, parsePumpTransaction } from "../src/parse.js";
-import { DISCRIMINATORS, PUMP_PROGRAM_ID } from "../src/programs.js";
+import { encodeBase58, PublicKey, type RpcTransaction } from "@bark/solana";
+import { parsePumpLogs, parsePumpTransaction, type ParseOptions } from "../src/parse.js";
+import {
+  DISCRIMINATORS,
+  PUMP_FEE_PROGRAM_ID,
+  PUMP_PROGRAM_ID,
+  PUMP_ROUTER_PROGRAM_ID,
+} from "../src/programs.js";
 import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
 import { syntheticPumpTrace } from "./program-frame.synthetic.js";
 
 function dataLine(hex: string): string {
   return "Program data: " + Buffer.from(hex, "hex").toString("base64");
 }
+
+/** Synthetic transaction around the captured sell payload: caller-chosen err, logs and emit_cpi program. */
+function syntheticSellTransaction(
+  logMessages: string[],
+  options: { err?: unknown; cpiProgramId?: string } = {},
+): RpcTransaction {
+  return {
+    slot: TRADE_CAPTURE.slot,
+    blockTime: TRADE_CAPTURE.blockTime,
+    meta: {
+      err: options.err ?? null,
+      fee: 0,
+      preBalances: [],
+      postBalances: [],
+      logMessages,
+      innerInstructions: options.cpiProgramId === undefined ? [] : [{
+        index: 0,
+        instructions: [{
+          programId: options.cpiProgramId,
+          accounts: [],
+          data: encodeBase58(Buffer.from(DISCRIMINATORS.eventCpi + TRADE_CAPTURE.tradeEventHex, "hex")),
+        }],
+      }],
+    },
+    transaction: { message: { accountKeys: [], instructions: [] }, signatures: [TRADE_CAPTURE.signature] },
+  };
+}
+
+function u64le(value: bigint): Buffer {
+  const out = Buffer.alloc(8);
+  out.writeBigUInt64LE(value);
+  return out;
+}
+
+/**
+ * Synthetic historical (v1, 217-byte body) TradeEvent. The fee basis-point
+ * fields are deliberately nonzero so a projection that drops them is visible.
+ */
+const SYNTHETIC_V1_TRADE = {
+  synthetic: true,
+  feeBasisPoints: 95n,
+  fee: 9_500n,
+  creatorFeeBasisPoints: 30n,
+  creatorFee: 3_000n,
+  hex: Buffer.concat([
+    Buffer.from(DISCRIMINATORS.tradeEvent, "hex"),
+    Buffer.alloc(32, 1), // mint
+    u64le(1_000_000n), // sol_amount
+    u64le(200_000n), // token_amount
+    Buffer.of(1), // is_buy
+    Buffer.alloc(32, 2), // user
+    u64le(1_700_000_000n), // timestamp (i64)
+    u64le(30_000_000_000n), // virtual_sol_reserves
+    u64le(1_073_000_000_000_000n), // virtual_token_reserves
+    u64le(2_000_000n), // real_sol_reserves
+    u64le(793_100_000_000_000n), // real_token_reserves
+    Buffer.alloc(32, 3), // fee_recipient
+    u64le(95n), // fee_basis_points
+    u64le(9_500n), // fee
+    Buffer.alloc(32, 4), // creator
+    u64le(30n), // creator_fee_basis_points
+    u64le(3_000n), // creator_fee
+  ]).toString("hex"),
+} as const;
 
 const SELL_LOGS = syntheticPumpTrace.frame(...TRADE_CAPTURE.logLines);
 
@@ -25,7 +94,7 @@ const LAUNCH_LOGS = syntheticPumpTrace.frame(
   dataLine(LAUNCH_CAPTURE.buyEventHex),
 );
 
-test("extracts one sell from captured payload bytes in a synthetic invocation trace", () => {
+test("extracts one sell from captured payload bytes in a synthetic invocation trace", async (t) => {
   const parsed = parsePumpLogs(SELL_LOGS, {
     signature: TRADE_CAPTURE.signature,
     slot: TRADE_CAPTURE.slot,
@@ -44,6 +113,75 @@ test("extracts one sell from captured payload bytes in a synthetic invocation tr
   assert.equal(trade.ixName, "sell");
   assert.ok(trade.creator !== null);
   assert.equal(parsed.creates.length, 0);
+
+  await t.test("F5: a failed transaction is flagged but its attributed events are still returned", () => {
+    // characterization, not qualification: F5. The parse path (what `bark capture` renders)
+    // keeps the events of a reverted transaction and only sets `failed`; the indexable
+    // decoders discard reverts. Whether retaining them here is intended is undocumented.
+    const program = PUMP_PROGRAM_ID.toBase58();
+    const failedTrace = [
+      `Program ${program} invoke [1]`,
+      ...TRADE_CAPTURE.logLines,
+      `Program ${program} failed: custom program error: 0x1772`,
+    ];
+    const revert = { InstructionError: [0, { Custom: 6002 }] };
+
+    const landed = parsePumpTransaction(syntheticSellTransaction(SELL_LOGS));
+    assert.equal(landed.failed, false);
+    assert.deepEqual(landed.trades, parsed.trades);
+
+    const reverted = parsePumpTransaction(syntheticSellTransaction(failedTrace, { err: revert }));
+    assert.equal(reverted.failed, true);
+    assert.equal(reverted.unattributed, 0);
+    assert.deepEqual(reverted.trades, parsed.trades);
+
+    const revertedCpiOnly = parsePumpTransaction(
+      syntheticSellTransaction([], { err: revert, cpiProgramId: program }),
+    );
+    assert.equal(revertedCpiOnly.failed, true);
+    assert.deepEqual(revertedCpiOnly.trades, parsed.trades);
+
+    // A transaction without meta has an unknown outcome; today it reads as not failed
+    // (and empty), so `failed === false` alone is not evidence that a transaction landed.
+    const noMeta = parsePumpTransaction({ ...syntheticSellTransaction(SELL_LOGS), meta: null });
+    assert.equal(noMeta.failed, false);
+    assert.deepEqual(noMeta.trades, []);
+    assert.equal(noMeta.computeUnits, null);
+  });
+
+  await t.test("F12: v1 trades project amounts but zero both fee basis-point fields", () => {
+    const v1 = parsePumpLogs(syntheticPumpTrace.frame(dataLine(SYNTHETIC_V1_TRADE.hex)), {
+      signature: "synthetic-v1",
+      slot: 1,
+    });
+    assert.equal(SYNTHETIC_V1_TRADE.hex.length / 2, 8 + 217);
+    assert.equal(v1.trades.length, 1);
+    const legacy = v1.trades[0];
+    assert.ok(legacy !== undefined);
+    assert.equal(legacy.layout, "v1");
+    assert.equal(legacy.kind, "buy");
+    assert.equal(legacy.ixName, "buy");
+    // Amounts are projected from the payload.
+    assert.equal(legacy.fee, SYNTHETIC_V1_TRADE.fee);
+    assert.equal(legacy.creatorFee, SYNTHETIC_V1_TRADE.creatorFee);
+    assert.equal(legacy.solAmount, 1_000_000n);
+    assert.equal(legacy.quoteAmount, legacy.solAmount);
+    assert.equal(legacy.virtualQuoteReserves, legacy.virtualSolReserves);
+    assert.equal(legacy.realQuoteReserves, legacy.realSolReserves);
+    assert.equal(legacy.quoteMint, null);
+    assert.equal(legacy.creator, null);
+    assert.deepEqual(legacy.shareholders, []);
+    assert.equal(legacy.cashback, 0n);
+    assert.equal(legacy.buybackFee, 0n);
+    assert.equal(legacy.mayhemMode, false);
+    // characterization, not qualification: F12. The payload carries 95 / 30 bps, but the
+    // v1 projection reports 0 for both, which reads as "no fee rate" rather than unknown
+    // (compare DECISIONS 8 Dec F5). Changing this needs a source change, not a test change.
+    assert.notEqual(SYNTHETIC_V1_TRADE.feeBasisPoints, 0n);
+    assert.notEqual(SYNTHETIC_V1_TRADE.creatorFeeBasisPoints, 0n);
+    assert.equal(legacy.feeBasisPoints, 0);
+    assert.equal(legacy.creatorFeeBasisPoints, 0);
+  });
 });
 
 test("extracts a launch and its follow-on buy", () => {
@@ -116,13 +254,100 @@ test("does not double count when an event is logged twice", () => {
   assert.equal(parsed.unattributed, 1);
 });
 
-test("AUD-068: a repeated log fragment without invocation context is unattributed", () => {
+test("AUD-068: a repeated log fragment without invocation context is unattributed", async (t) => {
   const parsed = parsePumpLogs([...TRADE_CAPTURE.logLines, ...TRADE_CAPTURE.logLines], {
     signature: TRADE_CAPTURE.signature,
     slot: TRADE_CAPTURE.slot,
   });
   assert.equal(parsed.trades.length, 0);
   assert.equal(parsed.unattributed, 2);
+
+  // Synthetic router traces (F9): the capture keeps the payload and log text, not the
+  // original invoke/exit lines, so these frames are test inputs, not historical evidence.
+  const router = PUMP_ROUTER_PROGRAM_ID.toBase58();
+  const pump = PUMP_PROGRAM_ID.toBase58();
+  const feeProgram = PUMP_FEE_PROGRAM_ID.toBase58();
+  const sellData = dataLine(TRADE_CAPTURE.tradeEventHex);
+  const routerThenPump = [
+    `Program ${router} invoke [1]`,
+    "Program log: Instruction: PumpBondingCurveSell",
+    `Program ${pump} invoke [2]`,
+    "Program log: Instruction: Sell",
+    sellData,
+    `Program ${pump} success`,
+    `Program ${router} success`,
+  ];
+  const inRouterFrame = [
+    `Program ${router} invoke [1]`,
+    `Program ${pump} invoke [2]`,
+    `Program ${pump} success`,
+    sellData,
+    `Program ${router} success`,
+  ];
+  const inFeeFrameUnderRouter = [
+    `Program ${router} invoke [1]`,
+    `Program ${feeProgram} invoke [2]`,
+    sellData,
+    `Program ${feeProgram} success`,
+    `Program ${router} success`,
+  ];
+  const expected = parsePumpLogs(SELL_LOGS, {
+    signature: TRADE_CAPTURE.signature,
+    slot: TRADE_CAPTURE.slot,
+    blockTime: TRADE_CAPTURE.blockTime,
+  }).trades;
+  const run = (logs: string[], options?: ParseOptions, cpiProgramId?: string) => parsePumpTransaction(
+    syntheticSellTransaction(logs, cpiProgramId === undefined ? {} : { cpiProgramId }),
+    options,
+  );
+
+  await t.test("F9: router invoke [1] -> pump invoke [2] attributes the event to the pump frame", () => {
+    const routed = run(routerThenPump);
+    assert.equal(routed.unattributed, 0);
+    assert.deepEqual(routed.trades, expected);
+  });
+
+  await t.test("F9: by default a data line in the router's own frame is accepted", () => {
+    const routed = run(inRouterFrame);
+    assert.equal(routed.unattributed, 0);
+    assert.deepEqual(routed.trades, expected);
+  });
+
+  await t.test("F9: attribution follows the active program, not an accepted ancestor", () => {
+    const routed = run(inFeeFrameUnderRouter);
+    assert.equal(routed.unattributed, 1);
+    assert.deepEqual(routed.trades, []);
+  });
+
+  await t.test("F9: the programIds override replaces the defaults for log attribution", () => {
+    const pumpOnly = { programIds: [PUMP_PROGRAM_ID] };
+    assert.deepEqual(run(routerThenPump, pumpOnly).trades, expected);
+    const routerFrame = run(inRouterFrame, pumpOnly);
+    assert.equal(routerFrame.unattributed, 1);
+    assert.deepEqual(routerFrame.trades, []);
+
+    const routerOnly = run(routerThenPump, { programIds: [PUMP_ROUTER_PROGRAM_ID] });
+    assert.equal(routerOnly.unattributed, 1);
+    assert.deepEqual(routerOnly.trades, []);
+
+    const none = run(SELL_LOGS, { programIds: [] });
+    assert.equal(none.unattributed, 1);
+    assert.deepEqual(none.trades, []);
+
+    // An override is used as given, not merged with the defaults.
+    const other = run(SELL_LOGS, { programIds: [new PublicKey(Buffer.alloc(32, 7))] });
+    assert.equal(other.unattributed, 1);
+    assert.deepEqual(other.trades, []);
+  });
+
+  await t.test("F9: the programIds override also selects which emit_cpi programs are read", () => {
+    assert.deepEqual(run([], undefined, pump).trades, expected);
+    assert.deepEqual(run([], undefined, router).trades, expected);
+    assert.deepEqual(run([], undefined, feeProgram).trades, []);
+    assert.deepEqual(run([], { programIds: [PUMP_PROGRAM_ID] }, router).trades, []);
+    assert.deepEqual(run([], { programIds: [PUMP_ROUTER_PROGRAM_ID] }, pump).trades, []);
+    assert.deepEqual(run([], { programIds: [] }, pump).trades, []);
+  });
 });
 
 test("preserves trades with equal SOL amounts and different token amounts in log order", () => {
