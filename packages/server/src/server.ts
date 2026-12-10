@@ -939,8 +939,9 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       json(res, 404, apiError("not_found", translate("error.order-not-found"), requestId), { ...headers, "cache-control": "no-store" });
       return;
     }
-    // An order record changes as the order progresses; never serve it from a cache.
-    json(res, 200, record, { ...headers, "cache-control": "no-store" });
+    // An order record changes as the order progresses; never serve it from a cache. The body is a
+    // closed view of the record, not the stored object (CLAUDE-server-api-008).
+    json(res, 200, orderView(record), { ...headers, "cache-control": "no-store" });
     return;
   }
 
@@ -1243,4 +1244,29 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   }
 
   json(res, 501, apiError("not_implemented", translate("error.route-specified-but-not-implemented-by-this-server"), requestId), headers);
+}
+
+/**
+ * What the order route shows of a stored order: the documented fields only, and a bounded error code
+ * in place of the stored upstream error object. A rejected step's note is the sender's reason text,
+ * so that note is left out as well (CLAUDE-server-api-008).
+ */
+function orderView(record: OrderRecord) {
+  const error = record.error === null ? null
+    : record.state === "failed" ? "transaction-reverted"
+    : record.state === "rejected" ? "sender-rejected"
+    : record.state === "pending" ? "provisional-error"
+    : "upstream-error";
+  return {
+    requestId: record.requestId,
+    state: record.state,
+    signature: record.signature,
+    slot: record.slot,
+    error,
+    lastValidBlockHeight: record.lastValidBlockHeight,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+    history: record.history.map(({ state, at, note }) =>
+      note === undefined || state === "rejected" ? { state, at } : { state, at, note }),
+  };
 }

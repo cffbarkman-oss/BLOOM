@@ -11,6 +11,9 @@
  *   filled     - output met the minimum and the input was consumed
  *   shortfall  - output below the minimum: a contract violation, never normal
  *   partial    - input consumed differs from what was asked for
+ *
+ * A delta of the wrong sign (the input mint grew, or the output mint shrank) is an anomaly: it is
+ * reported as such, never folded into "empty" or a fill (CLAUDE-execution-012).
  */
 
 export interface SwapIntent {
@@ -31,7 +34,7 @@ export interface ObservedSwap {
   outputDelta: bigint;
 }
 
-export type SettlementStatus = "filled" | "shortfall" | "partial" | "empty" | "excess-input";
+export type SettlementStatus = "filled" | "shortfall" | "partial" | "empty" | "excess-input" | "anomaly";
 
 export interface SettlementReport {
   status: SettlementStatus;
@@ -64,8 +67,33 @@ export class SettlementError extends Error {
  * production.
  */
 export function reconcileSwap(intent: SwapIntent, observed: ObservedSwap): SettlementReport {
+  // A minimum of zero or less guarantees nothing, so every debit would count as a fill.
+  if (typeof intent.minOut !== "bigint" || intent.minOut <= 0n) {
+    throw new SettlementError("minOut must be a positive amount of base units");
+  }
   const received = observed.outputDelta > 0n ? observed.outputDelta : 0n;
   const spent = observed.inputDelta < 0n ? -observed.inputDelta : 0n;
+
+  if (observed.inputDelta > 0n || observed.outputDelta < 0n) {
+    const wrong = [
+      ...(observed.inputDelta > 0n ? ["input mint grew by " + observed.inputDelta.toString()] : []),
+      ...(observed.outputDelta < 0n ? ["output mint shrank by " + (-observed.outputDelta).toString()] : []),
+    ];
+    return {
+      status: "anomaly",
+      received,
+      minimum: intent.minOut,
+      surplusOverMinimum: received - intent.minOut,
+      realisedFractionOfQuote:
+        intent.quotedOut === undefined || intent.quotedOut === 0n
+          ? null
+          : Number(received) / Number(intent.quotedOut),
+      spent,
+      excessInput: spent > intent.inAmount ? spent - intent.inAmount : 0n,
+      underSpent: spent < intent.inAmount,
+      explanation: "wrong-sign balance delta: " + wrong.join(" and ") + " - not a swap this intent describes",
+    };
+  }
 
   if (received === 0n && spent === 0n) {
     return {
