@@ -596,6 +596,7 @@ Added by `legal-03-pack-licence-openfour-regions` after the 10 Dec owner decisio
   - 10 Dec Q18 A: "**Eligibility.** Adults only, plus region checks from the legal team before the first invitation." (**L**, live `DECISIONS.md`). It answers question 6 of the private-alpha draft (**L**, `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md`, "Question 6", option A).
   - The draft's access rules (**L**, same file). The draft as a whole still awaits Charlie's approval; only its answered questions are decided.
     - A2: the alpha "runs on devnet and localnet only. There are no real funds, no mainnet transactions and no custody."
+    - A4: "Bark Research and market data shown in the alpha is either real public read-only data with its source and observation time, or synthetic data labelled as synthetic. Missing data shows as unknown, never as safe." The draft bases A4 on, among others, 6 Dec #4, the owner decision on mainnet reads ("public read-only data only"; **L**, `docs/bark/context/DECISIONS.md`), so its real data is read from mainnet.
     - A6 and A10–A12: three waves, growing to 15, then 30, then 60 people in total. Wave 1 is invitation only, and Charlie or a person Charlie names issues every invitation. Later places come from a controlled waitlist.
     - A8: "Participants are adults."
     - A15: participants connect their own external wallets.
@@ -606,7 +607,7 @@ Added by `legal-03-pack-licence-openfour-regions` after the 10 Dec owner decisio
 - **Why Bark needs it:** Q18 A holds the first invitation until the legal team has said which regions are open (G3). Bark wants the age and region checks to collect as little personal data as possible, and the participant notice has to say what Bark records (A20).
 - **Gates:** Private alpha: the first invitation (Q18 A, B9), and each later wave.
 - **Options:** (a) The invitee declares their age and country when accepting; no document is collected, and only the answer is kept. (b) A self-declaration plus a check of the connection's country (for example from the IP address) at sign-up, keeping only the result. (c) A third-party age or identity check, keeping only the result. (d) Invitations only in a short list of regions that the legal team clears first.
-- **Q119.** For an invitation-only private alpha that runs only on Solana devnet, with test tokens that have no value, no real funds and nothing charged, which countries or regions must Bark exclude?
+- **Q119.** For an invitation-only private alpha that runs only on Solana devnet, with test tokens that have no value, no real funds and nothing charged, but that may show research and market data about real tokens on mainnet (public read-only data, with its source and observation time) next to synthetic data labelled as synthetic (A4), which countries or regions must Bark exclude?
 - **Q120.** Which countries or regions need extra steps before Bark may invite someone there, and what are those steps (for example a notice in the local language, a different minimum age, or a registration)?
 - **Q121.** Which age check should Bark use so that it collects and keeps as little personal data as possible (for example a self-declaration with only the answer kept, a document check, or a third-party check)?
 - **Q122.** Which region check should Bark use so that it collects and keeps as little personal data as possible (for example a self-declaration, or a self-declaration plus a check of the connection's country)?
@@ -756,7 +757,8 @@ Quoted from the queue reports, read 2026-12-10 (**R**, not re-fetched unless lis
 Read locally on 2026-12-10 (**L**):
 
 - `/home/bark/bark-context/DECISIONS.md`, the live copy: row t189-6 in the "R12 (cont.)" table; the section "Owner decisions 10 Dec 2026 about 13:00-13:10" (Q18 A, Q25 B, Q26 A, Money 3 A, Money 4 A, Money 8 A); the 10 Dec 13:45 note, point 2 (the settled M3 item) (Part 5.14 and Part 7)
-- `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md` (A2, A6, A8, A10–A12, A15, A20, G3, "Question 6") (Q119–Q122)
+- `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md` (A2, A4, A6, A8, A10–A12, A15, A20, G3, "Question 6") (Q119–Q122)
+- `docs/bark/context/DECISIONS.md`, the repository copy (6 Dec #4) (Q119)
 - `docs/bark/recon-import/LEGAL-BRIEF.md` (Q1 as rewritten on 10 Dec 2026) (Q123)
 - `docs/bark/context/VISION.md` ("Principles") (Q116–Q118)
 
