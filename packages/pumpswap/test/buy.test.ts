@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromHex } from "@bark/solana";
+import { AmountError, fromHex } from "@bark/solana";
 import { decodeBuyEvent } from "../src/events.js";
 import { DEFAULT_AMM_FEES, quoteBuy, quoteBuyForBase, splitAmmFees, splitFromGross } from "../src/math.js";
 import { AMM_BUY_CAPTURE } from "./fixtures.js";
@@ -19,6 +19,9 @@ const fees = {
   protocolFeeBps: event.protocolFeeBasisPoints,
   coinCreatorFeeBps: event.coinCreatorFeeBasisPoints,
 };
+
+/** A 0% configuration must quote exactly on every path (owner H17, 7 Dec 2026; F1 B, 8 Dec 2026). */
+const ZERO_FEES = { lpFeeBps: 0, protocolFeeBps: 0, coinCreatorFeeBps: 0 };
 
 test("decodes a live buy event", () => {
   assert.equal(payload.length, 515);
@@ -78,6 +81,79 @@ test("splitFromGross reproduces the program's split", async (t) => {
     assert.equal(split.net, 1_000_000_007n);
     assert.equal(split.fees.total, 0n);
     assert.equal(split.unspent, 0n);
+    assert.equal(split.intoPool, 1_000_000_007n);
+    // no ceiling to pay, so even one unit is spent (20/5/75 bps needs four)
+    for (const dust of [1n, 2n, 3n]) {
+      assert.deepEqual(splitFromGross(dust, ZERO_FEES), {
+        net: dust,
+        fees: { lp: 0n, protocol: 0n, coinCreator: 0n, total: 0n },
+        intoPool: dust,
+        unspent: 0n,
+      });
+    }
+  });
+
+  await t.test("splitFromGross settles in a few steps for any size and any non-negative rates", () => {
+    // research-03 F4: the split used to give up after 8 corrections with parts
+    // that did not add up. It now starts from an estimate that is never below
+    // the answer and whose net plus fees exceeds the input by at most 2, then
+    // steps down one unit at a time, so it evaluates the fees at most 3 times.
+    // Each evaluation reads the LP rate once (plus once for the estimate); the
+    // getter throws past 8 reads, so a walk down from the gross fails here
+    // instead of hanging for ~10^30 steps.
+    const rates: Array<[number, number, number]> = [
+      [20, 5, 75],
+      [0, 0, 0],
+      [10_000, 0, 0],
+      [9_999, 9_999, 9_999],
+      [65_535, 65_535, 65_535],
+      [1_000_000, 0, 1],
+    ];
+    for (const [lpFeeBps, protocolFeeBps, coinCreatorFeeBps] of rates) {
+      const config = { lpFeeBps, protocolFeeBps, coinCreatorFeeBps };
+      for (const gross of [0n, 1n, 4n, 999n, event.quoteAmountIn, 10n ** 18n, (1n << 64n) - 1n, 10n ** 30n]) {
+        const label = "gross " + gross.toString() + " at " + lpFeeBps + "/" + protocolFeeBps + "/" + coinCreatorFeeBps;
+        let reads = 0;
+        const counted = {
+          get lpFeeBps() {
+            reads += 1;
+            if (reads > 8) throw new Error(label + ": more than 8 fee evaluations");
+            return lpFeeBps;
+          },
+          protocolFeeBps,
+          coinCreatorFeeBps,
+        };
+        const split = splitFromGross(gross, counted);
+        assert.equal(split.net + split.fees.total + split.unspent, gross, label);
+        assert.ok(split.net >= 0n && split.unspent >= 0n, label + ": negative part");
+        assert.deepEqual(split.fees, splitAmmFees(split.net, config), label);
+        // the largest net that fits: one more unit does not
+        const next = split.net + 1n;
+        assert.ok(next + splitAmmFees(next, config).total > gross, label + ": net is not maximal");
+      }
+    }
+  });
+
+  await t.test("fractional rates are refused, negative rates are not", () => {
+    const fractional = { lpFeeBps: 2.5, protocolFeeBps: 2.5, coinCreatorFeeBps: 0 };
+    assert.throws(() => splitFromGross(10_000n, fractional), RangeError);
+
+    // characterization, not qualification: research-03 F4. splitFromGross
+    // promises that no part is ever negative but does not check the rates.
+    // At -1% it returns a negative fee and a net above the input, at -200% a
+    // negative net, and a total of exactly -100% divides by zero. Refusing
+    // these rates changes quote behaviour, so it is a separate item for Charlie.
+    const rebate = splitFromGross(10_000n, { lpFeeBps: -100, protocolFeeBps: 0, coinCreatorFeeBps: 0 });
+    assert.equal(rebate.net, 10_100n);
+    assert.equal(rebate.fees.lp, -101n);
+    assert.equal(rebate.unspent, 1n);
+    const inverted = splitFromGross(10_000n, { lpFeeBps: -20_000, protocolFeeBps: 0, coinCreatorFeeBps: 0 });
+    assert.equal(inverted.net, -10_000n);
+    assert.equal(inverted.fees.lp, 20_000n);
+    assert.throws(
+      () => splitFromGross(10_000n, { lpFeeBps: -10_000, protocolFeeBps: 0, coinCreatorFeeBps: 0 }),
+      AmountError,
+    );
   });
 
   await t.test("dust inputs produce no negative amounts", () => {
@@ -170,6 +246,41 @@ test("reproduces the captured buy including its output", async (t) => {
     assert.equal(spent.baseOut, event.baseAmountOut);
     // minimal: one lamport less cannot buy the requested amount
     assert.ok(quoteBuy(preReserves, cost - 1n, fees).baseOut < event.baseAmountOut);
+    // at 0% the price is that net alone
+    assert.equal(quoteBuyForBase(preReserves, event.baseAmountOut, ZERO_FEES), net);
+  });
+
+  await t.test("a zero-fee buy prices the whole payment and books nothing to the virtual reserve", () => {
+    const offered = event.quoteAmountIn;
+    const free = quoteBuy(preReserves, offered, ZERO_FEES);
+    assert.deepEqual(free.fees, { lp: 0n, protocol: 0n, coinCreator: 0n, total: 0n });
+    assert.equal(free.netQuote, offered);
+    assert.equal(free.userQuoteIn, offered);
+    assert.equal(free.quoteIntoPool, offered);
+    assert.equal(free.unspentQuote, 0n);
+    // floor(base x offered / (effectiveQuote + offered)): more than the 19,063,707 the fees left
+    assert.equal(free.baseOut, 19_120_894n);
+    assert.equal(free.reservesAfter.base, preReserves.base - free.baseOut);
+    assert.equal(free.reservesAfter.quote, preReserves.quote + offered);
+    assert.equal(free.reservesAfter.virtualQuote, preReserves.virtualQuote);
+  });
+
+  await t.test("quoteBuyForBase rounds up a remainder and nothing else", () => {
+    // Synthetic: 1,000 base against 1,000 quote and no virtual depth, at 0%
+    // so only the curve leg is priced.
+    const pool = { base: 1_000n, quote: 1_000n, virtualQuote: 0n };
+    // 500 out needs exactly 500 x 1,000 / 500 = 1,000: nothing to round
+    assert.equal(quoteBuyForBase(pool, 500n, ZERO_FEES), 1_000n);
+    assert.equal(quoteBuy(pool, 1_000n, ZERO_FEES).baseOut, 500n);
+    assert.equal(quoteBuy(pool, 999n, ZERO_FEES).baseOut, 499n);
+    // 2 out needs 2 x 1,000 / 998 = 2.004, rounded up against the buyer to 3
+    assert.equal(quoteBuyForBase(pool, 2n, ZERO_FEES), 3n);
+    assert.equal(quoteBuy(pool, 3n, ZERO_FEES).baseOut, 2n);
+    assert.equal(quoteBuy(pool, 2n, ZERO_FEES).baseOut, 1n);
+    // fees follow the same rule: an exact product (10,000 at 20/5/75 bps) gets
+    // nothing added, and a net of 3 pays three one-unit ceilings
+    assert.deepEqual(splitAmmFees(10_000n, DEFAULT_AMM_FEES), { lp: 20n, protocol: 5n, coinCreator: 75n, total: 100n });
+    assert.equal(quoteBuyForBase(pool, 2n, DEFAULT_AMM_FEES), 3n + 3n);
   });
 
   await t.test("quoteBuyForBase inverts quoteBuy for every size and fee configuration", () => {
