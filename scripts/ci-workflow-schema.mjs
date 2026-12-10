@@ -98,6 +98,16 @@ export function parseWorkflowYaml(source) {
  */
 const runnerLabels = Object.freeze(["self-hosted", "linux", "x64", "netcup"]);
 
+/** ci-03 (9 Dec 2026): a newer commit on a PR cancels that PR's older automatic
+ * run; a push to main is never cancelled in progress. Pin the exact group and
+ * the event-conditional cancel: any other group, an unconditional
+ * `cancel-in-progress: true`, or a missing block fails the gate.
+ */
+const supersededRunConcurrency = () => ({
+  group: "ci-${{ github.event.pull_request.number || github.ref }}",
+  "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
+});
+
 export const historyPreflight = `test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'`;
 
 const run = (command, env) => env ? { run: command, env } : { run: command };
@@ -136,6 +146,7 @@ function expectedAutomatic() {
     name: "CI",
     on: { push: { branches: ["main"] }, pull_request: null },
     permissions: { contents: "read" },
+    concurrency: supersededRunConcurrency(),
     jobs: {
       build: automaticJob([run("npm run typecheck")]),
       unit: automaticJob([run("npm test")]),

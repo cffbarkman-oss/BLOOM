@@ -302,8 +302,8 @@ function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolic
   if (!kind) return [id + ": invalid round3 subject/Prompt classification"];
   if (!parents.length) return [id + ": round3 commit has no parent"];
   if (kind === "review" || kind === "review-fix" || kind === "ci") {
-    // Without an areas file these subjects stay unchecked, as before.
-    return itemAreas ? itemAreaErrors(commit, [...new Set(changedPaths(parents[0], id))], itemAreas) : [];
+    // Unchecked without an areas file, or when marked (literal true) as reachable from the P3 trunk boundary.
+    return itemAreas && commit.beforeAreasBoundary !== true ? itemAreaErrors(commit, [...new Set(changedPaths(parents[0], id))], itemAreas) : [];
   }
   if (kind === "runner-skip") {
     const expected = "docs/frontier/skips/" + skipFileForPrompt(prompts[0]);
@@ -493,7 +493,7 @@ function main() {
     // Do not retrospectively classify round-2 integration commits. The
     // event base may be newer, but cannot redefine the round-3 boundary.
     const round3 = new Set(nulFields(git(["log", "-z", "--format=%H", head, "--not", ROUND2, "--"])));
-    const commits = records.map(commit => ({ ...commit, round3: round3.has(commit.id) }));
+    const afterBoundary = commitsAfterAreasBoundary({ head }); // P3: always the code constant, never an input.
     const root = process.cwd();
     const jsonAt = (revision, path) => JSON.parse(readSource(revision, path));
     const external = readExternalScopeAuthorization(root, process.env.BARK_COMMIT_SCOPE_AUTHORIZATION_FILE);
@@ -502,6 +502,9 @@ function main() {
       file: process.env.BARK_COMMIT_SCOPE_AREAS_FILE, ci: Boolean(process.env.GITHUB_ACTIONS),
     });
     if (notice) console.log(notice);
+    const commits = records.map(commit => ({
+      ...commit, round3: round3.has(commit.id), beforeAreasBoundary: !afterBoundary.includes(commit.id),
+    }));
     const scopeAuthorization = buildScopeAuthorization({
       acceptedPolicy: jsonAt(ACCEPTED_SCOPE_SNAPSHOT, POLICY),
       acceptedCommits: ACCEPTED_SCOPE_COMMITS,
@@ -560,4 +563,29 @@ function main() {
     process.exitCode = 1;
   }
 }
+
+// Owner pick P3 (9 Dec 2026): one fixed trunk boundary, the way ROUND2 works.
+// Commits reachable from it (the trunk head of frontier/round3b-2026-12 when
+// gate-11c was implemented) are not checked against item areas: they include
+// waiver commits (N1, N2, A6) and bare `ci:` subjects. Every other check on
+// them, and every check on later commits, is unchanged. No environment
+// variable, flag or file moves it; only a reviewed code change does. It is
+// declared after main() and before the call below, which reads it.
+export const AREAS_TRUNK_BOUNDARY = "4965d034b4962757ecf31c0f18ccea4a72919fbf";
+
+// The ids of commits reachable from `head` but not from the boundary (a
+// plain list, not stored), which stay area-checked. A boundary object missing from the repository (for example in
+// a shallow clone) fails closed instead of exempting or checking nothing.
+export function commitsAfterAreasBoundary({ head, boundary = AREAS_TRUNK_BOUNDARY, runGit = git }) {
+  if (!/^[0-9a-f]{40}$/.test(boundary)) throw new Error("invalid areas trunk boundary");
+  let type;
+  try {
+    type = new TextDecoder().decode(runGit(["cat-file", "-t", boundary])).trim();
+  } catch {
+    type = "";
+  }
+  if (type !== "commit") throw new Error("areas trunk boundary commit is missing: " + boundary);
+  return nulFields(runGit(["log", "-z", "--format=%H", head, "--not", boundary, "--"]));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

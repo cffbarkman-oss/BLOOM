@@ -3,9 +3,12 @@ import test from "node:test";
 import { mkdtempSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval,
   buildScopeAuthorization, readExternalScopeAuthorization, parseCommitScopeAreas,
-  readCommitScopeAreas, ACCEPTED_ROUND4_EXCEPTIONS } from "./check-commit-scope.mjs";
+  readCommitScopeAreas, ACCEPTED_ROUND4_EXCEPTIONS, AREAS_TRUNK_BOUNDARY,
+  commitsAfterAreasBoundary } from "./check-commit-scope.mjs";
 import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals } from "./check-protected.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
@@ -384,6 +387,62 @@ test("areas file: parsed strictly and read only from outside the worktree", t =>
   for (const runnerFile of [join(dir, "absent.synthetic.tsv"), join(repo.root, "areas.synthetic.tsv")]) {
     assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, runnerFile }), /outside the worktree/);
   }
+});
+
+test("owner pick P3: commits at or before the trunk boundary skip only the areas check", () => {
+  const outside = ["scripts/check-synthetic.mjs", "docs/elsewhere.md"];
+  for (const subject of ["ci(gate-synthetic): synthetic", "fix(review-gate-synthetic): synthetic",
+    "review(gate-synthetic): synthetic", "ci: synthetic", "ci(absent-synthetic): synthetic"]) {
+    const before = { ...nonLane(subject), beforeAreasBoundary: true };
+    assert.deepEqual(round3({ commits: [before], paths: outside, itemAreas }).errors, [], subject);
+    // The same shape after the boundary fails, as before P3.
+    assert.ok(round3({ commits: [nonLane(subject)], paths: outside, itemAreas }).errors.length, subject);
+    assert.ok(round3({ commits: [{ ...before, beforeAreasBoundary: false }], paths: outside, itemAreas }).errors.length, subject);
+    // Only the literal `true` exempts; any other value is checked.
+    assert.ok(round3({ commits: [{ ...before, beforeAreasBoundary: "true" }], paths: outside, itemAreas }).errors.length, subject);
+  }
+  // Lane and unclassified commits before the boundary keep every other check.
+  assert.equal(round3({ commits: [{ ...next("wave4-85"), beforeAreasBoundary: true }], paths: [implPath], itemAreas }).errors.length, 1);
+  assert.ok(round3({ commits: [{ ...nonLane("ordinary commit"), beforeAreasBoundary: true }], paths: outside, itemAreas }).errors.length);
+});
+
+test("owner pick P3: the boundary is a pinned commit, and a missing boundary fails closed (synthetic Git)", t => {
+  assert.match(AREAS_TRUNK_BOUNDARY, /^[0-9a-f]{40}$/);
+  assert.equal(AREAS_TRUNK_BOUNDARY, "4965d034b4962757ecf31c0f18ccea4a72919fbf");
+  const repo = createSyntheticRepo(t);
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  const runGit = args => execFileSync("git", args, { cwd: repo.root, env, stdio: ["ignore", "pipe", "pipe"] });
+  const start = repo.commit("synthetic baseline");
+  repo.write("docs/elsewhere.md", "synthetic: true; one\n");
+  const early = repo.commit("ci(gate-synthetic): out-of-area change at the boundary");
+  repo.write("docs/elsewhere.md", "synthetic: true; two\n");
+  const late = repo.commit("ci(gate-synthetic): the same change after the boundary");
+  const after = commitsAfterAreasBoundary({ head: late, boundary: early, runGit });
+  assert.deepEqual(after, [late]);
+  const records = parseCommitRecords(Buffer.from(repo.git("log", "-z", COMMIT_FORMAT, start + "..HEAD")), { subjects: true })
+    .map(c => ({ ...c, round3: true, beforeAreasBoundary: !after.includes(c.id) }));
+  const changedPaths = (parent, id) => repo.git("diff-tree", "--no-commit-id", "--name-only", "-z", "--no-renames", "-r", parent, id).split("\0").filter(Boolean);
+  assert.deepEqual(round3({ commits: records, changedPaths, itemAreas }).errors,
+    [late + ": docs/elsewhere.md is outside the declared areas of queue item gate-synthetic"]);
+  // A boundary off head's history exempts only the history the two share.
+  repo.git("checkout", "--quiet", "-b", "side-synthetic", start);
+  const side = repo.commit("ci(gate-synthetic): unrelated side commit");
+  assert.deepEqual(commitsAfterAreasBoundary({ head: late, boundary: side, runGit }), [late, early]);
+  // A boundary object missing from the repository (a shallow clone in CI, or
+  // a repository without the trunk) fails closed; it never exempts or skips.
+  for (const missing of ["d".repeat(40), AREAS_TRUNK_BOUNDARY]) {
+    assert.throws(() => commitsAfterAreasBoundary({ head: late, boundary: missing, runGit }), /areas trunk boundary commit is missing/);
+  }
+  const blob = repo.git("rev-parse", late + ":docs/elsewhere.md");
+  assert.throws(() => commitsAfterAreasBoundary({ head: late, boundary: blob, runGit }), /areas trunk boundary commit is missing/);
+  for (const invalid of ["HEAD", early.slice(0, 12), ""]) {
+    assert.throws(() => commitsAfterAreasBoundary({ head: late, boundary: invalid, runGit }), /invalid areas trunk boundary/);
+  }
+  // No flag moves the boundary: the command line takes only --base and --head.
+  const cli = spawnSync(process.execPath, [fileURLToPath(new URL("./check-commit-scope.mjs", import.meta.url)), "--boundary", early],
+    { cwd: repo.root, encoding: "utf8" });
+  assert.equal(cli.status, 1);
+  assert.match(cli.stderr, /usage: check-commit-scope\.mjs \[--base <ref>\] \[--head <ref>\]/);
 });
 
 test("owner pick A3: exactly the nine round-4 exceptions, each only on its own commit", () => {

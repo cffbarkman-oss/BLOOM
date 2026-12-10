@@ -23,6 +23,35 @@ fails when:
 
 An item whose areas are `-` declares no areas, so every path it changes fails.
 
+## Trunk boundary (owner pick P3)
+
+Owner pick P3 (9 Dec 2026) pins one trunk commit, the same way `ROUND2` pins the round-3 start:
+
+`AREAS_TRUNK_BOUNDARY = 4965d034b4962757ecf31c0f18ccea4a72919fbf`
+
+This is the head of `frontier/round3b-2026-12` when gate-11c was implemented (9 Dec 2026, the last
+gate-11b commit, "list the lane-grammar bypass as an open gap"). It was chosen because it is the
+newest trunk commit at that time, so every commit already on the trunk is covered. Those commits
+include ones made under waivers (N1, N2, A6), with a bare `ci:` subject (`6d2147e6`), or naming an
+item that is no longer in the queue files (`ea295206`, `fix(review-commit-scope)`). Without the
+boundary they fail this gate whenever a CI range includes them: a push to `main`, a trunk-to-`main`
+PR, or the BLOOM import PR.
+
+- A commit reachable from the boundary (the boundary itself included) is not checked against the
+  areas file. Only the areas check is skipped. Lane, runner and skip commits keep all their other
+  checks, and gate 39 still checks protected rows.
+- Every commit not reachable from the boundary is checked exactly as before.
+- No environment variable, flag or file moves the boundary. The command line takes only `--base`
+  and `--head`. Changing it is a code change, so it needs review and Charlie's merge.
+- The gate always reads the boundary commit, in CI and outside it. If the boundary object is
+  missing (for example in a shallow clone), the gate fails. It never exempts everything or checks
+  nothing.
+- A boundary that is not in the head's history exempts only the history the two share, so an old PR
+  branch that does not contain the boundary keeps its own commits checked.
+
+Check on 9 Dec 2026 with the runner's areas file and `--base origin/main` (`09031a4f`): before this
+change the trunk failed on `ea295206` and `6d2147e6`; after it, the gate passes.
+
 ## Input
 
 `BARK_COMMIT_SCOPE_AREAS_FILE`: an absolute path outside the candidate worktree, the same rule as
@@ -92,6 +121,8 @@ commit". The protected-path rows for these files are still checked separately.
    an item's areas (for example `docs/frontier-todos.md` or `docs/audit/protected-changes.md`). On
    the trunk, two `fix(review-rf-venue-quotes)` commits did this. Such a commit now fails unless the
    item's areas list the file, so an owner waiver like N2 or A6 has to reach the runner's areas file.
+   Commits reachable from the P3 trunk boundary are no longer area-checked; later waivers still
+   need their paths in the areas file.
 4. **The areas are read at check time.** If an item's areas change, or it leaves the queue files,
    after its commits were made, the current file decides.
 5. **The file is trusted as written.** Whoever can edit the queue files on the server sets the areas.
