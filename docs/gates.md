@@ -173,8 +173,8 @@ check. No gate is without a case. What remains open:
    planted against the commands the CI jobs run directly: `npm run typecheck`, the full
    `node scripts/e2e.mjs`, the pre-install `node scripts/lockfile-check.mjs` and the history preflight. The
    dispatch-only lanes are not covered either.
-5. **CI-only modes.** Each copy gets a minimal environment, so `perf-budgets` (gate 24) runs without
-   the measurement that CI makes (`BARK_PERF_RUN=1`).
+5. **CI-only modes.** Each copy gets a minimal environment, so `perf-budgets` (gate 24) runs here
+   without its measurement mode (`BARK_PERF_RUN=1`), which CI sets.
 6. **A fixed time limit.** Each command gets 240 seconds; the aggregate sets no limit per gate. A slow
    gate on a busy host can exceed the limit and is then reported as `ERROR`, with no verdict.
 7. **No result file.** The runner only prints its verdicts. Its output names neither the commit nor the
