@@ -62,3 +62,32 @@ it("sniper research returns diagnostics and a historical match count", async () 
   const events = [1, 0].map(liquidityUsd => ({ mint: "m", venue: "v", at: 1, liquidityUsd, holders: 0, devSold: false }));
   assert.equal(backtestMigrationSnipe(events, { enabled: true, minLiquidityUsd: 1, skipIfDevSold: true, maxQuote: 1n }), 1);
 });
+
+test("N4 (fold-12b): no sniper check passes more than the N7 ceiling of 10,000 bps", async () => {
+  // Owner pick N7 (8 Dec 2026): slippage is capped at 10,000 bps everywhere. prot-01 (#52) capped the
+  // execution policy; the sniper's own cap lands in prot-01b before the Q14 fence can ever open (owner
+  // decision of 10 Dec 2026 on #52). Today validateSniperConfig is the Q14 fence for every config. This
+  // test fails if the policy cap is lost, or if the fence stops refusing without the N7 cap in its place.
+  // analyzeSniperConfig is offline research diagnostics with no send path; its 100,000 bps bound is the
+  // open N7 gap that prot-01b closes.
+  const { parsePolicy } = await import("../src/policy.js");
+  const config = (slippageBps: number) =>
+    ({ trigger: { kind: "mint" as const, value: MINT }, buyAmountSol: 0.1, feeSol: 0.001, tipSol: 0.001, slippageBps });
+  const outcome = (slippageBps: number): "fenced" | string[] => {
+    try {
+      return validateSniperConfig(config(slippageBps));
+    } catch (error) {
+      if (error instanceof FrontierPendingError && error.question === "Q14") return "fenced";
+      throw error;
+    }
+  };
+  const slippageProblem = (problems: string[]) => problems.some(problem => problem.includes("slippage"));
+  for (const slippageBps of [10_001, 100_000]) {
+    assert.throws(() => parsePolicy({ slippageBps }), /slippageBps must be an integer from 0 to 10000/);
+    const result = outcome(slippageBps);
+    assert.ok(result === "fenced" || slippageProblem(result), `the sniper passed ${slippageBps} bps`);
+  }
+  assert.equal(parsePolicy({ slippageBps: 10_000 }).policy.slippageBps, 10_000);
+  const atCeiling = outcome(10_000);
+  assert.ok(atCeiling === "fenced" || !slippageProblem(atCeiling), "the sniper refused 10,000 bps");
+});
