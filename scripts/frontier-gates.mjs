@@ -110,17 +110,18 @@ else if (original !== published) throw Error("Q03 rounding note is stale");
 
 const critical = new Set(["G2","G3","G4","G5","G7","G8","G10","G11"]);
 const gates = json("gates.json");
+// Every review gate stays open (owner pick G7, 8 Dec 2026); `bark status` counts that status.
+// A critical gate also records its outstanding N7 reviews in reviewStatus.
 function pendingGate(gate) {
-  if (gate.reviewPolicy !== "N7-2026-12") return false;
-  if (!critical.has(gate.id)) return gate.status === "open" && gate.disposition === undefined;
-  return gate.disposition === "open" && gate.status === "pending external reviewer" &&
+  if (gate.reviewPolicy !== "N7-2026-12" || gate.status !== "open" || gate.disposition !== undefined) return false;
+  if (!critical.has(gate.id)) return gate.reviewStatus === undefined;
+  return gate.reviewStatus === "pending external reviewer" &&
     ["independent non-GPT reviewer","qualified named human"].every(kind => gate.missingReviewers.includes(kind));
 }
 if (gates.length !== 11 || !gates.every((g,i) => g.id === "G" + (i+1) && pendingGate(g) &&
   [g.definition,g.signers,g.evidence].every(v => typeof v === "string" && v.trim()))) throw Error("Invalid review gates");
-// The round-3 register tracks the gate disposition. The JSON also tracks outstanding N7 reviews.
 document("GATES.md","Frontier review gates",["Gate","Status","Requirement","Who signs","Required evidence"],gates.map(
-  g => [g.id,g.disposition ?? g.status,g.definition,g.signers,g.evidence]), "\nThe wave-2 T3 runbook §(e) defines the signers. The frontier README release section specifies the qualification evidence. Future handoffs under docs/handoff record the evidence for each gate.\n");
+  g => [g.id,g.status,g.definition,g.signers,g.evidence]), "\nThe wave-2 T3 runbook §(e) defines the signers. The frontier README release section specifies the qualification evidence. Future handoffs under docs/handoff record the evidence for each gate.\n");
 
 for (const path of trackedPaths()) {
   if (!/^(?:packages|apps|scripts)\/.*\.(?:[cm]?[jt]sx?)$/.test(path)) continue;

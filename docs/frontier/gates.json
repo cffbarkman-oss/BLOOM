@@ -9,7 +9,7 @@
   },
   {
     "id": "G2",
-    "status": "pending external reviewer",
+    "status": "open",
     "definition": "Curve invariants and independent arithmetic oracle",
     "signers": "Independent F1 reviewer",
     "evidence": "F1 qualification report (docs/handoff, A02)",
@@ -19,11 +19,11 @@
       "qualified named human"
     ],
     "reviewScope": "Curve invariants and independent arithmetic oracle",
-    "disposition": "open"
+    "reviewStatus": "pending external reviewer"
   },
   {
     "id": "G3",
-    "status": "pending external reviewer",
+    "status": "open",
     "definition": "Fee waterfall and consent",
     "signers": "Independent F3 reviewer",
     "evidence": "F3 oracle and replay report (docs/handoff, A03)",
@@ -33,11 +33,11 @@
       "qualified named human"
     ],
     "reviewScope": "Fee waterfall and consent",
-    "disposition": "open"
+    "reviewStatus": "pending external reviewer"
   },
   {
     "id": "G4",
-    "status": "pending external reviewer",
+    "status": "open",
     "definition": "Reconciliation and lifecycle guards",
     "signers": "Independent F4 reviewer",
     "evidence": "F4 model and guard report (docs/handoff, A04)",
@@ -47,11 +47,11 @@
       "qualified named human"
     ],
     "reviewScope": "Reconciliation and lifecycle guards",
-    "disposition": "open"
+    "reviewStatus": "pending external reviewer"
   },
   {
     "id": "G5",
-    "status": "pending external reviewer",
+    "status": "open",
     "definition": "Claims, backing and accounting",
     "signers": "Independent accounting reviewer",
     "evidence": "F5 accounting audit (docs/handoff, A05)",
@@ -61,7 +61,7 @@
       "qualified named human"
     ],
     "reviewScope": "Claims, backing and accounting",
-    "disposition": "open"
+    "reviewStatus": "pending external reviewer"
   },
   {
     "id": "G6",
@@ -73,7 +73,7 @@
   },
   {
     "id": "G7",
-    "status": "pending external reviewer",
+    "status": "open",
     "definition": "Localnet create, trade, graduate and protected principal",
     "signers": "Frontier reviewer and external F7 reviewer",
     "evidence": "F2/F6/F7/F8 execution evidence (docs/handoff, A08–A10 and A12–A13)",
@@ -83,11 +83,11 @@
       "qualified named human"
     ],
     "reviewScope": "Localnet create, trade, graduate and protected principal",
-    "disposition": "open"
+    "reviewStatus": "pending external reviewer"
   },
   {
     "id": "G8",
-    "status": "pending external reviewer",
+    "status": "open",
     "definition": "Funded-use security review and F16 closure",
     "signers": "Frontier and external reviewers and Charlie",
     "evidence": "F7/F9/F10 audits, F11 evidence and F16 dispositions (docs/handoff, A06–A07, A11–A12 and A14–A15)",
@@ -97,7 +97,7 @@
       "qualified named human"
     ],
     "reviewScope": "Funded-use security review and F16 closure",
-    "disposition": "open"
+    "reviewStatus": "pending external reviewer"
   },
   {
     "id": "G9",
@@ -109,7 +109,7 @@
   },
   {
     "id": "G10",
-    "status": "pending external reviewer",
+    "status": "open",
     "definition": "Release eligibility and compliance",
     "signers": "Charlie and counsel",
     "evidence": "F14 counsel decision and F12 release review (docs/handoff, A16 and A18–A20)",
@@ -119,11 +119,11 @@
       "qualified named human"
     ],
     "reviewScope": "Release eligibility and compliance",
-    "disposition": "open"
+    "reviewStatus": "pending external reviewer"
   },
   {
     "id": "G11",
-    "status": "pending external reviewer",
+    "status": "open",
     "definition": "Final release authorization",
     "signers": "Charlie",
     "evidence": "F13 final dispositions and release record (docs/handoff, A17 and A21)",
@@ -133,6 +133,6 @@
       "qualified named human"
     ],
     "reviewScope": "money items",
-    "disposition": "open"
+    "reviewStatus": "pending external reviewer"
   }
 ]
