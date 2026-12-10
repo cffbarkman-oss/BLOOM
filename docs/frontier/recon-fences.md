@@ -10,7 +10,7 @@ static analysis; keep fences explicit and review indirect calls separately.
 Computed arguments are unknown, not owner answers. Test calls are separately labelled;
 neither a listed call nor a green gate establishes authorization or audit closure.
 
-Runtime call sites: 10. Test call sites: 4.
+Runtime call sites: 11. Test call sites: 4.
 
 | Source | Scope | Question | Site | Expected decision ID |
 | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Runtime call sites: 10. Test call sites: 4.
 | `packages/auth/src/telegram-binding.ts:26:53` | runtime | "Q02" | "auth.telegramBinding" | — |
 | `packages/execution/src/copy-trade.ts:47:61` | runtime | "Q14" | "validateCopyTradeConfig" | — |
 | `packages/execution/src/copy-trade.ts:80:51` | runtime | "Q14" | "planCopyTrade" | — |
-| `packages/execution/src/order-state.ts:193:55` | runtime | "N1" | "order reconciliation and fresh consent" | — |
+| `packages/execution/src/order-state.ts:191:55` | runtime | "N1" | "order reconciliation and fresh consent" | — |
 | `packages/execution/src/sniper.ts:43:58` | runtime | "Q14" | "validateSniperConfig" | — |
 | `packages/execution/src/sniper.ts:82:50` | runtime | "Q14" | "planMultiBuy" | — |
 | `packages/execution/src/sniper.ts:148:56` | runtime | "Q14" | "planMigrationSnipe" | — |
@@ -26,5 +26,6 @@ Runtime call sites: 10. Test call sites: 4.
 | `packages/frontier/test/decision.synthetic.test.ts:55:25` | test | (computed / unknown) | (computed / unknown) | "synthetic-expected-id" |
 | `packages/frontier/test/decision.synthetic.test.ts:61:23` | test | (computed / unknown) | "synthetic-unknown" | — |
 | `packages/frontier/test/decision.synthetic.test.ts:110:27` | test | "Q03" | (computed / unknown) | (computed / unknown) |
-| `packages/launch/src/fees.ts:25:53` | runtime | "Q03" | "launch.splitFee" | — |
+| `packages/launch/src/fees.ts:30:53` | runtime | "Q03" | "launch.splitFee" | — |
+| `packages/launch/src/fees.ts:64:53` | runtime | "Q03" | "launch.candidateNotionalSplit" | — |
 | `packages/venues/src/jupiter-swap-v2.ts:202:7` | runtime | "N1" | "venues.jupiterExecute" | — |
