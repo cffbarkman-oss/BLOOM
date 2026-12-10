@@ -602,6 +602,17 @@ mutation("map and package-index totals disagree", {
     (_, packages, tests) => "**Totals:** " + packages + " packages, " + (Number(tests) + 1) + " tests"),
 }, null, "map-check.mjs", "standalone map check rejects stale index totals");
 
+// ci-05 gives every automatic step an `if:` line (owner pick Q3, 9 Dec 2026; CPU
+// plan B, 10 Dec 2026). Remove a whole step, its first line and every more
+// indented line, so the schema mismatch, not a dangling key, fails the check.
+function withoutCiStep(original, firstLine) {
+  const match = firstLine.exec(original);
+  if (match === null) return original;
+  const rest = original.slice(match.index + match[0].length);
+  return original.slice(0, match.index) + rest.slice(/^(?: {8,}\S.*\n)*/.exec(rest)[0].length);
+}
+const ciRunStep = command => new RegExp("^ {6}- run: " + command.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\n", "m");
+
 // CI must use the complete aggregate unchanged, not resume from a later gate or a stale copy.
 mutation("CI skips the start of local gates", {
   file: ".github/workflows/ci.yml",
@@ -617,7 +628,7 @@ mutation("CI advisory performance measurement missing", {
 }, null, "verify-index.mjs --check", "CI must explicitly opt in to advisory measurement");
 mutation("CI enforces timing noise", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace('BARK_PERF_RUN: "1"', 'BARK_PERF_ENFORCE: "1"'),
+  to: (original) => original.replace("BARK_PERF_RUN:", "BARK_PERF_ENFORCE:"),
 }, null, "verify-index.mjs --check", "CI must keep timing comparison advisory");
 mutation("CI synthetic report upload path broadened", {
   file: ".github/workflows/ci.yml",
@@ -629,11 +640,11 @@ mutation("local gate missing from CI verification index", {
 }, null, "verify-index.mjs --check", "a local gate removed without regenerating the CI index fails");
 mutation("CI typecheck missing", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("      - run: npm run typecheck\n", ""),
+  to: (original) => withoutCiStep(original, ciRunStep("npm run typecheck")),
 }, null, "verify-index.mjs --check", "a missing CI typecheck fails");
 mutation("CI lockfile preflight missing", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace("      - run: node scripts/lockfile-check.mjs\n", ""),
+  to: (original) => withoutCiStep(original, ciRunStep("node scripts/lockfile-check.mjs")),
 }, null, "verify-index.mjs --check", "a missing pre-install lockfile check fails");
 mutation("CI shallow checkout", {
   file: ".github/workflows/ci.yml",
@@ -641,7 +652,7 @@ mutation("CI shallow checkout", {
 }, null, "verify-index.mjs --check", "a shallow checkout fails");
 mutation("CI base ref preflight missing", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace(/^ {6}- run: test .*git rev-parse.*\n/m, ""),
+  to: (original) => withoutCiStep(original, /^ {6}- run: test .*git rev-parse.*\n/m),
 }, null, "verify-index.mjs --check", "a missing base ref check fails");
 mutation("CI checkout credentials persisted", {
   file: ".github/workflows/ci.yml",
@@ -657,22 +668,40 @@ mutation("CI setup-node ignores the matrix", {
 }, null, "verify-index.mjs --check", "both legs must actually use their matrix Node version");
 mutation("CI main fetch missing", {
   file: ".github/workflows/ci.yml",
-  to: (original) => original.replace(/^ {6}- uses: actions\/checkout@v4\n {8}with:\n {10}ref: refs\/heads\/main\n {10}fetch-depth: 0\n {10}persist-credentials: false\n/m, ""),
+  to: (original) => original.replace(/^ {6}- uses: actions\/checkout@v4\n(?: {8}if: .*\n)? {8}with:\n {10}ref: refs\/heads\/main\n {10}fetch-depth: 0\n {10}persist-credentials: false\n/m, ""),
 }, null, "verify-index.mjs --check", "explicit authenticated main fetch must precede verification of the event commit");
 mutation("CI event checkout credentials persisted", {
   file: ".github/workflows/ci.yml",
   to: (original) => original.replace(/(ref: \$\{\{ github\.sha \}\}\n {10}fetch-depth: 0\n {10}persist-credentials: )false/, "$1true"),
 }, null, "verify-index.mjs --check", "neither checkout may persist credentials");
+// Intentional overlap (ci-05): trunk runs keep the direct unit and system jobs on
+// both Node versions next to the aggregate. On any other pull request those jobs
+// skip every step, and the aggregate in gates (22) is the only run of the
+// workspace, system and offline e2e suites, so it must keep each of them.
 for (const command of ["npm test", "npm run test:system", "node scripts/e2e.mjs"]) {
   mutation("CI direct suite missing: " + command, {
     file: ".github/workflows/ci.yml",
-    to: (original) => original.replace("      - run: " + command + "\n", ""),
-  }, null, "verify-index.mjs --check", "each Node version runs every required direct job");
+    to: (original) => withoutCiStep(original, ciRunStep(command)),
+  }, null, "verify-index.mjs --check", "trunk runs keep every direct suite on both Node versions");
 }
-mutation("CI direct workspace suite cannot replace its aggregate gate", {
-  file: "scripts/check-all.mjs",
-  to: (original) => original.replace('  ["unit tests", ["npm", "test"]],\n', ""),
-}, null, "verify-index.mjs --check", "intentional overlap must retain one run in each phase");
+for (const [gate, command] of [["unit tests", '["npm", "test"]'], ["system tests", '["npm", "run", "test:system"]'], ["e2e dry run", '["node", "scripts/e2e.mjs", "--dry-run", "--check"]']]) {
+  mutation("CI aggregate loses its " + gate + " gate", {
+    file: "scripts/check-all.mjs",
+    to: (original) => original.replace('  ["' + gate + '", ' + command + '],\n', ""),
+  }, null, "verify-index.mjs --check", "on other pull requests, gates (22) is the only run of this suite");
+}
+mutation("CI pull requests skip the aggregate", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("      - run: npm run check\n        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22\n", "      - run: npm run check\n        if: env.BARK_CI_TRUNK == '1'\n"),
+}, null, "verify-index.mjs --check", "gates (22) runs every gate on every pull request");
+mutation("CI measures perf on every pull request", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replace("BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}", 'BARK_PERF_RUN: "1"'),
+}, null, "verify-index.mjs --check", "only trunk runs take the perf measurement");
+mutation("CI trunk runs lose the Node 24 direct suites", {
+  file: ".github/workflows/ci.yml",
+  to: (original) => original.replaceAll("        if: env.BARK_CI_TRUNK == '1'\n", "        if: env.BARK_CI_TRUNK == '1' && matrix.node == 22\n"),
+}, null, "verify-index.mjs --check", "trunk runs keep Node 24");
 mutation("CI duplicate aggregate workspace suite", {
   file: "scripts/check-all.mjs",
   to: (original) => original.replace('  ["unit tests", ["npm", "test"]],\n', '  ["unit tests", ["npm", "test"]],\n  ["unit tests again", ["npm", "test"]],\n'),
