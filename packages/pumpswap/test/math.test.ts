@@ -45,15 +45,24 @@ test("reproduces the captured sell to the lamport", async (t) => {
     assert.ok(k(buy.reservesAfter) - k(preReserves) < effectiveQuote(buy.reservesAfter));
   });
 
-  await t.test("a zero-fee sell pays out the whole gross and moves the pool like the captured sell", () => {
+  await t.test("a zero-fee sell of the captured size pays out the whole gross", () => {
     const free = quoteSell(preReserves, event.baseAmountIn, ZERO_FEES);
     assert.deepEqual(free.fees, { lp: 0n, protocol: 0n, coinCreator: 0n, total: 0n });
     assert.equal(free.netQuote, free.grossQuote);
-    // the rates change only the proceeds, never the curve leg or the reserves this model moves
+    // the rates change the proceeds, not the curve leg or the base the pool takes in
     assert.equal(free.grossQuote, event.quoteAmountOut);
-    assert.deepEqual(free.reservesAfter, quote.reservesAfter);
+    assert.equal(free.reservesAfter.base, event.poolBaseTokenReserves + event.baseAmountIn);
     // the seller keeps exactly what the captured sell paid in fees
     assert.equal(free.netQuote - event.userQuoteAmountOut, event.lpFee + event.protocolFee + event.coinCreatorFee);
+
+    // characterization, not qualification: research-03 F4. At every rate this
+    // model takes the whole gross from the quote reserve, so the zero-fee sell
+    // leaves the reserves of the default-fee quote. On chain a sell leaves the
+    // LP fee in the pool (the event's quote out without LP fee is gross minus
+    // 16,830,862), so the real reserve after the captured sell is expected to
+    // be that much higher; no post-trade capture checks it. Adding the fee
+    // back changes quote behaviour, so it is a separate item.
+    assert.deepEqual(free.reservesAfter, quote.reservesAfter);
   });
 
   await t.test("what the trader receives floors, on a synthetic pool with a visible remainder", () => {
@@ -199,7 +208,9 @@ test("spot price divides effective depth by base", () => {
   // characterization, not qualification: research-03 F3. Every quote refuses
   // a pool whose effective depth is zero or negative, but spotPrice guards only
   // an empty base: zero depth reads as a price of 0 and negative depth as a
-  // negative price. The CLI pool view prints this value as is.
+  // negative price. No current caller shows that value: the CLI pool view
+  // (renderPool) computes it, then throws in quoteBuy before printing
+  // anything. A future direct caller would get the raw value.
   assert.equal(spotPrice({ base: 1_000_000n, quote: 1_000n, virtualQuote: -1_000n }), 0);
   assert.equal(spotPrice({ base: 1_000_000n, quote: 1_000n, virtualQuote: -5_000n }), -0.004);
 });
