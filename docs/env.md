@@ -68,10 +68,10 @@ These are supplied by the host/test runner, not application credential configura
 | `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced empty for local comparison; no transport protocols allowed. |
 | `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced to `1`; missing local objects fail instead of fetching. |
 | `GIT_OPTIONAL_LOCKS` | `scripts/gen-api-changelog.mjs` (Git child override) | Forced to `0`; the comparison is read-only. |
-| `BARK_COMMIT_SCOPE_BASE` | `scripts/check-commit-scope.mjs`, CI workflow | Explicit review range base supplied by CI; local fallback is the base ref. |
+| `BARK_COMMIT_SCOPE_BASE` | `scripts/check-commit-scope.mjs`, CI workflow | Explicit review range base supplied by CI: the pull request's base SHA, the push's before SHA, or `origin/main` on a manual dispatch, which has neither; local fallback is the base ref. |
 | `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs` | Runner-controlled absolute path outside the candidate worktree to an independent exception authorization manifest. Unset grants no new exceptions. |
 | `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs` | Absolute path outside the candidate worktree to the queue runner's item areas TSV (`id`, `areas`). Unset: in CI the runner's `/home/bark/code/bark-queue/state/commit-scope-areas.tsv`, and a missing or unreadable file fails; outside CI, item areas are not checked and one notice line says so. |
-| `BARK_PERF_RUN` | `scripts/perf-budgets.mjs`, CI workflow | Exact `1` runs the offline synthetic read benchmark; unset or any other value only checks the recorded budgets. Breaches are advisory unless enforcement is opted in. |
+| `BARK_PERF_RUN` | `scripts/perf-budgets.mjs`, CI workflow | Exact `1` runs the offline synthetic read benchmark; unset or any other value only checks the recorded budgets. Breaches are advisory unless enforcement is opted in. CI sets it from `BARK_CI_TRUNK`: `1` on trunk runs, `0` on other pull requests (owner pick Q3, 9 Dec 2026; see [CI](ci.md)). |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs` | Exact `1` runs the benchmark and fails on measured breaches; unset or any other value never fails on timing or RSS alone. Malformed evidence and execution errors always fail. |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` selects the offline million-event ingest/replay workload. Otherwise the test runs the 10,000-event smoke workload. |
 | `BARK_SOAK_ENFORCE` | `packages/runner/test/ingest-soak.synthetic.test.ts` | Exact `1` makes measured soak resource-budget breaches fail the test. Otherwise breaches are advisory; correctness failures always fail. |
@@ -113,6 +113,7 @@ These are supplied by the host/test runner, not application credential configura
 | `BARK_VALIDATOR_BIN` | `packages/frontier-localnet/src/selection.ts` | First local validator executable to probe. When unset, selection starts with the versioned cache and continues to PATH. |
 | `HOME` | `packages/frontier-gates/src/keys.ts` | Passed through (with `PATH`, nothing else) to the fixed-argument key-presence subprocess in the frontier key helper; never logged or written. Unset: the child process sees no `HOME`; nothing else changes. |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs`, `apps/web/src/release-two-fixture.ts`, `apps/web/src/preview.ts` | Read by the frontier devnet smoke script: `production` is refused (a recorded decision is required). Unset: treated as non-production; the script still accepts only the devnet profile. |
+| `BARK_CI_TRUNK` | CI workflow (`.github/workflows/ci.yml` step conditions and `BARK_PERF_RUN`) | Set by the workflow itself, not by the host: `1` on a trunk run (a push, a manual dispatch, or a pull request whose head branch is `frontier/round3b-2026-12`), otherwise `0`. On `0` only `build (22)` and `gates (22)` do work. No script reads it; outside CI it has no effect. |
 
 ## Key-gated integrations
 

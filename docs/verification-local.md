@@ -100,9 +100,17 @@ to the configured base, and intermediate changed blobs on the branch (including 
 files). It does not scan all refs, unreachable history, ignored untracked files, or external
 stores. When the configured base is already HEAD (as on a main-branch push), that branch
 history range is empty; the current-tree scan still runs. This is not a retrospective scan
-of all main commits. Unknown binary content fails closed unless an exact approval exists. Its rules can
-miss credentials and can flag ordinary data. A passing scan does not certify the repository
-or a deployment as secret-free.
+of all main commits. Unknown binary content fails closed unless an exact approval exists.
+
+The shape catalogue includes Bark `bk_` keys, key-like hex assignments, 32/64-byte arrays,
+literal credential assignments with separator- or camelCase-prefixed names, credential-bearing
+URLs, and short base58 values only in key-like contexts. Public program IDs, mints and explicitly
+public key fields are not short base58 findings. Unlabelled 32-byte arrays, unassigned hex,
+dynamic source expressions, obvious placeholders and malformed or split URLs
+remain outside coverage; the
+[secret-scan runbook](runbooks/secret-scan.md#covered-shapes-and-residual-limits) lists these
+choices and their false-negative risks. The rules can miss credentials and can flag ordinary
+data. A passing scan does not certify the repository or a deployment as secret-free.
 
 Wave 3 prompt 56 exercises the actual gate commands in disposable synthetic directories:
 consistent dependency metadata declaring GPL and a noncommercial NOTICE each fail the
@@ -110,5 +118,7 @@ licence policy; a prohibited prospective environment file and an inert key-shape
 removed before branch HEAD each fail the secret policy. Clean controls pass, and failure
 diagnostics identify the policy violation rather than disclosing matching credential text.
 The history test reads synthetic Git objects via Git itself, without any Git write command or
-changes to the working repository's Git metadata. No restricted code or real credential is
-used. These checks pin four rejection cases, not independent security or licence review.
+changes to the working repository's Git metadata. Additional secret-shape controls generate
+fake keys, passwords, URLs and byte arrays at runtime, with negative controls for public and
+non-literal data. No restricted code or real credential is used. These checks pin the named
+rejection cases, not independent security or licence review.
