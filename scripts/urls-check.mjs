@@ -11,14 +11,9 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
+import { bloomOwnedTree } from "./forbidden-source-check.mjs";
 import { parseSourceRows } from "./source-rows.mjs";
-
-const ROOT = process.cwd();
-const map = readFileSync(join(ROOT, "docs/research/bark-map.md"), "utf8");
-const appendixHosts = new Set(
-  parseSourceRows(map).map((row) => new URL(row.url).host),
-);
-const allow = JSON.parse(readFileSync(join(ROOT, "docs/url-allowlist.json"), "utf8")).entries;
 
 function walk(dir) {
   const out = [];
@@ -30,45 +25,75 @@ function walk(dir) {
   return out;
 }
 
-const seen = new Map();
-for (const path of walk(join(ROOT, "docs"))) {
-  const text = readFileSync(path, "utf8");
-  for (const match of text.matchAll(/https?:\/\/([^\s<>)\]"']+)/g)) {
-    const host = match[1].split("/")[0].split("?")[0].replace(/[.,)]+$/, "");
-    if (host.length === 0) continue;
-    const file = relative(ROOT, path);
-    if (!seen.has(host)) seen.set(host, new Set());
-    seen.get(host).add(file);
+/**
+ * The hosts named in `files` (repository-relative docs) and what is wrong with them. `read(file)` returns
+ * the text of a repository file, or undefined when it does not exist.
+ *
+ * Rule CG-U1 (combined BLOOM + bark-recon tree, see combined-gate-scope.md): the bibliography is the
+ * source list of bark-recon's research map, so it governs bark-recon's docs. A BLOOM-owned doc (exact
+ * pinned path list, `owned`) cites BLOOM's own sources and is not read here. Adding its hosts to the
+ * allowlist instead would let bark-recon docs cite them too, which is the blanket this gate exists to stop.
+ */
+export function urlInventory(files, read, appendixHosts, allow, owned = new Map()) {
+  const seen = new Map();
+  let outside = 0;
+  for (const file of files) {
+    if (owned.has(file)) {
+      outside += 1;
+      continue;
+    }
+    for (const match of read(file).matchAll(/https?:\/\/([^\s<>)\]"']+)/g)) {
+      const host = match[1].split("/")[0].split("?")[0].replace(/[.,)]+$/, "");
+      if (host.length === 0) continue;
+      if (!seen.has(host)) seen.set(host, new Set());
+      seen.get(host).add(file);
+    }
   }
+
+  const used = new Set();
+  const problems = [];
+  for (const [host, named] of seen) {
+    if (appendixHosts.has(host)) continue;
+    const entry = allow.find((candidate) => candidate.host === host);
+    if (entry === undefined) {
+      problems.push(host + " is named in " + [...named].sort().join(", ") + " but is neither a bibliography host nor an allowlisted exception");
+      continue;
+    }
+    used.add(host);
+    if (typeof entry.reason !== "string" || entry.reason.length < 10) problems.push(host + " is allowlisted without a reason");
+    // the exception must name the document that justifies it, and that document must actually contain it
+    if (typeof entry.namedIn !== "string" || entry.namedIn.length === 0) {
+      problems.push(host + " is allowlisted without naming the document it appears in");
+    } else if (read(entry.namedIn) === undefined) {
+      problems.push(host + " names a document that does not exist: " + entry.namedIn);
+    } else if (!read(entry.namedIn).includes(host)) {
+      problems.push(host + " names " + entry.namedIn + " but that document does not contain it");
+    }
+  }
+  for (const entry of allow) {
+    if (!used.has(entry.host)) problems.push("allowlist entry matches nothing: " + entry.host);
+  }
+  return { hosts: seen.size, outside, problems };
 }
 
-const used = new Set();
-const problems = [];
-for (const [host, files] of seen) {
-  if (appendixHosts.has(host)) continue;
-  const entry = allow.find((candidate) => candidate.host === host);
-  if (entry === undefined) {
-    problems.push(host + " is named in " + [...files].sort().join(", ") + " but is neither a bibliography host nor an allowlisted exception");
-    continue;
+function main() {
+  const ROOT = process.cwd();
+  const map = readFileSync(join(ROOT, "docs/research/bark-map.md"), "utf8");
+  const appendixHosts = new Set(
+    parseSourceRows(map).map((row) => new URL(row.url).host),
+  );
+  const allow = JSON.parse(readFileSync(join(ROOT, "docs/url-allowlist.json"), "utf8")).entries;
+  const read = (file) => existsSync(join(ROOT, file)) ? readFileSync(join(ROOT, file), "utf8") : undefined;
+  const files = walk(join(ROOT, "docs")).map((path) => relative(ROOT, path));
+  const { hosts, outside, problems } = urlInventory(files, read, appendixHosts, allow, bloomOwnedTree());
+
+  if (problems.length > 0) {
+    console.log("url inventory failed:");
+    for (const problem of problems) console.log("  - " + problem);
+    process.exit(1);
   }
-  used.add(host);
-  if (typeof entry.reason !== "string" || entry.reason.length < 10) problems.push(host + " is allowlisted without a reason");
-  // the exception must name the document that justifies it, and that document must actually contain it
-  if (typeof entry.namedIn !== "string" || entry.namedIn.length === 0) {
-    problems.push(host + " is allowlisted without naming the document it appears in");
-  } else if (!existsSync(join(ROOT, entry.namedIn))) {
-    problems.push(host + " names a document that does not exist: " + entry.namedIn);
-  } else if (!readFileSync(join(ROOT, entry.namedIn), "utf8").includes(host)) {
-    problems.push(host + " names " + entry.namedIn + " but that document does not contain it");
-  }
-}
-for (const entry of allow) {
-  if (!used.has(entry.host)) problems.push("allowlist entry matches nothing: " + entry.host);
+  console.log("url inventory ok: " + hosts + " hosts in docs, " + allow.length + " allowlisted exceptions" +
+    (outside ? " (rule CG-U1: " + outside + " BLOOM-owned doc(s) out of scope)" : ""));
 }
 
-if (problems.length > 0) {
-  console.log("url inventory failed:");
-  for (const problem of problems) console.log("  - " + problem);
-  process.exit(1);
-}
-console.log("url inventory ok: " + seen.size + " hosts in docs, " + allow.length + " allowlisted exceptions");
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
