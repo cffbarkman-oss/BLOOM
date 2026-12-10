@@ -111,7 +111,7 @@ export interface RpcUnavailableInterval extends IntervalMetadata {
   readonly to: number | null;
   readonly status: "unavailable";
   readonly method: Method;
-  readonly reason: "read-failed" | "invalid-response" | "missing-result" | "inconsistent-observation";
+  readonly reason: "read-failed" | "invalid-response" | "missing-result" | "inconsistent-observation" | "unsupported-version";
   readonly error: PublicError | null;
 }
 
@@ -362,8 +362,8 @@ export class RpcEventSource implements EventSource<RpcEvent, false> {
       }
       const blocks = new Map<number, ReadResult<Map<string, number>>>();
       for (const row of list.value) {
-        const read = await this.#request("getTransaction", [row.signature, { ...config, encoding: "json", maxSupportedTransactionVersion: 0 }],
-          value => transaction(value, row));
+        const read = await this.#request("getTransaction", [row.signature, { ...config, encoding: "json", maxSupportedTransactionVersion: READ_VERSION }],
+          value => transaction(supportedVersion(value), row));
         if (!read.ok) {
           unavailable("getTransaction", read, row.slot);
           continue;
@@ -371,7 +371,7 @@ export class RpcEventSource implements EventSource<RpcEvent, false> {
         let block = blocks.get(row.slot);
         if (block === undefined) {
           block = await this.#request("getBlock", [row.slot, {
-            ...config, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0,
+            ...config, transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: READ_VERSION,
           }], value => positions(value, wantedBySlot.get(row.slot)!));
           blocks.set(row.slot, block);
           if (!block.ok) unavailable("getBlock", block, row.slot);
@@ -405,3 +405,16 @@ export class RpcEventSource implements EventSource<RpcEvent, false> {
 }
 
 function compareText(a: string, b: string): number { return a < b ? -1 : a > b ? 1 : 0; }
+
+/** Reads ask for v1: with 0 the provider answers every v1 transaction with -32015, a silent miss. */
+const READ_VERSION = 1;
+/** Formats whose JSON shape this reader knows. An unreported version keeps the earlier behaviour. */
+const READ_FORMATS: readonly unknown[] = ["legacy", 0, 1];
+
+/** A reported format this reader does not know is an explicit gap, never parsed as legacy or v0. */
+function supportedVersion(value: unknown): unknown {
+  if (record(value) && Object.hasOwn(value, "version") && !READ_FORMATS.includes(value.version)) {
+    throw new ResultFailure("unsupported-version");
+  }
+  return value;
+}
