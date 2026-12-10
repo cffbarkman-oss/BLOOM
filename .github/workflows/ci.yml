@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,6 +12,16 @@ permissions:
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Owner pick Q3 (9 Dec 2026) and CPU plan B (10 Dec 2026), see docs/ci.md.
+# A trunk run (a push, a manual dispatch, or the trunk's own pull request #10,
+# head frontier/round3b-2026-12) does all the work on Node 22 and 24, with the
+# perf measurement. On any other pull request only build (22) and gates (22)
+# do work, without the perf measurement; the other six checks skip every step
+# and report success. gates (22) still runs every gate, including the
+# workspace, system and offline e2e suites.
+env:
+  BARK_CI_TRUNK: ${{ (github.event_name != 'pull_request' || github.head_ref == 'frontier/round3b-2026-12') && '1' || '0' }}
 
 jobs:
   build:
@@ -22,24 +33,32 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
       - uses: actions/setup-node@v4
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
       - run: npm ci
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
       - run: npm run build
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
       - run: npm run typecheck
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
 
   unit:
     runs-on: [self-hosted, linux, x64, netcup]
@@ -50,24 +69,32 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK == '1'
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK == '1'
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+        if: env.BARK_CI_TRUNK == '1'
       - uses: actions/setup-node@v4
+        if: env.BARK_CI_TRUNK == '1'
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
+        if: env.BARK_CI_TRUNK == '1'
       - run: npm ci
+        if: env.BARK_CI_TRUNK == '1'
       - run: npm run build
+        if: env.BARK_CI_TRUNK == '1'
       - run: npm test
+        if: env.BARK_CI_TRUNK == '1'
 
   system:
     runs-on: [self-hosted, linux, x64, netcup]
@@ -78,25 +105,34 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK == '1'
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK == '1'
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+        if: env.BARK_CI_TRUNK == '1'
       - uses: actions/setup-node@v4
+        if: env.BARK_CI_TRUNK == '1'
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
+        if: env.BARK_CI_TRUNK == '1'
       - run: npm ci
+        if: env.BARK_CI_TRUNK == '1'
       - run: npm run build
+        if: env.BARK_CI_TRUNK == '1'
       - run: npm run test:system
+        if: env.BARK_CI_TRUNK == '1'
       - run: node scripts/e2e.mjs
+        if: env.BARK_CI_TRUNK == '1'
 
   gates:
     runs-on: [self-hosted, linux, x64, netcup]
@@ -107,58 +143,67 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
       - uses: actions/setup-node@v4
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: node scripts/lockfile-check.mjs
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
       - run: npm ci
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
       - run: npm run build
-      # Preserve the complete aggregate, including its independent suite repeats.
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
+      # The complete aggregate, with its own runs of the workspace, system and
+      # e2e suites: on a pull request that is not a trunk run, the only run.
       - run: npm run check
+        if: env.BARK_CI_TRUNK == '1' || matrix.node == 22
         env:
-          BARK_PERF_RUN: "1"
-          BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BARK_PERF_RUN: ${{ env.BARK_CI_TRUNK }}
+          BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
         with:
           name: perf-budgets-node-${{ matrix.node }}
           path: dist/perf-budgets-report.synthetic.json
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
         with:
           name: sbom-node-${{ matrix.node }}
           path: dist/sbom.cdx.json
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
         with:
           name: status-node-${{ matrix.node }}
           path: docs/frontier/STATUS.md
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
         with:
           name: open-node-${{ matrix.node }}
           path: docs/audit/OPEN.md
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && (env.BARK_CI_TRUNK == '1' || matrix.node == 22)
         with:
           name: gate-summary-node-${{ matrix.node }}
           path: dist/gate-summary.json
