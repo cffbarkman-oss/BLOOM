@@ -109,10 +109,14 @@ node scripts/perf-budgets.mjs --check
 The gate writes `dist/perf-budgets-report.synthetic.json` with measurement,
 limits, every breach and whether the machine matches calibration. The default
 static-only check records `not-run` and null measurements/breaches, not an
-observed within-budget claim. The Node 22/24 CI legs explicitly enable
-`BARK_PERF_RUN=1` in the gates jobs and upload this synthetic report
-under separate artifact names for each Node version, alongside the other
-[allowlisted gate reports](ci.md#gate-artifacts). CI never sets the enforcement flag. Inspect
+observed within-budget claim. On trunk runs (a push, a manual dispatch, or
+the trunk's own pull request) the Node 22/24 `gates` legs explicitly enable
+`BARK_PERF_RUN=1` and upload this synthetic report under separate artifact
+names for each Node version, alongside the other
+[allowlisted gate reports](ci.md#gate-artifacts). On any other pull request
+only `gates (22)` runs, with `BARK_PERF_RUN=0`, so its report records
+`not-run` (owner pick Q3, 9 Dec 2026; see [CI](ci.md#automatic-workflow)).
+CI never sets the enforcement flag. Inspect
 breaches with the machine and workload evidence rather than treating
 cross-machine variance as proof of an algorithmic problem.
 
