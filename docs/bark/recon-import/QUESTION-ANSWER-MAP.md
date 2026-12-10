@@ -2,13 +2,24 @@
 
 | | |
 | --- | --- |
-| Date | 8 Dec 2026 (Europe/Stockholm) |
-| Status | **proposal, needs Charlie's approval** (owner decision 7 Dec 2026 23:15, queue-Q9 (a): approve the register wording after this item lands) |
-| Queue item | `decisions-01-question-answer-map` |
-| BLOOM `main` read | `5a1b24be46d94b156a3eec8508884b128939d92b` |
+| Date | 8 Dec 2026 (Europe/Stockholm); Q11 and Q16 updated 10 Dec 2026 |
+| Status | Register wording **approved** by Charlie, 8 Dec 2026 19:10 (D1–D5; `gates-01-decisions-register` applies it with D6–D8). Q11 and Q16 updated 10 Dec 2026 (see "Update 10 Dec 2026: Q11 and Q16"). Written as a proposal under owner decision 7 Dec 2026 23:15, queue-Q9 (a). |
+| Queue item | `decisions-01-question-answer-map`; 10 Dec update: `docs-alpha-owner-answers` |
+| BLOOM `main` read | `5a1b24be46d94b156a3eec8508884b128939d92b`; 10 Dec update: `cacf144db8b71f9cb571747230c5646e76f8843a` |
 | bark-recon read | `526347a97407f8c1c51bb9831b557cbf6c10688c` (`origin/frontier/round3b-2026-12`). Every file listed under "Sources" has the same blob on `origin/review/claude-r3b-2026-12` (`ac91d411`). |
-| Owner answers read | BLOOM `docs/bark/context/DECISIONS.md` at `5a1b24be`, and the live copy `/home/bark/bark-context/DECISIONS.md` (read 8 Dec 2026). The live copy adds four 8 Dec rows (00:13, 10:02, 10:30, 10:35). They are about workflow; only 10:30 touches a register question (N7). |
-| Scope | Read-only. No bark-recon file was changed. Recording an answer releases no fence. This document is a proposal only. |
+| Owner answers read | BLOOM `docs/bark/context/DECISIONS.md` at `5a1b24be`, and the live copy `/home/bark/bark-context/DECISIONS.md` (read 8 Dec 2026). The live copy adds four 8 Dec rows (00:13, 10:02, 10:30, 10:35). They are about workflow; only 10:30 touches a register question (N7). For the 10 Dec update: the live copy, read 10 Dec 2026, section "Owner decisions 10 Dec 2026 about 13:00-13:10 (batches 2-5, Money 3-13)". BLOOM's copy at `cacf144d` does not have that section yet. |
+| Scope | Read-only. No bark-recon file was changed. Recording an answer releases no fence. The bark-recon register `docs/frontier/decisions.json` is updated by `gates-01-decisions-register`, not by this map. |
+
+## Update 10 Dec 2026: Q11 and Q16
+
+On 10 Dec 2026, about 13:00-13:10, Charlie approved the private-alpha document BLOOM `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md` with his answers to its eight questions (live copy, section "Owner decisions 10 Dec 2026 about 13:00-13:10 (batches 2-5, Money 3-13)"). Queue item `docs-alpha-owner-answers` recorded them in that document. Until then, 8 Dec 19:10 D6 (B) kept Q11 and Q16 unanswered "until their full text is in DECISIONS.md".
+
+- **Q11: answered.** The approved access measures (section 2 of that document) answer it (dec10-Q20 (A)). They set no metric targets: every alpha measure is recorded and labelled "no target set" until the first cohort's real numbers (9 Dec 00:16 O6).
+- **Q16: answered in part** (dec10-Q20 (A); 8 Dec 19:10 D7). The incident rules (section 3 of that document) answer its incidents part. Charlie's own risk ranking and no-go list stay open for him to write.
+
+This update changes no bark-recon file. The bark-recon register `docs/frontier/decisions.json` is updated by the queue item `gates-01-decisions-register`, not by this BLOOM update. Recording either answer releases no fence (section 3).
+
+The update is in the summary table, section 1 (Q11, Q16), section 4 (the Q11 and Q16 rows) and section 6. The rest of this map is the 8 Dec text.
 
 ## Summary
 
@@ -16,11 +27,13 @@
 
 | Status | Count | Questions |
 | --- | --- | --- |
-| answered | 15 | Q02, Q04, Q05, Q07, Q11, Q12, Q14, Q15, Q16, N1, N2, N3, N4, N8, N9 |
-| answered, refined later | 9 | Q01, Q06, Q08, Q09, Q10, Q13, N5, N6, N7 |
+| answered | 13 | Q02, Q04, Q05, Q07, Q12, Q14, Q15, N1, N2, N3, N4, N8, N9 |
+| answered, refined later | 11 | Q01, Q06, Q08, Q09, Q10, Q11, Q13, Q16 (in part), N5, N6, N7 |
 | under review | 1 | Q03 |
 | unmatched | 1 | Q17 |
 | **Total** | **26** | equals the number of rows in `decisions.json` |
+
+On 8 Dec this table listed Q11 and Q16 as answered. 8 Dec 19:10 D6 (B) then held both unanswered. Charlie answered them on 10 Dec 2026, Q16 in part (see "Update 10 Dec 2026: Q11 and Q16").
 
 Main points:
 
@@ -42,6 +55,10 @@ Mainnet, real funds and fee code stay blocked whatever the register says (CLAUDE
 - **7 Dec 17:26 #n**: row *n* of "Owner decision 7 Dec 2026 17:26".
 - **7 Dec 23:15 queue-Qn**: an answer in "Owner decisions 7 Dec 2026 23:15 — queue owner questions". Those Q-numbers belong to the queue's own question list (`OWNER-QUESTIONS.md`). They are **not** bark-recon's Q-ids. They carry the `queue-` prefix here so the two never get confused.
 - **8 Dec HH:MM (live copy)**: the dated bullets at the end of `/home/bark/bark-context/DECISIONS.md`.
+- **8 Dec 19:10 Dn**: a row of "Owner decisions 8 Dec 2026 (queue, import, gates, zero-fee, devnet, register, runner)" (Charlie, 8 Dec 2026 19:10).
+- **8 Dec 23:10 Bn**: a row of "Owner decisions 8 Dec 2026 evening (open PRs, research questions)" (Charlie, 8 Dec 2026 23:10).
+- **9 Dec 00:16 On**: a row of "Owner decisions 9 Dec 2026 (gates, liquidity controller, private alpha, licence gate)" (Charlie, 9 Dec 2026 00:16).
+- **10 Dec 13:00-13:10 dec10-Qn and Money n (live copy)**: a row of "Owner decisions 10 Dec 2026 about 13:00-13:10 (batches 2-5, Money 3-13)" (Charlie, 10 Dec 2026, about 13:00-13:10) in `/home/bark/bark-context/DECISIONS.md`. BLOOM's copy at `cacf144d` does not have this section yet. Its Q-numbers belong to the doc "Bark owner decisions: 10 Dec". They are **not** bark-recon's Q-ids. DECISIONS.md writes them as plain Q14–Q20; they carry the `dec10-` prefix here so the two never get confused.
 
 **Question wording.** `decisions.json` holds only the IDs. The fullest wording inside bark-recon is the "Decisions for Charlie" table in recon `docs/handoff/PR-ROUND3.md` (lines 146–171). Each "Question" line below quotes that table word for word. N8 and N9 are not in that table, so their wording comes from the same file's "Two owner decisions are answered" list (lines 173–181). The original 3 Dec vision §16 text is not on this server.
 
@@ -269,13 +286,17 @@ Each entry gives the question, the dated answer that applies now, its status, th
 ### Q11
 
 - **Question:** "Commercial and six-month measures, targets, cohorts and observation windows."
-- **Answer, 6 Dec #21 (Private alpha):** "B: adopt the proposed private-alpha measures." Matched to Q11 by topic, consistent with recon item 21.
-- **Status:** answered. The text of the "proposed measures" is not in DECISIONS.md. The recon record still lists "Q11 targets, cohorts, denominators and measurement windows" as open.
+- **Answers:**
+  - **6 Dec #21 (Private alpha):** "B: adopt the proposed private-alpha measures." Matched to Q11 by topic, consistent with recon item 21.
+  - **Held by 8 Dec 19:10 D6 (B):** "leave Q11 (private alpha) and Q16 (incidents) unanswered until their full text is in DECISIONS.md."
+  - **8 Dec 23:10 B10 and 9 Dec 00:16 O6:** T3 drafts the access measures for Charlie to edit and approve. O6 splits the private alpha into two questions: the access measures now, and metric targets after the first alpha cohort gives real numbers. Until then every measure is labelled "no target set".
+  - **Answered by 10 Dec 13:00-13:10 dec10-Q20 (A) (live copy):** "Q11 (private alpha) is answered by the approved draft (D6 B, O6, B10)." The approved access measures are section 2 of BLOOM `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md`. Money 13 (B), dec10-Q14 (C), dec10-Q16 (B), dec10-Q17 (B) and dec10-Q18 (A) settle their open choices: the next milestone, coverage, waitlist order, wallets and eligibility.
+- **Status:** answered, refined later (8 Dec 19:10 D6 (B); 10 Dec 13:00-13:10 dec10-Q20 (A)). The approved measures set no metric targets (O6). On 8 Dec the recon record listed "Q11 targets, cohorts, denominators and measurement windows" as open.
 - **Assumptions and fences:** none ("grant no additional behavior"). recon `packages/telemetry/src/product-metrics.ts:52` has a comment saying Q11 is unanswered.
 - **Recording would change:**
-  - **Register entry:** Q11 becomes `answered`.
+  - **Register entry:** Q11 becomes `answered`, with `answeredOn` 2026-12-10 (section 4). `gates-01-decisions-register` records it, not this map.
   - **Tests:** common pins.
-  - **Stays closed:** nothing is keyed to Q11. No metric targets are invented.
+  - **Stays closed:** nothing is keyed to Q11. No metric targets are invented ("no target set", O6).
 
 ### Q12
 
@@ -334,11 +355,17 @@ Each entry gives the question, the dated answer that applies now, its status, th
 ### Q16
 
 - **Question:** "Owner-ranked risks, escalation and explicit no-go criteria."
-- **Answer, 6 Dec #25 (Incidents):** "B: eligibility and security gates, with imminent user harm first in incidents." Matched to Q16 by topic, consistent with recon item 25.
-- **Status:** answered.
+- **Answers:**
+  - **6 Dec #25 (Incidents):** "B: eligibility and security gates, with imminent user harm first in incidents." Matched to Q16 by topic, consistent with recon item 25.
+  - **Held by 8 Dec 19:10 D6 (B):** the same hold as Q11.
+  - **8 Dec 23:10 B10:** T3 drafts the incident rules for Charlie to edit and approve.
+  - **Split by 10 Dec 13:00-13:10 dec10-Q20 (A) (live copy):** "**bark-recon Q16 is split.** The draft's incident rules answer its incidents part. Charlie's own risk ranking and no-go list stay open for him to write." The incident rules are section 3 of the approved BLOOM `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md`. dec10-Q14 (C), dec10-Q15 (C), dec10-Q18 (A) and dec10-Q19 (B) settle their open choices: coverage, unpause, eligibility and what is published after an incident.
+- **Status:** answered in part, refined later (8 Dec 19:10 D6 (B); 10 Dec 13:00-13:10 dec10-Q20 (A)). Under 8 Dec 19:10 D7 a partial answer is recorded as `answered`, and its open part stays an open item in the frontier docs:
+  - **Answered:** the incidents part, by the incident rules.
+  - **Open, for Charlie to write:** his own ranking of the risks (3 Dec vision, section 14) and his explicit no-go list.
 - **Assumptions and fences:** none.
 - **Recording would change:**
-  - **Register entry:** Q16 becomes `answered`.
+  - **Register entry:** Q16 becomes `answered`, with `answeredOn` 2026-12-10 (section 4). The risk ranking and the no-go list stay open items in the frontier docs (D7). `gates-01-decisions-register` records this, not this map.
   - **Tests:** common pins.
   - **Stays closed:** nothing is keyed to Q16. No gate is waived.
 
@@ -551,12 +578,12 @@ Proposed `source` and `answeredOn` per question, following the statuses in secti
 | Q08 | 6 Dec #15; 7 Dec 16:14; 7 Dec 16:44 #1; 7 Dec 23:15 queue-Q6 (b) | 2026-12-07 |
 | Q09 | 6 Dec #19; 7 Dec 17:22 H25; 7 Dec 17:26 #1 | 2026-12-07 |
 | Q10 | 6 Dec #20; 7 Dec 17:22 H09 | 2026-12-07 |
-| Q11 | 6 Dec #21 | 2026-12-06 |
+| Q11 | 6 Dec #21; 8 Dec 19:10 D6 (B); 8 Dec 23:10 B10; 9 Dec 00:16 O6; 10 Dec 13:00-13:10 Money 13 (B), dec10-Q14 (C), dec10-Q16 (B), dec10-Q17 (B), dec10-Q18 (A) and dec10-Q20 (A) (live copy until T3 syncs it into BLOOM). The answer is the approved BLOOM `docs/bark/product/private-alpha/DRAFT-Q11-Q16.md`, section 2 | 2026-12-10 |
 | Q12 | 6 Dec #22 | 2026-12-06 |
 | Q13 | 6 Dec #23; 7 Dec 16:44 | 2026-12-07 |
 | Q14 | 6 Dec #14 | 2026-12-06 |
 | Q15 | 6 Dec #24 | 2026-12-06 |
-| Q16 | 6 Dec #25 | 2026-12-06 |
+| Q16 | 6 Dec #25; 8 Dec 19:10 D6 (B), D7; 8 Dec 23:10 B10; 10 Dec 13:00-13:10 dec10-Q14 (C), dec10-Q15 (C), dec10-Q18 (A), dec10-Q19 (B) and dec10-Q20 (A) (live copy until T3 syncs it into BLOOM). Answered in part: the incident rules (same document, section 3) answer the incidents part; Charlie's risk ranking and no-go list stay open (D7) | 2026-12-10 |
 | Q17 | stays `unanswered` (unmatched) | — |
 | N1 | 6 Dec #7 | 2026-12-06 |
 | N2 | 6 Dec #6 | 2026-12-06 |
@@ -605,6 +632,8 @@ This only tightens the fence.
 The review class for gates-01 is CRITICAL, because it touches fences on the money path.
 
 ## 6. Questions for Charlie
+
+Charlie answered these on 8 Dec 2026 19:10 (picks D1–D8, which `gates-01-decisions-register` implements). On question 5, D6 (B) confirmed five matches and kept Q11 and Q16 unanswered until their full text was in DECISIONS.md. Their 10 Dec answers are in "Update 10 Dec 2026: Q11 and Q16".
 
 1. **What happens to an assumption when its question is answered?**
    - **Context:** today `requireAssumption` stops working as soon as its question is recorded, which would break the synthetic test, localnet and devnet lanes for Q01–Q09, Q13 and Q14.
