@@ -499,10 +499,27 @@ review X4). Rule P-8 closes that gap:
      `0x4c89`). Q1 reads TM1, Helper3 and TRADING_FEES as the same pattern
      (bytecode reading, not source verification). The first baseline PR
      re-derives, for each proxy it lists (OpenFour's included), that no path
-     of `upgradeTo` reaches a `DELEGATECALL` into the new implementation.
+     that `upgradeTo` can actually take, with empty data and `forceCall`
+     false, reaches a `DELEGATECALL` into the new implementation. (In
+     OpenZeppelin 4.x the `DELEGATECALL`, TM2 `0x4c89`, sits in code shared
+     with `upgradeToAndCall`; that shared code does not stop a listing, only a
+     path `upgradeTo` can take does.) A listing holds only for the
+     implementation whose `upgradeTo` that table read, which is the
+     implementation-slot item's baseline value (point 2).
      `upgradeToAndCall` is never upgrade-only (below).
   2. For each call, the address it passes equals that proxy's implementation
-     slot at the step's block B, and the slot's value at block B−1 differs.
+     slot at the step's block B, and the slot's value at block B−1 differs
+     from it and equals that implementation-slot item's baseline value, which
+     is the implementation whose `upgradeTo` the authority table read;
+     otherwise the step is `authority`. So a second upgrade before the
+     re-baseline for the first one merges (A to X, then X to Y) is
+     `authority`, because X's `upgradeTo` ran and no review has read it; so
+     is a revert to A before that re-baseline (the slot at B−1 is X, not the
+     baseline A). Across all steps classified in block B, each proxy takes
+     at most one `upgradeTo` call; a second call to the same proxy in block B
+     makes every step in that block that calls it `authority`, even when
+     both calls pass the same address (the second call runs the first
+     call's `upgradeTo`, which no review has read).
   3. No other watch item of any venue that lists this Safe changed in block
      B. The only exceptions are:
      - the proxies' implementation slots of point 2 and the implementation
@@ -1037,7 +1054,7 @@ interface AuthorityBaseline {
     readonly codeHash: Hex;                         // keccak256; a different code hash makes the step undecodable
     readonly kind: "multisend-call-only";
   }[];
-  readonly plainUpgradeProxies: readonly EvmAddress[]; // section 4.6 point 1, from the re-derived authority table
+  readonly plainUpgradeProxies: readonly EvmAddress[]; // section 4.6 points 1-2, from the re-derived authority table; holds only for each proxy's baseline implementation
   readonly tokenCodeTemplates: readonly Hex[];      // keccak256 runtime code hashes a venue token may have (section 8.1)
   readonly coverageGaps: readonly CoverageGap[];
   readonly bounds: StalenessBounds;
@@ -1294,6 +1311,7 @@ watched value changes.
 | TM2 `_feeCollectors(x)` for each member of the known collector set pinned in the baseline (today `0x5c2356f0…5e2a`, probe review X3) | pause (any change of a known member) | W4 |
 | TM2 trade-gate slot `0x170` (read with `eth_getStorageAt`; a wiring slot) | pause (authority) | BC-P8; reason (bytecode review R2): can block ERC20-quoted trades by reverting; its answer also routes an address into library A (semantics unverified) |
 | Trade gate proxy `0x0e562459…018f`: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` | pause | BC-P8 (same reason) |
+| Trade gate `0x0e562459…018f`: `hasRole(OPERATOR, 0x5c2356f0…5e2a)` (role id pinned by the baseline PR) | pause (authority) | Safe transaction #168 granted it (`res-fourmeme-safe-nonce-history` Appendix A row 168, SN1; what an OPERATOR can do on the gate is unread); the gate can block ERC20-quoted trades by reverting (bytecode review R2). Shared with OpenFour (section 8.2) |
 | Halt registry `0xbf7b46eb…37ef` and dependency proxy `0x09b44a63…ef13`: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` (`0x09b4` labelled "use unverified") | pause | BC-P9 (BC3); for the halt registry also bytecode review R1 (P-11) |
 | Halt registry: `hasRole` of OPERATOR and of DEPLOYER for the deployer EOA `0xe096774f…f603`; the role admin of both roles (role ids pinned by the baseline PR; if the contract has no role-admin getter, a coverage gap, never a pass) | pause (authority) | bytecode review R1 (P-11): that EOA can halt buys and sells alone |
 | `hasRole` of OPERATOR and of DEPLOYER for `0xe096774f…f603` on `0x09b44a63…ef13`; `hasRole` of OPERATOR for it on TRADING_FEES | pause (authority) | bytecode review R5 (effect of the roles unverified) |
@@ -1318,8 +1336,9 @@ history; implementation source (FM3, FM4); the roles of the other contracts
 the Safe upgrades (probe review X2); other holders of OPERATOR and DEPLOYER on
 the halt registry, on `0x09b44a63…ef13` and on TRADING_FEES (not enumerable;
 bytecode review R1, R5), which matter most on the halt registry, where any
-OPERATOR can halt buys and sells alone; which creator ids exist and what
-`creatorId` means (R1); what the trade gate, the halt registry's other
+OPERATOR can halt buys and sells alone; other OPERATOR holders on the trade
+gate, and the gate's configuration (unread; SN1, R2); which creator ids exist
+and what `creatorId` means (R1); what the trade gate, the halt registry's other
 functions, `0x09b44a63…ef13`, `0xee561740…38ed` and `0xd8762720…b130` do
 (their implementations are unread, BC2, BC3, R4; the reports propose
 `res-fourmeme-gate-and-deps` and `res-fourmeme-halt-and-roles` for them).
@@ -1372,6 +1391,7 @@ pass.
 | Owner Safe: the same items as section 8.1, including P-8 | pause / P-8 | shared with Four.meme classic (section 4.5) |
 | FeeRouter trade-gate pointer (set by `0xffb9a536`; the getter or slot named by the OpenFour baseline PR; a wiring getter or slot) | pause (authority) | wiring: Safe transaction #168 pointed it at the trade gate (SN1); a change points FeeRouter at a contract the baseline does not watch (what FeeRouter does with the gate is unread) |
 | Trade gate proxy `0x0e562459…018f`, the same items as section 8.1: implementation, admin and beacon slots; code hash of proxy and implementation; `owner()` | pause | shared with Four.meme classic (section 4.5); Safe transaction #168 and SN1; BC-P8 |
+| Trade gate `0x0e562459…018f`: `hasRole(OPERATOR, 0x5c2356f0…5e2a)`, the same item as section 8.1 | pause (authority) | Safe transaction #168 granted it (SN1; what an OPERATOR can do on the gate is unread); the gate can block ERC20-quoted trades by reverting (bytecode review R2) |
 | Registry entries that name Core and Tools | pause | wiring (integrators read Core and Tools from the Registry) |
 | Core's configured signer and protocol pause flag, if exposed | signer: flag; pause flag: halt | token creation gate; `cfg.paused` |
 | FeeRouter `rebate()`, treasury and fee-config getters (partner share, protocol fee) | flag | fee disclosure; the protocol fee rate is unverified, so "unknown", never 0 (fee pick 5) |
@@ -1379,7 +1399,9 @@ pass.
 Addresses to be verified (not read by any report yet; never invented): Tools,
 ZapRouter, and the Core vault path that holds quote and token assets. Until
 the OpenFour baseline PR reads them, each is a coverage gap, and the venue
-stays `unknown` (`no-baseline`) anyway.
+stays `unknown` (`no-baseline`) anyway. OpenFour also carries section 8.1's
+trade-gate coverage gap: other OPERATOR holders on the trade gate, and the
+gate's configuration (unread).
 
 Per token, at quote time: the token's `paused` state (event `TokenPaused`)
 is a halt for that token, and its code hash is checked against pinned
@@ -1573,7 +1595,13 @@ a transaction to any public network.
     code hash: undecodable, `authority`. (k) `upgradeTo` whose address differs
     from the implementation slot at that block, or to a proxy not in
     `plainUpgradeProxies`, or with block B−1 outside the host's state window:
-    `authority`. (l) Cases (g) to (i) on OpenFour, with a fixture baseline
+    `authority`. Second-upgrade variants of (k), each before any re-baseline
+    merges after an upgrade of TM2 from its baseline implementation A to X
+    (which gave an `upgrade` pause): a later `upgradeTo` from X to Y gives
+    `authority`, and display reads return `unavailable` (`venue-paused`); a
+    revert from X to A gives `authority` (the slot at B−1 is X, not the
+    baseline A); two `upgradeTo` calls on TM2 in one block B, to two
+    addresses or both to X, give `authority`. (l) Cases (g) to (i) on OpenFour, with a fixture baseline
     that lists OpenFour Core in `plainUpgradeProxies`: (g), in which the
     shared owner Safe's `nonce()` item moves by exactly 1 in both venues'
     baselines, gives an `upgrade` pause with the banner on OpenFour, and
