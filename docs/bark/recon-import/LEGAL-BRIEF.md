@@ -1,4 +1,4 @@
-# Legal brief: an MIT licence at the repository root, next to retained third-party research excerpts
+# Legal brief: an all-rights-reserved repository root, next to retained third-party research excerpts
 
 | | |
 | --- | --- |
@@ -9,7 +9,8 @@
 | bark-recon read | `origin/frontier/round3b-2026-12` at `97d64975` (local remote-tracking ref, read with `git show`; nothing fetched or changed) |
 | Evidence pack | `res-import-licence-inventory` (queue report, 8 Dec 2026; BLOOM `d94fce84`, recon `765cf3f4`). Every BLOOM licence file it lists was re-checked at `2ec567a4` for this brief: all 18 are still present with the same first lines. |
 | Q8 and Q9 revised | 9 Dec 2026, queue item `legal-01b-q8-q9-evidence`. Evidence: `res-licence-evidence-gaps` (queue report, 9 Dec 2026, web reads 01:10–01:45 UTC; `/home/bark/code/bark-queue/reports/2026-12-09/res-licence-evidence-gaps.md` on netcup, §1 rows A–H, §2 findings 1–7, §4) and its reviewed re-check [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) (9 Dec 2026, 12:41–12:44 UTC). Key upstream facts read again on 9 Dec 2026 at 14:52 UTC (public `curl`, no keys). The A1 licence table and B3 were updated to match. The other ten questions are unchanged. |
-| Owner basis | 6 Dec #6 (programme-specific licence clearance), #10 (use the existing legal team, now), #11 (factual reference with attribution and exact licence verification); 8 Dec I1–I3 (root-level import), I6 (take recon's root files unchanged; ask legal now), R1–R5 (devnet rehearsal); 8 Dec evening B9 (what the legal answers gate; Charlie sends the twelve questions); 9 Dec O7 (licence gate and "retained, not shipped" register). Lines: `docs/bark/context/DECISIONS.md:40,44,45,242,244,267,304,325`. |
+| Owner basis | 6 Dec #6 (programme-specific licence clearance), #10 (use the existing legal team, now), #11 (factual reference with attribution and exact licence verification); 8 Dec I1–I3 (root-level import), I6 (take recon's root files unchanged; ask legal now), R1–R5 (devnet rehearsal); 8 Dec evening B9 (what the legal answers gate; Charlie sends the twelve questions); 9 Dec O7 (licence gate and "retained, not shipped" register). Lines: `docs/bark/context/DECISIONS.md:40,44,45,242,244,267,304,325`. 10 Dec Q3 A (a token-facts reader may be published as open source later; `DECISIONS.md:492`). 10 Dec t189-6 and Q26 A (next row). |
+| Root licence revised | 10 Dec 2026, queue item `legal-03-pack-licence-openfour-regions`. Owner decision **t189-6** (Charlie, 9 Dec 2026 21:29, relayed by T3 on 10 Dec): the root `LICENSE` becomes "Copyright (c) 2026 Bark. All rights reserved.", superseding 8 Dec I6 for that file. Owner decision **Q26 A** (10 Dec 2026, about 13:10): every own package manifest and its lockfile entry get `"license": "UNLICENSED"` and `"private": true`, recon's README licence line and `docs/licences.md` follow, and the licence check accepts `UNLICENSED` only for the repository's own manifests. Both are in the live copy `/home/bark/bark-context/DECISIONS.md` (the "R12 (cont.)" table and the section "Owner decisions 10 Dec 2026 about 13:00-13:10"), read on 10 Dec 2026; the repository copy does not have them yet. Changed for them: the title, A1, A2, Q1 (rewritten), one sentence in Q5, Q12, and Part B (B1, C1, B3). Q2–Q4 and Q6–Q11 are unchanged. bark-recon read for this revision: trunk `ad70f52e` and the branch of pull request #78 at `46b2c3d1` (local remote-tracking refs, read with `git show`; nothing fetched or changed). The 9 Dec text is in git history (BLOOM `cacf144d`). |
 | Review kind | Same-model (Claude) review only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
 Part A is written for the legal team and can be forwarded as is. Part B is for Charlie only.
@@ -23,9 +24,10 @@ Part A is written for the legal team and can be forwarded as is. Part B is for C
 **What Bark is.** Bark is a product in development: a place to launch and trade Solana tokens, starting with a launchpad, then a wider token marketplace. Users keep control of their own funds. It is built by a small team with AI coding agents. Today it runs only on Solana test networks (devnet and localnet). No product is live, no real funds are used, and mainnet use needs an outside security audit first.
 
 **Two private repositories become one.**
-- `bark-recon` holds Bark's own code: decoders, curve maths, venue adapters and the on-chain programs Bark wrote itself. All of its 71 package manifests say `"license": "MIT"`. Its root `LICENSE` reads "MIT License / Copyright (c) 2026 Bark" (recon `LICENSE:1-3`), and its `README.md:295` says "MIT licensed. Built to be absorbed into Bark and then abandoned."
-- `BLOOM` is the main Bark repository. It holds plans, specs, a chart prototype and research records. It has **no root licence, NOTICE, README or package.json** today.
-- The owner decided to merge recon into BLOOM at the root and to take recon's root `README.md`, `package.json` and MIT `LICENSE` **unchanged** (8 Dec I1–I3, I6). After the merge, that MIT file is the only licence at the root of the combined repository.
+- `bark-recon` holds Bark's own code: decoders, curve maths, venue adapters and the on-chain programs Bark wrote itself. On 10 Dec 2026 the owner decided that its root `LICENSE` reads exactly "Copyright (c) 2026 Bark. All rights reserved." (t189-6). bark-recon pull request #78 (`lic-01`) makes that change; its branch at `46b2c3d1` holds exactly that line. Under a second owner decision of the same day (Q26 A), every package manifest Bark owns (72 at recon trunk `ad70f52e`), with its lockfile entry, will say `"license": "UNLICENSED"` and `"private": true`, and recon's `README.md` licence line and `docs/licences.md` will say the same (`lic-02`). Both changes land in bark-recon before the merge. Neither had merged at trunk `ad70f52e` (10 Dec 2026, 13:32). Until they do, recon is labelled **MIT**: its root `LICENSE` is the MIT licence text ("MIT License", "Copyright (c) 2026 Bark", "Permission is hereby granted, free of charge, to any person obtaining a copy …"), all 72 manifests say `"license": "MIT"`, `README.md` line 295 says "MIT licensed.", and `docs/licences.md` lists Bark's own packages as MIT. An MIT `LICENSE` has been in recon since its first commit (8 Nov 2026).
+- `BLOOM` is the main Bark repository. It holds plans, specs, a chart prototype and research records. It has **no root licence, NOTICE, README or package.json** today (re-checked at `cacf144d` on 10 Dec 2026).
+- The owner decided to merge recon into BLOOM at the root and to take recon's root `README.md`, `package.json` and `LICENSE` (8 Dec I1–I3). I6 took them unchanged; t189-6 replaces that for the `LICENSE`, and Q26 A changes the licence fields and the README licence line. After the merge, the all-rights-reserved `LICENSE` is the only licence file at the root of the combined repository.
+- The merge keeps recon's full history (8 Dec I2: the import pull request is merged with "Create a merge commit" only; `DECISIONS.md:242`). So every recon commit made before `lic-01` and `lic-02` stays in the combined repository's history. At trunk `ad70f52e` that is 1,019 commits; every one has an MIT `LICENSE`, and every manifest in them says `"license": "MIT"`. Q1 asks about this history.
 
 **What BLOOM retains, and why.** While designing Bark, the team read other projects' public code and docs to understand how existing Solana launchpads and pools work. BLOOM keeps pinned copies (whole files or line ranges) of what was read, as research evidence: each has its upstream repository, commit and a SHA-256 hash. The research checker treats them as data only: "Never imports or executes vendor code" (`phase-a/launchpad/research/verify_evidence.py:2`). The licences involved:
 
@@ -45,12 +47,12 @@ bark-recon itself retains no third-party program code. It keeps six layout-only 
 
 **Nothing is public.** Both repositories are private (`gh repo view --json visibility` returned `PRIVATE` for both on 9 Dec 2026). Nothing has been published or distributed. The owner decided that your answers gate any step that makes the repository or the product public (private alpha onward), and the devnet use of Meteora's deployed programs. They do not gate the merge of the two private repositories (8 Dec evening B9).
 
-**What we are not asking.** We are not asking you to approve Bark's own MIT code, the product, any fee or money logic, or any mainnet use.
+**What we are not asking.** We are not asking you to approve Bark's own code, the product, any fee or money logic, or any mainnet use. One part of Bark's own code, a reader of token facts, may later be published as open source. That happens only after your answers and a clean licence check (10 Dec Q3 A; B9, O7). It is not part of these questions.
 
 ### A2. What Bark proposes overall
 
-1. Keep the root `LICENSE` exactly as recon has it (owner decision I6).
-2. Add a separate root `NOTICE` that says the MIT licence covers only Bark's own work and that each retained third-party file keeps its own licence. Draft wording: [NOTICE-DRAFT.md](NOTICE-DRAFT.md). It is a draft for your approval and is not in the repository yet.
+1. Use the root `LICENSE` the owner decided: one line, "Copyright (c) 2026 Bark. All rights reserved." (10 Dec t189-6, which replaces I6 for this file). Mark every package manifest Bark owns `"license": "UNLICENSED"` and `"private": true` (10 Dec Q26 A).
+2. Add a separate root `NOTICE` that says the all-rights-reserved `LICENSE` covers only Bark's own work and that each retained third-party file keeps its own licence. Draft wording: [NOTICE-DRAFT.md](NOTICE-DRAFT.md). It is a draft for your approval and is not in the repository yet.
 3. List every retained third-party item by path and licence in a "retained, not shipped" register. A licence check then fails on anything unlisted or unknown (9 Dec O7).
 4. Follow your answers on what may stay, what must be removed, and what must be added before any public step (8 Dec evening B9).
 
@@ -58,17 +60,21 @@ bark-recon itself retains no third-party program code. It keeps six layout-only 
 
 Paths are in the BLOOM repository unless marked "recon". "Pinned" means the upstream commit and SHA-256 are recorded in the named manifest.
 
-#### Q1. MIT at the root
+#### Q1. An all-rights-reserved root, with UNLICENSED private manifests
+
+Rewritten on 10 Dec 2026 for owner decisions t189-6 and Q26 A (see the header).
 
 | Files | Licence |
 | --- | --- |
-| recon `LICENSE` (becomes the root `LICENSE`) | MIT, "Copyright (c) 2026 Bark" |
-| recon `package.json:5`, recon `README.md:295` | declare MIT |
+| recon `LICENSE` (becomes the root `LICENSE`) | "Copyright (c) 2026 Bark. All rights reserved." and nothing else (t189-6; bark-recon pull request #78, `lic-01`) |
+| recon root `package.json` and every other package manifest Bark owns (72 at recon trunk `ad70f52e`), with their `package-lock.json` entries | `"license": "UNLICENSED"` and `"private": true` (Q26 A; `lic-02`, before the import) |
+| recon `README.md` licence line (line 295 at trunk `ad70f52e`) and recon `docs/licences.md` | follow the root `LICENSE` (Q26 A; `lic-02`, wording not written yet) |
+| Every recon commit made before `lic-01` and `lic-02` (1,019 at trunk `ad70f52e`), kept in the combined repository's history by the merge (8 Dec I2) | MIT: an MIT `LICENSE` and `"license": "MIT"` in every manifest, in every one of those commits (A1) |
 | All retained material in Q2–Q11 | various (see the table in A1) |
 
-**Question.** After the merge, the MIT file is the only root licence of a repository that also keeps the third-party texts listed below. Is that acceptable if a root `NOTICE` says the MIT covers only Bark's own work and that the retained files keep their own licences? What exact wording do you approve?
+**Question.** After the merge, the only licence file at the root is the one-line `LICENSE` above, and every package manifest Bark owns says `"license": "UNLICENSED"` with `"private": true`. The same repository keeps the third-party research excerpts and files in Q2–Q11, each under its own licence (the table in A1). Is that acceptable if a root `NOTICE` says that the all-rights-reserved statement covers only Bark's own work and that each retained third-party file keeps its own licence? What exact wording do you approve? Is anything needed in the manifests beyond `UNLICENSED` and `"private": true`? Recon's earlier commits, which the merge keeps, still carry the MIT `LICENSE` and MIT manifests (the table above; A1). Does that kept history need any step before a public step (B9), and if so, which? Both repositories are private, and nothing has been published or distributed (A1).
 
-**Bark proposes.** Keep `LICENSE` unchanged (I6) and add the scoped `NOTICE` in [NOTICE-DRAFT.md](NOTICE-DRAFT.md). If you do not accept a root MIT next to this material, an alternative layout keeps recon's files under a `recon/` sub-folder, so that its MIT applies only there (`docs/bark/recon-import/IMPORT-PLAN.md:165,420`); the owner would decide that.
+**Bark proposes.** Use the decided `LICENSE` line and manifest fields (t189-6, Q26 A) and add the scoped `NOTICE` in [NOTICE-DRAFT.md](NOTICE-DRAFT.md). Bark's licence check will accept `UNLICENSED` only in the repository's own manifests, and every outside package will still need a licence from the allowed list (Q26 A; `lic-02`). Keep recon's history as decided (8 Dec I2) and, before any public step, take whatever step you require for its MIT-labelled commits. If you do not accept an all-rights-reserved root next to this material, an alternative layout keeps recon's files under a `recon/` sub-folder, so that its `LICENSE` applies only there (`docs/bark/recon-import/IMPORT-PLAN.md:165,420`; those lines predate t189-6 and still describe the earlier root licence); the owner would decide that.
 
 #### Q2. Meteora DBC program excerpts
 
@@ -114,7 +120,7 @@ The terms are the same as in Q2. The owner's 6 Dec hold names only "the Meteora 
 
 Whether any Bark code was derived from these excerpts has **not** been checked (**unverified**).
 
-**Question.** Does keeping these excerpts create any AGPL obligation for Bark's own code or for a Bark network service? What separation do you require (for example, no derived code and no linking)? Is keeping them, with the licence text, acceptable in a repository whose root says MIT?
+**Question.** Does keeping these excerpts create any AGPL obligation for Bark's own code or for a Bark network service? What separation do you require (for example, no derived code and no linking)? Is keeping them, with the licence text, acceptable in a repository whose root `LICENSE` reserves all rights (Q1)?
 
 **Bark proposes.** Keep them unchanged with the licence text, as research data only, listed in the "retained, not shipped" register (O7). Never link, build or ship them. Follow your answer on separation.
 
@@ -223,7 +229,7 @@ All three are hash-pinned in `requirements-bark-control-app.txt` and installed o
 
 #### Q12. Sign-off and sequencing
 
-**Question.** Who on the legal team signs off, and in what form? The owner decided that your answers gate any public step (private alpha onward) and the Meteora devnet calls, but not the merge of the two private repositories (B9). Is that the right point, or do you want an earlier one? The root `LICENSE`, `README.md` and `package.json` stay byte-for-byte unchanged (I6), so any scope statement must be an **added** file. Please confirm that a separate `NOTICE` is an acceptable form.
+**Question.** Who on the legal team signs off, and in what form? The owner decided that your answers gate any public step (private alpha onward) and the Meteora devnet calls, but not the merge of the two private repositories (B9). Is that the right point, or do you want an earlier one? The owner fixed the root `LICENSE` text as the one line in Q1 (10 Dec t189-6), so any scope statement must be in another file. Please confirm that a separate `NOTICE` is an acceptable form.
 
 **Bark proposes.** One written answer per question above, from a named lawyer. Bark records each answer in the register with its date, and Charlie's merge of that change records the owner's acceptance (O7: only Charlie's merge changes the register).
 
@@ -235,7 +241,10 @@ All three are hash-pinned in `requirements-bark-control-app.txt` and installed o
 
 | Statement | Basis |
 | --- | --- |
-| Root files taken unchanged; ask legal now | 8 Dec I6 (`DECISIONS.md:244`) |
+| Root files taken from recon; ask legal now | 8 Dec I6 (`DECISIONS.md:244`); its "unchanged" is replaced for the root `LICENSE` by 10 Dec t189-6 |
+| Root `LICENSE` is "Copyright (c) 2026 Bark. All rights reserved." | 10 Dec t189-6 (live `/home/bark/bark-context/DECISIONS.md`, "R12 (cont.)" table); bark-recon pull request #78 (`lic-01`) |
+| Own manifests say `UNLICENSED` and `"private": true`; recon's README licence line and `docs/licences.md` follow; the licence check accepts `UNLICENSED` only for own manifests | 10 Dec Q26 A (live `DECISIONS.md`, section "Owner decisions 10 Dec 2026 about 13:00-13:10"); `lic-02` |
+| The token-facts reader is published as open source only after the legal answers and a clean licence check | 10 Dec Q3 A (`DECISIONS.md:492`) |
 | Root-level merge | 8 Dec I1–I3 (`DECISIONS.md:242`) |
 | Legal answers gate public steps and the Meteora devnet calls, not the private merge; Charlie sends the questions | 8 Dec evening B9 (`DECISIONS.md:304`) |
 | Meteora DBC copy held for legal; Raydium cleared per program and version; licence and hash before copying | 6 Dec #6 (`DECISIONS.md:40`) |
@@ -244,16 +253,16 @@ All three are hash-pinned in `requirements-bark-control-app.txt` and installed o
 | Devnet rehearsal waits for the Meteora invocation answer; Raydium LaunchLab fallback | 8 Dec R1–R5 (`DECISIONS.md:267`) |
 | "Retained, not shipped" register; unknown fails; only Charlie's merge changes it | 9 Dec O7 (`DECISIONS.md:325`) |
 | Chart UI paused | 7 Dec 17:26 #4 |
-| Root `NOTICE` that limits the MIT to Bark's own work | **new: needs Charlie** (C1) |
+| Root `NOTICE` that limits the all-rights-reserved `LICENSE` to Bark's own work | **new: needs Charlie** (C1) |
 | DAMM v2 excerpts and the DBC qualification line ranges held like the DBC copy | **new: needs Charlie** (C2) |
 
 ### B2. Questions for Charlie
 
-**C1. How to scope the root MIT licence (needed before sending, because Q1 and Q12 propose it).**
-- (a) Keep `LICENSE` unchanged and add a separate root `NOTICE` that limits the MIT to Bark's own work and lists the retained third-party material ([NOTICE-DRAFT.md](NOTICE-DRAFT.md)). Fits I6. Legal approves the wording.
-- (b) Put recon's root files under `recon/` (import layout (a)), so the MIT applies only there. No `NOTICE` needed for scope, but the import plan advises against this layout because of the history-gate redesign it needs (`IMPORT-PLAN.md:165`).
-- (c) Change the root `LICENSE` text itself to carry the scope. Contradicts I6 ("unchanged").
-- **Recommendation: (a).** It keeps I6 as decided, and (b) stays available if legal rejects a root MIT.
+**C1. How to scope the all-rights-reserved root (needed before sending, because Q1 and Q12 propose a `NOTICE`).** Revised on 10 Dec 2026 for t189-6; the choice itself is still open.
+- (a) Keep the decided one-line `LICENSE` and add a separate root `NOTICE` that limits it to Bark's own work and lists the retained third-party material ([NOTICE-DRAFT.md](NOTICE-DRAFT.md)). Fits t189-6. Legal approves the wording.
+- (b) Put recon's root files under `recon/` (import layout (a)), so the `LICENSE` applies only there. No `NOTICE` needed for scope, but the import plan advises against this layout because of the history-gate redesign it needs (`IMPORT-PLAN.md:165`).
+- (c) Write the scope into the root `LICENSE` text itself. Contradicts t189-6, which fixes that text as one line.
+- **Recommendation: (a).** It keeps t189-6 as decided, and (b) stays available if legal rejects an all-rights-reserved root next to this material.
 
 **C2. DAMM v2 excerpts and DBC qualification line ranges before legal answers.**
 - (a) Treat all Meteora non-commercial material like the held DBC copy: keep it in the private repository, list it in the register, ship none of it, and remove it before any public step unless legal clears it.
@@ -272,5 +281,7 @@ All three are hash-pinned in `requirements-bark-control-app.txt` and installed o
 - Whether any Bark code was derived from the Squads, Raydium SDK or pump.fun excerpts.
 - Whether any served page embeds Lightweight Charts or fancy-canvas code.
 - The recon commit read here (`97d64975`) is the local remote-tracking ref, not freshly fetched. The root files and licence notices quoted here match the inventory's reading at `765cf3f4`.
+- Root licence (10 Dec revision): whether recon's root `LICENSE` and manifests carry the decided text when the import runs. `lic-01` (pull request #78) and `lic-02` had not merged at recon trunk `ad70f52e` (10 Dec 2026, 13:32), and `lic-02` had not started. The count of 72 own manifests is from trunk `ad70f52e`; `lic-02` checks it again. `ad70f52e` and `46b2c3d1` are local remote-tracking refs, not freshly fetched.
+- Root licence history (10 Dec revision): the MIT labels in recon's history were read in all 1,019 commits at trunk `ad70f52e` (every commit's `LICENSE`; the 293 distinct manifest versions in them). Whether recon was ever public, or a copy was shared outside the team, while it carried them was not checked. The only check is its visibility on 9 Dec 2026 (`PRIVATE`), which A1 cites next to "Nothing has been published or distributed"; Q1 repeats that statement.
 
 Same-model review only; not an audit; nothing here is cleared for real funds.
