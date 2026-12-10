@@ -26,6 +26,6 @@ Runtime call sites: 11. Test call sites: 4.
 | `packages/frontier/test/decision.synthetic.test.ts:55:25` | test | (computed / unknown) | (computed / unknown) | "synthetic-expected-id" |
 | `packages/frontier/test/decision.synthetic.test.ts:61:23` | test | (computed / unknown) | "synthetic-unknown" | — |
 | `packages/frontier/test/decision.synthetic.test.ts:110:27` | test | "Q03" | (computed / unknown) | (computed / unknown) |
-| `packages/launch/src/fees.ts:30:53` | runtime | "Q03" | "launch.splitFee" | — |
-| `packages/launch/src/fees.ts:64:53` | runtime | "Q03" | "launch.candidateNotionalSplit" | — |
+| `packages/launch/src/fees.ts:48:53` | runtime | "Q03" | "launch.splitFee" | — |
+| `packages/launch/src/fees.ts:93:53` | runtime | "Q03" | "launch.candidateNotionalSplit" | — |
 | `packages/venues/src/jupiter-swap-v2.ts:202:7` | runtime | "N1" | "venues.jupiterExecute" | — |

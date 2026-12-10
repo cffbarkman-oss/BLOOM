@@ -17,7 +17,7 @@
   },
   {
     "id": "AUD-050",
-    "status": "open: A66's notional rule is a candidate only, not approved (owner pick A2, 8 Dec 2026), so nothing in this round fixes the finding. The live launch.splitFee is the trunk's split of a collected fee, the behaviour this finding reports; it stays live until owner fee pick 7 retires it at the import, and the zero-fee work chooses the rule with Charlie's sign-off. priceTerms and the frontier ledger keep the trunk's rule as well",
+    "status": "open: A66's notional rule is a candidate only, not approved (owner pick A2, 8 Dec 2026), so nothing in this round fixes the finding at a protocol rate above 0%. There the live launch.splitFee is the trunk's split of a collected fee, the behaviour this finding reports; it stays live until owner fee pick 7 retires it at the import, and the zero-fee work chooses the rule with Charlie's sign-off. At a 0% protocol rate the protocol is paid nothing and the remainder is not charged (owner decision, Charlie, 10 Dec 2026), so at that rate the remainder this finding reports no longer reaches the protocol. priceTerms and the frontier ledger keep the trunk's rule as well",
     "evidence": ["packages/launch/test/launch.test.ts", "packages/frontier-fees/test/waterfall.synthetic.test.ts", "packages/frontier-ledger/test/history.synthetic.test.ts", "docs/frontier/fees-and-consent.md", "docs/frontier/F3-QUALIFICATION.json"],
     "commit": "self"
   },
