@@ -63,10 +63,10 @@ function copyTree(source, root) {
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(src, target, COPY);
   }
-  // These builds are required by the aggregate gate manifest. Keep workspace
-  // links relative so imports resolve exclusively to the copy's packages.
+  // These builds are required by the aggregate gate manifest: node_modules and the dist beside every package
+  // manifest below the root. Keep workspace links relative so imports resolve exclusively to the copy's packages.
   if (!existsSync(join(source, "node_modules"))) throw new Error("run npm ci and npm run build before gate mutations");
-  const outputs = ["node_modules", ...paths.filter(path => /^(?:packages|apps)\/[^/]+\/package\.json$/.test(path))
+  const outputs = ["node_modules", ...paths.filter(path => /\/package\.json$/.test(path))
     .map(path => dirname(path) + "/dist")];
   for (const path of outputs) {
     const src = join(source, path);
