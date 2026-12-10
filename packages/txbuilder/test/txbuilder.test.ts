@@ -59,6 +59,11 @@ test("revoking an authority encodes a null authority", () => {
   assert.equal(ix.data[2], 0);
   assert.equal(ix.data.length, 3);
   assert.equal(ix.keys[1]?.isSigner, true);
+  // CLAUDE-execution-014: an unknown type used to encode as byte 0 (MintTokens) and revoke minting.
+  for (const bogus of ["bogus", "", "toString", "constructor", 0, null, undefined]) {
+    assert.throws(() => setAuthority(MINT, PAYER, bogus as never, null), /unknown authority type/);
+  }
+  assert.equal(setAuthority(MINT, PAYER, "closeAccount", PAYER).data[1], 3);
 });
 
 test("mintTo encodes the amount", () => {
@@ -90,6 +95,12 @@ test("the launch plan is five steps in the safe order", () => {
   assert.equal(plan[0]?.label, "create-account");
   assert.equal(plan[4]?.label, "revoke-mint-authority");
   assert.equal(MINT_SIZE, 82);
+  const params = { payer: PAYER, mint: MINT, poolOwner: PAYER, poolAta: ATA, totalSupply: 1_000_000_000n, decimals: 6, mintRentLamports: 1_461_600n };
+  assert.doesNotThrow(() => assertPlanOrder(plan, params));
+  // CLAUDE-execution-014: the plan must match the reviewed params, not just carry the right labels.
+  assert.throws(() => assertPlanOrder(plan, { ...params, totalSupply: 1n }), /step 3 \(mint-supply\) differs/);
+  assert.throws(() => assertPlanOrder(plan, { ...params, poolAta: PAYER }), /differs from the regenerated plan/);
+  assert.throws(() => assertPlanOrder(plan, { ...params, decimals: 12 }), /cannot be regenerated/);
 });
 
 test("the plan refuses impossible parameters", () => {
@@ -111,6 +122,30 @@ test("a plan that revokes before minting is rejected", () => {
   });
   const swapped: PlanStep[] = [plan[0]!, plan[1]!, plan[4]!, plan[3]!, plan[2]!];
   assert.throws(() => assertPlanOrder(swapped), /before the supply|final step/);
+
+  // CLAUDE-execution-014: matching labels alone no longer pass. Each tampered plan keeps the
+  // mint-before-revoke-last label order that the old label-only check accepted.
+  const extraMint: PlanStep = { ...plan[3]!, instruction: mintTo(MINT, PAYER, PAYER, 1_000n) };
+  const initBeforeCreate: PlanStep[] = [plan[1]!, plan[0]!, plan[2]!, plan[3]!, plan[4]!];
+  const withFreeze: PlanStep = { ...plan[1]!, instruction: initializeMint(MINT, 6, PAYER, PAYER) };
+  const otherRevoke: PlanStep = { ...plan[4]!, instruction: setAuthority(MINT, PAYER, "mintTokens", ATA) };
+  const wrongSigner: PlanStep = {
+    ...plan[3]!,
+    instruction: { ...plan[3]!.instruction, keys: plan[3]!.instruction.keys.map((meta) => ({ ...meta, isSigner: false })) },
+  };
+  const relabelled: PlanStep = { ...plan[2]!, note: "anything" };
+  for (const tampered of [
+    [plan[0]!, plan[1]!, plan[2]!, plan[3]!, extraMint, plan[4]!],
+    initBeforeCreate,
+    [plan[0]!, withFreeze, plan[2]!, plan[3]!, plan[4]!],
+    [plan[0]!, plan[1]!, plan[2]!, plan[3]!, otherRevoke],
+    [plan[0]!, plan[1]!, plan[2]!, wrongSigner, plan[4]!],
+    [plan[0]!, plan[1]!, relabelled, plan[3]!, plan[4]!],
+    [plan[0]!, plan[1]!, plan[3]!, plan[4]!],
+  ]) {
+    assert.throws(() => assertPlanOrder(tampered), /regenerated plan|cannot be regenerated/);
+  }
+  assert.doesNotThrow(() => assertPlanOrder(plan));
 });
 
 test("AUD-104 refuses noncanonical public key widths", () => {
