@@ -263,6 +263,8 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-019: Curve parameter validation is incomplete
 
+**Fix status:** partly fixed in bark-recon #18 (`quoteBuyForTokens` refuses a negative amount and one above the real token reserves); `validateLaunchParams` still does not require a positive total supply or real reserves within supply, open.
+
 - **Severity:** low
 - **Location:** `packages/pumpfun/src/launch.ts:59-86`, `packages/pumpfun/src/curve.ts:305-316`
 - **What is wrong:** `validateLaunchParams` does not require a positive total supply or real reserves within supply. `quoteBuyForTokens` accepts a negative token amount.
@@ -273,7 +275,7 @@ Other behaviour marked "probed" was reproduced with throwaway scripts against `d
 
 ### CLAUDE-decoders-020: Provider adapters invent decimals and splice raw ids into paths
 
-**Fix status:** fixed in bark-recon #34.
+**Fix status:** partly fixed in bark-recon #34 (ids are checked and URL-encoded before any keyed request); the invented `0` and `6` decimals in the DexScreener, Birdeye, fomo and pump.fun adapters, and a strict base58 32-byte id check (the new check accepts 1-44 letters and digits), are open.
 
 - **Severity:** low
 - **Location:** `packages/venues/src/dexscreener.ts:123`, `:143`, `:101`; `packages/venues/src/birdeye.ts:102`, `:118`; `packages/venues/src/fomo.ts:91`, `:78`; `packages/venues/src/pumpfun.ts:129`, `:81`, `:92`

@@ -201,6 +201,8 @@ Review only. Nothing was fixed. The only files written are this report and `revi
 
 ### CLAUDE-money-ledger-015 — The frontier profile gate defaults to `test` in any unprofiled process
 
+**Fix status:** fixed in bark-recon #20 (an unset `BARK_FRONTIER_PROFILE` is refused; only the offline node:test worker stands in for an explicit `test`).
+
 - **Severity:** info
 - **Location:** `packages/frontier-gates/src/profile.ts:6` (callee, outside the slice); relied on at `packages/frontier-ledger/src/session.ts:131`, `packages/frontier-migration/src/coordinator.synthetic.ts:8`, `packages/frontier-settlement/src/destination.localnet.ts:7`
 - **What is wrong:** `parseProfile(undefined)` returns `"test"`. Every in-slice `profile !== "test"` check therefore passes in any process that does not set `BARK_FRONTIER_PROFILE`, not only in a test worker. `docs/env.md` describes a stricter rule for `@bark/compliance` (unprofiled ordinary processes deny).

@@ -179,7 +179,7 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-008
 
-**Fix status:** fixed in bark-recon #39.
+**Fix status:** partly fixed in bark-recon #39 (proposals are keyed by chat and user, the order is copied on entry, and confirmation re-reads the binding); the summary still does not name the unit of the amount, open.
 
 **Severity:** medium
 
@@ -202,7 +202,7 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-009
 
-**Fix status:** fixed in bark-recon #21.
+**Fix status:** partly fixed in bark-recon #21 (the trailing distance is read from the order on every tick); trailing state is never dropped for closed orders, so a reused id inherits the old high-water mark, and trailing buys are still accepted, open.
 
 **Severity:** medium
 
@@ -221,6 +221,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 **Test:** not required (medium). Reproduced by direct call.
 
 ### CLAUDE-execution-010
+
+**Fix status:** fixed in bark-recon #52.
 
 **Severity:** low
 
@@ -254,6 +256,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 
 ### CLAUDE-execution-012
 
+**Fix status:** fixed in bark-recon #52.
+
 **Severity:** low
 
 **Location:** `packages/execution/src/settlement.ts:67-82`
@@ -269,6 +273,8 @@ node --test review-tests/execution/CLAUDE-execution-003.review.test.mjs
 **Related seeds:** AUD-040
 
 ### CLAUDE-execution-013
+
+**Fix status:** partly fixed in bark-recon #52 (slippage is capped at 10000 bps, the high-slippage warning shows in every mode, and fees must be whole lamports); fees are bounded only by the representable lamport range, open.
 
 **Severity:** low
 

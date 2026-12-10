@@ -68,7 +68,7 @@ Existing tests in all ten packages pass; the non-passing entries are labelled `t
 
 ### CLAUDE-community-intel-004: owner decision 12's material-error correction is not implemented
 
-**Fix status:** fixed in bark-recon #26 (`ListingWorkflow.correct`; no HTTP route and no legacy `ListingService` change yet).
+**Fix status:** partly fixed in bark-recon #26 (library-only `ListingWorkflow.correct`); it denies unless a host supplies `materialErrorCorrector`, nothing outside `packages/market` wires one in, there is no HTTP route, and the legacy `ListingService` still refuses to reopen a delisting, open.
 
 - **Severity:** medium
 - **Location:** `packages/market/src/listing-workflow.ts:9-18`, `packages/market/src/listing-workflow.ts:339`, `packages/market/src/listing-workflow.ts:372`, `packages/market/src/listing.ts:114`

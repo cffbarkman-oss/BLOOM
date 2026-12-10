@@ -25,7 +25,7 @@
 
 ### CLAUDE-server-api-001
 
-**Fix status:** fixed in bark-recon #39.
+**Fix status:** partly fixed in bark-recon #39 (one moderation view per list request instead of a journal replay per message and report); reports are still not de-duplicated or capped per reporter and message revision, open.
 
 **Severity:** high
 
@@ -149,7 +149,7 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-007
 
-**Fix status:** fixed in bark-recon #35.
+**Fix status:** partly fixed in bark-recon #35 (buckets are spent narrowest first, and verified and anonymous callers draw on separate process-wide shares); the default per-IP table is still empty, so anonymous callers still share one bucket per route, open.
 
 **Severity:** medium
 
@@ -169,7 +169,7 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-008
 
-**Fix status:** partly fixed in bark-recon #35 (no-store part); binding orders to the creating key is open (prot-01).
+**Fix status:** partly fixed in bark-recon #35 (no-store part) and #52 (closed order view with a bounded error code); binding orders to the creating key is open (prot-01b-order-principal-binding).
 
 **Severity:** low
 
@@ -202,6 +202,8 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 **Related seeds:** AUD-126 (the key is also printed, `scripts/serve.mjs:95`)
 
 ### CLAUDE-server-api-010
+
+**Fix status:** fixed in bark-recon #26.
 
 **Severity:** low
 
@@ -271,7 +273,7 @@ Failing line: `not ok 2 - a creator-chosen token name cannot take down the whole
 
 ### CLAUDE-server-api-014
 
-**Fix status:** fixed in bark-recon #38.
+**Fix status:** partly fixed in bark-recon #38 (the social handler re-verifies on the host clock after the body arrives); the market admin re-check is inactive because `server.ts` passes no clock to `createMarketHandler`, open.
 
 **Severity:** info
 

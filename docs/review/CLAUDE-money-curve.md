@@ -37,7 +37,7 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 
 ### CLAUDE-money-curve-001: Fee rounding erodes earned creator and beneficiary claims; no carry exists (owner decision 5)
 
-**Fix status:** fixed in bark-recon #19.
+**Fix status:** partly fixed in bark-recon #19 (the frontier-curve engine and the frontier-fees waterfall carry fee fractions across trades; `routePayout`, `splitSurplus` and `splitReferral` carry only when a caller passes a carry); legacy `launch.splitFee` still floors every share and gives the remainder to the protocol as `dust`, open (Q03-fenced fee code: a change needs the owner's sign-off).
 
 - **Severity:** medium
 - **Location:**
@@ -89,7 +89,7 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 
 ### CLAUDE-money-curve-003: `ClaimLedger` lets a bucket's owner be replaced after funds accrue, and accrues into buckets with no owner
 
-**Fix status:** fixed in bark-recon #19.
+**Fix status:** partly fixed in bark-recon #19 (an owner cannot be replaced after funds accrue, and a bucket funded while it had no owner cannot be given one afterwards); `accrue` still accepts funds into a bucket with no owner, and those funds can then never be claimed, against owner pick O5 (9 Dec 2026: no earned fee may be stranded), open.
 
 - **Severity:** medium
 - **Location:** `packages/launch/src/claims.ts:46-51` (`setPolicy`), `:54-59` (`accrue`)
@@ -162,6 +162,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 
 ### CLAUDE-money-curve-008: `ReferralSplit.dust` is the platform's entire remainder, not rounding dust
 
+**Fix status:** partly fixed in bark-recon #19 (the field comment now says the platform keeps it, and each level's fraction below one lamport is returned in `carry`); the platform share and the rounding residue are still one field named `dust`, pinned by the rewards tests, open.
+
 - **Severity:** low
 - **Location:** `packages/rewards/src/referral.ts:71` (field comment), `:86` (`dust: feeLamports - total`)
 - **What is wrong:** The field is documented as "Rounding remainder that stays with the platform". It is the whole fee minus referral payouts, so it includes the platform's intended share. This is the labelling defect AUD-050 describes for `launch.splitFee`, in a second place.
@@ -213,6 +215,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 
 ### CLAUDE-money-curve-012: The frontier profile fence fails open when the variable is unset, and most legacy money calculators have no fence
 
+**Fix status:** partly fixed in bark-recon #20 (an unset profile is refused instead of read as `test`); `routePayout`, `splitSurplus`, `splitReferral`, both cashback functions and `feeAtPeriod` still have no Q03 fence, open.
+
 - **Severity:** low
 - **Location:** `packages/frontier-curve/src/index.ts:7`; `packages/frontier-fees/src/guard.ts:4`; callee `packages/frontier-gates/src/profile.ts:6` (outside the slice); contrast `packages/launch/src/fees.ts:30`
 - **What is wrong:** `parseProfile(undefined)` returns `"test"`. A process started without `BARK_FRONTIER_PROFILE` therefore loads the provisional F1 engine and F3 fee waterfall as if in the test profile. `launch.splitFee` does the opposite and requires the literal value `test`. The other legacy calculators (`routePayout`, `splitSurplus`, `splitReferral`, both cashback functions, `feeAtPeriod`) have no fence at all, although their rounding and basis are the same open Q03 question.
@@ -249,6 +253,8 @@ No finding is critical or high, so no failing test was required. Evidence tests 
 - **Test:** none.
 
 ### CLAUDE-money-curve-015: Test and gate quality observations
+
+**Fix status:** partly fixed in bark-recon #19 (the tests that asserted sells from the completed state now expect the completion latch); the property suite still passes only when every seed throws `infeasible allocation`, the parity corpus is still one parameter family, the `todo` placeholders remain, and the `dust` pins (008) and the `launch.test.ts:96` rounding-dust pin (001) are unchanged, open.
 
 - **Severity:** info
 - **Location:** `scripts/frontier-curve-contract.synthetic.mjs:30-32`; `packages/frontier-curve/test/fixtures/corpus.synthetic.ts`; `packages/curve/test/*.ts` and `packages/quote/test/*.ts` (`todo` entries); tests cited in 001, 002 and 008

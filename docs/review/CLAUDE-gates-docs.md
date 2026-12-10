@@ -49,7 +49,7 @@ error: 'signed transaction was submitted to a mainnet endpoint; RPC calls: getLa
 
 ### CLAUDE-gates-docs-002
 
-**Fix status:** fixed in bark-recon #39.
+**Fix status:** partly fixed in bark-recon #39 (64-element byte arrays on one or many lines, hex keys assigned to key-like names, allowlist kinds for both, and `.gitignore` keypair patterns); 32-element byte arrays and credentials in URL query strings are still not detected, open (proposed in bark-recon #44).
 
 **Severity:** high
 
@@ -57,7 +57,7 @@ error: 'signed transaction was submitted to a mainnet endpoint; RPC calls: getLa
 
 **What is wrong:** The scanner only looks for base58 runs, PEM headers, a few API-key prefixes, seed-word runs and `.env` files. A Solana CLI keypair (a JSON array of 64 bytes) and a hex private key both produce no finding.
 
-**Evidence:** `detectSecret` (in `packages/support`) recognises byte arrays and hex, but the scanner only passes it substrings that already matched its own shapes, so those branches are never reached. `scripts/skip-record.mjs:37` has its own byte-array pattern, so the format is known in this repository. On synthetic values, `scanText` returned 0 findings for a one-line byte array, a multi-line byte array, a `PRIVATE_KEY=` hex assignment and an RPC URL with an `api-key` query parameter. `.gitignore` has no keypair patterns.
+**Evidence:** `detectSecret` (in `packages/support`) recognises byte arrays and hex, but the scanner only passes it substrings that already matched its own shapes, so those branches are never reached. `scripts/skip-record.mjs:37` has its own byte-array pattern, so the format is known in this repository. On synthetic values, `scanText` returned 0 findings for a one-line byte array, a multi-line byte array, a `PRIVATE_KEY` assignment of a hex value and an RPC URL with an `api-key` query parameter. `.gitignore` has no keypair patterns.
 
 **Impact:** A committed keypair or provider key passes the gate that exists to stop it. I searched the tracked tree for 64-element byte arrays and UUID-style `api-key` parameters and found none; that search does not cover history or other formats.
 
@@ -74,6 +74,8 @@ error: 'hex private key assignment produced 0 findings'
 ```
 
 ### CLAUDE-gates-docs-003
+
+**Fix status:** partly fixed in bark-recon #17 (merge, review and ci commits are classified), #46 (self rows and the S85 lookup follow merge commits) and #69 (`check-all` runs every gate after a failure); the trunk-to-main pull request #10 still fails protected-regions with "cannot identify S85 protected-region migration" (CI at `fadd50bd`, 10 Dec 2026), open.
 
 **Severity:** high
 

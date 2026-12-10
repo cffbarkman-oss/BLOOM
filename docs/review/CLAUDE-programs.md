@@ -193,6 +193,8 @@ not ok 1 - a localnet session listens on loopback only
 
 ### CLAUDE-programs-006: A hang-up leaves the validator running, exposed, with its key files on disk
 
+**Fix status:** partly fixed in bark-recon #20 (through 004 the validator runs in its own loopback-only network namespace, so a left-over validator is no longer exposed on the host's interfaces); SIGHUP handling, a process-group kill on a hard exit and a stale-session check in `start()` are open.
+
 **Severity:** low
 
 **Location:** `packages/frontier-localnet/src/harness.localnet.ts:99` and `:100` (only SIGINT and SIGTERM are handled), `:147` (`detached: true`)
