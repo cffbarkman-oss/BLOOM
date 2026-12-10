@@ -101,9 +101,21 @@ export class TelegramBindingStore {
     };
   }
 
-  /** Restores from untrusted stored data, skipping entries that do not validate. */
+  /**
+   * Restores from untrusted stored data, skipping entries that do not validate. A live store is
+   * copied as it is: each of its entries was checked when it arrived (on issue, confirm or restore).
+   */
   static fromJSON(value: unknown, options: TelegramBindingOptions = {}): TelegramBindingStore {
     const store = new TelegramBindingStore(options);
+    // Review of CLAUDE-wallet-authority-006/007: re-checking a live store ran the curve check on every
+    // stored entry, on every write of the file-backed store. Parsed JSON is never an instance.
+    if (value instanceof TelegramBindingStore) {
+      for (const [chat, challenge] of value.pending) store.pending.set(chat, { ...challenge });
+      for (const [chat, expiry] of value.expired) store.expired.set(chat, expiry);
+      for (const [chat, wallet] of value.bound) store.bound.set(chat, wallet);
+      store.prune(store.now());
+      return store;
+    }
     if (typeof value !== "object" || value === null) return store;
     const row = value as { pending?: unknown; bound?: unknown };
     if (Array.isArray(row.bound)) {

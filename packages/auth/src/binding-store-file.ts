@@ -76,7 +76,10 @@ export class FileTelegramBindingStore {
   }
 
   private stage(): TelegramBindingStore {
-    return TelegramBindingStore.fromJSON(this.store.toJSON(), this.options);
+    // A copy of the live store, whose entries were checked on load or issue. A JSON round trip here
+    // re-ran the curve check on every binding and pending challenge on each write, and lost the
+    // lapsed-challenge state, so a late confirm answered "no-challenge" instead of "expired".
+    return TelegramBindingStore.fromJSON(this.store, this.options);
   }
 
   private publish(candidate: TelegramBindingStore): void {

@@ -75,6 +75,11 @@ test("a binding and a pending challenge survive a JSON round trip", () => {
   assert.equal(restored.walletFor("chat-1"), wallet);
   assert.equal(restored.walletFor("chat-2"), null);
   assert.equal(typeof restored.toJSON().pending[0]?.challenge.nonce, "string");
+  // A live store is copied as it is (its entries were checked on arrival), independently of it.
+  const copy = TelegramBindingStore.fromJSON(store, { now: () => clock });
+  assert.deepEqual(copy.toJSON(), store.toJSON());
+  assert.equal(copy.unbind("chat-1"), true);
+  assert.equal(store.walletFor("chat-1"), wallet);
 });
 
 test("corrupt stored entries are skipped rather than trusted", () => {
