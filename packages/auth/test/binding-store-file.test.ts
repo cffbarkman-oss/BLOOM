@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateKeyPairSync, sign } from "node:crypto";
@@ -33,15 +33,32 @@ test("a binding is written to disk and read back by a new instance", () => {
   assert.equal(store.confirm("chat-1", signature).ok, true);
   const reloaded = new FileTelegramBindingStore(path, { now: () => 1_700_000_000 });
   assert.equal(reloaded.walletFor("chat-1"), wallet);
+  // CLAUDE-wallet-authority-008: written through a fresh random temp name, so a symlink planted at
+  // the old fixed temp path is never followed and never renamed over the binding file.
+  const victim = join(dir, "unrelated.txt");
+  writeFileSync(victim, "untouched");
+  symlinkSync(victim, path + ".tmp");
+  assert.equal(reloaded.unbind("chat-1"), true);
+  assert.equal(readFileSync(victim, "utf8"), "untouched");
+  assert.equal(lstatSync(path).isFile(), true);
+  assert.deepEqual(readdirSync(dir).sort(), ["bindings.json", "bindings.json.tmp", "unrelated.txt"]);
+  assert.equal(new FileTelegramBindingStore(path, { now: () => 1_700_000_000 }).walletFor("chat-1"), null);
 });
 
-test("a corrupt file is treated as empty and a later write repairs it", () => {
+test("a corrupt file refuses startup and is left for the operator", () => {
   const dir = mkdtempSync(join(tmpdir(), "bark-bind-"));
   const path = join(dir, "bindings.json");
   writeFileSync(path, "{not json");
-  const store = new FileTelegramBindingStore(path, { now: () => 1, nonce: () => "abcdefghijklmnop" });
-  assert.equal(store.walletFor("chat-1"), null);
-  assert.ok(store.issue("chat-1", wallet).challenge !== null);
-  const reloaded = new FileTelegramBindingStore(path, { now: () => 1 });
-  assert.equal(reloaded.toJSON().pending.length, 1);
+  // CLAUDE-wallet-authority-008: never read as an empty store, which the next write would persist.
+  assert.throws(() => new FileTelegramBindingStore(path, { now: () => 1, nonce: () => "abcdefghijklmnop" }), /corrupt/);
+  assert.equal(readFileSync(path, "utf8"), "{not json");
+  for (const foreign of ["null", "[]", "{}", "{\"bound\":[],\"pending\":{}}"]) {
+    writeFileSync(path, foreign);
+    assert.throws(() => new FileTelegramBindingStore(path, { now: () => 1 }), /corrupt/);
+  }
+  // A torn write of a real file (a crash or a partial restore) is refused, not emptied.
+  writeFileSync(path, JSON.stringify({ pending: [], bound: [{ chatId: "chat-1", wallet }] }).slice(0, 40));
+  assert.throws(() => new FileTelegramBindingStore(path, { now: () => 1 }), /corrupt/);
+  writeFileSync(path, JSON.stringify({ pending: [], bound: [{ chatId: "chat-1", wallet }] }));
+  assert.equal(new FileTelegramBindingStore(path, { now: () => 1 }).walletFor("chat-1"), wallet);
 });

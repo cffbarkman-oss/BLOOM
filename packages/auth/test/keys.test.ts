@@ -27,6 +27,18 @@ test("an unknown key is refused, and a one-character change is still unknown", (
   const tampered = key.slice(0, -1) + (key.endsWith("A") ? "B" : "A");
   const outcome = store.verify(tampered, { now: NOW });
   assert.equal(outcome.ok, false);
+  // CLAUDE-wallet-authority-009: a revoked key answers "unknown", by id or by stored hash.
+  const other = issueKey({ scopes: ["trade"], label: "y", now: NOW });
+  store.add(other.record);
+  assert.equal(store.verify(key, { now: NOW }).ok, true);
+  assert.equal(store.revoke("no-such-key"), false);
+  assert.equal(store.revoke(record.id), true);
+  assert.deepEqual(store.verify(key, { now: NOW }), { ok: false, reason: "unknown" });
+  assert.equal(store.revoke(record.id), false);
+  assert.equal(store.verify(other.key, { now: NOW, requiredScope: "trade" }).ok, true);
+  assert.equal(store.revoke(hashKey(other.key)), true);
+  assert.deepEqual(store.verify(other.key, { now: NOW }), { ok: false, reason: "unknown" });
+  assert.equal(store.size(), 0);
 });
 
 test("an expired key is expired, not unknown", () => {
@@ -80,4 +92,11 @@ test("AUD-086 validates key metadata and isolates stored scopes", () => {
   record.scopes.push("admin");
   assert.equal(store.verify(key, { now: NOW, requiredScope: "admin" }).ok, false);
   assert.equal(store.verify(key, { now: NaN }).ok, false);
+  // CLAUDE-wallet-authority-009: issueKey refuses what add refuses, so no unusable key is handed out.
+  assert.throws(() => issueKey({ scopes: ["root" as "read"], label: "x", now: NOW }), /metadata/);
+  assert.throws(() => issueKey({ scopes: ["read"], label: "x", now: NOW, expiresAt: NOW - 5 }), /metadata/);
+  assert.throws(() => issueKey({ scopes: ["read"], label: "x", now: NOW, expiresAt: NOW }), /metadata/);
+  assert.throws(() => issueKey({ scopes: ["read"], label: "x", now: -1 }), /metadata/);
+  assert.throws(() => issueKey({ scopes: ["read"], label: "x", now: 1.5 }), /metadata/);
+  assert.doesNotThrow(() => new KeyStore([issueKey({ scopes: ["admin"], label: "x", now: NOW, expiresAt: NOW + 1 }).record]));
 });
