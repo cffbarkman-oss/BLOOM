@@ -112,6 +112,12 @@ test("a captured PumpSwap buy decodes as a buy", async (t) => {
     assert.equal(trade.side, "sell");
     assert.equal(trade.baseSize, buyEvent.quoteAmountIn);
     assert.equal(trade.quoteSize, buyEvent.baseAmountOut);
+    // rev11-002 / research-03 F1: priced in SOL per token, not token per SOL
+    assert.equal(trade.price, Number(buyEvent.baseAmountOut) / Number(buyEvent.quoteAmountIn));
+    // the reciprocal of what the pool-side reading would have reported
+    const natural = decodeBuy(options).trades[0]!;
+    assert.equal(natural.side, "buy");
+    assert.ok(Math.abs(trade.price * natural.price - 1) < 1e-12);
   });
 });
 
@@ -130,6 +136,12 @@ test("an unknown pool is counted, never guessed into a trade", async (t) => {
       { baseMint: MINT, quoteMint: "" },
       { baseMint: MINT, quoteMint: MINT },
       { baseMint: 7, quoteMint: WSOL },
+      // SOL-base answers that are not two distinct, exact mints. A padded wrapped-SOL mint is not
+      // recognised as money, so reading it would take the SOL side for the token: an inverted trade.
+      { baseMint: WSOL },
+      { baseMint: WSOL, quoteMint: WSOL },
+      { baseMint: " " + WSOL, quoteMint: MINT },
+      { baseMint: WSOL + "\n", quoteMint: MINT },
     ];
     for (const answer of answers) {
       const result = decodeSell({ mintsForPool: () => answer as ReturnType<DecodePumpswapOptions["mintsForPool"]> });
