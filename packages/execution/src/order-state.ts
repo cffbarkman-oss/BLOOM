@@ -29,7 +29,6 @@ export type OrderState =
   | "signed"
   | "submitted"
   | "unknown-pending-reconciliation"
-  | "outcome-unknown"
   | "reconciled-absent"
   | "pending"
   | "landed"
@@ -112,16 +111,12 @@ export function isTerminal(state: OrderState): boolean {
 const UNKNOWN_MESSAGE = "Outcome unknown. Don't retry.";
 const ABSENCE_MESSAGE = "Finalized reconciliation found no execution.";
 
-// Preserve the file store's versioned vocabulary. Older readers see a held
-// order or a terminal rejection. New readers also see the reconciled reason.
+// Preserve the file store's versioned vocabulary. Older readers see a terminal
+// rejection. New readers also see the reconciled reason. Every held order keeps
+// one name, unknown-pending-reconciliation, whatever its note says.
 function present(record: OrderRecord): OrderRecord {
   const view = structuredClone(record);
   for (const step of view.history) {
-    if (step.state === "unknown-pending-reconciliation" &&
-        (step.note === UNKNOWN_MESSAGE || step.note === "awaiting reconciliation")) {
-      step.state = "outcome-unknown";
-      step.note = UNKNOWN_MESSAGE;
-    }
     if (step.state === "rejected" && step.note === ABSENCE_MESSAGE && record.absence) step.state = "reconciled-absent";
   }
   view.state = view.history.at(-1)!.state;

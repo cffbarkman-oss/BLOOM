@@ -70,7 +70,7 @@ test("profile allow-list and deterministic Unicode mutation property", async t =
         `import {requireCluster} from "${moduleName}/cluster";
          await requireCluster({getGenesisHash:async()=>"${hash}"},"${target}","${local}" || undefined)`),
       `import {generateTestSigner} from "${moduleName}/keys"; generateTestSigner()`,
-      `import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("ASSUME-Q01-CONFIG-A")`,
+      `import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("DECISION-Q01-CURVE-R")`,
       `import {flagEnabled} from "${moduleName}/flags"; flagEnabled("F01")`,
     ];
     for (const script of scripts) {
@@ -170,7 +170,7 @@ test("owner decisions deny and registered assumptions carry their scope", async 
             try { if (requireAssumption(id).status !== "assumed") process.exit(4); }
             catch (error) { process.exit(error.name === "OwnerDecisionPending" ? 3 : 5); }
           }
-          try { requireDecision("Q03"); process.exit(6); } catch (error) { if (error.name !== "OwnerDecisionPending") process.exit(7); }`);
+          try { requireDecision("Q03"); process.exit(6); } catch (error) { if (error.name !== "OwnerDecisionPending") process.exit(7); }`, { BARK_FRONTIER_PROFILE: "test" });
         const report = spawnSync(process.execPath, [join(scratch, "scripts/frontier/blocking-questions.mjs"), "--write"], { encoding: "utf8" });
         const text = report.status === 0 ? readFileSync(join(scratch, "docs/frontier/BLOCKING-QUESTIONS.md"), "utf8") : "";
         return { assumptions: assumptions.status, report: report.status, text };

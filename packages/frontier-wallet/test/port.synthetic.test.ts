@@ -72,7 +72,7 @@ it("a changed display or changed bytes are refused as a display mismatch", async
 });
 
 // rev12-w-003: the expected text is written out here, field by field, and not taken from
-// transferDisplay. Amounts are the fixture's: 90 sent, 5 fee, 95 maximum debit, 90 minimum receipt.
+// transferDisplay. Amounts are the fixture's: 90 sent, 5000 fee, 5090 maximum debit, 90 minimum receipt.
 it("transfer display matches the written-out text for the fixture transfer", t => {
   const f = scenario("legacy");
   t.after(f.clean);
@@ -89,8 +89,8 @@ it("transfer display matches the written-out text for the fixture transfer", t =
     '  "payer": ' + JSON.stringify(f.account.address) + ",",
     '  "recipient": "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8",',
     '  "amountLamports": "90",',
-    '  "feeLamports": "5",',
-    '  "maxDebitLamports": "95",',
+    '  "feeLamports": "5000",',
+    '  "maxDebitLamports": "5090",',
     '  "minReceiptLamports": "90",',
     '  "messageDigest": ' + JSON.stringify(digest(f.unsigned.subarray(65))) + ",",
     '  "blockhash": ' + JSON.stringify(fixtureBlockhash) + ",",

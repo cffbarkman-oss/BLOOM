@@ -59,12 +59,12 @@ test("AUD-006: null lookups across the height deadline keep polling", () => {
   reconciler.markSubmitted("req-1", 1_200);
 
   const pending = reconciler.applyChainStatus("req-1", null, 19n, 1_300);
-  assert.equal(pending.state, "outcome-unknown");
+  assert.equal(pending.state, "unknown-pending-reconciliation");
   assert.equal(pending.history.at(-1)?.note, "Outcome unknown. Don't retry.");
   assert.equal(isTerminal(pending.state), false);
 
   const unknown = reconciler.applyChainStatus("req-1", null, 21n, 1_400);
-  assert.equal(unknown.state, "outcome-unknown");
+  assert.equal(unknown.state, "unknown-pending-reconciliation");
   assert.equal(unknown.replaceable, false);
   assert.deepEqual(reconciler.inFlight(), [unknown]);
   assert.equal(reconciler.applyChainStatus("req-1", undefined, 22n).replaceable, false);
@@ -375,7 +375,7 @@ describe("synthetic order recovery in the test profile", () => {
     const open = () => new OrderReconciler({ persister: new FileOrderStore(path) });
     unknownOrder(open());
     const r = open();
-    assert.equal(r.inFlight()[0]?.state, "outcome-unknown");
+    assert.equal(r.inFlight()[0]?.state, "unknown-pending-reconciliation");
     r.reconcileAbsence("r", proof);
     const restored = open();
     const expires = Date.now() + 60_000;
