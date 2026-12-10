@@ -65,6 +65,8 @@ test("a binding is written to disk and read back by a new instance", () => {
   assert.deepEqual([saved.bound.length, saved.pending.length], [1500, 3]);
   const lapsed = large.issue("late", wallet).challenge!;
   clock += 61;
+  // A write between the expiry and the confirm: the staged copy must carry the lapsed entry over.
+  assert.ok(large.issue("other", wallet).challenge !== null);
   const lateSignature = sign(null, Buffer.from(bindingMessage(lapsed), "utf8"), pair.privateKey).toString("base64");
   assert.deepEqual(large.confirm("late", lateSignature), { ok: false, reason: "expired" });
 });

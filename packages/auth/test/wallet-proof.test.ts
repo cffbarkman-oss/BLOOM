@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign } from "node:crypto";
 import { test } from "node:test";
 import { bindingMessage, createBindingChallenge, isWalletAddress, verifyBindingProof } from "../src/wallet-proof.js";
 
@@ -65,6 +65,28 @@ test("a malformed signature is refused, and challenge creation validates its inp
   }
   // A small-order point with its top byte made high is not on the curve at all (y >= p).
   assert.equal(isWalletAddress(walletFromPublicKey(Buffer.from("ee" + "ff".repeat(30) + "7f", "hex"))), false);
+  // An address off the curve with y < p, as a program-derived address is: y = 2 has no matching x.
+  assert.equal(isWalletAddress(walletFromPublicKey(Buffer.from("02" + "00".repeat(31), "hex"))), false);
+
+  // The keyless candidates above fail Node's verify for a real wallet whether or not R is checked.
+  // The holder of a key can choose R = identity: S = h * a mod L then satisfies the verification
+  // equation, so only the refusal of a small-order R rejects it. Fixed test seed, scalars little-endian.
+  const seed = Buffer.alloc(32, 7);
+  const fixed = createPrivateKey({ key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), seed]), format: "der", type: "pkcs8" });
+  const fixedPublic = Buffer.from(createPublicKey(fixed).export({ format: "der", type: "spki" })).subarray(12);
+  const fixedChallenge = createBindingChallenge(walletFromPublicKey(fixedPublic), { nonce: "abcdefghijklmnop", now: 1_700_000_000 });
+  const fixedMessage = Buffer.from(bindingMessage(fixedChallenge), "utf8");
+  assert.deepEqual(verifyBindingProof(fixedChallenge, sign(null, fixedMessage, fixed).toString("base64"), 1_700_000_001), { ok: true });
+  const ORDER = 2n ** 252n + 27742317777372353535851937790883648493n;
+  const fromLe = (bytes: Uint8Array): bigint => BigInt("0x" + Buffer.from(bytes).reverse().toString("hex"));
+  const toLe = (value: bigint): Buffer => Buffer.from(value.toString(16).padStart(64, "0"), "hex").reverse();
+  const clamped = Buffer.from(createHash("sha512").update(seed).digest().subarray(0, 32));
+  clamped[0] = (clamped[0] as number) & 248;
+  clamped[31] = ((clamped[31] as number) & 127) | 64;
+  const identity = Buffer.from("01" + "00".repeat(31), "hex");
+  const h = fromLe(createHash("sha512").update(identity).update(fixedPublic).update(fixedMessage).digest()) % ORDER;
+  const chosenR = Buffer.concat([identity, toLe((h * fromLe(clamped)) % ORDER)]).toString("base64");
+  assert.deepEqual(verifyBindingProof(fixedChallenge, chosenR, 1_700_000_001), { ok: false, reason: "bad-signature" });
 
   // CLAUDE-wallet-authority-007: over-long chat input is refused before decoding, in bounded time.
   const started = process.hrtime.bigint();
