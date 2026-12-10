@@ -29,7 +29,7 @@ if (!locator) {
   async function signaturesAt(slot) {
     assert(Number.isSafeInteger(slot) && slot > 0);
     const block = await rpc("getBlock", [slot, { commitment: "finalized", transactionDetails: "signatures",
-      maxSupportedTransactionVersion: 0, rewards: false }]);
+      maxSupportedTransactionVersion: 1, rewards: false }]);
     assert(Array.isArray(block.signatures));
     return block.signatures;
   }
@@ -42,7 +42,10 @@ if (!locator) {
   const env = { BARK_CAPTURE_ENABLED: "1", BARK_RPC_URL: endpoint };
   const { fixture, status, observations } = await captureTransactionEvidence({ cluster: "devnet", programId, signature }, { env });
   assert.equal(status, "succeeded");
-  const raw = await rpc("getTransaction", [signature, { encoding: "json", commitment: "finalized", maxSupportedTransactionVersion: 0 }]);
+  const raw = await rpc("getTransaction", [signature, { encoding: "json", commitment: "finalized", maxSupportedTransactionVersion: 1 }]);
+  // The key resolution below (static keys plus loadedAddresses) is the legacy/v0 layout.
+  // capture-tx already refuses v1; refuse any other format here too rather than mis-read it.
+  assert(raw.version === undefined || raw.version === "legacy" || raw.version === 0, "Unsupported transaction version");
   assert.equal(raw.transaction.signatures[0], signature);
   assert.equal(String(raw.slot), fixture.slot);
   assert.equal(raw.meta.err, null);
