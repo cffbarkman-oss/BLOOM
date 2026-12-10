@@ -132,10 +132,12 @@ function upload(name, path, automatic) {
   };
 }
 
-function automaticJob(steps) {
+/** ci-04 (owner decision on #69, 9 Dec 2026): every gate runs after a red one,
+ * so the `gates` job gets 60 minutes; the other automatic jobs keep 30. */
+function automaticJob(steps, timeout = 30) {
   return {
     "runs-on": [...runnerLabels],
-    "timeout-minutes": 30,
+    "timeout-minutes": timeout,
     strategy: { "fail-fast": false, matrix: { node: [22, 24] } },
     steps: [...setup("${{ matrix.node }}"), ...steps],
   };
@@ -158,7 +160,7 @@ function expectedAutomatic() {
         upload("status-node-${{ matrix.node }}", "docs/frontier/STATUS.md", true),
         upload("open-node-${{ matrix.node }}", "docs/audit/OPEN.md", true),
         upload("gate-summary-node-${{ matrix.node }}", "dist/gate-summary.json", true),
-      ]),
+      ], 60),
     },
   };
 }
