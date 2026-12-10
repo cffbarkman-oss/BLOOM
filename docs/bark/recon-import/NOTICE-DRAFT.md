@@ -8,7 +8,8 @@
 | Read at | BLOOM `main` `2ec567a4`; bark-recon `97d64975` (local remote-tracking ref, read only) |
 | Goes with | [LEGAL-BRIEF.md](LEGAL-BRIEF.md), questions Q1, Q7, Q10 and Q12 |
 | Q8 and Q9 entries revised | 9 Dec 2026, queue item `legal-01c-notice-draft` (owner 9 Dec late Q1: merges before the legal pack is sent). The pump.fun entry and the four `public-docs/` entries now follow LEGAL-BRIEF.md Q8 and Q9 rows 4–7 as merged from BLOOM #93 (`b5d44c6d`). Evidence: [LICENCE-EVIDENCE.md](LICENCE-EVIDENCE.md) §1 rows D–H, §3 and §5 (read 9 Dec 2026). Re-checked for this revision on 9 Dec 2026 at 18:53 UTC (public `curl`, no keys): the Wayback snapshot returns HTTP 200, the `lalalune/pumpfun-source` repository API returns HTTP 404, and `resources/license.mdx` at docs-v1 `36823847` still states CC-BY-4.0 (:49) and the attribution request (:57-59). All other entries are unchanged. |
-| Owner basis | 8 Dec I6: recon's root `LICENSE`, `README.md` and `package.json` stay unchanged, so any scope statement has to go in an added file. 9 Dec O7: retained material is listed by path and licence. A separate `NOTICE` as the form of that statement is **new: needs Charlie** (LEGAL-BRIEF.md Part B, C1). |
+| Root licence revised | 10 Dec 2026, queue item `legal-03-pack-licence-openfour-regions`, for owner decisions t189-6 and Q26 A (live `/home/bark/bark-context/DECISIONS.md`, read 10 Dec 2026; see LEGAL-BRIEF.md, header and Q1). Changed: the first two lines and the scope section of the proposed wording, this header and the notes at the end. They now say that Bark's own work is all rights reserved and that each retained third-party item keeps its own licence. Unchanged: every third-party entry, the Q9 groups of `public-docs/` and the CC-BY-4.0 attribution placeholder. |
+| Owner basis | 8 Dec I6: recon's root `LICENSE`, `README.md` and `package.json` are taken in the import. 10 Dec t189-6 replaces I6 for the root `LICENSE`, which reads exactly "Copyright (c) 2026 Bark. All rights reserved.", so a scope statement cannot go into it. 10 Dec Q26 A: every package manifest Bark owns says `"license": "UNLICENSED"` and `"private": true`, and recon's README licence line and `docs/licences.md` follow. 9 Dec O7: retained material is listed by path and licence. A separate `NOTICE` as the form of the scope statement is **new: needs Charlie** (LEGAL-BRIEF.md Part B, C1). |
 | Review kind | Same-model (Claude) review only. Not an audit, not legal advice. Nothing here is cleared for real funds. |
 
 ## How it would be used
@@ -23,19 +24,24 @@ Lines marked `[LEGAL: ...]` are placeholders for legal to fill in or approve. Up
 
 ```text
 Bark
-Copyright (c) 2026 Bark
+Copyright (c) 2026 Bark. All rights reserved.
 
-SCOPE OF THE MIT LICENCE
+SCOPE OF THE LICENSE FILE
 
-The MIT licence in the LICENSE file at the root of this repository applies
-only to original work by Bark. It does not apply to the third-party
-material listed below. Each listed item stays under its own licence, as
-retained next to it or as stated here. Nothing in this repository grants
-any licence to third-party material beyond what its own licence grants.
+The LICENSE file at the root of this repository reads "Copyright (c) 2026
+Bark. All rights reserved." It applies only to original work by Bark. Bark's
+own work is not licensed to anyone, and all rights in it are reserved. The
+package manifests that Bark owns say the same: "license": "UNLICENSED" and
+"private": true. The LICENSE file does not apply to the third-party
+material listed below. Each listed item stays under its own
+licence, as retained next to it or as stated here. Nothing in this
+repository grants any licence to third-party material beyond what its own
+licence grants.
+[LEGAL: approve or replace this paragraph; see LEGAL-BRIEF.md Q1.]
 
 Some listed items are kept only as research evidence. They are not part of
-any Bark product, they are not built, linked or run, and Bark does not
-distribute them under the MIT licence or sublicense them.
+any Bark product, they are not built, linked or run, and Bark grants no
+licence or sublicence for them.
 [LEGAL: approve or replace this paragraph.]
 
 Where a licence below is marked "unknown", Bark has not verified the
@@ -234,7 +240,7 @@ typescript 5.9.3      Apache-2.0 (development only, phase-a/)
 
 ## Notes for the later item that adds the file
 
-- The wording keeps recon's `LICENSE`, `README.md` and `package.json` byte-for-byte unchanged (I6). recon `README.md:295` ("MIT licensed. Built to be absorbed into Bark and then abandoned.") stays as it is. Whether to qualify it later is a normal follow-up after the import (`IMPORT-PLAN.md:420`).
+- Revised 10 Dec 2026. The root `LICENSE` text is fixed by t189-6 (bark-recon pull request #78, `lic-01`). Under Q26 A, `lic-02` sets every own manifest to `"license": "UNLICENSED"` and `"private": true` and brings recon's README licence line and `docs/licences.md` in line, before the import. The `NOTICE` must not contradict those files; the item that adds it checks them against the approved wording.
 - Every path listed must match the "retained, not shipped" register (O7), so the gate and the `NOTICE` cannot drift apart. How to keep them in step is for the item that builds the register.
 - Do not quote licence texts in the `NOTICE`. Point to the retained texts, which are hash-pinned (for example `phase-a/launchpad/research/CAPSULE-SHA256.json`).
 
