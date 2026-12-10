@@ -173,9 +173,9 @@ contracts. Its output is one `VenueAuthorityStatus` per venue and chain
   quote or a preview returns `unavailable` with reason `venue-paused` (the read
   adapters spec's closed reason set), and `previewReceipt` returns
   `executable: false` with the blocker `venue-paused`.
-- While the venue is `observed` but a token's creator id or the token itself
-  is halted, or has a failed halt read (`scopedHalts`, sections 4.1 and 7.4),
-  the same holds for that token's quotes and previews.
+- While the venue is `observed` but a token's creator id, its quote asset or
+  the token itself is halted, or has a failed halt read (`scopedHalts`,
+  sections 4.1 and 7.4), the same holds for that token's quotes and previews.
 - While a token is graduating (`graduatingTokens`, sections 7.4 and 8.1; L7),
   the same holds for that token on both paths: no curve quote, and no quote,
   routing or preview through the pair it will graduate to.
@@ -235,8 +235,9 @@ contracts. Its output is one `VenueAuthorityStatus` per venue and chain
 - **Log reads and empty answers (L1:
   `reports/2026-12-09/res-evm-free-log-sources.md` sections A1, A2, C and
   D).** The watcher's primary signal is a state read at a finalized block.
-  Logs are secondary: no rule here relies on a log, or on a missing log, to
-  show that nothing changed. The reason is L1. Several
+  Logs are secondary: no rule here takes an empty or a missing log answer to
+  show that nothing changed, and a delivered log is used only to explain a
+  change that a state read has already shown. The reason is L1. Several
   free endpoints answer `eth_getLogs` beyond their history window with an
   empty list instead of an error: PublicNode BSC past about 336k blocks (about
   42 h), FastNode, and on Base Daybreak, BaseAzul and DegenProtocol (sections
@@ -264,10 +265,13 @@ contracts. Its output is one `VenueAuthorityStatus` per venue and chain
   - Logs are secondary to finalized state reads. In this spec state reads
     are the trigger, and a log only explains a change they show (today the
     P-8 decode). A later item may let a delivered log add a pause (the role
-    events of section 8.1). No log, and no missing log, ever removes one: a
-    `[]` never clears a pause,
+    events of section 8.1). No empty or missing log answer ever removes one:
+    a `[]` never clears a pause,
     confirms a baseline, resolves a provisional pause or makes a P-8 step a
-    flag.
+    flag. A delivered log helps remove a pause in one case only: a
+    provisional pause that a Safe nonce change alone caused resolves when
+    the decoded steps of that change all class as `flag` (sections 4.3 and
+    4.6).
   - A host without log bounds is never sent `eth_getLogs`.
 - **Bounded batches (probe review R3).** JSON-RPC batching is allowed only
   within the per-endpoint bounds of section 5.3: at most `maxBatchSize` calls
@@ -307,10 +311,13 @@ contracts. Its output is one `VenueAuthorityStatus` per venue and chain
     without backoff (FM7). If that fails too, it does not keep retrying the
     old block: it pins a newer finalized block and restarts the whole sweep
     there, so one sweep still reads one block. After `maxSweepRestarts`
-    restarts (default 3) the sweep is incomplete (section 5.4). An
-    early-warning sweep makes no retry by number, because the number of a
-    block that is not final can name another block after a reorg: it
-    resolves a new head and restarts there, within the same bound.
+    restarts (default 3) the sweep is incomplete (section 5.4). The retry
+    by number is made only for a block that is final. An early-warning sweep
+    makes no retry by number, because the number of a block that is not
+    final can name another block after a reorg: it resolves a new head and
+    restarts there, within the same bound. A quote-time check whose block is
+    not final (a `safe` block on Base) makes no retry by number either: the
+    check is incomplete and the quote is refused.
   - A read at a block older than the host's verified window, or one that
     fails as above, makes the sweep incomplete. It is never a match, and it
     never clears a pause, confirms a baseline or resolves a provisional pause.
@@ -330,7 +337,7 @@ contracts. Its output is one `VenueAuthorityStatus` per venue and chain
   then pinned by that block's hash, as above. An early-warning sweep can
   pause but never clear a pause or confirm a baseline. The block forms these
   rules need (the `latest` tag for that one call, and a block number for the
-  one retry of a finalized or quote-time read) are not in the read adapters
+  one retry of a read at a final block) are not in the read adapters
   spec's `BlockSelector`; this spec declares them as a watcher-local
   extension (section 7.0). At the type level a watch read's block is a block
   hash; the by-number retry is its own explicit form, and no tag can be
@@ -492,7 +499,8 @@ Rules:
   read can set one, never clear it.
 - **A halt clears only at or after the block that showed it (the fix5
   round-1 review).** Each halt, and each failed halt read, keeps the block of
-  the latest read that showed it (`seenAt`, section 7.4); a later read that
+  the latest read that showed it (`seenAt` for a scoped halt, `haltSeenAt`
+  for the venue scope, section 7.4); a later read that
   shows it again moves `seenAt` forward. A finalized sweep's direct read
   clears the halt, or the failed read's `rpc-error`, only when that sweep's
   block number is at or above `seenAt`'s. A finalized read at an earlier
@@ -643,7 +651,10 @@ does not hold: a fresh read that shows no halt never overrides a halt, or a
 failed halt read, that the status already holds for that scope. The quote is
 refused until a finalized sweep clears it under the block-order rule of
 section 4.1, because the quote's block can be older than the block that
-showed the halt (the fix5 round-1 review).
+showed the halt (the fix5 round-1 review). The same holds for a lifecycle
+state: a token that the status holds as graduating gets no quote, whatever
+the check's own lifecycle reads show, until a finalized sweep ends that
+state (section 8.1).
 
 If the quote block is already finalized, a mismatch latches at once (for the
 P-8 nonce item, once section 4.6 has classed the step, and only if a step is
@@ -663,9 +674,9 @@ routing and executable previews for Four.meme curve tokens, and, for an
 `authority` pause, their display reads too (section 4.8). Tokens that have
 already graduated trade on their PancakeSwap v2 pair under that venue's own
 status (probe section 4). A token that is graduating is on neither path
-until a finalized read shows it graduated (section 8.1, L7). That read is a
-per-token read of Four.meme, so while Four.meme is paused it moves no token
-to the pair's path. A pause on a shared
+until a finalized sweep shows it graduated (section 8.1, L7). Its reads are
+per-token reads of Four.meme, so while Four.meme is paused they move no
+token to the pair's path. A pause on a shared
 dependency (for example a pinned
 Permit2 or a wrapped native token, if a baseline lists them) pauses every
 venue whose baseline lists that dependency. Four.meme classic and OpenFour
@@ -964,14 +975,17 @@ banner.
 Rules:
 
 - **The kind is fixed per item in the baseline** (`pauseKind`, section 7.1),
-  like the class. There are two exceptions, and both can only make a change
-  `authority`, never make an `authority` item `upgrade`. The Safe nonce item
+  like the class. There are two exceptions. The Safe nonce item
   of P-8: its own
-  kind is `authority`, section 4.6 derives the kind of each step, and the
+  kind is `authority`, but a change of it does not pause with that kind by
+  itself. Section 4.6 gives each new step its own kind (`upgrade` for a
+  fully decoded upgrade-only step, `authority` for every other pausing step,
+  none for a `flag` step), and the
   item latches only through its pausing steps (section 4.1). And an
   upgrade-surface item of a proxy owned by a P-8 Safe, or a beacon slot that
   goes from zero to non-zero: the two rules after "Authority wins" decide
-  whether a change of it keeps the item's `upgrade` kind. A
+  whether a change of it keeps the item's `upgrade` kind. This second
+  exception can only make a change `authority`, never the reverse. A
   baseline may raise an item from `upgrade` to `authority` with a reason. It
   never lowers one from `authority` to `upgrade`: that would change this
   spec's reading of D1, so it needs a reviewed change of this spec, not a
@@ -1173,7 +1187,7 @@ PR. Proposed defaults, to be confirmed by the implementing item's review:
 | `maxBatchSize` (per host) | 10 | 10 | Calls per JSON-RPC batch. The official BSC endpoint refused 44 and passed 10 (probe review R3). |
 | `minBatchSpacingMs` (per host) | 1,100 | 1,100 | Minimum time between two batches to one host (probe review R3). |
 | `stateWindowSeconds` (per host) | measured per host; the official endpoint kept a pinned block's state for only about one minute (probe review 2 RV3) | measured per host; must reach the `finalized` block (about 20 minutes behind the head) for the host to serve finalized sweeps | Oldest block age, from its timestamp, whose state the host serves. Measured with a canary read by the implementing item and by each baseline PR (section 3.1). |
-| `logs` (per host; absent means the host is never sent `eth_getLogs`) | measured per log host; PublicNode BSC accepted a range of 10,000 blocks, served about 336k blocks and answered `[]` beyond (L1; `reports/2026-12-09/res-evm-free-log-sources.md` section A1) | measured per log host; PublicNode Base served at least 12M blocks and failed with a 403 beyond (the same report, section A2) | Verified log window in blocks behind the head, largest accepted block range, and the canary filter run before any `[]` is used (section 3.1). Set by the item that qualifies the log source and re-measured by each baseline PR. |
+| `logs` (per host; absent means the host is never sent `eth_getLogs`) | measured per log host; PublicNode BSC accepted a range of 10,000 blocks, served about 336k blocks and answered `[]` beyond (L1; `reports/2026-12-09/res-evm-free-log-sources.md` section A1) | measured per log host; PublicNode Base answered correctly to at least 12M blocks back and failed with a 403 at 15M (the same report, section A2; between the two it is unmeasured) | Verified log window in blocks behind the head, largest accepted block range, and the canary filter run before any `[]` is used (section 3.1). Set by the item that qualifies the log source and re-measured by each baseline PR. |
 | `terms` (per host) | `legal-confirmed` with the legal answer it rests on, or `research-only` | as for BSC | Section 3.1 (K8, M9, B9; rev-night-61 L5). A baseline with any `research-only` host is a qualification baseline: it runs internally only, and on every user-facing surface the venue is `unknown` (`no-baseline`). |
 
 When either age bound is exceeded, the status is `unavailable` with reason
@@ -1200,6 +1214,12 @@ complete finalized sweep that matches the baseline returns the venue to
   venue is `unknown` (`not-yet-checked`), or stays paused under a saved latch,
   until section 4.6 has re-checked every step since the baseline nonce; it is
   never `observed` before that.
+- Held halts, failed halt reads and graduating tokens are saved with the
+  latch, each with the block that showed it (section 7.4). A restart does
+  not clear them: they still end only under the block-order rule of
+  section 4.1. If that saved state is lost, the watcher starts with none,
+  and the fresh reads of every quote (section 4.4) and the next sweeps set
+  them again.
 
 ### 5.5 User-facing states
 
@@ -1215,7 +1235,7 @@ appear in watcher user text (section 9, test 14).
 | `unavailable` | `venue-program-changed`, pause kind `upgrade` | "unavailable: venue program changed" on every trade surface. Banner on every display read: "upgraded at {time}, under review" | Paused (latched) for quotes, routing and executable previews. Display reads (prices, charts, pool and curve state, trade history) continue at once, each with the banner (D1 of 9 Dec evening, section 4.8). |
 | `unavailable` | `venue-program-changed`, pause kind `authority` | "unavailable: venue program changed" | Paused (latched), display reads included: no prices, charts, pool or curve state or trade history are read or shown; only the paused text and the time of the last observation (D1 of 9 Dec evening, section 4.8). |
 | `unavailable` | `venue-halted` | "unavailable: the venue has halted trading" | No quotes, no routing, no executable preview. Display reads continue, labelled with the status and the time of the last observation. Clears when a finalized sweep's direct read, at a block at or after the block that showed the halt, shows it cleared (section 4.1). For a creator-id, quote-asset or token scope, the same holds for the tokens of that scope only, while the venue stays `observed` (`scopedHalts`, section 7.4). |
-| `unavailable` | `token-graduating` (one token, while the venue stays `observed`) | "unavailable: curve trading has ended; the liquidity pool is not confirmed yet" | For a venue whose tokens move from a curve to a pool (today Four.meme, section 8.1, L7). No curve quote, and no quote, routing or executable preview through any pool, for that token. Its display reads continue, labelled with the status and the block of the last observation. Ends only when a finalized direct read shows the token graduated or, after a reorg, back on the curve (section 8.1); nothing latches. |
+| `unavailable` | `token-graduating` (one token, while the venue stays `observed`) | "unavailable: curve trading has ended; the liquidity pool is not confirmed yet" | For a venue whose tokens move from a curve to a pool (today Four.meme, section 8.1, L7). No curve quote, and no quote, routing or executable preview through any pool, for that token. Its display reads continue, labelled with the status and the block of the last observation. Ends only when a finalized sweep's direct reads show the token graduated or, after a reorg, back on the curve (section 8.1); nothing latches. |
 | `unavailable` | `authority-check-stale` | "unavailable: venue authority check is out of date" | As for `venue-halted`; clears on the next matching complete sweep. |
 | `unavailable` | `finality-stalled` | "unavailable: the network has not finalized recent blocks" | As for `venue-halted`. |
 | `unavailable` | `chain-mismatch`, `mainnet-read-not-enabled`, `rpc-error` | "unavailable: venue authority cannot be checked" | As for `venue-halted`. An `rpc-error` from a failed halt read applies to that read's scope (section 4.1). |
@@ -1304,7 +1324,7 @@ The Safe can also suspend trading in a single TM2 token (`suspendTrading`,
 `res-fourmeme-impl-bytecode` section 2). That is not only an owner power:
 `suspendTrading` is open to OPERATOR or the owner. Today one EOA,
 `0x5c2356f07a88580827a23e88433f857bdfaf5e2a` (written `0x5c2356f0…5e2a`
-elsewhere in this spec), holds OPERATOR on TM1, TM2 and the trade gate, and in
+in most other places), holds OPERATOR on TM1, TM2 and the trade gate, and in
 simulation its `suspendTrading(token, true)` alone made the next buy and the
 next sell of a live curve token revert `Disabled` (probe review 2 RV1 and
 section 2, block 138,421,005). Money 3 (A) states this plainly in its second
@@ -1312,8 +1332,9 @@ sentence: a single venue key can also stop buys and sells. That covers this
 EOA and the deployer EOA `0xe096774fef711a0b28cb7bc9839b892bd5e2f603`
 (written `0xe096774f…f603` elsewhere), which can halt every token of a
 creator id through the halt registry alone (bytecode review R1). Both
-addresses are given in full here once, as the reports give them (the fix5
-round-1 review; L5). The halt
+addresses are given in full here, as the reports give them (the fix5
+round-1 review; L5); section 8.1's operator items repeat the first in full.
+The halt
 emits no event, so the watcher reads the halt state directly (sections 4.1
 and 8.1). The authority line of Money 3 (A), pinned as one line:
 
@@ -1415,8 +1436,8 @@ type HeadTag = "finalized" | "safe" | "latest";          // only for the one eth
                                                           // block: "finalized" for a finalized sweep; "safe" (Base) or
                                                           // "latest" (BSC) for an early-warning sweep (section 4.3)
 type PinnedBlock = { readonly blockHash: Hex };           // the block of every watch read of every sweep; no tag fits here
-type RetryBlock = { readonly blockNumber: bigint };       // section 3.1: the one retry of a failed read, in a finalized or
-                                                          // quote-time sweep only; never in an early-warning sweep
+type RetryBlock = { readonly blockNumber: bigint };       // section 3.1: the one retry of a failed read, only at a final block
+                                                          // (a finalized sweep, or a quote-time check whose block is final)
 
 // The read adapters spec's CallRecord.selector is a 4-byte function selector. Storage and code
 // reads have none, so the watcher records what it read instead.
@@ -1479,7 +1500,8 @@ interface WatchItem {
                                         // unless an upgrade-only step explains it (section 4.8, rev-night-61 L1)
   readonly haltWhen?: "differs" | "zero" | "reverts"; // class "halt" only: halted while the value differs from `expected`
                                           // (default), while it is zero (e.g. AddressSet `size()`, section 8.1), or while
-                                          // the call reverts (the trade gate, section 8.1; any answer then means not halted)
+                                          // the call reverts (the trade gate, section 8.1; an answer that decodes then
+                                          // means not halted, and one that does not decode is a failed read)
   readonly haltScope?: HaltScope;         // class "halt" only, and required there; always read directly by eth_call
                                           // or eth_getStorageAt, never from an event or a log (section 4.1)
   readonly flagWhen?: "differs" | "differs-or-zero"; // class "flag" only: flagged when the value differs from `expected`
@@ -1573,13 +1595,20 @@ interface AuthorityBaseline {
   readonly rebaseline: RebaselineRecord | null;     // section 5.2; required when an upgrade-surface value changed
 }
 
+interface LifecycleRead {              // a per-token read with no expected value; the contract is a pinned contract of the baseline
+  readonly contract: EvmAddress;
+  readonly read: WatchRead;            // "token-call" or "token-slot"
+}
+
 interface TokenLifecycleReads {        // section 8.1 (L7): the direct reads that tell curve, graduating and graduated apart;
                                        // each is named by a reviewed baseline PR, never guessed
-  readonly status: WatchRead | null;   // the per-token status read ("token-call" or "token-slot"); null until it is named:
-                                       // a coverage gap, and no executable preview for the venue's curve tokens
-  readonly liquidityAdded: WatchRead;  // e.g. Helper3 getTokenInfo(token).liquidityAdded
+  readonly status: LifecycleRead | null; // the per-token status read; null until it is named: a coverage gap, and no
+                                       // executable preview for the venue's curve tokens
+  readonly liquidityAdded: LifecycleRead; // e.g. Helper3 getTokenInfo(token).liquidityAdded
   readonly pairFactoryItem: string;    // id of the pinned wiring item that names the pool factory (e.g. Helper3 PANCAKE_FACTORY)
   readonly pairSelector: Hex;          // getPair(address,address); a zero or unread pair is "unavailable", never "no pair"
+  readonly fundedPool: LifecycleRead | null; // the read that shows which pool the graduation funded; null until it is
+                                       // named: then no token is reported "graduated" (section 8.1)
 }
 
 interface RebaselineRecord {           // section 5.2 steps 1 to 4 (L2; D1 of 9 Dec evening)
@@ -1769,6 +1798,10 @@ type VenueAuthorityStatus =
       readonly latched: boolean;       // true only for venue-program-changed confirmed at a finalized block
       readonly changes: readonly ItemChange[];
       readonly lastObserved: BlockRef | null;
+      readonly haltSeenAt: BlockRef | null;   // venue-halted, or rpc-error from a failed venue-scope halt read: the latest
+                                       // direct read that showed it; the block-order rule of section 4.1 applies. Else null
+      readonly scopedHalts: readonly ScopedHalt[];           // kept while the venue is not observed: a venue-level pause
+      readonly graduatingTokens: readonly GraduatingToken[]; // or halt drops neither, and both return with `observed`
       readonly userText: string;       // exactly the section 5.5 text for `reason`
     };
 ```
@@ -1798,13 +1831,14 @@ interface QuoteCheck {                 // section 4.4
                                                // block as TM2 derives it (section 8.1); not observed or not pinned: no quote
   readonly haltReads: readonly HaltRead[];     // fresh only: made in this check, at the quote's block, from a checked host
   readonly lifecycle: Evidence<TokenLifecycle> | null; // null for a venue without a curve; else from direct reads at the
-                                               // quote's block (section 8.1, L7); "graduated" only at a finalized block
+                                               // quote's block (section 8.1, L7); "graduated" only at a finalized block;
+                                               // always "graduating" for a token the status holds as graduating
   readonly graduatedPair: EvmAddress | null;   // only with lifecycle "graduated": the pool the token is handed to, under
                                                // that pool venue's own status and disclosure
   readonly quoteAllowed: boolean;      // true only when the status allows quotes, every halt that applies to the
                                        // token has a fresh read in haltReads that shows no halt, the status holds no
-                                       // halt or failed halt read for any of those scopes (section 4.4), and
-                                       // lifecycle is null or "curve"
+                                       // halt or failed halt read for any of those scopes (section 4.4), the token
+                                       // is not in the status's graduatingTokens, and lifecycle is null or "curve"
 }
 
 interface EvmAuthorityWatcher {
@@ -1980,7 +2014,7 @@ watched value changes.
 | TM1 trading-halt flag (getter or slot pinned from TM1's decoded selectors; if TM1 has none, a coverage gap, never a pass) | halt | W5 (TM1 holds about 199 BNB the Safe can withdraw) |
 | Halt registry `0xbf7b46eb…37ef`: `isHalted(uint256)` (`0x5eefcead`) for each creator id the baseline pins, or its `halt` mapping (slot `0x15f`, keyed by the id); the first baseline PR pins which read and the ids in use | halt (scope: creator id; read directly in every finalized and early-warning sweep and at every quote, section 4.1) | Money 3 (A) of 10 Dec (Charlie's condition); bytecode review R1 (P-11); bytecode review 2 N1, N4 (`halt` emits no event) |
 | TM2 per-token status, for each swept token (getter or slot named by the first baseline PR; until then a coverage gap and no TM2 executable preview) | halt (scope: token; read directly in every sweep, values classified as at quote time, below) | Money 3 (A) of 10 Dec; probe review 2 G4 |
-| Lifecycle reads, for each swept token and at every quote: Helper3 `getTokenInfo(token).liquidityAdded`; the per-token status above; `getPair(token, quote)` on the PancakeSwap factory that Helper3's `PANCAKE_FACTORY` item pins | no expected value: together the three reads give the token's lifecycle state (curve, graduating or graduated), each read directly at the sweep's or the quote's block ("Graduating state", below) | L7 (`reports/2026-12-09/res-evm-free-log-sources.md` section C, and section D) |
+| Lifecycle reads, for each swept token and at every quote: Helper3 `getTokenInfo(token).liquidityAdded`; the per-token status above; `getPair(token, quote)` on the PancakeSwap factory that Helper3's `PANCAKE_FACTORY` item pins; and the funded-pool read, once the first baseline PR names it (until then a coverage gap, and no token is reported graduated) | no expected value: together the reads give the token's lifecycle state (curve, graduating or graduated), each read directly at the sweep's or the quote's block ("Graduating state", below) | L7 (`reports/2026-12-09/res-evm-free-log-sources.md` section C, and section D) |
 | TM2 `_feeRecipient` (TM2 slot `0x161`), `_tradingFeeRate` (TM2 slot `0x164`), `_referralRewardKeeper`, `_referralRewardRate`; TM2 `signer()` (`flagWhen: "differs-or-zero"`; it read zero for about 27 hours, Safe transactions #124 to #127) | flag | probe section 4 re-disclose list, FM6, SN6 |
 | TM1 fee recipient (TM1 slot `0x161` per the bytecode reading, or its getter; owner-only `setFeeRecipient`); TM1 `signer()` (`flagWhen: "differs-or-zero"`; zero since 2026-10-29, so flagged from the first sweep; what a zero signer does to `createToken` is unverified) | flag | W5, SN6 |
 | TM1 trading fee rate (TM1 slot `0x163`, written by `setTradeFeeRate` `0x2730d1f9`; live value 100), TM1 minimum trade fee (TM1 slot `0x164`, written by `0x0d6ebdee`, whose selector equals that of `setMinTradeFee(uint256)`: a signature-database match, not verified source, FM3; the fix4b round-1 review) and TM1 launch fee (TM1 slot `0x162`, `setLaunchFee`), each read with `eth_getStorageAt`. The rate and the minimum are also read at every TM1 quote (below); the launch fee is not an input of a trade quote | flag (re-disclose) | probe review 2 G6 and RV4; `res-fourmeme-impl-bytecode` Q3; bytecode review 2 (writes at TM1 offsets `0xf39`, `0xc83` and `0x14ca`): OPERATOR or owner can set all three with no bound seen, and one key holds OPERATOR today (in simulation `0x5c2356f0…5e2a` set the rate to 200) |
@@ -2021,8 +2055,9 @@ the per-token contracts that TM2 keeps in the mapping at slot `0x16f`, set at
 what they are, who can change them and what their code is are all unread;
 the first baseline PR either pins their code as it pins token templates, or
 keeps this gap listed; rev-night-61 L4);
-and which direct read turns at `TradeStop`, until the first baseline PR shows
-it (the graduating state, below).
+and which direct read turns at `TradeStop`, and which read shows the pool a
+graduation funded, until the first baseline PR shows them (the graduating
+state, below).
 
 **Operator set, a second authority tier (L5:
 `reports/2026-12-09/res-evm-free-log-sources.md` section B, roles row, and
@@ -2204,18 +2239,24 @@ then `LiquidityAdded` 11 to 13 blocks later, about 5 s, in a separate
 transaction. In its example, `TradeStop` is at block 138,091,501 (2026-12-08
 05:33:42 UTC), and GeckoTerminal dated the new PancakeSwap v2 pool 5 s
 later. It found 2 graduations in about 41 h. The event signatures come from
-the fourmeme-docs lite ABI, and the report computed the topics. Between the
-two transactions the curve no longer trades, and the venue has not yet added
-the pool's liquidity. A watcher that knows only "on the curve" and
-"graduated" would quote a curve that has stopped, or route to a pool that is
-not funded. So each Four.meme token has one of three lifecycle states, and
-`graduating` is the one between the two events:
+the fourmeme-docs lite ABI, and the report computed the topics. The event
+names suggest what the gap is: after `TradeStop` the curve no longer trades,
+and until `LiquidityAdded` the venue has not added the pool's liquidity. The
+report observed the two events, not the state between them, so this stays a
+reading until the first baseline PR shows it (below). A watcher that knows
+only "on the curve" and "graduated" would then quote a curve that has
+stopped, or route to a pool that is not funded. So each Four.meme token has
+one of three lifecycle states, and `graduating` is the one between the two
+events:
 
 | Lifecycle state | What the direct reads show, all at one block | Effect |
 | --- | --- | --- |
-| `curve` | `getTokenInfo(token).liquidityAdded` is false, and the per-token status is TRADING (0) or HALT (1) | The curve path, under the halt and status rules above |
-| `graduating` | Everything that is neither `curve` nor `graduated`: the status is ADDING_LIQUIDITY (2); or the status is COMPLETED (3) or `liquidityAdded` is true, while `getPair` returns zero, fails, or was read at a block that is not final; or the reads disagree (for example status TRADING with `liquidityAdded` true) | `unavailable` with reason `token-graduating` (section 5.5). No curve quote. No quote, routing or executable preview through any pair. The token's display reads continue, labelled with the status and the block of the last observation. Nothing latches |
-| `graduated` | At one finalized block: `liquidityAdded` is true; `getPair(token, quote)` returns a non-zero address; and, when the baseline names the status read, the status is COMPLETED (3) | The curve path is closed. The token is handed to that PancakeSwap v2 pair, under PancakeSwap v2's own baseline, status, adapter and disclosure (sections 4.5 and 6.2) |
+| `curve` | `getTokenInfo(token).liquidityAdded` is false, and the per-token status, when the baseline names its read, is TRADING (0) or HALT (1) | The curve path, under the halt and status rules above |
+| `graduating` | Every other case in which `liquidityAdded` was read and the status, when the baseline names its read, was read as a value from 0 to 3: the status is ADDING_LIQUIDITY (2); or the status is COMPLETED (3) or `liquidityAdded` is true, while a condition of the `graduated` row is not met (`getPair` returns zero or fails; the funded-pool read is unnamed, fails or names another pool; or the block is not final); or the two reads disagree (for example status TRADING with `liquidityAdded` true) | `unavailable` with reason `token-graduating` (section 5.5). No curve quote. No quote, routing or executable preview through any pair. The token's display reads continue, labelled with the status and the block of the last observation. Nothing latches |
+| `graduated` | At one finalized block: `liquidityAdded` is true; `getPair(token, quote)` returns a non-zero address; the baseline's funded-pool read shows that the graduation funded that same pair; and, when the baseline names the status read, the status is COMPLETED (3) | The curve path is closed. The token is handed to that PancakeSwap v2 pair, under PancakeSwap v2's own baseline, status, adapter and disclosure (sections 4.5 and 6.2) |
+
+A failed `liquidityAdded` or status read, or a status value outside 0 to 3,
+gives no lifecycle state: it is a failed read ("Leaving", below).
 
 Rules:
 
@@ -2248,38 +2289,66 @@ Rules:
   - A non-zero pair with `liquidityAdded` false is not a graduation. No
     report here says that a pair cannot exist before the curve graduates, so
     the watcher never takes the pair's existence as the signal.
+  - Both together still do not show that this pair is the pool the
+    graduation funded. No report here says who can create a PancakeSwap v2
+    pair for a token, or that every graduation funds the v2 pair: Helper3
+    also names a PancakeSwap v3 factory, and the watch list holds a locker
+    named UniV3LPLocker. With the two reads alone, a token whose
+    graduation funded another pool could be handed to a v2 pair that the
+    venue never funded. So `graduated` also needs the baseline's funded-pool
+    read (`fundedPool`, section 7.2): a direct read, named by the first
+    baseline PR, that shows which pool the token's graduation funded, and it
+    must name the pair that `getPair` returned. No report names that read.
+    Until a baseline names it, no token is reported `graduated`: a token
+    that has left the curve stays `graduating`, which is `unavailable` on
+    every path.
 
-  A quote-time check reports `graduated` only when the quote's block is
-  final. Otherwise the token is `graduating` for that quote.
+  A quote-time check can report `graduated` only for a token that the status
+  does not hold as `graduating`, and only when the quote's block is final.
+  Otherwise the token is `graduating` for that quote.
 - **Leaving.** `graduating` ends in two ways only, each through a finalized
-  direct read at a block at or after the block that showed it: `graduated`
-  (the rule above), or back to `curve` when the reads show the first row
-  again, which is what a reorg of the block that showed `graduating` looks
-  like. An early-warning or quote-time read can set `graduating`, never end
-  it. A failed lifecycle read is never `curve` and never `graduated`: a
+  sweep's direct reads at a block at or after the block that showed it:
+  `graduated` (the rule above), or back to `curve` when the reads show the
+  first row again, which is what a reorg of the block that showed
+  `graduating` looks like. An early-warning or quote-time read can set
+  `graduating`, never end it. A failed `liquidityAdded` or status read, or a
+  status value outside 0 to 3, is never `curve` and never `graduated`: a
   token that is already `graduating` stays so, and any other token is
   `unavailable` (`rpc-error`) for that check, as for a failed halt read
-  (section 4.1).
+  (section 4.1). A failed `getPair` or funded-pool read is in the table:
+  with `liquidityAdded` true or the status COMPLETED, the token is
+  `graduating`.
+- **A held state is not overridden at quote time.** For a token that the
+  status holds as `graduating` (`graduatingTokens`, section 7.4), a
+  quote-time check reports `graduating` whatever its own reads show, and the
+  quote is refused. The quote's block can be older than the block that
+  showed `graduating`, so reads that still show `curve` there prove nothing.
+  This is the rule for a held halt (section 4.4), applied to the lifecycle.
 - **No timer.** The report's 5 s is an observation, not a bound. Nothing
   moves a token out of `graduating` by time. A token whose pool the watcher
   cannot confirm stays `unavailable` with this reason until a reviewed
-  change names its pool read. That includes a token that leaves the curve
-  for a pool other than the PancakeSwap v2 pair: Helper3 also names a
-  PancakeSwap v3 factory, and no report says when it is used.
+  change names its pool read. That includes a token whose graduation funded
+  a pool other than the PancakeSwap v2 pair: the funded-pool read does not
+  name the pair, so the `graduated` row is never met for it.
 - **Unverified, for the first baseline PR.** No report shows which direct
-  read turns at `TradeStop`, or that `liquidityAdded` turns in the
-  transaction that emits `LiquidityAdded`. The first baseline PR shows both,
+  read turns at `TradeStop`, that `liquidityAdded` turns in the transaction
+  that emits `LiquidityAdded`, or which direct read shows the pool that a
+  graduation funded. The first baseline PR shows all three,
   on a recorded graduation read at its two blocks inside a host's state
   window or by a state-override simulation, and names the reads in the
   baseline's `lifecycle` record (section 7.2). If no read turns at
   `TradeStop`, the PR names the read that does or lists the gap, and with
   that gap listed no TM2 curve token gets an executable preview, because a
-  curve could then stop without the watcher seeing it. Until that PR, the
-  rule already in force covers this: no TM2 curve token gets an executable
-  preview while the status read is unnamed.
+  curve could then stop without the watcher seeing it. If it can name no
+  funded-pool read, it lists that gap, and no token is reported
+  `graduated`. Until that PR, two rules already in force cover both gaps:
+  no TM2 curve token gets an executable preview while the status read is
+  unnamed, and no token is reported `graduated` while the funded-pool read
+  is unnamed.
 - **TM1.** TM1 has no named per-token status read (below). For a TM1 token
-  the lifecycle uses `liquidityAdded` and `getPair` only, and `curve` gives
-  no executable preview until a TM1 status read is named.
+  the lifecycle uses `liquidityAdded`, `getPair` and the funded-pool read
+  only, and `curve` gives no executable preview until a TM1 status read is
+  named.
 - **Aggregators are never a source (L7; M9).** The report found that
   GeckoTerminal and DexScreener stop listing the Four.meme curve pool once
   the pair exists, so they show a graduation only as "a new Pancake pool".
@@ -2383,6 +2452,15 @@ the OpenFour baseline PR reads them, each is a coverage gap, and the venue
 stays `unknown` (`no-baseline`) anyway. OpenFour also carries section 8.1's
 trade-gate coverage gap: other OPERATOR holders on the trade gate, and the
 gate's configuration (unread).
+
+The gate's revert path (the fix5 round-1 review). Section 8.1's direct read
+repeats TM2's own call to the gate. How FeeRouter calls the gate is unread,
+so that read does not cover OpenFour. Until the OpenFour baseline PR names a
+direct read of the gate's revert path as FeeRouter makes it, found through
+the published interfaces or by simulation only (rev-night-61 M3), this is a
+coverage gap and no OpenFour token gets an executable preview. Once named,
+it is a `halt` item read like section 8.1's: in every sweep, at every quote
+and again before the user signs.
 
 Per token: the token's `paused` flag is a halt of scope token. It is the
 `cfg.paused` of OpenFour's pre-trade checks (`cfg.paused == false`), a
@@ -2519,11 +2597,11 @@ a transaction to any public network.
     from a checked host in a finalized sweep clears it. An early-warning read
     that shows the flag back at 0 does not clear the halt. Block order
     (section 4.1; the fix5 round-1 review): an early-warning sweep sees the
-    flag set at block S, so `seenAt` is S. A finalized sweep at a block
+    flag set at block S, so `haltSeenAt` is S. A finalized sweep at a block
     before S reads 0: the halt stays, and the status still shows
     `venue-halted`. A finalized sweep at S or later reads 0, with every pause
     item matching: the halt clears. A later read that shows the flag again at
-    block S2 moves `seenAt` to S2, and a finalized read between S and S2 that
+    block S2 moves it to S2, and a finalized read between S and S2 that
     returns 0 then clears nothing. The same three cases hold for a failed
     halt read's `rpc-error`, with the failed read's block in place of S. A
     Base fixture, where the finalized block trails the head by about 20
@@ -2551,12 +2629,16 @@ a transaction to any public network.
     whose window does not reach the `finalized` block is not used for
     finalized sweeps; with no other host, the status becomes
     `authority-check-stale`. (f) A host not listed in the bounds is never
-    called. (g) Hash pinning (rev-night-61 L9): in every sweep kind, the
-    recorded calls show one `eth_getBlockByNumber` that resolves the sweep's
-    block, and then every watch read carries that block's hash; none carries
-    a bare tag. On BSC the early-warning sweep's one tag call is `latest`,
-    on Base `safe`. An early-warning read that fails for its pinned block is
-    not retried by number: the sweep resolves a new head and restarts.
+    called. (g) Hash pinning (rev-night-61 L9): in a finalized and in an
+    early-warning sweep, the recorded calls show one `eth_getBlockByNumber`
+    that resolves the sweep's block, and then every watch read carries that
+    block's hash; a quote-time sweep is given its block and every read
+    carries that block's hash; none carries a bare tag. On BSC the
+    early-warning sweep's one tag call is `latest`, on Base `safe`. An
+    early-warning read that fails for its pinned block is not retried by
+    number: the sweep resolves a new head and restarts. A quote-time read
+    that fails at a block that is not final is not retried by number either:
+    the quote is refused.
     (h) An on-chain aggregator (Multicall3) is called only when the baseline
     holds a code-hash watch item for its address (section 3.1; rev-night-61
     L3); with no such item, the recorded calls show no call to it.
@@ -2726,7 +2808,12 @@ a transaction to any public network.
     `cfg.paused` of the pre-trade checks, rev-night-61 L10), no OpenFour
     token gets an executable preview and an `observed` status lists the
     coverage gap. One token's `paused` flag never halts the venue or another
-    token.
+    token. (f) The gate's revert path on OpenFour (section 8.2; the fix5
+    round-1 review): with a fixture OpenFour baseline that names no direct
+    read of the gate's revert path as FeeRouter makes it, no OpenFour token
+    gets an executable preview, and an `observed` status lists the coverage
+    gap; with the read named, a revert gives `venue-halted` for the tokens
+    in its scope and a failed read gives `rpc-error`, as in test 29 (o).
 27. **No first-sight trust for tokens.** A token whose runtime code hash
     matches no pinned template is `unavailable` (`venue-program-changed`) on
     its first quote, and stays so on every later quote; the watcher records
@@ -2926,11 +3013,15 @@ a transaction to any public network.
     pause latches with that step's kind. (e) A nonce read below the cursor,
     at a block not older than the cursor's block: `authority` pause; a sweep
     pinned to a block older than the cursor's block is incomplete and
-    changes nothing.
+    changes nothing. (f) Held halts and graduating tokens (section 5.4): the
+    watcher restarts while it holds a creator-id halt seen at block S and a
+    graduating token; after the restart both are still held, and each still
+    ends only through a finalized sweep's read at S or later.
 33. **Graduating state (L7; `reports/2026-12-09/res-evm-free-log-sources.md`
     sections C and D).** A fixture Four.meme baseline names the status read,
     the `liquidityAdded` read and the pair factory (`lifecycle`,
-    section 7.2). Chain data is a recorded graduation, or a stub with the
+    section 7.2), and, except in the first part of case (n), the funded-pool
+    read. Chain data is a recorded graduation, or a stub with the
     same shape: `TradeStop` at block T, `LiquidityAdded` in another
     transaction at block A, 11 to 13 blocks later. (a) At a quote whose
     block is between T and A, the status reads ADDING_LIQUIDITY: no curve
@@ -2939,12 +3030,17 @@ a transaction to any public network.
     pair; other tokens proceed; display reads of the token continue with the
     status; nothing latches. (b) `liquidityAdded` is true and `getPair`
     returns the zero address, or the `getPair` read fails: still
-    `graduating`, never "no pair", never routed. (c) At one finalized block
-    at or after the block that showed `graduating`, `liquidityAdded` is
-    true, the status is COMPLETED and `getPair` is non-zero: `graduated`;
+    `graduating`, never "no pair", never routed. (c) In a finalized sweep
+    at a block at or after the block that showed `graduating`,
+    `liquidityAdded` is true, the status is COMPLETED, `getPair` is non-zero
+    and the funded-pool read names that pair: `graduated`;
     the curve path is closed and `graduatedPair` names the pair; with
     PancakeSwap v2 at `unknown` (`no-baseline`) the pair gives no quote
-    either. The same reads at a block that is not final: `graduating`.
+    either. The same reads at a block that is not final: `graduating`. The
+    same reads in a quote-time check, even at a final block, for a token the
+    status holds as `graduating`: still `graduating`, until a finalized
+    sweep shows it; for a token the status does not hold, a quote-time check
+    at a final block reports `graduated`.
     (d) `getPair` is non-zero while `liquidityAdded` is false and the status
     is TRADING: `curve`; the pair's existence alone moves nothing.
     (e) The reads disagree (status TRADING, `liquidityAdded` true):
@@ -2964,15 +3060,28 @@ a transaction to any public network.
     swept set; with the set full, a token that cannot join it stays
     `token-graduating` and no lifecycle read is dropped. (k) With a fixture
     baseline whose `lifecycle.status` is null, `graduated` needs
-    `liquidityAdded` and `getPair` only, and no TM2 curve token gets an
-    executable preview. (l) Aggregators: the watcher module imports no
+    `liquidityAdded`, `getPair` and the funded-pool read only, and no TM2
+    curve token gets an executable preview. (l) Aggregators: the watcher
+    module imports no
     aggregator client and calls no aggregator host (asserted on the recorded
     calls and a forbidden-host list); a research fixture in which an
     aggregator lists no curve pool for the token, returns an empty pool list
     or fails changes no state and is never rendered as "no token". (m) While
     Four.meme is paused, with either kind, reads that would show `graduated`
     hand no token to the pair (section 4.5); a token that was `graduated`
-    before the pause stays on the pair's path.
+    before the pause stays on the pair's path. (n) Funded pool: with a
+    fixture baseline that names no funded-pool read, the reads of case (c)
+    give `graduating`, and an `observed` status lists the coverage gap. With
+    the read named: `liquidityAdded` is true, the status is COMPLETED and a
+    non-zero v2 pair exists, but the funded-pool read names another pool
+    (the graduation funded a v3 pool, and a third party created the v2
+    pair), or fails: `graduating`, never routed to that pair. (o) A held
+    state at quote time: the status holds the token as `graduating`, seen at
+    block S; a quote whose own block is before S reads `liquidityAdded`
+    false and status TRADING: the check reports `graduating` and the quote
+    is refused. (p) Failed reads: a status value outside 0 to 3 is treated
+    as a failed status read, as in case (h); a failed `getPair` read with
+    `liquidityAdded` true is `graduating`, as in case (b).
 34. **Host terms (K8, M9, B9; rev-night-61 L5).** A fixture baseline whose
     bounds list one `research-only` host: the watcher can sweep internally
     and records every host it called, but `status` for any user-facing
@@ -3001,15 +3110,15 @@ a transaction to any public network.
 | Q-RV2 (probe review 2 section 4): whether two Opus reviews satisfy C1's "fresh Opus plus Fable" | The probe's CRITICAL review gate (section 5.2) | Answered by R7 of 9 Dec 23:26: the rev-fable rows run on Opus 5.5 high and count. Both second reviews ran under it. |
 | Two CRITICAL reviews of the Four.meme probe (`rev-fourmeme-authority-probe`, `rev-fable-fourmeme-authority-probe`) | The first Four.meme baseline (P8, section 5.2) | Both done 2026-12-09. First review: blocking 0; W1 to W6 and R3 folded into this spec (R3 as the batch bounds and state window of sections 3.1 and 5.3; W6 as the role-admin pin and the per-token status read of section 8.1). Second review (probe review 2; on Opus, counts under R7 of 9 Dec 23:26): blocking 2. Its RV1 was owner question Q-RV1, answered with Q-R2 by Money 3 (A) of 10 Dec (above). Its RV2 gaps G1 to G6 are folded: G1 in section 4.6 (P-8, and why no balance item is added); G2 in sections 4.5, 8.1 and 8.2 (trade gate); G3 in section 8.1 (`hasRole` of each known holder on TM1, TM2 and the gate; the role-event tail stays a coverage gap until a log source is qualified); G4 in section 8.1 (per-token status read directly at quote time, before signing and in sweeps) and test 29 (m); G5 in section 8.1 (dependency proxies, libraries, lockers); G6 in section 8.1 (TM1 fee rows and the TM1 quote-time fee read) and test 29 (n). The appendix lists RV1 to RV6 and G1 to G8. |
 | `res-fourmeme-impl-bytecode` and its two CRITICAL reviews (`rev-fourmeme-impl-bytecode`, `rev-fable-fourmeme-impl-bytecode`) | Confirming the upgrade guard, `withdrawEth` and role-granting paths (FM3); the trade gate and TM2's dependencies | Report done 2026-12-09 (bytecode reading, not source verification). First CRITICAL review done 2026-12-09 (`rev-fourmeme-impl-bytecode`; blocking for C1: R1). Its R1 to R5 are folded into sections 6.2 and 8.1 and test 29 (halt registry, BC2 scope corrected to ERC20-quoted tokens, AddressSet, `0xee561740…38ed`, `0xd8762720…b130`, library D, the deployer EOA's roles), and its owner question Q-R2 is answered by Money 3 (A) of 10 Dec (above). Second review (bytecode review 2) done 2026-12-09, on Opus, counts under R7 of 9 Dec 23:26. Its one finding blocking for C1, N1, is the bytecode review's R1, already folded. Folded too: N2 (the same as R2), N4 (`halt` emits no event, which is why the halt state is read directly in every sweep and at every quote, sections 4.1 and 8.1), N5 (the same as R3) and N7 (library D, section 8.1); N8 is file-only. Addressed by queue item `spec-evm-authority-watch-r2` (rev-night-61 L4, section 10.1): N3, the trade-gate contract is also a fee vault: its code, owner and proxy slots were already pause items, and now its `treasury` (slot `0x192`), its `zapRouter` (slot `0x191`) and its whitelist answer for each pinned quote asset (map at slot `0x194`) are flag items (section 8.1, test 29 (p)); the map's other entries cannot be enumerated and stay a listed coverage gap. N6, WHITE_LIST in the sell path `930cc050`: its owner and code hash were already pause items, and its `size()` is now a flag item; its entries, and what the list lets an address do, stay a listed coverage gap, because naming them needs a bytecode reading (the review proposes `res-fourmeme-whitelist-sell`), not a spec change. The review's "never route through `930cc050`" rule is for the later trade path: this watcher routes nothing, so section 8.1 records the rule for that item and makes no watch item of it. F-z: WHITE_LIST's owner is a pause item, stricter than F-z's flag; the deployer EOA's roles on `0x09b44a63…ef13` are pause items; the gate's `treasury`, `zapRouter` and whitelist answers and WHITE_LIST's `size()` are the flags above. The part of the bytecode review's R4 that the appendix used to call addressed is now a listed coverage gap too: the per-token contracts in TM2's mapping at slot `0x16f` (section 8.1). The report confirms the owner-only upgrade and `withdrawEth` paths this spec's P-1 and P-8 assume, and adds the trade gate (BC2) and the Safe-owned dependency proxies, fixed libraries and lockers (BC3), now in section 8.1 as BC-P8, BC-P9, BC-P10 and BC-Fx, plus its "read right after pinning" rule (section 3.1). Its proposed follow-up `res-fourmeme-gate-and-deps` (reading the gate and dependency implementations) and the review's `res-fourmeme-halt-and-roles` (other role holders, `creatorId`) are not part of this spec. |
-| `res-evm-free-log-sources` (P9; `reports/2026-12-09/res-evm-free-log-sources.md`) | Upgrade, ownership and role history; non-enumerable role holders (FM4); the P-8 decode source (section 4.6); the graduating state (section 8.1) | Report done 2026-12-09. Four of its findings are applied here, each cited with its report section where it is applied: L1 (sections A1, A2, C and D: empty answers outside a host's window) in sections 3.1 and 5.3, the `LogBounds` of section 7.2 and test 31; L2 (sections B and D: about two upgrades a month need a bounded re-baseline) in sections 4.7 and 5.2 (steps 1 to 5), section 7.2 and test 18; L5 (sections B and D: operator `0x5c2356f07a88580827a23e88433f857bdfaf5e2a`) in sections 6.2 and 8.1 ("Operator set") and test 29 (r); L7 (sections C and D: graduation is two events in two transactions) in sections 2.1, 4.5, 5.3, 5.5, 7.2, 7.4, 7.5 and 8.1 ("Graduating state") and test 33. Its L4 (the archive data came from hosts whose terms are unverified) is one reason the host terms rule of section 3.1 holds every host at `research-only` until legal confirms it (B9). Its L3 (no free keyless endpoint serves full-history logs; live tailing and an own event store instead) and L6 (public limits are unstable; a pool of endpoints with health checks) belong to the read-layer item the report proposes; here they change nothing beyond the measured bounds, the canary and the checked hosts of section 3.1. Its L8 to L11 add no rule here. A log source is not yet qualified for the watcher, so the history items stay coverage gaps, every Safe nonce step pauses, and a tail of role events stays out of scope (section 2). |
+| `res-evm-free-log-sources` (P9; `reports/2026-12-09/res-evm-free-log-sources.md`) | Upgrade, ownership and role history; non-enumerable role holders (FM4); the P-8 decode source (section 4.6); the graduating state (section 8.1) | Report done 2026-12-09. Four of its findings are applied here, each cited with its report section where it is applied: L1 (sections A1, A2, C and D: empty answers outside a host's window) in sections 3.1 and 5.3, the `LogBounds` of section 7.2 and test 31; L2 (sections B and D: about two upgrades a month need a bounded re-baseline) in sections 4.7 and 5.2 (steps 1 to 5), section 7.2 and test 18; L5 (sections B and D: operator `0x5c2356f07a88580827a23e88433f857bdfaf5e2a`) in sections 6.2 and 8.1 ("Operator set") and test 29 (r); L7 (sections C and D: graduation is two events in two transactions) in sections 2.1, 4.5, 5.3, 5.5, 7.2, 7.4, 7.5 and 8.1 ("Graduating state") and test 33. Its L4 (the archive data came from hosts whose terms are unverified) is one reason the host terms rule of section 3.1 holds every host at `research-only` until legal confirms it (B9). Its L3 (no free keyless BSC endpoint serves full-history logs at a usable range; live tailing and an own event store instead) and L6 (public limits are unstable; a pool of endpoints with health checks) belong to the read-layer item the report proposes; here they change nothing beyond the measured bounds, the canary and the checked hosts of section 3.1. Its L8 to L12 add no rule here. A log source is not yet qualified for the watcher, so the history items stay coverage gaps, every Safe nonce step pauses, and a tail of role events stays out of scope (section 2). |
 | P-8 decode source (Safe `SafeMultiSigTransaction` logs; the Safe Transaction Service only as a supplement) | Section 4.6 | Pending qualification; no host added to the URL allowlist by this spec. A log host also needs measured log bounds and a canary, and a terms record (section 3.1). The Safe Transaction Service can never decode a step on its own: at most it supplements the logs (section 4.6; the fix4b round-1 review). |
-| TM2 per-token status getter or slot; TM1 per-token status read; how TM2 derives a token's creator id, and the creator ids in use; the lifecycle reads of the graduating state; the trade gate's revert read and the ERC20 quote assets in use (section 8.1) | Any executable preview for a Four.meme curve token; the direct creator-id halt reads; the hand-over of a graduated token to its pair; any executable preview for an ERC20-quoted curve token | Unverified. The first baseline PR names TM2's getter or slot, from the pinned bytecode or by a state-override simulation, or lists it as a coverage gap; until it is named, no TM2 curve token gets an executable preview. TM1's per-token setter `a34aa3d2` is unread; no TM1 curve token gets an executable preview until a TM1 status read is named. The first baseline PR also names the creator-id derivation (library B, bytecode review 2 N1) and pins the ids in use; a token whose creator id cannot be derived or is not pinned gets no quote. For the graduating state (L7), no report shows which direct read turns at `TradeStop`, or that `liquidityAdded` turns in the transaction that emits `LiquidityAdded`: the first baseline PR shows both and names the reads in the baseline's `lifecycle` record, or lists the gap, and with that gap listed no TM2 curve token gets an executable preview. For the trade gate (the fix5 round-1 review), the first baseline PR pins the `9c7de05e(quote)` read with `from` set to TM2 and the ERC20 quote assets in use; until then no ERC20-quoted curve token gets an executable preview. |
+| TM2 per-token status getter or slot; TM1 per-token status read; how TM2 derives a token's creator id, and the creator ids in use; the lifecycle reads of the graduating state, the funded-pool read among them; the trade gate's revert read and the ERC20 quote assets in use (section 8.1) | Any executable preview for a Four.meme curve token; the direct creator-id halt reads; the hand-over of a graduated token to its pair; any executable preview for an ERC20-quoted curve token | Unverified. The first baseline PR names TM2's getter or slot, from the pinned bytecode or by a state-override simulation, or lists it as a coverage gap; until it is named, no TM2 curve token gets an executable preview. TM1's per-token setter `a34aa3d2` is unread; no TM1 curve token gets an executable preview until a TM1 status read is named. The first baseline PR also names the creator-id derivation (library B, bytecode review 2 N1) and pins the ids in use; a token whose creator id cannot be derived or is not pinned gets no quote. For the graduating state (L7), no report shows which direct read turns at `TradeStop`, that `liquidityAdded` turns in the transaction that emits `LiquidityAdded`, or which read shows the pool a graduation funded: the first baseline PR shows all three and names the reads in the baseline's `lifecycle` record, or lists the gaps; with the first gap listed no TM2 curve token gets an executable preview, and with the funded-pool gap listed no token is reported graduated. For the trade gate (the fix5 round-1 review), the first baseline PR pins the `9c7de05e(quote)` read with `from` set to TM2 and the ERC20 quote assets in use; until then no ERC20-quoted curve token gets an executable preview. |
 | Full addresses of the SN5 proxies `0x7043…3a17` and `0x1956…cfe7` (section 8.1) | Their watch items | The Safe history gives only short forms. The first baseline PR reads them read-only from Safe transactions #80, #128 and #169; never completed by guessing. |
 | OpenFour authority probe (upgrade and withdraw simulations; Tools, ZapRouter and vault addresses; through code hashes, the published interfaces and simulation only, rev-night-61 M3) | The OpenFour baseline and disclosure (sections 6.2b, 8.2) | Not queued. |
 | rev-night-61 M3: OpenFour's AGENTS.md line 31 forbids the bytecode reading this spec required for OpenFour | The OpenFour baseline, its re-baselines, tests 18 and 24 (l) | Settled 10 Dec ("Settled without you" in the doc "Bark owner decisions: 10 Dec"); legal question pending (BLOOM item `legal-03`, for the B9 pack). Interim rule applied (sections 4.6, 4.7, 5.2, 8.2): code hashes, the published interfaces and simulation only; OpenFour never in `plainUpgradeProxies`; a code-hash diff plus re-simulation instead of the selector diff. Only a reviewed change of this spec, after the legal answer, can relax it. |
 | Authority probes for Clanker v5, Uniswap v4, PancakeSwap v2 and Infinity, Aerodrome | Their baselines and pinned disclosures (section 6.3) | Not queued. |
 | Quote-asset authority (upgradeable stablecoins, wrapped native tokens) | Whether a quote asset's admin is disclosed | Open. Not shown as "no admin" in the meantime. |
-| Inventory changes in the implementing item | `BARK_MAINNET_READ` in `docs/env.md`; the persisted latch and each P-8 Safe's saved state (its cursor and every `SafeExecutionCheck` since the baseline nonce, `P8SafeState`, section 4.6) in the privacy and attack-surface maps | For the implementing item. |
+| Inventory changes in the implementing item | `BARK_MAINNET_READ` in `docs/env.md`; the persisted latch, each P-8 Safe's saved state (its cursor and every `SafeExecutionCheck` since the baseline nonce, `P8SafeState`, section 4.6) and the held halts and graduating tokens (section 5.4) in the privacy and attack-surface maps | For the implementing item. |
 | Legal confirmation of each RPC host's terms (B9 of 8 Dec evening; D3 of 9 Dec evening; M9) | Any user-facing output of the watcher (section 3.1, "Host terms"; rev-night-61 L5) | Open, and not for this spec to answer. Every host is `research-only` until legal confirms it, so until then every baseline is a qualification baseline and every user-facing status is `unknown` (`no-baseline`). No sign-up and no paid plan in the meantime (K8). |
 | Outside audit (7 Dec 16:44 #2) | Any mainnet trading or real funds | Unchanged. This spec opens no trading. |
 
@@ -3042,8 +3151,8 @@ is `reports/2026-12-10/rev-night-61-b1f526fc.md`; the two round-1 reviews are
 | The fix4b round-1 review, nit | The `migrate` sentence was wrong | Fixed | Section 8.1 |
 | The fix4b round-1 review, nit | The latch sentence was ambiguous for the P-8 nonce item | Fixed | Section 4.4 |
 | The fix5 round-1 review, medium | A finalized read taken before a halt could clear it | Fixed. A halt, or a failed halt read, clears only through a finalized read at a block at or after the block that showed it | Sections 4.1, 4.3, 4.4, 5.5, 7.4, 8.1; tests 11, 17, 29 (i) and (m) |
-| The fix5 round-1 review, medium | The trade gate's revert path had no quote-time check | Fixed. The gate is called as TM2 calls it, in every sweep and at every quote of an ERC20-quoted token; until the first baseline PR pins the read, no ERC20-quoted curve token gets an executable preview | Sections 4.1, 4.2, 4.4, 7.1, 8.1; test 29 (o) |
-| The fix5 round-1 review, low | The two single keys appeared only in short form | Fixed. Each is written in full once | Section 6.2 |
+| The fix5 round-1 review, medium | The trade gate's revert path had no quote-time check | Fixed. The gate is called as TM2 calls it, in every sweep and at every quote of an ERC20-quoted token; until the first baseline PR pins the read, no ERC20-quoted curve token gets an executable preview. On OpenFour, where FeeRouter's call to the gate is unread, no token gets an executable preview until its baseline PR names the read | Sections 4.1, 4.2, 4.4, 7.1, 8.1, 8.2; tests 26 (f), 29 (o) |
+| The fix5 round-1 review, low | The two single keys appeared only in short form | Fixed. Each is written in full in section 6.2 | Section 6.2 |
 | The fix5 round-1 review, nit | Type sketch gaps: the per-token halt read and the status values | Fixed | Sections 7.1, 7.5 |
 
 The four findings of the fix5 round-1 review had no owner either. They are
