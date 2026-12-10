@@ -127,6 +127,9 @@ const AUTHORITY_TYPE: Record<AuthorityType, number> = {
  *
  * Passing null as the new authority revokes it, which is the only irreversible operation in this
  * file and the one every launch should perform on mint and freeze authority before trading opens.
+ *
+ * An authority type outside the four listed is refused. Without this, a type-bypassing value would
+ * encode as byte 0 (MintTokens) and, with a null new authority, irreversibly revoke minting.
  */
 export function setAuthority(
   account: string,
@@ -134,6 +137,9 @@ export function setAuthority(
   authorityType: AuthorityType,
   newAuthority: string | null,
 ): Instruction {
+  if (typeof authorityType !== "string" || !Object.hasOwn(AUTHORITY_TYPE, authorityType)) {
+    throw new Error("unknown authority type: " + String(authorityType).slice(0, 40));
+  }
   const data = new Uint8Array(1 + 1 + 1 + (newAuthority === null ? 0 : 32));
   data[0] = 6;
   data[1] = AUTHORITY_TYPE[authorityType];

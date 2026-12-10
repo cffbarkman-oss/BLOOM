@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { encodeBase58 } from "@bark/solana";
 import { compileMessage, shortVec } from "../src/message.js";
 import { assembleTransaction, keypairFromSeed, verifySignature } from "../src/signer.js";
 import { TOKEN_PROGRAM, createAccount, initializeMint } from "../src/instructions.js";
@@ -72,13 +73,29 @@ test("a signature verifies against the compiled message", () => {
 });
 
 test("the assembled transaction carries the signature count and message", () => {
-  const seed = new Uint8Array(32).fill(3);
-  const keypair = keypairFromSeed(seed);
-  const message = compileMessage([createAccount(PAYER, MINT, 1n, 82n, TOKEN_PROGRAM)], PAYER, BLOCKHASH);
-  const signature = keypair.sign(message.bytes);
-  const wire = assembleTransaction(message.bytes, [signature], 1);
-  assert.equal(wire[0], 1);
-  assert.deepEqual(Array.from(wire.slice(1, 65)), Array.from(signature));
-  assert.throws(() => assembleTransaction(message.bytes, [], 1), /expected 1 signatures/);
-  assert.throws(() => assembleTransaction(message.bytes, [new Uint8Array(63)], 1), /64 bytes/);
+  // createAccount needs two signers: the payer (fee payer, key 0) and the new mint account (key 1).
+  const payer = keypairFromSeed(new Uint8Array(32).fill(3));
+  const mint = keypairFromSeed(new Uint8Array(32).fill(4));
+  const stranger = keypairFromSeed(new Uint8Array(32).fill(6));
+  const payerAddress = encodeBase58(payer.publicKey);
+  const mintAddress = encodeBase58(mint.publicKey);
+  const message = compileMessage([createAccount(payerAddress, mintAddress, 1n, 82n, TOKEN_PROGRAM)], payerAddress, BLOCKHASH);
+  assert.equal(message.numRequiredSignatures, 2);
+  assert.deepEqual(message.keys.slice(0, 2), [payerAddress, mintAddress]);
+  const payerSignature = payer.sign(message.bytes);
+  const mintSignature = mint.sign(message.bytes);
+  const wire = assembleTransaction(message.bytes, [payerSignature, mintSignature], 2);
+  assert.equal(wire[0], 2);
+  assert.deepEqual(Array.from(wire.slice(1, 65)), Array.from(payerSignature));
+  assert.deepEqual(Array.from(wire.slice(65, 129)), Array.from(mintSignature));
+  assert.throws(() => assembleTransaction(message.bytes, [], 2), /expected 2 signatures/);
+  assert.throws(() => assembleTransaction(message.bytes, [payerSignature, new Uint8Array(63)], 2), /64 bytes/);
+  // CLAUDE-execution-014: each signature must verify against the message key at its index.
+  assert.throws(() => assembleTransaction(message.bytes, [mintSignature, payerSignature], 2), /signature 0 does not verify/);
+  assert.throws(() => assembleTransaction(message.bytes, [payerSignature, stranger.sign(message.bytes)], 2), /signature 1 does not verify/);
+  assert.throws(() => assembleTransaction(message.bytes, [payerSignature, new Uint8Array(64)], 2), /signature 1 does not verify/);
+  const tampered = Uint8Array.from(message.bytes);
+  tampered[tampered.length - 1] ^= 1;
+  assert.throws(() => assembleTransaction(tampered, [payerSignature, mintSignature], 2), /signature 0 does not verify/);
+  assert.throws(() => assembleTransaction(message.bytes, [payerSignature], 1), /header requires 2 signatures, not 1/);
 });
