@@ -34,7 +34,7 @@ async function readJson(
     fetch: async (_input, init) => {
       const request = JSON.parse(String(init?.body));
       assert.equal(request.method, "getAccountInfo");
-      return new Response(JSON.stringify({ synthetic: true, jsonrpc: "2.0", id: 1, result: {
+      return new Response(JSON.stringify({ synthetic: true, jsonrpc: "2.0", id: request.id, result: {
         context: { slot: 1 }, value: typeof account === "function" ? account(request.params[0]) : account,
       } }));
     },

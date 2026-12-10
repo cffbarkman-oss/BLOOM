@@ -96,6 +96,14 @@ function isTokenAmount(value: unknown): boolean {
     && typeof value.decimals === "number" && Number.isSafeInteger(value.decimals) && value.decimals >= 0;
 }
 
+/** Throws unless `method` is in READ_METHODS. The message never echoes an unprintable method name. */
+function assertReadMethod(method: string): void {
+  if (!READ_METHODS.includes(method)) {
+    const name = typeof method === "string" && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(method) ? method : "(unprintable)";
+    throw new Error("SolanaRpc is read-only: JSON-RPC method " + name + " is not an admitted read and was not sent");
+  }
+}
+
 /**
  * Read-only JSON-RPC client tuned for the failure modes public Solana endpoints
  * actually exhibit: 429 bursts, transient 5xx, dropped sockets and -32005 style
@@ -106,8 +114,8 @@ function isTokenAmount(value: unknown): boolean {
  * before throttling or fetching, so nothing that could change state is sent,
  * let alone sent again. Admitted reads are retried with full jitter.
  *
- * A reply that is not a well-formed JSON-RPC result of the expected shape is an
- * "invalid response" error. It is never read as an empty observation.
+ * A reply that is not a well-formed JSON-RPC result of the expected shape, or
+ * whose id is not the request's id, is an "invalid response" error. It is never read as an empty observation.
  */
 export class SolanaRpc {
   public readonly endpoint: string;
@@ -169,11 +177,8 @@ export class SolanaRpc {
    * checked here; the typed helpers below also check the result shape.
    */
   async call<T>(method: string, params: unknown[] = []): Promise<T> {
-    if (!READ_METHODS.includes(method)) {
-      // Before throttling, fetching and the retry loop: a refused method is never sent.
-      const name = typeof method === "string" && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(method) ? method : "(unprintable)";
-      throw new Error("SolanaRpc is read-only: JSON-RPC method " + name + " is not an admitted read and was not sent");
-    }
+    // Before throttling, fetching and the retry loop: a refused method is never sent.
+    assertReadMethod(method);
     let lastError: unknown;
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
@@ -198,6 +203,8 @@ export class SolanaRpc {
   }
 
   private async callOnce<T>(method: string, params: unknown[]): Promise<T> {
+    // Checked again here, so the allow-list cannot be bypassed through this private method.
+    assertReadMethod(method);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     const id = this.nextId;
@@ -222,14 +229,10 @@ export class SolanaRpc {
       }
 
       const payload: unknown = await response.json();
-      // A missing result, a non-scalar id or a malformed error object is an
-      // "invalid response" (code 0, not retried), never a successful read.
-      // The reply id is type-checked but not yet compared with the request id:
-      // each POST carries one request, and synthetic doubles in other packages
-      // answer every request of one client with the same id.
-      const replyId = isReadRecord(payload) && (typeof payload.id === "number" || typeof payload.id === "string")
-        ? payload.id : id;
-      return readJsonRpcResult(payload, replyId, (kind, code) => {
+      // A missing result, a reply id other than this request's id or a malformed
+      // error object is an "invalid response" (code 0, not retried), never a
+      // successful read: a reply that belongs to another request is not decoded.
+      return readJsonRpcResult(payload, id, (kind, code) => {
         throw new RpcError(kind, this.endpoint, {
           code, status: response.status, debug: this.debug,
           detail: kind === "RPC error" && isReadRecord(payload) ? payload.error : payload,

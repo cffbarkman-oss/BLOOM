@@ -92,6 +92,55 @@ test("every job is pinned to the exact netcup self-hosted runner labels", async 
   }
 });
 
+test("automatic CI cancels only an older run of the same PR", async t => {
+  const block = "concurrency:\n  group: ci-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n";
+  const group = "  group: ci-${{ github.event.pull_request.number || github.ref }}\n";
+  const cancel = "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n";
+  await t.test("the exact block passes", () => {
+    const source = automatic();
+    assert.equal(source.split(block).length - 1, 1);
+    assert.deepEqual(validateWorkflowSchema("automatic", source).concurrency, {
+      group: "ci-${{ github.event.pull_request.number || github.ref }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
+    });
+  });
+  await t.test("a missing block fails", () => {
+    reject("automatic", automatic(), block, "");
+  });
+  await t.test("an unconditional or reversed cancel fails", () => {
+    const source = automatic();
+    for (const replacement of [
+      "  cancel-in-progress: true\n",
+      "  cancel-in-progress: \"true\"\n",
+      "  cancel-in-progress: false\n",
+      "  cancel-in-progress: ${{ github.event_name != 'pull_request' }}\n",
+      "  cancel-in-progress: ${{ github.event_name == 'push' }}\n",
+      "  cancel-in-progress: ${{ true }}\n",
+      "",
+    ]) reject("automatic", source, cancel, replacement);
+  });
+  await t.test("a different group fails", () => {
+    const source = automatic();
+    for (const replacement of [
+      "  group: ci-${{ github.ref }}\n",
+      "  group: ci\n",
+      "  group: ${{ github.event.pull_request.number || github.ref }}\n",
+      "  group: ci-${{ github.ref || github.event.pull_request.number }}\n",
+      "  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n",
+      "  group: ci-${{ github.event.pull_request.number || github.sha }}\n",
+      "",
+    ]) reject("automatic", source, group, replacement);
+    reject("automatic", source, block, "concurrency: ci-${{ github.event.pull_request.number || github.ref }}\n");
+    reject("automatic", source, block, block + "  extra: true\n");
+  });
+  await t.test("the block cannot move into a job or onto the manual workflow", () => {
+    const source = automatic();
+    const nested = block.split("\n").map(line => line && "    " + line).join("\n");
+    reject("automatic", source, block + "\njobs:\n  build:\n", "\njobs:\n  build:\n" + nested);
+    reject("optional", optional(), "jobs:", block + "\njobs:");
+  });
+});
+
 test("workflow rejects history, cache and lockfile-preflight drift", () => {
   const source = automatic();
   reject("automatic", source, "fetch-depth: 0", "fetch-depth: 1");

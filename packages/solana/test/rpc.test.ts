@@ -162,6 +162,51 @@ test("surfaces JSON-RPC errors without retrying", async (t) => {
       assert.equal(replies, 1, JSON.stringify(envelope));
     }
   });
+
+  await t.test("a reply whose id is not the request id is refused, never decoded, and not retried", async () => {
+    for (const replyId of [2, "1"]) {
+      let replies = 0;
+      const mismatched = new SolanaRpc({
+        endpoint: "https://example.invalid",
+        retryBaseMs: 1,
+        fetch: async (_input, init) => {
+          replies += 1;
+          // The first request carries id 1; the reply answers some other request.
+          assert.equal(requestId(init), 1);
+          return jsonResponse({ jsonrpc: "2.0", id: replyId, result: 42 });
+        },
+      });
+      await assert.rejects(() => mismatched.getSlot(), invalidResponse(200), JSON.stringify(replyId));
+      assert.equal(replies, 1, JSON.stringify(replyId));
+    }
+
+    // A client whose second request is answered with the first request's id is refused too.
+    const stale = new SolanaRpc({
+      endpoint: "https://example.invalid",
+      retryBaseMs: 1,
+      fetch: async () => jsonResponse({ jsonrpc: "2.0", id: 1, result: 42 }),
+    });
+    assert.equal(await stale.getSlot(), 42);
+    await assert.rejects(() => stale.getSlot(), invalidResponse(200));
+  });
+
+  await t.test("the private callOnce refuses a non-read method before any fetch", async () => {
+    let fetches = 0;
+    const readOnly = new SolanaRpc({
+      endpoint: "https://example.invalid",
+      fetch: async () => {
+        fetches += 1;
+        throw new Error("unexpected synthetic fetch");
+      },
+    });
+    await assert.rejects(() => readOnly["callOnce"]("sendTransaction", []), (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.ok(!(error instanceof RpcError) && !(error instanceof RpcTransportError));
+      assert.equal(error.message, "SolanaRpc is read-only: JSON-RPC method sendTransaction is not an admitted read and was not sent");
+      return true;
+    });
+    assert.equal(fetches, 0);
+  });
 });
 
 test("RPC surface diagnostics retain typed status and origin only", async () => {
