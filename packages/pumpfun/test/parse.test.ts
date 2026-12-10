@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { encodeBase58, PublicKey, type RpcTransaction } from "@bark/solana";
+import { decodePumpfunTransactionDetailed } from "../src/decode-transaction.js";
 import { parsePumpLogs, parsePumpTransaction, type ParseOptions } from "../src/parse.js";
 import {
   DISCRIMINATORS,
@@ -348,6 +349,28 @@ test("AUD-068: a repeated log fragment without invocation context is unattribute
     assert.deepEqual(run([], { programIds: [PUMP_PROGRAM_ID] }, router).trades, []);
     assert.deepEqual(run([], { programIds: [PUMP_ROUTER_PROGRAM_ID] }, pump).trades, []);
     assert.deepEqual(run([], { programIds: [] }, pump).trades, []);
+  });
+
+  await t.test("F9: the indexable decoder accepts the same router frames as the parse path", () => {
+    // decode-transaction.ts keeps its own accepted-program set (no programIds override),
+    // so its router acceptance is pinned separately from the parse path above.
+    const decode = (logs: string[]) => decodePumpfunTransactionDetailed(syntheticSellTransaction(logs));
+    const pumpFramed = decode(SELL_LOGS).trades;
+    assert.equal(pumpFramed.length, 1);
+    assert.equal(pumpFramed[0]?.side, "sell");
+
+    const routed = decode(routerThenPump);
+    assert.equal(routed.unattributed, 0);
+    assert.deepEqual(routed.trades, pumpFramed);
+
+    const routerFrame = decode(inRouterFrame);
+    assert.equal(routerFrame.unattributed, 0);
+    assert.deepEqual(routerFrame.trades, pumpFramed);
+
+    const feeFrame = decode(inFeeFrameUnderRouter);
+    assert.equal(feeFrame.unattributed, 1);
+    assert.equal(feeFrame.reason, "unattributed");
+    assert.deepEqual(feeFrame.trades, []);
   });
 });
 
