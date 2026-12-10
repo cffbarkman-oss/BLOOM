@@ -181,6 +181,11 @@ async function exercise() {
   await refused([instruction(0,launchAccounts,[bump,intakeBump,...u64(11n)],true)],5);
   await refused([claim(1n)],5);
   await refused([instruction(4,launchAccounts)],5);
+  // rev12d-w-001: a deposit into another empty vault of the same mint and custody
+  // authority is not the sealed position, so it refuses with 7 and rolls back.
+  const substituted=[...launchAccounts];
+  substituted[0]=rw(successor);
+  await refused([instruction(4,substituted,[],true)],7);
   await submit([deposit,{programId:TOKEN_PROGRAM,keys:[rw(feeSource),rw(fees),signer(payer.address)],data:Uint8Array.of(3,...u64(15n))}]);
   assert.equal(await balance(source),0n);
   assert.equal(await balance(vault),100n);
