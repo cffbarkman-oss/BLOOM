@@ -28,6 +28,20 @@ function expectObserved<T>(fact: Observation<T>, event: FixtureEvent): Observed<
   return fact;
 }
 
+function expectRawOnlyUnavailable(fact: Observation<unknown>, event: FixtureEvent): void {
+  assert.equal(fact.status, "unavailable");
+  if (fact.status !== "unavailable") assert.fail("expected uninterpreted evidence");
+  assert.equal(fact.coverage, "unknown");
+  assert.equal("value" in fact, false);
+  assert.match(fact.reason, /raw-only/);
+  assert.equal(fact.source, event.source);
+  assert.equal(fact.programId, event.programId);
+  assert.equal(fact.slot, event.slot);
+  assert.equal(fact.observedAt, event.observedAt);
+  assert.equal(fact.commitment, event.commitment);
+  assert.deepEqual(fact.evidence, {id: event.id, source: event.source, observedAt: event.observedAt});
+}
+
 test("pump.fun curve keeps its project identity, evidence and trades on graduation to PumpSwap", () => {
   const before = replay(pumpEvents.slice(0, 5));
   assert.equal(before.projects.size, 1);
@@ -74,14 +88,18 @@ test("pump.fun curve keeps its project identity, evidence and trades on graduati
   assert.equal(project.finalized.stage.status, "unknown");
 });
 
-test("extended pump.fun Block 0 fields are observed data, not inferred fees or safety", () => {
+test("extended pump.fun Block 0 bytes do not become interpreted fees, tax predicates or safety", () => {
   const track = replay(pumpEvents).projects.get("project-pump")!.confirmed;
-  assert.equal(expectObserved(track.createdAtSlot, pumpEvents[1]!).value, 123n);
-  assert.equal(expectObserved(track.taxExemptCreator, pumpEvents[1]!).value, key(31));
-  assert.equal(expectObserved(track.globalMinConfigurableCreatorFeeBps, pumpEvents[2]!).value, 101n);
-  assert.equal(expectObserved(track.globalBlock0TaxBps, pumpEvents[2]!).value, 202n);
   const trade = expectObserved(track.tradeHistory, pumpEvents[7]!).value[0]!.value;
-  assert.equal(expectObserved(trade.block0Fee, pumpEvents[3]!).value, 41n);
+  for (const [fact, event] of [
+    [track.createdAtSlot, pumpEvents[1]!],
+    [track.taxExemptCreator, pumpEvents[1]!],
+    [track.globalMinConfigurableCreatorFeeBps, pumpEvents[2]!],
+    [track.globalBlock0TaxBps, pumpEvents[2]!],
+    [trade.block0Fee, pumpEvents[3]!],
+  ] as const) {
+    expectRawOnlyUnavailable(fact, event);
+  }
   assert.equal(track.risk.status, "unknown");
 });
 
@@ -244,14 +262,14 @@ test("conflicting migration curve, pool identity and decoded mint fail closed", 
   assert.throws(() => replay([wrongMint]), /Decoded mint does not match project binding/);
 });
 
-test("explicit zero-valued Block 0 fields remain observed, not missing evidence or a safety label", () => {
+test("zero-valued Block 0 bytes do not become a zero tax claim or safety label", () => {
   const global = pumpGlobal();
   if (global.type !== "account") assert.fail("Expected account fixture");
   const bytes = Buffer.from(global.dataHex, "hex");
   bytes.writeBigUInt64LE(0n, 1096);
   const event = fixture("zero-block0", 103, {...global, dataHex: bytes.toString("hex")});
   const track = replay([event]).projects.get(event.projectId)!.confirmed;
-  assert.equal(expectObserved(track.globalBlock0TaxBps, event).value, 0n);
+  expectRawOnlyUnavailable(track.globalBlock0TaxBps, event);
   assert.equal(track.risk.status, "unknown");
 });
 

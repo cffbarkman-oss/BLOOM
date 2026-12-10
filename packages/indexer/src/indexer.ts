@@ -125,6 +125,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
     }
     if (tx.blockTime === null) {
       stats.unclassified += 1;
+      stats.unclassifiedReasons["missing-block-time"] = (stats.unclassifiedReasons["missing-block-time"] ?? 0) + 1;
       options.onUnclassified?.(tx);
       continue;
     }

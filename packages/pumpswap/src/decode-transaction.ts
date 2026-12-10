@@ -16,6 +16,7 @@
  * and a log line can be truncated, so decoding is per line and failures are counted.
  */
 
+import type { UnknownTail } from "./layout.js";
 import { detectTransactionVersion, NATIVE_SOL_MINT, programDataLines, type TransactionVersion } from "@bark/solana";
 import { decodeSwapEvent } from "./events.js";
 import { PUMPSWAP_PROGRAM_ID } from "./programs.js";
@@ -84,6 +85,9 @@ export interface PumpswapTrade {
   /** Amount of `quoteMint` traded against it. */
   quoteSize: bigint;
   trader: string;
+  /** Present only when the event contains undecoded suffix bytes. */
+  layout?: "extended-unknown";
+  unknownTail?: UnknownTail;
   /** From the token's point of view: "buy" means the trader received the token. */
   side: "buy" | "sell";
 }
@@ -197,9 +201,11 @@ export function decodePumpswapTransaction(
       continue;
     }
 
-    // The event speaks in pool sides: its "sell" layout is pool-base in, pool-quote out.
-    const poolBaseAmount = event.layout === "sell" ? event.baseAmountIn : event.baseAmountOut;
-    const poolQuoteAmount = event.layout === "sell" ? event.quoteAmountOut : event.quoteAmountIn;
+    // The event speaks in pool sides: its "sell" direction is pool-base in, pool-quote out. The
+    // direction comes from the event discriminator (`side`), never from the layout evidence, which
+    // is "extended-unknown" for a sell or a buy with undecoded suffix bytes.
+    const poolBaseAmount = event.side === "sell" ? event.baseAmountIn : event.baseAmountOut;
+    const poolQuoteAmount = event.side === "sell" ? event.quoteAmountOut : event.quoteAmountIn;
     const tokenIsBase = orientation.tokenSide === "base";
     const baseSize = tokenIsBase ? poolBaseAmount : poolQuoteAmount;
     const quoteSize = tokenIsBase ? poolQuoteAmount : poolBaseAmount;
@@ -214,8 +220,8 @@ export function decodePumpswapTransaction(
     }
 
     // Pool-base going in is a token sell only when the token is the pool's base. On a SOL-base
-    // pool the same layout is SOL in and token out: a token buy.
-    const baseGoesIn = event.layout === "sell";
+    // pool the same event is SOL in and token out: a token buy.
+    const baseGoesIn = event.side === "sell";
     result.trades.push({
       mint: orientation.mint,
       quoteMint: orientation.quoteMint,
@@ -224,6 +230,7 @@ export function decodePumpswapTransaction(
       quoteSize,
       trader: event.user.toBase58(),
       side: baseGoesIn === tokenIsBase ? "sell" : "buy",
+      ...(event.layout === "extended-unknown" ? { layout: event.layout, unknownTail: event.unknownTail } : {}),
     });
   }
 

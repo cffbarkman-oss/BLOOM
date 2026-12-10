@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// Offline index of the independent, already-generated synthetic reports.
+// No runtime activation; retain per-area files so the original report checks stay valid.
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+
+const areas = [
+  ["rational", "scripts/oracle-diff.mjs", "docs/audit/R4-ORACLE-DIFFS.json"],
+  ...[1, 2, 3, 4, 5].map(n => [
+    "F" + n, "scripts/oracle-diff-f" + n + ".mjs", "docs/oracles/f" + n + "-diffs.synthetic.json",
+  ]),
+];
+const finding = (area, cohort, pattern, count, number, kind) => ({
+  area, cohort, pattern, count, classification: "implementation-finding",
+  finding: "R4-ORACLE-" + String(number).padStart(3, "0"), kind,
+});
+const ambiguity = (area, cohort, pattern, count, question, design) => ({
+  area, cohort, pattern, count, classification: "doc-ambiguity", question, design,
+});
+const rules = [
+  // Recorded by fold-11b: trunk's reviewed completion latch (CLAUDE-money-curve-001) refuses this
+  // vector; the independent oracle quotes it as non-executable. Neither side executes.
+  ambiguity("F1", "Sell after completion: latch refusal versus non-executable quote", /^f1\.preferred\.graduated-sell-one$/, 1,
+    "After the buy that completes the sale, must a curve sell be refused (completion latch) or quoted as non-executable zero-receipt dust, with neither executing?",
+    "docs/frontier/curve-engine-and-final-fill.md §5 invariant 15 and §4 graduation threshold (O16)"),
+  finding("F2", "DBC synthetic terminal price boundary", /^f2\.dbc\.synthetic\.\d+\.0\./, 40, 1, "arithmetic-discrepancy"),
+  finding("F2", "DBC fee-bearing parity unavailable", /^f2\.dbc\.synthetic\.\d+\.100000000\./, 100, 2, "coverage-gap"),
+  finding("F3", "A/B full waterfall analytic composition", /^f3\.(?:A\.(?!inverse-zero$)|B\.)/, 21, 3, "output-contract"),
+  finding("F3", "Q03 residual policy representation", /^f3\.Q03\./, 3, 4, "coverage-gap"),
+  ambiguity("F3", "Pure inverse at zero", /^f3\.A\.inverse-zero$/, 1,
+    "Should the pure inverse reject target zero or return mathematical zero while the quote and consent boundary rejects?",
+    "docs/frontier/fees-and-consent.md §4.3(3–4)"),
+  finding("F3", "Table C complete outcome projection", /^f3\.c\./, 14, 5, "coverage-gap"),
+  finding("F3", "Table D complete retry comparison contract", /^f3\.d\./, 29, 6, "coverage-gap"),
+  ambiguity("F4", "Unavailable versus unknown scalar status", /^f4\.scalar\.v08-/, 3,
+    "Must the computed scalar comparison preserve unavailable separately from unknown when both remain unresolved?",
+    "docs/frontier/reconciliation.md §5a.2 V08/V12"),
+  ambiguity("F4", "Invalid scalar boundary disposition", /^f4\.scalar\.v10-/, 2,
+    "Should invalid base units at the typed scalar boundary yield a structured unresolved result or a boundary exception, with both refusing?",
+    "docs/frontier/reconciliation.md §5a.2 V10"),
+  finding("F4", "Scope, finality and obligation inventory comparison", /^f4\.scalar\.(?:v09-|n02-|empty-manifest$|duplicate-manifest$|omitted-obligation$)/, 7, 7, "coverage-gap"),
+  finding("F4", "Full journal comparison and supplemental classification", /^f4\.trace\./, 41, 8, "coverage-gap"),
+  finding("F4", "V1 migration admission vocabulary", /^f4\.admission\./, 2, 9, "coverage-gap"),
+  finding("F5", "Missing opening and effective policy coverage", /^f5\.period\.(?:unknown-opening-not-zero-holders|missing-effective-split)$/, 2, 10, "coverage-gap"),
+  ambiguity("F5", "Prospective split-effective time", /^f5\.period\.split-version-changes-mid-period$/, 1,
+    "Which prospective split-effective-time policy governs mid-period earnings, the occurrence policy or whole-period boundaries?",
+    "docs/frontier/claims-ledger.md §2 F5-O6 and §4.4/§4.6"),
+  ambiguity("F5", "Quarantine scope and clearance", /^f5\.history\./, 1,
+    "What is the affected quarantine scope and what qualified correction or clearance permits an independent later period to proceed?",
+    "docs/frontier/claims-ledger.md §4.5 and invariant 21"),
+];
+
+function main() {
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length && args[0] !== "--check")) {
+    throw new Error("usage: node scripts/oracle-diff-round4.mjs [--check]");
+  }
+  if (process.env.BARK_FRONTIER_PROFILE !== undefined && process.env.BARK_FRONTIER_PROFILE !== "test") {
+    throw new Error("round-four oracle comparisons require the synthetic test profile");
+  }
+
+  const counts = rules.map(() => 0);
+  const summaries = areas.map(([area, script, report]) => {
+    // Invoke the unchanged individual freshness checks, not effectful APIs.
+    const result = spawnSync(process.execPath, [script, "--check"], {
+      encoding: "utf8", env: { ...process.env, BARK_FRONTIER_PROFILE: "test" },
+    });
+    if (result.status !== 0) throw new Error(area + " report check failed: " + (result.stderr || result.error || result.status));
+    const records = JSON.parse(readFileSync(report, "utf8"));
+    if (!Array.isArray(records) || records.length === 0) throw new Error(area + " report is empty");
+    const distinct = new Set();
+    let disagree = 0;
+    for (const row of records) {
+      if (typeof row.id !== "string" || distinct.has(row.id) || row.synthetic !== true ||
+          !["agree", "disagree"].includes(row.verdict)) throw new Error(area + " invalid or duplicate report row");
+      distinct.add(row.id);
+      if (row.verdict !== "disagree") continue;
+      disagree++;
+      const matched = rules.flatMap((rule, i) => rule.area === area && rule.pattern.test(row.id) ? [i] : []);
+      if (matched.length !== 1) throw new Error(area + " disagreement has no unique review disposition");
+      counts[matched[0]]++;
+    }
+    return { area, report, total: records.length, agree: records.length - disagree, disagree };
+  });
+  for (let i = 0; i < rules.length; i++) {
+    if (counts[i] !== rules[i].count) throw new Error(rules[i].cohort + " count changed; review before recording a new disposition");
+  }
+
+  const sum = field => summaries.reduce((n, area) => n + area[field], 0);
+  const index = {
+    synthetic: true, qualification: false,
+    total: sum("total"), agree: sum("agree"), disagree: sum("disagree"),
+    areas: summaries,
+    triage: rules.map(({ pattern, ...rule }) => rule),
+  };
+  const path = "docs/oracles/round4-diff-index.synthetic.json";
+  const rendered = JSON.stringify(index, null, 2) + "\n";
+  if (args[0] === "--check") {
+    if (readFileSync(path, "utf8") !== rendered) throw new Error("round-four index stale; regenerate after review");
+  } else {
+    writeFileSync(path, rendered);
+  }
+  console.log("round-four synthetic report rows: " + index.total + ", " + index.agree + " agree, " + index.disagree + " disagree");
+}
+
+try { main(); } catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}

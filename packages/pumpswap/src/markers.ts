@@ -22,6 +22,7 @@
  * two mints, which is what decodePumpswapTransaction needs to orient that pool's swaps.
  */
 
+import type { UnknownTail } from "./layout.js";
 import { findProgramAddress, programDataLines, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, matchesDiscriminator, PUMPSWAP_PROGRAM_ID } from "./programs.js";
 import { decodeCreatePoolEvent } from "./events.js";
@@ -59,6 +60,9 @@ export interface GraduationMarker {
   /** The pool's quote mint, as the event names it. Not necessarily the money. */
   quoteMint: string;
   initialLiquidity: bigint;
+  /** Present only when the event contains undecoded suffix bytes. */
+  layout?: "extended-unknown";
+  unknownTail?: UnknownTail;
 }
 
 /** Quote assets that mean "the other side is the token". Keep in step with decode-transaction.ts. */
@@ -132,6 +136,7 @@ export function decodePumpswapMarkers(
       baseMint: base,
       quoteMint: quote,
       initialLiquidity: event.initialLiquidity,
+      ...(event.layout === "extended-unknown" ? { layout: event.layout, unknownTail: event.unknownTail } : {}),
     });
   }
   return result;
