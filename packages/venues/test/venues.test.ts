@@ -82,10 +82,22 @@ test("jupiter returns null for unknown mints", async () => {
 });
 
 test("dexscreener picks the deepest solana pair", async () => {
-  const venue = new DexScreenerVenue({ fetch: async () => jsonResponse(DEX_FIXTURE) });
+  const urls: string[] = [];
+  const venue = new DexScreenerVenue({ fetch: async (input) => {
+    urls.push(String(input));
+    return jsonResponse(DEX_FIXTURE);
+  } });
   const market = await venue.getMarket(BONK);
   assert.equal(market?.liquidityUsd, 275_946.51);
   assert.equal(market?.volume24hUsd, 71_494.16);
+  // decoders-020: a valid mint keeps its URL; a crafted id is refused before any request.
+  assert.deepEqual(urls, ["https://api.dexscreener.com/latest/dex/tokens/" + BONK]);
+  for (const id of ["", "x/../../orders", "mint?x=1", "..", "%2e%2e", BONK + "/", BONK + "1111"]) {
+    await assert.rejects(venue.getPairs(id), VenueUnavailableError, JSON.stringify(id));
+    await assert.rejects(venue.getToken(id), VenueUnavailableError, JSON.stringify(id));
+    await assert.rejects(venue.getMarket(id), VenueUnavailableError, JSON.stringify(id));
+  }
+  assert.equal(urls.length, 1);
 });
 
 test("dexscreener prefers pairs priced in the requested base mint", async () => {

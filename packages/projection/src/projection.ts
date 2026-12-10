@@ -3,7 +3,7 @@ import type { CanonicalTokenId, PoolId, ProjectId, Timestamp, EvidenceReference 
 import type { LaunchStage } from "@bark/lifecycle";
 import type { Commitment, EventSource, FixtureEvent } from "./source.js";
 import { type Observation, type Observed, observed, unknown, unavailable } from "./observations.js";
-import { createVenueRegistry, type VenueRegistry, type VenueDefinition, type CurveFact, type PoolFact, type SwapState, decodeVenueInstruction, migrationDestination, type VenueInstructionIdentity } from "./accounts.js";
+import { createVenueRegistry, type VenueRegistry, type VenueDefinition, type CurveFact, type PoolFact, type SwapState, decodeVenueInstruction, migrationDestination, type VenueInstructionIdentity, type DecodedTradeFact } from "./accounts.js";
 import { holderFact, type HolderFact } from "./holders.js";
 
 export interface TradeFact {
@@ -21,6 +21,7 @@ export interface TradeFact {
   readonly side: Observation<"buy" | "sell">;
   readonly pool: Observation<string>;
   readonly block0Fee: Observation<bigint>;
+  readonly extension?: NonNullable<DecodedTradeFact["extension"]>;
   /** Supplied or decoded participant. Absence is unknown. */
   readonly trader?: string;
 }
@@ -266,8 +267,8 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
         track.curveId = observed(event, payload.address);
         track.curveProgramId = observed(event, event.programId);
         if (decoded.block0) {
-          track.createdAtSlot = optionalField(event, decoded.block0.createdAtSlot, "Field absent from decoded curve layout");
-          track.taxExemptCreator = optionalField(event, decoded.block0.taxExemptCreator, "Field absent from decoded curve layout");
+          track.createdAtSlot = optionalField(event, decoded.block0.createdAtSlot, "Field absent or raw-only in decoded curve layout; F3 pending");
+          track.taxExemptCreator = optionalField(event, decoded.block0.taxExemptCreator, "Field absent or raw-only in decoded curve layout; F3 pending");
         }
       } else if (decoded.kind === "pool") {
         if (event.pool !== undefined && event.pool !== payload.address) throw new Error("Pool account/address mismatch");
@@ -277,8 +278,8 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
         track.swapState = decoded.swapState !== undefined ? observed(event, decoded.swapState) :
           unavailable(event, decoded.swapStateUnavailable ?? "No swap pause evidence in decoded pool");
       } else {
-        track.globalBlock0TaxBps = optionalField(event, decoded.block0TaxBps, "Field absent from decoded global layout");
-        track.globalMinConfigurableCreatorFeeBps = optionalField(event, decoded.minConfigurableCreatorFeeBps, "Field absent from decoded global layout");
+        track.globalBlock0TaxBps = optionalField(event, decoded.block0TaxBps, "Field absent or raw-only in decoded global layout; F3 pending");
+        track.globalMinConfigurableCreatorFeeBps = optionalField(event, decoded.minConfigurableCreatorFeeBps, "Field absent or raw-only in decoded global layout; F3 pending");
       }
       break;
     }
@@ -329,7 +330,8 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
         ...(trade.quoteMint === undefined ? {} : {quoteMint: trade.quoteMint}),
         ...(trade.trader === undefined ? {} : {trader: trade.trader}),
         side: trade.side === undefined ? unknown(event.commitment) : observed(event, trade.side),
-        block0Fee: optionalField(event, trade.block0Fee, "Field absent from decoded trade layout"),
+        ...(trade.extension === undefined ? {} : {extension: trade.extension}),
+        block0Fee: optionalField(event, trade.block0Fee, "Field absent or raw-only in decoded trade layout; F3 pending"),
         pool: event.pool === undefined ? unknown(event.commitment) : observed(event, event.pool) });
       break;
     }

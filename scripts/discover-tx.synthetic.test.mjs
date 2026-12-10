@@ -101,7 +101,7 @@ function stub(pages, pairs) {
         const observations = pairs.get(body.params[0]);
         assert.ok(observations, "unexpected signature");
         const { encoding, maxSupportedTransactionVersion } = body.params[1];
-        assert.equal(maxSupportedTransactionVersion, 0);
+        assert.equal(maxSupportedTransactionVersion, 1);
         assert.ok(["jsonParsed", "base64"].includes(encoding));
         result = encoding === "jsonParsed" ? observations.parsed : observations.raw;
         break;

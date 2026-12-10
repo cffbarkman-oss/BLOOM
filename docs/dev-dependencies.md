@@ -5,7 +5,7 @@ Use `--check` to verify the inventory offline; CI fails for a new undocumented r
 No third-party dependencies, optional dependencies, peer dependencies or bundled dependencies
 are permitted at runtime in root/recon manifests. Internal workspace dependencies must
 use the pinned local version. Frontier implementation and app dependencies instead require
-the existing licence and lockfile checks; their external-only closure is listed in licences.md, not here.
+the checked frontier/DEPENDENCIES.md register, licence and lockfile checks.
 
 | External package (lock path) | Locked version | Scope | Justification |
 | --- | --- | --- | --- |

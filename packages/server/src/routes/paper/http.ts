@@ -1,5 +1,6 @@
 /** Private, opt-in synthetic paper record transport. This adapter has no quote
  * issuance, simulation, balance arithmetic, or fill recording capability. */
+import { translate } from "@bark/i18n";
 import type { IncomingMessage } from "node:http";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -186,23 +187,23 @@ export function createPaperHandler(keys: KeyStore | undefined, options: PaperRec
     const reply = (status: number, body: unknown): LaunchpadResponse => ({ status, body,
       headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const unauthorized = () => error(401, "unauthorized", "paper read credential missing or invalid");
-    const denied = () => error(403, "unauthorized", "paper principal or write grant missing");
-    const missing = () => error(404, "not_found", "paper record not found");
-    const unavailable = () => error(501, "not_implemented", "synthetic paper service unavailable");
-    const bad = () => error(400, "bad_request", "invalid paper record request");
-    const conflict = () => error(409, "bad_request", "paper record state conflicts with request");
-    const uncertain = () => error(409, "reconciliation-required", "earlier paper outcome may be unknown; do not retry");
+    const unauthorized = () => error(401, "unauthorized", translate("error.paper-read-credential-missing-or-invalid"));
+    const denied = () => error(403, "unauthorized", translate("error.paper-principal-or-write-grant-missing"));
+    const missing = () => error(404, "not_found", translate("error.paper-record-not-found"));
+    const unavailable = () => error(501, "not_implemented", translate("error.synthetic-paper-service-unavailable"));
+    const bad = () => error(400, "bad_request", translate("error.invalid-paper-record-request"));
+    const conflict = () => error(409, "bad_request", translate("error.paper-record-state-conflicts-with-request"));
+    const uncertain = () => error(409, "reconciliation-required", translate("error.earlier-paper-outcome-may-be-unknown-do-not-retry"));
     const mappedDomain = (cause: unknown): LaunchpadResponse | undefined => {
       switch (domainCode(cause)) {
         case "unknown-account": case "unknown-order": return missing();
-        case "invalid-cursor": return error(400, "invalid_cursor", "invalid paper history cursor");
+        case "invalid-cursor": return error(400, "invalid_cursor", translate("error.invalid-paper-history-cursor"));
         case "invalid-input": return bad();
         case "retired-account": case "existing-account": case "terminal-order": return conflict();
         default: return undefined;
       }
     };
-    if (isExhausted(window)) return error(429, "rate_limited", "paper rate limit exceeded");
+    if (isExhausted(window)) return error(429, "rate_limited", translate("error.paper-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? denied() : unauthorized();
     // TODO(frontier: F14): purpose, identity, retention, eligibility and public release not approved.
     if (!configured) return unavailable();
@@ -336,7 +337,7 @@ export function createPaperHandler(keys: KeyStore | undefined, options: PaperRec
       try {
         const reservation = configured.idempotency.begin(namespace, hash);
         if (reservation.state === "pending") return uncertain();
-        if (reservation.state === "conflict") return error(409, "idempotency-conflict", "key already used for another paper request");
+        if (reservation.state === "conflict") return error(409, "idempotency-conflict", translate("error.key-already-used-for-another-paper-request"));
         if (reservation.state === "completed") {
           switch (reservation.response.status) {
             case 400: return bad();
@@ -415,7 +416,7 @@ export function createPaperHandler(keys: KeyStore | undefined, options: PaperRec
         return uncertain();
       }
     } catch (cause) {
-      if (cause instanceof PaperModeMismatch) return error(400, "mode-mismatch", "paper mode required");
+      if (cause instanceof PaperModeMismatch) return error(400, "mode-mismatch", translate("error.paper-mode-required"));
       const mapped = mappedDomain(cause);
       if (mapped) return mapped;
       const failure = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);

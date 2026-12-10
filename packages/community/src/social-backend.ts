@@ -11,6 +11,7 @@ import type { SocialRecord } from "./social-types.js";
 import { ModerationWorkspace, type ModerationAuditEntry, type ModerationWorkspaceOptions,
   type ModerationWorkspaceTarget } from "./moderation-workspace.js";
 import type { CommunityIdentity } from "./types.js";
+import type { AbusePolicy } from "./abuse.js";
 
 type ExternalTarget = Extract<ModerationWorkspaceTarget, { kind: "token" | "launch" }>;
 
@@ -25,6 +26,7 @@ export interface SocialWorkspaceOptions extends Pick<ModerationWorkspaceOptions,
 
 export interface SocialBackendOptions {
   readonly allowedHosts?: readonly string[];
+  readonly abuse?: AbusePolicy;
   readonly reviewers?: ReviewerAssignment;
   readonly workspace?: SocialWorkspaceOptions;
 }
@@ -65,6 +67,7 @@ export class SocialBackend {
     };
     this.service = new SocialService(repositories.domain, clock, {
       allowedHosts: options.allowedHosts,
+      abuse: options.abuse,
       moderation: {
         isHidden: target => {
           if (!moderation) throw new Error("Social moderation unavailable");
@@ -80,7 +83,12 @@ export class SocialBackend {
     });
     moderation = new SocialModerationService(repositories.moderation, target => this.service.ownerOf(target), clock, options.reviewers);
     this.moderation = moderation;
-    this.consent = new SocialConsentService(repositories.consent, postId => this.service.currentPost(postId), clock);
+    // Consent binds metadata only, including an owner's ability to revoke
+    // while hidden. It cannot authorize distribution of a held revision.
+    this.consent = new SocialConsentService(repositories.consent, postId => {
+      const post = this.service.currentPost(postId);
+      return post && { id: post.id, authorId: post.authorId, revision: post.revision };
+    }, clock);
     if (repositories.workspace && workspaceOptions) {
       const external = workspaceOptions.externalTargets;
       const isSocial = (target: ModerationWorkspaceTarget): target is Extract<ModerationWorkspaceTarget, { kind: "profile" | "post" }> =>

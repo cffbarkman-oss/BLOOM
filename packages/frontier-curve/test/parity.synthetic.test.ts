@@ -116,6 +116,23 @@ test("an F1 snapshot without the required backing has no comparable delta", asyn
   assert.equal(comparisons[0].engineR.status, "unrepresentable-state");
   assert.equal(comparisons[0].engineI.status, "unrepresentable-state");
   assert.equal(comparisons[0].engineIMinusEngineR, null);
+  // A sold-out, unmigrated snapshot is a completed sale. The venue model reports it closed, and both
+  // rebuilt F1 positions refuse the sell instead of pricing a withdrawal of the graduation backing.
+  for (const path of paths) {
+    const [fill] = await generate(path);
+    const pre = fill.observed.post;
+    assert.deepEqual([pre.inventory, pre.raised, pre.migrated], [0n, pre.threshold, false]);
+    for (const mode of ["bounded-exact-in", "partial-fill", "exact-out"] as const) {
+      const report = runSynthetic(path, [{ ...fill, id: "synthetic-sold-out-sell", pre,
+        instruction: { kind: "trade", side: "sell", mode, cap: 1n, target: 1n },
+        observed: { ...fill.observed, status: "closed", debit: 0n, receipt: 0n, unused: 1n } }]);
+      assert.deepEqual(report.failures, []);
+      const [closed] = report.comparisons;
+      assert.equal(closed.adapter.status, "closed");
+      for (const engine of [closed.engineR, closed.engineI])
+        assert.deepEqual([engine.status, "reason" in engine && engine.reason], ["refused", "sale closed"]);
+    }
+  }
 });
 
 test("both default paths retain the scale-42 ten-base exact-output ceiling witness", async () => {

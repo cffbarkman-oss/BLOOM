@@ -48,10 +48,11 @@ lawfully indefinite archive.
 | `auth-keys` | `retention.auth-keys.seconds` | review-required | KeyStore (host-held in-memory record set), issuance output and identity binding ports, protected @bark/auth | ApiKey.id, label, scopes, prefix, hash, creation/expiry and binding to identity; never export plaintext, credential hash, or bearer material. No protected adapter changes | TODO(Q05) |
 | `auth-bindings` | `retention.auth-bindings.seconds` | review-required | TelegramBindingStore and FileTelegramBindingStore, wallet proof challenges, host identity providers (protected) | Telegram chat ID, challenge nonce, expiry, bound wallet/address, proof and linkage; do not export nonce/signature/other party credentials. Pending authorization for deletion and binding revocation | TODO(Q05) |
 | `cli-cache` | `retention.cli-cache.seconds` | purge | Host-provided CLI input/output paths, asset resolution cache, charts/pages/cards/demo output, price/holder/lag/basis/research snapshots, local captures not managed by server | Wallet/account/creator IDs, optional addresses, labels/text, trade/holding and historical observation IDs/times, provider responses, generated exports; public chain records themselves out of deletion control, operator-owned files need separate ownership/restore review | TODO(Q05) |
-| `community-content` | `retention.community-content.seconds` | purge | CommunityRepository (memory or append-only FileCommunityRepository) for announcements, chat, legacy moderation and appeal records; scheduled announcement projection; SQL community_journal | Post IDs, author/project IDs, content/markup, X post/claimed handle, attribution/time and original versions; moderator/actor/reviewer/appellant, case/reasons. Shared content and audit portions require separate hold/retention decision, not wholesale raw journal export | TODO(Q05) |
+| `community-content` | `retention.community-content.seconds` | purge | CommunityRepository (memory or append-only FileCommunityRepository) for announcements, chat, legacy moderation and appeal records; scheduled announcement projection; SQL community_journal | Post IDs, author/project IDs, content/markup, X post/claimed handle, attribution/time and original versions; moderator/actor/reviewer/appellant, case/reasons. Synthetic heuristic evidence, accepted account-age snapshot, pending appeal and coalesced denial actor/project/time are private journal metadata. Shared content and audit portions require separate hold/retention decision, not wholesale raw journal export | TODO(Q05) |
 | `community-preferences` | `retention.community-preferences.seconds` | purge | PreferenceStore and its versioned preference repository, SQL community_preference_revisions | Owner ID, target ID, mute/block kind/state, revision/timestamp; export own setting without exposing target's private data or reciprocal settings | TODO(Q05) |
+| `help-content` | `retention.help-content.seconds` | review-required | Synthetic help editorial revisions, deletion markers and derived search projection | Author and reviewer IDs, localized copy, revision and status history, deletion marker; published DTOs omit editorial IDs; no approved retention or erasure adapter | TODO(Q05) |
 | `creator-content` | `retention.creator-content.seconds` | purge | CreatorContent per-project draft, media, submission and retry maps; InMemoryMediaStore (optional host MediaStore) | Owner ID, draft name/ticker/description/links/media IDs, metadata hash/MIME/size, project/version/time, launch request/retry fingerprint; no raw binary in the local model, no launch effect changes | TODO(Q05) |
-| `social-domain` | `retention.social-domain.seconds` | purge | SocialBackend domain journal and SocialService projections (memory/file), social_journal in SQL/migrations | Profile ID/handle/display name/bio/links/privacy, wallet association/visibility, follows, friendships/requests/blocks (both subject IDs and timestamps), post author/content/evidence/revision/visibility, thread/asset links and owner history | TODO(Q05) |
+| `social-domain` | `retention.social-domain.seconds` | purge | SocialBackend domain journal and SocialService projections (memory/file), social_journal in SQL/migrations | Profile ID/handle/display name/bio/links/privacy, wallet association/visibility, follows, friendships/requests/blocks (both subject IDs and timestamps), post author/content/evidence/revision/visibility, thread/asset links and owner history; synthetic heuristic hold/reason and affected-owner pending appeal. Redacted staff review rows omit raw content and owner identity | TODO(Q05) |
 | `social-moderation` | `retention.social-moderation.seconds` | retain-history | SocialBackend moderation journal, SocialModerationService, SQL/migration social_moderation_journal | Actor, affected profile/post/author, action reason, labels, appeal/appellant/reviewer, timestamps; private audit trail separate from minimized public state | TODO(Q05) |
 | `social-consent` | `retention.social-consent.seconds` | retain-history | SocialBackend promotional consent journal, SocialConsentService; SQL/migration social_consent_journal | Author ID, post/revision, purpose, grant/revoke, sequence, created time; preserve opt-out/withdrawal fences only by approved minimal continuity record | TODO(Q05) |
 | `moderation-workspace` | `retention.moderation-workspace.seconds` | retain-history | Optional SocialBackend workspace journal, ModerationWorkspace hash-chain audit and case projection | Reporter, affected/owner, reviewer, appellant, actor/role, target, evidence refs, reason, policy/SLA time, sequence and audit hashes; hash-chain history cannot be safely rewritten without qualified continuity/sidecar design | TODO(Q05) |
@@ -65,12 +66,14 @@ lawfully indefinite archive.
 | `lifecycle` | `retention.lifecycle.seconds` | retain-history | InMemoryEventLog and FileEventLog, lifecycle_events SQL, lifecycle provider/projection state | Actor, project/creator/authority/position references, evidence IDs/sources, receipt/signature and observed events/time; preserve state/order/reconciliation continuity | TODO(Q05) |
 | `market-listings` | `retention.market-listings.seconds` | retain-history | ListingService and ListingWorkflow, versioned project repositories/events/state, SQL market_listing_revisions and market_records | Applicant/requester/actor/reviewer/appeal roles and IDs, reasons, evidence refs, project and asset IDs, submit/review/delist times; retained independent audit distinct from public notices | TODO(Q05) |
 | `market-search` | `retention.market-search.seconds` | purge | MarketSearchIndex and MarketSearchStore snapshots, market_search_revisions SQL/market_records migration | Project/token name/symbol/address, project and ranking inputs, creator-linked history; purge/rebuild personal projection rather than edit authoritative listing/financial history | TODO(Q05) |
+| `market-alert-watchlists` | `retention.market-alert-watchlists.seconds` | purge | Synthetic MarketAlertService and its privacy-store adapter, process-only watchlists, rule state, observations and firing records | Owner/watchlist/rule IDs, watched asset and metric/source binding, thresholds and windows, cooldown and occurrence metadata, deletion fence; export subject-only scalars. Qualified aggregate adapter and durable restore fence required before real processing | TODO(Q05) |
 | `market-watchlists` | `retention.market-watchlists.seconds` | purge | PrivateWatchlistStore (versioned repository), legacy WatchlistStore, SQL market_private_watchlist_revisions, market_private_watchlist_records, market_legacy_watchlists | Account ID/mode/event, watchlist IDs and saved project IDs, legacy owner/watch IDs, revision history, retry references; scope to account owner only | TODO(Q05) |
 | `market-data` | `retention.market-data.seconds` | review-required | MarketDataSeries, market/discovery/snapshot views, candle and historical trade projections, market-intel analyses and host source ports | Trader/creator/wallet references on inputs, liquidity/holdings/trade provenance, asset/time/candle aggregates; aggregates may be linkable and public-chain inputs cannot be assumed deletable | TODO(Q05) |
-| `messaging-domain` | `retention.messaging-domain.seconds` | purge | MessagingBackend domain journal, MessagingService projection and budgets; SQL messaging_journal | Room owner/title/gate, memberships/principal IDs, DM participant IDs, requests sender/recipient, author/content/edit history, message state/expiry/timestamp and cursor metadata; other participants' text/identity cannot be raw-exported. Existing retentionSeconds is local message expiry, not legal journal erasure | TODO(Q05) |
+| `messaging-domain` | `retention.messaging-domain.seconds` | purge | MessagingBackend domain journal, MessagingService projection and budgets; SQL messaging_journal | Room owner/title/gate, memberships/principal IDs, DM participant IDs, requests sender/recipient, author/content/edit history, message state/expiry/timestamp and cursor metadata; other participants' text/identity cannot be raw-exported. Synthetic room guard metadata includes age snapshot, hold/denial codes, retry deadline, actor/room link and affected-owner appeal; no DM heuristic collection. Existing retentionSeconds is local message expiry, not legal journal erasure | TODO(Q05) |
 | `messaging-moderation` | `retention.messaging-moderation.seconds` | retain-history | MessagingBackend moderation journal, MessageModerationService, SQL messaging_moderation_journal | Report/actor/reporter/owner/reviewer IDs, message/revision/room IDs, decision/appeal/reasons, timestamps and evidence; restrict audit and retain only approved minimum | TODO(Q05) |
-| `notifications` | `retention.notifications.seconds` | purge | NotificationEngine preferences, event identities, seen/dedupe, inbox/outbox maps and source audience ports; synthetic WebhookService subscriptions, queued envelopes, dedupe and attempt logs (process memory only) | Recipient/user IDs, category/channel, preference/time zone/quiet and digest times, event/subject IDs, acknowledgement, href/title/body, wallet access scope, delivery schedule. Webhook owner/subscription IDs, scope, endpoint URL, secret hash and volatile signer key, source/delivery IDs, subject and attempt timestamps/status. Never export signing material or digests; local deletion removes subscription queue/history, not independently held receiver copies. Existing retentionSeconds/dedupeWindowSeconds and webhook capacity limits are local model controls, not approved retention periods | TODO(Q05) |
+| `notifications` | `retention.notifications.seconds` | purge | NotificationEngine preferences, event identities, seen/dedupe, inbox/outbox maps, current market occurrence references, market webhook admission receipts and source audience ports; synthetic WebhookService subscriptions, queued envelopes, dedupe and attempt logs (process memory only) | Recipient/user IDs, category/channel, preference/time zone/quiet and digest times, event/subject IDs, acknowledgement, href/title/body, wallet access scope, market rule/occurrence links and admission expiry, delivery schedule. Webhook owner/subscription IDs, scope, endpoint URL, secret hash and volatile signer key, source/delivery IDs, subject and attempt timestamps/status. Never export signing material or digests; local deletion removes subscription queue/history, not independently held receiver copies. Existing retentionSeconds/dedupeWindowSeconds and webhook capacity limits are local model controls, not approved retention periods | TODO(Q05) |
 | `paper` | `retention.paper.seconds` | retain-history | PaperLedger, in-memory accounts/order/fill/receipt storage, SQL paper_receipts | Creator/account/reset lineage, order/fill/receipt IDs, requested/filled amount, asset, quote and timestamp, performance disclosure; paper only, preserve accounting history | TODO(Q05) |
+| `paper-ranking-visibility` | `retention.paper-ranking-visibility.seconds` | review-required | Synthetic paper ranking opt-in and pseudonym mapping in process memory; trusted host only | Private creator-to-handle association, opt-in/withdrawal state; private duplicate-account review hints from simulated records. A pseudonym is not anonymous; opted-out rows disappear on the next read but prior disclosures cannot be recalled. No approved durable publication or erasure adapter | TODO(Q05) |
 | `paper-records` | `retention.paper-records.seconds` | retain-history | PaperRecords order transitions, archives/reset snapshots/reporting | Account/creator lineage, quote request, order/fill references, reasons/status/transition timestamps, positions/history and performance, archive/competition scope; preserve simulated receipts/history without increasing financial authority | TODO(Q05) |
 | `project` | `retention.project.seconds` | retain-history | Generic InMemoryRepository/FileRepository of versioned project entities and HTTP-configured repositories; SQL/migrations launchpad_records | Creator/displayName/wallet association; account/mode/event, project content and metadata/ownership, balances/order/fill/obligation/receipt refs, authority/controller addresses, evidence, revisions; keep ledger/financial/version continuity, remove only qualified private sidecars | TODO(Q05) |
 | `projection` | `retention.projection.seconds` | purge | FilePipelineStore binary snapshot, PipelineStore ports/checkpoints/windows/quarantine, ProjectionPipelineFeed, accounts/holders/project/public projection; SQL projection_snapshots, projection_records, projection_checkpoints, projection_windows | Creator/wallet/holder/account IDs, balances/events/evidence, signatures, source refs and raw quarantined payloads. Rebuild re-applies durable tombstones; missing proof of scope/replay coverage remains unavailable | TODO(Q05) |
@@ -81,6 +84,7 @@ lawfully indefinite archive.
 | `replay-scratch` | `retention.replay-scratch.seconds` | review-required | Offline synthetic replay scratch pipeline snapshot, model comparison exports, reports and interrupted generations; operator-held baseline exports and context | Project and recipient IDs, source occurrence/slot references, metadata and decoded/quarantined fixture observations; hashes and gap evidence can be linkable. No live adoption, real-data permission, approved retention, or qualified privacy job adapter | TODO(Q05) |
 | `product-analytics` | `retention.product-analytics.seconds` | review-required | In-memory synthetic consent grants and event sink, local file JSONL sink; trusted host flags, transient event projection and count reports | Opaque synthetic subject refs in consent store only, optional rotating wallet HMAC pseudonyms and coarse UTC hour/event vocabulary; no raw address, amount or user ID in events. No qualified identity-to-pseudonym linkage, retention, export/erasure or rotation policy; unavailable to privacy jobs without a qualified adapter | TODO(Q05) |
 | `telemetry` | `retention.telemetry.seconds` | retain-history | Redacted logger and sink/stdout/stderr, request context/spans, aggregate metrics, host log retention | Request IDs, wallet pseudonyms where configured, component/route/status/timing, error/count/operation; pseudonyms remain potentially personal; no raw authorization/body/transaction/path export | TODO(Q05) |
+| `wallet-portfolio` | `retention.wallet-portfolio.seconds` | purge | Synthetic PortfolioStore snapshots and its scoped privacy adapter, in-process observed balances/transfers, candle-close history and deletion fence | Subject and tracking generation, public wallet address, chain/mint/precision, observed quantities, timestamps and provenance, quote denomination, indicative prices and totals, exclusions; public source observations are not proof of subject ownership. Export only history linked to currently owned tracking generations; common observations are not deleted by an individual request. Durable restore fencing and actual retention authority remain pending | TODO(Q05) |
 | `wallet-tracking` | `retention.wallet-tracking.seconds` | purge | WalletTrackingStore private lists/retries and activity/occurrence/feed indexes plus notification audience | Owner ID, tracked address, label/visibility/id/time, request keys/fingerprints, wallet activity/project/event/pseudonymous address/observed times; tracked wallet may belong to someone else; do not treat a watch as ownership proof | TODO(Q05) |
 | `stream` | `retention.stream.seconds` | purge | BackfillProgress checkpoint/host store, replay merge/order state and captures, stream event inputs/outputs, open RPC/websocket pending state | Transaction signature, wallet/creator/trader IDs, address/amount/slot/time/occurrence, unresolved gaps; downstream persistence in projection/runner; source public-chain history beyond controller deletion | TODO(Q05) |
 | `privacy-requests` | `retention.privacy-requests.seconds` | review-required | Synthetic privacy request records, export bundles, tombstones and per-store job results/ports | Requester/subject IDs, request and time, bundle/hash/purge outcome and reason, pseudonym/tombstone link. Restrict export access, never make bundle or other private identity fields public; minimize audit and preserve restore fence only per approved rule | TODO(Q05) |
@@ -215,6 +219,15 @@ retention policy obligations remain unchanged. The bounded body reader
 still holds input only while parsing it, and has the same storage-surface
 footprint.
 
+S123: i18n catalogue and parser collections hold static message contracts
+or transient formatting data. Locale negotiation retains only the supported
+two-letter locale in an async request context, not a raw language header
+or principal. The catalogue checker is an offline, read-only source tool.
+These new modules are classified as `nonstore`. The notification engine's
+host-supplied preference resolver does not add a preference store; localized
+copy remains in the existing authorized synthetic inbox/outbox rows under
+`notifications`, with the same retention and export boundary.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `scripts/sql-lint.mjs` | `5caa266780284d6a-9cb411d621768fc1-6cbb704d2b44fb07-2d93b0ce94d9b327` |
@@ -278,6 +291,9 @@ footprint.
 | `cli-cache` | `packages/cli/src/commands/sentiment.ts` | `a81903a09a0b19bd-f0e24f0019fcef27-f052495bf846ff8e-b41233b1b5de00b3` |
 | `cli-cache` | `packages/cli/src/holders-data.ts` | `f9645bccb258f061-46b88495b7cfd95c-9221b27538198ef3-25a4b288defd7fa7` |
 | `cli-cache` | `packages/cli/src/main.ts` | `d37cedd432f11b8a-b468e1c57b3b0c28-d4f95c7b772d1871-11e522333904a5a5` |
+| `nonstore` | `packages/cli/src/operator-cmd.ts` | `175045f799cb43a8-ce99fa0cd03a7a84-47d4b44877080bf7-347b0e3315288c34` |
+| `nonstore` | `packages/cli/src/operator-doctor.ts` | `4302dc16e80dde69-9081ab1070032b45-94f6ba34851d4ec7-726ba04e826c0c92` |
+| `nonstore` | `packages/cli/src/operator-status.ts` | `e2cb7540537931d4-9614bad347dc3936-1bf3ab72ea4128d4-f0c5654c6798c22c` |
 | `cli-cache` | `packages/cli/src/page-html.ts` | `5e64521de8b29725-9980417c3651503a-192183abc71fe8db-75bc4adb7e22721a` |
 | `cli-cache` | `packages/cli/src/project-cmd.ts` | `72ef80b09e0ff067-eb6181913faee5aa-d677695ea5991098-053aa9e22ef63a2c` |
 | `cli-cache` | `packages/cli/src/read-cmd.ts` | `3a69abddca894760-a361ce673e5cf6ae-ae45936317c55e79-90662d53d34c6b98` |
@@ -291,13 +307,17 @@ footprint.
 | `social-domain` | `packages/community/sql/0003_social_domain.sql` | `daf55f94246d06b2-c9db3d4d10ac0580-ac71c6bad24badbe-3b18f225675832a1` |
 | `social-moderation` | `packages/community/sql/0004_social_moderation.sql` | `9577fe50ac73f59a-72a729dd81a70253-6247e1c8656a3c62-4a31ab5e8cc7821c` |
 | `social-consent` | `packages/community/sql/0005_social_consent.sql` | `c1e8d5b0766f05f0-f9c7fc04aa9e7a10-bb2b359874b0c78d-9e181d1d53466586` |
+| `community-content, social-domain, messaging-domain` | `packages/community/src/abuse.ts` | `f1ffdc596118d3e8-00101cc471aa1d2d-5f04d144d47b4538-5a2a7c546441d446` |
 | `community-content` | `packages/community/src/announcement-scheduler.ts` | `174bcf28c188463d-ba38b0979e8e380f-69872002a8cea211-ade6c09e796a72a5` |
+| `help-content` | `packages/community/src/help-content.ts` | `7e3afb28b4ce282e-8d6bc7ef5853defc-3f167fbda89d8e4e-39b7faa530ce47b8` |
+| `nonstore` | `packages/community/src/help-seeds.ts` | `d4b76e6688951b9b-e5aecc4fdca35b9f-cd554e84eff9ac2f-d05a3e9215701a4a` |
 | `creator-content` | `packages/community/src/creator-content.ts` | `b9c06bdec759ba94-5d1ac2018e725bc7-8907e5e615813afe-d74308edeb9f8106` |
+| `market-data, moderation-workspace` | `packages/community/src/creator-rankings.ts` | `96887bd3340d0dfb-9c979682b5c7df6d-23d332dcb0a34e15-8c13806139e0fbfb` |
 | `community-content` | `packages/community/src/moderation-rules.ts` | `485c2e42faa10bb4-2cc8bf9c82c15a37-fbccbeda1afbb598-4c4a325267224855` |
 | `moderation-workspace` | `packages/community/src/moderation-workspace.ts` | `8f0b81df107408b4-4690a2cb1cceb6ff-4c0a8ef93986934e-7a703f1ef3bac5e7` |
-| `community-content` | `packages/community/src/moderation.ts` | `a31b5ef2b1198514-504d8d35bdb7954c-f2582cc7cb550e43-5b456a536c8ced10` |
+| `community-content` | `packages/community/src/moderation.ts` | `7475607d07b45376-295ff66175ed2fee-2051432d62b6ec31-181d843e155a8bcd` |
 | `community-content` | `packages/community/src/policy.ts` | `37f860744076ab6e-4903134cefff8757-e1e55d448aaaa0aa-b6161b0636a3639b` |
-| `community-content` | `packages/community/src/posting.ts` | `e441f31456224223-4360dcc960a81687-0ec33be8e3513e85-4391bb3eb4f10cdc` |
+| `community-content` | `packages/community/src/posting.ts` | `078980b6a85db64f-905be9cedeebf9bf-175150753b8e3501-bfa4658c04135ad3` |
 | `community-preferences` | `packages/community/src/preferences.ts` | `0bf1a1ca8c7cd65f-e184950f2c60e1e7-be89621b69c0f6e7-5b184929e8565aa5` |
 | `community-content` | `packages/community/src/queries.ts` | `63c7a46d0de4b74c-6015402d945ff22f-03d28df803fc1623-5b8e7c12320523cb` |
 | `community-content, community-preferences, social-domain, social-moderation, social-consent, moderation-workspace, messaging-domain, messaging-moderation` | `packages/community/src/repository.ts` | `24358af8f7963ed5-8d4cb6dce6a7edcf-85b34634f6203a13-e95fc4a39c5ca17d` |
@@ -305,7 +325,7 @@ footprint.
 | `social-domain, social-moderation, social-consent, moderation-workspace` | `packages/community/src/social-backend.ts` | `b99a3481344631ba-78b862cc66d71f07-5efbc8fdf306fa9e-1a484ab5dde386c8` |
 | `social-consent` | `packages/community/src/social-consent.ts` | `00ac2d2ed088aa27-db271e0320670832-47822947ba462e56-2e0847bb761e28ba` |
 | `social-moderation` | `packages/community/src/social-moderation.ts` | `e05dcb3a03d954ce-b4d96d88bcff664a-e81b2c740782c5ae-f62765ea1d05aa6c` |
-| `social-domain` | `packages/community/src/social.ts` | `7c2f600677e24261-fba121fdafdb4721-21c33a2c08130d93-77e7beb1c8448120` |
+| `social-domain` | `packages/community/src/social.ts` | `f1bbd1865c57ef93-222b985c949315b8-1501d37fbb6a76ad-c29c3551aad4eee3` |
 | `nonstore` | `packages/community/src/types.ts` | `5bf6008759734ae5-148c475f80402f40-eefc98e768ab7a5e-338c6332ef8582b6` |
 | `nonstore` | `packages/community/test-kit/repository.ts` | `f5d106b78b4b7001-5bb5ebcdb5cb341d-0400a39eef6178c7-7ce286ef405e8e2b` |
 | `nonstore` | `packages/compliance/src/policy.ts` | `2820c8b71a51e127-cbd5b697db8c1cf7-6aaf40bcf49e5a45-77247f0ca7aed2a1` |
@@ -361,6 +381,9 @@ footprint.
 | `nonstore` | `packages/harness/src/service-actions.ts` | `0128310557e6bc2d-69b12da075d7dc19-7d2f84f955f50cd5-7f10ed6f26b5817b` |
 | `nonstore` | `packages/harness/src/service-fixtures.synthetic.ts` | `e009645e2aa1df02-3d415717b2f70bf7-7e36c52a60ae3245-a024c705164d49f1` |
 | `nonstore` | `packages/harness/src/synthetic-json.ts` | `bf808dd1be169c21-e140008a0069e39d-56a005f17ba1b86c-b793c336d8534f82` |
+| `nonstore` | `packages/i18n/src/catalogues.ts` | `cabe6f85c0865792-a85d5671ccea7332-0b66f02700932003-d5641814bdbf4f94` |
+| `nonstore` | `packages/i18n/src/locale.ts` | `2d044f3003d7bbb1-07634517b57fdbff-c32bddee21c3ce6a-16447647cab03e05` |
+| `nonstore` | `packages/i18n/src/message.ts` | `49b5c4adaf675da1-da8095ba8edd6813-8280072f14a8d881-3157f2a400c76d69` |
 | `indexer` | `packages/indexer/src/indexer.ts` | `c10752169181eae1-319e63d27e98d080-57b777a7507aff73-2455a0d8cca933bb` |
 | `nonstore` | `packages/integration/src/scenario.ts` | `919c790f28f970d4-aae221c630a7a9f3-ff3f61fbc7ea54ed-347e73e1b74146e7` |
 | `labels` | `packages/labels/src/arkham.ts` | `9477402ab20164e6-101dc6b37db5f67e-f4b6f95fbf7f7498-28bc50908f587b57` |
@@ -413,6 +436,7 @@ footprint.
 | `market-search` | `packages/market/src/search.ts` | `0ee2b8daae29f533-ab7b2338df0bc73a-085c4d1545f77068-6aa816b76d2c9b67` |
 | `market-data` | `packages/market/src/service.ts` | `3001f18f117e6dd7-1188985fc7f6d7d3-a10d35cfabe28805-2f371ecf42bff75e` |
 | `market-data` | `packages/market/src/views.ts` | `6e4d520bd309c980-d53bf960450b832b-6ad5fcdcfea61f1c-362c24fdc3fffcb6` |
+| `market-alert-watchlists` | `packages/alerts/src/market-alerts.ts` | `ff0ebc8fb79ce076-6786549e6bdce1f2-b965159da180df2a-b9afb89c8977a181` |
 | `market-watchlists` | `packages/market/src/watchlist.ts` | `b1b7b24e81ffafdc-5367f961a767c514-e31c735230cf2be3-58e8fa4404dc8a38` |
 | `nonstore` | `packages/market/test-kit/repository.ts` | `b92767b0234a5cf3-5346c25fb3cd0ae0-a4c9506cf3c80037-72fceec4e44de571` |
 | `messaging-domain` | `packages/messaging/sql/0001_messaging_domain.sql` | `aa1c15ed307e5871-e15070cc218f3a84-250c59241f83b750-62533ff87e267804` |
@@ -420,10 +444,10 @@ footprint.
 | `messaging-domain, messaging-moderation` | `packages/messaging/src/backend.ts` | `aa0f3bc4c3742f4a-b4c8bb54f7d4eae2-48447e2381656958-79a78e956d620192` |
 | `messaging-domain` | `packages/messaging/src/gates.ts` | `12468ee754e2f41a-7cb15c2e8e4edb95-ee572a543bf48cbb-0479804d2a02f825` |
 | `messaging-moderation` | `packages/messaging/src/moderation.ts` | `31a756dd0aa89c01-2719debc5e890f1f-10690017328a10d1-8e4edfc568c36d70` |
-| `messaging-domain` | `packages/messaging/src/service.ts` | `76f4b6dc349433cb-4117f85aa4bb3816-55aaac722ecc2df6-f2c73469cd692bf4` |
+| `messaging-domain` | `packages/messaging/src/service.ts` | `a87b6848be3f57f5-48e5e49fe338737a-2c9337609ecc835c-65a7090e268242b6` |
 | `messaging-domain` | `packages/messaging/src/types.ts` | `5886eb51bba95e3b-83e0068765c8d8e4-a0996ad75314779b-71580a36c954172d` |
 | `nonstore` | `packages/messaging/test-kit/repository.ts` | `80d1ff251b18a979-e63c6b15e213a523-5fa6da17f0aa662e-e75d5508086403c5` |
-| `notifications` | `packages/notify/src/engine.ts` | `732781abe16cdb03-35a1ec0baecbd04e-887fa90c1432033c-ad5edd107c84653b` |
+| `notifications` | `packages/notify/src/engine.ts` | `2b9e5cc89864ac52-dee3fdb87b15a816-4810fabd3044b030-30260f50cf5f98e4` |
 | `notifications` | `packages/notify/src/preferences.ts` | `9bdcf3e929403c79-b8e543dbde7e29b4-317d0870dafe3890-c96ead2e1a471d9b` |
 | `notifications` | `packages/notify/src/sources.ts` | `44ad7e8bfb0cea6a-b57d0d970e778840-e685d52b333110e6-ed504c768e148667` |
 | `execution` | `packages/orderentry/src/entry.ts` | `461e74452d3c3ea8-83b30acf437baea7-4c6e1abc5f253674-5e6bdce997f17dc0` |
@@ -434,7 +458,8 @@ footprint.
 | `paper` | `packages/paper/src/ledger.ts` | `cbad07585173303c-bcb6c973a6568a1d-a218b0dae36f2e53-2c16d7c84a58d62a` |
 | `paper` | `packages/paper/src/performance.ts` | `6e7b87d8bfb372f6-9778db5995dcb88b-10144a8d50ceadf5-633e2ccefdae638c` |
 | `paper-records` | `packages/paper/src/record-reporting.ts` | `89b80b5d7a497273-35d950a157804d12-49549653d0516259-be03a58421011905` |
-| `paper-records` | `packages/paper/src/records.ts` | `7f6cdc487b327c8e-a4c6fb3f71f99848-5e1f4dab3df4e432-cf066672d3c179a1` |
+| `paper-ranking-visibility, paper-records` | `packages/paper/src/leaderboard.ts` | `3dca020178032114-144907fbe5d01702-98fb37c42082daaf-407e292600429008` |
+| `paper-records` | `packages/paper/src/records.ts` | `8d01c9696368c2f5-68db3807d6609bfe-cddbd33842bf3798-c4540c7c2c50dc87` |
 | `paper` | `packages/paper/src/simulator.ts` | `e403a9d3283a0673-db9a0c6e459bc265-44c131b51cc8daab-0a0d82d23e2149d3` |
 | `nonstore` | `packages/paper/test-kit/repository.ts` | `06178a952482221a-bfdb8d5f5ce82ab9-245872e0547d3b79-ac1e1fe6da8b41a5` |
 | `paper, market-data` | `packages/pnl/src/card.ts` | `040c908b47425264-3f86137125da5357-e58c689eff5584f3-07764a35cd317447` |
@@ -482,6 +507,7 @@ footprint.
 | `runner-events` | `packages/runner/src/runner.ts` | `aec9bf116ba7faf7-d4a32414fd1a99fb-6fc49c2f01c694f6-e2117e54a21489c0` |
 | `runner-events` | `packages/runner/src/scheduler.ts` | `2591de4226ef43f8-c66112570112ac5f-71e7ace37a607b5b-b76dc31d900ee68a` |
 | `runner-events` | `packages/runner/src/store.ts` | `f8bd6bb51d6343f1-b46d40401f603003-ca453302df8669cf-d91070666e585c40` |
+| `help-content` | `packages/search/src/help-content.ts` | `6650c85a1a60c864-9805c8c87e1e30a7-10fb678b8b680e03-730abaca67fbb658` |
 | `search` | `packages/search/src/search.ts` | `a27c8f25e44780d3-c8dbc9f550cedc79-a171ced8a3e6eaca-c85afbbb1f095a68` |
 | `search` | `packages/search/src/sources.ts` | `d525178ff00b6bce-decd4f6b584939b2-e4db03407d606c48-b1f8f7a65e8b2107` |
 | `search` | `packages/search/src/tokenizer.ts` | `e1bdc9bd5f257615-814bc930da2fdd38-d6562ef86ba0b227-778acb81140cb654` |
@@ -506,6 +532,8 @@ footprint.
 | `nonstore` | `packages/server/src/routes/moderation/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `notifications` | `packages/server/src/routes/notify/http.ts` | `ed2b8b3021e31153-2eb76da714ceb6ce-7d1dd495d74046da-f01b5c4fad3fdca7` |
 | `paper-records` | `packages/server/src/routes/paper/http.ts` | `88ca305e5ad32c53-744c9ffaaebbc00b-d84a0fe134ff85de-a07dbec1b51f9c87` |
+| `help-content, auth-bindings, api-quota` | `packages/server/src/routes/help-content/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
+| `paper-ranking-visibility, auth-bindings, api-quota, market-data` | `packages/server/src/routes/rankings/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `privacy-requests` | `packages/server/src/routes/privacy/http.ts` | `084a665ddfbed4e8-da07b3a6502c2cab-cae0079b9a1955ab-3c8dfe7e76ceaba8` |
 | `support, market-watchlists` | `packages/server/src/routes/r1/peripheral.ts` | `339fabdd719fd375-6d6887aaf6154391-4b14abb546eadae5-872a333672d48c8f` |
 | `nonstore` | `packages/server/src/routes/r2/errors.ts` | `ac74aa3a686c178a-b561eb7ee91769b3-f9f7e061e650be17-9978b4664258031d` |
@@ -579,7 +607,9 @@ footprint.
 | `nonstore` | `packages/venues/src/raydium-migration-events.ts` | `15ada1d27cac361d-64063fa521bf2d2d-517add49b5d27e2b-36cb16442df5af7b` |
 | `nonstore` | `packages/venues/src/types.ts` | `f15ac57750f7d955-42f010b384eaa72f-7fee5162d7488674-a2eff2af2e3a0ad9` |
 | `nonstore` | `packages/venues/src/volatile-tokens.ts` | `4ac2323a4c9e99d5-6416f778d5b20c3f-73a1a32024d9e90d-3d8921401f6ff79b` |
-| `wallet-tracking` | `packages/wallet-tracking/src/store.ts` | `8f285e8b72e710ad-de9cfd743e342ff5-24e094a324bafcef-bd16d0ed99ac01b2` |
+| `wallet-portfolio` | `packages/wallet-tracking/src/portfolio-privacy.ts` | `418e1108b87cb671-d00fe87ee8224741-90760bb30effe330-b816107a08b9b05d` |
+| `wallet-portfolio` | `packages/wallet-tracking/src/portfolio.ts` | `4c513cf2a5799c67-3236d8e068934d2c-34ac5861989d970d-5e924418d5a51f9e` |
+| `wallet-tracking` | `packages/wallet-tracking/src/store.ts` | `5529458f9f15f7b4-2dcfb4ee7fe36e5d-c871b57ef2c6e0a8-ab9658429c8dfdb8` |
 | `nonstore` | `scripts/arch-graph.mjs` | `1003c770f09d46b4-57d46d96d5f65257-787bb2a5cbedf43f-ec4fce4727c41e6a` |
 | `nonstore` | `scripts/audit-agree.mjs` | `b0e760147f4747cf-e2d701719cc70f02-ea1daeb1474652be-8d40df8297f4eb4b` |
 | `nonstore` | `scripts/audit-regressions.mjs` | `daf41065a2e84a02-46f8f989537cfcbd-124b35d98e936bb1-97ec74025eb0d0b4` |
@@ -591,17 +621,18 @@ footprint.
 | `nonstore` | `scripts/blockers-check.mjs` | `9ec3c13f26bd3834-0c5457bdb238508d-96f9646393d6de8c-331e8af59d9375c2` |
 | `eval-cache` | `scripts/calibration.mjs` | `bdef0fb0e2fd5376-9cfc9293b99a4023-13214476a8625774-0ddd2c169a1fd522` |
 | `stream, cli-cache` | `scripts/capture-tx.mjs` | `2ad2f5978b8742ee-7c3e56037f54c7e8-cc905b819ac3dc72-7eb0fb81002ef4db` |
-| `nonstore` | `scripts/check-all.mjs` | `1db26382c17c6b45-a6fc4b738e5d716a-efc6c8089139cd04-f65cef989c2aaadb` |
-| `nonstore` | `scripts/check-commit-scope.mjs` | `b7fbda585cd33c3a-3c9282d9cc1d3950-459cb38f8b4345f3-c05f4da04bc3b7ad` |
+| `nonstore` | `scripts/check-all.mjs` | `2c687f5bfcd22a73-b0d3215d93c12b07-3ec142ebe27a1d6e-18b2621fecaf73dd` |
+| `nonstore` | `scripts/check-commit-scope.mjs` | `039505320449289a-dd82a889b4fbfa0b-704e9aced97e14db-b2139506f47dbde9` |
 | `nonstore` | `scripts/check-frontier-boundary.mjs` | `9745f9c55ca3f8e4-9218de7b261bc207-7438191e538a0dd5-9a88142f194c012e` |
 | `nonstore` | `scripts/check-protected.mjs` | `d1c8bf6d243974fa-6ac8fc518e2c9c75-8963d76db296c708-89aab8458e0e930c` |
 | `nonstore` | `scripts/check-recorded-fixtures.mjs` | `4d1f25fe2c57fd3f-f0e892da043c9942-5208f940bb329cc5-01c46205e60ed62b` |
+| `nonstore` | `scripts/ci-workflow-schema.mjs` | `e8d5a8eb1f85584f-d1eb4875c5bacd90-09a77d5f5c8e0cde-f5674e06ae68d75c` |
 | `nonstore` | `scripts/claims.mjs` | `67a4c5a8430b44ed-ef7a2eeae142994d-37a640a4324141c7-ab54855463c631c4` |
-| `nonstore` | `scripts/cli-check.mjs` | `492796031209ceb9-e3c576e7a2bda7ec-66b495a70f652a77-4999d2bbc30ce91d` |
+| `nonstore` | `scripts/cli-check.mjs` | `4d0c5e6a171bd46e-0f87caa09e4844bc-3f05d0f64b0c64c9-8946b37d74dc0f10` |
 | `nonstore` | `scripts/compliance-sites.mjs` | `3c7db9f60573a0a9-c000897c0f245e3c-4a33c0ce45ce6ddf-530c86c834668c3d` |
-| `nonstore` | `scripts/commands-doc.mjs` | `bfdb98997bc7341b-32e3b53cb25665c5-a95d65c0b6fae56e-893379efe53a4107` |
+| `nonstore` | `scripts/commands-doc.mjs` | `448f67503a489ace-277a9fbb6613a3c9-aaddacda8a21226e-e2947681a79faef6` |
 | `nonstore` | `scripts/counts.mjs` | `1ca089c62693ccd8-667a626210e3b372-65390f68812c3c7c-6c3f0424b8f322e6` |
-| `nonstore` | `scripts/dependency-check.mjs` | `2186bf2a774ddfb1-83af7454804601a6-f84c7147c0f243a9-5bd82b0a567a8169` |
+| `nonstore` | `scripts/dependency-check.mjs` | `2bae411914fd097e-d664b45bdc320bc1-d37c5f395b261179-9803249293970884` |
 | `nonstore` | `scripts/dev-server-r1.mjs` | `e719dbb2ec416531-ea81a76e87eb8c65-84f0fb36f28bfa65-267325a77fcec273` |
 | `nonstore` | `scripts/dev-server-r2.mjs` | `9102aba3cfece55d-e74d8f10554dcf46-dcd429f99ef86ff9-659413f0d56a41f2` |
 | `nonstore` | `scripts/dev-server.mjs` | `b65639bd815f9482-b71d55b57c316cb8-fbf4797c30b455ee-e7ef012b004d7132` |
@@ -609,12 +640,20 @@ footprint.
 | `nonstore` | `scripts/e2e.mjs` | `ff3c690a1e30c120-0309856e380c851f-4333bf29aa7b7fb3-1449d16a57472343` |
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
 | `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
+| `nonstore` | `scripts/flaky.mjs` | `da1a99a14798a597-d5488c8802217fbf-466dbb7c9123633c-3eab04f1b3935731` |
+| `nonstore` | `scripts/gate-mutations-early.mjs` | `c64a08e448553ae2-5f2c17ea8c4995f7-55c2e103f79968bf-9014d1b168da1b7a` |
+| `nonstore` | `scripts/gate-mutations-late.mjs` | `a453485f95f7296d-c37d2886f8a38abe-a62b4f1b11055a84-6f63b2ab9879fa38` |
+| `nonstore` | `scripts/gate-mutations-middle.mjs` | `350b7918d626e522-7d8652a83b10080e-71bde88a0da21d1a-49d2c977582a79eb` |
+| `nonstore` | `scripts/gate-mutations.mjs` | `299bcdbbe6184688-80f812e3aeb6404c-3210c16b4d96f618-a5c4ffd391c211c8` |
 | `nonstore` | `scripts/forbidden-source-check.mjs` | `fb54c3052d6e3d6e-707f9b7ba8d533c5-bc48f34a639edf1e-1f7d88200f3dec5b` |
 | `nonstore` | `scripts/frontier-status.mjs` | `8daa1d17742bd1c2-04bc42d96d87b6b7-ccaca6683a9f9759-8225d87001f084e6` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
+| `nonstore` | `scripts/gen-api-changelog.mjs` | `f5c4c1681c1650ab-ebd13050c0f6c288-ae02300622050886-7555d76b4b2c7e3d` |
 | `nonstore` | `scripts/gen-api-client.mjs` | `b3818a338265934b-11c0c90b77fe8077-5ffd34ae5793d9c2-dab242865c274271` |
+| `nonstore` | `scripts/gen-api-docs.mjs` | `ccf69c1d4555de9b-7fc1c3ee2fc79c3b-7a0f56e3b3ed9b06-6b43251977d4703b` |
 | `nonstore` | `scripts/handoff-index.mjs` | `dfb64cc79a867527-c320566604d9bcdd-380fd3e74cdf5dac-abd4727eac56e34e` |
+| `nonstore` | `scripts/i18n-check.mjs` | `67e119e0a62e9b8b-77c584d78455f4b0-b090d04748fe9d61-40cd683d6ef7da31` |
 | `nonstore` | `scripts/index.mjs` | `3260277ccbd09eff-9faeb0c7ff33cac7-97d1bd207468bdd6-005ea8678d021b1f` |
 | `labels` | `scripts/label-capture.mjs` | `be27452bed030c63-17fdc44a6d29d075-bf7ffa9fb9068bf0-c9167bf1c4da25eb` |
 | `labels` | `scripts/label-decay.mjs` | `37d365e41c6ce4f3-b0bf6861fd9a288c-e9d4aa87b2e0a419-5cac8f6a0cde98ce` |
@@ -642,15 +681,16 @@ footprint.
 | `nonstore` | `scripts/recorded-corpus.mjs` | `a16010dd51713102-d69176dc89460159-88c408be19d5afbd-3e50867d4acf1d76` |
 | `stream, cli-cache` | `scripts/recorded-tx-check.mjs` | `f5a4efd8e5d1932f-c5e5c2c4c3f78fe5-8eb448162fbe4e02-f47edf5ffddd62a3` |
 | `nonstore` | `scripts/register-git.synthetic.mjs` | `eccc18b9dd1417b9-e92732106accc9f2-ab696c0b12fce9e6-6bbd3439d451d8a8` |
-| `nonstore` | `scripts/review-surface.mjs` | `d22057e6f017f927-4b91604038905e33-c000fa73e5d90abb-4532889176a79af9` |
+| `nonstore` | `scripts/review-surface.mjs` | `5c69c23d0cb91278-c6d5a3cbea7fde93-3a3141ca33a4bc7c-30ce7e16d7d0a46a` |
 | `nonstore` | `scripts/recon-decisions.mjs` | `724a0451150379e0-23d41d1bc9b8b09b-2f362f78a14cd016-117959fe426d46c6` |
 | `nonstore` | `scripts/recon-fence-sites.mjs` | `b91b9a5bbcd1a710-4fdf935f89282d84-3acbb7ea6cc655ff-da8b6e038465f18a` |
 | `nonstore` | `scripts/routes-doc.mjs` | `ff221a06e6c12619-5ba12c52c86e5c6c-c6a9b0c1fe28b421-22474bb29259b62f` |
+| `nonstore` | `scripts/runner-preflight.mjs` | `eca8533342ab0c3e-3ce16689a6442bef-02c0a6f4dade74be-fd709bc3d7378efa` |
 | `cli-cache` | `scripts/sample-launchlab.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-launchpads.mjs` | `581867411c6841f7-94ef5377c4e65104-6a150b6348d7689a-4517f44554a5f8c5` |
 | `cli-cache` | `scripts/sample-pools.mjs` | `08bfc6c4ed7d74a0-4aaf67f984625f71-c96672de6b0d9c17-96767a6737be6805` |
 | `cli-cache` | `scripts/sample-pump-launches.mjs` | `3b919bcbd8a8e031-ac6e60c22e6e3a41-0c8e06dfc34786be-bed0fed214b7adbe` |
-| `nonstore` | `scripts/sbom.mjs` | `9e4a593b6b7dfd5f-c55fe57f3289c623-bf4a38020a679da8-e1a27ebce90ea27a` |
+| `nonstore` | `scripts/sbom.mjs` | `12e5bf585c817f51-9478246bc0cc0783-7bbc2d67b6bfd316-27403ca73e26fa0e` |
 | `eval-cache` | `scripts/score-authorities.mjs` | `a8803d18c08afee8-8e54fd1aa8393f73-32ecb54a38e4ffac-cf73ad2aace1d5dc` |
 | `eval-cache` | `scripts/score-combined.mjs` | `8fd3521d392dff2a-1c2c0cb6d7996415-66e96db0c963b108-f1ae4e23935345d2` |
 | `eval-cache` | `scripts/score-holders.mjs` | `543f8771d7ef723a-7705eaee49d5fefb-93cc3a26327649c5-dacf60e09e209cb6` |
@@ -672,12 +712,13 @@ footprint.
 | `nonstore` | `scripts/sources-check.mjs` | `3fd60b5b34f2919f-89657fd5dc803501-464f3bf13f1d05c3-7b8ea027972ebab4` |
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |
 | `nonstore` | `scripts/test-reporter-pinned.mjs` | `15b496cc88117bcd-11b84a5dcb2a225b-ca5a3a617394325a-8ca0335788d628a2` |
+| `nonstore` | `scripts/test-todos.mjs` | `2a502ad877fba2ed-aad78b4914e56e93-15f270749da2cb34-1572ab12f998bff1` |
 | `nonstore` | `scripts/unverified.mjs` | `0bab277110d0fd38-c3d9698664c7ab87-3add835d20274170-ab2c9b5c681a4465` |
 | `nonstore` | `scripts/urls-check.mjs` | `ccb3755f5daa9cf6-d28d9a745832807b-60ee8e949e7e8b71-368e1927ac4cc8a8` |
 | `cli-cache` | `scripts/validator-send.mjs` | `c0e93bf2ab20c309-e29ade59ef2bc1c5-ad4040c39e020a1b-6b3c833521d25c78` |
 | `cli-cache` | `scripts/validator.mjs` | `dc3e2ad7bd8cd70a-30051092f2072686-fe8909a3444120ff-e19883783cbd9646` |
 | `stream, cli-cache` | `scripts/verify-chain.mjs` | `aeb0c2fd21d3230c-787f050fefbdd157-62a016decc82062b-6cdacc62d514aee4` |
-| `nonstore` | `scripts/verify-index.mjs` | `a84b50557fbeddba-74e057c5a36dee42-30dd8c7f753db5e8-543941fd1093c4c5` |
+| `nonstore` | `scripts/verify-index.mjs` | `7771f86bd2c4603d-9f4ac17a8c9fa5c4-c5e400484fd94234-1f4001e4ccb4edd9` |
 | `nonstore` | `scripts/verify-meteora-idls.mjs` | `fb12fdcdc0ecf300-9f712d2aca9f336d-d384639c4fdd03a5-e19bfd6c7a4fe06e` |
 | `cli-cache` | `scripts/watchlist.mjs` | `6e2eaa087fdf4cf6-78913b028de49907-5e1c8f31dca3b039-e31c97a1395849f2` |
 | `nonstore` | `apps/web/src/app.tsx` | `6d89e5c5797957c7-50143e5d60f73bd9-2e56010c0bde5912-07b9c914f5eb6212` |
@@ -755,8 +796,19 @@ footprint.
 | `nonstore` | `packages/support/src/retention-policy.ts` | `d426e66a3936c189-e329446115067f5b-0da1a34bb41d49cd-d5ba25e977601e30` |
 | `privacy-requests` | `scripts/retention-purge.synthetic.mjs` | `efe65f8563c830ff-2d1807423b1e9e19-d5efce97c8473841-c2c229233d125391` |
 | `nonstore` | `packages/server/src/routes/webhooks/http.ts` | `a0fea776e0b75673-de10a1da0a75d12d-473a665d48484faa-e68408cb530302b5` |
-| `notifications` | `packages/webhooks/src/service.ts` | `ff341f92b4024f02-c2bdb7c2eba7ef71-efcf8c009e989591-2b145525da707758` |
+| `notifications` | `packages/webhooks/src/service.ts` | `be78eb789abf51aa-2a46990b5b940216-e3f60452a157691d-06c2e5e31422d5d0` |
 | `nonstore` | `packages/webhooks/src/sources.ts` | `c7c00104b56cda5b-32d316cf55011722-44ef6d878b689b5d-cf01438008782cbe` |
+| `nonstore` | `scripts/oracle-diff-f1.mjs` | `01f574c60a3932e0-e6ae10c343e15a2f-c534d9aca9b4ba7a-13302968021410ca` |
+| `nonstore` | `scripts/oracle-diff-f2-dbc.mjs` | `c2eb6e0a7ac2daca-fdf4fd711e7a6cb6-24230c3a03afa6dd-ec9dd6faa177e36e` |
+| `nonstore` | `scripts/oracle-diff-f2.mjs` | `445e0e5f9100919f-172390968a7cc326-b85086f281dbe726-bccd8c0474f13709` |
+| `nonstore` | `scripts/oracle-diff-f3-outcomes.mjs` | `f162434530aa377d-3946d8573ca42281-1015b1ab174a27ef-4d96318bd098125b` |
+| `nonstore` | `scripts/oracle-diff-f3-retry.mjs` | `535303754d450830-5e8bcda38889c572-32cd140c9d31608c-2f9bc131cd90f871` |
+| `nonstore` | `scripts/oracle-diff-f4-trace.mjs` | `92aafd0b01bc5352-cbd494084545c40a-a4529bf2d8e392e9-1c7b44ca1c83498b` |
+| `nonstore` | `scripts/oracle-diff-f4.mjs` | `d2aab58dc31cbf3e-839d9de442d1639a-e939f3dfafc5c10e-92824781f52368e4` |
+| `nonstore` | `scripts/oracle-diff-f5-history.mjs` | `9a0627eb90d4ec29-3df07dec44a9cded-ba3b8fbad040594f-c7fae1e71c87fd48` |
+| `nonstore` | `scripts/oracle-diff-f5-period.mjs` | `b1c8890db545242b-d2e55a14ca396d29-1921bdc3515184ec-3eb70a7d01ce4375` |
+| `nonstore` | `scripts/oracle-diff-round4.mjs` | `5f4fcc37f00ba71a-abcaf0b2b4c66d3c-a54b5ea87e8efe70-87b1932c5c238319` |
+| `nonstore` | `scripts/oracle-diff.mjs` | `d304a901e68bb147-9211e39da1cbc46f-ac7ecff3e108cfd1-6f88c6e65b035960` |
 
 A07b staged changes to the existing auth binding file before publication. Retention and deletion review for auth-bindings remains open.
 

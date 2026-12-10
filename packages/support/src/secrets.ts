@@ -7,6 +7,16 @@ import { isProxy } from "node:util/types";
 // languages with single-character words. No word list or checksum.
 // Ordinary prose can match too.
 const WORD_RUN = /(?:^|[^\p{L}\p{M}\p{N}])(?:[\p{L}\p{M}]{1,32}\s+){11}[\p{L}\p{M}]{1,32}(?![\p{L}\p{M}\p{N}])/u;
+// The same twelve words written as a list, the way wallets show a recovery
+// phrase: numbered ("1. word", "2) word", "#3 word"), bulleted, quoted, or split
+// by commas, semicolons or bars. Every gap must hold a separator or a list marker,
+// so a sentence with a few commas in it does not match here; twelve plain
+// space-separated words are WORD_RUN's case. A long base58 token (a signature or
+// an address) is one token, not twelve, and is left to the key-shape bands below.
+const LIST_WORD = "[\"'\u2018\u2019\u201c\u201d]?[\\p{L}\\p{M}]{1,32}[\"'\u2018\u2019\u201c\u201d]?";
+const LIST_MARKER = "(?:#?\\d{1,2}(?:\\s*[.):\\-])?|[-*\u2022\u00b7])";
+const LIST_GAP = "(?:\\s*[,;|]\\s*(?:" + LIST_MARKER + "\\s*)?|\\s+" + LIST_MARKER + "\\s*)";
+const WORD_LIST = new RegExp("(?:^|[^\\p{L}\\p{M}\\p{N}])" + LIST_WORD + "(?:" + LIST_GAP + LIST_WORD + "){11}(?![\\p{L}\\p{M}\\p{N}])", "u");
 const BASE58_RUN = /[1-9A-HJ-NP-Za-km-z]+/g;
 const HEX_SHAPE = /(?:^|[^0-9a-f])(?:0x)?(?:[0-9a-f]{128}|[0-9a-f]{64})(?![0-9a-f])/i;
 const BYTE_ARRAY_LITERAL = /\[\s*\d{1,3}(?:\s*,\s*\d{1,3}){31}(?:(?:\s*,\s*\d{1,3}){32})?\s*\]/g;
@@ -17,7 +27,7 @@ const SECRET_ASSIGNMENT = /\b(?:password|passphrase|passcode|mnemonic|seed[\s_-]
 /** True means reject. False means not detected, never "safe" or "not a secret". */
 export function detectSecret(text: string): boolean {
   const normalized = text.normalize("NFKC");
-  if (WORD_RUN.test(normalized) || PEM_HEADER.test(normalized) ||
+  if (WORD_RUN.test(normalized) || WORD_LIST.test(normalized) || PEM_HEADER.test(normalized) ||
       KEY_PREFIX.test(normalized) || SECRET_ASSIGNMENT.test(normalized) ||
       HEX_SHAPE.test(normalized)) return true;
   // Fixed-width lexical byte arrays. Never deserialize them as credentials

@@ -27,13 +27,14 @@ export * from "./views/r2/paper.js";
 export * from "./views/r2/conditional.js";
 
 export type { NotificationInboxItem, NotificationInboxPage, NotificationAcknowledgement } from "./wire-notify.js";
+export * from "./wire-watchlists.js";
 export { WEBHOOK_SUBSCRIPTION_ID_PATTERN } from "./wire-webhooks.js";
 export type { WebhookScopeDto, WebhookSubscriptionInput, WebhookSubscriptionDto, WebhookCreatedDto, WebhookSubscriptionListDto, WebhookDeletedDto, WebhookDeliveryLogDto, WebhookDeliveryLogsDto } from "./wire-webhooks.js";
 
 export type { SearchPage, SearchRankingComponents, SearchResultItem } from "./wire-search.js";
 
 export type { WalletTrackingRecord, WalletTrackingPage, WalletTrackingInput, WalletTrackingDeletion,
-  WalletActivityItem, WalletActivityPage, WalletActivityProvenance, WalletActivityInterval, WalletActivityGap } from "./wire-wallet-tracking.js";
+  WalletActivityItem, WalletActivityPage, WalletActivityProvenance, WalletActivityInterval, WalletActivityGap, PortfolioPrice, PortfolioHolding, PortfolioSnapshot, PortfolioHistory } from "./wire-wallet-tracking.js";
 
 export type { ModerationTargetKind, ModerationReasonCode, ModerationPolicyArea, ModerationSeverity, ModerationDecisionAction, ModerationTargetDto,
   ModerationReportInput, ModerationDecisionInput, ModerationAppealInput, ModerationAppealReviewInput,
@@ -58,3 +59,7 @@ export * from "./limit-policy.js";
 export * from "./limits.js";
 
 export type { PrivacyRequestKind, PrivacyRequestInput, PrivacyRequestDto, PrivacyStoreProgress, PrivacyStoreReason, PrivacyStoreStatus, PrivacyExportRow, PrivacyBundleDto } from "./wire-privacy.js";
+
+export * from "./wire-rankings.js";
+
+export * from "./wire-help-content.js";

@@ -23,7 +23,7 @@ function event(overrides: Partial<TradeEventV2> = {}): TradeEventV2 {
     realSolReserves: 0n,
     realTokenReserves: 793_100_000_000_000n,
     feeRecipient: OTHER,
-    feeAmount: 10n,
+    fee: 10n,
     creatorFee: 3n,
     feeBasisPoints: 95,
     quoteMint: null,

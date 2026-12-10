@@ -88,7 +88,7 @@ export function missingMarketObservation<T>(method: string, state: "unknown" | "
 }
 const observed = (entry: MarketObservation<unknown>) => entry.state === "observed";
 const units = (n: bigint): string => typeof n === "bigint" && n >= 0n ? n.toString() : bad();
-const address = (a: { readonly chain: string; readonly address: string }) => ({chain:text(a.chain), address:text(a.address)});
+const address = (a: { readonly chain: string; readonly address: string }) => ({chain:text(a.chain), address:ident(a.address)});
 type Address = ReturnType<typeof address>;
 const addressSchema = obj({chain:str, address:str});
 const sorts = ["recency","volume","holders","graduationProgress"] as const;
@@ -108,7 +108,7 @@ interface Listing {
 }
 function selectListing(l: Listing): Listing {
   return { status: label(l.status, listingStatuses), admission: { state:label(l.admission.state, ["admitted","pending","refused"]),
-    reason: label(l.admission.reason, admissionReasons), evidenceReferences:l.admission.evidenceReferences.map(r => ({id:text(r.id),source:text(r.source),observedAt:text(r.observedAt)})) },
+    reason: label(l.admission.reason, admissionReasons), evidenceReferences:l.admission.evidenceReferences.map(r => ({id:ident(r.id),source:text(r.source),observedAt:text(r.observedAt)})) },
     originState:label(l.originState,["observed","unknown","unavailable"]),
     delistReason:l.delistReason === null ? null : label(l.delistReason,delistReasons),
     history:l.history.map(h => ({action:label(h.action,["admission","delist"]),at:text(h.at),
@@ -148,7 +148,7 @@ const stream = (s: StreamCoverage): StreamCoverage => ({
 const bps = (n:number) => count(n)<=10_000 ? n : bad();
 function row(input: MarketRowSource) {
   const r = input.rankingInputs, a = input.fieldAges;
-  return { id:text(input.id),name:marketObservation(input.name,text),symbol:marketObservation(input.symbol,text),address:marketObservation(input.address,address),
+  return { id:ident(input.id),name:marketObservation(input.name,shown),symbol:marketObservation(input.symbol,shown),address:marketObservation(input.address,address),
     rankingInputs:{ recency:marketObservation(r.recency,nonneg),volume:marketObservation(r.volume,nonneg),holders:marketObservation(r.holders,count),
       graduationProgress:marketObservation(r.graduationProgress,bps) },
     listing:marketObservation(input.listing,selectListing),commitment:label(input.commitment,["confirmed","finalized"]),
@@ -182,9 +182,9 @@ export function buildMarketplace(mode:R2Mode, input:MarketSearchSource, limit:nu
   // Do not silently broaden a catalog or substitute a differently scoped source.
   if (input.results.some(r=>!recordedDefaultListing(r.listing)) || (state!=="observed" && input.results.length!==0) ||
       count(input.total)<input.results.length || input.results.length>count(limit)) return bad();
-  const results=input.results.map(r=>({...row(r),match:label(r.match,matches)}));
+  const results=input.results.flatMap(served);
   const incomplete=results.some(r=>[r.name,r.symbol,r.address,r.stage,...Object.values(r.rankingInputs)].some(v=>!observed(v)));
-  return r2Envelope("R2-01",mode,state!=="observed"?"partial":results.some(staleRow)?"stale":results.length===0?"empty":incomplete?"partial":"observed",{
+  return r2Envelope("R2-01",mode,state!=="observed"?"partial":results.some(staleRow)?"stale":results.length<input.results.length?"partial":results.length===0?"empty":incomplete?"partial":"observed",{
     query:typeof input.query==="string" && input.query.length<=128 && !/[\u0000-\u001f\u007f]/.test(input.query)?input.query:bad(),sort:label(input.sort,sorts),ordering:input.ordering.map(o=>label(o,orders)),
     rankingInputs:input.rankingInputs.map(s=>label(s,sorts)),sourceState:state,coverage:coverage(input.coverage),resultLimit:limit,
     localResultCount:state==="observed"?results.length:null, matchingCount:state==="observed"?input.total:null, results,
@@ -215,12 +215,12 @@ export interface MarketProjectSource extends MarketRowSource {
 }
 const chart=(c:MarketChartSource)=>({ interval:label(c.interval,intervals),candles:c.candles.map(v=>({
   time:nonneg(v.time),open:nonneg(v.open),high:nonneg(v.high),low:nonneg(v.low),close:nonneg(v.close),trades:count(v.trades),
-  quoteMint:v.quoteMint===undefined?null:text(v.quoteMint),quoteDecimals:v.quoteDecimals==null?null:count(v.quoteDecimals),
+  quoteMint:v.quoteMint===undefined?null:ident(v.quoteMint),quoteDecimals:v.quoteDecimals==null?null:count(v.quoteDecimals),
 })),markers:c.markers.map(v=>({time:nonneg(v.time),kind:label(v.kind,markers),label:text(v.label)})) });
 const chartSchema=obj({interval:choices(...intervals),candles:array(obj({time:num,open:num,high:num,low:num,close:num,trades:nonnegative,
   quoteMint:nullable(str),quoteDecimals:nullable(nonnegative)})),markers:array(obj({time:num,kind:choices(...markers),label:str}))});
-const trade=(t:MarketTradeSource)=>({id:text(t.id),blockTime:nonneg(t.blockTime),price:marketObservation(t.price,nonneg),
-  side:marketObservation(t.side,s=>label(s,["buy","sell"])),pool:marketObservation(t.pool,text)});
+const trade=(t:MarketTradeSource)=>({id:ident(t.id),blockTime:nonneg(t.blockTime),price:marketObservation(t.price,nonneg),
+  side:marketObservation(t.side,s=>label(s,["buy","sell"])),pool:marketObservation(t.pool,ident)});
 const historySchema=e(array(e(obj({id:str,blockTime:num,price:e(num),side:e(choices("buy","sell")),pool:e(str)}))));
 const networks=["simulation","devnet","localnet"] as const;
 export interface PreviewRequest {
@@ -264,15 +264,15 @@ function selectPreview(input:PreviewSource,project:MarketProjectSource,requested
   if(p.kind!=="route-quote-preview" || !sameRequest(p.request,requested) ||
     (p.quote.inAmount.state==="observed" && p.quote.inAmount.value!==requested.amount)) return bad();
   const q=p.quote,f=p.fees,x=p.expiry,r=p.request;
-  return { kind:"route-quote-preview" as const, request:{inputMint:text(r.inputMint),outputMint:text(r.outputMint),amount:units(r.amount),network:label(r.network,networks)},
+  return { kind:"route-quote-preview" as const, request:{inputMint:ident(r.inputMint),outputMint:ident(r.outputMint),amount:units(r.amount),network:label(r.network,networks)},
     state:label(p.state,["observed","unknown","unavailable"]),coverage:coverage(p.coverage),
     quote:{inAmount:marketObservation(q.inAmount,units),outAmount:marketObservation(q.outAmount,units),otherAmountThreshold:marketObservation(q.otherAmountThreshold,units),
       slippageBps:marketObservation(q.slippageBps,bps), priceImpactPct:marketObservation(q.priceImpactPct,finite), swapUsdValue:marketObservation(q.swapUsdValue,nonneg),
       contextSlot:marketObservation(q.contextSlot,count),timeTaken:marketObservation(q.timeTaken,nonneg),routePlan:marketObservation(q.routePlan,steps=>steps.map(s=>({
-        ammKey:text(s.ammKey),label:text(s.label),inputMint:text(s.inputMint),outputMint:text(s.outputMint),inAmount:units(s.inAmount),outAmount:units(s.outAmount),
+        ammKey:ident(s.ammKey),label:text(s.label),inputMint:ident(s.inputMint),outputMint:ident(s.outputMint),inAmount:units(s.inAmount),outAmount:units(s.outAmount),
         percent:nonneg(s.percent)<=100?s.percent:bad(),updateContextSlot:s.updateContextSlot===null?null:count(s.updateContextSlot),
       })))},
-    fees:{feeBps:marketObservation(f.feeBps,bps),feeMint:marketObservation(f.feeMint,text),signatureFeeLamports:marketObservation(f.signatureFeeLamports,units),
+    fees:{feeBps:marketObservation(f.feeBps,bps),feeMint:marketObservation(f.feeMint,ident),signatureFeeLamports:marketObservation(f.signatureFeeLamports,units),
       prioritizationFeeLamports:marketObservation(f.prioritizationFeeLamports,units),rentFeeLamports:marketObservation(f.rentFeeLamports,units)},
     expiry:{expiresAt:marketObservation(x.expiresAt,nonneg),lastValidBlockHeight:marketObservation(x.lastValidBlockHeight,units)},
   };
@@ -333,9 +333,9 @@ export interface IntelHolderSnapshot extends HolderSnapshot {
 }
 type HolderPanelSource = MarketObservation<IntelHolderSnapshot>;
 function selectSnapshot(s:HolderSnapshot) {
-  return { snapshotReference:text(s.snapshotReference),population:label(s.population,["token-accounts"]),
+  return { snapshotReference:ident(s.snapshotReference),population:label(s.population,["token-accounts"]),
     truncated:typeof s.truncated==="boolean"?s.truncated:bad(),
-    accounts:s.accounts.map(a=>({address:text(a.address),rawBaseUnits:units(a.amount)})), observedRawBaseUnits:units(s.observedSupply) };
+    accounts:s.accounts.map(a=>({address:ident(a.address),rawBaseUnits:units(a.amount)})), observedRawBaseUnits:units(s.observedSupply) };
 }
 function holderSnapshot<O extends HolderSnapshot,T>(v:MarketObservation<O>, select:(s:O)=>T) {
   const selected=marketObservation(v,select);
@@ -388,9 +388,9 @@ const riskSchema=array(obj({id:choices(...riskIds),severity:num,weight:num}));
 const venueNames=["curve","curveProgram","pool","poolProgram","stage","migrationTime","swapState"] as const;
 const venueFacts=(input:unknown)=>{
   const v=asRecord(input);
-  const select=(k:typeof venueNames[number])=>marketObservation(v[k] as MarketObservation<string>,text);
+  const select=(k:typeof venueNames[number],check=text)=>marketObservation(v[k] as MarketObservation<string>,check);
   // Pool-link identities/attribution are not supplied as a raw value.
-  return {curve:select("curve"),curveProgram:select("curveProgram"),pool:select("pool"),poolProgram:select("poolProgram"),
+  return {curve:select("curve",ident),curveProgram:select("curveProgram",ident),pool:select("pool",ident),poolProgram:select("poolProgram",ident),
     stage:select("stage"),migrationTime:select("migrationTime"),swapState:select("swapState")};
 };
 const venueSchema=obj(Object.fromEntries(venueNames.map(k=>[k,e(str)])));
@@ -398,7 +398,7 @@ function tradeMetrics(input:unknown,mint:string){
   const v=asRecord(input);
   if(v.mint!==mint) return bad();
   const n=(k:string)=>count(v[k] as number);
-  return {mint:text(mint),trades:n("trades"),buys:n("buys"),sells:n("sells"),reportedAttributed:n("reportedAttributed"),
+  return {mint:ident(mint),trades:n("trades"),buys:n("buys"),sells:n("sells"),reportedAttributed:n("reportedAttributed"),
     reportedUnattributed:n("reportedUnattributed"),amountIncomplete:n("amountIncomplete"),uniqueTraders:n("uniqueTraders"),
     firstTradeAt:stamp(v.firstTradeAt as number|null),lastTradeAt:stamp(v.lastTradeAt as number|null),
     orderUnknown:typeof v.orderUnknown==="boolean"?v.orderUnknown:bad()};
@@ -439,7 +439,7 @@ function research(source:ResearchSource|null|undefined,project:MarketProjectSour
     const f=b.grade.freshness.find(x=>x.index===index);
     return [{ observation:selected,ageSeconds:f===undefined||f.observedAt!==entry.observedAt||entry.observedAt===null ? null:stamp(f.ageSeconds) }];
   });
-  return {subject:{kind:"token" as const,mint:text(mint)},asOf:nonneg(b.asOf),projectionAge:age(source.projectionAge),
+  return {subject:{kind:"token" as const,mint:ident(mint)},asOf:nonneg(b.asOf),projectionAge:age(source.projectionAge),
     sourceState:label(source.state,["observed","unknown","unavailable"]),coverage:coverage(source.coverage),
     // Quality counts describe only the selected observation set, not all data or the token.
     quality:entries.length===0?null:{observed:entries.filter(x=>x.observation.state==="observed").length,
@@ -460,7 +460,7 @@ export function buildIntelligence(mode:R2Mode,project:MarketProjectSource,eviden
   const stale=staleRow(project)||selectedResearch?.projectionAge.freshness==="stale"||selectedHolders?.projectionAge.freshness==="stale"||
     selectedIntel?.freshness?.state==="stale"||Object.values(selectedHolders?.fieldAges??{}).some(a=>a.freshness==="stale");
   return r2Envelope("R2-03",mode,stale?"stale":"partial",{
-    projectId:text(project.id),address:marketObservation(project.address,address),commitment:label(project.commitment,["confirmed","finalized"]),
+    projectId:ident(project.id),address:marketObservation(project.address,address),commitment:label(project.commitment,["confirmed","finalized"]),
     listing:marketObservation(project.listing,selectListing),
     research:selectedResearch,holders:selectedHolders,intelHolders:selectedIntel,
     denomination:unavailable("raw token base units only; decimal precision not established"),
@@ -475,7 +475,7 @@ const intelligenceSchema=r2EnvelopeSchema("R2-03",obj({projectId:str,address:e(a
 export function buildListingOps(mode:R2Mode,project:MarketProjectSource) {
   const listing=marketObservation(project.listing,selectListing);
   return r2Envelope("R2-10",mode,staleRow(project)?"stale":observed(listing)?"blocked":"partial",{
-    projectId:text(project.id),address:marketObservation(project.address,address),listing,projectionAge:age(project.projectionAge),
+    projectId:ident(project.id),address:marketObservation(project.address,address),listing,projectionAge:age(project.projectionAge),
     // TODO(Q07): production listing operations, broader admission and appeal policy are not qualified.
     policy:"default-bark-origin-only" as const,policyMeaning:"administrative-not-trade-authority" as const,
     review:unavailable("read-only view; no admission review or mutation"),delist:unavailable("read-only view; no delist mutation"),
@@ -500,3 +500,26 @@ export type R2Marketplace=ReturnType<typeof buildMarketplace>;
 export type R2Terminal=ReturnType<typeof buildTerminal>;
 export type R2Intelligence=ReturnType<typeof buildIntelligence>;
 export type R2ListingOps=ReturnType<typeof buildListingOps>;
+
+/** `text` above screens wording that Bark or a source authors (methods, sources,
+ * caveats, labels, stages). An identifier chosen outside Bark (project id, mint,
+ * account, pool, program, reference) is not wording: one unbroken ASCII token is
+ * validated by that format and passed through, and the listed terms are never
+ * matched inside it. A value that is only such a term is not an identifier.
+ * Anything else is judged as wording. */
+function ident(s: string): string {
+  const token = typeof s === "string" && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(s) && !/^(?:safe|clean|trusted|scam)$/i.test(s);
+  return token ? s : text(s);
+}
+/** Creator-chosen display text (token name and symbol). It is served as the
+ * attributed observation it is, with its source and method; it is not Bark's
+ * wording, so only the blank and control-character checks apply. */
+function shown(s: string): string {
+  return typeof s === "string" && s.trim() !== "" && !/[\u0000-\u001f\u007f]/.test(s) ? s : bad();
+}
+/** One catalog row, or nothing when the row fails a field check. A failing row is
+ * withheld on its own: the other rows are still served, and buildMarketplace then
+ * reports "partial", never "empty" or "observed". */
+function served(r: MarketSearchSource["results"][number]) {
+  try { return [{ ...row(r), match: label(r.match, matches) }]; } catch { return []; }
+}

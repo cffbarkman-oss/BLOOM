@@ -1,5 +1,5 @@
 import type { EvidenceSubject } from "./bundle.js";
-import { neutralText, type Confidence, type Coverage, type EvidenceKind } from "./evidence.js";
+import { copyNeutral, neutralText, type Confidence, type Coverage, type EvidenceKind } from "./evidence.js";
 
 /** Bark-owned synthetic wire vocabulary, not a claim about AstraSol's service API. */
 export const ASTRA_SOL_CAPABILITIES = Object.freeze([
@@ -71,16 +71,22 @@ function choice<T extends string>(choices: readonly T[], value: unknown): T {
   if (typeof value !== "string" || !(choices as readonly string[]).includes(value)) invalid();
   return value as T;
 }
+/** A subject is an identifier: the evidence copy checks its format, not its letters. */
+function identifier(field: "mint" | "wallet", value: unknown): string {
+  if (typeof value !== "string") invalid();
+  try { copyNeutral({ [field]: value }); } catch { invalid(); }
+  return value;
+}
 function subject(value: unknown): EvidenceSubject {
   if (typeof value !== "object" || value === null) invalid();
   const kind = Object.getOwnPropertyDescriptor(value, "kind")?.value;
   if (kind === "token") {
     const input = record(value, ["kind", "mint"]);
-    return Object.freeze({ kind, mint: text(input.mint) });
+    return Object.freeze({ kind, mint: identifier("mint", input.mint) });
   }
   if (kind === "developer") {
     const input = record(value, ["kind", "wallet"]);
-    return Object.freeze({ kind, wallet: text(input.wallet) });
+    return Object.freeze({ kind, wallet: identifier("wallet", input.wallet) });
   }
   return invalid();
 }

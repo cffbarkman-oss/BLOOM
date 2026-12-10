@@ -1,3 +1,4 @@
+import { translate, withLocale } from "@bark/i18n";
 import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
@@ -134,13 +135,13 @@ export function createListingHandler(keys: KeyStore | undefined, options: Listin
       status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers,
     });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const unauthorized = () => error(401, "unauthorized", "listing admin credential missing or invalid");
-    const denied = () => error(403, "unauthorized", "listing grant or request access required");
-    const missing = () => error(404, "not_found", "listing record not found");
-    const unavailable = () => error(501, "not_implemented", "synthetic listing service or notice unavailable");
-    const conflict = () => error(409, "bad_request", "listing state conflicts with requested change");
-    const uncertain = () => error(409, "reconciliation-required", "an earlier listing outcome may be unknown; do not retry");
-    if (isExhausted(quota)) return error(429, "rate_limited", "listing rate limit exceeded");
+    const unauthorized = () => error(401, "unauthorized", translate("error.listing-admin-credential-missing-or-invalid"));
+    const denied = () => error(403, "unauthorized", translate("error.listing-grant-or-request-access-required"));
+    const missing = () => error(404, "not_found", translate("error.listing-record-not-found"));
+    const unavailable = () => error(501, "not_implemented", translate("error.synthetic-listing-service-or-notice-unavailable"));
+    const conflict = () => error(409, "bad_request", translate("error.listing-state-conflicts-with-requested-change"));
+    const uncertain = () => error(409, "reconciliation-required", translate("error.an-earlier-listing-outcome-may-be-unknown-do-not-retry"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.listing-rate-limit-exceeded"));
     if (!publicNotice && !verified?.ok) return verified?.reason === "insufficient-scope" ? denied() : unauthorized();
     // TODO(frontier: F14) real listing eligibility and publication, identity,
     // role separation, purpose and retention are not approved. Synthetic only.
@@ -234,14 +235,14 @@ export function createListingHandler(keys: KeyStore | undefined, options: Listin
       try {
         const reservation = configured.idempotency.begin(namespace, hash);
         if (reservation.state === "pending") return uncertain();
-        if (reservation.state === "conflict") return error(409, "idempotency-conflict", "key already used for a different request");
+        if (reservation.state === "conflict") return error(409, "idempotency-conflict", translate("error.key-already-used-for-a-different-request"));
         if (reservation.state === "completed") {
           requireReconCompliance("listing");
           const stored = reservation.response;
           // Known domain errors are replayed with fresh redacted error
           // messages, not stored request IDs or private response data.
           switch (stored.status) {
-            case 400: return error(400, "bad_request", "invalid listing request");
+            case 400: return error(400, "bad_request", translate("error.invalid-listing-request"));
             case 403: return denied();
             case 404: return missing();
             case 409: return conflict();
@@ -274,24 +275,32 @@ export function createListingHandler(keys: KeyStore | undefined, options: Listin
           response = reply(200, receipt(id));
         } catch (cause) {
           if (!(cause instanceof ListingWorkflowError)) throw cause;
-          switch (cause.code) {
-            case "denied": response = denied(); break;
-            case "invalid": response = error(400, "bad_request", "invalid listing request"); break;
-            case "conflict": response = conflict(); break;
-            case "not-found": response = missing(); break;
-            // Storage or policy-port failure may have an uncertain outcome.
-            default: throw cause;
-          }
+          response = withLocale("en", () => {
+            switch (cause.code) {
+              case "denied": return denied();
+              case "invalid": return error(400, "bad_request", translate("error.invalid-listing-request"));
+              case "conflict": return conflict();
+              case "not-found": return missing();
+              // Storage or policy-port failure may have an uncertain outcome.
+              default: throw cause;
+            }
+          });
         }
         configured.idempotency.complete(namespace, hash, { status: response.status, body: response.body });
-        return response;
+        switch (response.status) {
+          case 400: return error(400, "bad_request", translate("error.invalid-listing-request"));
+          case 403: return denied();
+          case 404: return missing();
+          case 409: return conflict();
+          default: return response;
+        }
       } catch (cause) {
         uncertainKeys.add(namespace);
         if (cause instanceof CompliancePendingError) throw cause;
         return uncertain();
       }
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);
     }

@@ -148,6 +148,20 @@ when safe to send; otherwise the socket is destroyed. No raw parser bytes
 or exception data are reflected in these envelopes. Existing typed domain
 errors and missing/frontier denials retain their public contract.
 
+S123 localizes server-generated public error messages using the
+[@bark/i18n catalogues](../packages/i18n/README.md). A host may provide
+`localePreference(req)` on `ServerOptions`, a synchronous lookup of the
+already verified user's preference. It must not trust an asserted identity
+or add an authorization grant. If no supported preference is available,
+the weighted `Accept-Language` header is used, then English. The locale
+is scoped to the request, including asynchronous adapter work. Error
+responses carry `Content-Language`, append `Accept-Language` to `Vary` and
+remain non-cacheable. Parser-level errors have no trusted request and use
+English. Public error codes, request-correlation contracts, statuses and
+denials are not translated. Stored idempotent errors use canonical
+English; only known public messages are rendered for the current request.
+Swedish text is a machine draft, awaiting editorial review.
+
 The example `scripts/serve.mjs` is a localhost development assembly;
 defaults are deny CORS, no HSTS, and the finite transport bounds. A host
 composing `createServer` can set the above options explicitly in its

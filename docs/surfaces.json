@@ -1398,6 +1398,71 @@
       },
       "evidenceShape": "{synthetic: true, acknowledged: true, id, acknowledgedAt}; idempotent by own notification ID"
     },
+    "/v1/alerts/watchlists": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own synthetic watchlists and rule metadata only."
+    },
+    "/v1/alerts/watchlists/create": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+watchlist-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "New private synthetic watchlist and server-assigned rule identifiers."
+    },
+    "/v1/alerts/watchlists/:watchlistId": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own synthetic watchlist and rule metadata only."
+    },
+    "/v1/alerts/watchlists/:watchlistId/update": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+watchlist-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Replaced private synthetic rules with new identifiers."
+    },
+    "/v1/alerts/watchlists/:watchlistId/delete": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+watchlist-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic deletion receipt with own watchlist identifier."
+    },
     "/v1/webhooks/subscriptions": {
       "cli": null,
       "why": "Private synthetic webhook management requires a configured host and current owner grant.",
@@ -1540,6 +1605,32 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Finalized synthetic observations with partial or unknown coverage and unknown gaps"
+    },
+    "/v1/wallet-tracking/:trackingId/portfolio": {
+      "cli": null,
+      "why": "Private indicative holdings require an active owned tracking record and injected synthetic model",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Indicative synthetic observed holdings; priced subtotal, timestamps, staleness and excluded count; unknown is explicit"
+    },
+    "/v1/wallet-tracking/:trackingId/portfolio/history": {
+      "cli": null,
+      "why": "Private history: active owned tracking generation and injected synthetic model required.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Bounded indicative synthetic candle-close holdings snapshots for the current tracking generation"
     },
     "/v1/moderation/reports": {
       "cli": null,
@@ -2048,6 +2139,32 @@
         "code": "not_implemented"
       }
     },
+    "/v1/paper/leaderboard": {
+      "cli": null,
+      "why": "Synthetic reporting requires a current host-bound principal and paper competition remains unapproved",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "opted-in simulated paper activity rankings and period",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/creators/rankings": {
+      "cli": null,
+      "why": "Synthetic observed public facts only; requires a current host-bound principal",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "creator rankings from observed public projects with coverage or unavailable",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
     "/v1/privacy/requests": {
       "cli": null,
       "why": "Private host-bound rights requests do not have a CLI counterpart",
@@ -2112,6 +2229,136 @@
         "code": "not_implemented"
       },
       "evidenceShape": "Synthetic request execution status, unavailable or retained where policy unresolved"
+    },
+    "/v1/help-content": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published localized articles and checklists",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/search": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published locale-scoped search hits and suggestions",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published current revision without editorial identities",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/editor": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-editor",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Role-scoped current revisions",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/editor/:slug": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-editor",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Role-scoped immutable revision history",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/create": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "New synthetic draft revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/update": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Updated synthetic draft revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/review": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Submitted synthetic review revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/publish": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-reviewer",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Independently reviewed synthetic publication revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/delete": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Synthetic deletion acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
     }
   }
 }

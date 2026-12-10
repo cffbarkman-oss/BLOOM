@@ -44,6 +44,15 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `GET /v1/views/r2/embed/{projectId}` | publication | `packages/server/src/routes/r2/conditional.ts#readEmbed` | promotion |
 | `GET /notifications/inbox` | publication | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
 | `POST /notifications/inbox/{notificationId}/ack` | effectful | `packages/server/src/routes/notify/http.ts#createNotificationHandler`; `packages/notify/src/engine.ts#notificationCategoryAllows`; `packages/notify/src/engine.ts#notificationCategoryAllows` | (delegated) |
+| `GET /v1/paper/leaderboard` | publication | `packages/server/src/routes/rankings/http.ts#createRankingHandler` | publication |
+| `GET /v1/creators/rankings` | publication | `packages/server/src/routes/rankings/http.ts#createRankingHandler` | publication |
+| `GET /v1/wallet-tracking/{trackingId}/portfolio` | publication | `packages/server/src/routes/wallet-tracking/http.ts#createWalletTrackingHandler` | privacy |
+| `GET /v1/wallet-tracking/{trackingId}/portfolio/history` | publication | `packages/server/src/routes/wallet-tracking/http.ts#createWalletTrackingHandler` | privacy |
+| `GET /v1/alerts/watchlists` | publication | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
+| `GET /v1/alerts/watchlists/{watchlistId}` | publication | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
+| `POST /v1/alerts/watchlists/create` | effectful | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
+| `POST /v1/alerts/watchlists/{watchlistId}/update` | effectful | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
+| `POST /v1/alerts/watchlists/{watchlistId}/delete` | effectful | `packages/server/src/routes/watchlists/http.ts#createWatchlistHandler` | privacy |
 | `GET /v1/webhooks/subscriptions` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
 | `GET /v1/webhooks/subscriptions/{subscriptionId}` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
 | `GET /v1/webhooks/subscriptions/{subscriptionId}/deliveries` | publication | `packages/server/src/routes/webhooks/http.ts#createWebhookHandler` | publication |
@@ -60,35 +69,78 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `GET /social/rooms/{roomId}/eligibility` | publication | `packages/server/src/routes/social/http.ts#messagingQuery`; `packages/messaging/src/gates.ts#requireRoomCompliance` | (delegated) |
 | `GET /social/rooms/{roomId}/messages` | publication | `packages/server/src/routes/social/http.ts#messagingQuery`; `packages/messaging/src/gates.ts#requireRoomCompliance` | (delegated) |
 | `GET /social/rooms/{roomId}/events` | publication | `packages/server/src/routes/social/http.ts#messagingQuery`; `packages/messaging/src/gates.ts#requireRoomCompliance` | (delegated) |
+| `GET /v1/help-content` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `GET /v1/help-content/search` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `GET /v1/help-content/{slug}` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `GET /v1/help-content/editor` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `GET /v1/help-content/editor/{slug}` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/{slug}/publish` | publication | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/create` | effectful | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/{slug}/update` | effectful | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/{slug}/review` | effectful | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
+| `POST /v1/help-content/{slug}/delete` | effectful | `packages/server/src/routes/help-content/http.ts#createHelpContentHandler` | publication |
 | `GET /v1/search` | publication | `packages/search/src/search.ts#searchDocumentAllows`; `packages/server/src/routes/search/http.ts#createSearchHandler` | (computed) |
 
 ## Runtime hook calls
 
 | Source | Scope | Hook | Category |
 | --- | --- | --- | --- |
+| `packages/alerts/src/market-alerts.ts:291` | `MarketAlertService` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:299` | `MarketAlertService.#ownerLists` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:333` | `MarketAlertService.create` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:350` | `MarketAlertService.update` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:369` | `MarketAlertService.hasRule` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:374` | `MarketAlertService.getOccurrence` | `requireReconCompliance` | publication |
+| `packages/alerts/src/market-alerts.ts:383` | `MarketAlertService.allowsFire` | `requireReconCompliance` | publication |
+| `packages/alerts/src/market-alerts.ts:399` | `MarketAlertService.#clock` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:400` | `MarketAlertService.#clock` | `requireReconCompliance` | publication |
+| `packages/alerts/src/market-alerts.ts:495` | `MarketAlertService.privacyPort` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:525` | `MarketAlertService.privacyPort` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:529` | `MarketAlertService.privacyPort` | `requireReconCompliance` | privacy |
+| `packages/alerts/src/market-alerts.ts:535` | `MarketAlertService.privacyPort` | `requireReconCompliance` | privacy |
 | `packages/cli/src/backup.ts:65` | `gate` | `requireReconCompliance` | privacy |
+| `packages/community/src/abuse.ts:109` | `parseAbusePolicy` | `requireReconCompliance` | privacy |
+| `packages/community/src/abuse.ts:322` | `assessAbuse` | `requireReconCompliance` | privacy |
+| `packages/community/src/abuse.ts:328` | `reviewRows` | `requireReconCompliance` | privacy |
+| `packages/community/src/abuse.ts:341` | `reviewRows` | `requireReconCompliance` | privacy |
 | `packages/community/src/announcement-scheduler.ts:203` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/announcement-scheduler.ts:213` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
 | `packages/community/src/announcement-scheduler.ts:223` | `AnnouncementScheduler.publish` | `requireReconCompliance` | publication |
-| `packages/community/src/posting.ts:60` | `PostingService.post` | `requireReconCompliance` | publication |
-| `packages/community/src/posting.ts:73` | `PostingService.post` | `requireReconCompliance` | publication |
-| `packages/community/src/posting.ts:105` | `PostingService.post` | `requireReconCompliance` | publication |
-| `packages/community/src/queries.ts:77` | `CommunityQueries.visible` | `reconCompliance` | publication |
-| `packages/community/src/queries.ts:102` | `CommunityQueries.feed` | `reconCompliance` | publication |
+| `packages/community/src/creator-rankings.ts:220` | `creatorRankings` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:145` | `HelpContentStore.create` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:163` | `HelpContentStore.get` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:171` | `HelpContentStore.list` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:184` | `HelpContentStore.history` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:222` | `HelpContentStore.edit` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:229` | `HelpContentStore.submit` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:237` | `HelpContentStore.publish` | `requireReconCompliance` | publication |
+| `packages/community/src/help-content.ts:249` | `HelpContentStore.delete` | `requireReconCompliance` | publication |
+| `packages/community/src/moderation.ts:267` | `ModerationService.appealAbuse` | `requireReconCompliance` | privacy |
+| `packages/community/src/posting.ts:81` | `PostingService.post` | `requireReconCompliance` | publication |
+| `packages/community/src/posting.ts:95` | `PostingService.post` | `requireReconCompliance` | publication |
+| `packages/community/src/posting.ts:156` | `PostingService.post` | `requireReconCompliance` | publication |
+| `packages/community/src/posting.ts:172` | `PostingService.post` | `requireReconCompliance` | publication |
+| `packages/community/src/queries.ts:80` | `CommunityQueries.visible` | `reconCompliance` | publication |
+| `packages/community/src/queries.ts:105` | `CommunityQueries.feed` | `reconCompliance` | publication |
+| `packages/community/src/queries.ts:157` | `CommunityQueries.ownAbuseHolds` | `requireReconCompliance` | privacy |
+| `packages/community/src/queries.ts:166` | `CommunityQueries.ownAbuseAppeals` | `requireReconCompliance` | privacy |
 | `packages/community/src/social-consent.ts:157` | `promotionalReuseStatus` | `requireReconCompliance` | promotion |
-| `packages/community/src/social.ts:353` | `SocialService.append` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:396` | `SocialService.upsertProfile` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:411` | `SocialService.profile` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:413` | `SocialService.profile` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:423` | `SocialService.listedProfile` | `reconCompliance` | publication |
-| `packages/community/src/social.ts:437` | `SocialService.setWallet` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:498` | `SocialService.publish` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:510` | `SocialService.edit` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:519` | `SocialService.post` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:521` | `SocialService.post` | `requireReconCompliance` | publication |
-| `packages/community/src/social.ts:530` | `SocialService.listedPost` | `reconCompliance` | publication |
-| `packages/community/src/social.ts:555` | `SocialService.feed` | `reconCompliance` | publication |
-| `packages/community/src/social.ts:563` | `SocialService.feed` | `reconCompliance` | publication |
+| `packages/community/src/social.ts:390` | `SocialService.append` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:459` | `SocialService.ownAbuseHolds` | `requireReconCompliance` | privacy |
+| `packages/community/src/social.ts:465` | `SocialService.ownAbuseAppeals` | `requireReconCompliance` | privacy |
+| `packages/community/src/social.ts:472` | `SocialService.appealAbuse` | `requireReconCompliance` | privacy |
+| `packages/community/src/social.ts:486` | `SocialService.upsertProfile` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:501` | `SocialService.profile` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:503` | `SocialService.profile` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:513` | `SocialService.listedProfile` | `reconCompliance` | publication |
+| `packages/community/src/social.ts:527` | `SocialService.setWallet` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:588` | `SocialService.publish` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:601` | `SocialService.edit` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:611` | `SocialService.post` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:613` | `SocialService.post` | `requireReconCompliance` | publication |
+| `packages/community/src/social.ts:622` | `SocialService.listedPost` | `reconCompliance` | publication |
+| `packages/community/src/social.ts:647` | `SocialService.feed` | `reconCompliance` | publication |
+| `packages/community/src/social.ts:655` | `SocialService.feed` | `reconCompliance` | publication |
 | `packages/compliance/src/privacy.ts:226` | `PrivacyRequests.create` | `requireReconCompliance` | privacy |
 | `packages/compliance/src/privacy.ts:256` | `PrivacyRequests.bundle` | `requireReconCompliance` | privacy |
 | `packages/compliance/src/privacy.ts:265` | `PrivacyRequests.run` | `requireReconCompliance` | privacy |
@@ -115,23 +167,38 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/market/src/search.ts:183` | `MarketSearchIndex.search` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts:215` | `MarketSearchStore.get` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts:221` | `MarketSearchStore.rebuild` | `requireReconCompliance` | promotion |
-| `packages/market/src/service.ts:218` | `MarketService.listed` | `reconCompliance` | promotion |
-| `packages/market/src/service.ts:230` | `MarketService.updateIndex` | `reconCompliance` | promotion |
-| `packages/market/src/service.ts:329` | `MarketService.search` | `requireReconCompliance` | promotion |
-| `packages/market/src/service.ts:452` | `MarketService.review` | `requireReconCompliance` | listing |
-| `packages/market/src/service.ts:463` | `MarketService.delist` | `requireReconCompliance` | listing |
+| `packages/market/src/service.ts:220` | `MarketService.listed` | `reconCompliance` | promotion |
+| `packages/market/src/service.ts:232` | `MarketService.updateIndex` | `reconCompliance` | promotion |
+| `packages/market/src/service.ts:331` | `MarketService.search` | `requireReconCompliance` | promotion |
+| `packages/market/src/service.ts:384` | `MarketService.alertObservation` | `requireReconCompliance` | publication |
+| `packages/market/src/service.ts:491` | `MarketService.review` | `requireReconCompliance` | listing |
+| `packages/market/src/service.ts:502` | `MarketService.delist` | `requireReconCompliance` | listing |
 | `packages/messaging/src/gates.ts:51` | `requireRoomCompliance` | `requireReconCompliance` | eligibility-restricted |
-| `packages/messaging/src/service.ts:404` | `MessagingService.gate` | `requireRoomCompliance` | (delegated) |
-| `packages/messaging/src/service.ts:406` | `MessagingService.gate` | `requireRoomCompliance` | (delegated) |
-| `packages/messaging/src/service.ts:469` | `MessagingService.createRoom` | `requireRoomCompliance` | (delegated) |
-| `packages/messaging/src/service.ts:483` | `MessagingService.setMembership` | `requireRoomCompliance` | (delegated) |
-| `packages/notify/src/engine.ts:26` | `notificationCategoryAllows` | `reconCompliance` | promotion |
-| `packages/notify/src/engine.ts:27` | `notificationCategoryAllows` | `reconCompliance` | publication |
-| `packages/notify/src/engine.ts:29` | `notificationCategoryAllows` | `reconCompliance` | unrestricted |
-| `packages/notify/src/engine.ts:143` | `NotificationEngine.ingest` | `requireReconCompliance` | promotion |
-| `packages/notify/src/engine.ts:144` | `NotificationEngine.ingest` | `requireReconCompliance` | publication |
-| `packages/notify/src/sources.ts:70` | `event` | `requireReconCompliance` | promotion |
-| `packages/notify/src/sources.ts:71` | `event` | `requireReconCompliance` | publication |
+| `packages/messaging/src/service.ts:456` | `MessagingService.append` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:490` | `MessagingService.gate` | `requireRoomCompliance` | (delegated) |
+| `packages/messaging/src/service.ts:492` | `MessagingService.gate` | `requireRoomCompliance` | (delegated) |
+| `packages/messaging/src/service.ts:510` | `MessagingService.scopeAccess` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:514` | `MessagingService.scopeAccess` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:597` | `MessagingService.createRoom` | `requireRoomCompliance` | (delegated) |
+| `packages/messaging/src/service.ts:611` | `MessagingService.setMembership` | `requireRoomCompliance` | (delegated) |
+| `packages/messaging/src/service.ts:775` | `MessagingService.messages` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:788` | `MessagingService.events` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:810` | `MessagingService.ownAbuseHolds` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:817` | `MessagingService.appealAbuse` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:827` | `MessagingService.ownAbuseAppeals` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:854` | `MessagingService.#moderationPort` | `requireReconCompliance` | privacy |
+| `packages/messaging/src/service.ts:861` | `MessagingService.#moderationPort` | `requireReconCompliance` | privacy |
+| `packages/notify/src/engine.ts:44` | `notificationCategoryAllows` | `reconCompliance` | promotion |
+| `packages/notify/src/engine.ts:45` | `notificationCategoryAllows` | `reconCompliance` | publication |
+| `packages/notify/src/engine.ts:47` | `notificationCategoryAllows` | `reconCompliance` | unrestricted |
+| `packages/notify/src/engine.ts:129` | `NotificationEngine.marketAlertOccurrence` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:135` | `NotificationEngine.ingestMarketAlert` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:147` | `NotificationEngine.marketWebhookOccurrence` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:165` | `NotificationEngine.setPreference` | `requireReconCompliance` | publication |
+| `packages/notify/src/engine.ts:229` | `NotificationEngine.ingest` | `requireReconCompliance` | promotion |
+| `packages/notify/src/engine.ts:230` | `NotificationEngine.ingest` | `requireReconCompliance` | publication |
+| `packages/notify/src/sources.ts:71` | `event` | `requireReconCompliance` | promotion |
+| `packages/notify/src/sources.ts:72` | `event` | `requireReconCompliance` | publication |
 | `packages/search/src/search.ts:152` | `searchDocumentAllows` | `reconCompliance` | (computed) |
 | `packages/search/src/search.ts:213` | `SearchIndex.upsert` | `requireReconCompliance` | (computed) |
 | `packages/search/src/search.ts:244` | `SearchIndex.privacyRows` | `requireReconCompliance` | privacy |
@@ -145,59 +212,86 @@ Shared route guards intentionally cover multiple operations. No tagged operation
 | `packages/search/src/sources.ts:373` | `SearchSources.privacyStore` | `requireReconCompliance` | privacy |
 | `packages/search/src/sources.ts:379` | `SearchSources.privacyStore` | `requireReconCompliance` | privacy |
 | `packages/search/src/sources.ts:391` | `SearchSources.withdrawSubject` | `requireReconCompliance` | privacy |
-| `packages/server/src/routes/creator/http.ts:144` | `createCreatorHandler` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/listing/http.ts:188` | `createListingHandler` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/listing/http.ts:227` | `createListingHandler` | `requireReconCompliance` | listing |
-| `packages/server/src/routes/listing/http.ts:239` | `createListingHandler` | `requireReconCompliance` | listing |
-| `packages/server/src/routes/listing/http.ts:259` | `createListingHandler` | `requireReconCompliance` | listing |
-| `packages/server/src/routes/market/http.ts:278` | `createMarketHandler` | `requireReconCompliance` | listing |
-| `packages/server/src/routes/market/http.ts:290` | `createMarketHandler` | `requireReconCompliance` | listing |
-| `packages/server/src/routes/market/http.ts:297` | `createMarketHandler` | `requireReconCompliance` | listing |
-| `packages/server/src/routes/market/http.ts:307` | `createMarketHandler` | `requireReconCompliance` | listing |
-| `packages/server/src/routes/market/http.ts:329` | `createMarketHandler` | `requireReconCompliance` | promotion |
-| `packages/server/src/routes/market/http.ts:332` | `createMarketHandler` | `requireReconCompliance` | promotion |
-| `packages/server/src/routes/notify/http.ts:112` | `createNotificationHandler` | `notificationCategoryAllows` | (delegated) |
-| `packages/server/src/routes/notify/http.ts:120` | `createNotificationHandler` | `notificationCategoryAllows` | (delegated) |
-| `packages/server/src/routes/notify/http.ts:123` | `createNotificationHandler` | `notificationCategoryAllows` | (delegated) |
-| `packages/server/src/routes/privacy/http.ts:136` | `createPrivacyHandler` | `requireReconCompliance` | privacy |
-| `packages/server/src/routes/privacy/http.ts:143` | `createPrivacyHandler` | `requireReconCompliance` | privacy |
-| `packages/server/src/routes/privacy/http.ts:159` | `createPrivacyHandler` | `requireReconCompliance` | privacy |
-| `packages/server/src/routes/r1/http.ts:113` | `createR1Handler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/creator/http.ts:145` | `createCreatorHandler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/help-content/http.ts:135` | `createHelpContentHandler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/listing/http.ts:189` | `createListingHandler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/listing/http.ts:228` | `createListingHandler` | `requireReconCompliance` | listing |
+| `packages/server/src/routes/listing/http.ts:240` | `createListingHandler` | `requireReconCompliance` | listing |
+| `packages/server/src/routes/listing/http.ts:260` | `createListingHandler` | `requireReconCompliance` | listing |
+| `packages/server/src/routes/market/http.ts:280` | `createMarketHandler` | `requireReconCompliance` | listing |
+| `packages/server/src/routes/market/http.ts:298` | `createMarketHandler` | `requireReconCompliance` | listing |
+| `packages/server/src/routes/market/http.ts:305` | `createMarketHandler` | `requireReconCompliance` | listing |
+| `packages/server/src/routes/market/http.ts:315` | `createMarketHandler` | `requireReconCompliance` | listing |
+| `packages/server/src/routes/market/http.ts:337` | `createMarketHandler` | `requireReconCompliance` | promotion |
+| `packages/server/src/routes/market/http.ts:340` | `createMarketHandler` | `requireReconCompliance` | promotion |
+| `packages/server/src/routes/notify/http.ts:113` | `createNotificationHandler` | `notificationCategoryAllows` | (delegated) |
+| `packages/server/src/routes/notify/http.ts:121` | `createNotificationHandler` | `notificationCategoryAllows` | (delegated) |
+| `packages/server/src/routes/notify/http.ts:124` | `createNotificationHandler` | `notificationCategoryAllows` | (delegated) |
+| `packages/server/src/routes/privacy/http.ts:137` | `createPrivacyHandler` | `requireReconCompliance` | privacy |
+| `packages/server/src/routes/privacy/http.ts:144` | `createPrivacyHandler` | `requireReconCompliance` | privacy |
+| `packages/server/src/routes/privacy/http.ts:160` | `createPrivacyHandler` | `requireReconCompliance` | privacy |
+| `packages/server/src/routes/r1/http.ts:114` | `createR1Handler` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/r1/peripheral.ts:189` | `communitySnapshot` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/r2/conditional.ts:72` | `readEmbed` | `requireReconCompliance` | promotion |
 | `packages/server/src/routes/r2/conditional.ts:74` | `readEmbed` | `requireReconCompliance` | promotion |
 | `packages/server/src/routes/r2/market.ts:41` | `readMarket` | `requireReconCompliance` | promotion |
 | `packages/server/src/routes/r2/social.ts:141` | `communityView` | `requireReconCompliance` | publication |
 | `packages/server/src/routes/r2/social.ts:304` | `readSocial` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/search/http.ts:116` | `createSearchHandler` | `searchDocumentAllows` | (delegated) |
-| `packages/server/src/routes/social/http.ts:203` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:209` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:229` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:239` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:244` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:251` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:304` | `messagingQuery` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:311` | `messagingQuery` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:321` | `messagingQuery` | `requireRoomCompliance` | (delegated) |
-| `packages/server/src/routes/social/http.ts:354` | `prepareMutation` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/social/http.ts:361` | `prepareMutation` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/social/http.ts:379` | `prepareMutation` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/social/http.ts:384` | `prepareMutation` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/social/http.ts:427` | `query` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/social/http.ts:433` | `query` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/social/http.ts:439` | `query` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/social/http.ts:448` | `query` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/social/http.ts:455` | `query` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/webhooks/http.ts:95` | `createWebhookHandler` | `requireReconCompliance` | publication |
-| `packages/server/src/routes/webhooks/http.ts:115` | `createWebhookHandler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/rankings/http.ts:143` | `createRankingHandler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/search/http.ts:117` | `createSearchHandler` | `searchDocumentAllows` | (delegated) |
+| `packages/server/src/routes/social/http.ts:204` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:210` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:230` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:240` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:245` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:252` | `prepareMessagingMutation` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:305` | `messagingQuery` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:312` | `messagingQuery` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:322` | `messagingQuery` | `requireRoomCompliance` | (delegated) |
+| `packages/server/src/routes/social/http.ts:355` | `prepareMutation` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/social/http.ts:362` | `prepareMutation` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/social/http.ts:380` | `prepareMutation` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/social/http.ts:385` | `prepareMutation` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/social/http.ts:428` | `query` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/social/http.ts:434` | `query` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/social/http.ts:440` | `query` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/social/http.ts:449` | `query` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/social/http.ts:456` | `query` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/wallet-tracking/http.ts:175` | `createWalletTrackingHandler` | `requireReconCompliance` | privacy |
+| `packages/server/src/routes/watchlists/http.ts:84` | `createWatchlistHandler` | `requireReconCompliance` | privacy |
+| `packages/server/src/routes/watchlists/http.ts:106` | `createWatchlistHandler` | `requireReconCompliance` | privacy |
+| `packages/server/src/routes/webhooks/http.ts:96` | `createWebhookHandler` | `requireReconCompliance` | publication |
+| `packages/server/src/routes/webhooks/http.ts:116` | `createWebhookHandler` | `requireReconCompliance` | publication |
 | `packages/support/src/retention-job.ts:80` | `gate` | `requireReconCompliance` | privacy |
-| `packages/webhooks/src/service.ts:87` | `WebhookService` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:108` | `WebhookService.#owner` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:179` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:197` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:222` | `WebhookService.runDue` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:233` | `WebhookService.runDue` | `requireReconCompliance` | publication |
-| `packages/webhooks/src/service.ts:240` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/wallet-tracking/src/portfolio-candles.ts:59` | `readPortfolioCandleClose` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:25` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:32` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:63` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:66` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:70` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:75` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio-privacy.ts:80` | `portfolioPrivacyPort` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:172` | `PortfolioStore` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:187` | `PortfolioStore` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:234` | `PortfolioStore.observeBalance` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:245` | `PortfolioStore.observeTransfer` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:257` | `PortfolioStore.observePrice` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:340` | `PortfolioStore.view` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:351` | `PortfolioStore.recordClose` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:375` | `PortfolioStore.history` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:384` | `PortfolioStore.privacyTrackingIds` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:392` | `PortfolioStore.tombstoneSubject` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/portfolio.ts:400` | `PortfolioStore.purgeSubject` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/store.ts:208` | `WalletTrackingStore.onRemove` | `requireReconCompliance` | privacy |
+| `packages/wallet-tracking/src/store.ts:222` | `WalletTrackingStore.remove` | `requireReconCompliance` | privacy |
+| `packages/webhooks/src/service.ts:93` | `WebhookService` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:116` | `WebhookService.#owner` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:205` | `WebhookService.enqueueMarketAlert` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:217` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:243` | `WebhookService.enqueue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:268` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:280` | `WebhookService.runDue` | `requireReconCompliance` | publication |
+| `packages/webhooks/src/service.ts:287` | `WebhookService.runDue` | `requireReconCompliance` | publication |
 | `packages/webhooks/src/sources.ts:36` | `authorizedEvent` | `requireReconCompliance` | publication |
 | `packages/webhooks/src/sources.ts:77` | `listingStatusWebhookEvent` | `requireReconCompliance` | listing |
 | `packages/webhooks/src/transport.ts:119` | `resolveWebhookTarget` | `requireReconCompliance` | publication |

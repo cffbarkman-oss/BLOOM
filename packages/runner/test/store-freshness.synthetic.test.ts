@@ -43,6 +43,29 @@ test("AUD-169 a running reader reflects a separate writer's append and restart",
   assert.equal(reader.healthState(), "ok");
   assert.equal(reader.lastEvent()?.blockTime, 100);
   assert.equal(readFileSync(file, "utf8"), encode(first) + encode(second), "readers must not write");
+
+  // server-api-004: an unpriced row (price null, unknown quote) is excluded from candles and
+  // counted; it no longer makes the reader's whole-mint chart unavailable.
+  const unpriced = (event: ReturnType<typeof trade>, mint = MINT) => ({ ...event, mint,
+    payload: { price: null, baseSize: 1n, quoteSize: 1n, quoteMint: "unknown" } }) as unknown as ReturnType<typeof trade>;
+  const unavailable = (reason: string) => ({
+    name: "ChartHistoryUnavailable", code: "chart-history-unavailable", reason, message: "chart history unavailable",
+  });
+  const charted = path(t);
+  const chartReader = store(charted);
+  store(charted).append([first, unpriced(trade("synthetic-unpriced", 150)), second]);
+  const page = chartReader.candleHistoryPage(MINT, "1m", 10);
+  assert.deepEqual(page.items.map(candle => [candle.time, candle.trades]), [[60, 1], [180, 1]]);
+  assert.equal(page.unpricedTrades, 1);
+  assert.equal(page.total, 2);
+  assert.equal(chartReader.tradeHistoryPage(MINT, 10).total, 3, "the unpriced row is still retained as activity");
+  // A mint with only unpriced rows has no chart price; it is unavailable, not an empty chart.
+  store(charted).append([unpriced(trade("synthetic-unpriced-only", 300), "synthetic-unpriced-mint")]);
+  assert.throws(() => chartReader.candleHistoryPage("synthetic-unpriced-mint", "1m", 10), unavailable("unpriced-only"));
+  // Two quote denominations are never merged into one series: a typed, distinguishable condition.
+  const usdc = trade("synthetic-second-quote", 400);
+  store(charted).append([{ ...usdc, payload: { price: 1, baseSize: 1n, quoteSize: 1n, quoteMint: "synthetic-quote-mint", quoteDecimals: 6 } }]);
+  assert.throws(() => chartReader.candleHistoryPage(MINT, "1m", 10), unavailable("mixed-denominations"));
 });
 
 test("AUD-175 newest event time is a monotonic maximum independent of append order", t => {

@@ -5,6 +5,16 @@
  * Builds a launch with @bark/txbuilder, compiles, signs and sends it, then asserts on chain what
  * the plan claimed: the mint exists under the SPL Token program, its supply is the total supply,
  * its mint authority is None, and the pool token account holds everything.
+ *
+ * It signs with a payer key and sends, so it talks to a local test validator and nothing else.
+ * Two things must hold before the key file is opened, and again just before the send:
+ *
+ *   1. --url is a literal loopback address;
+ *   2. the validator's genesis hash equals --genesis, the hash the operator read from that
+ *      validator's own startup output, and requireCluster admits it as localnet.
+ *
+ * Loopback alone proves nothing: a local proxy or forwarded port can relay to any cluster.
+ * Mainnet, devnet and testnet are refused whatever the flags say. There is no devnet send here.
  */
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -16,10 +26,23 @@ import { PublicKey, findAssociatedTokenAddress } from "../packages/solana/dist/s
 const args = process.argv.slice(2);
 const URL = args.includes("--url") ? args[args.indexOf("--url") + 1] : "http://127.0.0.1:8899";
 const PAYER_FILE = args.includes("--payer") ? args[args.indexOf("--payer") + 1] : "/tmp/bark-payer.json";
+const GENESIS = args.includes("--genesis") ? args[args.indexOf("--genesis") + 1] : undefined;
+
+// Exactly this shape: plain http, a literal loopback address, an optional port. No host names
+// (the machine resolves those, not this script), no credentials, no path.
+const LOOPBACK = /^http:\/\/(?:127\.0\.0\.1|\[::1\])(?::\d{1,5})?\/?$/;
+
+function refuse(reason) {
+  console.error("refused: " + reason);
+  console.error("usage: node scripts/validator-send.mjs --genesis <hash> [--url http://127.0.0.1:8899] [--payer <file>]");
+  process.exit(2);
+}
 
 async function rpc(method, params) {
   const response = await fetch(URL, {
     method: "POST",
+    // A redirect would carry the request, and later the signed transaction, to another host.
+    redirect: "error",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
@@ -27,6 +50,26 @@ async function rpc(method, params) {
   if (body.error) throw new Error(method + ': ' + JSON.stringify(body.error));
   return body.result;
 }
+
+// The pin is the operator's, from the validator's bootstrap; the RPC only has to match it. Any
+// failure refuses: no answer, a public cluster, another local cluster, or a profile that does
+// not admit localnet.
+async function requireLocalnet() {
+  try {
+    const { requireCluster } = await import("@bark/frontier-gates/cluster");
+    await requireCluster({ getGenesisHash: () => rpc("getGenesisHash", []) }, "localnet", GENESIS);
+  } catch {
+    refuse("the validator at --url did not prove it is the local cluster pinned by --genesis");
+  }
+}
+
+if (typeof URL !== "string" || !LOOPBACK.test(URL)) {
+  refuse("--url must be a literal loopback address, such as http://127.0.0.1:8899");
+}
+if (typeof GENESIS !== "string") {
+  refuse("--genesis is required: the genesis hash solana-test-validator printed when it started");
+}
+await requireLocalnet();
 
 const payerSecret = Uint8Array.from(JSON.parse(readFileSync(PAYER_FILE, "utf8")));
 const payer = keypairFromSeed(payerSecret.slice(0, 32));
@@ -64,6 +107,8 @@ for (let index = 0; index < message.numRequiredSignatures; index += 1) {
 
 const transaction = assembleTransaction(message.bytes, signatures, message.numRequiredSignatures);
 
+// Asked again at the last moment: the signed bytes go to whatever answers now, not a moment ago.
+await requireLocalnet();
 const signature = await rpc("sendTransaction", [Buffer.from(transaction).toString("base64"), {
     encoding: "base64",
     // The test validator's preflight rejects a valid blockhash with BlockhashNotFound (observed:

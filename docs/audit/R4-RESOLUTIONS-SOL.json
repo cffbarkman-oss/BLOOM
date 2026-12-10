@@ -1,0 +1,252 @@
+[
+  {
+    "id": "R3-G2-002",
+    "area": "F1",
+    "verdict": "pass-with-conditions (model review)",
+    "findings": [],
+    "agree": 44,
+    "total": 44,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "44/44 fixed F1 shared projections agree; A28 nonempty partitions and independent S136 small-state proofs corroborated. Full independent property/history/mutation matrix, continuous debit comparison, contract domain and native qualification remain open. Pending external reviewer.",
+    "evidence": "docs/audit/R4-REVIEW-G2-r4.md#4-r3-g2-002-resolution-and-findings"
+  },
+  {
+    "id": "R3-G3-004",
+    "area": "F3",
+    "verdict": "disagreements: R4-ORACLE-003, R4-ORACLE-004, R4-ORACLE-005, R4-ORACLE-006",
+    "findings": [
+      "R4-ORACLE-003",
+      "R4-ORACLE-004",
+      "R4-ORACLE-005",
+      "R4-ORACLE-006"
+    ],
+    "agree": 46,
+    "total": 114,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Supplemental exposed stages: 21/21 agree. Pure zero inverse is decision-needed; full outcomes and economics remain open."
+  },
+  {
+    "id": "R3-G4-002",
+    "area": "F4",
+    "verdict": "disagreements: R4-ORACLE-007, R4-ORACLE-008, R4-ORACLE-009",
+    "findings": [
+      "R4-ORACLE-007",
+      "R4-ORACLE-008",
+      "R4-ORACLE-009"
+    ],
+    "agree": 559,
+    "total": 598,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Supplemental classifications: 9/25 agree. Unknown vs unavailable and invalid boundary disposition are decision-needed; full journal/evidence and external review remain open."
+  },
+  {
+    "id": "R3-G5-002",
+    "area": "F5",
+    "verdict": "disagreements: R4-ORACLE-010",
+    "findings": [
+      "R4-ORACLE-010"
+    ],
+    "agree": 23,
+    "total": 27,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Two doc-ambiguities on effective-time policy and quarantine. No confirmed shared-domain mathematical defect. Full source/lot and durability qualification remain open."
+  },
+  {
+    "id": "R3-G7a-003",
+    "area": "F2",
+    "verdict": "disagreements: R4-ORACLE-001, R4-ORACLE-002",
+    "findings": [
+      "R4-ORACLE-001",
+      "R4-ORACLE-002"
+    ],
+    "agree": 416,
+    "total": 556,
+    "status": "open",
+    "synthetic": true,
+    "commit": "self",
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Includes 100 unavailable fee-bearing comparisons; native and deduction/reverse-trade qualification remain open."
+  },
+  {
+    "id": "R3-G7a-001",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#2-a32-meteora-evidence-pack",
+    "commit": "self",
+    "status": "open",
+    "synthetic": false,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Independent aggregate agreement for 711 recorded coordinates; BR-016, deployment-specific ABI binding, actual effects and external reviewers remain missing."
+  },
+  {
+    "id": "R3-G7a-002",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#1-a31-launchlab-observed-roles",
+    "commit": "self",
+    "status": "open",
+    "synthetic": false,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "36 position observations independently match; only one buy and one sell, no inferred trailing roles, planners disabled. Full layout, ownership, privileges and native effects remain unqualified."
+  },
+  {
+    "id": "R3-G7a-004",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#3-a33-recorded-corpus-lane",
+    "commit": "self",
+    "status": "open",
+    "synthetic": false,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Partial fix verified: manifest-aware inventory and null unavailable counts; 423 temporarily held rows remain unqualified, zero in-tree admissions. Portable populated-manifest regression and native evidence remain open."
+  },
+  {
+    "id": "R3-G11-009",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7a-r4.md#3-a33-recorded-corpus-lane",
+    "commit": "self",
+    "status": "open",
+    "synthetic": false,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "A33 recorded calibration intake separated from four synthetic cohorts; zero paired quotes/outcomes. Native F15 cohort calibration and qualification provenance remain open; no wider G11 verdict."
+  },
+  {
+    "id": "R3-G7b-001",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#3-a34--recorded-refusals-and-simulated-curve",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Bounded author-recorded program errors corroborated, not independently executed; full runtime refusal/rollback proof missing. R4-G7b-r4-002."
+  },
+  {
+    "id": "R3-G7b-002",
+    "verdict": "not reviewable: native all-prefix rights and custody evidence",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#2-a35--build-reproducibility-and-authority-closure",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Fixture source and pinned artifacts do not establish native vesting, earned fee rights or two-asset history."
+  },
+  {
+    "id": "R3-G7b-003",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#4-localnet-program-provenance-and-retention",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Independent pinned builds agree; initial custom-program confinement only, no session-wide or paired deployment provenance. R4-G7b-r4-003."
+  },
+  {
+    "id": "R3-G7b-004",
+    "verdict": "not reviewable: durable relay, selected store and independent native recovery evidence",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#3-a34--recorded-refusals-and-simulated-curve",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Fresh workers and finalized observations improve single-relay fixture; durable coordination and consumer deduplication absent."
+  },
+  {
+    "id": "R3-G7b-005",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#3-a34--recorded-refusals-and-simulated-curve",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "A29 receipt-bound history and partial A34 bank-backed projection present; complete independently authenticated native per-prefix rights proof absent."
+  },
+  {
+    "id": "R3-G7b-006",
+    "verdict": "not reviewable: abnormal-exit infrastructure retention and cleanup evidence",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#4-localnet-program-provenance-and-retention",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Application signer closure and normal cleanup supported by source; validator infrastructure retention and abnormal exit not independently qualified."
+  },
+  {
+    "id": "R3-G8-003",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G7b-r4.md#1-a14c--segregated-settlement",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Executable synthetic settlement, static constraints and fixed-vector agreement; canonical policy, independent funding, authority, exact paired deployment and authenticated F4/F5 rights/recovery remain open. R4-G7b-r4-001/003."
+  },
+  {
+    "id": "R3-G3-002",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#1-a36--non-vacuity-and-process-recovery",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Independent bounded process-checkpoint review, nonzero one-winner witnesses and synthetic fixture oracle; full race/fault matrix, selected store and independent acknowledged-head evidence missing. R4-G8-r4-001."
+  },
+  {
+    "id": "R3-G5-004",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#2-torn-record-evidence",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Bounded process recovery and sampled torn-frame refusal; complete selected-store restart, independently authenticated latest head and representative group integrity evidence remain missing. R4-G8-r4-001/002."
+  },
+  {
+    "id": "R3-G8-001",
+    "verdict": "pass-with-conditions (model review)",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#3-a37--exact-display-scope-network-replay-and-keys",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Concrete scripted receipt review and exact returned-message controls improve prior hash-only evidence; no independent actual device/user-display, custody, host or runtime qualification. R4-G8-r4-003."
+  },
+  {
+    "id": "R3-G8-002",
+    "verdict": "not reviewable: shared durable wallet authorization and recovery evidence",
+    "evidence": "docs/audit/R4-REVIEW-G8-r4.md#4-r3-g8-002--single-fixture-reservation",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "A36 independent synthetic F3/F5 process recovery does not integrate A37 single F9 slot with shared durable F3/F4 grant, physical-budget and obligation, lost-ack/exposure or finality evidence."
+  },
+  {
+    "id": "R3-G9-002",
+    "verdict": "fail",
+    "evidence": "docs/audit/R4-REVIEW-G9-r4.md#3-r3-g9-002--focus-and-status-continuity",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "A38 still loses Marketplace return identity/query and asynchronous Back focus; read replacement and real assistive-technology evidence missing. R4-G9-r4-001."
+  },
+  {
+    "id": "R3-G9-005",
+    "verdict": "fail",
+    "evidence": "docs/audit/R4-REVIEW-G9-r4.md#12-contract-observation-and-read-failure",
+    "commit": "self",
+    "status": "open",
+    "synthetic": true,
+    "reviewer": "GPT-6.2 Sol",
+    "limitation": "Prior archive-only closure does not cover the active A38 contract path. Actual typed rate-limit and scope-specific failure feedback remain missing. R4-G9-r4-003."
+  }
+]

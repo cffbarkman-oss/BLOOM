@@ -60,3 +60,39 @@ public security claims or production load qualification.
 | Link/media abuse | [Community privacy suite](../packages/community/test/social-privacy.synthetic.test.ts) and [messaging domain tests](../packages/messaging/test/domain.synthetic.test.ts) hold URL-like text and unapproved structured links; configured hosts only admit exact typed links, not media objects. Community replay separates historical structural validation from current admission and holds unsupported normal views; messaging retains prior structurally admitted text and rechecks current policy before new content or restoration. Historical message disclosure policy remains Q04/Q05. |
 | Write-route abuse | [HTTP route-window test](../packages/server/test/messaging-http.synthetic.test.ts) covers all 33 declared social POST routes, existing route-table limits and rotation; [social HTTP suite](../packages/server/test/social-http.synthetic.test.ts) pins separate principal and fallback credential namespaces. |
 | Consent (cross-cutting) | [System replay](../packages/integration/test/social-store.synthetic.test.ts) reopens all five composed journals after explicit wallet, translation/transcription, promotional reuse and DM-access withdrawal; [consent suite](../packages/community/test/social-consent.synthetic.test.ts) keeps the F14 publication stub unavailable. |
+
+## S121 — synthetic abuse review and raid controls
+
+These controls are an **explicitly configured test-profile-only** defensive
+reference, not a new Q04 conduct policy, approved thresholds, a production
+classifier or a claim that unflagged material is safe. The host supplies
+synthetic windows, room and new-account budgets, per-principal slow-mode
+interval, mention threshold, address edge length and exact domain reference
+sets. No new default thresholds or externally fetched link reputation. The
+existing sanitizer, publication fences, membership, gate, block, moderation
+and configured rate limits remain independently authoritative.
+
+| Threat | Local invariant and regression evidence |
+| --- | --- |
+| Repeated content | Normalize displayed text and preserve link destinations for comparison against recent, visible same-thread material. Existing stricter project duplicate refusal remains. [Guard corpus](../packages/community/test/abuse.synthetic.test.ts), [social posts](../packages/community/test/social-abuse.synthetic.test.ts), [project chat](../packages/community/test/project-abuse.synthetic.test.ts). |
+| Shortened or similar-looking domains | Offline lexical hints from typed links and domain-like text; no URL resolution, redirects, safety or identity verdict. Structurally inadmissible links still fail admission rather than gaining a review-based exception. [Guard corpus](../packages/community/test/abuse.synthetic.test.ts), [social link admission](../packages/community/test/social-abuse.synthetic.test.ts), [room admission](../packages/messaging/test/abuse.synthetic.test.ts). |
+| Similar-looking wallet text | Only distinct lexical address-like strings with matching configured visible edges in recent same-thread text signal review. Not an account lookup, key derivation, wallet association, proof of ownership or authorization to transact. Exact repeats are not address similarity evidence. [Guard corpus](../packages/community/test/abuse.synthetic.test.ts), [room context](../packages/messaging/test/abuse.synthetic.test.ts). |
+| Mass mentions | Lexical mention-count and group-mention hints, not resolution of identities or notifications. [Guard corpus](../packages/community/test/abuse.synthetic.test.ts), [social edit](../packages/community/test/social-abuse.synthetic.test.ts), [room holds](../packages/messaging/test/abuse.synthetic.test.ts). |
+| Room raids and fresh/unknown accounts | Replay accepted activity for room-wide and new/unknown-account windows and per-principal room slow mode. Count held activity but do not inspect invisible bodies; absent/invalid host age remains unknown and receives the stricter new-account window. Coalesce refusal evidence, do not extend the quota on a denied retry. Preserve existing account and project limits. [Room throttle tests](../packages/messaging/test/abuse.synthetic.test.ts), [project throttle tests](../packages/community/test/project-abuse.synthetic.test.ts). |
+| False positives, hidden content and policy drift | A structurally admissible flagged submission is held, not deleted or publicly labelled. Holds are atomic with the original domain record, survive replay and absent config, and cannot be released by edits, restoration or unrelated manual moderation decisions. After adoption, omitting the guard does not permit new unassessed content in its scope. Normal projections suppress the held item before paging, including event feeds, search and notification sources. Owners can file the existing pending appeal shape; no reviewer is invented and no automatic release. [Project chat](../packages/community/test/project-abuse.synthetic.test.ts), [social replay](../packages/community/test/social-abuse.synthetic.test.ts), [room replay](../packages/messaging/test/abuse.synthetic.test.ts), [notification source](../packages/notify/test/sources.synthetic.test.ts). |
+| Moderation queue and metrics | Private host-callable queue and false-positive review worklist expose only synthetic case reference, time, closed reason codes, retry/appeal and pending-review state to a bound global Bark moderator with read scope. Reason counters count recorded evidence, not all raw attempts or verified misconduct. No author IDs, destinations, private text, room identifiers or other-party context in the new review output. [Guard exports](../packages/community/test/abuse.synthetic.test.ts), [owner and staff tests](../packages/community/test/social-abuse.synthetic.test.ts), [room queue](../packages/messaging/test/abuse.synthetic.test.ts). |
+
+The detector caps context size. Malformed or excess input is rejected.
+Local replay is not qualified for production workload.
+Previously denied structural inputs or existing rate/duplicate limits do not
+need to be admitted to measure abuse. Held originals and appeals remain in
+the existing private append-only domain journals, not a new raw content export.
+No new private-DM heuristic intake, reviewer read grant, network delivery,
+HTTP route or UI. Existing manual DM report/appeal and consent remain intact.
+The pending appeal record is not a human moderation action. Actual review
+outcomes/release wait for Q04/Q06/Q07; Q05 governs disclosure, minimization
+and retention, Q08 qualified persistence/recovery, and Q02 qualified identity
+and age evidence. No synthetic example qualifies a real account, address,
+domain, moderation policy, or operational performance. Prior section's
+prohibition on inventing a production spam score, quota or safety label
+remains in force.

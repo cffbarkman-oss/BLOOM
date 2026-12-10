@@ -81,6 +81,9 @@ static u64 process(Account *a, u64 n, u8 *d, u64 len, const Key *id) {
         s->refreshed=1;
         return 0;
     }
+#ifndef BARK_SETTLEMENT_FIXTURE
+    // The paired settlement build omits this unsigned opcode. Units it left in intake could
+    // never be forwarded, so there the allowance is spent only by collect-and-forward below.
     if (d[0] == 1 && n == 7 && len == 9) { // claim_fees
         u64 qty = word(d+1);
         if (!qty || qty > s->remaining || !same(a[5].key,&s->fees) || !same(a[6].key,&s->intake)
@@ -89,6 +92,7 @@ static u64 process(Account *a, u64 n, u8 *d, u64 len, const Key *id) {
         if (!err) s->remaining -= qty;
         return err;
     }
+#endif
     if (d[0] == 2 && n == 7 && len == 1 && a[0].signer) { // replace_successor
         if (!same(a[5].key,&s->position) || !plain(&a[5],&s->principal_mint,&authority)
             || !plain(&a[6],&s->principal_mint,&authority) || word(a[6].data+64)) return 9;

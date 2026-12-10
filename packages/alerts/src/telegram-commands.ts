@@ -1,3 +1,5 @@
+import { translate, type Locale } from "@bark/i18n";
+
 /**
  * Parsing the commands a Telegram trading bot receives.
  *
@@ -42,21 +44,24 @@ function isAmount(value: string): boolean {
   return /^[0-9]+(\.[0-9]{1,9})?$/.test(value) && !/^0+(\.0+)?$/.test(value);
 }
 
-export function parseTelegramCommand(text: string): TelegramCommand | TelegramCommandError {
+// TODO(frontier: F16): bind locale to a trusted chat preference in the protected
+// execution Telegram flow and separately review its reply/refusal/confirmation
+// copy. Its existing parser call and all effectful behavior remain unchanged.
+export function parseTelegramCommand(text: string, locale: Locale = "en"): TelegramCommand | TelegramCommandError {
   const trimmed = text.trim();
-  if (!trimmed.startsWith("/")) return { error: "not a command" };
+  if (!trimmed.startsWith("/")) return { error: translate("alert.telegram.not-command", {}, locale) };
   const parts = trimmed.split(/\s+/);
   const rawName = (parts[0] ?? "").slice(1).split("@")[0]!.toLowerCase();
-  if (!(rawName in ARITY)) return { error: "unknown command " + rawName };
+  if (!(rawName in ARITY)) return { error: translate("alert.telegram.unknown-command", { command: rawName }, locale) };
   const name = rawName as TelegramCommandName;
   const args = parts.slice(1);
-  if (args.length !== ARITY[name]) return { error: name + " takes " + ARITY[name] + " argument(s), got " + args.length };
+  if (args.length !== ARITY[name]) return { error: translate("alert.telegram.arity", { name, required: String(ARITY[name]), actual: String(args.length) }, locale) };
   if (name === "price" || name === "watch" || name === "unwatch") {
-    if (!isSolanaAddress(args[0] as string)) return { error: "not a Solana address" };
+    if (!isSolanaAddress(args[0] as string)) return { error: translate("alert.telegram.invalid-address", {}, locale) };
   }
   if (name === "buy" || name === "sell") {
-    if (!isAmount(args[0] as string)) return { error: "amount must be a positive decimal with at most 9 places" };
-    if (!isSolanaAddress(args[1] as string)) return { error: "not a Solana address" };
+    if (!isAmount(args[0] as string)) return { error: translate("alert.telegram.invalid-amount", {}, locale) };
+    if (!isSolanaAddress(args[1] as string)) return { error: translate("alert.telegram.invalid-address", {}, locale) };
   }
   return { name, args };
 }

@@ -9,6 +9,8 @@
  */
 
 import { spawnSync } from "node:child_process";
+import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const GATES = [
@@ -39,8 +41,12 @@ export const GATES = [
   ["claims", ["node", "scripts/claims.mjs", "--check"]],
   ["index", ["node", "scripts/index.mjs", "--check"]],
   ["package READMEs", ["node", "scripts/package-readmes.mjs"]],
+  ["i18n catalogues", ["node", "scripts/i18n-check.mjs", "--check"]],
+  ["i18n catalogue selftests", ["node", "--test", "--test-reporter=tap", "scripts/i18n-check.synthetic.test.mjs"]],
   ["counts", ["node", "scripts/counts.mjs", "--check"]],
   ["frontier TODO registry", ["node", "scripts/frontier-todos.mjs", "--check"]],
+  ["test TODO registry", ["node", "scripts/test-todos.mjs", "--check"]],
+  ["test hygiene selftests", ["node", "--test", "--test-reporter=tap", "scripts/test-todos.synthetic.test.mjs", "scripts/flaky.synthetic.test.mjs"]],
   ["handoff index", ["node", "scripts/handoff-index.mjs", "--check"]],
   ["frontier-status", ["node", "scripts/frontier-status.mjs", "--check"]],
   ["skip record selftests", ["node", "--test", "--test-reporter=tap", "scripts/skip-record.synthetic.test.mjs"]],
@@ -52,7 +58,7 @@ export const GATES = [
   ["audit-regressions", ["node", "scripts/audit-regressions.mjs"]],
   ["audit regression selftests", ["node", "--test", "--test-reporter=tap", "scripts/audit-regressions.synthetic.test.mjs"]],
   ["project docs", ["node", "scripts/project-docs.mjs", "--check"]],
-  ["documentation selftests", ["node", "--test", "--test-reporter=tap", "scripts/handoff-index.test.mjs", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs", "scripts/review-surface.synthetic.test.mjs", "scripts/package-readmes.synthetic.test.mjs"]],
+  ["documentation selftests", ["node", "--test", "--test-reporter=tap", "scripts/handoff-index.test.mjs", "scripts/package-sections.test.mjs", "scripts/arch-graph.test.mjs", "scripts/project-docs.test.mjs", "scripts/audit-status.test.mjs", "scripts/check-protected.synthetic.test.mjs", "scripts/review-surface.synthetic.test.mjs", "scripts/package-readmes.synthetic.test.mjs", "scripts/ci-workflow-schema.synthetic.test.mjs", "scripts/ci-gate-summary.synthetic.test.mjs", "scripts/ci-optional.synthetic.test.mjs"]],
   ["SQL migrations", ["node", "scripts/migrations-check.mjs"]],
   ["sql-lint selftests", ["node", "--test", "--test-reporter=tap", "scripts/sql-migrations-inventory.synthetic.test.mjs", "scripts/sql-lint.synthetic.test.mjs"]],
   ["privacy data map", ["node", "scripts/privacy-data-map.mjs"]],
@@ -74,6 +80,9 @@ export const GATES = [
   ["OpenAPI contract", ["node", "scripts/openapi.mjs", "--check"]],
   ["api-client-drift", ["node", "scripts/gen-api-client.mjs", "--check"]],
   ["api-client-drift selftests", ["node", "--test", "--test-reporter=tap", "scripts/gen-api-client.synthetic.test.mjs"]],
+  ["api-docs", ["node", "scripts/gen-api-docs.mjs", "--check"]],
+  ["api-changelog", ["node", "scripts/gen-api-changelog.mjs", "--check"]],
+  ["api-docs selftests", ["node", "--test", "--test-reporter=tap", "scripts/gen-api-docs.synthetic.test.mjs", "scripts/gen-api-changelog.synthetic.test.mjs", "scripts/api-docs-gate.synthetic.test.mjs"]],
   ["plan", ["node", "scripts/plan-check.mjs"]],
   ["blockers", ["node", "scripts/blockers-check.mjs"]],
   ["sources", ["node", "scripts/sources-check.mjs", "--offline"]],
@@ -87,47 +96,98 @@ export const GATES = [
   ["unverified", ["node", "scripts/unverified.mjs", "--check"]],
 ];
 
-function main() {
-  const fromIndex = process.argv.indexOf("--from");
-  const start = fromIndex >= 0 ? process.argv[fromIndex + 1] : undefined;
-  let begin = 0;
-  if (start !== undefined) {
-    begin = GATES.findIndex(([name]) => name === start);
-    if (begin < 0) {
-      process.stderr.write("unknown gate: " + start + String.fromCharCode(10));
-      process.exit(2);
+// Publish complete snapshots with an atomic rename. Neither the child command
+// nor its output, environment or error text belongs in a downloadable report.
+function summaryWriter(root, synthetic) {
+  const directory = join(root, "dist");
+  mkdirSync(directory, { recursive: true });
+  if (!lstatSync(directory).isDirectory()) throw new Error("invalid summary directory");
+  const destination = join(directory, synthetic ? "gate-summary.synthetic.json" : "gate-summary.json");
+  // Discard old evidence before executing any gate, including invalid requests.
+  rmSync(destination, { force: true });
+  return report => {
+    const temporary = mkdtempSync(join(directory, ".gate-summary-"));
+    try {
+      const file = join(temporary, "report.json");
+      writeFileSync(file, JSON.stringify(report, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+      renameSync(file, destination);
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
     }
+  };
+}
+
+/** The CLI uses the actual manifest and subprocesses. Local tests inject a
+ * synthetic manifest and clock; their output is separately labelled.
+ *
+ * A failing gate does not stop the run: every selected gate runs, so one red
+ * gate cannot hide the result of a later one. The status stays "running" until
+ * the last gate has finished; then it is "failed" if any gate failed, and one
+ * final stderr line names every failed gate in manifest order. */
+export function runChecks({ root = process.cwd(), args = [], gates = GATES, synthetic = false,
+  clock = () => performance.now(), stdout = process.stdout, stderr = process.stderr, spawn = spawnSync } = {}) {
+  const publish = summaryWriter(root, synthetic);
+  const from = args.length === 2 && args[0] === "--from" ? args[1] : undefined;
+  const begin = args.length === 0 ? 0 : from === undefined ? -1 : gates.findIndex(([name]) => name === from);
+  const mode = begin < 0 ? "invalid" : args.length === 0 ? "full" : "partial";
+  const report = {
+    schemaVersion: 1, synthetic, mode, status: begin < 0 ? "invalid" : "running",
+    qualification: "not-evaluated",
+    gates: gates.map(([name]) => ({ name, status: "not-run", elapsedMs: null })),
+  };
+  publish(report);
+  if (begin < 0) {
+    stderr.write(from === undefined ? "Usage: node scripts/check-all.mjs [--from <gate>]\n" : "unknown gate: " + from + "\n");
+    return 2;
   }
 
-  const results = [];
-  for (const [name, command] of GATES.slice(begin)) {
-    const started = Date.now();
+  const failed = [];
+  for (let index = begin; index < gates.length; index++) {
+    const [name, command] = gates[index];
+    const started = clock();
     // The full workspace's TAP output now exceeds spawnSync's default 1 MiB
     // buffer. Keep a bounded capture for failure diagnostics without truncating
     // or terminating a passing test run before its summary.
-    const run = spawnSync(command[0], command.slice(1), {
+    const run = spawn(command[0], command.slice(1), {
       stdio: "pipe", encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
     });
-    const ms = Date.now() - started;
-    if (run.status === 0) {
-      results.push({ name, ok: true, ms });
-      process.stdout.write("ok   " + name + " (" + ms + "ms)" + String.fromCharCode(10));
+    const ms = Math.max(0, Math.round(clock() - started));
+    const ok = run.status === 0 && !run.error;
+    report.gates[index] = { name, status: ok ? "pass" : "fail", elapsedMs: ms };
+    publish(report);
+    if (ok) {
+      stdout.write("ok   " + name + " (" + ms + "ms)" + String.fromCharCode(10));
       // Advisory measurements must remain visible on a successful gate exit.
-      if (name === "perf-budgets") process.stdout.write(run.stdout ?? "");
+      if (name === "perf-budgets") stdout.write(run.stdout ?? "");
       continue;
     }
-    results.push({ name, ok: false, ms });
-    process.stdout.write("FAIL " + name + " (" + ms + "ms)" + String.fromCharCode(10));
+    stdout.write("FAIL " + name + " (" + ms + "ms)" + String.fromCharCode(10));
     const output = (run.stdout ?? "") + (run.stderr ?? "");
-    process.stdout.write(output.split(String.fromCharCode(10)).slice(-25).join(String.fromCharCode(10)) + String.fromCharCode(10));
-    if (run.error) process.stderr.write("gate process error: " + run.error.message + String.fromCharCode(10));
-    const failed = results.filter((result) => !result.ok).map((result) => result.name);
-    process.stderr.write("failed: " + failed.join(", ") + String.fromCharCode(10));
-    process.exit(1);
+    stdout.write(output.split(String.fromCharCode(10)).slice(-25).join(String.fromCharCode(10)) + String.fromCharCode(10));
+    if (run.error) stderr.write("gate process error: " + run.error.message + String.fromCharCode(10));
+    failed.push(name);
   }
 
-  process.stdout.write("all " + results.length + " gates ok" + String.fromCharCode(10));
+  if (failed.length > 0) {
+    report.status = "failed";
+    publish(report);
+    // One line naming all failed gates; the queue runner parses this line.
+    stderr.write("failed: " + failed.join(", ") + String.fromCharCode(10));
+    return 1;
+  }
+  report.status = mode === "full" ? "passed" : "partial";
+  publish(report);
+  stdout.write("all " + (gates.length - begin) + " gates ok" + String.fromCharCode(10));
+  return 0;
 }
 
 // Importing the gate manifest for documentation must not execute any commands.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    process.exitCode = runChecks({ args: process.argv.slice(2) });
+  } catch {
+    // An absent or incomplete report is not evidence of successful checks.
+    console.error("gate summary or runner unavailable");
+    process.exitCode = 1;
+  }
+}

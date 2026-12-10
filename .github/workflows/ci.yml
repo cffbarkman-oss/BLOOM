@@ -8,22 +8,24 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  verify:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         node: [22, 24]
     steps:
-      # Explicitly fetch main for the base-ref gates using checkout's own
-      # private-repository authentication, without persisting credentials.
       - uses: actions/checkout@v4
         with:
           ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
-      # Verify the triggering commit, not the main branch that was just fetched.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -34,24 +36,131 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      # Reject unapproved lockfile sources before npm can fetch an archive.
       - run: node scripts/lockfile-check.mjs
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
+
+  unit:
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: node scripts/lockfile-check.mjs
+      - run: npm ci
+      - run: npm run build
       - run: npm test
+
+  system:
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: node scripts/lockfile-check.mjs
+      - run: npm ci
+      - run: npm run build
       - run: npm run test:system
       - run: node scripts/e2e.mjs
-      # Includes supply-chain checks, local SBOM generation, and advisory synthetic perf measurement.
+
+  gates:
+    runs-on: [self-hosted, linux, x64, netcup]
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: test "$(git rev-parse --is-shallow-repository)" = false && git rev-parse --verify 'refs/remotes/origin/main^{commit}'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: node scripts/lockfile-check.mjs
+      - run: npm ci
+      - run: npm run build
+      # Preserve the complete aggregate, including its independent suite repeats.
       - run: npm run check
         env:
           BARK_PERF_RUN: "1"
-          # On main pushes origin/main can already be HEAD. Check the pushed range.
           BARK_COMMIT_SCOPE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      # Only the synthetic benchmark report is uploaded; no SBOM, logs or workspace files.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: perf-budgets-node-${{ matrix.node }}
           path: dist/perf-budgets-report.synthetic.json
           if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom-node-${{ matrix.node }}
+          path: dist/sbom.cdx.json
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: status-node-${{ matrix.node }}
+          path: docs/frontier/STATUS.md
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: open-node-${{ matrix.node }}
+          path: docs/audit/OPEN.md
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-summary-node-${{ matrix.node }}
+          path: dist/gate-summary.json
+          if-no-files-found: warn
+          retention-days: 7

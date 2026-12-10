@@ -3,7 +3,10 @@
 // project, inspection and offline backup commands here; all other commands retain legacy parsing, flags, and exit behavior.
 const argv = process.argv.slice(2);
 const command = argv[0];
-if (command === "backup") {
+if (command === "doctor" || command === "status") {
+  const { runOperatorCommand } = await import("./operator-cmd.js");
+  process.exitCode = runOperatorCommand(command, argv.slice(1));
+} else if (command === "backup") {
   const { runBackupCommand } = await import("./backup-cmd.js");
   process.exitCode = await runBackupCommand(argv.slice(1));
 } else if (command === "replay") {
@@ -24,6 +27,7 @@ if (command === "backup") {
     const { READ_USAGE } = await import("./read-cmd.js");
     const { REPLAY_USAGE } = await import("./replay-cmd.js");
     const { BACKUP_USAGE } = await import("./backup-cmd.js");
-    process.stdout.write("\n" + PROJECT_USAGE + "\n\n" + READ_USAGE + "\n\n" + REPLAY_USAGE + "\n\n" + BACKUP_USAGE + "\n");
+    const { OPERATOR_USAGE } = await import("./operator-cmd.js");
+    process.stdout.write("\n" + PROJECT_USAGE + "\n\n" + READ_USAGE + "\n\n" + REPLAY_USAGE + "\n\n" + BACKUP_USAGE + "\n\n" + OPERATOR_USAGE + "\n");
   }
 }

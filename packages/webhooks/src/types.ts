@@ -9,6 +9,8 @@ export interface WebhookEvent {
   readonly subjectId: string;
   readonly observedAt: number;
   readonly recipientIds: readonly string[];
+  /** S118 private market occurrence; always checked against the actual firing. */
+  readonly marketAlert?: true;
 }
 export interface WebhookSubscription {
   readonly synthetic: true;

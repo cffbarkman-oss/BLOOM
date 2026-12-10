@@ -66,7 +66,8 @@ async function runPool(rpc: SolanaRpc, target: string, json: boolean): Promise<v
     }));
     return;
   }
-  process.stdout.write(renderPool(pool, reserves, { baseDecimals: 6, quoteDecimals: 9 }) + String.fromCharCode(10));
+  const units = { base: quoteDenomination(pool.baseMint.toBase58()), quote: quoteDenomination(pool.quoteMint.toBase58()) };
+  process.stdout.write(renderPool(pool, reserves, units) + String.fromCharCode(10));
 }
 
 async function commandPool(args: Args, rpc: SolanaRpc): Promise<void> {

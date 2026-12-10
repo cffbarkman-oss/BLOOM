@@ -40,6 +40,9 @@
     },
     {
       "path": "../compliance"
+    },
+    {
+      "path": "../alerts"
     }
   ]
 }

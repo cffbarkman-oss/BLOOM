@@ -90,11 +90,32 @@ export interface ContentPolicy {
   decide(post: CommunityPost): ContentDecision;
 }
 
+/** What a reader sees: every node's text joined in order, as a renderer shows it,
+ * with characters that draw nothing removed and compatibility forms folded. A
+ * link split across emphasis markers, or broken by a zero-width character or a
+ * soft hyphen, is whole again here. */
+function visibleText(content: readonly MarkupNode[]): string {
+  return content.map(node => node.text).join("").normalize("NFKC")
+    .replace(/[\p{Default_Ignorable_Code_Point}\p{Cf}]/gu, "")
+    // Browsers accept these as the dot in a host name.
+    .replace(/[\u3002\uff0e\uff61]/g, ".");
+}
+// Any scheme or a www. prefix.
+const SCHEME = /[a-z][a-z0-9+.-]*:\/\/|www\./i;
+// A bare domain, with or without a path: dot-joined labels ending in a label of two
+// or more letters. This is a lexical hold, so ordinary text such as "end.Start" is
+// held too; "e.g.", "3.5" and "wait...what" are not.
+const DOMAIN = /(?<![\p{L}\p{N}-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,63}(?![\p{L}\p{N}-])/u;
+// An IPv4 host followed by a port or a path.
+const IPV4_HOST = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?=[:/])/;
+
 /** No claims of safety; URL-like text and clickable links need an explicit
  * future policy. The local structured-link exception requires prior exact
  * host sanitization and is not an exception for URL-like text. */
 export function conservativeContentDecision(content: readonly MarkupNode[], allowStructuredLinks = false): ContentDecision {
-  if (content.some(node => (node.kind === "link" && !allowStructuredLinks) || /(?:https?:\/\/|www\.)/i.test(node.text))) {
+  const visible = visibleText(content);
+  if (content.some(node => node.kind === "link" && !allowStructuredLinks) ||
+      SCHEME.test(visible) || DOMAIN.test(visible) || IPV4_HOST.test(visible)) {
     return { decision: "hold", reasons: ["Q04 link safety unavailable"] };
   }
   return { decision: "allow", reasons: ["structural admission only; Q04 content safety and identity not evaluated"] };

@@ -43,3 +43,14 @@ test("an open pool fires nothing, first sight or not", () => {
   assert.equal(graduationSignal(null, "open", open).fire, false);
   assert.equal(graduationSignal("open", "open", open).fire, false);
 });
+
+test("graduation observation text localizes exact raw lamports and distinguishes eligibility", () => {
+  const progress = launchProgress({ realQuote: 9007199254740993123456789n, totalQuoteFundRaising: 9007199254740993123456789n });
+  const english = graduationSignal("imminent", "eligible", progress);
+  const swedish = graduationSignal("imminent", "eligible", progress, "sv");
+  assert.equal(english.text, "funding 100.000% (1000000 ppm) - 9007199254740993123456789 of 9007199254740993123456789 lamports");
+  assert.equal(swedish.text, "finansiering 100,000 % (1000000 ppm) - 9007199254740993123456789 av 9007199254740993123456789 lamports");
+  assert.equal(swedish.reason, "finansieringsmålet uppnått; berättigad till migrering, inte migrerad");
+  assert.deepEqual({ ...swedish, text: english.text, reason: english.reason }, english);
+  assert.equal(graduationSignal("eligible", "eligible", progress, "sv").fire, false);
+});

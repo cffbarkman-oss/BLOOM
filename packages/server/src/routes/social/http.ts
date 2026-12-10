@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
 import type { IncomingMessage } from "node:http";
 import {
@@ -506,8 +507,8 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number, requestId: string): Promise<SocialResponse> => {
     const authorization = req.headersDistinct.authorization;
     const parsed = authorization?.length === 1 ? parseAuthorization(authorization[0]) : null;
-    const verify = () => parsed?.ok ? keys?.verify(parsed.key, { now, requiredScope: "read" }) : undefined;
-    const verified = verify();
+    const verify = (at: number) => parsed?.ok ? keys?.verify(parsed.key, { now: at, requiredScope: "read" }) : undefined;
+    const verified = verify(now);
     let binding: SocialPrincipalBinding | null = null;
     let principalId: string | null = null;
     let bindingFailed = false;
@@ -530,16 +531,16 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
       ...mapRequestError(code, requestId), headers,
     });
     const unauthorized = (): SocialResponse => ({
-      ...error(401, "unauthorized", "social read credential required"),
+      ...error(401, "unauthorized", translate("error.social-read-credential-required")),
       headers: { ...headers, "WWW-Authenticate": "Bearer" },
     });
-    const forbidden = () => error(403, "unauthorized", "social grant or access required");
-    const missing = () => error(404, "not_found", "record not found");
-    const uncertain = () => error(409, "reconciliation-required", "an earlier social mutation outcome may be unknown; do not retry");
+    const forbidden = () => error(403, "unauthorized", translate("error.social-grant-or-access-required"));
+    const missing = () => error(404, "not_found", translate("error.record-not-found"));
+    const uncertain = () => error(409, "reconciliation-required", translate("error.an-earlier-social-mutation-outcome-may-be-unknown-do-not-retry"));
     const denial = (status: number, retryAt?: number): SocialResponse => {
       if (status === 400) return failure("bad_request");
       if (status === 403) return forbidden();
-      if (status !== 429) return error(409, "bad_request", "social state conflicts with request");
+      if (status !== 429) return error(409, "bad_request", translate("error.social-state-conflicts-with-request"));
       // A stored rejection stays a rejection on exact replay. The delay is
       // advice for a new attempt, not an instruction to re-execute that key.
       const fallback = options?.messaging?.service.rateWindowSeconds;
@@ -550,7 +551,7 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
       const responseAt = Math.max(now, currentAt);
       const domainWait = retryAt === undefined ? fallback! : Math.max(1, retryAt - responseAt);
       const routeWait = quota.remaining === 0 ? quota.resetAt - responseAt : 0;
-      const response = error(429, "rate_limited", "message budget exceeded");
+      const response = error(429, "rate_limited", translate("error.message-budget-exceeded"));
       return { ...response, headers: { ...headers, "Retry-After": String(Math.max(1, domainWait, routeWait)) } };
     };
     const retryTime = (cause: unknown): number | undefined => {
@@ -561,7 +562,7 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
       return Number.isSafeInteger(retryAt) ? retryAt : undefined;
     };
 
-    if (isExhausted(quota)) return error(429, "rate_limited", "social rate limit exceeded");
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.social-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? forbidden() : unauthorized();
     if (bindingFailed) return failure();
     if (match.invalidParams) return failure("bad_request");
@@ -573,13 +574,13 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
       const headerValues = req.headersDistinct[IDEMPOTENCY_KEY_HEADER.toLowerCase()];
       const key = headerValues?.[0];
       if (write && (headerValues?.length !== 1 || key === undefined || !/^[!-~]{1,128}$/.test(key) || key.includes(",")))
-        return error(400, "bad_request", "a single Idempotency-Key is required");
+        return error(400, "bad_request", translate("error.a-single-idempotency-key-is-required"));
       if (!options || !(options.backend instanceof SocialBackend))
-        return error(501, "not_implemented", "social service is not configured");
+        return error(501, "not_implemented", translate("error.social-service-is-not-configured"));
       const messagingRoute = isMessagingRoute(match.route.path);
       const messaging = options.messaging;
       if (messagingRoute && (!(messaging instanceof MessagingBackend) || messaging.social !== options.backend))
-        return error(501, "not_implemented", "messaging service is not configured");
+        return error(501, "not_implemented", translate("error.messaging-service-is-not-configured"));
       if (!binding || principalId === null || (write && binding.canWrite !== true)) return forbidden();
       if (!Array.isArray(binding.roles)) return failure();
       const { body, hasBody } = await readBody(req);
@@ -587,7 +588,9 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
 
       // A grant can change while awaiting body input. Require the same principal
       // with current authorization after the await and do not retain old grants.
-      const currentKey = verify();
+      // Read the injected clock again: a key that expired during the upload is
+      // refused (never earlier than the request start; a bad reading fails closed).
+      const currentKey = verify(Math.max(now, clock()));
       if (!currentKey?.ok || currentKey.key.id !== verified.key.id) return unauthorized();
       const current = options.bind(currentKey.key.id);
       if (!current || current.principalId !== principalId || (write && current.canWrite !== true) || !Array.isArray(current.roles))
@@ -628,7 +631,7 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
       try {
         const reservation = options.idempotency.begin(namespace, hash);
         if (reservation.state === "pending") return uncertain();
-        if (reservation.state === "conflict") return error(409, "idempotency-conflict", "key already used for a different request");
+        if (reservation.state === "conflict") return error(409, "idempotency-conflict", translate("error.key-already-used-for-a-different-request"));
         if (reservation.state === "completed") {
           const { status, body: stored } = reservation.response;
           if (status === 200) return reply(200, validatedAck(stored));
@@ -652,7 +655,7 @@ export function createSocialHandler(keys: KeyStore | undefined, options: SocialO
         return uncertain();
       }
     } catch (cause) {
-      if (cause instanceof CompliancePendingError) return error(501, cause.code, "compliance approval pending");
+      if (cause instanceof CompliancePendingError) return error(501, cause.code, translate("error.compliance-approval-pending"));
       if (cause instanceof LaunchpadInputError) return failure(cause.code);
       const status = denied(cause);
       return status === null ? failure() : denial(status, retryTime(cause));

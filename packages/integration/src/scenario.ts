@@ -128,7 +128,10 @@ export function runScenario(): ScenarioReport {
     createdAt: NOW,
     status: "open",
   };
-  const ticked = tick([order], market, emptyState());
+  // The same crossing trigger on another mint: this mint's stored price must not fire it
+  // (CLAUDE-execution-003). keeperFired stays ["o-1"] only while the keeper refuses it.
+  const otherMint: Order = { ...order, id: "o-other-mint", mint: "So11111111111111111111111111111111111111112" };
+  const ticked = tick([order, otherMint], market, emptyState());
 
   // 8. a page from the same store
   const page = pageFromStore(
@@ -234,7 +237,7 @@ export function runFailureScenario(): FailureReport {
     status: "open",
   };
   const live: Order = { ...expired, id: "live", expiresAt: undefined };
-  const ticked = tick([expired, live], { now: NOW }, emptyState());
+  const ticked = tick([expired, live], { mint: MINT, now: NOW }, emptyState());
 
   // 4. a claim tampered with after signing
   const seed = new Uint8Array(32).fill(13);

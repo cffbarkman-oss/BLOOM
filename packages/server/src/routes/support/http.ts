@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import type { IncomingMessage } from "node:http";
 import { apiError, isExhausted, mapRequestError, rateLimitHeaders, type ErrorCode, type RouteMatch,
   type SupportAssignment, type SupportAttachmentMetadata, type SupportAttachmentRecord,
@@ -120,11 +121,11 @@ export function createSupportHandler(keys: KeyStore | undefined, options: Suppor
     const reply = (status: number, body: unknown): LaunchpadResponse =>
       ({ status, body, headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers });
     const error = (status: number, code: ErrorCode, message: string) => reply(status, apiError(code, message, requestId));
-    const unauthorized = () => error(401, "unauthorized", "support read credential missing or invalid");
-    const denied = () => error(403, "unauthorized", "support grant or case access required");
-    if (isExhausted(quota)) return error(429, "rate_limited", "support rate limit exceeded");
+    const unauthorized = () => error(401, "unauthorized", translate("error.support-read-credential-missing-or-invalid"));
+    const denied = () => error(403, "unauthorized", translate("error.support-grant-or-case-access-required"));
+    if (isExhausted(quota)) return error(429, "rate_limited", translate("error.support-rate-limit-exceeded"));
     if (!verified?.ok) return verified?.reason === "insufficient-scope" ? denied() : unauthorized();
-    if (!configured) return error(501, "not_implemented", "synthetic support workspace is not enabled");
+    if (!configured) return error(501, "not_implemented", translate("error.synthetic-support-workspace-is-not-enabled"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     const write = match.route.method === "POST";
     const admin = match.route.supportScope === "read+support-admin" || match.route.supportScope === "read+support-admin-write";
@@ -170,9 +171,9 @@ export function createSupportHandler(keys: KeyStore | undefined, options: Suppor
       // Never reflect domain errors, input content, parser messages or causes.
       if (cause instanceof Error && cause.name === "SupportWorkspaceError" && "code" in cause) {
         if (cause.code === "denied") return denied();
-        if (cause.code === "invalid") return error(400, "bad_request", "invalid support request");
-        if (cause.code === "conflict" && write) return error(409, "idempotency-conflict", "support version conflict");
-        if (cause.code === "unavailable") return error(501, "not_implemented", "support action unavailable");
+        if (cause.code === "invalid") return error(400, "bad_request", translate("error.invalid-support-request"));
+        if (cause.code === "conflict" && write) return error(409, "idempotency-conflict", translate("error.support-version-conflict"));
+        if (cause.code === "unavailable") return error(501, "not_implemented", translate("error.support-action-unavailable"));
       }
       const mapped = mapRequestError(cause instanceof LaunchpadInputError ? cause.code : "internal", requestId);
       return reply(mapped.status, mapped.body);

@@ -184,6 +184,36 @@ test("other wallets and mints are excluded", () => {
 test("impossible fills are refused", () => {
   assert.throws(() => computePosition([fill({ baseSize: 0n })], WALLET, MINT), PnlError);
   assert.throws(() => computePosition([fill({ quoteSize: -1n })], WALLET, MINT), /negative quote/);
+
+  // CLAUDE-money-curve-004: cost in one quote asset is never netted against proceeds in another.
+  const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const solBuy = fill({ id: "sol-buy", quoteSize: 1_000_000_000n, quoteMint: OTHER, quoteDecimals: 9 });
+  const usdcSell = fill({ id: "usdc-sell", side: "sell", quoteSize: 150_000_000n, quoteMint: USDC, quoteDecimals: 6, at: 2_000 });
+  const mixed = (error: unknown) => error instanceof PnlError && /mixed quote denominations/.test(error.message);
+  assert.throws(() => computePosition([solBuy, usdcSell], WALLET, MINT), mixed, "was realizedPnl -850000000n with no flag");
+  assert.throws(() => computePosition([usdcSell, solBuy], WALLET, MINT), mixed);
+  // An absent mint is its own identity: it matches neither a known mint nor a different precision.
+  assert.throws(() => computePosition([fill(), usdcSell], WALLET, MINT), mixed);
+  assert.throws(() => computePosition([fill({ quoteDecimals: 6 }), fill({ id: "f-2", at: 2_000 })], WALLET, MINT), mixed);
+  assert.throws(() => computePosition([{ ...usdcSell, side: "buy", quoteDecimals: 9 }, usdcSell], WALLET, MINT), mixed);
+  assert.throws(() => computePosition([{ ...usdcSell, side: "buy", quoteDecimals: null }, usdcSell], WALLET, MINT), mixed);
+  // A mixed history in another mint or wallet does not refuse this position.
+  assert.equal(computePosition([fill(), { ...usdcSell, mint: OTHER }, { ...usdcSell, wallet: "someone-else" }], WALLET, MINT).baseHeld, 100n);
+
+  // One denomination, labelled or not, gives the result it gave before.
+  const sell = fill({ id: "f-2", side: "sell", quoteSize: 1_500n, at: 2_000 });
+  const plain = computePosition([fill(), sell], WALLET, MINT);
+  assert.equal(plain.realizedPnl, 500n);
+  for (const quote of [
+    [{ quoteMint: USDC, quoteDecimals: 6 }, { quoteMint: USDC, quoteDecimals: 6 }],
+    // Unobserved precision is one state, whether absent or null.
+    [{ quoteMint: USDC }, { quoteMint: USDC, quoteDecimals: null }],
+    [{ quoteDecimals: null }, {}],
+    // The native mint establishes 9, as in reporting-cost.ts.
+    [{ quoteMint: OTHER }, { quoteMint: OTHER, quoteDecimals: 9 }],
+  ] as const) {
+    assert.deepEqual(computePosition([fill(quote[0]), { ...sell, ...quote[1] }], WALLET, MINT), plain);
+  }
 });
 
 test("a position is valued at a rational price", () => {
@@ -207,4 +237,19 @@ test("a portfolio sums realized and reports unvalued mints", () => {
   assert.equal(result.unrealizedPnl, 500n);
   assert.deepEqual(result.unvalued, [OTHER]);
   assert.equal(result.positions.length, 2);
+
+  // The totals are one number each, so a wallet whose mints are quoted in different assets is refused.
+  const quoted = (quoteMint: string, quoteDecimals: number) => [
+    fill({ id: "a", quoteMint, quoteDecimals }),
+    fill({ id: "b", side: "sell", baseSize: 50n, quoteSize: 800n, at: 2_000, quoteMint, quoteDecimals }),
+  ];
+  const usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const other = fill({ id: "c", mint: OTHER, baseSize: 10n, quoteSize: 500n, at: 1_500 });
+  assert.throws(() => portfolio([...quoted(usdc, 6), other], WALLET),
+    (error: unknown) => error instanceof PnlError && /more than one quote denomination/.test(error.message));
+  assert.throws(() => portfolio([...quoted(usdc, 6), { ...other, quoteMint: usdc, quoteDecimals: 9 }], WALLET), PnlError);
+  // One denomination across the wallet is summed as before; another wallet's fills do not matter.
+  const single = portfolio([...quoted(usdc, 6), { ...other, quoteMint: usdc, quoteDecimals: 6 }, { ...other, wallet: "someone-else" }], WALLET);
+  assert.equal(single.realizedPnl, 300n);
+  assert.deepEqual(single.unvalued, [MINT, OTHER]);
 });

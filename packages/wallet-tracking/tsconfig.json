@@ -11,6 +11,7 @@
   ],
   "references": [
     { "path": "../api" },
+    { "path": "../compliance" },
     { "path": "../notify" },
     { "path": "../projection" },
     { "path": "../solana" }

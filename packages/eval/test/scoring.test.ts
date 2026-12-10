@@ -12,6 +12,17 @@ test("confusion counts the four cells and derives precision and recall", () => {
   assert.deepEqual({ tp: result.truePositives, fp: result.falsePositives, fn: result.falseNegatives, tn: result.trueNegatives }, { tp: 1, fp: 1, fn: 1, tn: 1 });
   assert.equal(result.precision, 0.5);
   assert.equal(result.recall, 0.5);
+  // an unexpected verdict is refused rather than counted as a true negative
+  for (const unknown of ["unclear", "RUG", "", null, undefined, 1, true]) {
+    assert.throws(
+      () => confusionCounts([{ label: unknown, predicted: "rug" }] as unknown as never),
+      /label must be rug or survivor/,
+    );
+    assert.throws(
+      () => confusionCounts([{ label: "rug", predicted: unknown }] as unknown as never),
+      /predicted must be rug or survivor/,
+    );
+  }
 });
 
 test("an empty class reports null instead of a fake zero", () => {

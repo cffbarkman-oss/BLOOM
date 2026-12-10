@@ -22,3 +22,12 @@ test("amounts and addresses are validated, not passed through", () => {
   assert.equal(isSolanaAddress(MINT), true);
   assert.equal(isSolanaAddress("Mint111"), false);
 });
+
+test("Telegram validation localizes errors without changing recognition or accepting malformed arguments", () => {
+  assert.deepEqual(parseTelegramCommand("/help", "sv"), { name: "help", args: [] });
+  assert.deepEqual(parseTelegramCommand("hello"), { error: "not a command" });
+  assert.deepEqual(parseTelegramCommand("hello", "sv"), { error: "inte ett kommando" });
+  assert.deepEqual(parseTelegramCommand("/price invalid", "sv"), { error: "inte en Solana-adress" });
+});
+
+test.todo("TODO(frontier: F16): protected Telegram flow locale binding and localized replies preserve all confirmation and refusal behavior");

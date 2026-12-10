@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,33 @@ import { profile } from "@bark/frontier-gates/profile";
 import { candidates, select, ToolchainUnavailable } from "./selection.js";
 
 if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
+// Agave's test validator has no RPC bind option: --bind-address covers gossip and TPU only,
+// while JSON-RPC, PubSub and the faucet listen on every interface. The validator therefore
+// runs in its own user and network namespace whose only interface is loopback. This relay
+// runs inside that namespace, refuses any other interface, and carries JSON-RPC alone out
+// over a Unix socket in the private session directory. PubSub and the faucet never leave it.
+const isolated = `
+const { execFileSync, spawn } = require("node:child_process");
+const net = require("node:net");
+const os = require("node:os");
+const [binary, socket, port, ...args] = process.argv.slice(1);
+const refuse = code => { console.error("network isolation unavailable"); process.exit(code); };
+try {
+  execFileSync("ip", ["link", "set", "lo", "up"], { stdio: "ignore" });
+  const links = Object.values(os.networkInterfaces()).flat();
+  if (!links.length || links.some(link => !link.internal)) throw Error();
+} catch { refuse(97); }
+const validator = spawn(binary, args, { stdio: ["ignore", "ignore", "inherit"] });
+validator.once("error", () => process.exit(96));
+validator.once("exit", code => process.exit(code ?? 1));
+net.createServer(client => {
+  const upstream = net.connect(Number(port), "127.0.0.1");
+  const drop = () => { client.destroy(); upstream.destroy(); };
+  client.on("error", drop).on("close", drop);
+  upstream.on("error", drop).on("close", drop);
+  client.pipe(upstream).pipe(client);
+}).once("error", () => { validator.kill("SIGKILL"); refuse(95); }).listen(socket);
+`;
 function optIn() {
   if (process.env.BARK_LOCALNET !== "1") throw Error("Set BARK_LOCALNET=1 for the loopback fixture");
 }
@@ -93,6 +121,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
   const port = randomInt(160, 500) * 100;
   let build: string | undefined;
   let terminate: (() => Promise<void>) | undefined;
+  let unbind: (() => void) | undefined;
   let stopped = false;
   const interrupt = () => { void stop().then(() => process.exit(130)); };
   const terminateSignal = () => { void stop().then(() => process.exit(143)); };
@@ -100,7 +129,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
   process.once("SIGTERM", terminateSignal);
   async function stop() {
     stopped = true;
-    try { await terminate?.(); }
+    try { try { await terminate?.(); } finally { unbind?.(); } }
     finally {
       process.removeListener("SIGINT", interrupt);
       process.removeListener("SIGTERM", terminateSignal);
@@ -144,22 +173,40 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       args.push("--account", a.address, file);
     }
     checkProgramArgs(args, elf, fixture.settlement ? build : undefined);
-    const child = spawn(binary, args, {cwd:dir, detached:true, stdio:["ignore","ignore","pipe"],
+    const relay = join(dir, "rpc.sock");
+    const child = spawn("unshare", ["--user", "--map-root-user", "--net", "--", process.execPath, "-e", isolated,
+      "--", binary, relay, String(port), ...args], {cwd:dir, detached:true, stdio:["ignore","ignore","pipe"],
       env:{HOME:dir, PATH:process.env.PATH}});
     let diagnostics = "";
     child.stderr.on("data", chunk => { diagnostics = (diagnostics + chunk).slice(-4096); });
     let closed = false;
     const done = new Promise<void>(resolve => {
-      child.once("error", () => { closed = true; });
+      child.once("error", () => { closed = true; diagnostics += "network isolation unavailable"; });
       child.once("close", () => { closed = true; resolve(); });
     });
     terminate = async () => {
-      if (child.pid && !closed) {
+      // The group outlives its leader while the validator runs, so signal it even after the
+      // relay has exited. A spawn failure has no group and never closes.
+      if (child.pid) {
         try { process.kill(-child.pid, "SIGKILL"); }
         catch (error) { if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error; }
+        await done;
       }
-      await done;
     };
+    // The only host listener: JSON-RPC on 127.0.0.1, bound here and forwarded to the relay.
+    // Each client is tied to its relay connection, so ending the namespace drops them all.
+    const forward = createServer(client => {
+      const upstream = connect(relay);
+      const drop = () => { client.destroy(); upstream.destroy(); };
+      client.on("error", drop).on("close", drop);
+      upstream.on("error", drop).on("close", drop);
+      client.pipe(upstream).pipe(client);
+    });
+    unbind = () => { if (forward.listening) forward.close(); };
+    await new Promise<void>((resolve, reject) => {
+      forward.once("error", () => reject(new ToolchainUnavailable(["loopback RPC port unavailable"])));
+      forward.listen(port, "127.0.0.1", resolve);
+    });
     async function request(method: Method, params: unknown[] = [], timeout = 3000) {
       if (stopped || closed) throw Error("Validator session closed");
       if (!methods.includes(method)) throw Error("Unsupported local RPC method");
@@ -181,7 +228,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
     if (!ready) {
       const log = join(ledger,"validator.log");
       if (existsSync(log)) diagnostics += readFileSync(log,"utf8").slice(-8192);
-      const reason = diagnostics.match(/io[_ -]?uring|seccomp|operation not permitted/i)?.[0];
+      const reason = diagnostics.match(/network isolation unavailable|io[_ -]?uring|seccomp|operation not permitted/i)?.[0];
       throw new ToolchainUnavailable([reason ?? (closed ? "validator exited ("+child.exitCode+")" : "30s readiness timeout")]);
     }
     const genesis = encodeBase58(digest(join(ledger, "genesis.bin")));

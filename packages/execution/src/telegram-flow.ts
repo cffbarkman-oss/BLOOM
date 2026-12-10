@@ -11,7 +11,8 @@ import { OrderConfirmationStore, type ConfirmFailure, type ProposedOrder } from 
 import { ChatRateLimiter } from "./rate-limit.js";
 
 export interface BindingLookup {
-  walletFor(chatId: string): string | null;
+  /** The wallet this user may trade from in this chat, read at proposal and again at confirmation. */
+  walletFor(chatId: string, userId: string): string | null;
 }
 
 export interface TelegramFlowDeps {
@@ -36,18 +37,19 @@ export class TelegramOrderFlow {
     this.deps = deps;
   }
 
-  handle(chatId: string, text: string): FlowResult {
+  handle(chatId: string, userId: string, text: string): FlowResult {
     const decision = this.deps.limiter.allow(chatId, this.deps.now());
     if (!decision.ok) return { type: "rate-limited", retryAfterSeconds: decision.retryAfterSeconds };
     const parsed = parseTelegramCommand(text);
     if ("error" in parsed) return { type: "error", message: parsed.error };
     if (parsed.name === "start" || parsed.name === "help") return { type: "reply", text: HELP };
-    const wallet = this.deps.bindings.walletFor(chatId);
+    if (typeof userId !== "string" || userId.length === 0) return { type: "error", message: "the sender is not identified" };
+    const wallet = this.deps.bindings.walletFor(chatId, userId);
     if (wallet === null) return { type: "error", message: "this chat has no wallet binding; bind a wallet before trading" };
     switch (parsed.name) {
       case "buy":
       case "sell": {
-        const order: ProposedOrder = { chatId, wallet, mint: parsed.args[1] as string, side: parsed.name, amount: parsed.args[0] as string };
+        const order: ProposedOrder = { chatId, userId, wallet, mint: parsed.args[1] as string, side: parsed.name, amount: parsed.args[0] as string };
         const proposed = this.deps.confirmations.propose(order);
         if ("error" in proposed) return { type: "error", message: proposed.error };
         return { type: "proposed", token: proposed.token, summary: proposed.summary, expiresAt: proposed.expiresAt };
@@ -66,7 +68,8 @@ export class TelegramOrderFlow {
     }
   }
 
-  confirm(chatId: string, token: string): { ok: true; order: ProposedOrder } | { ok: false; reason: ConfirmFailure } {
-    return this.deps.confirmations.confirm(chatId, token);
+  /** Confirms only for the proposing user, against the binding as it is now. */
+  confirm(chatId: string, userId: string, token: string): { ok: true; order: ProposedOrder } | { ok: false; reason: ConfirmFailure } {
+    return this.deps.confirmations.confirm(chatId, userId, token, this.deps.bindings.walletFor(chatId, userId));
   }
 }

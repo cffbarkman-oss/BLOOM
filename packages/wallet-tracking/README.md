@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Maintain private synthetic wallet watchlists and read-only activity observations with explicit access. See [wallet-tracking.md](../../docs/wallet-tracking.md).
+Maintain private synthetic wallet watchlists and read-only activity observations and indicative synthetic portfolios with explicit access. See [wallet-tracking.md](../../docs/wallet-tracking.md).
 
 ## Public API
 
-The package root resolves to the [public source index](src/index.ts). Representative exports: `WalletTrackingStore`, `TrackedWallet`, `WalletActivity`, `walletActivityNotificationAccess` and `walletTrackingReleaseStatus`.
+The package root resolves to the [public source index](src/index.ts). Representative exports: `WalletTrackingStore`, `TrackedWallet`, `WalletActivity`, `walletActivityNotificationAccess` and `walletTrackingReleaseStatus`, `PortfolioStore`, `readPortfolioCandleClose` and `portfolioPrivacyPort`.
 
 ## Stability
 
-Private 0.1.0 workspace; Read-only/synthetic; a watched address does not establish identity, wallet control or authorization. Real-data admission, retention and external notifications remain pending. Code and tests do not establish independent review or production readiness.
+Private 0.1.0 workspace; Read-only/synthetic; a watched address does not establish identity, wallet control or authorization. Indicative valuations are separate from balances of record. Real-data admission, retention and external notifications remain pending. Code and tests do not establish independent review or production readiness.
 
 ## Frontier markers
 

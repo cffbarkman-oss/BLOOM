@@ -3,7 +3,16 @@
 The OpenAPI document is generated from the typed route and wire definitions and
 the surface registry. Version is derived from `@bark/api`'s package version.
 Run `node scripts/openapi.mjs --write` after an intentional contract change,
-then `node scripts/openapi.mjs --check`.
+then `node scripts/openapi.mjs --check`. Append the automated comparison
+with `node scripts/gen-api-changelog.mjs --write`; verify drift with
+`node scripts/gen-api-changelog.mjs --check` (read-only, also in the aggregate
+check). It compares the checked-in OpenAPI document to the locally resolved
+`origin/main` (or existing `BARK_BASE_REF` override), never fetches, and reports
+initial adoption only when that readable commit lacks the document.
+Comparisons use canonical document digests for each base/current
+pair, not a wall-clock date. A new pair appends to the history, while the
+same pair and no-diff comparisons are idempotent. Generated blocks are
+drift-checked and are not a replacement for the manual migration notes.
 
 A detected breaking change requires a dated version entry describing what changed,
 why, and how a client should migrate, plus the exact digest pair printed by
@@ -372,3 +381,539 @@ against the base of the PR or push, not only the generated file in the checkout.
   stable replay ties and `orderUnknown` when chain and clock evidence
   conflict. Explicit unknown quote activity does not yield a SOL price.
 - Contract: 3f5b8166828497bfdf359438e7c3cb09d10a088f45f82d5b97f7cb4695d9bdc4 -> e2ad95283bff2eb99c4a1ec9a1230caa73f3e1fa9a98996f5dff53c8f37dc0d5
+
+## 0.1.0 — 2026-12-06 (observed market watchlists, wave4-118)
+
+- Five authenticated synthetic watchlist management routes add owner-scoped
+  observation rule CRUD. Writes use the separate watchlist write grant and are
+  not forwarded by the standalone read client.
+- `GET /notifications/inbox` now also admits the opt-in `market-alert`
+  category with canonical internal market candle or project/holders source
+  links. All existing categories and link shapes are retained. This response
+  extension changes a closed enum and link pattern; strict consumers must
+  regenerate types/validators before opting into this category. Missing
+  preferences and unavailable source/rule access continue to deny notices.
+- Contract: 9dfa91941e63b9aaa67135d49747d292c5c1c5e6fe74a6bd925698655f7b5069 -> 43427e99a3e79ea792176dc2d3d2332bcdf9add8ca9c0fb48f774bdd348cd2d9
+- Contract: e2ad95283bff2eb99c4a1ec9a1230caa73f3e1fa9a98996f5dff53c8f37dc0d5 -> 43427e99a3e79ea792176dc2d3d2332bcdf9add8ca9c0fb48f774bdd348cd2d9
+
+## 0.1.0 — 2026-12-06 (private indicative portfolio, wave4-119)
+
+- Add read-only `GET /v1/wallet-tracking/{trackingId}/portfolio` and
+  `GET /v1/wallet-tracking/{trackingId}/portfolio/history`. Both require
+  exact read scope, current private tracking membership and an injected
+  synthetic reporting model bound to the same tracking store. No user/price
+  selectors, request bodies, mutation or execution endpoints. Both success
+  shapes (including history snapshots) carry `synthetic: true` and
+  `indicative: true`.
+- Base-unit amounts and rational prices are decimal strings, not JSON numbers.
+  Unknown price, precision or amounts remain explicitly unknown. Historical
+  observations do not establish current holdings or spendable balances.
+  Existing wallet-tracking activity and metadata contracts are unchanged.
+  Regenerate the standalone client for the additive read methods.
+- The cumulative comparison with S117 still includes S118's previously
+  reviewed closed inbox enum/link extension (see the entry above). No
+  further inbox changes in S119; strict inbox consumers from S117 must
+  regenerate for the same market-alert category and internal links.
+- Contract: 9dfa91941e63b9aaa67135d49747d292c5c1c5e6fe74a6bd925698655f7b5069 -> b6dbd9d75d30e7a1a956cde78405161e3e517d0c872ca8ca90d3bd30001edc9f
+
+## 0.1.0 — 2026-12-07 (S120 synthetic rankings)
+
+- Add two default-off GET contracts: /v1/paper/leaderboard?period=day|week|all-time
+  and /v1/creators/rankings. Both need exact read scope and a host-bound
+  ranking principal, with no-store/no-referrer. Regenerate clients to use
+  these new operations. Every data envelope and row is labelled synthetic;
+  paper also carries simulated, and creator also carries observed. No
+  public production publication, competitor eligibility, prizes, monetary
+  metrics or write operation. Existing unavailable paper-rules contract is
+  unchanged. See [rankings](rankings.md).
+
+## 0.1.0 — 2026-12-07 (S122 onboarding and help content)
+
+- Add ten default-off help-content operations under `/v1/help-content`:
+  localized published list, item and search; editorial list and history;
+  draft creation, versioned edit, review submission, independent reviewer
+  publication and withdrawal. Exact read scope, current host role, and
+  synthetic-only compliance gates apply. No production publication.
+- Reader DTOs exclude editorial principal IDs and never return drafts.
+  Publication and discovery are locale-specific. Mutations use a current
+  expected version (creation is unique) rather than replaying private data
+  or accepting an author or reviewer identity from the caller.
+- Regenerate the client for the five additive read operations. Editorial
+  mutations remain excluded from the generated read client. Existing routes
+  and data shapes are unchanged. See [help content](help-content.md).
+
+<!-- bark-api-changelog:start absent 53aeb4d6ff991a6459e055ca40b65307113e3cce2d1781c23cf61f2f262d0334 23e37ada55aca1b073020d576f36ff7517df6db6 9c64516fc140b1eb5df952acc1e5643f8fe216453dde1a8bf338bb98f67e6d6f -->
+## Automated comparison — `0.1.0`
+
+- Base: local commit `23e37ada55aca1b073020d576f36ff7517df6db6` (default `origin/main`; override `BARK_BASE_REF`).
+- No OpenAPI document at base commit (initial contract adoption).
+- Current document digest: `53aeb4d6ff991a6459e055ca40b65307113e3cce2d1781c23cf61f2f262d0334`.
+
+Generated by `node scripts/gen-api-changelog.mjs --write` using the existing OpenAPI compatibility comparator.
+These are contract differences, not independent review, a migration acknowledgment, or production approval.
+Categories may overlap; an addition can also be breaking. Other differences are not proven compatible.
+
+### Added (449)
+
+- `GET /health: operation added`
+- `GET /intel/creators/{address}/history: operation added`
+- `GET /intel/tokens/{mint}/evidence: operation added`
+- `GET /intel/tokens/{mint}/holders: operation added`
+- `GET /launches: operation added`
+- `GET /launchpad/discovery: operation added`
+- `GET /launchpad/projects/{projectId}/claim-status: operation added`
+- `GET /launchpad/projects/{projectId}/lifecycle: operation added`
+- `GET /launchpad/projects/{projectId}/quote: operation added`
+- `GET /launchpad/projects/{projectId}/receipts: operation added`
+- `GET /launchpad/projects/{projectId}: operation added`
+- `GET /market/discovery: operation added`
+- `GET /market/projects/{projectId}/evidence: operation added`
+- `GET /market/projects/{projectId}/holders: operation added`
+- `GET /market/projects/{projectId}/quote: operation added`
+- `GET /market/projects/{projectId}: operation added`
+- `GET /market/search: operation added`
+- `GET /metrics: operation added`
+- `GET /notifications/inbox: operation added`
+- `GET /orders/{requestId}: operation added`
+- `GET /social/appeals/{appealId}: operation added`
+- `GET /social/appeals: operation added`
+- `GET /social/dm/appeals/{appealId}: operation added`
+- `GET /social/dm/appeals: operation added`
+- `GET /social/dm/conversations/{conversationId}/events: operation added`
+- `GET /social/dm/conversations/{conversationId}/messages: operation added`
+- `GET /social/dm/conversations: operation added`
+- `GET /social/dm/moderation: operation added`
+- `GET /social/dm/reports/{reportId}: operation added`
+- `GET /social/dm/requests: operation added`
+- `GET /social/feed/asset/{assetId}: operation added`
+- `GET /social/feed/home: operation added`
+- `GET /social/feed/profile/{principalId}: operation added`
+- `GET /social/moderation: operation added`
+- `GET /social/posts/{postId}/consents: operation added`
+- `GET /social/posts/{postId}/history: operation added`
+- `GET /social/posts/{postId}: operation added`
+- `GET /social/profiles/{principalId}: operation added`
+- `GET /social/relations: operation added`
+- `GET /social/rooms/appeals/{appealId}: operation added`
+- `GET /social/rooms/appeals: operation added`
+- `GET /social/rooms/list: operation added`
+- `GET /social/rooms/moderation: operation added`
+- `GET /social/rooms/reports/{reportId}: operation added`
+- `GET /social/rooms/{roomId}/eligibility: operation added`
+- `GET /social/rooms/{roomId}/events: operation added`
+- `GET /social/rooms/{roomId}/memberships: operation added`
+- `GET /social/rooms/{roomId}/messages: operation added`
+- `GET /social/rooms/{roomId}: operation added`
+- `GET /tokens/search: operation added`
+- `GET /tokens/{mint}/candles: operation added`
+- `GET /tokens/{mint}/chart.svg: operation added`
+- `GET /tokens/{mint}/markers: operation added`
+- `GET /tokens/{mint}/metrics: operation added`
+- `GET /tokens/{mint}/page: operation added`
+- `GET /tokens/{mint}: operation added`
+- `GET /trades: operation added`
+- `GET /v1/alerts/watchlists/{watchlistId}: operation added`
+- `GET /v1/alerts/watchlists: operation added`
+- `GET /v1/creator/projects/{projectId}/announcements/{announcementId}: operation added`
+- `GET /v1/creator/projects/{projectId}/content: operation added`
+- `GET /v1/creators/rankings: operation added`
+- `GET /v1/help-content/editor/{slug}: operation added`
+- `GET /v1/help-content/editor: operation added`
+- `GET /v1/help-content/search: operation added`
+- `GET /v1/help-content/{slug}: operation added`
+- `GET /v1/help-content: operation added`
+- `GET /v1/listing/projects/{projectId}/removal-notice: operation added`
+- `GET /v1/listing/queue: operation added`
+- `GET /v1/listing/requests/{requestId}: operation added`
+- `GET /v1/market/{asset}/candles: operation added`
+- `GET /v1/moderation/cases: operation added`
+- `GET /v1/moderation/queue: operation added`
+- `GET /v1/paper/accounts/{accountId}/archive: operation added`
+- `GET /v1/paper/accounts/{accountId}/export: operation added`
+- `GET /v1/paper/accounts/{accountId}/orders: operation added`
+- `GET /v1/paper/accounts/{accountId}/performance: operation added`
+- `GET /v1/paper/accounts/{accountId}/rules: operation added`
+- `GET /v1/paper/accounts/{accountId}: operation added`
+- `GET /v1/paper/leaderboard: operation added`
+- `GET /v1/privacy/admin/requests/{requestId}: operation added`
+- `GET /v1/privacy/requests/{requestId}/bundle: operation added`
+- `GET /v1/privacy/requests/{requestId}: operation added`
+- `GET /v1/search: operation added`
+- `GET /v1/support/admin/cases/{caseId}/export: operation added`
+- `GET /v1/support/admin/queues: operation added`
+- `GET /v1/support/admin/sla: operation added`
+- `GET /v1/support/cases/{caseId}/export: operation added`
+- `GET /v1/views/r1/account: operation added`
+- `GET /v1/views/r1/activity/{projectId}: operation added`
+- `GET /v1/views/r1/claims/{projectId}: operation added`
+- `GET /v1/views/r1/community/{projectId}: operation added`
+- `GET /v1/views/r1/discovery: operation added`
+- `GET /v1/views/r1/lifecycle/{projectId}: operation added`
+- `GET /v1/views/r1/project/{projectId}: operation added`
+- `GET /v1/views/r1/quote-review/{projectId}: operation added`
+- `GET /v1/views/r1/studio/{projectId}: operation added`
+- `GET /v1/views/r1/support: operation added`
+- `GET /v1/views/r2/community/{projectId}: operation added`
+- `GET /v1/views/r2/embed/{projectId}: operation added`
+- `GET /v1/views/r2/intelligence/{projectId}: operation added`
+- `GET /v1/views/r2/listing-ops/{projectId}: operation added`
+- `GET /v1/views/r2/marketplace: operation added`
+- `GET /v1/views/r2/moderation: operation added`
+- `GET /v1/views/r2/paper/account: operation added`
+- `GET /v1/views/r2/paper/trade: operation added`
+- `GET /v1/views/r2/profile/{principalId}: operation added`
+- `GET /v1/views/r2/terminal/{projectId}: operation added`
+- `GET /v1/views/r2/watchlist: operation added`
+- `GET /v1/wallet-tracking/{trackingId}/activity: operation added`
+- `GET /v1/wallet-tracking/{trackingId}/portfolio/history: operation added`
+- `GET /v1/wallet-tracking/{trackingId}/portfolio: operation added`
+- `GET /v1/wallet-tracking: operation added`
+- `GET /v1/webhooks/subscriptions/{subscriptionId}/deliveries: operation added`
+- `GET /v1/webhooks/subscriptions/{subscriptionId}: operation added`
+- `GET /v1/webhooks/subscriptions: operation added`
+- `GET /wallets/{address}: operation added`
+- `POST /launchpad/projects/{projectId}/claims: operation added`
+- `POST /launchpad/projects/{projectId}/consent: operation added`
+- `POST /launchpad/projects: operation added`
+- `POST /market/projects/{projectId}/admission: operation added`
+- `POST /market/projects/{projectId}/delist: operation added`
+- `POST /notifications/inbox/{notificationId}/ack: operation added`
+- `POST /orders: operation added`
+- `POST /social/appeals/{appealId}/decision: operation added`
+- `POST /social/dm/appeals/{appealId}/decision: operation added`
+- `POST /social/dm/conversations/open: operation added`
+- `POST /social/dm/conversations/{conversationId}/messages/send: operation added`
+- `POST /social/dm/conversations/{conversationId}/messages/{messageId}/deletion: operation added`
+- `POST /social/dm/conversations/{conversationId}/messages/{messageId}/edit: operation added`
+- `POST /social/dm/moderation/actions: operation added`
+- `POST /social/dm/moderation/{actionId}/appeal: operation added`
+- `POST /social/dm/moderation/{actionId}/reversal: operation added`
+- `POST /social/dm/reports/send: operation added`
+- `POST /social/dm/requests/send: operation added`
+- `POST /social/dm/requests/{requestId}/decision: operation added`
+- `POST /social/follows/{principalId}: operation added`
+- `POST /social/friendships/{principalId}: operation added`
+- `POST /social/moderation/actions: operation added`
+- `POST /social/moderation/{actionId}/appeal: operation added`
+- `POST /social/moderation/{actionId}/reversal: operation added`
+- `POST /social/posts/{postId}/consent: operation added`
+- `POST /social/posts/{postId}/edit: operation added`
+- `POST /social/posts: operation added`
+- `POST /social/preferences/{principalId}: operation added`
+- `POST /social/profile/wallet: operation added`
+- `POST /social/profile: operation added`
+- `POST /social/rooms/appeals/{appealId}/decision: operation added`
+- `POST /social/rooms/create: operation added`
+- `POST /social/rooms/moderation/actions: operation added`
+- `POST /social/rooms/moderation/{actionId}/appeal: operation added`
+- `POST /social/rooms/moderation/{actionId}/reversal: operation added`
+- `POST /social/rooms/reports/send: operation added`
+- `POST /social/rooms/{roomId}/memberships/{principalId}: operation added`
+- `POST /social/rooms/{roomId}/messages/send: operation added`
+- `POST /social/rooms/{roomId}/messages/{messageId}/deletion: operation added`
+- `POST /social/rooms/{roomId}/messages/{messageId}/edit: operation added`
+- `POST /v1/alerts/watchlists/create: operation added`
+- `POST /v1/alerts/watchlists/{watchlistId}/delete: operation added`
+- `POST /v1/alerts/watchlists/{watchlistId}/update: operation added`
+- `POST /v1/creator/projects/{projectId}/announcements/{announcementId}/publish: operation added`
+- `POST /v1/creator/projects/{projectId}/announcements/{announcementId}/revisions: operation added`
+- `POST /v1/creator/projects/{projectId}/drafts: operation added`
+- `POST /v1/creator/projects/{projectId}/media: operation added`
+- `POST /v1/creator/projects/{projectId}/submit: operation added`
+- `POST /v1/help-content/create: operation added`
+- `POST /v1/help-content/{slug}/delete: operation added`
+- `POST /v1/help-content/{slug}/publish: operation added`
+- `POST /v1/help-content/{slug}/review: operation added`
+- `POST /v1/help-content/{slug}/update: operation added`
+- `POST /v1/listing/requests/{requestId}/appeal-decision: operation added`
+- `POST /v1/listing/requests/{requestId}/appeal: operation added`
+- `POST /v1/listing/requests/{requestId}/decide: operation added`
+- `POST /v1/listing/requests/{requestId}/remove: operation added`
+- `POST /v1/listing/requests/{requestId}/review: operation added`
+- `POST /v1/listing/requests: operation added`
+- `POST /v1/moderation/escalate-overdue: operation added`
+- `POST /v1/moderation/reports/{reportId}/appeal-decision: operation added`
+- `POST /v1/moderation/reports/{reportId}/appeal: operation added`
+- `POST /v1/moderation/reports/{reportId}/decision: operation added`
+- `POST /v1/moderation/reports: operation added`
+- `POST /v1/paper/accounts/{accountId}/orders/create: operation added`
+- `POST /v1/paper/accounts/{accountId}/orders/{orderId}/cancel: operation added`
+- `POST /v1/paper/accounts/{accountId}/reset: operation added`
+- `POST /v1/paper/accounts: operation added`
+- `POST /v1/privacy/admin/requests/{requestId}/run: operation added`
+- `POST /v1/privacy/requests: operation added`
+- `POST /v1/support/admin/cases/{caseId}/assignment: operation added`
+- `POST /v1/support/cases/{caseId}/attachments: operation added`
+- `POST /v1/wallet-tracking/track: operation added`
+- `POST /v1/wallet-tracking/{trackingId}/delete: operation added`
+- `POST /v1/webhooks/subscriptions/create: operation added`
+- `POST /v1/webhooks/subscriptions/{subscriptionId}/delete: operation added`
+- `POST /v1/webhooks/subscriptions/{subscriptionId}/update: operation added`
+- `components/schemas/ApiError: component added`
+- `components/schemas/CreatorAnnouncementEditInput: component added`
+- `components/schemas/CreatorAnnouncementPublishInput: component added`
+- `components/schemas/CreatorAnnouncementRevision: component added`
+- `components/schemas/CreatorAnnouncementSnapshot: component added`
+- `components/schemas/CreatorContentSnapshotDto: component added`
+- `components/schemas/CreatorDraftInput: component added`
+- `components/schemas/CreatorDraftVersion: component added`
+- `components/schemas/CreatorLaunchRequest: component added`
+- `components/schemas/CreatorMediaInput: component added`
+- `components/schemas/CreatorMediaRecord: component added`
+- `components/schemas/CreatorMetadata: component added`
+- `components/schemas/CreatorRankingRowDto: component added`
+- `components/schemas/CreatorRankingsDto: component added`
+- `components/schemas/CreatorSubmitInput: component added`
+- `components/schemas/CreatorValidationIssue: component added`
+- `components/schemas/CreatorValidationReport: component added`
+- `components/schemas/DenominatedAmount: component added`
+- `components/schemas/ExactFraction: component added`
+- `components/schemas/FrontierPendingResponse: component added`
+- `components/schemas/HelpContentCreateDto: component added`
+- `components/schemas/HelpContentDeletedDto: component added`
+- `components/schemas/HelpContentDto: component added`
+- `components/schemas/HelpContentEditorialListDto: component added`
+- `components/schemas/HelpContentListDto: component added`
+- `components/schemas/HelpContentRevisionDto: component added`
+- `components/schemas/HelpContentSearchDto: component added`
+- `components/schemas/HelpContentUpdateDto: component added`
+- `components/schemas/HelpContentVersionDto: component added`
+- `components/schemas/IntelDeveloperHistory: component added`
+- `components/schemas/IntelTokenEvidence: component added`
+- `components/schemas/IntelTokenHolders: component added`
+- `components/schemas/LaunchpadAmount: component added`
+- `components/schemas/LaunchpadAsset: component added`
+- `components/schemas/LaunchpadClaimStatus: component added`
+- `components/schemas/LaunchpadDiscovery: component added`
+- `components/schemas/LaunchpadDraft: component added`
+- `components/schemas/LaunchpadDraftRequest: component added`
+- `components/schemas/LaunchpadLifecycle: component added`
+- `components/schemas/LaunchpadQuote: component added`
+- `components/schemas/LaunchpadReceipts: component added`
+- `components/schemas/LegacyCandle: component added`
+- `components/schemas/LegacyCandles: component added`
+- `components/schemas/LegacyHealth: component added`
+- `components/schemas/LegacyHistory: component added`
+- `components/schemas/LegacyLaunches: component added`
+- `components/schemas/LegacyMarkers: component added`
+- `components/schemas/LegacyOrder: component added`
+- `components/schemas/LegacySearch: component added`
+- `components/schemas/LegacyTokenMetrics: component added`
+- `components/schemas/LegacyTokenPage: component added`
+- `components/schemas/LegacyTradeEvent: component added`
+- `components/schemas/LegacyTrades: component added`
+- `components/schemas/LegacyWallet: component added`
+- `components/schemas/ListingAppealDecisionInput: component added`
+- `components/schemas/ListingAppealInput: component added`
+- `components/schemas/ListingAssetDto: component added`
+- `components/schemas/ListingMutationReceipt: component added`
+- `components/schemas/ListingRemovalNoticeDto: component added`
+- `components/schemas/ListingRemoveInput: component added`
+- `components/schemas/ListingRequestDto: component added`
+- `components/schemas/ListingRequestPage: component added`
+- `components/schemas/ListingSubmitInput: component added`
+- `components/schemas/MarketAlertAsset: component added`
+- `components/schemas/MarketAlertCondition: component added`
+- `components/schemas/MarketAlertRule: component added`
+- `components/schemas/MarketAlertRuleInput: component added`
+- `components/schemas/MarketCandlePage: component added`
+- `components/schemas/MarketConfirmedCandle: component added`
+- `components/schemas/MarketConfirmedStats: component added`
+- `components/schemas/MarketEvidence: component added`
+- `components/schemas/MarketFinalizedCandle: component added`
+- `components/schemas/MarketFinalizedStats: component added`
+- `components/schemas/MarketHolders: component added`
+- `components/schemas/MarketListingResult: component added`
+- `components/schemas/MarketObservationAge: component added`
+- `components/schemas/MarketProject: component added`
+- `components/schemas/MarketQuote: component added`
+- `components/schemas/MarketSearch: component added`
+- `components/schemas/MarketWatchlist: component added`
+- `components/schemas/MarketWatchlistDeleted: component added`
+- `components/schemas/MarketWatchlistInput: component added`
+- `components/schemas/MarketWatchlistList: component added`
+- `components/schemas/Message: component added`
+- `components/schemas/MessageAppealCase: component added`
+- `components/schemas/MessageConversation: component added`
+- `components/schemas/MessageEvent: component added`
+- `components/schemas/MessageEventPage: component added`
+- `components/schemas/MessageModerationAction: component added`
+- `components/schemas/MessageModerationState: component added`
+- `components/schemas/MessagePage: component added`
+- `components/schemas/MessageReport: component added`
+- `components/schemas/MessageReportReview: component added`
+- `components/schemas/MessageRequest: component added`
+- `components/schemas/ModerationAppealDto: component added`
+- `components/schemas/ModerationAppealInput: component added`
+- `components/schemas/ModerationAppealReviewDto: component added`
+- `components/schemas/ModerationAppealReviewInput: component added`
+- `components/schemas/ModerationCaseDto: component added`
+- `components/schemas/ModerationCasePage: component added`
+- `components/schemas/ModerationDecisionDto: component added`
+- `components/schemas/ModerationDecisionInput: component added`
+- `components/schemas/ModerationReceiptDto: component added`
+- `components/schemas/ModerationReportDto: component added`
+- `components/schemas/ModerationReportInput: component added`
+- `components/schemas/ModerationSweepDto: component added`
+- `components/schemas/ModerationTargetDto: component added`
+- `components/schemas/NotImplemented: component added`
+- `components/schemas/NotificationAcknowledgement: component added`
+- `components/schemas/NotificationInboxItem: component added`
+- `components/schemas/NotificationInboxPage: component added`
+- `components/schemas/PaperLeaderboardDto: component added`
+- `components/schemas/PaperLeaderboardRowDto: component added`
+- `components/schemas/PaperOrderRecordDto: component added`
+- `components/schemas/PaperRecordAccountDto: component added`
+- `components/schemas/PaperRecordExportDto: component added`
+- `components/schemas/PaperRecordFillDto: component added`
+- `components/schemas/PaperRecordHistoryDto: component added`
+- `components/schemas/PaperRecordIntentDto: component added`
+- `components/schemas/PaperRecordMutationDto: component added`
+- `components/schemas/PaperRecordPerformanceDto: component added`
+- `components/schemas/PaperRecordRulesDto: component added`
+- `components/schemas/PaperRecordTransitionDto: component added`
+- `components/schemas/PortfolioHistory: component added`
+- `components/schemas/PortfolioHolding: component added`
+- `components/schemas/PortfolioPrice: component added`
+- `components/schemas/PortfolioSnapshot: component added`
+- `components/schemas/PrivacyBundleDto: component added`
+- `components/schemas/PrivacyExportRow: component added`
+- `components/schemas/PrivacyRequestDto: component added`
+- `components/schemas/PrivacyRequestInput: component added`
+- `components/schemas/PrivacyStoreProgress: component added`
+- `components/schemas/PublicMarketListing: component added`
+- `components/schemas/R1Account: component added`
+- `components/schemas/R1Activity: component added`
+- `components/schemas/R1Claims: component added`
+- `components/schemas/R1Community: component added`
+- `components/schemas/R1Discovery: component added`
+- `components/schemas/R1Lifecycle: component added`
+- `components/schemas/R1Project: component added`
+- `components/schemas/R1Quote: component added`
+- `components/schemas/R1Studio: component added`
+- `components/schemas/R1Support: component added`
+- `components/schemas/R2Community: component added`
+- `components/schemas/R2Embed: component added`
+- `components/schemas/R2Intelligence: component added`
+- `components/schemas/R2ListingOps: component added`
+- `components/schemas/R2Marketplace: component added`
+- `components/schemas/R2Moderation: component added`
+- `components/schemas/R2PaperAccount: component added`
+- `components/schemas/R2PaperTrade: component added`
+- `components/schemas/R2Profile: component added`
+- `components/schemas/R2Terminal: component added`
+- `components/schemas/R2Watchlist: component added`
+- `components/schemas/ResearchBundle: component added`
+- `components/schemas/ResearchConfidence: component added`
+- `components/schemas/ResearchCoverage: component added`
+- `components/schemas/ResearchEvidence: component added`
+- `components/schemas/ResearchFreshness: component added`
+- `components/schemas/ResearchModelCard: component added`
+- `components/schemas/ResearchSubject: component added`
+- `components/schemas/Room: component added`
+- `components/schemas/RoomEligibility: component added`
+- `components/schemas/RoomMembership: component added`
+- `components/schemas/SearchPage: component added`
+- `components/schemas/SearchRankingComponents: component added`
+- `components/schemas/SearchResultItem: component added`
+- `components/schemas/SocialAcknowledgement: component added`
+- `components/schemas/SocialAcknowledgementWithId: component added`
+- `components/schemas/SocialAppeal: component added`
+- `components/schemas/SocialAppealCase: component added`
+- `components/schemas/SocialAppealRecord: component added`
+- `components/schemas/SocialMarkup: component added`
+- `components/schemas/SocialModerationAction: component added`
+- `components/schemas/SocialModerationState: component added`
+- `components/schemas/SocialPost: component added`
+- `components/schemas/SocialPostConsent: component added`
+- `components/schemas/SocialPostConsents: component added`
+- `components/schemas/SocialPostPage: component added`
+- `components/schemas/SocialProfile: component added`
+- `components/schemas/SocialRelations: component added`
+- `components/schemas/SupportAssignment: component added`
+- `components/schemas/SupportAssignmentInput: component added`
+- `components/schemas/SupportAttachmentInput: component added`
+- `components/schemas/SupportAttachmentMetadata: component added`
+- `components/schemas/SupportAttachmentRecord: component added`
+- `components/schemas/SupportCaseExport: component added`
+- `components/schemas/SupportQueueSnapshot: component added`
+- `components/schemas/SupportRoutingEvent: component added`
+- `components/schemas/SupportRoutingSnapshot: component added`
+- `components/schemas/SupportSlaCategory: component added`
+- `components/schemas/SupportSlaMetric: component added`
+- `components/schemas/SupportSlaReport: component added`
+- `components/schemas/WalletActivityGap: component added`
+- `components/schemas/WalletActivityInterval: component added`
+- `components/schemas/WalletActivityItem: component added`
+- `components/schemas/WalletActivityPage: component added`
+- `components/schemas/WalletActivityProvenance: component added`
+- `components/schemas/WalletTrackingDeletion: component added`
+- `components/schemas/WalletTrackingInput: component added`
+- `components/schemas/WalletTrackingPage: component added`
+- `components/schemas/WalletTrackingRecord: component added`
+- `components/schemas/WebhookCreated: component added`
+- `components/schemas/WebhookDeleted: component added`
+- `components/schemas/WebhookDeliveryLog: component added`
+- `components/schemas/WebhookDeliveryLogs: component added`
+- `components/schemas/WebhookSubscription: component added`
+- `components/schemas/WebhookSubscriptionInput: component added`
+- `components/schemas/WebhookSubscriptionList: component added`
+- `components/securitySchemes/bark-admin: component added`
+- `components/securitySchemes/bark-creator-principal: component added`
+- `components/securitySchemes/bark-creator-write: component added`
+- `components/securitySchemes/bark-help-author: component added`
+- `components/securitySchemes/bark-help-editor: component added`
+- `components/securitySchemes/bark-help-principal: component added`
+- `components/securitySchemes/bark-help-reader: component added`
+- `components/securitySchemes/bark-help-reviewer: component added`
+- `components/securitySchemes/bark-launchpad-claim: component added`
+- `components/securitySchemes/bark-launchpad-consent: component added`
+- `components/securitySchemes/bark-launchpad-draft: component added`
+- `components/securitySchemes/bark-launchpad-read: component added`
+- `components/securitySchemes/bark-listing-independent-reviewer: component added`
+- `components/securitySchemes/bark-listing-principal: component added`
+- `components/securitySchemes/bark-listing-requester: component added`
+- `components/securitySchemes/bark-listing-reviewer: component added`
+- `components/securitySchemes/bark-listing-write: component added`
+- `components/securitySchemes/bark-moderation-independent-reviewer: component added`
+- `components/securitySchemes/bark-moderation-moderator: component added`
+- `components/securitySchemes/bark-moderation-principal: component added`
+- `components/securitySchemes/bark-moderation-queue: component added`
+- `components/securitySchemes/bark-moderation-staff: component added`
+- `components/securitySchemes/bark-moderation-write: component added`
+- `components/securitySchemes/bark-notification-principal: component added`
+- `components/securitySchemes/bark-paper-principal: component added`
+- `components/securitySchemes/bark-paper-write: component added`
+- `components/securitySchemes/bark-privacy-owner: component added`
+- `components/securitySchemes/bark-privacy-principal: component added`
+- `components/securitySchemes/bark-privacy-review: component added`
+- `components/securitySchemes/bark-privacy-run: component added`
+- `components/securitySchemes/bark-privacy-write: component added`
+- `components/securitySchemes/bark-ranking-principal: component added`
+- `components/securitySchemes/bark-read: component added`
+- `components/securitySchemes/bark-search-principal: component added`
+- `components/securitySchemes/bark-social-principal: component added`
+- `components/securitySchemes/bark-social-write: component added`
+- `components/securitySchemes/bark-support-admin: component added`
+- `components/securitySchemes/bark-support-owner: component added`
+- `components/securitySchemes/bark-support-principal: component added`
+- `components/securitySchemes/bark-support-write: component added`
+- `components/securitySchemes/bark-trade: component added`
+- `components/securitySchemes/bark-wallet-tracking-principal: component added`
+- `components/securitySchemes/bark-watchlist-principal: component added`
+- `components/securitySchemes/bark-watchlist-write: component added`
+- `components/securitySchemes/bark-webhook-principal: component added`
+- `components/securitySchemes/bark-webhook-write: component added`
+
+### Deprecated (0)
+
+None reported.
+
+### Breaking (compatibility comparator) (0)
+
+None reported.
+
+### Other differences (descriptive only) (0)
+
+None reported.
+<!-- bark-api-changelog:end -->

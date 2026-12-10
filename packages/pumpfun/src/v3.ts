@@ -1,5 +1,6 @@
 import { PublicKey } from "@bark/solana";
 import { DISCRIMINATORS } from "./programs.js";
+import { extensionMetadata, type ExtendedLayout } from "./layout.js";
 
 /**
  * pump.fun v3 instructions and the fee-tier account, from the 4.3.1 IDL.
@@ -50,23 +51,24 @@ function readU64(data: Uint8Array, offset: number, what: string): bigint {
   return value;
 }
 
-export type PumpV3Args =
+export type PumpV3Args = (
   | { kind: "buy_v3"; amount: bigint; maxSolCost: bigint; partialFillRaw: number | null }
   | { kind: "sell_v3"; amount: bigint; minSolOutput: bigint }
   | { kind: "buy_exact_quote_in_v3"; spendableQuoteIn: bigint; minTokensOut: bigint; partialFillRaw: number | null }
   | { kind: "multi_hop_curve_swap"; amountIn: bigint; hopFees: Uint8Array }
-  | { kind: "claim_cashback" } | { kind: "claim_cashback_v2" };
+  | { kind: "claim_cashback" } | { kind: "claim_cashback_v2" }
+) & ExtendedLayout;
 
 export function decodeV3Instruction(data: Uint8Array): PumpV3Args {
   const kind = identifyV3Instruction(data);
   if (kind === null) throw new Error("Not a pump.fun v3 instruction");
-  if (kind === "claim_cashback" || kind === "claim_cashback_v2") return { kind };
-  if (kind === "sell_v3") return { kind, amount: readU64(data, 8, "amount"), minSolOutput: readU64(data, 16, "minSolOutput") };
+  if (kind === "claim_cashback" || kind === "claim_cashback_v2") return { kind, ...extensionMetadata(data.subarray(8)) };
+  if (kind === "sell_v3") return { kind, amount: readU64(data, 8, "amount"), minSolOutput: readU64(data, 16, "minSolOutput"), ...extensionMetadata(data.subarray(24)) };
   if (kind === "buy_v3") {
-    return { kind, amount: readU64(data, 8, "amount"), maxSolCost: readU64(data, 16, "maxSolCost"), partialFillRaw: data.length > 24 ? (data[24] as number) : null };
+    return { kind, amount: readU64(data, 8, "amount"), maxSolCost: readU64(data, 16, "maxSolCost"), partialFillRaw: data.length > 24 ? (data[24] as number) : null, ...extensionMetadata(data.subarray(25)) };
   }
   if (kind === "buy_exact_quote_in_v3") {
-    return { kind, spendableQuoteIn: readU64(data, 8, "spendableQuoteIn"), minTokensOut: readU64(data, 16, "minTokensOut"), partialFillRaw: data.length > 24 ? (data[24] as number) : null };
+    return { kind, spendableQuoteIn: readU64(data, 8, "spendableQuoteIn"), minTokensOut: readU64(data, 16, "minTokensOut"), partialFillRaw: data.length > 24 ? (data[24] as number) : null, ...extensionMetadata(data.subarray(25)) };
   }
   // multi_hop_curve_swap: u64 amount_in followed by bytes (u32 length prefix, then that many bytes)
   const amountIn = readU64(data, 8, "amountIn");
@@ -74,7 +76,8 @@ export function decodeV3Instruction(data: Uint8Array): PumpV3Args {
   const len = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(16, true);
   if (len > 64) throw new Error("pump v3: implausible hop_fees length " + len);
   if (len > data.length - 20) throw new Error("pump v3: truncated hop_fees");
-  return { kind: "multi_hop_curve_swap", amountIn, hopFees: data.slice(20, 20 + len) };
+  return { kind: "multi_hop_curve_swap", amountIn, hopFees: Uint8Array.from(data.subarray(20, 20 + len)),
+    ...extensionMetadata(data.subarray(20 + len)) };
 }
 
 export interface Fees {
@@ -88,7 +91,7 @@ export interface FeeTier {
   fees: Fees;
 }
 
-export interface FeeConfigAccount {
+export interface FeeConfigAccount extends ExtendedLayout {
   address: PublicKey;
   admin: PublicKey;
   flatFees: Fees;
@@ -129,7 +132,8 @@ export function decodeFeeConfig(address: PublicKey | string, data: Uint8Array): 
   const first = readTiers(data, 65);
   const second = readTiers(data, first.next);
   const exoticFlatFees = readFees(data, second.next);
-  return { address: new PublicKey(address), admin, flatFees, feeTiers: first.tiers, stableFeeTiers: second.tiers, exoticFlatFees };
+  return { address: new PublicKey(address), admin, flatFees, feeTiers: first.tiers, stableFeeTiers: second.tiers, exoticFlatFees,
+    ...extensionMetadata(data.subarray(second.next + 24)) };
 }
 
 /** The tier that applies at a market cap, or the flat fee when no threshold is reached. */

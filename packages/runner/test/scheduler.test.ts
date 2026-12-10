@@ -139,7 +139,7 @@ test("the scheduler indexes batches until stopped", async () => {
   assert.ok((handle.status().lastBatch?.indexed ?? 0) >= 1);
 });
 
-test("a failing fetch backs off exponentially up to the ceiling", async () => {
+test("a failing fetch backs off exponentially up to the ceiling", async (t) => {
   const delays: number[] = [];
   let attempts = 0;
   const handle = startScheduler({
@@ -169,6 +169,88 @@ test("a failing fetch backs off exponentially up to the ceiling", async () => {
   assert.ok(status.failures >= 5);
   assert.equal(status.lastError, "internal", "status exposes a bounded diagnostic category");
   assert.equal(status.lastSuccessAt, null);
+
+  // F8: a plain fetch failure (no provider evidence) falls back to a single one-shot
+  // unknown fetch gap. These subtests gate each poll on a controlled sleep; no network.
+  await t.test("F8: a plain fetch failure persists one unknown fetch gap, not one per retry", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "events.jsonl");
+    const events = new FileEventStore(file);
+    const wakes: Array<() => void> = [];
+    const handle = startScheduler({
+      store: events,
+      fetchBatch: async () => { throw new Error("synthetic provider down"); },
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      sleep: () => new Promise<void>((resolve) => { wakes.push(resolve); }),
+    });
+    const step = async (count: number) => {
+      for (let i = 0; i < 500 && wakes.length < count; i += 1) await new Promise((r) => setImmediate(r));
+      assert.equal(wakes.length, count, "expected " + count + " gated sleeps");
+    };
+    const journal = () => readFileSync(file + ".history-gaps.jsonl", "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    try {
+      await step(1);
+      assert.equal(handle.status().failures, 1);
+      assert.deepEqual(journal(), [{ source: "pumpfun", slot: null, reason: "fetch-unavailable" }]);
+      // A null slot cannot bound an interval; it marks the extent unknown instead.
+      assert.equal(handle.status().history?.unknownExtent, true);
+      assert.deepEqual(handle.status().history?.unknownIntervals, []);
+      wakes[0]();
+      await step(2);
+      wakes[1]();
+      await step(3);
+      assert.equal(handle.status().failures, 3);
+      assert.equal(journal().length, 1, "repeated evidence-less failures must not duplicate the unknown gap");
+    } finally {
+      await handle.stop();
+    }
+  });
+
+  await t.test("F8: the one-shot unknown gap flag resets after a successful fetch", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "events.jsonl");
+    const events = new FileEventStore(file);
+    const wakes: Array<() => void> = [];
+    let fetches = 0;
+    const handle = startScheduler({
+      store: events,
+      fetchBatch: async () => {
+        fetches += 1;
+        if (fetches === 2) return [];
+        throw new Error("synthetic provider down");
+      },
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      sleep: () => new Promise<void>((resolve) => { wakes.push(resolve); }),
+    });
+    const step = async (count: number) => {
+      for (let i = 0; i < 500 && wakes.length < count; i += 1) await new Promise((r) => setImmediate(r));
+      assert.equal(wakes.length, count, "expected " + count + " gated sleeps");
+    };
+    const journal = () => readFileSync(file + ".history-gaps.jsonl", "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    try {
+      await step(1);
+      assert.equal(journal().length, 1);
+      wakes[0]();
+      await step(2);
+      assert.equal(handle.status().runs, 1, "the successful fetch resets the one-shot flag");
+      assert.equal(journal().length, 1);
+      wakes[1]();
+      await step(3);
+      assert.equal(handle.status().failures, 2);
+      assert.deepEqual(journal(), [
+        { source: "pumpfun", slot: null, reason: "fetch-unavailable" },
+        { source: "pumpfun", slot: null, reason: "fetch-unavailable" },
+      ], "a new outage after a successful fetch records a fresh unknown gap");
+    } finally {
+      await handle.stop();
+    }
+  });
 });
 
 test("a failed store write retries the fetched batch before fetching again", async (t) => {
@@ -348,7 +430,7 @@ test("failed gap and event writes retain the decoded batch without running the d
   }
 });
 
-test("status separates running from healthy", async () => {
+test("status separates running from healthy", async (t) => {
   let calls = 0;
   const handle = startScheduler({
     store: store(),
@@ -370,6 +452,28 @@ test("status separates running from healthy", async () => {
   assert.equal(status.consecutiveFailures, 0, "recovered after the failure");
   assert.ok(status.lastSuccessAt !== null);
   assert.equal(status.running, false);
+
+  // F9: an unexpected fault outside the retry try/catch terminates the loop and must be
+  // visible as loopFailed, distinct from an orderly stop or a provider outage.
+  await t.test("F9: an unexpected loop fault sets loopFailed and halts the loop", async () => {
+    const handle = startScheduler({
+      store: store(),
+      fetchBatch: async () => [],
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      // The injected sleep sits outside the loop's try/catch; a rejection here is an
+      // unexpected loop fault, not a provider failure handled by backoff.
+      sleep: () => Promise.reject(Object.assign(new Error("synthetic sleep fault"), { code: "EIO" })),
+    });
+    await waitFor(() => handle.status().loopFailed === true, "the loop fault");
+    const faulted = handle.status();
+    assert.equal(faulted.loopFailed, true);
+    assert.equal(faulted.running, false, "the faulted loop is no longer running");
+    assert.equal(faulted.lastError, "EIO", "the fault is reported as a bounded diagnostic category");
+    await handle.stop();
+    assert.equal(handle.status().loopFailed, true, "an orderly stop does not clear the fault flag");
+  });
 });
 
 test("stopping waits for an in-flight batch and stores it", async () => {
@@ -461,7 +565,7 @@ test("stopping signals a pending cooperative fetch without reporting a failure",
   }
 });
 
-test("a fetch arriving after the shutdown deadline does not write", async () => {
+test("a fetch arriving after the shutdown deadline does not write", async (t) => {
   const events = store();
   let release: (() => void) | undefined;
   const deadline = new AbortController();
@@ -484,6 +588,34 @@ test("a fetch arriving after the shutdown deadline does not write", async () => 
   assert.equal(events.size(), 0);
   assert.equal(handle.status().running, false);
   assert.equal(handle.status().pendingTransactions, 1, "the late batch remains visible as unpersisted");
+
+  // F9: when the retained fetch-gap evidence itself cannot be written, stop must reject
+  // with the distinct "unpersisted history evidence" fault, not claim a clean shutdown.
+  await t.test("F9: stop rejects when the retained fetch-gap evidence cannot be persisted", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-sched-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "events.jsonl");
+    const events = new FileEventStore(file);
+    // Obstruct the history-gaps sidecar so the evidence write fails with EISDIR.
+    mkdirSync(file + ".history-gaps.jsonl");
+    const handle = startScheduler({
+      store: events,
+      fetchBatch: async () => {
+        throw Object.assign(new Error("synthetic provider down"), {
+          historyGaps: [{ signature: "gap-sig", slot: 7, reason: "fetch-unavailable", attempts: 1 }],
+        });
+      },
+      decode,
+      source: "pumpfun",
+      intervalMs: 10,
+      sleep: () => new Promise<void>(() => {}),
+    });
+    await waitFor(() => handle.status().failures >= 1, "the fetch failure to be recorded");
+    // The evidence write failed and the gap is retained in memory; stop must not claim success.
+    await assert.rejects(handle.stop(), /unpersisted history evidence/i);
+    assert.equal(handle.status().running, false);
+    assert.equal(events.size(), 0);
+  });
 });
 
 test("AUD-107 a diagnostic observer is isolated from scheduler recovery", async () => {

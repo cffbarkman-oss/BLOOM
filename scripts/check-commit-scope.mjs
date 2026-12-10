@@ -28,6 +28,32 @@ const ACCEPTED_SCOPE_COMMITS = new Map([
   ["astra-A06c", "8c9e3e765411e08bcbfdeac284f62ec57d8886f0"],
   ["astra-A07c", "1229fccc09308cfcc7b3b3f0662c5ff3575e6fb4"],
 ]);
+// Owner pick A3 (8 Dec 2026 23:10): the nine round-4 Astra scope exceptions
+// on frontier/round4-astra-2026-12 (lanes A65, A66 and A68, three commits),
+// each accepted only on the full commit hash that introduced it. No pattern
+// or range: a tenth row, or the same row on another commit, still needs
+// independent runner authorization.
+const A3_REASON = "owner pick A3, 8 Dec 2026 23:10: reviewed by rev-12a/b/c and fold-12; accepted by hash";
+export const ACCEPTED_ROUND4_EXCEPTIONS = Object.freeze([
+  { lane: "astra-A66", commit: "9ae671c234e5f8f347b5e241b92f4f48369ef8ed", path: "packages/launch/src/fees.ts", auditId: "AUD-050",
+    subject: "astra-A66(fee-residual-within-bark): Implement Charlie's Q03 answer for AUD-050: rates are a basis of trade notional,", reason: A3_REASON },
+  { lane: "astra-A66", commit: "9ae671c234e5f8f347b5e241b92f4f48369ef8ed", path: "packages/launch/src/config.ts", auditId: "AUD-105",
+    subject: "astra-A66(fee-residual-within-bark): Implement Charlie's Q03 answer for AUD-050: rates are a basis of trade notional,", reason: A3_REASON },
+  { lane: "astra-A66", commit: "9ae671c234e5f8f347b5e241b92f4f48369ef8ed", path: "packages/launch/test/launch.test.ts", auditId: "AUD-050",
+    subject: "astra-A66(fee-residual-within-bark): Implement Charlie's Q03 answer for AUD-050: rates are a basis of trade notional,", reason: A3_REASON },
+  { lane: "astra-A65", commit: "722db1f3251bb5ebddacc9fb380318ac8572efcb", path: "packages/execution/src/order-state.ts", auditId: "AUD-006",
+    subject: "astra-A65(aud006-outcome-unknown): Implement Charlie's N1 answer for AUD-006 in protected recon execution code: the", reason: A3_REASON },
+  { lane: "astra-A65", commit: "722db1f3251bb5ebddacc9fb380318ac8572efcb", path: "packages/execution/test/order-state.test.ts", auditId: "AUD-006",
+    subject: "astra-A65(aud006-outcome-unknown): Implement Charlie's N1 answer for AUD-006 in protected recon execution code: the", reason: A3_REASON },
+  { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/src/copy-trade.ts", auditId: "AUD-041",
+    subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
+  { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/test/copy-trade.test.ts", auditId: "AUD-041",
+    subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
+  { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/src/sniper.ts", auditId: "AUD-042",
+    subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
+  { lane: "astra-A68", commit: "76141e2f48130a81baf1a9294490dc4544eb8875", path: "packages/execution/test/sniper.test.ts", auditId: "AUD-042",
+    subject: "astra-A68(q14-alerts-copy-sniper): Apply Charlie's Q14 answer: keep copy-trade and sniper research code but keep ex", reason: A3_REASON },
+].map(Object.freeze));
 const SOL = /^wave4-\d{2,3}$/;
 const ASTRA = /^astra-[A-Z]\d{2}[a-z]?(?:-\d+)?$/;
 
@@ -73,17 +99,35 @@ function inScope(path, scope) {
   return scope.endsWith("/") ? path === scope.slice(0, -1) || path.startsWith(scope) : path === scope;
 }
 
+// Non-lane subjects used by review reports, review-fix PRs, and CI-only
+// changes. These do not take a Prompt trailer and have no authority to
+// rewrite Sol/Astra scope policy. `ci:` (no parentheses) is included so
+// existing CI commits such as bark-recon #16 classify correctly.
+const REVIEW_SUBJECT = /^review\([^()]+\): /;
+const REVIEW_FIX_SUBJECT = /^fix\(review-[a-z0-9-]+\): /;
+const CI_SUBJECT = /^ci(?:\([^()]+\))?: /;
+// The queue item a non-lane commit names. A bare `ci: ` names none.
+const SUBJECT_ITEM = [/^fix\(review-([a-z0-9-]+)\): /, /^review\(([^()]+)\): /, /^ci\(([^()]+)\): /];
+// Owner pick A7 (8 Dec 2026 23:10): the queue runner writes each item's
+// declared areas here, outside every worktree and checkout on the server.
+export const RUNNER_AREAS_FILE = "/home/bark/code/bark-queue/state/commit-scope-areas.tsv";
+const ITEM_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
 function classify({ subject, prompts, results }) {
+  const text = subject ?? "";
+  if (REVIEW_FIX_SUBJECT.test(text)) return "review-fix";
+  if (REVIEW_SUBJECT.test(text)) return "review";
+  if (CI_SUBJECT.test(text)) return "ci";
   const prompt = prompts[0];
   if (prompts.length !== 1) return null;
-  const skip = /^r3-runner\(skip\): (astra-[A-Z]\d{2}[a-z]?(?:-\d+)?)(?:\s|$)/.exec(subject ?? "");
+  const skip = /^r3-runner\(skip\): (astra-[A-Z]\d{2}[a-z]?(?:-\d+)?)(?:\s|$)/.exec(text);
   // The skip form has no authority to change a register or implementation; it
   // must be a distinct commit with exactly one matching Result and Prompt.
-  if ((subject ?? "").startsWith("r3-runner(skip)")) {
+  if (text.startsWith("r3-runner(skip)")) {
     return skip?.[1] === prompt && results?.length === 1 && results[0] === "skipped" ? "runner-skip" : null;
   }
   if (results?.some(value => value.toLowerCase() === "skipped")) return null;
-  const named = /^([^() ]+)\([^()]+\): /.exec(subject ?? "")?.[1];
+  const named = /^([^() ]+)\([^()]+\): /.exec(text)?.[1];
   if (named === prompt && SOL.test(prompt)) return "sol";
   if (named === prompt && ASTRA.test(prompt)) return "astra";
   if (named === "r2-rebase" && ["", "r2-rebase", "r2-status"].includes(prompt)) return "runner";
@@ -135,11 +179,18 @@ function policyEntries(policy, ids) {
 // new grants require an exact single parent and the same prompt/path/ID
 // or reason. A grant does not waive the separate protected-digest check.
 export function buildScopeAuthorization({ acceptedPolicy = { version: 1, allow: [] },
-  acceptedCommits = new Map(), external = { version: 1, allow: [] } } = {}) {
+  acceptedCommits = new Map(), acceptedRows = [], external = { version: 1, allow: [] } } = {}) {
   const result = new Map();
   for (const [key, row] of policyEntries(acceptedPolicy)) {
     const commit = acceptedCommits.get(JSON.parse(row).prompt);
     if (typeof commit !== "string" || !OID.test(commit)) throw new Error("accepted scope exception has no independent commit binding");
+    result.set(key, { row, commit });
+  }
+  // Rows accepted one by one, each bound to its own introducing commit.
+  for (const { lane, commit, path, auditId } of acceptedRows) {
+    if (typeof commit !== "string" || !OID.test(commit)) throw new Error("accepted scope exception has no independent commit binding");
+    const [[key, row]] = policyEntries({ version: 1, allow: [{ prompt: lane, path, auditId }] });
+    if (result.has(key)) throw new Error("duplicate accepted scope exception");
     result.set(key, { row, commit });
   }
   if (external?.version !== 1 || !Array.isArray(external.allow) ||
@@ -158,21 +209,76 @@ export function buildScopeAuthorization({ acceptedPolicy = { version: 1, allow: 
   return result;
 }
 
+// No candidate-relative path, checkout file or symlink into the checkout may
+// provide runner input. The runner controls the path and bytes.
+function readOutsideWorktree(root, path) {
+  if (!isAbsolute(path)) throw new Error();
+  const actual = realpathSync(path);
+  const fromRoot = relative(realpathSync(root), actual);
+  if (fromRoot === "" || (fromRoot !== ".." && !fromRoot.startsWith(".." + sep) && !isAbsolute(fromRoot))) throw new Error();
+  const stat = lstatSync(actual);
+  if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error();
+  return readFileSync(actual, "utf8");
+}
+
 export function readExternalScopeAuthorization(root, manifestPath) {
-  // No candidate-relative path, checkout file or symlink into the checkout
-  // may provide runner authority. The runner controls the path and bytes.
   if (manifestPath === undefined) return { version: 1, allow: [] };
   try {
-    if (!isAbsolute(manifestPath)) throw new Error();
-    const actual = realpathSync(manifestPath);
-    const fromRoot = relative(realpathSync(root), actual);
-    if (fromRoot === "" || (fromRoot !== ".." && !fromRoot.startsWith(".." + sep) && !isAbsolute(fromRoot))) throw new Error();
-    const stat = lstatSync(actual);
-    if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error();
-    return JSON.parse(readFileSync(actual, "utf8"));
+    return JSON.parse(readOutsideWorktree(root, manifestPath));
   } catch {
     throw new Error("independent runner scope manifest must be readable JSON outside the worktree");
   }
+}
+
+// The queue's TSV form: a `#`-prefixed header naming `id` and `areas`
+// columns, comma-separated areas, a trailing `/` for a directory and `-` for
+// none. Any malformed header, row or duplicate id fails the whole file; an
+// item whose own areas are malformed maps to null, which every commit naming
+// that item fails on.
+export function parseCommitScopeAreas(text) {
+  const lines = text.split("\n").map(line => line.replace(/\r$/, ""));
+  const header = (lines[0] ?? "").replace(/^#/, "").split("\t").map(cell => cell.trim());
+  const idColumn = header.indexOf("id");
+  const areasColumn = header.indexOf("areas");
+  if (idColumn < 0 || areasColumn < 0) throw new Error("commit scope areas file needs id and areas columns");
+  const items = new Map();
+  for (const line of lines.slice(1)) {
+    if (!line.trim() || line.startsWith("#")) continue;
+    const cells = line.split("\t");
+    const id = cells[idColumn]?.trim();
+    const raw = cells[areasColumn]?.trim();
+    if (!id || !ITEM_ID.test(id) || raw === undefined) throw new Error("invalid commit scope areas row");
+    if (items.has(id)) throw new Error("duplicate commit scope areas item: " + id);
+    const areas = raw === "-" || raw === "" ? [] : raw.split(",").map(area => area.trim());
+    items.set(id, areas.every(area => validFile(area.endsWith("/") ? area.slice(0, -1) : area)) ? areas : null);
+  }
+  return items;
+}
+
+// Outside CI the areas are checked only when a file is named. In CI a
+// missing or unreadable file fails; it never means "not checked".
+export function readCommitScopeAreas(root, { file, ci = false, runnerFile = RUNNER_AREAS_FILE } = {}) {
+  const path = file ?? (ci ? runnerFile : undefined);
+  if (path === undefined) {
+    return { notice: "commit scope notice: item areas not checked (no BARK_COMMIT_SCOPE_AREAS_FILE outside CI)" };
+  }
+  let text;
+  try {
+    text = readOutsideWorktree(root, path);
+  } catch {
+    throw new Error("commit scope areas file must be a readable file outside the worktree: " + path);
+  }
+  return { areas: parseCommitScopeAreas(text) };
+}
+
+function itemAreaErrors(commit, paths, itemAreas) {
+  const item = SUBJECT_ITEM.map(pattern => pattern.exec(commit.subject ?? "")?.[1]).find(Boolean);
+  if (item === undefined) return [commit.id + ": subject names no queue item for the areas check"];
+  if (!itemAreas.has(item)) return [commit.id + ": queue item " + item + " is not in the areas file"];
+  const areas = itemAreas.get(item);
+  if (areas === null) return [commit.id + ": queue item " + item + " has malformed areas in the areas file"];
+  return paths.filter(path => !areas.some(area => area.endsWith("/") ? path.startsWith(area) : path === area))
+    .map(path => commit.id + ": " + path + " is outside the declared areas of queue item " + item);
 }
 
 function independentlyDeclared(entries, authorization) {
@@ -185,11 +291,20 @@ function astraOutside(path) {
     path.startsWith(".github/workflows/") || !path.includes("/"));
 }
 
-function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization }) {
+function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization, itemAreas }) {
   const { id, parents, prompts } = commit;
+  // A merge commit (including GitHub's synthetic pull_request merge at
+  // github.sha) has no runner subject or Prompt trailer. The first-parent
+  // commits in the range are still classified; unique merge resolutions
+  // are a known, accepted gap for this exemption.
+  if (parents.length >= 2) return [];
   const kind = classify(commit);
   if (!kind) return [id + ": invalid round3 subject/Prompt classification"];
   if (!parents.length) return [id + ": round3 commit has no parent"];
+  if (kind === "review" || kind === "review-fix" || kind === "ci") {
+    // Unchecked without an areas file, or when marked (literal true) as reachable from the P3 trunk boundary.
+    return itemAreas && commit.beforeAreasBoundary !== true ? itemAreaErrors(commit, [...new Set(changedPaths(parents[0], id))], itemAreas) : [];
+  }
   if (kind === "runner-skip") {
     const expected = "docs/frontier/skips/" + skipFileForPrompt(prompts[0]);
     if (parents.length !== 1 || JSON.stringify(changedPaths(parents[0], id)) !== JSON.stringify([expected])) {
@@ -262,7 +377,7 @@ function checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolic
 }
 
 export function checkCommitScope({ commits, registry, changedPaths, readSource, readPolicy,
-  auditIds, protectedApproval, headPaths, validateRunnerSkip, scopeAuthorization = new Map() }) {
+  auditIds, protectedApproval, headPaths, validateRunnerSkip, scopeAuthorization = new Map(), itemAreas }) {
   const errors = [];
   const byFile = new Map();
   if (registry.version !== 1 || registry.normalization !== "CRLF-to-LF only" ||
@@ -289,7 +404,7 @@ export function checkCommitScope({ commits, registry, changedPaths, readSource, 
     const { id, parents, prompts } = commit;
     if (commit.round3) {
       checked++;
-      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization }));
+      errors.push(...checkRound3Commit({ commit, byFile, changedPaths, readSource, readPolicy, auditIds, protectedApproval, validateRunnerSkip, scopeAuthorization, itemAreas }));
       continue;
     }
     if (!prompts.some(prompt => prompt.startsWith("wave3-"))) continue;
@@ -378,14 +493,22 @@ function main() {
     // Do not retrospectively classify round-2 integration commits. The
     // event base may be newer, but cannot redefine the round-3 boundary.
     const round3 = new Set(nulFields(git(["log", "-z", "--format=%H", head, "--not", ROUND2, "--"])));
-    const commits = records.map(commit => ({ ...commit, round3: round3.has(commit.id) }));
+    const afterBoundary = commitsAfterAreasBoundary({ head }); // P3: always the code constant, never an input.
     const root = process.cwd();
     const jsonAt = (revision, path) => JSON.parse(readSource(revision, path));
     const external = readExternalScopeAuthorization(root, process.env.BARK_COMMIT_SCOPE_AUTHORIZATION_FILE);
     if (external?.synthetic === true) throw new Error("synthetic runner scope manifest is not authorization");
+    const { areas: itemAreas, notice } = readCommitScopeAreas(root, {
+      file: process.env.BARK_COMMIT_SCOPE_AREAS_FILE, ci: Boolean(process.env.GITHUB_ACTIONS),
+    });
+    if (notice) console.log(notice);
+    const commits = records.map(commit => ({
+      ...commit, round3: round3.has(commit.id), beforeAreasBoundary: !afterBoundary.includes(commit.id),
+    }));
     const scopeAuthorization = buildScopeAuthorization({
       acceptedPolicy: jsonAt(ACCEPTED_SCOPE_SNAPSHOT, POLICY),
       acceptedCommits: ACCEPTED_SCOPE_COMMITS,
+      acceptedRows: ACCEPTED_ROUND4_EXCEPTIONS,
       external,
     });
     const readPolicy = revision => {
@@ -421,7 +544,7 @@ function main() {
       introducesDigest: args => approvalIntroducesDigest({ root, ...args }),
     });
     const { checked, errors } = checkCommitScope({
-      commits, registry, readSource, readPolicy, protectedApproval, scopeAuthorization,
+      commits, registry, readSource, readPolicy, protectedApproval, scopeAuthorization, itemAreas,
       auditIds: revision => new Set(jsonAt(revision, "docs/audit/findings.json").map(finding => finding.id)),
       validateRunnerSkip: (commit, path) => {
         const text = readSource(commit.id, path);
@@ -440,4 +563,29 @@ function main() {
     process.exitCode = 1;
   }
 }
+
+// Owner pick P3 (9 Dec 2026): one fixed trunk boundary, the way ROUND2 works.
+// Commits reachable from it (the trunk head of frontier/round3b-2026-12 when
+// gate-11c was implemented) are not checked against item areas: they include
+// waiver commits (N1, N2, A6) and bare `ci:` subjects. Every other check on
+// them, and every check on later commits, is unchanged. No environment
+// variable, flag or file moves it; only a reviewed code change does. It is
+// declared after main() and before the call below, which reads it.
+export const AREAS_TRUNK_BOUNDARY = "4965d034b4962757ecf31c0f18ccea4a72919fbf";
+
+// The ids of commits reachable from `head` but not from the boundary (a
+// plain list, not stored), which stay area-checked. A boundary object missing from the repository (for example in
+// a shallow clone) fails closed instead of exempting or checking nothing.
+export function commitsAfterAreasBoundary({ head, boundary = AREAS_TRUNK_BOUNDARY, runGit = git }) {
+  if (!/^[0-9a-f]{40}$/.test(boundary)) throw new Error("invalid areas trunk boundary");
+  let type;
+  try {
+    type = new TextDecoder().decode(runGit(["cat-file", "-t", boundary])).trim();
+  } catch {
+    type = "";
+  }
+  if (type !== "commit") throw new Error("areas trunk boundary commit is missing: " + boundary);
+  return nulFields(runGit(["log", "-z", "--format=%H", head, "--not", boundary, "--"]));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

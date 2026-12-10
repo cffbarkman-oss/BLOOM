@@ -1,5 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { requireReconCompliance } from "@bark/compliance";
+import type { MarketAlertFire } from "@bark/alerts";
+import { NotificationEngine } from "@bark/notify";
 import { WEBHOOK_SCOPES, type DeliveryLog, type SubscriptionInput, type WebhookEvent, type WebhookScope, type WebhookSubscription } from "./types.js";
 import { signWebhook, validWebhookTime } from "./signatures.js";
 import { createWebhookTransport, validateWebhookUrl, type WebhookTransport } from "./transport.js";
@@ -27,6 +29,9 @@ export interface WebhookServiceOptions {
   /** Trusted synthetic current view permission, called on enqueue and attempt.
    * Missing, false, or throwing means denied. Not an HTTP input or consent policy. */
   readonly allows?: (ownerId: string, event: WebhookEvent) => boolean;
+  /** Explicit S118 binding. The notification engine must have admitted the
+   * same private firing to an immediate, opted-in webhook occurrence. */
+  readonly marketAlerts?: NotificationEngine;
   /** Explicit host-only simulation transport. With neither this nor syntheticLocal,
    * no network transport is installed. */
   readonly transport?: WebhookTransport;
@@ -70,6 +75,7 @@ export class WebhookService {
   readonly #derivationKey: Buffer;
   readonly #syntheticLocal: boolean;
   readonly #allows: WebhookServiceOptions["allows"];
+  readonly #marketAlerts: NotificationEngine | undefined;
   readonly #transport: WebhookTransport | undefined;
   readonly #random: () => number;
   readonly #maxAttempts: number;
@@ -89,6 +95,7 @@ export class WebhookService {
     need(options.transport === undefined || typeof options.transport === "function");
     need(options.allows === undefined || typeof options.allows === "function");
     need(options.random === undefined || typeof options.random === "function");
+    need(options.marketAlerts === undefined || options.marketAlerts instanceof NotificationEngine);
     this.#maxAttempts = bounded(options.maxAttempts ?? 5, 1, 10);
     this.#baseDelay = bounded(options.baseDelaySeconds ?? 10, 2, 3600);
     this.#maxDelay = bounded(options.maxDelaySeconds ?? 300, this.#baseDelay, 86400);
@@ -97,6 +104,7 @@ export class WebhookService {
     this.#maxBatch = bounded(options.maxBatch ?? 100, 1, 1000);
     this.#syntheticLocal = options.syntheticLocal === true;
     this.#allows = options.allows;
+    this.#marketAlerts = options.marketAlerts;
     this.#transport = options.transport ?? (this.#syntheticLocal ? createWebhookTransport({ syntheticLocal: true }) : undefined);
     this.#random = options.random ?? Math.random;
     this.#derivationKey = randomBytes(32);
@@ -158,19 +166,49 @@ export class WebhookService {
   }
   logs(ownerId: string, id: string): DeliveryLog[] | null {
     if (this.#find(ownerId, id) === undefined) return null;
-    return [...this.#deliveries.values()].filter(delivery => delivery.subscriptionId === id)
+    if (!this.#checkingPermission) this.#pruneMarketDeliveries();
+    return [...this.#deliveries.values()].filter(delivery => delivery.subscriptionId === id &&
+      (delivery.event.marketAlert !== true || this.#marketCurrent(ownerId, delivery.event) !== null))
       .flatMap(delivery => delivery.logs.map(log => ({ ...log }))).sort((a, b) => a.at - b.at);
   }
   #time(now: number): void {
     need(validWebhookTime(now) && now >= this.#lastTime && now <= Number.MAX_SAFE_INTEGER - this.#maxDelay);
     this.#lastTime = now;
   }
-  #permitted(ownerId: string, event: WebhookEvent): boolean {
+  #marketCurrent(ownerId: string, event: WebhookEvent): MarketAlertFire | null {
+    return this.#marketAlerts?.marketAlertOccurrence(ownerId, event.subjectId, event.observedAt, event.id) ?? null;
+  }
+  // Removed/replaced/tombstoned rules and evicted occurrences cannot ever
+  // reappear under their original IDs. Discard their queued copy and history.
+  // An already in-flight effect cannot be undone.
+  #pruneMarketDeliveries(): void {
+    for (const [id, delivery] of this.#deliveries) {
+      if (delivery.event.marketAlert === true && this.#activeSubscription !== delivery.subscriptionId &&
+          !this.#marketCurrent(delivery.event.recipientIds[0]!, delivery.event)) this.#deliveries.delete(id);
+    }
+  }
+  #marketEligible(ownerId: string, event: WebhookEvent, now: number): MarketAlertFire | null {
+    return this.#marketAlerts?.marketWebhookOccurrence(ownerId, event.subjectId, event.observedAt, event.id, now) ?? null;
+  }
+  #permitted(ownerId: string, event: WebhookEvent, now: number): boolean {
     if (this.#checkingPermission) return false;
     this.#checkingPermission = true;
-    try { return event.recipientIds.includes(ownerId) && this.#allows?.(ownerId, event) === true; }
-    catch { return false; }
+    try {
+      return event.recipientIds.includes(ownerId) && this.#allows?.(ownerId, event) === true &&
+        (event.marketAlert !== true || this.#marketEligible(ownerId, event, now) !== null);
+    } catch { return false; }
     finally { this.#checkingPermission = false; }
+  }
+  /** Host adapter for the actual S118 firing. No externally provided audience,
+   * source URL, copy or financial data is used to build the envelope. */
+  enqueueMarketAlert(fire: MarketAlertFire, now: number): number {
+    requireReconCompliance("publication");
+    if (fire?.synthetic !== true) return 0;
+    const current = this.#marketAlerts?.marketAlertOccurrence(fire.ownerId, fire.ruleId, fire.observedAt, fire.eventId);
+    if (!current || current.watchlistId !== fire.watchlistId || current.sourceHref !== fire.sourceHref ||
+      current.message !== fire.message) return 0;
+    return this.enqueue({ synthetic: true, id: current.eventId, kind: "alert.fired", subjectId: current.ruleId,
+      observedAt: current.observedAt, recipientIds: [current.ownerId], marketAlert: true }, now);
   }
   /** Trusted host only. Copy a minimal closed payload; never carry an arbitrary
    * source object or a recipient list in the wire body. Fan-out is admitted
@@ -181,24 +219,32 @@ export class WebhookService {
     need(event?.synthetic === true && validId(event.id) && validScope(event.kind) && validId(event.subjectId) &&
       validWebhookTime(event.observedAt) && event.observedAt <= now && Array.isArray(event.recipientIds) &&
       event.recipientIds.length > 0 && event.recipientIds.length <= 1000 && Array.from(event.recipientIds).every(validId));
+    // Keep the S118 occurrence namespace disjoint from legacy source events.
+    const marked = event.marketAlert === true;
+    need((event.marketAlert === undefined || marked) && marked === event.id.startsWith("market-alert:"));
+    if (marked) need(event.kind === "alert.fired" && /^market-alert:[0-9a-f]{64}$/.test(event.id) && event.recipientIds.length === 1);
     this.#time(now);
+    this.#pruneMarketDeliveries(); this.#evictFinished(now);
     const pending: DeliveryRow[] = [];
     for (const row of this.#subscriptions.values()) {
       const { subscription, ownerId, version } = row;
       if (!subscription.scopes.includes(event.kind) || !event.recipientIds.includes(ownerId)) continue;
       const scoped: WebhookEvent = Object.freeze({ synthetic: true, id: event.id, kind: event.kind, subjectId: event.subjectId,
-        observedAt: event.observedAt, recipientIds: Object.freeze([ownerId]) });
+        observedAt: event.observedAt, recipientIds: Object.freeze([ownerId]), ...(marked ? { marketAlert: true as const } : {}) });
       const id = hash(JSON.stringify([subscription.id, scoped.id])).toString("hex");
+      const market = marked ? this.#marketCurrent(ownerId, scoped) : null;
+      if (marked && !market) continue;
       const body = JSON.stringify({ synthetic: true, deliveryId: id, eventId: scoped.id, kind: scoped.kind,
-        subjectId: scoped.subjectId, observedAt: scoped.observedAt });
+        subjectId: scoped.subjectId, observedAt: scoped.observedAt,
+        ...(market ? { message: market.message, sourceHref: market.sourceHref } : {}) });
       const previous = this.#deliveries.get(id);
       if (previous !== undefined) { need(previous.body === body); continue; }
-      const allowed = this.#permitted(ownerId, scoped);
+      const allowed = this.#permitted(ownerId, scoped, now);
       requireReconCompliance("publication");
       if (!allowed) continue;
       pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, due: now });
     }
-    need(pending.length + this.#deliveries.size <= this.#maxDeliveries);
+    need(pending.length + this.#pendingCount() <= this.#maxDeliveries);
     for (const delivery of pending) this.#deliveries.set(delivery.id, delivery);
     return pending.length;
   }
@@ -215,38 +261,37 @@ export class WebhookService {
     delivery.logs.push({ synthetic: true, deliveryId: delivery.id, eventId: delivery.event.id, kind: delivery.event.kind,
       at, attempt: delivery.attempts, outcome, ...(status === undefined ? {} : { status }) });
   }
-  /** One bounded worker tick. Returns the number of attempted sends, not a
-   * success count. In-flight effects cannot be undone: host must synchronize
-   * audience changes at its boundary. No auto timers or live worker installed. */
-  async runDue(now: number): Promise<number> {
+  /** One bounded worker tick at host time `now`. Returns attempted sends, not successes. In-flight effects cannot be
+   * undone: host must synchronize audience changes at its boundary. No auto timers or live worker installed. Optional
+   * `tick.clock` and `tick.maxPerOwner`: see #attemptTime and OWNER_ATTEMPTS_PER_TICK below. */
+  async runDue(now: number, tick: { readonly clock?: () => number; readonly maxPerOwner?: number } = {}): Promise<number> {
     requireReconCompliance("publication");
     if (this.#running || this.#checkingPermission) return 0;
     this.#time(now);
+    const perOwner = this.#tickBudget(tick);
+    this.#pruneMarketDeliveries(); this.#evictFinished(now);
     if (!this.#transport) return 0;
     this.#running = true;
-    let attempted = 0, processed = 0;
+    let attempted = 0, processed = 0; const owners: string[] = [];
     try {
-      // Snapshot membership, so queue writes during a tick wait until next tick.
-      for (const delivery of [...this.#deliveries.values()]) {
+      for (const delivery of [...this.#deliveries.values()]) { // Snapshot: queue writes during a tick wait for the next.
         if (processed >= this.#maxBatch) break;
         if (!this.#deliveries.has(delivery.id) || delivery.due === null || delivery.due > now) continue;
         requireReconCompliance("publication");
-        processed++;
         const row = this.#subscriptions.get(delivery.subscriptionId);
-        const allowed = row !== undefined && row.version === delivery.version &&
-          row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event);
-        // The trusted permission callback is synchronous but must not enable a
-        // transport after the host profile changes during the access check.
+        if (row !== undefined && owners.filter(owner => owner === row.ownerId).length >= perOwner) continue;
+        processed++;
+        const at = this.#attemptTime(now, tick.clock), allowed = row !== undefined && row.version === delivery.version &&
+          row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event, at);
+        // The synchronous trusted permission callback must not enable a transport if the host profile changes meanwhile.
         requireReconCompliance("publication");
         if (!allowed) {
-          delivery.due = null;
-          this.#log(delivery, now, "cancelled");
+          this.#finish(delivery, at, "cancelled");
           continue;
         }
         const secret = this.#secret(row.subscription.id);
         if (!timingSafeEqual(hash(secret), row.secretHash)) {
-          delivery.due = null;
-          this.#log(delivery, now, "cancelled");
+          this.#finish(delivery, at, "cancelled");
           continue;
         }
         // Recheck synchronously immediately before the attempt; freeze the
@@ -254,27 +299,90 @@ export class WebhookService {
         this.#activeSubscription = delivery.subscriptionId;
         delivery.attempts++;
         attempted++;
+        owners.push(row.ownerId);
         let status: number | undefined;
         try {
+          // Signed with this attempt's own time, so a slow batch cannot age it past the receiver's replay window.
           const result = await this.#transport({ url: row.subscription.url, body: delivery.body, headers: {
             "content-type": "application/json", "idempotency-key": delivery.id,
-            "x-bark-timestamp": String(now), "x-bark-signature": signWebhook(secret, delivery.body, now),
+            "x-bark-timestamp": String(at), "x-bark-signature": signWebhook(secret, delivery.body, at),
           } });
           if (Number.isInteger(result) && result >= 100 && result <= 599) status = result;
         } catch { /* A transport error is an unknown result, never success. */ }
         finally { this.#activeSubscription = undefined; }
         if (status !== undefined && status >= 200 && status < 300) {
-          delivery.due = null;
-          this.#log(delivery, now, "delivered", status);
+          this.#finish(delivery, at, "delivered", status);
         } else if (delivery.attempts >= this.#maxAttempts) {
-          delivery.due = null;
-          this.#log(delivery, now, "dead-letter", status);
+          this.#finish(delivery, at, "dead-letter", status);
         } else {
-          delivery.due = now + this.#delay(delivery.attempts);
-          this.#log(delivery, now, "retry", status);
+          delivery.due = at + this.#delay(delivery.attempts);
+          this.#log(delivery, at, "retry", status);
         }
       }
       return attempted;
     } finally { this.#running = false; }
   }
+  /** Only pending (queued or retrying, including in-flight) deliveries count against maxDeliveries. */
+  #pendingCount(): number {
+    let count = 0;
+    for (const delivery of this.#deliveries.values()) if (delivery.due !== null) count++;
+    return count;
+  }
+  #tickBudget(tick: { readonly clock?: () => number; readonly maxPerOwner?: number }): number {
+    need(tick !== null && typeof tick === "object" && (tick.clock === undefined || typeof tick.clock === "function"));
+    return bounded(tick.maxPerOwner ?? OWNER_ATTEMPTS_PER_TICK, 1, 1000);
+  }
+  /** Time of one attempt: it signs the request, stamps the log and anchors the retry `due`. Without `clock` this is
+   * the tick's `now` (previous behaviour). With a trusted host clock (integer epoch seconds, the same source as `now`)
+   * it is read once per delivery, immediately before its permission check and send. A throwing, invalid or
+   * backwards reading rejects the tick before that send; the delivery stays due for the next tick. The read runs under
+   * the permission guard, so a reentrant clock cannot create, update, delete, enqueue or prune behind the held row. */
+  #attemptTime(now: number, clock: (() => number) | undefined): number {
+    if (clock === undefined) return now;
+    let at: number;
+    this.#checkingPermission = true;
+    try { at = clock(); } catch { throw new WebhookInputError(); }
+    finally { this.#checkingPermission = false; }
+    this.#time(at);
+    return at;
+  }
+  /** Settle a delivery as delivered, dead-lettered or cancelled, then keep only the newest
+   * FINISHED_PER_SUBSCRIPTION finished deliveries of its subscription (oldest finish time evicted first). */
+  #finish(delivery: DeliveryRow, at: number, outcome: Exclude<DeliveryLog["outcome"], "retry">, status?: number): void {
+    delivery.due = null;
+    this.#log(delivery, at, outcome, status);
+    const older = [...this.#deliveries.values()].filter(other => other !== delivery &&
+      other.subscriptionId === delivery.subscriptionId && other.due === null).sort((a, b) => finishedAt(a) - finishedAt(b));
+    const excess = older.length - (FINISHED_PER_SUBSCRIPTION - 1);
+    for (const other of older.slice(0, Math.max(0, excess))) this.#deliveries.delete(other.id);
+  }
+  /** Drop finished deliveries whose last attempt is FINISHED_RETENTION_SECONDS or more before `now`. */
+  #evictFinished(now: number): void {
+    for (const [id, delivery] of this.#deliveries) {
+      if (delivery.due === null && finishedAt(delivery) <= now - FINISHED_RETENTION_SECONDS) this.#deliveries.delete(id);
+    }
+  }
 }
+
+function finishedAt(delivery: DeliveryRow): number {
+  return delivery.logs[delivery.logs.length - 1]?.at ?? 0;
+}
+
+/** Local model limits for the in-memory synthetic queue (CLAUDE-server-api-011/-012). They are not approved
+ * retention periods (Q05, see the frontier TODO on WebhookService).
+ *
+ * Finished deliveries (delivered, dead-lettered or cancelled) no longer count against `maxDeliveries`; only
+ * pending ones do. They stay readable through `logs()` and keep deduplicating a repeated `enqueue` while retained:
+ * - at most FINISHED_PER_SUBSCRIPTION (100) per subscription, oldest finish time evicted first when another finishes;
+ * - and for FINISHED_RETENTION_SECONDS (86,400 = one day) after their last attempt, measured with the injected
+ *   `now` of `enqueue`/`runDue` (evicted at the next call, not by a timer).
+ * After eviction the same event can be queued and sent again; it keeps the same `idempotency-key` (delivery ID), so
+ * receivers can still deduplicate. Existing tests finish at most a handful of deliveries within 100 seconds, so their
+ * observable logs and dedupe are unchanged.
+ *
+ * OWNER_ATTEMPTS_PER_TICK (10) is the default `runDue(now, { maxPerOwner })`: at most this many sends per owner in one
+ * tick, so one owner's backlog of slow endpoints cannot use the whole `maxBatch` (default 100). Skipped deliveries stay
+ * due for the next tick. Existing tests send at most one delivery per owner per tick. */
+const FINISHED_PER_SUBSCRIPTION = 100;
+const FINISHED_RETENTION_SECONDS = 86_400;
+const OWNER_ATTEMPTS_PER_TICK = 10;

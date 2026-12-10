@@ -166,6 +166,22 @@ test("wave3 consolidation companions belong to the numbered handoff and require 
   assert.throws(() => renderIndex([handoff, { file: "WAVE3-OTHER.md", text: simple }], new Map()), /unrecognized handoff/);
 });
 
+test("wave4 consolidation companions belong to S131 and require exact links", () => {
+  const companions = ["WAVE4-STATUS.md", "WAVE4-REVIEW-CHECKLIST.md", "PR-ROUND3.md"]
+    .map(file => ({ file, text: "# Synthetic consolidation companion" }));
+  const handoff = {
+    file: "wave4-131-wave4-consolidation.md",
+    text: simple + "\n" + companions.map(({ file }) => `[Companion](${file})`).join("\n") + "\n",
+  };
+  assert.equal(renderIndex([handoff, ...companions], new Map()), renderIndex([handoff], new Map()));
+  for (const companion of companions) {
+    assert.throws(() => renderIndex([companion], new Map()), /companion/);
+    assert.throws(() => renderIndex([{ ...handoff, text: simple }, companion], new Map()), /companion/);
+    assert.throws(() => renderIndex([{ ...handoff, file: "wave4-130-synthetic.md" }, companion], new Map()), /companion/);
+  }
+  assert.throws(() => renderIndex([handoff, { file: "WAVE4-OTHER.md", text: simple }], new Map()), /unrecognized handoff/);
+});
+
 test("Astra prompts retain exact commit evidence with numeric and round ordering", () => {
   const docs = [
     { file: "wave3-81-synthetic.md", text: simple },

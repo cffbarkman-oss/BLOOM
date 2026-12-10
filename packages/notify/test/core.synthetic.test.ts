@@ -42,7 +42,7 @@ test("preference matrix isolates all categories, channels and recipients", () =>
     for (const [j, channel] of NOTIFICATION_CHANNELS.entries()) {
       const optedIn = (i + j) % 2 === 0 ? "user-a" : "user-b";
       const optedOut = optedIn === "user-a" ? "user-b" : "user-a";
-      if (category === "wallet-activity") {
+      if (category === "wallet-activity" || category === "market-alert") {
         // Saved consent alone cannot enable the conditional category.
         assert.equal(store.listInbox(optedIn, now).filter(row => row.category === category).length, 0);
         assert.equal(store.listInbox(optedOut, now).filter(row => row.category === category).length, 0);
@@ -182,7 +182,8 @@ test("fixed status-only content never consumes amount, post body or arbitrary hr
     store.ingest(untrusted, now);
   }
   const rows = store.listInbox("user-a", now);
-  assert.equal(rows.length, NOTIFICATION_RULES.length);
+  assert.equal(rows.length, NOTIFICATION_RULES.filter(rule => rule.category !== "market-alert").length);
+  assert(!rows.some(row => row.category === "market-alert"), "unbound market notices are not generic event text");
   for (const row of rows) {
     const rule = NOTIFICATION_RULES.find(rule => rule.category === row.category)!;
     assert.equal(row.title, rule.title);

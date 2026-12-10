@@ -77,18 +77,21 @@ export function assessRisk(input: RiskInput): RiskAssessment {
   const factors: RiskFactor[] = [];
 
   if (input.concentration !== undefined) {
-    const share = input.concentration.topShares["10"];
-    const top10 = share === undefined ? 0 : share;
-    // Summing up to ten holder shares can round slightly above one.
-    requireMetric("concentration.topShares[10]", top10, 1 + 8 * Number.EPSILON);
+    const top10 = input.concentration.topShares["10"];
     requireCount("concentration.holderCount", input.concentration.holderCount);
-    factors.push({
-      id: "holder-concentration",
-      label: "Top-10 holder concentration",
-      weight: 0.25,
-      severity: clamp01((top10 - 0.2) / 0.6),
-      detail: "Top 10 wallets hold " + percent(top10) + " of supply",
-    });
+    // A report without a top-10 share is missing evidence, not a 0% concentration:
+    // no factor is scored for it.
+    if (top10 !== undefined) {
+      // Summing up to ten holder shares can round slightly above one.
+      requireMetric("concentration.topShares[10]", top10, 1 + 8 * Number.EPSILON);
+      factors.push({
+        id: "holder-concentration",
+        label: "Top-10 holder concentration",
+        weight: 0.25,
+        severity: clamp01((top10 - 0.2) / 0.6),
+        detail: "Top 10 wallets hold " + percent(top10) + " of supply",
+      });
+    }
   }
 
   if (input.bundles !== undefined) {

@@ -14,7 +14,7 @@ names; tests and test-only scripts are not enumerated as deployed I/O. No enviro
 files, actual databases, provider data or user records are read. Dynamic inputs and injected ports
 remain unknown until a deployment is independently reviewed.
 
-## HTTP routes (175)
+## HTTP routes (194)
 
 Source: [API registry](../../packages/api/src/routes.ts), dispatched through [server](../../packages/server/src/server.ts)
 and its scoped handlers. [Route reference](../routes.md), [OpenAPI](../openapi.json) and
@@ -149,6 +149,8 @@ Presence in the table does not mean a handler performs an effect. Unknown method
 | POST | `/v1/wallet-tracking/track` | key | `walletTrackingScope: read+social-write` |
 | POST | `/v1/wallet-tracking/:trackingId/delete` | key | `walletTrackingScope: read+social-write` |
 | GET | `/v1/wallet-tracking/:trackingId/activity` | key | `walletTrackingScope: read` |
+| GET | `/v1/wallet-tracking/:trackingId/portfolio` | key | `walletTrackingScope: read` |
+| GET | `/v1/wallet-tracking/:trackingId/portfolio/history` | key | `walletTrackingScope: read` |
 | POST | `/v1/moderation/reports` | key | `moderationScope: read+reporter-write` |
 | GET | `/v1/moderation/queue` | key | `moderationScope: read+moderation-queue` |
 | GET | `/v1/moderation/cases` | key | `moderationScope: read+moderation-own` |
@@ -188,6 +190,8 @@ Presence in the table does not mean a handler performs an effect. Unknown method
 | GET | `/v1/paper/accounts/:accountId/export` | key | `paperScope: read` |
 | GET | `/v1/paper/accounts/:accountId/performance` | key | `paperScope: read` |
 | GET | `/v1/paper/accounts/:accountId/rules` | key | `paperScope: read` |
+| GET | `/v1/paper/leaderboard` | key | `rankingScope: read` |
+| GET | `/v1/creators/rankings` | key | `rankingScope: read` |
 | POST | `/v1/privacy/requests` | key | `privacyScope: read+privacy-owner-write` |
 | GET | `/v1/privacy/requests/:requestId` | key | `privacyScope: read+privacy-owner` |
 | GET | `/v1/privacy/requests/:requestId/bundle` | key | `privacyScope: read+privacy-owner` |
@@ -199,8 +203,23 @@ Presence in the table does not mean a handler performs an effect. Unknown method
 | POST | `/v1/webhooks/subscriptions/:subscriptionId/update` | key | `webhookScope: read+webhook-write` |
 | POST | `/v1/webhooks/subscriptions/:subscriptionId/delete` | key | `webhookScope: read+webhook-write` |
 | GET | `/v1/webhooks/subscriptions/:subscriptionId/deliveries` | key | `webhookScope: read` |
+| GET | `/v1/alerts/watchlists` | key | `watchlistScope: read` |
+| POST | `/v1/alerts/watchlists/create` | key | `watchlistScope: read+watchlist-write` |
+| GET | `/v1/alerts/watchlists/:watchlistId` | key | `watchlistScope: read` |
+| POST | `/v1/alerts/watchlists/:watchlistId/update` | key | `watchlistScope: read+watchlist-write` |
+| POST | `/v1/alerts/watchlists/:watchlistId/delete` | key | `watchlistScope: read+watchlist-write` |
+| GET | `/v1/help-content` | key | `helpContentScope: read+help-reader` |
+| GET | `/v1/help-content/search` | key | `helpContentScope: read+help-reader` |
+| GET | `/v1/help-content/:slug` | key | `helpContentScope: read+help-reader` |
+| GET | `/v1/help-content/editor` | key | `helpContentScope: read+help-editor` |
+| GET | `/v1/help-content/editor/:slug` | key | `helpContentScope: read+help-editor` |
+| POST | `/v1/help-content/create` | key | `helpContentScope: read+help-author` |
+| POST | `/v1/help-content/:slug/update` | key | `helpContentScope: read+help-author` |
+| POST | `/v1/help-content/:slug/review` | key | `helpContentScope: read+help-author` |
+| POST | `/v1/help-content/:slug/publish` | key | `helpContentScope: read+help-reviewer` |
+| POST | `/v1/help-content/:slug/delete` | key | `helpContentScope: read+help-author` |
 
-## CLI commands (36)
+## CLI commands (38)
 
 Source: [command registry](../commands.json), itself checked against the CLI usage/dispatch source
 by `scripts/commands-doc.mjs --check`. [Command reference](../commands.md) records flags, exit and
@@ -245,6 +264,8 @@ and explicit provider/file arguments are separate from HTTP authorization.
 | `seed` | Inspect synthetic seed schema, configuration seed and sample counts |
 | `moderation` | Check a supplied synthetic moderation audit journal's chain and replay without writing |
 | `frontier` | Print the prompt-16 generated frontier TODO registry with item, site and blocking questions |
+| `doctor` | Check local Node engine, Git baseline, lockfile, data directory access and optional localnet validator |
+| `status` | Summarize recorded gate states, frontier prompts, unresolved audit findings, skips and latest handoffs |
 
 ## Scripts and executable entry points
 
@@ -257,6 +278,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 | [package.json](../../package.json) | `build`, `calibrate`, `calibrate:check`, `check`, `check:cli`, `check:map`, `check:sources`, `clean`, `eval:holdout`, `pretest`, `recon`, `selftest`, `test`, `test:localnet`, `test:system`, `timings`, `typecheck`, `verify`, `verify:chain` |  |
 | [packages/cli/package.json](../../packages/cli/package.json) |  | `bark`, `bark-recon` |
 
+- [scripts/api-docs-gate.synthetic.test.mjs](../../scripts/api-docs-gate.synthetic.test.mjs)
 - [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs)
 - [scripts/arch-graph.test.mjs](../../scripts/arch-graph.test.mjs)
 - [scripts/astrasol-modelcards.mjs](../../scripts/astrasol-modelcards.mjs)
@@ -283,6 +305,11 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/check-protected.mjs](../../scripts/check-protected.mjs)
 - [scripts/check-protected.synthetic.test.mjs](../../scripts/check-protected.synthetic.test.mjs)
 - [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs)
+- [scripts/ci-gate-summary.synthetic.test.mjs](../../scripts/ci-gate-summary.synthetic.test.mjs)
+- [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs)
+- [scripts/ci-optional.synthetic.test.mjs](../../scripts/ci-optional.synthetic.test.mjs)
+- [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs)
+- [scripts/ci-workflow-schema.synthetic.test.mjs](../../scripts/ci-workflow-schema.synthetic.test.mjs)
 - [scripts/claims.mjs](../../scripts/claims.mjs)
 - [scripts/cli-check.mjs](../../scripts/cli-check.mjs)
 - [scripts/cli-snapshot.synthetic.mjs](../../scripts/cli-snapshot.synthetic.mjs)
@@ -290,6 +317,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs)
 - [scripts/compliance-sites.synthetic.test.mjs](../../scripts/compliance-sites.synthetic.test.mjs)
 - [scripts/counts.mjs](../../scripts/counts.mjs)
+- [scripts/decoder-contracts.mjs](../../scripts/decoder-contracts.mjs)
 - [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs)
 - [scripts/dev-server-r1.mjs](../../scripts/dev-server-r1.mjs)
 - [scripts/dev-server-r2.mjs](../../scripts/dev-server-r2.mjs)
@@ -305,6 +333,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/fetcher-demo.mjs](../../scripts/fetcher-demo.mjs)
 - [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs)
 - [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs)
+- [scripts/flaky.mjs](../../scripts/flaky.mjs)
+- [scripts/flaky.synthetic.test.mjs](../../scripts/flaky.synthetic.test.mjs)
 - [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs)
 - [scripts/frontier-curve-contract.synthetic.mjs](../../scripts/frontier-curve-contract.synthetic.mjs)
 - [scripts/frontier-f11-measurement.mjs](../../scripts/frontier-f11-measurement.mjs)
@@ -343,11 +373,22 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs)
 - [scripts/frontier/store-durability.synthetic.test.mjs](../../scripts/frontier/store-durability.synthetic.test.mjs)
 - [scripts/frontier/store-worker.synthetic.mjs](../../scripts/frontier/store-worker.synthetic.mjs)
+- [scripts/gate-mutations-early.mjs](../../scripts/gate-mutations-early.mjs)
+- [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs)
+- [scripts/gate-mutations-middle.mjs](../../scripts/gate-mutations-middle.mjs)
+- [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs)
+- [scripts/gate-mutations.synthetic.test.mjs](../../scripts/gate-mutations.synthetic.test.mjs)
 - [scripts/gate-timings.mjs](../../scripts/gate-timings.mjs)
+- [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs)
+- [scripts/gen-api-changelog.synthetic.test.mjs](../../scripts/gen-api-changelog.synthetic.test.mjs)
 - [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs)
 - [scripts/gen-api-client.synthetic.test.mjs](../../scripts/gen-api-client.synthetic.test.mjs)
+- [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs)
+- [scripts/gen-api-docs.synthetic.test.mjs](../../scripts/gen-api-docs.synthetic.test.mjs)
 - [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs)
 - [scripts/handoff-index.test.mjs](../../scripts/handoff-index.test.mjs)
+- [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs)
+- [scripts/i18n-check.synthetic.test.mjs](../../scripts/i18n-check.synthetic.test.mjs)
 - [scripts/index.mjs](../../scripts/index.mjs)
 - [scripts/label-capture.mjs](../../scripts/label-capture.mjs)
 - [scripts/label-decay.mjs](../../scripts/label-decay.mjs)
@@ -355,9 +396,11 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/launchpad-harness.mjs](../../scripts/launchpad-harness.mjs)
 - [scripts/ledger-refs-check.mjs](../../scripts/ledger-refs-check.mjs)
 - [scripts/licence-check.mjs](../../scripts/licence-check.mjs)
+- [scripts/licence-s128.synthetic.test.mjs](../../scripts/licence-s128.synthetic.test.mjs)
 - [scripts/lifecycle-doc.mjs](../../scripts/lifecycle-doc.mjs)
 - [scripts/liquidity-watch.mjs](../../scripts/liquidity-watch.mjs)
 - [scripts/lockfile-check.mjs](../../scripts/lockfile-check.mjs)
+- [scripts/lockfile-s128.synthetic.test.mjs](../../scripts/lockfile-s128.synthetic.test.mjs)
 - [scripts/map-check.mjs](../../scripts/map-check.mjs)
 - [scripts/matrix-check.mjs](../../scripts/matrix-check.mjs)
 - [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs)
@@ -367,6 +410,22 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/openapi.mjs](../../scripts/openapi.mjs)
 - [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs)
 - [scripts/ops-status-metrics.synthetic.test.mjs](../../scripts/ops-status-metrics.synthetic.test.mjs)
+- [scripts/oracle-diff-f1.mjs](../../scripts/oracle-diff-f1.mjs)
+- [scripts/oracle-diff-f2-dbc.mjs](../../scripts/oracle-diff-f2-dbc.mjs)
+- [scripts/oracle-diff-f2.mjs](../../scripts/oracle-diff-f2.mjs)
+- [scripts/oracle-diff-f3-outcomes.mjs](../../scripts/oracle-diff-f3-outcomes.mjs)
+- [scripts/oracle-diff-f3-retry.mjs](../../scripts/oracle-diff-f3-retry.mjs)
+- [scripts/oracle-diff-f3.mjs](../../scripts/oracle-diff-f3.mjs)
+- [scripts/oracle-diff-f4-lifecycle.mjs](../../scripts/oracle-diff-f4-lifecycle.mjs)
+- [scripts/oracle-diff-f4-scalar.mjs](../../scripts/oracle-diff-f4-scalar.mjs)
+- [scripts/oracle-diff-f4-trace.mjs](../../scripts/oracle-diff-f4-trace.mjs)
+- [scripts/oracle-diff-f4.mjs](../../scripts/oracle-diff-f4.mjs)
+- [scripts/oracle-diff-f5-history.mjs](../../scripts/oracle-diff-f5-history.mjs)
+- [scripts/oracle-diff-f5-period.mjs](../../scripts/oracle-diff-f5-period.mjs)
+- [scripts/oracle-diff-f5.mjs](../../scripts/oracle-diff-f5.mjs)
+- [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs)
+- [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs)
+- [scripts/oracle-diff.synthetic.test.mjs](../../scripts/oracle-diff.synthetic.test.mjs)
 - [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs)
 - [scripts/package-readmes.synthetic.test.mjs](../../scripts/package-readmes.synthetic.test.mjs)
 - [scripts/package-sections.mjs](../../scripts/package-sections.mjs)
@@ -395,6 +454,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/review-surface.mjs](../../scripts/review-surface.mjs)
 - [scripts/review-surface.synthetic.test.mjs](../../scripts/review-surface.synthetic.test.mjs)
 - [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs)
+- [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs)
 - [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs)
 - [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs)
 - [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs)
@@ -432,6 +492,8 @@ script selftests). Presence is not authorization to run manual/live/financial to
 - [scripts/synthetic-check.synthetic.test.mjs](../../scripts/synthetic-check.synthetic.test.mjs)
 - [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs)
 - [scripts/test-reporter-pinned.test.mjs](../../scripts/test-reporter-pinned.test.mjs)
+- [scripts/test-todos.mjs](../../scripts/test-todos.mjs)
+- [scripts/test-todos.synthetic.test.mjs](../../scripts/test-todos.synthetic.test.mjs)
 - [scripts/unverified.mjs](../../scripts/unverified.mjs)
 - [scripts/urls-check.mjs](../../scripts/urls-check.mjs)
 - [scripts/validator-send.mjs](../../scripts/validator-send.mjs)
@@ -443,7 +505,7 @@ script selftests). Presence is not authorization to run manual/live/financial to
 
 CI workflow: [ci.yml](../../.github/workflows/ci.yml).
 
-## Environment variable names (61)
+## Environment variable names (70)
 
 Static dot/bracket access, destructuring, local env aliases and the projection flag helper's finite
 literal calls are inventoried, as are explicit names in env overrides. Direct and injected env reads
@@ -454,17 +516,21 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | Name | Source sites |
 | --- | --- |
 | `BARK_ADDRESS` | `packages/rpc/test/fetcher-config.test.ts:18`, `scripts/fetcher-rpc.mjs:15`, `scripts/record-rpc.mjs:190` |
-| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:370`, `scripts/security-scan.synthetic.test.mjs:268` |
-| `BARK_CAPTURE_ENABLED` | `scripts/capture-tx.mjs:20` |
-| `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:384` |
-| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:370` |
-| `BARK_DATA_DIR` | `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
+| `BARK_BASE_REF` | `scripts/base-ref.mjs:11`, `scripts/check-commit-scope.mjs:485`, `scripts/check-protected.mjs:710`, `scripts/gate-mutations.mjs:102`, `scripts/security-scan.synthetic.test.mjs:268` |
+| `BARK_CAPTURE_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:20`, `scripts/ci-optional.mjs:16` |
+| `BARK_CAPTURE_PROGRAM` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:14` |
+| `BARK_CAPTURE_SIGNATURE` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/ci-optional.mjs:15` |
+| `BARK_COMMIT_SCOPE_AREAS_FILE` | `scripts/check-commit-scope.mjs:502` |
+| `BARK_COMMIT_SCOPE_AUTHORIZATION_FILE` | `scripts/check-commit-scope.mjs:499`, `scripts/gate-mutations.mjs:104` |
+| `BARK_COMMIT_SCOPE_BASE` | `.github/workflows/ci.yml (environment declaration)`, `scripts/check-commit-scope.mjs:485`, `scripts/check-protected.mjs:710`, `scripts/gate-mutations.mjs:103` |
+| `BARK_DATA_DIR` | `packages/cli/src/operator-doctor.ts:387`, `packages/cli/src/read-cmd.ts:178`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:30`, `packages/harness/test/seed.test.ts:31`, `scripts/seed.mjs:108` |
 | `BARK_DEVNET_KEYPAIR` | `packages/frontier-gates/src/keys.ts:30` |
-| `BARK_DRIFT_DEVNET_RPC_URL` | `scripts/program-drift.mjs:146` |
-| `BARK_DRIFT_ENABLED` | `scripts/program-drift.mjs:350` |
-| `BARK_DRIFT_MAINNET_READ` | `scripts/program-drift.mjs:346` |
+| `BARK_DRIFT_DEVNET_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:146` |
+| `BARK_DRIFT_ENABLED` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:350` |
+| `BARK_DRIFT_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/program-drift.mjs:346` |
 | `BARK_DRIFT_MAINNET_RPC_URL` | `scripts/program-drift.mjs:146` |
 | `BARK_ENV` | `packages/cli/test/moderation-verify.synthetic.test.ts:41`, `packages/cli/test/read-cmd.synthetic.test.ts:25`, `packages/cli/test/read-cmd.synthetic.test.ts:65`, `packages/harness/test/seed-concurrency.synthetic.test.ts:20`, `packages/harness/test/seed.test.ts:28`, `packages/telemetry/src/product-analytics.ts:85`, `scripts/seed.mjs:98` |
+| `BARK_FLAKY` | `scripts/flaky.mjs:297`, `scripts/flaky.synthetic.test.mjs:29`, `scripts/flaky.synthetic.test.mjs:30` |
 | `BARK_FRONTIER_F01` | `packages/frontier-gates/src/flags.ts:7` |
 | `BARK_FRONTIER_F02` | `packages/frontier-gates/src/flags.ts:8` |
 | `BARK_FRONTIER_F03` | `packages/frontier-gates/src/flags.ts:9` |
@@ -483,34 +549,39 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_FRONTIER_F15` | `packages/frontier-gates/src/flags.ts:21` |
 | `BARK_FRONTIER_F16` | `packages/frontier-gates/src/flags.ts:22` |
 | `BARK_FRONTIER_F17` | `packages/frontier-gates/src/flags.ts:23` |
-| `BARK_FRONTIER_PROFILE` | `packages/auth/src/binding-store-file.ts:20`, `packages/auth/src/telegram-binding.ts:26`, `packages/auth/test/binding-store-file.test.ts:24`, `packages/auth/test/persistence.synthetic.test.ts:31`, `packages/auth/test/persistence.synthetic.test.ts:35`, `packages/auth/test/persistence.synthetic.test.ts:8`, `packages/auth/test/telegram-binding.test.ts:22`, `packages/cli/src/backup-cmd.ts:75`, `packages/cli/test/backup-cmd.synthetic.test.ts:25`, `packages/cli/test/backup-cmd.synthetic.test.ts:26`, `packages/cli/test/backup.synthetic.test.ts:103`, `packages/cli/test/backup.synthetic.test.ts:240`, `packages/cli/test/backup.synthetic.test.ts:241`, `packages/cli/test/backup.synthetic.test.ts:243`, `packages/community/test/announcement-scheduler.synthetic.test.ts:220`, `packages/community/test/announcement-scheduler.synthetic.test.ts:223`, `packages/community/test/announcement-scheduler.synthetic.test.ts:230`, `packages/community/test/announcement-scheduler.synthetic.test.ts:231`, `packages/community/test/compliance-hooks.synthetic.test.ts:147`, `packages/community/test/compliance-hooks.synthetic.test.ts:151`, `packages/community/test/compliance-hooks.synthetic.test.ts:16`, `packages/community/test/compliance-hooks.synthetic.test.ts:167`, `packages/community/test/compliance-hooks.synthetic.test.ts:168`, `packages/community/test/compliance-hooks.synthetic.test.ts:19`, `packages/community/test/compliance-hooks.synthetic.test.ts:23`, `packages/community/test/compliance-hooks.synthetic.test.ts:24`, `packages/compliance/src/recon.ts:27`, `packages/compliance/test/recon-privacy.synthetic.test.ts:22`, `packages/compliance/test/recon-privacy.synthetic.test.ts:33`, `packages/compliance/test/recon-privacy.synthetic.test.ts:34`, `packages/compliance/test/recon-privacy.synthetic.test.ts:39`, `packages/compliance/test/recon-privacy.synthetic.test.ts:41`, `packages/compliance/test/recon-privacy.synthetic.test.ts:51`, `packages/compliance/test/recon-privacy.synthetic.test.ts:6`, `packages/compliance/test/recon-privacy.synthetic.test.ts:63`, `packages/compliance/test/recon-privacy.synthetic.test.ts:64`, `packages/compliance/test/recon-privacy.synthetic.test.ts:8`, `packages/compliance/test/recon.synthetic.test.ts:12`, `packages/compliance/test/recon.synthetic.test.ts:22`, `packages/compliance/test/recon.synthetic.test.ts:29`, `packages/compliance/test/recon.synthetic.test.ts:30`, `packages/compliance/test/recon.synthetic.test.ts:9`, `packages/execution/src/order-state.ts:193`, `packages/execution/test/order-state.test.ts:10`, `packages/execution/test/order-state.test.ts:299`, `packages/execution/test/order-state.test.ts:300`, `packages/execution/test/order-state.test.ts:308`, `packages/frontier-gates/src/profile.ts:11`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:10`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:32`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:39`, `packages/launch/src/fees.ts:25`, `packages/launch/test/fee-basis.synthetic.test.ts:23`, `packages/launch/test/fee-basis.synthetic.test.ts:25`, `packages/launch/test/fee-basis.synthetic.test.ts:28`, `packages/launch/test/fee-basis.synthetic.test.ts:29`, `packages/launch/test/fee-basis.synthetic.test.ts:6`, `packages/launch/test/launch.test.ts:27`, `packages/market/test/listing-visibility.synthetic.test.ts:108`, `packages/market/test/listing-visibility.synthetic.test.ts:110`, `packages/market/test/listing-visibility.synthetic.test.ts:124`, `packages/market/test/listing-visibility.synthetic.test.ts:144`, `packages/market/test/listing-visibility.synthetic.test.ts:145`, `packages/market/test/listing-workflow.synthetic.test.ts:282`, `packages/market/test/listing-workflow.synthetic.test.ts:284`, `packages/market/test/listing-workflow.synthetic.test.ts:300`, `packages/market/test/listing-workflow.synthetic.test.ts:312`, `packages/market/test/listing-workflow.synthetic.test.ts:313`, `packages/messaging/test/domain.synthetic.test.ts:526`, `packages/messaging/test/domain.synthetic.test.ts:527`, `packages/messaging/test/domain.synthetic.test.ts:529`, `packages/messaging/test/domain.synthetic.test.ts:539`, `packages/messaging/test/domain.synthetic.test.ts:556`, `packages/messaging/test/domain.synthetic.test.ts:558`, `packages/notify/test/core.synthetic.test.ts:289`, `packages/notify/test/core.synthetic.test.ts:291`, `packages/notify/test/core.synthetic.test.ts:308`, `packages/notify/test/core.synthetic.test.ts:321`, `packages/notify/test/core.synthetic.test.ts:329`, `packages/notify/test/core.synthetic.test.ts:334`, `packages/notify/test/core.synthetic.test.ts:335`, `packages/notify/test/sources.synthetic.test.ts:223`, `packages/notify/test/sources.synthetic.test.ts:225`, `packages/notify/test/sources.synthetic.test.ts:238`, `packages/notify/test/sources.synthetic.test.ts:247`, `packages/notify/test/sources.synthetic.test.ts:248`, `packages/search/test/core.synthetic.test.ts:323`, `packages/search/test/core.synthetic.test.ts:325`, `packages/search/test/core.synthetic.test.ts:342`, `packages/search/test/core.synthetic.test.ts:351`, `packages/search/test/core.synthetic.test.ts:354`, `packages/search/test/core.synthetic.test.ts:355`, `packages/search/test/privacy-replay.synthetic.test.ts:187`, `packages/search/test/privacy-replay.synthetic.test.ts:189`, `packages/search/test/privacy-replay.synthetic.test.ts:224`, `packages/search/test/privacy-replay.synthetic.test.ts:231`, `packages/search/test/privacy-replay.synthetic.test.ts:232`, `packages/search/test/sources.synthetic.test.ts:336`, `packages/search/test/sources.synthetic.test.ts:338`, `packages/search/test/sources.synthetic.test.ts:348`, `packages/search/test/sources.synthetic.test.ts:365`, `packages/search/test/sources.synthetic.test.ts:366`, `packages/server/test/creator-content-http.synthetic.test.ts:323`, `packages/server/test/creator-content-http.synthetic.test.ts:324`, `packages/server/test/creator-content-http.synthetic.test.ts:325`, `packages/server/test/creator-content-http.synthetic.test.ts:337`, `packages/server/test/listing-http.synthetic.test.ts:269`, `packages/server/test/listing-http.synthetic.test.ts:270`, `packages/server/test/listing-http.synthetic.test.ts:271`, `packages/server/test/listing-http.synthetic.test.ts:282`, `packages/server/test/market-policy.synthetic.test.ts:81`, `packages/server/test/market-policy.synthetic.test.ts:82`, `packages/server/test/market-policy.synthetic.test.ts:84`, `packages/server/test/messaging-http.synthetic.test.ts:410`, `packages/server/test/messaging-http.synthetic.test.ts:411`, `packages/server/test/messaging-http.synthetic.test.ts:413`, `packages/server/test/messaging-http.synthetic.test.ts:430`, `packages/server/test/notify-http.synthetic.test.ts:223`, `packages/server/test/notify-http.synthetic.test.ts:224`, `packages/server/test/notify-http.synthetic.test.ts:225`, `packages/server/test/notify-http.synthetic.test.ts:235`, `packages/server/test/privacy-http.synthetic.test.ts:268`, `packages/server/test/privacy-http.synthetic.test.ts:269`, `packages/server/test/privacy-http.synthetic.test.ts:270`, `packages/server/test/privacy-http.synthetic.test.ts:277`, `packages/server/test/r1-peripheral.synthetic.test.ts:153`, `packages/server/test/r1-peripheral.synthetic.test.ts:154`, `packages/server/test/r1-peripheral.synthetic.test.ts:155`, `packages/server/test/r1-peripheral.synthetic.test.ts:158`, `packages/server/test/r2-market.synthetic.test.ts:106`, `packages/server/test/r2-market.synthetic.test.ts:107`, `packages/server/test/r2-market.synthetic.test.ts:108`, `packages/server/test/r2-market.synthetic.test.ts:120`, `packages/server/test/r2-market.synthetic.test.ts:86`, `packages/server/test/r2-market.synthetic.test.ts:87`, `packages/server/test/r2-market.synthetic.test.ts:88`, `packages/server/test/r2-market.synthetic.test.ts:92`, `packages/server/test/r2-social.synthetic.test.ts:202`, `packages/server/test/r2-social.synthetic.test.ts:203`, `packages/server/test/r2-social.synthetic.test.ts:204`, `packages/server/test/r2-social.synthetic.test.ts:208`, `packages/server/test/search-http.synthetic.test.ts:217`, `packages/server/test/search-http.synthetic.test.ts:218`, `packages/server/test/search-http.synthetic.test.ts:219`, `packages/server/test/search-http.synthetic.test.ts:224`, `packages/server/test/social-http.synthetic.test.ts:381`, `packages/server/test/social-http.synthetic.test.ts:382`, `packages/server/test/social-http.synthetic.test.ts:384`, `packages/server/test/social-http.synthetic.test.ts:398`, `packages/server/test/webhooks-http.synthetic.test.ts:204`, `packages/server/test/webhooks-http.synthetic.test.ts:205`, `packages/server/test/webhooks-http.synthetic.test.ts:207`, `packages/server/test/webhooks-http.synthetic.test.ts:212`, `packages/support/test/retention-cli.synthetic.test.ts:10`, `packages/support/test/retention-cli.synthetic.test.ts:11`, `packages/support/test/retention-job.synthetic.test.ts:213`, `packages/support/test/retention-job.synthetic.test.ts:216`, `packages/support/test/retention-job.synthetic.test.ts:229`, `packages/support/test/retention-job.synthetic.test.ts:230`, `packages/venues/src/jupiter-swap-v2.ts:201`, `packages/venues/test/providers.test.ts:22`, `packages/webhooks/test/service.synthetic.test.ts:168`, `packages/webhooks/test/service.synthetic.test.ts:171`, `packages/webhooks/test/service.synthetic.test.ts:176`, `packages/webhooks/test/service.synthetic.test.ts:181`, `packages/webhooks/test/service.synthetic.test.ts:186`, `packages/webhooks/test/service.synthetic.test.ts:187`, `packages/webhooks/test/sources.synthetic.test.ts:165`, `packages/webhooks/test/sources.synthetic.test.ts:166`, `packages/webhooks/test/sources.synthetic.test.ts:171`, `packages/webhooks/test/sources.synthetic.test.ts:172`, `packages/webhooks/test/transport.synthetic.test.ts:130`, `packages/webhooks/test/transport.synthetic.test.ts:133`, `packages/webhooks/test/transport.synthetic.test.ts:138`, `packages/webhooks/test/transport.synthetic.test.ts:139`, `scripts/cli-check.mjs:39`, `scripts/dev-server.synthetic.test.mjs:403`, `scripts/dev-server.synthetic.test.mjs:90`, `scripts/dev-server.synthetic.test.mjs:91`, `scripts/dev-server.synthetic.test.mjs:93`, `scripts/dev-server.synthetic.test.mjs:94`, `scripts/retention-purge.synthetic.mjs:10` |
-| `BARK_LOCALNET` | `packages/frontier-localnet/src/harness.localnet.ts:17`, `packages/frontier-settlement/src/destination.localnet.ts:21`, `packages/frontier-settlement/test/destination.synthetic.test.ts:10`, `packages/frontier-settlement/test/destination.synthetic.test.ts:11`, `packages/frontier-settlement/test/destination.synthetic.test.ts:18`, `packages/frontier-settlement/test/destination.synthetic.test.ts:19` |
+| `BARK_FRONTIER_PROFILE` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/alerts/test/market-alerts.synthetic.test.ts:189`, `packages/alerts/test/market-alerts.synthetic.test.ts:192`, `packages/alerts/test/market-alerts.synthetic.test.ts:201`, `packages/auth/src/binding-store-file.ts:20`, `packages/auth/src/telegram-binding.ts:26`, `packages/auth/test/binding-store-file.test.ts:24`, `packages/auth/test/persistence.synthetic.test.ts:31`, `packages/auth/test/persistence.synthetic.test.ts:35`, `packages/auth/test/persistence.synthetic.test.ts:8`, `packages/auth/test/telegram-binding.test.ts:22`, `packages/cli/src/backup-cmd.ts:75`, `packages/cli/test/backup-cmd.synthetic.test.ts:25`, `packages/cli/test/backup-cmd.synthetic.test.ts:26`, `packages/cli/test/backup.synthetic.test.ts:103`, `packages/cli/test/backup.synthetic.test.ts:240`, `packages/cli/test/backup.synthetic.test.ts:241`, `packages/cli/test/backup.synthetic.test.ts:243`, `packages/cli/test/operator-cmd.synthetic.test.ts:36`, `packages/community/test/abuse.synthetic.test.ts:122`, `packages/community/test/abuse.synthetic.test.ts:126`, `packages/community/test/abuse.synthetic.test.ts:133`, `packages/community/test/abuse.synthetic.test.ts:134`, `packages/community/test/announcement-scheduler.synthetic.test.ts:220`, `packages/community/test/announcement-scheduler.synthetic.test.ts:223`, `packages/community/test/announcement-scheduler.synthetic.test.ts:230`, `packages/community/test/announcement-scheduler.synthetic.test.ts:231`, `packages/community/test/compliance-hooks.synthetic.test.ts:147`, `packages/community/test/compliance-hooks.synthetic.test.ts:151`, `packages/community/test/compliance-hooks.synthetic.test.ts:16`, `packages/community/test/compliance-hooks.synthetic.test.ts:167`, `packages/community/test/compliance-hooks.synthetic.test.ts:168`, `packages/community/test/compliance-hooks.synthetic.test.ts:19`, `packages/community/test/compliance-hooks.synthetic.test.ts:23`, `packages/community/test/compliance-hooks.synthetic.test.ts:24`, `packages/community/test/creator-rankings.synthetic.test.ts:187`, `packages/community/test/creator-rankings.synthetic.test.ts:188`, `packages/community/test/help-content.synthetic.test.ts:121`, `packages/community/test/help-content.synthetic.test.ts:123`, `packages/community/test/help-content.synthetic.test.ts:131`, `packages/community/test/help-content.synthetic.test.ts:143`, `packages/community/test/help-content.synthetic.test.ts:148`, `packages/community/test/help-content.synthetic.test.ts:149`, `packages/community/test/social-abuse.synthetic.test.ts:217`, `packages/community/test/social-abuse.synthetic.test.ts:219`, `packages/community/test/social-abuse.synthetic.test.ts:222`, `packages/community/test/social-abuse.synthetic.test.ts:223`, `packages/compliance/src/recon.ts:27`, `packages/compliance/test/recon-privacy.synthetic.test.ts:22`, `packages/compliance/test/recon-privacy.synthetic.test.ts:33`, `packages/compliance/test/recon-privacy.synthetic.test.ts:34`, `packages/compliance/test/recon-privacy.synthetic.test.ts:39`, `packages/compliance/test/recon-privacy.synthetic.test.ts:41`, `packages/compliance/test/recon-privacy.synthetic.test.ts:51`, `packages/compliance/test/recon-privacy.synthetic.test.ts:6`, `packages/compliance/test/recon-privacy.synthetic.test.ts:63`, `packages/compliance/test/recon-privacy.synthetic.test.ts:64`, `packages/compliance/test/recon-privacy.synthetic.test.ts:8`, `packages/compliance/test/recon.synthetic.test.ts:12`, `packages/compliance/test/recon.synthetic.test.ts:22`, `packages/compliance/test/recon.synthetic.test.ts:29`, `packages/compliance/test/recon.synthetic.test.ts:30`, `packages/compliance/test/recon.synthetic.test.ts:9`, `packages/frontier-gates/src/profile.ts:20`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:10`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:32`, `packages/frontier-reconcile/test/jupiter.synthetic.test.ts:39`, `packages/launch/src/fees.ts:30`, `packages/launch/test/fee-basis.synthetic.test.ts:23`, `packages/launch/test/fee-basis.synthetic.test.ts:25`, `packages/launch/test/fee-basis.synthetic.test.ts:28`, `packages/launch/test/fee-basis.synthetic.test.ts:29`, `packages/launch/test/fee-basis.synthetic.test.ts:6`, `packages/launch/test/launch.test.ts:27`, `packages/market/test/alert-observations.synthetic.test.ts:103`, `packages/market/test/alert-observations.synthetic.test.ts:105`, `packages/market/test/alert-observations.synthetic.test.ts:108`, `packages/market/test/alert-observations.synthetic.test.ts:109`, `packages/market/test/listing-visibility.synthetic.test.ts:108`, `packages/market/test/listing-visibility.synthetic.test.ts:110`, `packages/market/test/listing-visibility.synthetic.test.ts:124`, `packages/market/test/listing-visibility.synthetic.test.ts:144`, `packages/market/test/listing-visibility.synthetic.test.ts:145`, `packages/market/test/listing-workflow.synthetic.test.ts:282`, `packages/market/test/listing-workflow.synthetic.test.ts:284`, `packages/market/test/listing-workflow.synthetic.test.ts:300`, `packages/market/test/listing-workflow.synthetic.test.ts:312`, `packages/market/test/listing-workflow.synthetic.test.ts:313`, `packages/messaging/test/abuse.synthetic.test.ts:227`, `packages/messaging/test/abuse.synthetic.test.ts:229`, `packages/messaging/test/abuse.synthetic.test.ts:230`, `packages/messaging/test/abuse.synthetic.test.ts:232`, `packages/messaging/test/domain.synthetic.test.ts:526`, `packages/messaging/test/domain.synthetic.test.ts:527`, `packages/messaging/test/domain.synthetic.test.ts:529`, `packages/messaging/test/domain.synthetic.test.ts:539`, `packages/messaging/test/domain.synthetic.test.ts:556`, `packages/messaging/test/domain.synthetic.test.ts:558`, `packages/notify/test/core.synthetic.test.ts:290`, `packages/notify/test/core.synthetic.test.ts:292`, `packages/notify/test/core.synthetic.test.ts:309`, `packages/notify/test/core.synthetic.test.ts:322`, `packages/notify/test/core.synthetic.test.ts:330`, `packages/notify/test/core.synthetic.test.ts:335`, `packages/notify/test/core.synthetic.test.ts:336`, `packages/notify/test/market-alert.synthetic.test.ts:116`, `packages/notify/test/market-alert.synthetic.test.ts:119`, `packages/notify/test/market-alert.synthetic.test.ts:129`, `packages/notify/test/market-alert.synthetic.test.ts:130`, `packages/notify/test/sources.synthetic.test.ts:228`, `packages/notify/test/sources.synthetic.test.ts:230`, `packages/notify/test/sources.synthetic.test.ts:243`, `packages/notify/test/sources.synthetic.test.ts:252`, `packages/notify/test/sources.synthetic.test.ts:253`, `packages/paper/src/leaderboard-access.ts:13`, `packages/paper/test/leaderboard.synthetic.test.ts:197`, `packages/paper/test/leaderboard.synthetic.test.ts:200`, `packages/paper/test/leaderboard.synthetic.test.ts:207`, `packages/paper/test/leaderboard.synthetic.test.ts:208`, `packages/search/test/core.synthetic.test.ts:323`, `packages/search/test/core.synthetic.test.ts:325`, `packages/search/test/core.synthetic.test.ts:342`, `packages/search/test/core.synthetic.test.ts:351`, `packages/search/test/core.synthetic.test.ts:354`, `packages/search/test/core.synthetic.test.ts:355`, `packages/search/test/help-content.synthetic.test.ts:66`, `packages/search/test/help-content.synthetic.test.ts:68`, `packages/search/test/help-content.synthetic.test.ts:77`, `packages/search/test/help-content.synthetic.test.ts:81`, `packages/search/test/help-content.synthetic.test.ts:82`, `packages/search/test/privacy-replay.synthetic.test.ts:187`, `packages/search/test/privacy-replay.synthetic.test.ts:189`, `packages/search/test/privacy-replay.synthetic.test.ts:224`, `packages/search/test/privacy-replay.synthetic.test.ts:231`, `packages/search/test/privacy-replay.synthetic.test.ts:232`, `packages/search/test/sources.synthetic.test.ts:336`, `packages/search/test/sources.synthetic.test.ts:338`, `packages/search/test/sources.synthetic.test.ts:348`, `packages/search/test/sources.synthetic.test.ts:365`, `packages/search/test/sources.synthetic.test.ts:366`, `packages/server/test/creator-content-http.synthetic.test.ts:323`, `packages/server/test/creator-content-http.synthetic.test.ts:324`, `packages/server/test/creator-content-http.synthetic.test.ts:325`, `packages/server/test/creator-content-http.synthetic.test.ts:337`, `packages/server/test/help-content-http.synthetic.test.ts:217`, `packages/server/test/help-content-http.synthetic.test.ts:220`, `packages/server/test/help-content-http.synthetic.test.ts:231`, `packages/server/test/help-content-http.synthetic.test.ts:232`, `packages/server/test/listing-http.synthetic.test.ts:269`, `packages/server/test/listing-http.synthetic.test.ts:270`, `packages/server/test/listing-http.synthetic.test.ts:271`, `packages/server/test/listing-http.synthetic.test.ts:282`, `packages/server/test/market-policy.synthetic.test.ts:81`, `packages/server/test/market-policy.synthetic.test.ts:82`, `packages/server/test/market-policy.synthetic.test.ts:84`, `packages/server/test/messaging-http.synthetic.test.ts:410`, `packages/server/test/messaging-http.synthetic.test.ts:411`, `packages/server/test/messaging-http.synthetic.test.ts:413`, `packages/server/test/messaging-http.synthetic.test.ts:430`, `packages/server/test/notify-http.synthetic.test.ts:223`, `packages/server/test/notify-http.synthetic.test.ts:224`, `packages/server/test/notify-http.synthetic.test.ts:225`, `packages/server/test/notify-http.synthetic.test.ts:235`, `packages/server/test/privacy-http.synthetic.test.ts:268`, `packages/server/test/privacy-http.synthetic.test.ts:269`, `packages/server/test/privacy-http.synthetic.test.ts:270`, `packages/server/test/privacy-http.synthetic.test.ts:277`, `packages/server/test/r1-peripheral.synthetic.test.ts:153`, `packages/server/test/r1-peripheral.synthetic.test.ts:154`, `packages/server/test/r1-peripheral.synthetic.test.ts:155`, `packages/server/test/r1-peripheral.synthetic.test.ts:158`, `packages/server/test/r2-market.synthetic.test.ts:106`, `packages/server/test/r2-market.synthetic.test.ts:107`, `packages/server/test/r2-market.synthetic.test.ts:108`, `packages/server/test/r2-market.synthetic.test.ts:120`, `packages/server/test/r2-market.synthetic.test.ts:86`, `packages/server/test/r2-market.synthetic.test.ts:87`, `packages/server/test/r2-market.synthetic.test.ts:88`, `packages/server/test/r2-market.synthetic.test.ts:92`, `packages/server/test/r2-social.synthetic.test.ts:202`, `packages/server/test/r2-social.synthetic.test.ts:203`, `packages/server/test/r2-social.synthetic.test.ts:204`, `packages/server/test/r2-social.synthetic.test.ts:208`, `packages/server/test/rankings-http.synthetic.test.ts:203`, `packages/server/test/rankings-http.synthetic.test.ts:205`, `packages/server/test/rankings-http.synthetic.test.ts:210`, `packages/server/test/rankings-http.synthetic.test.ts:211`, `packages/server/test/search-http.synthetic.test.ts:217`, `packages/server/test/search-http.synthetic.test.ts:218`, `packages/server/test/search-http.synthetic.test.ts:219`, `packages/server/test/search-http.synthetic.test.ts:224`, `packages/server/test/social-http.synthetic.test.ts:381`, `packages/server/test/social-http.synthetic.test.ts:382`, `packages/server/test/social-http.synthetic.test.ts:384`, `packages/server/test/social-http.synthetic.test.ts:398`, `packages/server/test/wallet-tracking-http.synthetic.test.ts:431`, `packages/server/test/wallet-tracking-http.synthetic.test.ts:434`, `packages/server/test/wallet-tracking-http.synthetic.test.ts:439`, `packages/server/test/wallet-tracking-http.synthetic.test.ts:440`, `packages/server/test/watchlists-http.synthetic.test.ts:185`, `packages/server/test/watchlists-http.synthetic.test.ts:186`, `packages/server/test/watchlists-http.synthetic.test.ts:188`, `packages/server/test/watchlists-http.synthetic.test.ts:193`, `packages/server/test/webhooks-http.synthetic.test.ts:204`, `packages/server/test/webhooks-http.synthetic.test.ts:205`, `packages/server/test/webhooks-http.synthetic.test.ts:207`, `packages/server/test/webhooks-http.synthetic.test.ts:212`, `packages/support/test/retention-cli.synthetic.test.ts:10`, `packages/support/test/retention-cli.synthetic.test.ts:11`, `packages/support/test/retention-job.synthetic.test.ts:213`, `packages/support/test/retention-job.synthetic.test.ts:216`, `packages/support/test/retention-job.synthetic.test.ts:229`, `packages/support/test/retention-job.synthetic.test.ts:230`, `packages/venues/src/jupiter-swap-v2.ts:201`, `packages/venues/test/providers.test.ts:22`, `packages/wallet-tracking/test/portfolio-privacy.synthetic.test.ts:117`, `packages/wallet-tracking/test/portfolio-privacy.synthetic.test.ts:120`, `packages/wallet-tracking/test/portfolio-privacy.synthetic.test.ts:129`, `packages/wallet-tracking/test/portfolio-privacy.synthetic.test.ts:130`, `packages/wallet-tracking/test/portfolio.synthetic.test.ts:184`, `packages/wallet-tracking/test/portfolio.synthetic.test.ts:189`, `packages/wallet-tracking/test/portfolio.synthetic.test.ts:202`, `packages/wallet-tracking/test/portfolio.synthetic.test.ts:203`, `packages/webhooks/test/market-alert.synthetic.test.ts:113`, `packages/webhooks/test/market-alert.synthetic.test.ts:115`, `packages/webhooks/test/market-alert.synthetic.test.ts:120`, `packages/webhooks/test/market-alert.synthetic.test.ts:121`, `packages/webhooks/test/service.synthetic.test.ts:168`, `packages/webhooks/test/service.synthetic.test.ts:171`, `packages/webhooks/test/service.synthetic.test.ts:176`, `packages/webhooks/test/service.synthetic.test.ts:181`, `packages/webhooks/test/service.synthetic.test.ts:186`, `packages/webhooks/test/service.synthetic.test.ts:187`, `packages/webhooks/test/sources.synthetic.test.ts:165`, `packages/webhooks/test/sources.synthetic.test.ts:166`, `packages/webhooks/test/sources.synthetic.test.ts:171`, `packages/webhooks/test/sources.synthetic.test.ts:172`, `packages/webhooks/test/transport.synthetic.test.ts:130`, `packages/webhooks/test/transport.synthetic.test.ts:133`, `packages/webhooks/test/transport.synthetic.test.ts:138`, `packages/webhooks/test/transport.synthetic.test.ts:139`, `scripts/ci-optional.mjs:30`, `scripts/cli-check.mjs:39`, `scripts/dev-server.synthetic.test.mjs:403`, `scripts/dev-server.synthetic.test.mjs:90`, `scripts/dev-server.synthetic.test.mjs:91`, `scripts/dev-server.synthetic.test.mjs:93`, `scripts/dev-server.synthetic.test.mjs:94`, `scripts/flaky.mjs:311`, `scripts/oracle-diff-f1.mjs:42`, `scripts/oracle-diff-f2-dbc.mjs:53`, `scripts/oracle-diff-f2.mjs:45`, `scripts/oracle-diff-f3-outcomes.mjs:70`, `scripts/oracle-diff-f3.mjs:88`, `scripts/oracle-diff-f4.mjs:35`, `scripts/oracle-diff-f5-period.mjs:74`, `scripts/oracle-diff-f5.mjs:11`, `scripts/oracle-diff-round4.mjs:58`, `scripts/oracle-diff-round4.mjs:66`, `scripts/retention-purge.synthetic.mjs:10` |
+| `BARK_GATE_MUTATIONS` | `scripts/gate-mutations.mjs:224` |
+| `BARK_LOCALNET` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/frontier-localnet/src/harness.localnet.ts:45`, `packages/frontier-settlement/src/destination.localnet.ts:21`, `packages/frontier-settlement/test/destination.synthetic.test.ts:10`, `packages/frontier-settlement/test/destination.synthetic.test.ts:11`, `packages/frontier-settlement/test/destination.synthetic.test.ts:18`, `packages/frontier-settlement/test/destination.synthetic.test.ts:19`, `scripts/ci-optional.mjs:30` |
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:139`, `packages/telemetry/test/observability.synthetic.test.ts:184`, `packages/telemetry/test/observability.synthetic.test.ts:186`, `packages/telemetry/test/observability.synthetic.test.ts:192`, `packages/telemetry/test/observability.synthetic.test.ts:193` |
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
-| `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:15`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
-| `BARK_MAINNET_READ` | `scripts/capture-tx.mjs:22`, `scripts/program-drift.mjs:346` |
-| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1001`, `packages/integration/test/openapi-contract.synthetic.test.ts:1002`, `packages/integration/test/openapi-contract.synthetic.test.ts:342`, `packages/integration/test/openapi-contract.synthetic.test.ts:343`, `packages/integration/test/openapi-contract.synthetic.test.ts:347`, `packages/integration/test/openapi-contract.synthetic.test.ts:348`, `packages/integration/test/openapi-contract.synthetic.test.ts:979`, `packages/integration/test/openapi-contract.synthetic.test.ts:980`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:65`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:66`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/server/src/server.ts:262`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
+| `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:14`, `scripts/frontier-curve-contract.synthetic.mjs:23` |
+| `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/program-drift.mjs:346` |
+| `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1149`, `packages/integration/test/openapi-contract.synthetic.test.ts:1150`, `packages/integration/test/openapi-contract.synthetic.test.ts:1173`, `packages/integration/test/openapi-contract.synthetic.test.ts:1174`, `packages/integration/test/openapi-contract.synthetic.test.ts:371`, `packages/integration/test/openapi-contract.synthetic.test.ts:372`, `packages/integration/test/openapi-contract.synthetic.test.ts:376`, `packages/integration/test/openapi-contract.synthetic.test.ts:377`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:293`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:128` |
 | `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:129` |
 | `BARK_PRODUCT_ANALYTICS_WALLET_SALT` | `packages/telemetry/src/product-analytics.ts:51`, `packages/telemetry/test/product-analytics.synthetic.test.ts:122`, `packages/telemetry/test/product-analytics.synthetic.test.ts:129`, `packages/telemetry/test/product-analytics.synthetic.test.ts:130` |
+| `BARK_REFRESH_API_DOC_EXAMPLES` | `packages/integration/test/fixtures/api-docs-contract.synthetic.ts:101` |
 | `BARK_RPC_ALLOW_CONFIRMED` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:260`, `packages/projection/test/rpc-source.synthetic.test.ts:105` |
 | `BARK_RPC_ALLOW_MAINNET` | `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/projection/src/sources/rpc.ts:32` |
-| `BARK_RPC_URL` | `packages/cli/test/backup-cmd.synthetic.test.ts:24`, `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/fetcher-rpc.mjs:14`, `scripts/program-drift.mjs:146`, `scripts/record-rpc.mjs:189` |
+| `BARK_RPC_URL` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/test/backup-cmd.synthetic.test.ts:24`, `packages/cli/test/project-cmd.synthetic.test.ts:22`, `packages/cli/test/replay-cmd.synthetic.test.ts:26`, `packages/projection/src/sources/rpc.ts:21`, `packages/projection/test/rpc-record.synthetic.test.ts:127`, `packages/projection/test/rpc-record.synthetic.test.ts:31`, `packages/projection/test/rpc-record.synthetic.test.ts:58`, `packages/projection/test/rpc-record.synthetic.test.ts:93`, `packages/projection/test/rpc-source.synthetic.test.ts:104`, `packages/rpc/test/fetcher-config.test.ts:17`, `scripts/capture-tx.mjs:27`, `scripts/ci-optional.mjs:16`, `scripts/fetcher-rpc.mjs:14`, `scripts/program-drift.mjs:146`, `scripts/record-rpc.mjs:189` |
 | `BARK_SOAK` | `packages/runner/test/ingest-soak.synthetic.test.ts:9` |
 | `BARK_SOAK_ENFORCE` | `packages/runner/test/ingest-soak.synthetic.test.ts:10` |
 | `BARK_SYNTHETIC_BASE_URL` | `scripts/synthetic-check.mjs:194` |
 | `BARK_SYNTHETIC_CHECK` | `scripts/synthetic-check.mjs:186` |
-| `BARK_VALIDATOR_BIN` | `packages/frontier-localnet/src/selection.ts:6` |
-| `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:147`, `packages/wallet-tracking/src/store.ts:25` |
+| `BARK_VALIDATOR_BIN` | `packages/cli/src/operator-doctor.ts:391`, `packages/frontier-localnet/src/selection.ts:6` |
+| `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:150`, `packages/wallet-tracking/src/store.ts:27` |
 | `E2E_RPC_URL` | `scripts/e2e.mjs:381` |
-| `GITHUB_ACTIONS` | `scripts/unverified.mjs:134` |
-| `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:211`, `scripts/openapi.mjs:212` |
+| `GITHUB_ACTIONS` | `scripts/check-commit-scope.mjs:502`, `scripts/unverified.mjs:134` |
+| `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:218`, `scripts/openapi.mjs:219` |
 | `GITHUB_STEP_SUMMARY` | `scripts/unverified.mjs:138`, `scripts/unverified.mjs:140`, `scripts/validator.mjs:61`, `scripts/validator.mjs:70` |
-| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
+| `GIT_ALLOW_PROTOCOL` | `scripts/gen-api-changelog.mjs:272` |
+| `GIT_NO_LAZY_FETCH` | `scripts/gen-api-changelog.mjs:272` |
+| `GIT_OPTIONAL_LOCKS` | `scripts/frontier-status.mjs:50`, `scripts/gen-api-changelog.mjs:272`, `scripts/handoff-index.mjs:18`, `scripts/register-self-row.mjs:8` |
 | `HOME` | `packages/frontier-gates/src/keys.ts:18` |
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
-| `NODE_TEST_CONTEXT` | `packages/compliance/src/recon.ts:29`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43` |
-| `PATH` | `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-localnet/src/harness.localnet.ts:148`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/verify-chain.mjs:26` |
+| `NODE_OPTIONS` | `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:28` |
+| `NODE_TEST_CONTEXT` | `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:43`, `scripts/flaky.mjs:300`, `scripts/flaky.synthetic.test.mjs:27` |
+| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:108`, `packages/eval/test/tree-hygiene.synthetic.test.ts:73`, `packages/frontier-gates/src/keys.ts:18`, `packages/frontier-gates/test/guards.test.ts:18`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/gate-mutations.mjs:100`, `scripts/gate-mutations.mjs:42`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/main.ts:72` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
 | `USER` | `packages/cli/src/commands/label.ts:20` |
@@ -541,6 +612,8 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `appendFileSync(out)` |
 | [packages/cli/src/commands/page.ts](../../packages/cli/src/commands/page.ts) | `writeFileSync(htmlPath)`, `writeFileSync(outPath)` |
 | [packages/cli/src/commands/pnlcard.ts](../../packages/cli/src/commands/pnlcard.ts) | `writeFileSync(out)` |
+| [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
+| [packages/cli/src/operator-status.ts](../../packages/cli/src/operator-status.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
 | [packages/cli/src/replay-journal.ts](../../packages/cli/src/replay-journal.ts) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK &#124; constants.O_NOFOLLOW)` |
 | [packages/cli/src/replay.ts](../../packages/cli/src/replay.ts) | `fsyncSync(dirfd)`, `fsyncSync(fd)`, `mkdtempSync(join(parent, "bark-replay-"))`, `openSync(directory, flags: "r")`, `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, join(directory, name))`, `writeFileSync(fd)` |
 | [packages/execution/src/order-store.ts](../../packages/execution/src/order-store.ts) | `mkdirSync(dirname(this.path))`, `renameSync(temporary, this.path)`, `writeFileSync(temporary)` |
@@ -568,8 +641,9 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/benchmark-dryrun.mjs](../../scripts/benchmark-dryrun.mjs) | `mkdtempSync(joinPath(tmpdir(), "bark-dryrun-"))`, `writeFileSync(labelsPath)`, `writeFileSync(storePath)` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `writeFileSync(goldenPath)`, `writeFileSync(join(ROOT, "docs/calibration-synthetic.md"))` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `link(staged, out)`, `mkdtemp(join(dirname(resolve(out)), ".bark-capture-"))`, `rm(staging)`, `writeFile(staged)` |
+| [scripts/check-all.mjs](../../scripts/check-all.mjs) | `mkdirSync(directory)`, `mkdtempSync(join(directory, ".gate-summary-"))`, `renameSync(file, destination)`, `rmSync(destination)`, `rmSync(temporary)`, `writeFileSync(file)` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `writeFileSync(join(ROOT, "docs/claims.md"))` |
-| [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `mkdirSync(DIR)`, `mkdirSync(markerless)`, `mkdirSync(replayScratch)`, `mkdtempSync(join(tmpdir(), "bark-cli-check-"))`, `writeFileSync(join(markerless, "dataset.synthetic.json"))`, `writeFileSync(path)`, `writeFileSync(snapshotPath + ".raw")`, `writeFileSync(snapshotPath)` |
+| [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `mkdirSync(DIR)`, `mkdirSync(markerless)`, `mkdirSync(operatorRepo)`, `mkdirSync(replayScratch)`, `mkdtempSync(join(tmpdir(), "bark-cli-check-"))`, `writeFileSync(join(markerless, "dataset.synthetic.json"))`, `writeFileSync(path)`, `writeFileSync(snapshotPath + ".raw")`, `writeFileSync(snapshotPath)` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `writeFileSync(targetPath)` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `writeFileSync(TARGET)` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `writeFileSync(join(root, path))` |
@@ -584,7 +658,13 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/frontier/devnet-meteora.mjs](../../scripts/frontier/devnet-meteora.mjs) | `mkdtempSync(join(tmpdir(), "bark-devnet-idls-"))`, `rmSync(directory)` |
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `mkdtempSync(join(tmpdir(), "bark-f9-validator-"))`, `rmSync(dir)`, `writeFileSync(funding)` |
 | [scripts/frontier/meteora-probe.mjs](../../scripts/frontier/meteora-probe.mjs) | `mkdirSync(output)`, `mkdtempSync(join(output, ".meteora-"))`, `renameSync(join(staging, "report"), destination)`, `rmSync(staging)`, `writeFileSync(join(staging, "report"))` |
+| [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `link(tmp, framePath(dir, seq))`, `open(tmp, flags: "wx")`, `unlink(tmp)` |
+| [scripts/gate-mutations-early.mjs](../../scripts/gate-mutations-early.mjs) | `appendFileSync(join(root, "packages/frontier/dist/src/decisions.json"))`, `appendFileSync(join(root, file))`, `appendFileSync(join(root, path))`, `mkdirSync(dirname(target))`, `writeFileSync(target)` |
+| [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs) | `appendFileSync(join(root, path))`, `writeFileSync(file)` |
+| [scripts/gate-mutations-middle.mjs](../../scripts/gate-mutations-middle.mjs) | `appendFileSync(join(root, "packages/auth/package.json"))`, `appendFileSync(join(root, path))`, `writeFileSync(full)`, `writeFileSync(join(root, path))` |
+| [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs) | `copyFileSync(src, target)`, `cpSync(src, join(root, path))`, `mkdirSync(dirname(target))`, `mkdirSync(home)`, `mkdirSync(root)`, `mkdtempSync(join(tmpdir(), "bark-gate-mutation.synthetic."))`, `rmSync(temp)`, `writeFileSync("docs/gates.md")`, `writeFileSync(join(root, ".git"))` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `writeFileSync(clientPath)` |
+| [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `writeFileSync(target)` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `writeFileSync(path)` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `writeFileSync(readmePath)`, `writeFileSync(target)` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `appendFileSync(file)` |
@@ -593,6 +673,8 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/matrix-offline.mjs](../../scripts/matrix-offline.mjs) | `writeFileSync(jsonOut)` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `writeFileSync(artifacts[0][0])` |
 | [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs) | `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)` |
+| [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs) | `writeFileSync(path)` |
+| [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `writeFileSync(path)` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `mkdirSync(new URL("../dist/", import.meta.url))`, `writeFileSync(REPORT_URL)` |
 | [scripts/project-docs.mjs](../../scripts/project-docs.mjs) | `writeFileSync(path)` |
 | [scripts/r3-audit-status.mjs](../../scripts/r3-audit-status.mjs) | `writeFileSync(target)` |
@@ -615,6 +697,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/serve.mjs](../../scripts/serve.mjs) | `mkdirSync(dataDir)` |
 | [scripts/sources-check.mjs](../../scripts/sources-check.mjs) | `writeFileSync(join(ROOT, MAP))` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `writeFileSync(join(root, path))` |
+| [scripts/test-todos.mjs](../../scripts/test-todos.mjs) | `writeFileSync(join(root, TARGET))` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `appendFileSync(process.env.GITHUB_STEP_SUMMARY)` |
 | [scripts/validator.mjs](../../scripts/validator.mjs) | `appendFileSync(process.env.GITHUB_STEP_SUMMARY)` |
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `writeFileSync(join(ROOT, "docs/evidence/write-path-latest.json"))` |
@@ -636,6 +719,8 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `.bark-lag.jsonl` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `.bark-watch.json` |
 | [packages/cli/src/commands/page.ts](../../packages/cli/src/commands/page.ts) | `.bark-data/events.jsonl` |
+| [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `.bark-data`, `data`, `package-lock.json`, `package.json` |
+| [packages/cli/src/operator-status.ts](../../packages/cli/src/operator-status.ts) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `docs/audit/OPEN.md`, `docs/audit/R3-FINDINGS.json`, `docs/frontier/STATUS.md`, `docs/frontier/gates.json`, `docs/handoff/INDEX.md` |
 | [packages/cli/src/project-cmd.ts](../../packages/cli/src/project-cmd.ts) | `../../../../config/programs.json`, `events.synthetic.json` |
 | [packages/cli/src/replay-journal.ts](../../packages/cli/src/replay-journal.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json`, `.synthetic.jsonl` |
 | [packages/cli/src/replay-models.ts](../../packages/cli/src/replay-models.ts) | `config`, `pipeline-state.bin` |
@@ -657,6 +742,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/harness/src/runner.ts](../../packages/harness/src/runner.ts) | `.synthetic.json` |
 | [packages/harness/src/seed-read.ts](../../packages/harness/src/seed-read.ts) | `ledger.synthetic.jsonl` |
 | [packages/harness/src/seed.ts](../../packages/harness/src/seed.ts) | `dataset.synthetic.json` |
+| [packages/i18n/src/catalogues.ts](../../packages/i18n/src/catalogues.ts) | `../locales/en.json`, `../locales/sv.json` |
 | [packages/integration/src/scenario.ts](../../packages/integration/src/scenario.ts) | `events.jsonl`, `labels.jsonl` |
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `../../../../config/ledger.json` |
 | [packages/ledger/test-kit/index.ts](../../packages/ledger/test-kit/index.ts) | `claims-ledger.md` |
@@ -677,19 +763,23 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs) | `docs/blockers.json`, `docs/unverified.json` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `docs/calibration-golden.json`, `docs/calibration-synthetic.md` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `.recorded.json`, `data` |
+| [scripts/check-all.mjs](../../scripts/check-all.mjs) | `gate-summary.json`, `gate-summary.synthetic.json`, `report.json` |
 | [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `README.md`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/commit-scope.json`, `docs/audit/findings.json`, `docs/audit/protected-changes.md`, `docs/audit/protected-regions.json`, `docs/claims.md`, `docs/commands.md`, `docs/dev-dependencies.md`, `docs/frontier-todos.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/GATES.md`, `docs/frontier/STATUS.md`, `docs/handoff/INDEX.md`, `docs/licences.md`, `docs/lifecycle.md`, `docs/package-index.md`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/sbom.md`, `docs/serve-flags.md`, `docs/state-of-the-project.md`, `docs/verification.md` |
 | [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs) | `package.json` |
 | [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `docs/audit/findings.json`, `docs/audit/protected-changes.md`, `docs/audit/protected-regions.json` |
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `../docs/fixtures/recorded-tx.v2.schema.json`, `.recorded.json`, `manifest.recorded.json`, `recorded-tx.v2.schema.json` |
+| [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `.recorded.json` |
+| [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `dist/gate-summary.json`, `dist/perf-budgets-report.synthetic.json`, `dist/program-drift.json`, `dist/sbom.cdx.json`, `docs/audit/OPEN.md`, `docs/frontier/STATUS.md` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `docs/claims.json`, `docs/claims.md` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `absent.jsonl`, `assets.json`, `bad-risks.json`, `basis.jsonl`, `cache.json`, `card.svg`, `config`, `curve-fixture.json`, `dataset.jsonl`, `dataset.synthetic.json`, `demo.html`, `dex-pairs.json`, `docs/commands.json`, `events.synthetic.jsonl`, `fills.synthetic.jsonl`, `holders-fixture.json`, `holders.json`, `labels.jsonl`, `lag.jsonl`, `launch.json`, `liq-empty-state.json`, `liq-empty.synthetic.json`, `liq-high.synthetic.json`, `liq-low.synthetic.json`, `liq-state.json`, `moderation.synthetic.jsonl`, `no-believe.json`, `no-fills.jsonl`, `no-posts.jsonl`, `no-record.json`, `packages/cli/test/fixtures/believe-record.json`, `packages/venues/test/fixtures/moonshot-curve.json`, `packages/venues/test/fixtures/raydium-launchlab-pool.json`, `page.html`, `posts.jsonl`, `project-events.synthetic.json`, `quotes.json`, `replay.synthetic.jsonl`, `risks.json`, `rules.json` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `.schema.json`, `common.schema.json`, `docs/commands.json`, `docs/commands.md` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `docs/compliance-hook-sites.md`, `docs/openapi.json` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `README.md`, `docs/architecture.md`, `docs/claims.json`, `docs/e2e-golden.json`, `docs/research/bark-map.md`, `docs/state-of-the-project.md`, `docs/surfaces.json`, `package.json` |
-| [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs) | `docs/dev-dependencies.md` |
+| [scripts/dependency-check.mjs](../../scripts/dependency-check.mjs) | `docs/dev-dependencies.md`, `docs/frontier/DEPENDENCIES.md` |
 | [scripts/e2e.mjs](../../scripts/e2e.mjs) | `docs/e2e-golden.json`, `events.jsonl`, `events.synthetic.json`, `packages/projection/test/fixtures/pipeline-replay.synthetic.json` |
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `config/eval-protocol.json`, `data/eval/split-ids.json`, `docs/eval/holdout-latest.json` |
 | [scripts/findings-refs-check.mjs](../../scripts/findings-refs-check.mjs) | `docs`, `docs/research/bark-map.md` |
+| [scripts/flaky.mjs](../../scripts/flaky.mjs) | `package.json` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `../config/forbidden-source-allowlist.json` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `ASSUMPTIONS.md`, `GATES.md`, `assumptions.json`, `decisions.json`, `fees-and-consent.md`, `gates.json`, `owner/decisions.json` |
 | [scripts/frontier-reconcile-kit.synthetic.mjs](../../scripts/frontier-reconcile-kit.synthetic.mjs) | `../docs/frontier/F4-QUALIFICATION.json` |
@@ -702,8 +792,15 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/frontier/localnet-wallet.mjs](../../scripts/frontier/localnet-wallet.mjs) | `funding.synthetic.json`, `genesis.bin` |
 | [scripts/frontier/meteora-diff.mjs](../../scripts/frontier/meteora-diff.mjs) | `docs` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `bn.js-5.2.2.tgz`, `package/package.json` |
+| [scripts/gate-mutations-early.mjs](../../scripts/gate-mutations-early.mjs) | `docs/audit/commit-scope.json`, `docs/claims.json`, `docs/compliance-hook-sites.md`, `docs/frontier/assumptions.json`, `docs/frontier/recon-fences.md`, `docs/perf-budgets.json`, `fixtures/recorded/devnet/gate-mutation.synthetic.json`, `gate-mutation.synthetic.json`, `package-lock.json`, `package.json`, `packages/frontier/dist/src/decisions.json`, `packages/solana/package.json` |
+| [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs) | `data/eval/split-ids.json`, `docs/api-changelog.md`, `docs/api-reference.md`, `docs/blockers.json`, `docs/calibration-golden.json`, `docs/commands.md`, `docs/e2e-golden.json`, `docs/gate-mutation.synthetic.md`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/serve-flags.json`, `docs/unverified.json`, `docs/verification.md` |
+| [scripts/gate-mutations-middle.mjs](../../scripts/gate-mutations-middle.mjs) | `README.md`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/R3-OPEN.md`, `docs/audit/regressions.json`, `docs/frontier/STATUS.md`, `docs/handoff/INDEX.md`, `docs/package-index.md`, `docs/state-of-the-project.md`, `packages/alerts/sql/0003_delivery_log.sql`, `packages/auth/package.json`, `packages/solana/README.md` |
+| [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs) | `docs/gates.md`, `docs/verification.json` |
+| [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `docs/api-changelog.md`, `docs/openapi.json` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `docs/openapi.json` |
-| [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md` |
+| [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `docs/api-reference.md`, `docs/openapi.json`, `packages/integration/test/fixtures/api-docs-examples.synthetic.json` |
+| [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `INDEX.md`, `PR-ROUND3.md`, `VERIFY-24-29.md`, `WAVE3-REVIEW-CHECKLIST.md`, `WAVE3-STATUS.md`, `WAVE4-REVIEW-CHECKLIST.md`, `WAVE4-STATUS.md`, `wave3-53-verify-ingest-read-paths.md`, `wave3-79-wave3-consolidation.md`, `wave4-131-wave4-consolidation.md` |
+| [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `packages/i18n/locales/en.json`, `packages/i18n/locales/sv.json` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `README.md`, `docs/audit/protected-regions.json`, `docs/claims.json`, `docs/frontier-todos.md`, `docs/package-index.md`, `package.json` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `labels.jsonl` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `labels.jsonl` |
@@ -717,6 +814,13 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/migrations-check.mjs](../../scripts/migrations-check.mjs) | `_lowercase_slug.sql`, `packages/alerts/sql/0001_liquidity_state.sql`, `packages/alerts/sql/0002_engine_state.sql`, `packages/alerts/sql/0003_delivery_log.sql`, `packages/community/sql/0001_community_journal.sql`, `packages/community/sql/0002_preferences.sql`, `packages/community/sql/0003_social_domain.sql`, `packages/community/sql/0004_social_moderation.sql`, `packages/community/sql/0005_social_consent.sql`, `packages/evidence/sql/0001_evidence_snapshot.sql`, `packages/ledger/sql/0001_ledger_records.sql`, `packages/lifecycle/sql/0001_lifecycle_log.sql`, `packages/market/sql/0001_listing.sql`, `packages/market/sql/0002_search.sql`, `packages/market/sql/0003_private_watchlists.sql`, `packages/market/sql/0004_legacy_watchlists.sql`, `packages/messaging/sql/0001_messaging_domain.sql`, `packages/messaging/sql/0002_messaging_moderation.sql`, `packages/paper/sql/0001_paper_receipts.sql`, `packages/project/sql/0001_project.sql`, `packages/projection/sql/0001_projection_checkpoints.sql`, `packages/server/sql/0001_launchpad_idempotency.sql`, `packages/support/sql/0001_case_journal.sql` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `docs/api-changelog.md`, `docs/openapi.json`, `docs/surfaces.json`, `packages/api/package.json` |
 | [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs) | `../docs/programs.json`, `docs/frontier/STATUS.md` |
+| [scripts/oracle-diff-f1.mjs](../../scripts/oracle-diff-f1.mjs) | `../docs/oracles/f1-diffs.synthetic.json` |
+| [scripts/oracle-diff-f2.mjs](../../scripts/oracle-diff-f2.mjs) | `../docs/oracles/f2-diffs.synthetic.json` |
+| [scripts/oracle-diff-f3.mjs](../../scripts/oracle-diff-f3.mjs) | `../docs/oracles/f3-diffs.synthetic.json` |
+| [scripts/oracle-diff-f4.mjs](../../scripts/oracle-diff-f4.mjs) | `../docs/oracles/f4-diffs.synthetic.json` |
+| [scripts/oracle-diff-f5.mjs](../../scripts/oracle-diff-f5.mjs) | `../docs/oracles/f5-diffs.synthetic.json` |
+| [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs) | `-diffs.synthetic.json`, `docs/audit/R4-ORACLE-DIFFS.json`, `docs/oracles/round4-diff-index.synthetic.json` |
+| [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `../docs/audit/R4-ORACLE-DIFFS.json` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `docs/audit/protected-regions.json`, `package.json` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `../dist/perf-budgets-report.synthetic.json`, `../docs/perf-budgets.json` |
 | [scripts/plan-check.mjs](../../scripts/plan-check.mjs) | `docs/research/bark-map.md` |
@@ -733,6 +837,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs) | `../packages/support/test/fixtures/retention-policy.synthetic.json`, `../packages/support/test/fixtures/retention-purge.synthetic.json` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `docs/commands.json`, `docs/env.md`, `docs/review/attack-surface.md`, `package.json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `docs/commands.json`, `docs/routes.md`, `docs/serve.md`, `docs/surfaces.json` |
+| [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs) | `.bark-basis.jsonl`, `.bark-data/events.jsonl`, `.bark-data/events.jsonl.decode-failures.jsonl`, `.bark-data/events.jsonl.history-gaps.jsonl`, `.bark-data/events.jsonl.pending.json`, `.bark-demo.html`, `.bark-lag.jsonl`, `.bark-watch.json`, `README.md`, `data/eval/split-ids.json`, `dist/perf-budgets-report.synthetic.json`, `dist/sbom.cdx.json`, `docs/architecture.md`, `docs/audit/OPEN.md`, `docs/audit/R3-OPEN.md`, `docs/audit/findings.json`, `docs/audit/labels-audit-key.jsonl`, `docs/audit/labels-audit-sheet.jsonl`, `docs/calibration-golden.json`, `docs/calibration-synthetic.md`, `docs/claims.md`, `docs/commands.md`, `docs/compliance-hook-sites.md`, `docs/dev-dependencies.md`, `docs/e2e-golden.json`, `docs/eval/holdout-latest.json`, `docs/evidence/write-path-latest.json`, `docs/frontier-todos.md`, `docs/frontier/ASSUMPTIONS.md`, `docs/frontier/GATES.md`, `docs/frontier/STATUS.md`, `docs/frontier/recon-fences.md`, `docs/handoff/INDEX.md`, `docs/licences.md`, `docs/lifecycle.md`, `docs/openapi.json`, `docs/package-index.md`, `docs/page-golden.html`, `docs/page-golden.txt`, `docs/research/bark-map.md`, `docs/review/attack-surface.md`, `docs/routes.md`, `docs/serve-flags.md`, `docs/state-of-the-project.md`, `docs/verification.md`, `labels.jsonl`, `packages/frontier-migration/test/fixtures/localnet/f7-f8.localnet.json` |
 | [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs) | `labels.jsonl` |
 | [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs) | `labels.jsonl` |
 | [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs) | `labels.jsonl` |
@@ -755,6 +860,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/sql-lint.mjs](../../scripts/sql-lint.mjs) | `data` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `.package-lock.json`, `package-lock.json`, `package.json` |
 | [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs) | `package.json` |
+| [scripts/test-todos.mjs](../../scripts/test-todos.mjs) | `.synthetic.json`, `audit/F13-FINDINGS.json`, `audit/R3-FINDINGS.json`, `audit/findings.json`, `docs/frontier/decisions.json`, `docs/test-todos.md`, `frontier-todos.md`, `frontier/compliance.md`, `frontier/decisions.json`, `handoff/wave3-63-notifications.md`, `handoff/wave3-64-search.md`, `handoff/wave4-119-portfolio-read-view.md`, `handoff/wave4-122-onboarding-help-content.md`, `package.json` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `docs/claims.json`, `docs/unverified.json` |
 | [scripts/urls-check.mjs](../../scripts/urls-check.mjs) | `docs`, `docs/research/bark-map.md`, `docs/url-allowlist.json` |
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `docs/evidence/write-path-latest.json` |
@@ -819,6 +925,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `https · api.dexscreener.com` |
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `http · 127.0.0.1:8080`, `https · api.mainnet-beta.solana.com` |
+| [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `https · registry.npmjs.org` |
 | [packages/eval/src/capture.ts](../../packages/eval/src/capture.ts) | `https · dexscreener.com` |
 | [packages/evidence/src/astrasol-contract.ts](../../packages/evidence/src/astrasol-contract.ts) | `https · json-schema.org` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `http · 127.0.0.1` |
@@ -839,6 +946,8 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/venues/src/jupiter.ts](../../packages/venues/src/jupiter.ts) | `https · lite-api.jup.ag` |
 | [packages/venues/src/pumpfun.ts](../../packages/venues/src/pumpfun.ts) | `https · frontend-api.pump.fun` |
 | [packages/venues/src/pyth.ts](../../packages/venues/src/pyth.ts) | `https · hermes.pyth.network` |
+| [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `https · api.devnet.solana.com` |
+| [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `https · api.devnet.solana.com` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `http · 127.0.0.1:8080`, `https · discord.com`, `https · example.com`, `https · rpc.synthetic.invalid` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `https · json-schema.org` |
 | [scripts/dev-server-r2.mjs](../../scripts/dev-server-r2.mjs) | `https · synthetic-partner.invalid` |
@@ -852,6 +961,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [scripts/frontier/r1-devnet-smoke.mjs](../../scripts/frontier/r1-devnet-smoke.mjs) | `http · fixture.invalid`, `https · api.devnet.solana.com` |
 | [scripts/frontier/r2-devnet-smoke.mjs](../../scripts/frontier/r2-devnet-smoke.mjs) | `http · 127.0.0.1` |
 | [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `https · api.devnet.solana.com` |
+| [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs) | `https · gate-mutation-unlisted.invalid` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `https · api.dexscreener.com` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `https · api.dexscreener.com` |
 | [scripts/liquidity-watch.mjs](../../scripts/liquidity-watch.mjs) | `https · api.dexscreener.com` |
@@ -885,7 +995,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `fetch(url)` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `fetch((constructed or configured))` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `fetchImpl((constructed or configured))` |
-| [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `fetch((constructed or configured))` |
+| [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(port, bind: 127.0.0.1)` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
@@ -941,6 +1051,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | --- | --- |
 | [packages/alerts/src/delivery.ts](../../packages/alerts/src/delivery.ts) | `JSON.stringify` |
 | [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
+| [packages/alerts/src/market-alerts.ts](../../packages/alerts/src/market-alerts.ts) | `BigInt`, `JSON.stringify` |
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `.text`, `JSON.stringify`, `URL` |
 | [packages/alerts/src/telegram-commands.ts](../../packages/alerts/src/telegram-commands.ts) | `BigInt`, `parseTelegramCommand` |
 | [packages/api-client/src/amount.ts](../../packages/api-client/src/amount.ts) | `BigInt`, `parseBaseUnits` |
@@ -984,14 +1095,21 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/holders-data.ts](../../packages/cli/src/holders-data.ts) | `parseHolderSupply`, `parseLargestHolderRows` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `.json`, `JSON.stringify`, `parseHealth`, `parseLagSeries` |
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `BigInt`, `JSON.stringify`, `parseArgs` |
+| [packages/cli/src/operator-cmd.ts](../../packages/cli/src/operator-cmd.ts) | `JSON.stringify` |
+| [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `.decode`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `TextDecoder` |
+| [packages/cli/src/operator-status.ts](../../packages/cli/src/operator-status.ts) | `.decode`, `Buffer.alloc`, `JSON.parse`, `TextDecoder` |
 | [packages/cli/src/project-cmd.ts](../../packages/cli/src/project-cmd.ts) | `BigInt`, `JSON.parse`, `URL`, `json` |
 | [packages/cli/src/read-cmd.ts](../../packages/cli/src/read-cmd.ts) | `JSON.stringify`, `parse` |
 | [packages/cli/src/replay-cmd.ts](../../packages/cli/src/replay-cmd.ts) | `parse` |
 | [packages/cli/src/replay-journal.ts](../../packages/cli/src/replay-journal.ts) | `.decode`, `BigInt`, `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `json`, `scanReplayJournal`, `text` |
 | [packages/cli/src/replay-models.ts](../../packages/cli/src/replay-models.ts) | `Buffer.from`, `JSON.stringify`, `text` |
 | [packages/cli/src/replay.ts](../../packages/cli/src/replay.ts) | `.decode`, `BigInt`, `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL` |
+| [packages/community/src/abuse.ts](../../packages/community/src/abuse.ts) | `JSON.stringify`, `URL`, `parseAbusePolicy`, `validateAbuseAssessment`, `validateAbuseEvidence` |
 | [packages/community/src/announcement-scheduler.ts](../../packages/community/src/announcement-scheduler.ts) | `JSON.stringify` |
 | [packages/community/src/creator-content.ts](../../packages/community/src/creator-content.ts) | `JSON.parse`, `JSON.stringify`, `URL`, `parseCreatorContentPolicy`, `parseMediaRecord`, `validate` |
+| [packages/community/src/creator-rankings.ts](../../packages/community/src/creator-rankings.ts) | `BigInt`, `JSON.stringify` |
+| [packages/community/src/help-content.ts](../../packages/community/src/help-content.ts) | `validateEdit`, `validateHelpMarkdown`, `validateHelpTitle`, `validatePassiveText`, `validateSlug`, `validateVersion` |
+| [packages/community/src/help-seeds.ts](../../packages/community/src/help-seeds.ts) | `.decode`, `TextDecoder`, `URL`, `parseEnglishHelpSeed` |
 | [packages/community/src/moderation-rules.ts](../../packages/community/src/moderation-rules.ts) | `validateDecision`, `validateReversal` |
 | [packages/community/src/moderation-workspace.ts](../../packages/community/src/moderation-workspace.ts) | `JSON.stringify`, `validateEvent`, `validateHash` |
 | [packages/community/src/moderation.ts](../../packages/community/src/moderation.ts) | `URL`, `validateAction`, `validatePost` |
@@ -1065,6 +1183,9 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/harness/src/service-actions.ts](../../packages/harness/src/service-actions.ts) | `JSON.stringify` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `.json`, `BigInt`, `JSON.stringify` |
 | [packages/harness/src/synthetic-json.ts](../../packages/harness/src/synthetic-json.ts) | `.decode`, `JSON.parse`, `TextDecoder` |
+| [packages/i18n/src/catalogues.ts](../../packages/i18n/src/catalogues.ts) | `validateCatalogues` |
+| [packages/i18n/src/format.ts](../../packages/i18n/src/format.ts) | `BigInt` |
+| [packages/i18n/src/message.ts](../../packages/i18n/src/message.ts) | `JSON.stringify`, `parse` |
 | [packages/indexer/src/indexer.ts](../../packages/indexer/src/indexer.ts) | `.decode` |
 | [packages/labels/src/labels.ts](../../packages/labels/src/labels.ts) | `validateLabel` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `JSON.parse`, `JSON.stringify` |
@@ -1087,6 +1208,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/market-intel/src/lookalike.ts](../../packages/market-intel/src/lookalike.ts) | `normalizeTokenText` |
 | [packages/market-intel/src/quote-assets.ts](../../packages/market-intel/src/quote-assets.ts) | `parsePoolName` |
 | [packages/market-intel/src/sentiment-ingest.ts](../../packages/market-intel/src/sentiment-ingest.ts) | `JSON.parse`, `parseSentimentPosts` |
+| [packages/market/src/alert-observations.ts](../../packages/market/src/alert-observations.ts) | `BigInt`, `JSON.stringify`, `validateAlertRead` |
 | [packages/market/src/candle-projection.ts](../../packages/market/src/candle-projection.ts) | `JSON.stringify` |
 | [packages/market/src/candles.ts](../../packages/market/src/candles.ts) | `BigInt`, `text` |
 | [packages/market/src/listing-workflow.ts](../../packages/market/src/listing-workflow.ts) | `JSON.stringify`, `validateAt`, `validateDecision`, `validateRequestInput`, `validateRevision` |
@@ -1123,7 +1245,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/pumpfun/src/curve.ts](../../packages/pumpfun/src/curve.ts) | `BigInt` |
 | [packages/pumpfun/src/decode-transaction.ts](../../packages/pumpfun/src/decode-transaction.ts) | `Buffer.from`, `decodePumpfunTransaction`, `decodePumpfunTransactionDetailed` |
 | [packages/pumpfun/src/derive.ts](../../packages/pumpfun/src/derive.ts) | `TextEncoder` |
-| [packages/pumpfun/src/events.ts](../../packages/pumpfun/src/events.ts) | `.decode`, `TextDecoder`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePumpEvent`, `decodeTradeEvent` |
+| [packages/pumpfun/src/events.ts](../../packages/pumpfun/src/events.ts) | `.decode`, `TextDecoder`, `decode`, `decodeCompleteEvent`, `decodeCreateEvent`, `decodePumpEvent`, `decodeTradeEvent` |
 | [packages/pumpfun/src/launch.ts](../../packages/pumpfun/src/launch.ts) | `validateLaunchParams` |
 | [packages/pumpfun/src/parse.ts](../../packages/pumpfun/src/parse.ts) | `Buffer.from`, `Number.parseInt`, `decodeBase64`, `parsePumpLogs`, `parsePumpTransaction` |
 | [packages/pumpfun/src/programs.ts](../../packages/pumpfun/src/programs.ts) | `Number.parseInt` |
@@ -1131,7 +1253,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/pumpfun/src/v3.ts](../../packages/pumpfun/src/v3.ts) | `BigInt`, `decodeFeeConfig`, `decodeV3Instruction` |
 | [packages/pumpfun/src/watch.ts](../../packages/pumpfun/src/watch.ts) | `Buffer.from` |
 | [packages/pumpswap/src/decode-transaction.ts](../../packages/pumpswap/src/decode-transaction.ts) | `Buffer.from`, `decodePumpswapTransaction` |
-| [packages/pumpswap/src/events.ts](../../packages/pumpswap/src/events.ts) | `.decode`, `TextDecoder`, `decodeBuyEvent`, `decodeCreatePoolEvent`, `decodeSellEvent`, `decodeSwapEvent` |
+| [packages/pumpswap/src/events.ts](../../packages/pumpswap/src/events.ts) | `.decode`, `TextDecoder`, `decode`, `decodeBuyEvent`, `decodeCreatePoolEvent`, `decodeSellEvent`, `decodeSwapEvent` |
 | [packages/pumpswap/src/markers.ts](../../packages/pumpswap/src/markers.ts) | `Buffer.from`, `decodePumpswapMarkers` |
 | [packages/pumpswap/src/math.ts](../../packages/pumpswap/src/math.ts) | `BigInt` |
 | [packages/pumpswap/src/parse.ts](../../packages/pumpswap/src/parse.ts) | `Buffer.from`, `decodeBase64`, `parseAmmTransaction` |
@@ -1223,6 +1345,8 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/raydium-cpmm.ts](../../packages/venues/src/raydium-cpmm.ts) | `BigInt`, `decodeRaydiumCpmmPool` |
 | [packages/venues/src/raydium-launchlab.ts](../../packages/venues/src/raydium-launchlab.ts) | `BigInt`, `decodeRaydiumLaunchPool` |
 | [packages/venues/src/raydium-migration-events.ts](../../packages/venues/src/raydium-migration-events.ts) | `Buffer.from`, `decodeCpmmPoolInitialization`, `decodeLaunchLabMigration` |
+| [packages/wallet-tracking/src/portfolio-candles.ts](../../packages/wallet-tracking/src/portfolio-candles.ts) | `BigInt` |
+| [packages/wallet-tracking/src/portfolio.ts](../../packages/wallet-tracking/src/portfolio.ts) | `BigInt` |
 | [packages/wallet-tracking/src/store.ts](../../packages/wallet-tracking/src/store.ts) | `Buffer.from`, `JSON.stringify`, `parseWalletTrackingFlag` |
 | [packages/wallet/src/standard.ts](../../packages/wallet/src/standard.ts) | `validateWallet` |
 | [packages/webhooks/src/service.ts](../../packages/webhooks/src/service.ts) | `JSON.stringify` |
@@ -1240,16 +1364,20 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/blockers-check.mjs](../../scripts/blockers-check.mjs) | `JSON.parse` |
 | [scripts/calibration.mjs](../../scripts/calibration.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/capture-tx.mjs](../../scripts/capture-tx.mjs) | `.json`, `Buffer.from`, `JSON.stringify`, `URL`, `parseArgs` |
-| [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `parseCommitRecords` |
+| [scripts/check-all.mjs](../../scripts/check-all.mjs) | `JSON.stringify` |
+| [scripts/check-commit-scope.mjs](../../scripts/check-commit-scope.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `parseCommitRecords`, `parseCommitScopeAreas` |
 | [scripts/check-frontier-boundary.mjs](../../scripts/check-frontier-boundary.mjs) | `URL` |
 | [scripts/check-protected.mjs](../../scripts/check-protected.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `normalize`, `parseApprovals` |
 | [scripts/check-recorded-fixtures.mjs](../../scripts/check-recorded-fixtures.mjs) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL`, `parseJson`, `validateClosedSchema`, `validateFile`, `validateRecordedFixture`, `validateRecordedFixturePath` |
+| [scripts/ci-optional.mjs](../../scripts/ci-optional.mjs) | `JSON.stringify` |
+| [scripts/ci-workflow-schema.mjs](../../scripts/ci-workflow-schema.mjs) | `JSON.parse`, `parseWorkflowYaml`, `validateWorkflowSchema` |
 | [scripts/claims.mjs](../../scripts/claims.mjs) | `JSON.parse` |
 | [scripts/cli-check.mjs](../../scripts/cli-check.mjs) | `Buffer.from`, `JSON.parse`, `JSON.stringify`, `normalize` |
 | [scripts/cli-snapshot.synthetic.mjs](../../scripts/cli-snapshot.synthetic.mjs) | `.json`, `JSON.parse`, `URL` |
 | [scripts/commands-doc.mjs](../../scripts/commands-doc.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/compliance-sites.mjs](../../scripts/compliance-sites.mjs) | `JSON.parse`, `scanComplianceSites`, `validateComplianceSites` |
 | [scripts/counts.mjs](../../scripts/counts.mjs) | `JSON.parse`, `json` |
+| [scripts/decoder-contracts.mjs](../../scripts/decoder-contracts.mjs) | `URL` |
 | [scripts/dev-server-r1.mjs](../../scripts/dev-server-r1.mjs) | `BigInt` |
 | [scripts/dev-server-r2.mjs](../../scripts/dev-server-r2.mjs) | `BigInt`, `JSON.stringify` |
 | [scripts/dev-server.mjs](../../scripts/dev-server.mjs) | `JSON.stringify`, `URL` |
@@ -1258,6 +1386,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/eval-holdout.mjs](../../scripts/eval-holdout.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/fetcher-demo.mjs](../../scripts/fetcher-demo.mjs) | `decode` |
 | [scripts/fetcher-rpc.mjs](../../scripts/fetcher-rpc.mjs) | `decode` |
+| [scripts/flaky.mjs](../../scripts/flaky.mjs) | `JSON.parse`, `JSON.stringify`, `parseArgs` |
 | [scripts/forbidden-source-check.mjs](../../scripts/forbidden-source-check.mjs) | `JSON.parse`, `JSON.stringify`, `URL`, `scanSource`, `validateSourceApprovals` |
 | [scripts/frontier-gates.mjs](../../scripts/frontier-gates.mjs) | `JSON.parse`, `json` |
 | [scripts/frontier-ledger-properties.mjs](../../scripts/frontier-ledger-properties.mjs) | `JSON.stringify` |
@@ -1279,9 +1408,16 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/frontier/raydium-parity.mjs](../../scripts/frontier/raydium-parity.mjs) | `.json`, `Buffer.from`, `JSON.stringify` |
 | [scripts/frontier/recorded-candidates.mjs](../../scripts/frontier/recorded-candidates.mjs) | `URL` |
 | [scripts/frontier/sdk-quotes.synthetic.mjs](../../scripts/frontier/sdk-quotes.synthetic.mjs) | `JSON.parse`, `JSON.stringify` |
-| [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `BigInt`, `Buffer.from`, `JSON.stringify`, `encode` |
+| [scripts/frontier/store-durability.synthetic.mjs](../../scripts/frontier/store-durability.synthetic.mjs) | `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `decode`, `encode` |
+| [scripts/gate-mutations-early.mjs](../../scripts/gate-mutations-early.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/gate-mutations-late.mjs](../../scripts/gate-mutations-late.mjs) | `JSON.parse`, `JSON.stringify`, `json` |
+| [scripts/gate-mutations-middle.mjs](../../scripts/gate-mutations-middle.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/gate-mutations.mjs](../../scripts/gate-mutations.mjs) | `JSON.parse`, `JSON.stringify`, `validateCases` |
+| [scripts/gen-api-changelog.mjs](../../scripts/gen-api-changelog.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/gen-api-client.mjs](../../scripts/gen-api-client.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/gen-api-docs.mjs](../../scripts/gen-api-docs.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `text` |
 | [scripts/handoff-index.mjs](../../scripts/handoff-index.mjs) | `parseHistory` |
+| [scripts/i18n-check.mjs](../../scripts/i18n-check.mjs) | `JSON.parse` |
 | [scripts/index.mjs](../../scripts/index.mjs) | `JSON.parse` |
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `JSON.parse`, `JSON.stringify` |
@@ -1297,6 +1433,17 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/openapi-compat.mjs](../../scripts/openapi-compat.mjs) | `JSON.stringify` |
 | [scripts/openapi.mjs](../../scripts/openapi.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/ops-status-metrics.mjs](../../scripts/ops-status-metrics.mjs) | `.decode`, `Buffer.alloc`, `TextDecoder`, `URL`, `parseMaxAge` |
+| [scripts/oracle-diff-f1.mjs](../../scripts/oracle-diff-f1.mjs) | `URL` |
+| [scripts/oracle-diff-f2.mjs](../../scripts/oracle-diff-f2.mjs) | `URL` |
+| [scripts/oracle-diff-f3-outcomes.mjs](../../scripts/oracle-diff-f3-outcomes.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/oracle-diff-f3-retry.mjs](../../scripts/oracle-diff-f3-retry.mjs) | `BigInt` |
+| [scripts/oracle-diff-f3.mjs](../../scripts/oracle-diff-f3.mjs) | `URL` |
+| [scripts/oracle-diff-f4-trace.mjs](../../scripts/oracle-diff-f4-trace.mjs) | `JSON.stringify` |
+| [scripts/oracle-diff-f4.mjs](../../scripts/oracle-diff-f4.mjs) | `URL` |
+| [scripts/oracle-diff-f5-period.mjs](../../scripts/oracle-diff-f5-period.mjs) | `BigInt` |
+| [scripts/oracle-diff-f5.mjs](../../scripts/oracle-diff-f5.mjs) | `URL` |
+| [scripts/oracle-diff-round4.mjs](../../scripts/oracle-diff-round4.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/oracle-diff.mjs](../../scripts/oracle-diff.mjs) | `JSON.stringify`, `URL` |
 | [scripts/package-readmes.mjs](../../scripts/package-readmes.mjs) | `JSON.parse` |
 | [scripts/perf-budgets.mjs](../../scripts/perf-budgets.mjs) | `BigInt`, `JSON.parse`, `JSON.stringify`, `URL`, `text`, `validateBudgets`, `validateMachine`, `validateReport` |
 | [scripts/privacy-data-map.mjs](../../scripts/privacy-data-map.mjs) | `JSON.stringify`, `parseInventory`, `parseRuntimeInventory` |
@@ -1311,6 +1458,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/retention-purge.synthetic.mjs](../../scripts/retention-purge.synthetic.mjs) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [scripts/review-surface.mjs](../../scripts/review-surface.mjs) | `JSON.parse`, `json` |
 | [scripts/routes-doc.mjs](../../scripts/routes-doc.mjs) | `JSON.parse` |
+| [scripts/runner-preflight.mjs](../../scripts/runner-preflight.mjs) | `Buffer.from`, `JSON.stringify`, `parseStatus` |
 | [scripts/sample-launchlab.mjs](../../scripts/sample-launchlab.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
 | [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
 | [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs) | `.json`, `JSON.parse`, `JSON.stringify` |
@@ -1338,11 +1486,12 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `JSON.parse`, `JSON.stringify`, `scan` |
 | [scripts/synthetic-check.mjs](../../scripts/synthetic-check.mjs) | `.decode`, `JSON.parse`, `TextDecoder`, `URL`, `validateBaseUrl` |
 | [scripts/test-reporter-pinned.mjs](../../scripts/test-reporter-pinned.mjs) | `JSON.parse` |
+| [scripts/test-todos.mjs](../../scripts/test-todos.mjs) | `JSON.parse`, `JSON.stringify`, `json`, `scanTodoDeclarations` |
 | [scripts/unverified.mjs](../../scripts/unverified.mjs) | `JSON.parse` |
 | [scripts/urls-check.mjs](../../scripts/urls-check.mjs) | `JSON.parse`, `URL` |
 | [scripts/validator-send.mjs](../../scripts/validator-send.mjs) | `.json`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify` |
 | [scripts/verify-chain.mjs](../../scripts/verify-chain.mjs) | `JSON.stringify` |
-| [scripts/verify-index.mjs](../../scripts/verify-index.mjs) | `JSON.parse`, `JSON.stringify` |
+| [scripts/verify-index.mjs](../../scripts/verify-index.mjs) | `JSON.parse` |
 | [scripts/verify-meteora-idls.mjs](../../scripts/verify-meteora-idls.mjs) | `JSON.parse`, `URL` |
 | [scripts/watchlist.mjs](../../scripts/watchlist.mjs) | `.json` |
 
@@ -1370,6 +1519,7 @@ API wire and schema files:
 - [packages/api/src/views/r2/wire.ts](../../packages/api/src/views/r2/wire.ts)
 - [packages/api/src/wire-candles.ts](../../packages/api/src/wire-candles.ts)
 - [packages/api/src/wire-creator.ts](../../packages/api/src/wire-creator.ts)
+- [packages/api/src/wire-help-content.ts](../../packages/api/src/wire-help-content.ts)
 - [packages/api/src/wire-launchpad.ts](../../packages/api/src/wire-launchpad.ts)
 - [packages/api/src/wire-legacy.ts](../../packages/api/src/wire-legacy.ts)
 - [packages/api/src/wire-listing.ts](../../packages/api/src/wire-listing.ts)
@@ -1378,10 +1528,12 @@ API wire and schema files:
 - [packages/api/src/wire-notify.ts](../../packages/api/src/wire-notify.ts)
 - [packages/api/src/wire-paper-records.ts](../../packages/api/src/wire-paper-records.ts)
 - [packages/api/src/wire-privacy.ts](../../packages/api/src/wire-privacy.ts)
+- [packages/api/src/wire-rankings.ts](../../packages/api/src/wire-rankings.ts)
 - [packages/api/src/wire-schema.ts](../../packages/api/src/wire-schema.ts)
 - [packages/api/src/wire-search.ts](../../packages/api/src/wire-search.ts)
 - [packages/api/src/wire-social.ts](../../packages/api/src/wire-social.ts)
 - [packages/api/src/wire-support.ts](../../packages/api/src/wire-support.ts)
 - [packages/api/src/wire-wallet-tracking.ts](../../packages/api/src/wire-wallet-tracking.ts)
+- [packages/api/src/wire-watchlists.ts](../../packages/api/src/wire-watchlists.ts)
 - [packages/api/src/wire-webhooks.ts](../../packages/api/src/wire-webhooks.ts)
 - [packages/api/src/wire.ts](../../packages/api/src/wire.ts)

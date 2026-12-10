@@ -1,6 +1,7 @@
 import { ByteReader, PublicKey } from "@bark/solana";
 import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
 import type { CurveState } from "./curve.js";
+import { describeUnknownTail, type UnknownTail } from "./layout.js";
 
 /**
  * On-chain account decoders.
@@ -12,8 +13,8 @@ import type { CurveState } from "./curve.js";
  *   Global          - 1088 bytes
  *
  * BR-2026-12-01-015 reports extensions to 206 and 1104 bytes respectively.
- * Decode the known fields and retain unknown trailing bytes; the fixtures
- * assert exact consumption of each known layout.
+ * Decode the historical fields, retain the reported extension fields as opaque
+ * bytes, and fingerprint any unknown trailing bytes. Partial known widths are refused.
  */
 
 export const BONDING_CURVE_V1_LENGTH = 49;
@@ -22,7 +23,7 @@ export const GLOBAL_LENGTH = 1088;
 export const BONDING_CURVE_CURRENT_LENGTH = 206;
 export const GLOBAL_CURRENT_LENGTH = 1104;
 
-export type CurveLayout = "v1" | "v2";
+export type CurveLayout = "v1" | "v2" | "extended-unknown";
 
 export interface BondingCurveAccount extends CurveState {
   address: PublicKey;
@@ -43,9 +44,13 @@ export interface BondingCurveAccount extends CurveState {
   initialVirtualQuoteReserves: bigint;
   postCompleteBaseOut: bigint;
   postCompleteQuoteIn: bigint;
-  /** Unavailable (null) in historical layouts. */
+  /** Unavailable even when extension bytes exist; no interpreted Block-0 facts. */
   createdAtSlot: bigint | null;
   taxExemptCreator: PublicKey | null;
+  /** Opaque copies of the reported extension fields; null if absent. */
+  createdAtSlotRaw: Uint8Array | null;
+  taxExemptCreatorRaw: Uint8Array | null;
+  readonly unknownTail?: UnknownTail;
   /** Unrecognised bytes after the known fields. */
   trailing: Uint8Array;
 }
@@ -122,6 +127,8 @@ export function decodeBondingCurve(
       postCompleteQuoteIn: 0n,
       createdAtSlot: null,
       taxExemptCreator: null,
+      createdAtSlotRaw: null,
+      taxExemptCreatorRaw: null,
       trailing: reader.rest(),
       ...state,
     };
@@ -142,12 +149,15 @@ export function decodeBondingCurve(
   const postCompleteQuoteIn = reader.u64();
 
   const hasExtension = data.length >= BONDING_CURVE_CURRENT_LENGTH;
-  const createdAtSlot = hasExtension ? reader.u64() : null;
-  const taxExemptCreator = hasExtension ? new PublicKey(reader.bytes(32)) : null;
+  // TODO(frontier: F3) No tax applicability, exemption, or fee meaning from the reported offsets.
+  const createdAtSlotRaw = hasExtension ? Uint8Array.from(reader.bytes(8)) : null;
+  const taxExemptCreatorRaw = hasExtension ? Uint8Array.from(reader.bytes(32)) : null;
+  // Buffer.slice can alias caller memory; keep the returned evidence independent.
+  const trailing = reader.rest().map((byte) => byte);
 
   return {
     address: new PublicKey(address),
-    layout: "v2",
+    layout: trailing.length === 0 ? "v2" : "extended-unknown",
     creator,
     quoteMint: isZeroKey(quoteMintBytes) ? null : new PublicKey(quoteMintBytes),
     creatorFeeBps,
@@ -161,10 +171,12 @@ export function decodeBondingCurve(
     initialVirtualQuoteReserves,
     postCompleteBaseOut,
     postCompleteQuoteIn,
-    createdAtSlot,
-    taxExemptCreator,
-    // Buffer.slice can alias caller memory; keep the returned evidence independent.
-    trailing: reader.rest().map((byte) => byte),
+    createdAtSlot: null,
+    taxExemptCreator: null,
+    createdAtSlotRaw,
+    taxExemptCreatorRaw,
+    ...(trailing.length === 0 ? {} : { unknownTail: describeUnknownTail(trailing) }),
+    trailing,
     ...state,
   };
 }
@@ -172,6 +184,7 @@ export function decodeBondingCurve(
 /** Global configuration account, owner = PUMP_PROGRAM_ID. */
 export interface GlobalConfig {
   address: PublicKey;
+  layout: "v1" | "v2" | "extended-unknown";
   authority: PublicKey;
   feeRecipient: PublicKey;
   initialVirtualTokenReserves: bigint;
@@ -201,9 +214,13 @@ export interface GlobalConfig {
   holderRewardClaimAuthority: PublicKey;
   isHolderRewardEnabled: boolean;
   maxCurveDepth: number;
-  /** Unavailable (null) in the historical layout. */
+  /** Unavailable even when extension bytes exist; no interpreted fee facts. */
   minConfigurableCreatorFeeBps: bigint | null;
   block0TaxBps: bigint | null;
+  /** Opaque copies of the reported extension fields; null if absent. */
+  minConfigurableCreatorFeeBpsRaw: Uint8Array | null;
+  block0TaxBpsRaw: Uint8Array | null;
+  readonly unknownTail?: UnknownTail;
   /** Unrecognised bytes after the known fields. */
   trailing: Uint8Array;
 }
@@ -277,11 +294,19 @@ export function decodeGlobalConfig(
   };
 
   const hasExtension = data.length >= GLOBAL_CURRENT_LENGTH;
+  // TODO(frontier: F3) No interpretation of reported tax or fee extension bytes.
+  const minConfigurableCreatorFeeBpsRaw = hasExtension ? Uint8Array.from(reader.bytes(8)) : null;
+  const block0TaxBpsRaw = hasExtension ? Uint8Array.from(reader.bytes(8)) : null;
+  // Buffer.slice can alias caller memory; keep the returned evidence independent.
+  const trailing = reader.rest().map((byte) => byte);
   return {
     ...config,
-    minConfigurableCreatorFeeBps: hasExtension ? reader.u64() : null,
-    block0TaxBps: hasExtension ? reader.u64() : null,
-    // Buffer.slice can alias caller memory; keep the returned evidence independent.
-    trailing: reader.rest().map((byte) => byte),
+    layout: trailing.length > 0 ? "extended-unknown" : hasExtension ? "v2" : "v1",
+    minConfigurableCreatorFeeBps: null,
+    block0TaxBps: null,
+    minConfigurableCreatorFeeBpsRaw,
+    block0TaxBpsRaw,
+    ...(trailing.length === 0 ? {} : { unknownTail: describeUnknownTail(trailing) }),
+    trailing,
   };
 }

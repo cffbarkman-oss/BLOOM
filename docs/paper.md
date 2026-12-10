@@ -281,3 +281,50 @@ HTTP operation. No production identity, retention, durable idempotency,
 distributed journal/recovery, calibration, real funds or rewards authority
 is granted. The new HTTP surfaces are for explicitly configured synthetic
 fixtures only; independent review and production approval remain outstanding.
+
+## Synthetic activity leaderboard (wave 4 — 120)
+
+`SyntheticPaperLeaderboard` is a local **simulated** activity preview. It
+requires a trusted host's explicit synthetic test configuration and the test
+deployment profile. It reads the entire local PaperRecords account/reset
+inventory, including retired accounts; it does not accept user-uploaded
+trades, arbitrary scores, or selected histories. The old paperRank,
+UnassignedLeaderboard and /rules decisions are unchanged. This preview
+is not a public competition, performance qualification, or reward program.
+
+The ranking metric is the count of distinct completed paper trades, not
+profit, return, volume, or balance. Windows use epoch milliseconds and
+half-open bounds [startsAtMs, endsAtMs) from the trusted host clock:
+rolling 24 hours (day), rolling seven days (week), and the complete
+local journal from time zero (all-time). A first completed use of a quote
+request counts at most once in a creator's entire lineage; repeat uses,
+open, cancelled and rejected orders do not add activity. The provisional
+minimum is three distinct completed requests at two or more fill times.
+Tied counts share competition rank, with an opaque handle as display tie
+order. There is no rank from one trade. These mechanics are fixture rules,
+not owner-approved eligibility or calibrated paper performance.
+
+Every creator starts private. The trusted local host binds current owner
+identity before setting visibility; opt-out removes the handle and its row
+from all subsequent reads, even for all-time. Opting back in creates a new
+random pseudonym, not a hash of an account, creator, credential or wallet ID.
+There is no HTTP visibility mutation or public identity lookup. Previously
+shared copies cannot be recalled. Pseudonyms are not anonymity guarantees.
+Reset retires the original account and preserves its lineage. An account
+with a reset in the selected rolling interval is excluded until the window
+passes; a reset lineage is excluded all-time. Retired fills are never
+concatenated to boost the successor. A new identity or separate local store
+is not proven to be a distinct person.
+
+The trusted moderation host can inspect restricted duplicate-account review
+hints for overlapping completed quote request references across different
+local creator bindings. This is a local record-level heuristic, not a
+finding of common control, misconduct or fraud. It uses no IP, device or
+wallet fingerprint, reports no external action, and never publishes peer
+identities or underlying references. Potentially duplicated activity is held
+out of test standings pending review, not a denial of account access.
+The S66 workspace has no paper-account target/decision authority; no social
+or token moderation action is manufactured. The synthetic whole-inventory
+read refuses more than 128 accounts or 20,000 order records rather than
+rank a partial cohort. See [ranking API](rankings.md) and the
+[privacy inventory](privacy-data-map.md) for the pending scope.

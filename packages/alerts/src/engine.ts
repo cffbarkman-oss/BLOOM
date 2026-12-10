@@ -1,3 +1,4 @@
+import type { Locale } from "@bark/i18n";
 import { checkAlert, DEFAULT_FIRST_TOUCH_CAPACITY, firstTouchKey, type AlertVerdict, type AlertEvent, type AlertRule, type AlertState } from "./alerts.js";
 import { deliver, type AlertChannel, type DeliveryResult } from "./delivery.js";
 import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
@@ -14,6 +15,8 @@ import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
 export interface EngineOptions {
   rules: AlertRule[];
   channels: AlertChannel[];
+  /** Trusted caller preference for rendered deliveries, default English. */
+  locale?: Locale;
   /** Maximum retained first-touch markers per rule. Oldest fires expire; default 100,000. */
   firstTouchCapacity?: number;
 }
@@ -100,7 +103,7 @@ export function createEngine(options: EngineOptions, seenEvents: BoundedSeenSet 
       }
 
       for (const { rule, decision } of pending) {
-        const outcome = await deliver(decision, rule, event, options.channels);
+        const outcome = await deliver(decision, rule, event, options.channels, options.locale);
         fired.push(rule.id);
         sent += outcome.sent;
         failed += outcome.failed;

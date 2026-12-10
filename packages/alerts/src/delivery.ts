@@ -1,4 +1,5 @@
 import type { AlertDecision, AlertEvent, AlertRule, Channel } from "./alerts.js";
+import { translate, type Locale } from "@bark/i18n";
 
 /**
  * The delivery half of an alert.
@@ -74,6 +75,7 @@ export async function deliver(
   rule: AlertRule,
   event: AlertEvent,
   channels: AlertChannel[],
+  locale: Locale = "en",
 ): Promise<DispatchOutcome> {
   if (!decision.fire) {
     return { attempted: false, results: [], sent: 0, failed: 0 };
@@ -83,7 +85,12 @@ export async function deliver(
     ruleId: rule.id,
     mint: event.mint,
     channels: rule.channels,
-    message: rule.id + " fired for " + event.mint.slice(0, 8) + "... at " + new Date(event.at * 1000).toISOString() + " (quote " + event.quoteSize.toString() + ") [raw units; quote mint " + (event.quoteMint ?? "unknown") + "; precision " + (event.quoteDecimals ?? "unknown") + "]",
+    message: translate("alert.delivery.fired", {
+      rule: rule.id, mint: event.mint.slice(0, 8), at: new Date(event.at * 1000).toISOString(),
+      quote: event.quoteSize.toString(),
+      quoteMint: event.quoteMint ?? translate("alert.unknown", {}, locale),
+      precision: String(event.quoteDecimals ?? translate("alert.unknown", {}, locale)),
+    }, locale),
     at: event.at,
   };
   const results: DeliveryResult[] = [];
@@ -96,7 +103,7 @@ export async function deliver(
   }
   for (const requested of new Set(rule.channels)) {
     if (!wanted.some(channel => channel.channel === requested)) {
-      results.push({ channel: requested, ok: false, error: "requested channel is not configured" });
+      results.push({ channel: requested, ok: false, error: translate("alert.delivery.channel-missing", {}, locale) });
     }
   }
   const sent = results.filter((result) => result.ok).length;

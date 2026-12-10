@@ -3,8 +3,12 @@ import test from "node:test";
 import { mkdtempSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { checkCommitScope, parseCommitRecords, COMMIT_FORMAT, commitBoundApproval,
-  buildScopeAuthorization, readExternalScopeAuthorization } from "./check-commit-scope.mjs";
+  buildScopeAuthorization, readExternalScopeAuthorization, parseCommitScopeAreas,
+  readCommitScopeAreas, ACCEPTED_ROUND4_EXCEPTIONS, AREAS_TRUNK_BOUNDARY,
+  commitsAfterAreasBoundary } from "./check-commit-scope.mjs";
 import { WHOLE_PATHS, approvalIntroducesDigest, historicalWholeHash, wholeHash, parseApprovals } from "./check-protected.mjs";
 import { createSyntheticRepo } from "./register-git.synthetic.mjs";
 
@@ -121,9 +125,9 @@ const next = (prompt, subject = prompt + "(synthetic): test") => ({
   id: one, parents: [base], prompts: [prompt], subject, round3: true,
 });
 function round3({ commits = [next("wave4-85")], paths = [file], allow = policy, changedPaths = () => paths,
-  sources = { [base]: initial, [one]: initial }, approved = false, scopeAuthorization = independent } = {}) {
+  sources = { [base]: initial, [one]: initial }, approved = false, scopeAuthorization = independent, itemAreas } = {}) {
   return checkCommitScope({
-    commits, registry,
+    commits, registry, itemAreas,
     changedPaths,
     readSource: id => sources[id],
     readPolicy: () => allow,
@@ -195,7 +199,9 @@ test("an independent named region grant still requires the exact audit and diges
     acceptedPolicy: policy,
     acceptedCommits: new Map([["wave4-84", one], ["astra-A06c", one]]),
   }) }).errors.length);
-  assert.ok(round3({ ...args, commits: [{ ...next("astra-A06c"), parents: [base, two] }] }).errors.length);
+  // Two-parent commits are skipped (merge exemption); grant binding is
+  // still required on a single-parent commit, which the cases above cover.
+  assert.deepEqual(round3({ ...args, commits: [{ ...next("astra-A06c"), parents: [base, two] }] }).errors, []);
 });
 
 test("runner manifest must be an external file, with absent input granting nothing", t => {
@@ -274,9 +280,209 @@ test("round3 rejects missing, duplicate or forged classification", () => {
   ]) assert.ok(round3({ commits: [forged], paths: [implPath], approved: true }).errors.length);
 });
 
-test("round3 checks all parents and rejects an intermediate violation", () => {
-  const commits = [next("wave4-85"), { ...next("wave4-86"), id: two, parents: [one, base] }];
-  assert.equal(round3({ commits, paths: [implPath] }).errors.length, 3);
+test("round3 checks a single-parent intermediate violation and skips merge commits", () => {
+  const first = next("wave4-85");
+  const merge = { ...next("wave4-86"), id: two, parents: [one, base], subject: "Merge pull request #16" };
+  // The merge is exempt; only the single-parent wave4-85 commit is checked.
+  assert.equal(round3({ commits: [first, merge], paths: [implPath] }).errors.length, 1);
+  assert.deepEqual(round3({ commits: [merge], paths: [implPath] }).errors, []);
+  assert.equal(round3({ commits: [{ ...merge, prompts: [""], subject: "Merge branch 'main'" }], paths: [implPath] }).checked, 1);
+});
+
+test("round3 allows review, fix(review-...), and ci subjects without a Prompt trailer", () => {
+  const allowed = [
+    { subject: "review(gates-docs): Claude sonnet findings for 74c3c9a5" },
+    { subject: "fix(review-commit-scope): allow review and ci subjects" },
+    { subject: "ci: run workflows on the netcup self-hosted runner" },
+    { subject: "ci(self-hosted): label netcup runners" },
+  ];
+  for (const extra of allowed) {
+    const commit = { ...next("wave4-85"), prompts: [""], ...extra };
+    assert.deepEqual(round3({ commits: [commit], paths: [implPath] }).errors, []);
+  }
+});
+
+test("round3 still rejects loose fix or unscoped subjects", () => {
+  const valid = next("wave4-85");
+  for (const subject of [
+    "fix(stuff): not a review fix",
+    "fix: missing review scope",
+    "chore(review-commit-scope): wrong type",
+    "review: missing parentheses",
+    "ci-optional: not a ci type",
+    "ordinary commit",
+  ]) {
+    assert.ok(round3({ commits: [{ ...valid, prompts: [""], subject }], paths: [implPath] }).errors.length, subject);
+  }
+});
+
+// Synthetic queue areas, in the runner's TSV form (owner picks I7 and A7).
+const areasTsv = "#id\tareas\n" +
+  "gate-synthetic\tscripts/check-synthetic.mjs,docs/synthetic/\n" +
+  "research-synthetic\t-\n" +
+  "broken-synthetic\tdocs/*.md\n";
+const itemAreas = parseCommitScopeAreas(areasTsv);
+const nonLane = subject => ({ ...next("wave4-85"), prompts: [""], subject });
+
+test("areas: review, fix(review-...) and ci commits stay inside the named item's areas", () => {
+  const inside = ["scripts/check-synthetic.mjs", "docs/synthetic/report.md"];
+  for (const subject of ["fix(review-gate-synthetic): synthetic", "ci(gate-synthetic): synthetic",
+    "review(gate-synthetic): synthetic"]) {
+    assert.deepEqual(round3({ commits: [nonLane(subject)], paths: inside, itemAreas }).errors, [], subject);
+    const outside = round3({ commits: [nonLane(subject)], paths: [...inside, "docs/synthetic.md"], itemAreas }).errors;
+    assert.deepEqual(outside, [one + ": docs/synthetic.md is outside the declared areas of queue item gate-synthetic"], subject);
+  }
+  // A directory area does not cover a sibling that only shares its prefix.
+  assert.equal(round3({ commits: [nonLane("ci(gate-synthetic): synthetic")],
+    paths: ["docs/synthetic-other/report.md", "scripts/check-synthetic.mjs.other"], itemAreas }).errors.length, 2);
+  // `-` declares no areas: every changed path is outside.
+  assert.equal(round3({ commits: [nonLane("ci(research-synthetic): synthetic")], paths: inside, itemAreas }).errors.length, 2);
+});
+
+test("areas: unknown, missing or malformed item fails; merges and lanes are unchanged", () => {
+  const paths = ["scripts/check-synthetic.mjs"];
+  assert.match(round3({ commits: [nonLane("fix(review-absent-synthetic): synthetic")], paths, itemAreas }).errors.join(),
+    /queue item absent-synthetic is not in the areas file/);
+  assert.match(round3({ commits: [nonLane("ci: synthetic")], paths, itemAreas }).errors.join(), /names no queue item/);
+  assert.match(round3({ commits: [nonLane("ci(broken-synthetic): synthetic")], paths: ["docs/a.md"], itemAreas }).errors.join(),
+    /malformed areas/);
+  // Merge commits stay exempt, with or without areas.
+  const merge = { ...nonLane("Merge pull request #16"), parents: [base, two] };
+  assert.deepEqual(round3({ commits: [merge], paths: ["docs/elsewhere.md"], itemAreas }).errors, []);
+  // Lane commits keep the lane grammar and are not read against item areas.
+  assert.deepEqual(round3({ paths: [file, "docs/review.md"], itemAreas }).errors, []);
+  // No areas file: the same commits keep today's behaviour.
+  assert.deepEqual(round3({ commits: [nonLane("ci: synthetic")], paths: ["docs/elsewhere.md"] }).errors, []);
+});
+
+test("areas file: parsed strictly and read only from outside the worktree", t => {
+  assert.deepEqual([...itemAreas], [["gate-synthetic", ["scripts/check-synthetic.mjs", "docs/synthetic/"]],
+    ["research-synthetic", []], ["broken-synthetic", null]]);
+  // The queue.tsv column order also parses; commented rows are skipped.
+  assert.deepEqual([...parseCommitScopeAreas("#id\trepo\tareas\r\n#off-synthetic\tr\tdocs/\nqueue-synthetic\tr\tdocs/a.md\n")],
+    [["queue-synthetic", ["docs/a.md"]]]);
+  for (const bad of ["", "#id\tpaths\n", "#id\tareas\nx-synthetic\n", "#id\tareas\nx-synthetic\ta\nx-synthetic\tb\n",
+    "#id\tareas\nbad id\tdocs/\n"]) {
+    assert.throws(() => parseCommitScopeAreas(bad), /commit scope areas/, JSON.stringify(bad));
+  }
+  const repo = createSyntheticRepo(t);
+  const dir = mkdtempSync(join(tmpdir(), "bark-commit-scope-areas.synthetic."));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const external = join(dir, "areas.synthetic.tsv");
+  writeFileSync(external, areasTsv);
+  repo.write("areas.synthetic.tsv", areasTsv);
+  const link = join(dir, "link.synthetic.tsv");
+  symlinkSync(join(repo.root, "areas.synthetic.tsv"), link);
+  assert.deepEqual(readCommitScopeAreas(repo.root, { file: external }).areas, itemAreas);
+  for (const denied of ["areas.synthetic.tsv", join(repo.root, "areas.synthetic.tsv"), link, join(dir, "absent.synthetic.tsv"), dir, ""]) {
+    assert.throws(() => readCommitScopeAreas(repo.root, { file: denied }), /outside the worktree/, denied);
+  }
+  // Outside CI with no file: one notice line and no areas.
+  const local = readCommitScopeAreas(repo.root, { runnerFile: external });
+  assert.equal(local.areas, undefined);
+  assert.match(local.notice, /^commit scope notice: item areas not checked/);
+  assert.doesNotMatch(local.notice, /\n/);
+  // In CI the runner file is read; missing or unreadable fails, never "not checked".
+  assert.deepEqual(readCommitScopeAreas(repo.root, { ci: true, runnerFile: external }).areas, itemAreas);
+  for (const runnerFile of [join(dir, "absent.synthetic.tsv"), join(repo.root, "areas.synthetic.tsv")]) {
+    assert.throws(() => readCommitScopeAreas(repo.root, { ci: true, runnerFile }), /outside the worktree/);
+  }
+});
+
+test("owner pick P3: commits at or before the trunk boundary skip only the areas check", () => {
+  const outside = ["scripts/check-synthetic.mjs", "docs/elsewhere.md"];
+  for (const subject of ["ci(gate-synthetic): synthetic", "fix(review-gate-synthetic): synthetic",
+    "review(gate-synthetic): synthetic", "ci: synthetic", "ci(absent-synthetic): synthetic"]) {
+    const before = { ...nonLane(subject), beforeAreasBoundary: true };
+    assert.deepEqual(round3({ commits: [before], paths: outside, itemAreas }).errors, [], subject);
+    // The same shape after the boundary fails, as before P3.
+    assert.ok(round3({ commits: [nonLane(subject)], paths: outside, itemAreas }).errors.length, subject);
+    assert.ok(round3({ commits: [{ ...before, beforeAreasBoundary: false }], paths: outside, itemAreas }).errors.length, subject);
+    // Only the literal `true` exempts; any other value is checked.
+    assert.ok(round3({ commits: [{ ...before, beforeAreasBoundary: "true" }], paths: outside, itemAreas }).errors.length, subject);
+  }
+  // Lane and unclassified commits before the boundary keep every other check.
+  assert.equal(round3({ commits: [{ ...next("wave4-85"), beforeAreasBoundary: true }], paths: [implPath], itemAreas }).errors.length, 1);
+  assert.ok(round3({ commits: [{ ...nonLane("ordinary commit"), beforeAreasBoundary: true }], paths: outside, itemAreas }).errors.length);
+});
+
+test("owner pick P3: the boundary is a pinned commit, and a missing boundary fails closed (synthetic Git)", t => {
+  assert.match(AREAS_TRUNK_BOUNDARY, /^[0-9a-f]{40}$/);
+  assert.equal(AREAS_TRUNK_BOUNDARY, "4965d034b4962757ecf31c0f18ccea4a72919fbf");
+  const repo = createSyntheticRepo(t);
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  const runGit = args => execFileSync("git", args, { cwd: repo.root, env, stdio: ["ignore", "pipe", "pipe"] });
+  const start = repo.commit("synthetic baseline");
+  repo.write("docs/elsewhere.md", "synthetic: true; one\n");
+  const early = repo.commit("ci(gate-synthetic): out-of-area change at the boundary");
+  repo.write("docs/elsewhere.md", "synthetic: true; two\n");
+  const late = repo.commit("ci(gate-synthetic): the same change after the boundary");
+  const after = commitsAfterAreasBoundary({ head: late, boundary: early, runGit });
+  assert.deepEqual(after, [late]);
+  const records = parseCommitRecords(Buffer.from(repo.git("log", "-z", COMMIT_FORMAT, start + "..HEAD")), { subjects: true })
+    .map(c => ({ ...c, round3: true, beforeAreasBoundary: !after.includes(c.id) }));
+  const changedPaths = (parent, id) => repo.git("diff-tree", "--no-commit-id", "--name-only", "-z", "--no-renames", "-r", parent, id).split("\0").filter(Boolean);
+  assert.deepEqual(round3({ commits: records, changedPaths, itemAreas }).errors,
+    [late + ": docs/elsewhere.md is outside the declared areas of queue item gate-synthetic"]);
+  // A boundary off head's history exempts only the history the two share.
+  repo.git("checkout", "--quiet", "-b", "side-synthetic", start);
+  const side = repo.commit("ci(gate-synthetic): unrelated side commit");
+  assert.deepEqual(commitsAfterAreasBoundary({ head: late, boundary: side, runGit }), [late, early]);
+  // A boundary object missing from the repository (a shallow clone in CI, or
+  // a repository without the trunk) fails closed; it never exempts or skips.
+  for (const missing of ["d".repeat(40), AREAS_TRUNK_BOUNDARY]) {
+    assert.throws(() => commitsAfterAreasBoundary({ head: late, boundary: missing, runGit }), /areas trunk boundary commit is missing/);
+  }
+  const blob = repo.git("rev-parse", late + ":docs/elsewhere.md");
+  assert.throws(() => commitsAfterAreasBoundary({ head: late, boundary: blob, runGit }), /areas trunk boundary commit is missing/);
+  for (const invalid of ["HEAD", early.slice(0, 12), ""]) {
+    assert.throws(() => commitsAfterAreasBoundary({ head: late, boundary: invalid, runGit }), /invalid areas trunk boundary/);
+  }
+  // No flag moves the boundary: the command line takes only --base and --head.
+  const cli = spawnSync(process.execPath, [fileURLToPath(new URL("./check-commit-scope.mjs", import.meta.url)), "--boundary", early],
+    { cwd: repo.root, encoding: "utf8" });
+  assert.equal(cli.status, 1);
+  assert.match(cli.stderr, /usage: check-commit-scope\.mjs \[--base <ref>\] \[--head <ref>\]/);
+});
+
+test("owner pick A3: exactly the nine round-4 exceptions, each only on its own commit", () => {
+  const rows = ACCEPTED_ROUND4_EXCEPTIONS;
+  assert.equal(rows.length, 9);
+  assert.deepEqual([...new Set(rows.map(row => row.lane))].sort(), ["astra-A65", "astra-A66", "astra-A68"]);
+  assert.equal(new Set(rows.map(row => row.commit)).size, 3);
+  for (const row of rows) {
+    assert.match(row.commit, /^[0-9a-f]{40}$/);
+    assert.ok(row.subject.startsWith(row.lane + "("), row.subject);
+    assert.equal(row.reason, "owner pick A3, 8 Dec 2026 23:10: reviewed by rev-12a/b/c and fold-12; accepted by hash");
+    assert.ok(Object.isFrozen(row));
+  }
+  assert.ok(Object.isFrozen(rows));
+  const authorization = buildScopeAuthorization({ acceptedRows: rows });
+  const policyRow = ({ lane, path, auditId }) => ({ prompt: lane, path, auditId });
+  const accepted = { version: 1, allow: rows.map(policyRow) };
+  const run = (commit, paths, allow = accepted) => checkCommitScope({
+    commits: [{ ...commit, prompts: [commit.lane], subject: commit.lane + "(synthetic): test", round3: true }],
+    registry, changedPaths: () => paths, readSource: () => initial, readPolicy: () => allow,
+    auditIds: () => new Set(rows.map(row => row.auditId)), protectedApproval: () => true,
+    scopeAuthorization: authorization,
+  }).errors;
+  for (const lane of ["astra-A65", "astra-A66", "astra-A68"]) {
+    const own = rows.filter(row => row.lane === lane);
+    const commit = { id: own[0].commit, parents: [base], lane };
+    assert.deepEqual(run(commit, own.map(row => row.path)), [], lane);
+    // A tenth commit in the same lane, editing the same out-of-scope file, still fails.
+    assert.match(run({ ...commit, id: two }, [own[0].path]).join(), /not bound to the independently authorized commit/, lane);
+  }
+  // A tenth row, even on an accepted commit, has no authorization.
+  const tenth = { prompt: "astra-A66", path: "packages/launch/src/other.synthetic.ts", auditId: "AUD-050" };
+  assert.match(run({ id: rows[0].commit, parents: [base], lane: "astra-A66" }, [rows[0].path],
+    { version: 1, allow: [...accepted.allow, tenth] }).join(), /lacks independent runner authorization/);
+  // An accepted path under another lane is not accepted.
+  const moved = { ...policyRow(rows[0]), prompt: "astra-A65" };
+  assert.match(run({ id: rows[3].commit, parents: [base], lane: "astra-A65" }, [rows[0].path],
+    { version: 1, allow: [...accepted.allow, moved] }).join(), /lacks independent runner authorization/);
+  assert.throws(() => buildScopeAuthorization({ acceptedRows: [...rows, rows[0]] }), /duplicate accepted scope exception/);
+  assert.throws(() => buildScopeAuthorization({ acceptedRows: [{ ...rows[0], commit: "9ae671c2" }] }), /no independent commit binding/);
 });
 
 test("Git trailer parser rejects a forged body or conflicting trailer", t => {
@@ -348,9 +554,10 @@ test("runner skip commit authorizes only the one added matching record with exac
     { ...valid, results: ["pass"] },
     { ...valid, results: ["skipped", "skipped"] },
     { ...valid, results: [""] },
-    { ...valid, parents: [base, two] },
     { ...valid, subject: "astra-A02c(synthetic): forged skip" },
   ]) assert.ok(check(candidate).errors.length);
+  // Two-parent commits are skipped even when the subject looks like a runner skip.
+  assert.deepEqual(check({ ...valid, parents: [base, two] }).errors, []);
   assert.ok(check(valid, [path], () => { throw new Error("synthetic record was not added"); }).errors.length);
 });
 

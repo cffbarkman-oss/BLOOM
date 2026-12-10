@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { encodeBase58, decodeBase58 } from "@bark/solana";
-import { parseProfile } from "../src/profile.js";
+import { parseProfile, profile as loadedProfile } from "../src/profile.js";
 import { flagEnabled } from "../src/flags.js";
 import { requireAssumption, requireDecision, OwnerDecisionPending } from "../src/decisions.js";
 import { requireCluster, ClusterNotAllowed } from "../src/cluster.js";
@@ -20,10 +20,16 @@ function child(script: string, settings: NodeJS.ProcessEnv = {}) {
   });
 }
 const moduleName = "@bark/frontier-gates";
-test("profile allow-list and deterministic Unicode mutation property", () => {
-  assert.equal(parseProfile(undefined), "test");
+test("profile allow-list and deterministic Unicode mutation property", async t => {
+  // CLAUDE-wallet-authority-001: an unset variable is refused, never read as `test`.
+  assert.throws(() => parseProfile(undefined), OwnerDecisionPending);
+  assert.throws(() => parseProfile(undefined, false), OwnerDecisionPending);
+  assert.equal(parseProfile(undefined, true), "test");
   const valid = ["test","devnet","localnet"];
-  for (const p of valid) assert.equal(parseProfile(p), p);
+  for (const p of valid) for (const worker of [false, true]) assert.equal(parseProfile(p, worker), p);
+  // Only the exact boolean from the worker check stands in for an explicit `test`.
+  for (const worker of ["child-v8", 1, {}] as unknown as boolean[]) assert.throws(() => parseProfile(undefined, worker));
+  for (const worker of [false, true]) assert.throws(() => parseProfile("unset", worker));
   let seed = 0xa501;
   function draw() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -39,6 +45,41 @@ test("profile allow-list and deterministic Unicode mutation property", () => {
     assert.throws(() => parseProfile(value));
   }
   for (const bad of [null, "", "Test", "testnet", "mainnet-beta", "production", " test"]) assert.throws(() => parseProfile(bad));
+  // A subtest keeps the derived top-level test count in the docs unchanged.
+  await t.test("an unset profile is test only inside a node:test worker and otherwise refuses to load", () => {
+    // This file runs under node:test with the variable unset, or set to test by the caller.
+    assert.equal(loadedProfile, "test");
+    const read = (settings: NodeJS.ProcessEnv = {}) => child(`import {profile} from "${moduleName}/profile";
+      process.stdout.write(profile)`, settings);
+    for (const settings of [{}, {NODE_TEST_CONTEXT:"other"}, {NODE_TEST_CONTEXT:""}, {BARK_FRONTIER_PROFILE:"unset"},
+      {NODE_TEST_CONTEXT:"child-v8", BARK_FRONTIER_PROFILE:"unset"}, {NODE_TEST_CONTEXT:"child-v8", BARK_FRONTIER_PROFILE:""}]) {
+      const refused = read(settings);
+      assert.deepEqual([refused.status, refused.stdout], [1, ""]);
+      assert.match(refused.stderr, /OwnerDecisionPending/);
+    }
+    assert.equal(read({NODE_TEST_CONTEXT:"child-v8"}).stdout, "test");
+    assert.equal(read({NODE_TEST_CONTEXT:"child"}).stdout, "test");
+    // An explicit value wins inside a worker.
+    assert.equal(read({NODE_TEST_CONTEXT:"child-v8", BARK_FRONTIER_PROFILE:"devnet"}).stdout, "devnet");
+    // With no profile nothing behind the gates is reachable: cluster, keys, assumptions, flags.
+    const dev = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+    const net = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
+    const pin = encodeBase58(new Uint8Array(32).fill(42));
+    const scripts = [
+      ...[[dev,"devnet",""],[net,"testnet",""],[pin,"localnet",pin]].map(([hash, target, local]) =>
+        `import {requireCluster} from "${moduleName}/cluster";
+         await requireCluster({getGenesisHash:async()=>"${hash}"},"${target}","${local}" || undefined)`),
+      `import {generateTestSigner} from "${moduleName}/keys"; generateTestSigner()`,
+      `import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("ASSUME-Q01-CONFIG-A")`,
+      `import {flagEnabled} from "${moduleName}/flags"; flagEnabled("F01")`,
+    ];
+    for (const script of scripts) {
+      const refused = child(script);
+      assert.equal(refused.status, 1);
+      assert.match(refused.stderr, /OwnerDecisionPending: Frontier profile unset/);
+      assert.equal(child(script, {BARK_FRONTIER_PROFILE:"test"}).status, 0);
+    }
+  });
 });
 test("profile snapshot, flag scope and owner boundary on root imports", () => {
   assert.equal(flagEnabled("F01"),false);
@@ -56,7 +97,13 @@ test("profile snapshot, flag scope and owner boundary on root imports", () => {
 test("disabled frontier roots expose only types", () => {
   const packages = readdirSync(new URL("../../../", import.meta.url)).filter(p => p.startsWith("frontier-"));
   assert.ok(packages.includes("frontier-gates"));
-  for (const p of packages) assert.equal(child(`if(Object.keys(await import("${"@bark/"+p}")).length) process.exit(2)`).status,0);
+  const exportsNothing = (p: string) => `if(Object.keys(await import("${"@bark/"+p}")).length) process.exit(2)`;
+  for (const p of packages) {
+    assert.equal(child(exportsNothing(p), {BARK_FRONTIER_PROFILE:"test"}).status,0);
+    // With no profile a root refuses to load, or at most still exposes only types.
+    const unset = child(exportsNothing(p));
+    if (unset.status !== 0) assert.match(unset.stderr, /OwnerDecisionPending/);
+  }
 });
 test("owner decisions deny and registered assumptions carry their scope", async t => {
   assert.throws(() => requireDecision("Q01"), OwnerDecisionPending);
@@ -158,7 +205,8 @@ test("owner decisions deny and registered assumptions carry their scope", async 
       if(requireAssumption("ASSUME-Q08-ACID-STORE").profile !== "${profile}") process.exit(1);`,
       {BARK_FRONTIER_PROFILE:profile}).status,0);
   }
-  assert.equal(child(`import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("unregistered")`).status,1);
+  assert.equal(child(`import {requireAssumption} from "${moduleName}/decisions"; requireAssumption("unregistered")`,
+    {BARK_FRONTIER_PROFILE:"test"}).status,1);
 });
 test("startup reads full genesis on each check and rejects mismatched or unavailable evidence", async () => {
   const dev = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
@@ -178,6 +226,15 @@ test("startup reads full genesis on each check and rejects mismatched or unavail
   await assert.rejects(requireCluster({getGenesisHash:async () => { throw Error(); }},"devnet"),ClusterNotAllowed);
   assert.equal(child(`import {requireCluster} from "${moduleName}/cluster";
     await requireCluster({getGenesisHash:async()=>"${net}"},"testnet")`,{BARK_FRONTIER_PROFILE:"devnet"}).status,1);
+  // Each profile admits its own target and the test profile's synthetic ones, nothing else.
+  const admits = (profile: string, hash: string, target: string, local?: string) =>
+    child(`import {requireCluster} from "${moduleName}/cluster";
+      await requireCluster({getGenesisHash:async()=>"${hash}"},"${target}",${JSON.stringify(local)})`,
+      {BARK_FRONTIER_PROFILE:profile}).status === 0;
+  assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,dev,"devnet")), [true,true,false]);
+  assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,net,"testnet")), [true,false,false]);
+  assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,pin,"localnet",pin)), [true,false,true]);
+  assert.deepEqual(["test","devnet","localnet"].map(p => admits(p,main,"devnet")), [false,false,false]);
 });
 test("test signer is ephemeral and keeps signing material outside serialization", () => {
   const a = generateTestSigner();

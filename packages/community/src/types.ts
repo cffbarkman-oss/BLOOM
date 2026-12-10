@@ -1,3 +1,4 @@
+import type { AbuseEvidence } from "./abuse.js";
 import type { ApiKey } from "@bark/auth";
 import type { ProjectId } from "@bark/project";
 
@@ -123,7 +124,11 @@ export type AppealRecord =
 
 /** Audit entries retain original source text, not exposed by public read models. */
 export type CommunityRecord =
-  | { readonly id: string; readonly kind: "post"; readonly post: CommunityPost; readonly original: string }
+  | { readonly id: string; readonly kind: "post"; readonly post: CommunityPost; readonly original: string;
+      /** Host-configured synthetic assessment; absent on historical records. */
+      readonly abuseAccount?: { readonly synthetic: true; readonly createdAt: number | null }; readonly abuse?: AbuseEvidence }
+  | { readonly id: string; readonly kind: "abuse-denied"; readonly projectId: string; readonly actorId: string; readonly abuse: AbuseEvidence }
+  | { readonly id: string; readonly kind: "abuse-appeal"; readonly synthetic: true; readonly appeal: Appeal }
   | { readonly id: string; readonly kind: "moderation"; readonly action: ModerationAction }
   | { readonly id: string; readonly kind: "reversal"; readonly actionId: string; readonly reversal: Reversal }
   | { readonly id: string; readonly kind: "appeal"; readonly appeal: Appeal }

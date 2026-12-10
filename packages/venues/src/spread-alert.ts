@@ -1,3 +1,4 @@
+import { translate, type Locale } from "@bark/i18n";
 import { spreadBps, type ChainQuote } from "./chain-prices.js";
 
 /**
@@ -21,20 +22,29 @@ export function spreadAlert(
   quotes: ChainQuote[],
   thresholdBps: number,
   previousAbove: boolean,
+  locale: Locale = "en",
 ): SpreadAlert {
-  if (quotes.length < 2) throw new Error("a spread alert needs at least two venues");
-  if (!Number.isFinite(thresholdBps) || thresholdBps <= 0) throw new Error("threshold must be positive");
+  if (quotes.length < 2) throw new Error(translate("alert.spread.two-venues-required", {}, locale));
+  if (!Number.isFinite(thresholdBps) || thresholdBps <= 0) throw new Error(translate("alert.spread.positive-threshold-required", {}, locale));
   const bps = spreadBps(quotes.map((quote) => quote.price));
   const above = bps >= thresholdBps;
-  if (!above) return { fire: false, spreadBps: bps, above, reason: "below threshold", text: null };
-  if (previousAbove) return { fire: false, spreadBps: bps, above, reason: "still above threshold", text: null };
+  if (!above) return { fire: false, spreadBps: bps, above, reason: translate("alert.spread.below-threshold", {}, locale), text: null };
+  if (previousAbove) return { fire: false, spreadBps: bps, above, reason: translate("alert.spread.still-above", {}, locale), text: null };
   const low = quotes.reduce((a, b) => (a.price <= b.price ? a : b));
   const high = quotes.reduce((a, b) => (a.price >= b.price ? a : b));
   return {
     fire: true,
     spreadBps: bps,
     above,
-    reason: "crossed the threshold",
-    text: "venue spread " + bps.toFixed(1) + " bps (threshold " + thresholdBps + "): " + low.venue + " " + low.price.toFixed(4) + " vs " + high.venue + " " + high.price.toFixed(4),
+    reason: translate("alert.spread.crossed-threshold", {}, locale),
+    text: translate("alert.spread.observation", {
+      spread: locale === "en" ? bps.toFixed(1) :
+        new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bps),
+      threshold: String(thresholdBps), lowVenue: low.venue, highVenue: high.venue,
+      lowPrice: locale === "en" ? low.price.toFixed(4) :
+        new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(low.price),
+      highPrice: locale === "en" ? high.price.toFixed(4) :
+        new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(high.price),
+    }, locale),
   };
 }

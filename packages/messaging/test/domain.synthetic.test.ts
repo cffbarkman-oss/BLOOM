@@ -200,7 +200,7 @@ test("message edits append revisions, delete creates reversible tombstone with n
   const edited = s.edit(alice, scope, m.id, "New text");
   assert.equal(edited.revision, 2);
   assert.equal(edited.expiresAt, m.expiresAt);
-  assert.equal(f.moderation.reportedMessage(m.id, 1), null);
+  assert.deepEqual(f.moderation.reportedMessage(m.id, 1), m); // CLAUDE-server-api-003: the filed revision, not the edit
   s.setDeleted(alice, scope, m.id, true);
   const tombstone = s.messages(bob, scope).items[0];
   assert.equal(tombstone.state, "deleted");

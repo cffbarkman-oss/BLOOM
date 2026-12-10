@@ -10,7 +10,9 @@
  *   5. revoke the mint authority
  *
  * Revoking before minting would produce a token with no supply; minting after revoking is
- * impossible. So the plan is generated, never hand-assembled, and the ordering is asserted.
+ * impossible. So the plan is generated, never hand-assembled. assertPlanOrder enforces that: it
+ * regenerates the plan and refuses any step, account, flag or data byte that differs, so an extra
+ * mint, a reordered step or a changed authority cannot pass on matching labels alone.
  *
  * What this does not do: sign, serialize, or send. It also cannot include the Bark program's
  * create-launch instruction yet, because that discriminator does not exist until the program does -
@@ -85,8 +87,18 @@ export function buildLaunchPlan(params: LaunchPlanParams): PlanStep[] {
   ];
 }
 
-/** Throws unless the revoke is last and minting happens before it. */
-export function assertPlanOrder(plan: PlanStep[]): void {
+/**
+ * Throws unless the plan is exactly what buildLaunchPlan generates.
+ *
+ * The label checks below give the specific ordering errors. They are not the guard on their own:
+ * labels are caller data. The plan is then regenerated and compared step by step - label, note,
+ * program, every account meta and every data byte - and any difference is refused.
+ *
+ * Pass the params the user reviewed to bind the plan to them. Without params, they are read back
+ * from the plan's own create-account, initialize-mint, create-ata and mint-supply steps, which
+ * still proves the plan has the generated shape but not that it carries the reviewed values.
+ */
+export function assertPlanOrder(plan: PlanStep[], params?: LaunchPlanParams): void {
   const labels = plan.map((step) => step.label);
   const mintAt = labels.indexOf("mint-supply");
   const revokeAt = labels.indexOf("revoke-mint-authority");
@@ -99,4 +111,53 @@ export function assertPlanOrder(plan: PlanStep[]): void {
   if (revokeAt !== labels.length - 1) {
     throw new Error("revocation must be the final step, or the plan is not actually irreversible");
   }
+
+  let expected: PlanStep[];
+  try {
+    expected = buildLaunchPlan(params ?? paramsFromPlan(plan));
+  } catch (error) {
+    throw new Error("the plan cannot be regenerated: " + (error instanceof Error ? error.message : String(error)));
+  }
+  if (plan.length !== expected.length) {
+    throw new Error("the plan has " + plan.length + " steps; a regenerated plan has " + expected.length);
+  }
+  expected.forEach((want, index) => {
+    const got = plan[index]!;
+    const ix = got.instruction as Instruction | undefined;
+    const same = got.label === want.label
+      && got.note === want.note
+      && ix != null && Array.isArray(ix.keys)
+      && ix.programId === want.instruction.programId
+      && ix.keys.length === want.instruction.keys.length
+      && want.instruction.keys.every((meta, k) =>
+        ix.keys[k]?.pubkey === meta.pubkey && ix.keys[k]?.isSigner === meta.isSigner && ix.keys[k]?.isWritable === meta.isWritable)
+      && ix.data instanceof Uint8Array
+      && ix.data.length === want.instruction.data.length
+      && want.instruction.data.every((byte, b) => ix.data[b] === byte);
+    if (!same) {
+      throw new Error("step " + index + " (" + String(got.label) + ") differs from the regenerated plan");
+    }
+  });
+}
+
+/** Reads the launch params back out of a plan's own steps; anything missing or short throws. */
+function paramsFromPlan(plan: PlanStep[]): LaunchPlanParams {
+  const step = (label: PlanStep["label"]): Instruction => {
+    const found = plan.find((candidate) => candidate.label === label);
+    if (!found) throw new Error("the plan has no " + label + " step");
+    return found.instruction;
+  };
+  const u64At = (data: Uint8Array, offset: number): bigint =>
+    new DataView(data.buffer, data.byteOffset, data.byteLength).getBigUint64(offset, true);
+  const create = step("create-account");
+  const ata = step("create-ata");
+  return {
+    payer: create.keys[0]!.pubkey,
+    mint: create.keys[1]!.pubkey,
+    poolOwner: ata.keys[2]!.pubkey,
+    poolAta: ata.keys[1]!.pubkey,
+    totalSupply: u64At(step("mint-supply").data, 1),
+    decimals: step("initialize-mint").data[1]!,
+    mintRentLamports: u64At(create.data, 4),
+  };
 }

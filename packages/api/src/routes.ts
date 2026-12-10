@@ -61,6 +61,8 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   notifyScope?: SocialScope;
   /** Private webhook metadata, distinct from social writes or trading. */
   webhookScope?: "read" | "read+webhook-write";
+  /** Private watchlist/rule metadata, never an execution or trading grant. */
+  watchlistScope?: "read" | "read+watchlist-write";
   /** Synthetic search requires a current host-bound read principal. */
   searchScope?: "read";
   /** Conditional synthetic tracking with a private principal and explicit metadata-write grant. */
@@ -75,8 +77,12 @@ export interface RouteDef extends Partial<LaunchpadRoutePolicy> {
   listingScope?: ListingScope;
   /** Private synthetic paper records only; never implies trade authority. */
   paperScope?: "read" | "read+paper-write";
+  /** Synthetic ranking read requires a current host-bound principal. */
+  rankingScope?: "read";
   /** Synthetic privacy requests, no implicit trade or ordinary admin authority. */
   privacyScope?: PrivacyScope;
+  /** Exact read key plus a current, independently assigned help content role. */
+  helpContentScope?: "read+help-reader" | "read+help-editor" | "read+help-author" | "read+help-reviewer";
   /** Q05 effect/publication boundary, independent of ordinary auth scope. */
   complianceTag?: "effectful" | "publication";
   /** Path pattern with :params. */
@@ -204,6 +210,14 @@ export const PAPER_ROUTES: RouteDef[] = withRouteLimits([
     description: "read supplied reporting-only reference paper performance" },
   { method: "GET", path: "/v1/paper/accounts/:accountId/rules", auth: "key", paperScope: "read",
     description: "read unavailable competitions and leaderboards disclosure" },
+]);
+
+/** Default-off synthetic, reporting-only ranking reads; not competition authority. */
+export const RANKING_ROUTES: RouteDef[] = withRouteLimits([
+  { method: "GET", path: "/v1/paper/leaderboard", complianceTag: "publication", auth: "key", rankingScope: "read",
+    description: "read opt-in simulated paper activity ranks (synthetic test only)" },
+  { method: "GET", path: "/v1/creators/rankings", complianceTag: "publication", auth: "key", rankingScope: "read",
+    description: "read observed creator project ranks (synthetic test only)" },
 ]);
 
 /** Discovery, display analytics and quote previews; no order, custody or transaction endpoints. */
@@ -393,9 +407,47 @@ export const WEBHOOK_ROUTES: RouteDef[] = withRouteLimits([
     description: "read own synthetic webhook delivery attempt log" },
 ]);
 
+/** Private synthetic watchlists and observation rules; no market input or dispatch on HTTP. */
+export const WATCHLIST_ROUTES: RouteDef[] = withRouteLimits([
+  { method: "GET", path: "/v1/alerts/watchlists", complianceTag: "publication", auth: "key", watchlistScope: "read",
+    description: "list own synthetic market watchlists and observation rules" },
+  { method: "POST", path: "/v1/alerts/watchlists/create", complianceTag: "effectful", auth: "key", watchlistScope: "read+watchlist-write",
+    description: "create own synthetic market watchlist and observation rules" },
+  { method: "GET", path: "/v1/alerts/watchlists/:watchlistId", complianceTag: "publication", auth: "key", watchlistScope: "read",
+    description: "read own synthetic market watchlist and observation rules" },
+  { method: "POST", path: "/v1/alerts/watchlists/:watchlistId/update", complianceTag: "effectful", auth: "key", watchlistScope: "read+watchlist-write",
+    description: "replace own synthetic market watchlist and observation rules" },
+  { method: "POST", path: "/v1/alerts/watchlists/:watchlistId/delete", complianceTag: "effectful", auth: "key", watchlistScope: "read+watchlist-write",
+    description: "delete own synthetic market watchlist and observation rules" },
+]);
+
 export const SEARCH_ROUTES: RouteDef[] = withRouteLimits([
   { method: "GET", path: "/v1/search", complianceTag: "publication", auth: "key", searchScope: "read",
     description: "search current visible tokens, projects and social content" },
+]);
+
+/** Default-off synthetic editorial workflow; public rows are published only. */
+export const HELP_CONTENT_ROUTES: RouteDef[] = withRouteLimits([
+  { method: "GET", path: "/v1/help-content", auth: "key", helpContentScope: "read+help-reader", complianceTag: "publication",
+    description: "list current published help content in an exact locale" },
+  { method: "GET", path: "/v1/help-content/search", auth: "key", helpContentScope: "read+help-reader", complianceTag: "publication",
+    description: "search published help content in an exact locale" },
+  { method: "GET", path: "/v1/help-content/:slug", auth: "key", helpContentScope: "read+help-reader", complianceTag: "publication",
+    description: "read current published help content by slug and locale" },
+  { method: "GET", path: "/v1/help-content/editor", auth: "key", helpContentScope: "read+help-editor", complianceTag: "publication",
+    description: "list editorial help content within the bound role" },
+  { method: "GET", path: "/v1/help-content/editor/:slug", auth: "key", helpContentScope: "read+help-editor", complianceTag: "publication",
+    description: "read authorized help content revision history" },
+  { method: "POST", path: "/v1/help-content/create", auth: "key", helpContentScope: "read+help-author", complianceTag: "effectful",
+    description: "create an unpublished help content draft" },
+  { method: "POST", path: "/v1/help-content/:slug/update", auth: "key", helpContentScope: "read+help-author", complianceTag: "effectful",
+    description: "edit an own versioned help content draft" },
+  { method: "POST", path: "/v1/help-content/:slug/review", auth: "key", helpContentScope: "read+help-author", complianceTag: "effectful",
+    description: "submit an own versioned help content draft for review" },
+  { method: "POST", path: "/v1/help-content/:slug/publish", auth: "key", helpContentScope: "read+help-reviewer", complianceTag: "publication",
+    description: "publish an independently reviewed help content revision subject to compliance" },
+  { method: "POST", path: "/v1/help-content/:slug/delete", auth: "key", helpContentScope: "read+help-author", complianceTag: "effectful",
+    description: "withdraw own versioned help content while preserving editorial history" },
 ]);
 
 /** Q14: private synthetic metadata and observed activity only; disabled by default. */
@@ -408,6 +460,10 @@ export const WALLET_TRACKING_ROUTES: RouteDef[] = withRouteLimits([
     description: "delete one own tracking record by generation" },
   { method: "GET", path: "/v1/wallet-tracking/:trackingId/activity", auth: "key", walletTrackingScope: "read",
     description: "read observed activity for one own tracked address" },
+  { method: "GET", path: "/v1/wallet-tracking/:trackingId/portfolio", complianceTag: "publication", auth: "key", walletTrackingScope: "read",
+    description: "read indicative synthetic holdings for one own tracked address" },
+  { method: "GET", path: "/v1/wallet-tracking/:trackingId/portfolio/history", complianceTag: "publication", auth: "key", walletTrackingScope: "read",
+    description: "read indicative synthetic candle-close portfolio snapshots" },
 ]);
 
 /** Separate staff queue and affected-user paths; audit export is local-only. */
@@ -590,8 +646,11 @@ export const ROUTES: RouteDef[] = [
   ...SUPPORT_ROUTES,
   ...LISTING_ROUTES,
   ...PAPER_ROUTES,
+  ...RANKING_ROUTES,
   ...PRIVACY_ROUTES,
   ...WEBHOOK_ROUTES,
+  ...WATCHLIST_ROUTES,
+  ...HELP_CONTENT_ROUTES,
 ];
 
 export interface RouteMatch {

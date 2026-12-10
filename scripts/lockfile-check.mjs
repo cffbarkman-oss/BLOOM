@@ -24,6 +24,9 @@ function checkDependencySpecs(manifest, path) {
 export function checkLockfile(root) {
   const { manifests, workspaces } = loadWorkspace(root);
   const lock = readLock(root);
+  // V3 has one authoritative package inventory. Do not accept a second
+  // v1/v2-style dependency tree whose resolution metadata we never inspect.
+  if (lock.dependencies !== undefined) throw new Error("package-lock.json: unexpected legacy dependency tree");
   const { packages } = lock;
   const main = manifests.get("");
   if (lock.name !== main.name || lock.version !== main.version) throw new Error("package-lock.json: root identity mismatch");
@@ -33,11 +36,14 @@ export function checkLockfile(root) {
     if (!isRecord(entry) || entry.name !== manifest.name || entry.version !== manifest.version || entry.license !== manifest.license) {
       throw new Error(label + ": manifest/lock identity or licence mismatch");
     }
-    if (entry.link !== undefined || entry.resolved !== undefined || entry.integrity !== undefined) throw new Error(label + ": unexpected local lock resolution");
+    if (entry.link !== undefined || entry.resolved !== undefined || entry.integrity !== undefined || entry.inBundle !== undefined) throw new Error(label + ": unexpected local lock resolution");
     for (const field of [...DEPENDENCY_FIELDS, "peerDependenciesMeta", "workspaces"]) {
       if (!isDeepStrictEqual(entry[field] === undefined ? {} : entry[field], manifest[field] === undefined ? {} : manifest[field])) throw new Error(label + ": manifest/lock mismatch in " + field);
     }
     checkDependencySpecs(manifest, label);
+    // Local manifests and their lock entries are both policy inputs; a
+    // lock-only override or bundled declaration is not a local exception.
+    checkDependencySpecs(entry, label + " lockfile");
     if (path !== "") {
       const link = packages["node_modules/" + manifest.name];
       if (!isDeepStrictEqual(link, { resolved: path, link: true })) throw new Error(label + ": missing or invalid workspace link");

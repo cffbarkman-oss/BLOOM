@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { request as rawRequest } from "node:http";
+import { request as rawRequest, type IncomingMessage } from "node:http";
+import { Readable } from "node:stream";
+import { matchRoute, type ApiError } from "@bark/api";
+import { hashKey, KeyStore } from "@bark/auth";
 import { InMemoryIdempotencyStore } from "../src/index.js";
+import { createMarketHandler, type MarketOptions } from "../src/routes/market/http.js";
+import { createRateLimiter } from "../src/rate-limit.js";
 import {
   startMarket, type ReadResult, projectId, projectMint, externalId, externalMint, pendingId, amount,
-  admin, adminId, secondAdmin, secondAdminId, read, trade, disallowedResponse,
+  admin, adminId, secondAdmin, secondAdminId, read, trade, disallowedResponse, now,
 } from "./fixtures/market.synthetic.js";
 
 const project = "/market/projects/" + projectId;
@@ -117,6 +122,65 @@ test("listing mutations reject read/trade scopes and require a single idempotenc
     assert.equal((await harness.request(path, { ...mutation("synthetic-a,synthetic-b"), body })).status, 400);
   }
   assert.equal(harness.listings.get(projectId), null);
+
+  await t.test("an admin key is verified again on the host clock once the request body has arrived", async () => {
+    // Direct handler with an injected host clock that the test advances while
+    // the body is still being awaited. In-process only; no listener or network.
+    let current = now;
+    const expiring = "bk_" + "synthetic-market-expiring-admin-test-only";
+    const key = (id: string, credential: string, expiresAt: number | null) => ({ id, prefix: "bk_synthetic",
+      hash: hashKey(credential), scopes: ["admin" as const], label: "inert test fixture", createdAt: now, expiresAt });
+    const keys = new KeyStore([key(adminId, admin, null), key("synthetic-market-expiring-admin", expiring, now + 60)]);
+    let effects = 0;
+    let reservations = 0;
+    const idempotency = new InMemoryIdempotencyStore();
+    const unexpected = () => assert.fail("only the listing review port is used");
+    const service = {
+      search: unexpected, discovery: unexpected, project: unexpected, holders: unexpected, evidence: unexpected,
+      quote: unexpected, delist: unexpected,
+      async review(id: string, actorId: string) { effects++; return { synthetic: true, id, actorId, status: "listed" }; },
+    } as unknown as MarketOptions["service"];
+    const handler = createMarketHandler(keys, { service, idempotency: {
+      begin: (namespace, hash) => { reservations++; return idempotency.begin(namespace, hash); },
+      complete: (namespace, hash, response) => idempotency.complete(namespace, hash, response),
+    } }, createRateLimiter(now).consumeRoute, () => current);
+    const admit = (token: string, idempotencyKey: string, startAt: number, advanceTo: number) => {
+      const url = new URL(project + "/admission", "http://synthetic.invalid");
+      const match = matchRoute("POST", url.pathname);
+      assert.ok(match);
+      const req = Object.assign(Readable.from([Buffer.from("{}")]), {
+        synthetic: true, headers: { authorization: "Bearer " + token },
+        headersDistinct: { authorization: ["Bearer " + token], "idempotency-key": [idempotencyKey] },
+      }) as unknown as IncomingMessage;
+      // The handler runs synchronously up to the body read; the clock moves on
+      // before the body has arrived.
+      current = startAt;
+      const pending = handler(req, url, match, startAt, "synthetic-reverify-request");
+      current = advanceTo;
+      return pending;
+    };
+    const outcome = (response: Awaited<ReturnType<typeof handler>>) => ({
+      status: response.status, error: (response.body as ApiError).error.code, message: (response.body as ApiError).error.message,
+    });
+
+    // Valid at request start, expired once the body has arrived: refused before
+    // any reservation or listing effect, exactly as a key already expired at
+    // request start is refused.
+    const late = outcome(await admit(expiring, "synthetic-expires-during-body", now, now + 60));
+    const expired = outcome(await admit(expiring, "synthetic-already-expired", now + 60, now + 60));
+    assert.equal(late.status, 401);
+    assert.equal(late.error, "unauthorized");
+    assert.deepEqual(late, expired);
+    assert.equal(effects, 0);
+    assert.equal(reservations, 0);
+
+    // A non-expiring admin key still reaches the effect across the same advance.
+    const admitted = await admit(admin, "synthetic-non-expiring", now, now + 3600);
+    assert.equal(admitted.status, 200);
+    assert.deepEqual(admitted.body, { synthetic: true, id: projectId, actorId: adminId, status: "listed" });
+    assert.equal(effects, 1);
+    assert.equal(reservations, 1);
+  });
 });
 
 test("admission idempotency replays the result without duplicating audit and rejects conflicting reuse", async t => {

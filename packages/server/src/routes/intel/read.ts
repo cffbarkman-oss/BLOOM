@@ -1,3 +1,4 @@
+import { translate } from "@bark/i18n";
 import { apiError, decodeCursor, encodeCursor, mapRequestError, MAX_LIMIT, type RouteMatch } from "@bark/api";
 import type { IntelReader } from "@bark/evidence";
 
@@ -8,17 +9,36 @@ export interface IntelOptions {
 type Response = {status: number; body: unknown};
 const forbidden = /safe|clean|trusted|scam/i;
 const neutral = (value: string): boolean => !forbidden.test(value.normalize("NFKC"));
+// The same identifier rule as @bark/evidence. A base58 address or signature, or a
+// value in an identifier field, is checked by format; the listed terms are matched
+// only in wording. An address is chosen by an outside party and can spell a term.
+const chainReference = /^(?:[1-9A-HJ-NP-Za-km-z]{32,44}|[1-9A-HJ-NP-Za-km-z]{64,88})$/;
+const identifierField = /^(?:address|owner|mint|wallet|wallets|funders|creatorAddress|candidateMint|projectId|poolId|programId|snapshotReference)$/;
+const identifier = (value: string): boolean =>
+  /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(value) && !/^(?:safe|clean|trusted|scam)$/i.test(value);
+const passes = (value: string, named: boolean): boolean =>
+  chainReference.test(value) || (named && identifier(value)) || neutral(value);
 const validId = (value: string | undefined): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 128 &&
-  !/[\s/\\\u0000-\u001f\u007f]/.test(value) && neutral(value);
+  !/[\s/\\\u0000-\u001f\u007f]/.test(value) && passes(value, true);
+
+function screen(value: unknown, named: boolean): void {
+  if (typeof value === "string") { if (!passes(value, named)) throw new TypeError("Invalid research output"); return; }
+  if (typeof value === "number" && !Number.isFinite(value)) throw new TypeError("Invalid research output");
+  if (typeof value !== "object" || value === null) return;
+  if (Array.isArray(value)) { for (const item of value) screen(item, named && typeof item === "string"); return; }
+  for (const [key, item] of Object.entries(value)) {
+    if (!passes(key, false)) throw new TypeError("Invalid research output");
+    // The page cursor is this server's own base64url token, not wording.
+    if (key === "nextCursor" && typeof item === "string" && /^[A-Za-z0-9_-]+$/.test(item)) continue;
+    screen(item, identifierField.test(key) && (typeof item === "string" || Array.isArray(item)));
+  }
+}
 
 function checked(body: unknown): Response {
-  // Backstop on the entire serialized DTO, including keys, pagination and subject metadata.
-  const serialized = JSON.stringify(body, (key, value: unknown) => {
-    if (!neutral(key) || (typeof value === "string" && !neutral(value)) ||
-        (typeof value === "number" && !Number.isFinite(value))) throw new TypeError("Invalid research output");
-    return typeof value === "bigint" ? value.toString() : value;
-  });
+  // Backstop on the entire DTO, including keys, pagination and subject metadata.
+  screen(body, false);
+  const serialized = JSON.stringify(body, (_key, value: unknown) => typeof value === "bigint" ? value.toString() : value);
   return {status: 200, body: JSON.parse(serialized)};
 }
 
@@ -50,7 +70,7 @@ export function readIntel(options: IntelOptions | undefined, url: URL, match: Ro
   }
   const text = url.searchParams.get("limit");
   if (text !== null && (!/^[1-9][0-9]{0,2}$/.test(text) || Number(text) > MAX_LIMIT)) return bad();
-  if (!options) return {status: 501, body: apiError("not_implemented", "intelligence reader not configured", requestId)};
+  if (!options) return {status: 501, body: apiError("not_implemented", translate("error.intelligence-reader-not-configured"), requestId)};
   const {reader} = options;
   const limit = text === null ? creator ? Math.min(3, reader.historyMaximum) : 50 : Number(text);
   if (creator && limit > reader.historyMaximum) return bad();

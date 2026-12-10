@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { FileLabelStore } from "../src/store.js";
 import { labelsFromLaunches } from "../src/from-launches.js";
 import { validateLabel, type LabelRecord } from "../src/labels.js";
@@ -12,8 +12,10 @@ const ADDRESS = "HMjMJZqF9vT5t5M8q7nWQb7Z6u3kJm2yH8V9pQ1sR2tK";
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const NOW = 1_700_000_000;
 
-function path(): string {
-  return join(mkdtempSync(join(tmpdir(), "bark-labels-")), "labels.jsonl");
+function path(t: TestContext, name = "labels.jsonl"): string {
+  const dir = mkdtempSync(join(tmpdir(), "bark-labels-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return join(dir, name);
 }
 
 function label(overrides: Partial<LabelRecord> = {}): LabelRecord {
@@ -28,8 +30,8 @@ function label(overrides: Partial<LabelRecord> = {}): LabelRecord {
   };
 }
 
-test("the store persists and reloads labels", () => {
-  const file = path();
+test("the store persists and reloads labels", (t) => {
+  const file = path(t);
   const store = new FileLabelStore(file);
   assert.equal(store.add([label()]).added, 1);
 
@@ -38,8 +40,8 @@ test("the store persists and reloads labels", () => {
   assert.equal(reloaded.resolveFor(ADDRESS, NOW).best?.label, "Exchange hot wallet");
 });
 
-test("adding the same label twice is a duplicate, not a second record", () => {
-  const store = new FileLabelStore(path());
+test("adding the same label twice is a duplicate, not a second record", (t) => {
+  const store = new FileLabelStore(path(t));
   store.add([label()]);
   const again = store.add([label()]);
   assert.equal(again.added, 0);
@@ -48,8 +50,7 @@ test("adding the same label twice is a duplicate, not a second record", () => {
 });
 
 test("a failed label write can be retried with the same store and batch", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const store = new FileLabelStore(file);
   const first = label();
   const second = label({ observedAt: NOW - 50 });
@@ -67,8 +68,7 @@ test("a failed label write can be retried with the same store and batch", (t) =>
 });
 
 test("a partial label write is reconciled before retrying", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const store = new FileLabelStore(file);
   const existing = label({ observedAt: NOW - 200 });
   const first = label();
@@ -99,8 +99,8 @@ test("a partial label write is reconciled before retrying", (t) => {
   assert.deepEqual(new FileLabelStore(file).all(), store.all());
 });
 
-test("an unsourced label is rejected before it reaches the file", () => {
-  const file = path();
+test("an unsourced label is rejected before it reaches the file", (t) => {
+  const file = path(t);
   const store = new FileLabelStore(file);
   const result = store.add([label({ source: " " })]);
   assert.equal(result.added, 0);
@@ -110,8 +110,7 @@ test("an unsourced label is rejected before it reaches the file", () => {
 });
 
 test("imported labels must satisfy the same provenance rules as new labels", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const valid = label();
   const rows = [
     label({ label: "Unsourced", source: "", confidence: 0.95 }),
@@ -140,8 +139,7 @@ test("imported labels must satisfy the same provenance rules as new labels", (t)
 });
 
 test("invalid imported row shapes do not prevent loading valid labels", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const valid = label({ confidence: 0.95, evidence: "test-evidence" });
   const rows = [
     null,
@@ -174,8 +172,7 @@ test("invalid imported row shapes do not prevent loading valid labels", (t) => {
 });
 
 test("labels accepted on write must also satisfy the restored row schema", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const valid = label();
   const versioned = { ...label({ observedAt: NOW - 10 }), schemaVersion: 2 };
   const invalid = [label({ observedAt: NaN }), label({ observedAt: Infinity }), versioned];
@@ -191,8 +188,7 @@ test("labels accepted on write must also satisfy the restored row schema", (t) =
 });
 
 test("an invalid imported tail does not block a corrected label during recovery", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const invalid = label({ confidence: 0.95 });
   const corrected = { ...invalid, evidence: "test-evidence" };
   const content = JSON.stringify(invalid);
@@ -208,8 +204,8 @@ test("an invalid imported tail does not block a corrected label during recovery"
   assert.equal(readFileSync(file, "utf8"), content + "\n" + JSON.stringify(corrected) + "\n");
 });
 
-test("a torn final line does not prevent loading", () => {
-  const file = path();
+test("a torn final line does not prevent loading", (t) => {
+  const file = path(t);
   const store = new FileLabelStore(file);
   store.add([label()]);
   writeFileSync(file, readFileSync(file, "utf8") + '{"torn":');
@@ -217,8 +213,7 @@ test("a torn final line does not prevent loading", () => {
 });
 
 test("a torn label tail does not consume the next append after reopening", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const first = label();
   const second = label({ observedAt: NOW - 50 });
   const store = new FileLabelStore(file);
@@ -233,8 +228,7 @@ test("a torn label tail does not consume the next append after reopening", (t) =
 });
 
 test("a torn first label does not consume the next append after reopening", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const first = label();
   writeFileSync(file, '{"torn":');
 
@@ -246,8 +240,7 @@ test("a torn first label does not consume the next append after reopening", (t) 
 });
 
 test("a complete label without a final newline survives the next append", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const first = label();
   const second = label({ observedAt: NOW - 50 });
   writeFileSync(file, JSON.stringify(first));
@@ -277,8 +270,8 @@ test("a launch without a creator or mint is skipped", () => {
   assert.equal(labelsFromLaunches([{ mint: MINT, creator: "", observedAt: NOW }]).length, 0);
 });
 
-test("stored launch labels resolve for the creator", () => {
-  const store = new FileLabelStore(path());
+test("stored launch labels resolve for the creator", (t) => {
+  const store = new FileLabelStore(path(t));
   store.add(labelsFromLaunches([{ mint: MINT, creator: ADDRESS, observedAt: NOW - 50 }]), NOW);
   const resolution = store.resolveFor(ADDRESS, NOW);
   assert.equal(resolution.best?.kind, "creator");
@@ -286,8 +279,7 @@ test("stored launch labels resolve for the creator", () => {
 });
 
 test("AUD-080: label handles refresh committed records and deduplicate a persisted replay", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const a = new FileLabelStore(file);
   const b = new FileLabelStore(file);
   const first = label();
@@ -304,8 +296,7 @@ test("AUD-080: label handles refresh committed records and deduplicate a persist
 });
 
 test("AUD-081: incoming records and query results are independent of persisted labels", (t) => {
-  const file = path();
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t);
   const store = new FileLabelStore(file);
   const first = label();
   const second = label({ label: "Another exchange", confidence: 0.7 });
@@ -323,8 +314,7 @@ test("AUD-081: incoming records and query results are independent of persisted l
 });
 
 test("AUD-134: imported conflicting claims and malformed rows are reported in the resolution", (t) => {
-  const file = join(mkdtempSync(join(tmpdir(), "bark-labels-")), "labels.synthetic.jsonl");
-  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  const file = path(t, "labels.synthetic.jsonl");
   const valid = label();
   const rows = [valid, valid, label({ confidence: .7 }), label({ observedAt: -1 }), label({ source: "" })];
   writeFileSync(file, rows.map(row => JSON.stringify({ synthetic: true, ...row })).join("\n"));

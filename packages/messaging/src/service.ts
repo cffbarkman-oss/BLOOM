@@ -1,9 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, paginate, MAX_LIMIT, rollingBudget, type Page } from "@bark/api";
+import { requireReconCompliance } from "@bark/compliance";
 import {
   FileCommunityRepository, InMemoryCommunityRepository, hasRole, requireRead,
-  conservativeContentDecision, sanitize, validateAllowedHosts, type CommunityIdentity, type CommunityRepository, type MarkupNode,
+  abuseMetrics, abuseReviewExport, assessAbuse, parseAbusePolicy, pendingAbuseAppeal,
+  validateAbuseAssessment, conservativeContentDecision, sanitize, validateAllowedHosts,
+  type AbuseAssessment, type AbuseEvidence, type AbusePrior, type AppealRecord,
+  type CommunityIdentity, type CommunityRepository, type MarkupNode,
 } from "@bark/community";
 import { detectSecret } from "@bark/support";
 import { requireRoomCompliance, type Eligibility } from "./gates.js";
@@ -103,6 +107,11 @@ function roomInput(input: RoomInput, enforceContentPolicy = true): RoomInput {
 }
 
 interface ContentRevision { readonly original: string; readonly content: readonly MarkupNode[] }
+type GuardedWrite = Extract<MessagingRecord, { readonly abuse?: unknown }>;
+type Charge = {
+  readonly at: number; readonly actorId: string; readonly roomId?: string; readonly request?: boolean;
+  readonly messageId?: string; readonly revision?: number; readonly accountCreatedAt?: number | null;
+};
 
 interface State {
   readonly rooms: Map<string, Room>;
@@ -115,7 +124,12 @@ interface State {
   readonly content: Map<string, ContentRevision>;
   readonly contentHistory: Map<string, Map<number, ContentRevision>>;
   readonly events: MessageEvent[];
-  readonly charges: { readonly at: number; readonly actorId: string; readonly roomId?: string; readonly request?: boolean }[];
+  readonly charges: Charge[];
+  readonly abuseEvidence: Map<string, AbuseEvidence>;
+  readonly abuseHolds: Map<string, string>;
+  readonly abuseAppeals: Map<string, AppealRecord>;
+  readonly throttleUntil: Map<string, number>;
+  abuseConfigured: boolean;
   lastAt: number;
 }
 function getMember(s: State, roomId: string, principalId: string): Membership | undefined {
@@ -137,8 +151,44 @@ function rememberContent(s: State, message: Message, source: ContentRevision): v
   history.set(message.revision, source);
   s.contentHistory.set(message.id, history);
 }
-function charge(s: State, at: number, actorId: string, scope?: MessageScope): void {
-  s.charges.push({ at, actorId, ...(scope?.kind === "room" ? { roomId: scope.id } : {}) });
+function charge(s: State, r: GuardedWrite, message: Message): void {
+  s.charges.push({ at: r.at, actorId: r.actorId,
+    ...(message.scope.kind === "room" ? { roomId: message.scope.id, messageId: message.id, revision: message.revision,
+      accountCreatedAt: r.abuse?.accountCreatedAt ?? null } : {}) });
+}
+function evidence(s: State, id: string, at: number, assessment: AbuseAssessment): void {
+  s.abuseEvidence.set(id, { synthetic: true, id, at, assessment, appeal: "unfiled" });
+}
+function abuseWrite(s: State, r: GuardedWrite, message: Message): void {
+  // Journal metadata is atomic with the affected revision. It cannot be
+  // omitted on later room writes after guard adoption, nor introduced for DMs.
+  if (s.abuseHolds.has(message.id)) invalid();
+  if (!Object.hasOwn(r, "abuse")) {
+    if (message.scope.kind === "room" && s.abuseConfigured) invalid();
+    return;
+  }
+  if (message.scope.kind !== "room") invalid();
+  const meta = r.abuse;
+  exact(meta, ["synthetic", "accountCreatedAt", "assessment"]);
+  if (meta.synthetic !== true) invalid();
+  if (meta.accountCreatedAt !== null) {
+    time(meta.accountCreatedAt);
+    if (meta.accountCreatedAt > r.at) invalid();
+  }
+  validateAbuseAssessment(meta.assessment);
+  if (meta.assessment.retryAfterSeconds !== null) invalid();
+  s.abuseConfigured = true;
+  if (meta.assessment.reasons.length > 0) {
+    evidence(s, r.id, r.at, meta.assessment);
+    s.abuseHolds.set(message.id, r.id);
+  }
+}
+function throttleKey(roomId: string, actorId: string): string {
+  return JSON.stringify([roomId, actorId]);
+}
+function appealReason(reason: string): void {
+  if (typeof reason !== "string" || reason.length > 2000) invalid();
+  sanitized(reason, []);
 }
 function validateConversation(s: State, conversation: Conversation, at: number, expected: readonly [string, string], origin: Conversation["origin"]): void {
   exact(conversation, ["id", "participants", "origin", "createdAt"]);
@@ -167,7 +217,8 @@ function requestDecision(prior: MessageRequest, by: string, decision: Exclude<Re
 function replay(records: readonly MessagingRecord[]): State {
   const s: State = {
     rooms: new Map(), memberships: new Map(), conversations: new Map(), pairConversations: new Map(),
-    requests: new Map(), pairRequests: new Map(), messages: new Map(), content: new Map(), contentHistory: new Map(), events: [], charges: [], lastAt: 0,
+    requests: new Map(), pairRequests: new Map(), messages: new Map(), content: new Map(), contentHistory: new Map(), events: [], charges: [],
+    abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), abuseConfigured: false, lastAt: 0,
   };
   const ids = new Set<string>();
   for (const r of records) {
@@ -244,7 +295,7 @@ function replay(records: readonly MessagingRecord[]): State {
       }
       case "sent":
       case "edited": {
-        exact(r, [...base, "message", "original"]);
+        exact(r, [...base, "message", "original", ...(Object.hasOwn(r, "abuse") ? ["abuse"] : [])]);
         const m = r.message;
         exact(m, ["id", "scope", "authorId", "createdAt", "updatedAt", "expiresAt", "revision", "state", "content"]);
         id(m.id); id(m.authorId); scopeCheck(m.scope); time(m.createdAt); time(m.expiresAt); positive(m.revision);
@@ -257,12 +308,13 @@ function replay(records: readonly MessagingRecord[]): State {
         } else if (!prior || prior.state !== "active" || !isDeepStrictEqual(m, {
           ...prior, revision: prior.revision + 1, updatedAt: r.at, content: m.content,
         })) invalid();
+        abuseWrite(s, r, m);
         rememberContent(s, m, { original: r.original, content: m.content });
-        messageEvent(s, r, m, r.kind); charge(s, r.at, r.actorId, m.scope);
+        messageEvent(s, r, m, r.kind); charge(s, r, m);
         break;
       }
       case "reverted": {
-        exact(r, [...base, "messageId", "targetRevision"]);
+        exact(r, [...base, "messageId", "targetRevision", ...(Object.hasOwn(r, "abuse") ? ["abuse"] : [])]);
         id(r.messageId); positive(r.targetRevision);
         const prior = s.messages.get(r.messageId);
         if (!prior || prior.state !== "active" || prior.authorId !== r.actorId || r.at >= prior.expiresAt ||
@@ -270,15 +322,16 @@ function replay(records: readonly MessagingRecord[]): State {
         const source = s.contentHistory.get(prior.id)?.get(r.targetRevision);
         if (!source) invalid();
         const message: Message = { ...prior, content: source.content, revision: prior.revision + 1, updatedAt: r.at };
+        abuseWrite(s, r, message);
         rememberContent(s, message, source);
         messageEvent(s, r, message, "reverted");
-        charge(s, r.at, r.actorId, prior.scope);
+        charge(s, r, message);
         break;
       }
       case "deleted":
       case "restored":
       case "expired": {
-        exact(r, [...base, "messageId"]);
+        exact(r, [...base, "messageId", ...(r.kind === "restored" && Object.hasOwn(r, "abuse") ? ["abuse"] : [])]);
         id(r.messageId);
         const prior = s.messages.get(r.messageId);
         if (!prior || prior.state === "expired") invalid();
@@ -301,10 +354,40 @@ function replay(records: readonly MessagingRecord[]): State {
           const source = s.content.get(prior.id);
           if (!source) invalid();
           const message: Message = { ...prior, content: source.content, revision, state: "active", updatedAt: r.at };
+          abuseWrite(s, r, message);
           rememberContent(s, message, source);
           messageEvent(s, r, message, "restored");
-          charge(s, r.at, r.actorId, prior.scope);
+          charge(s, r, message);
         }
+        break;
+      }
+      case "abuse-throttled": {
+        exact(r, [...base, "roomId", "assessment"]);
+        id(r.roomId);
+        if (getMember(s, r.roomId, r.actorId)?.state !== "active") invalid();
+        validateAbuseAssessment(r.assessment);
+        const retry = r.assessment.retryAfterSeconds;
+        if (retry === null) invalid();
+        const key = throttleKey(r.roomId, r.actorId);
+        if ((s.throttleUntil.get(key) ?? 0) > r.at) invalid();
+        const until = r.at + retry; time(until);
+        s.throttleUntil.set(key, until);
+        s.abuseConfigured = true;
+        evidence(s, r.id, r.at, r.assessment);
+        break;
+      }
+      case "abuse-appeal": {
+        exact(r, [...base, "messageId", "appeal"]);
+        id(r.messageId);
+        const hold = s.abuseHolds.get(r.messageId), target = s.messages.get(r.messageId);
+        const prior = hold ? s.abuseEvidence.get(hold) : undefined;
+        if (!hold || !prior || target?.authorId !== r.actorId) invalid();
+        exact(r.appeal, ["id", "actionId", "appellantId", "reason", "createdAt"]);
+        if (r.appeal.id !== r.id || r.appeal.actionId !== hold || r.appeal.appellantId !== r.actorId ||
+            r.appeal.createdAt !== r.at) invalid();
+        appealReason(r.appeal.reason);
+        s.abuseEvidence.set(hold, pendingAbuseAppeal(prior));
+        s.abuseAppeals.set(r.id, { state: "pending", appeal: r.appeal });
         break;
       }
       default: invalid();
@@ -338,11 +421,12 @@ export class MessagingService {
     options: MessagingOptions) {
     for (const k of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax"] as const) positive(options[k]);
     if (options.requestMax >= options.accountMax || typeof options.relationship !== "function" ||
-        typeof options.eligibility !== "function") invalid();
+        typeof options.eligibility !== "function" || (options.moderationSnapshot !== undefined && options.moderation === undefined)) invalid();
     validateAllowedHosts(options.allowedHosts ?? []);
     this.hosts = Object.freeze([...(options.allowedHosts ?? [])]);
+    for (const hook of [options.accountCreatedAt, options.moderation, options.moderationSnapshot]) if (hook !== undefined && typeof hook !== "function") invalid();
     const { captureModerationPort, ...serviceOptions } = options;
-    this.options = Object.freeze(serviceOptions);
+    this.options = Object.freeze({ ...serviceOptions, abuse: options.abuse === undefined ? undefined : parseAbusePolicy(options.abuse) });
     this.state(); // validate complete historical journal on reopen
     captureModerationPort?.(this.#moderationPort());
   }
@@ -368,6 +452,8 @@ export class MessagingService {
   private base(at: number, actorId: string) { return { id: "message-event-" + randomUUID(), at, actorId }; }
   private append(record: MessagingRecord): void {
     replay([...this.repository.all(), record]);
+    if (Object.hasOwn(record, "abuse") || record.kind === "abuse-throttled" || record.kind === "abuse-appeal")
+      requireReconCompliance("privacy");
     try { this.repository.append(record); }
     catch { this.uncertain = true; throw new Error("Messaging journal outcome unknown; reopen and validate"); }
   }
@@ -421,20 +507,62 @@ export class MessagingService {
   private scopeAccess(s: State, identity: CommunityIdentity, scope: MessageScope, at: number): void {
     scopeCheck(scope);
     if (scope.kind === "room") {
+      if (s.abuseConfigured || this.options.abuse) requireReconCompliance("privacy");
       const room = s.rooms.get(scope.id);
       if (!room || getMember(s, scope.id, identity.principalId)?.state !== "active" ||
           this.gate(room, identity, at).eligible !== true) denied();
+      if (s.abuseConfigured || this.options.abuse) requireReconCompliance("privacy");
     } else {
       const conversation = s.conversations.get(scope.id);
       if (!conversation || !this.conversationAllowed(s, identity, conversation)) denied();
     }
   }
-  private messageVisible(identity: CommunityIdentity, m: Message): boolean {
+  private messageVisible(s: State, identity: CommunityIdentity, m: Message, hidden = this.options.moderation): boolean {
     // A global social block also suppresses affected room messages. Unknown
     // relationship isn't a room membership grant or a fact about the author.
-    return (m.scope.kind !== "room" || m.authorId === identity.principalId ||
+    return !s.abuseHolds.has(m.id) && (m.scope.kind !== "room" || m.authorId === identity.principalId ||
       this.relationship(identity, m.authorId) !== "blocked") &&
-      (this.options.moderation === undefined || this.options.moderation(m.id) === false);
+      (hidden === undefined || hidden(m.id) === false);
+  }
+  private abuse(s: State, identity: CommunityIdentity, at: number, message: Message & { state: "active" }): NonNullable<GuardedWrite["abuse"]> | undefined {
+    // No heuristic collection or new evidence for private DMs. Existing
+    // content and moderation policy still applies to them independently.
+    if (message.scope.kind !== "room") return undefined;
+    const policy = this.options.abuse;
+    if (!policy) {
+      // Omission on reopen cannot disable an adopted guard or release a hold.
+      if (s.abuseConfigured) denied();
+      return undefined;
+    }
+    const principal = identity.principalId, roomId = message.scope.id;
+    let created: number | null = null;
+    try {
+      const observed = this.options.accountCreatedAt?.(principal);
+      if (typeof observed === "number" && Number.isSafeInteger(observed) && observed >= 0 && observed <= at)
+        created = observed;
+    } catch { /* No usable host evidence; remain unknown, never established. */ }
+    const window = Math.max(policy.windowSeconds, policy.duplicateWindowSeconds, policy.slowModeSeconds), hidden = this.listModeration();
+    const prior: AbusePrior[] = [];
+    for (const charge of s.charges) {
+      if (charge.roomId !== roomId || at - charge.at >= window) continue;
+      const current = charge.messageId === undefined ? undefined : s.messages.get(charge.messageId);
+      // Count accepted activity independently of visibility, without using
+      // the text of held, blocked, deleted, expired or superseded messages.
+      const content = current?.id !== message.id && current?.state === "active" &&
+        current.revision === charge.revision && this.messageVisible(s, identity, current, hidden) ? current.content : null;
+      prior.push({ authorId: charge.actorId, at: charge.at, accountCreatedAt: charge.accountCreatedAt ?? null, content });
+    }
+    const assessment = assessAbuse({ now: at, authorId: principal, accountCreatedAt: created,
+      content: message.content, prior, room: true }, policy);
+    if (assessment.retryAfterSeconds !== null) {
+      // Coalesce observations for the same stable principal and room until
+      // the recorded retry deadline. Repeated refusals cannot extend quotas
+      // or amplify the moderation journal in that interval.
+      if ((s.throttleUntil.get(throttleKey(roomId, principal)) ?? 0) <= at)
+        this.append({ ...this.base(at, principal), kind: "abuse-throttled", roomId, assessment });
+      throw new MessagingRateLimited(assessment.retryAfterSeconds, at);
+    }
+    return { synthetic: true, accountCreatedAt: created, assessment };
   }
   private budget(s: State, principalId: string, at: number, scope?: MessageScope, isRequest = false): void {
     const { windowSeconds, accountMax, roomMax, requestMax } = this.options;
@@ -573,7 +701,8 @@ export class MessagingService {
     time(expiresAt); this.budget(s, principal, at, scope);
     const message: Message = { id: messageId, scope: structuredClone(scope), authorId: principal,
       createdAt: at, updatedAt: at, expiresAt, revision: 1, state: "active", content };
-    this.append({ ...this.base(at, principal), kind: "sent", message, original: text });
+    const abuse = this.abuse(s, identity, at, message);
+    this.append({ ...this.base(at, principal), kind: "sent", message, original: text, ...(abuse === undefined ? {} : { abuse }) });
     return structuredClone(message);
   }
   edit(identity: CommunityIdentity, scope: MessageScope, messageId: string, text: string): Message {
@@ -582,10 +711,11 @@ export class MessagingService {
     this.scopeAccess(s, identity, scope, at);
     const prior = s.messages.get(messageId);
     if (!prior || prior.authorId !== principal || !sameScope(prior.scope, scope) || prior.state !== "active") return denied();
-    if (!this.messageVisible(identity, prior)) denied();
+    if (!this.messageVisible(s, identity, prior)) denied();
     const content = sanitized(text, this.hosts); this.budget(s, principal, at, scope);
     const message: Message = { ...prior, revision: prior.revision + 1, updatedAt: at, content };
-    this.append({ ...this.base(at, principal), kind: "edited", message, original: text });
+    const abuse = this.abuse(s, identity, at, message);
+    this.append({ ...this.base(at, principal), kind: "edited", message, original: text, ...(abuse === undefined ? {} : { abuse }) });
     return structuredClone(message);
   }
   /** Undo an edit by recording a new revision referring to an earlier active
@@ -597,13 +727,15 @@ export class MessagingService {
     this.scopeAccess(s, identity, scope, at);
     const prior = s.messages.get(messageId);
     if (!prior || prior.authorId !== principal || !sameScope(prior.scope, scope) || prior.state !== "active" ||
-        revision >= prior.revision || !this.messageVisible(identity, prior)) return denied();
+        revision >= prior.revision || !this.messageVisible(s, identity, prior)) return denied();
     const source = s.contentHistory.get(messageId)?.get(revision);
     if (!source) return denied();
     const content = this.validateHistoricalContent(source);
     this.budget(s, principal, at, scope);
-    this.append({ ...this.base(at, principal), kind: "reverted", messageId, targetRevision: revision });
-    return structuredClone({ ...prior, content, revision: prior.revision + 1, updatedAt: at });
+    const message = { ...prior, content, revision: prior.revision + 1, updatedAt: at };
+    const abuse = this.abuse(s, identity, at, message);
+    this.append({ ...this.base(at, principal), kind: "reverted", messageId, targetRevision: revision, ...(abuse === undefined ? {} : { abuse }) });
+    return structuredClone(message);
   }
   private validateHistoricalContent(source: ContentRevision): readonly MarkupNode[] {
     let content: readonly MarkupNode[];
@@ -624,33 +756,76 @@ export class MessagingService {
       this.append({ ...this.base(at, principal), kind: "deleted", messageId });
     } else {
       this.scopeAccess(s, identity, scope, at);
-      if (!this.messageVisible(identity, prior)) denied();
+      if (!this.messageVisible(s, identity, prior)) denied();
       if (prior.state === "active") return;
       this.budget(s, principal, at, scope);
       // Re-apply present link policy before restoring historical content.
       const source = s.content.get(messageId);
       if (!source) denied();
-      this.validateHistoricalContent(source);
-      this.append({ ...this.base(at, principal), kind: "restored", messageId });
+      const content = this.validateHistoricalContent(source);
+      const message = { ...prior, state: "active" as const, content, revision: prior.revision + 1, updatedAt: at };
+      const abuse = this.abuse(s, identity, at, message);
+      this.append({ ...this.base(at, principal), kind: "restored", messageId, ...(abuse === undefined ? {} : { abuse }) });
     }
   }
   messages(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<Message> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const items = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope) && this.messageVisible(identity, m));
+    const hidden = this.listModeration(), items = [...s.messages.values()].reverse().filter(m => sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden));
+    if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
     return page(items, options, principal, scope, "messages");
   }
   events(identity: CommunityIdentity, scope: MessageScope, options: MessagingPageOptions = {}): Page<MessageEvent> {
     const principal = actor(identity), s = this.state(), at = s.at;
     this.scopeAccess(s, identity, scope, at);
-    const items = s.events.slice().reverse().filter(event => {
+    const hidden = this.listModeration(), items = s.events.slice().reverse().filter(event => {
       const m = s.messages.get(event.messageId)!;
       // Retain only the current content-free tombstone for nonactive messages.
       // Historical event positions are not available after withdrawal/expiry.
-      return sameScope(m.scope, scope) && this.messageVisible(identity, m) &&
+      return sameScope(m.scope, scope) && this.messageVisible(s, identity, m, hidden) &&
         (m.state === "active" || event.revision === m.revision);
     });
+    if (scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
     return page(items, options, principal, scope, "events");
+  }
+
+  /** Private synthetic staff hand-off; aggregate and review views carry only
+   * closed reasons and opaque evidence IDs, never message/room/actor data. */
+  abuseMetrics(identity: CommunityIdentity) {
+    actor(identity);
+    if (!hasRole(identity, "bark-moderator", "")) denied();
+    return abuseMetrics(identity, [...this.rawState().abuseEvidence.values()]);
+  }
+  abuseReviewExport(identity: CommunityIdentity) {
+    actor(identity);
+    if (!hasRole(identity, "bark-moderator", "")) denied();
+    return abuseReviewExport(identity, [...this.rawState().abuseEvidence.values()]);
+  }
+
+  /** The affected owner can discover and appeal a held submission without
+   * obtaining room access. No automatic or reviewer decision path exists
+   * for heuristic holds pending Q07; no manual moderator is impersonated. */
+  ownAbuseHolds(identity: CommunityIdentity): readonly { readonly messageId: string; readonly evidence: AbuseEvidence }[] {
+    const principal = actor(identity);
+    requireReconCompliance("privacy");
+    const s = this.rawState();
+    return [...s.abuseHolds].filter(([messageId]) => s.messages.get(messageId)?.authorId === principal)
+      .map(([messageId, evidenceId]) => structuredClone({ messageId, evidence: s.abuseEvidence.get(evidenceId)! }));
+  }
+  appealAbuse(identity: CommunityIdentity, messageId: string, reason: string): AppealRecord {
+    const principal = actor(identity); id(messageId); appealReason(reason);
+    requireReconCompliance("privacy");
+    const s = this.state(), hold = s.abuseHolds.get(messageId);
+    if (!hold || s.messages.get(messageId)?.authorId !== principal || s.abuseEvidence.get(hold)?.appeal !== "unfiled") denied();
+    const base = this.base(s.at, principal);
+    const appeal = { id: base.id, actionId: hold, appellantId: principal, reason, createdAt: s.at };
+    this.append({ ...base, kind: "abuse-appeal", messageId, appeal });
+    return { state: "pending", appeal };
+  }
+  ownAbuseAppeals(identity: CommunityIdentity): readonly AppealRecord[] {
+    const principal = actor(identity);
+    requireReconCompliance("privacy");
+    return structuredClone([...this.rawState().abuseAppeals.values()].filter(entry => entry.appeal.appellantId === principal));
   }
 
   private target(s: State, messageId: string): MessageTarget | null {
@@ -675,14 +850,36 @@ export class MessagingService {
         if (!m || m.state !== "active") return null;
         try { this.scopeAccess(s, identity, m.scope, at); }
         catch (error) { if (error instanceof MessagingDenied) return null; throw error; }
-        return this.messageVisible(identity, m) ? structuredClone(this.target(s, messageId)) : null;
+        const visible = this.messageVisible(s, identity, m);
+        if (m.scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
+        return visible ? structuredClone(this.target(s, messageId)) : null;
       },
       lookupModerationTarget: (messageId: string) => structuredClone(this.target(this.rawState(), messageId)),
       reportedMessage: (messageId: string, revision: number) => {
         id(messageId); positive(revision);
-        const message = this.state().messages.get(messageId);
-        return message?.state === "active" && message.revision === revision ? structuredClone(message) : null;
+        const s = this.state(), message = s.messages.get(messageId);
+        if (message?.scope.kind === "room" && (s.abuseConfigured || this.options.abuse)) requireReconCompliance("privacy");
+        return !s.abuseHolds.has(messageId) && message?.state === "active" ? this.filedRevision(s, message, revision) : null;
       },
     });
+  }
+  /** The revision a report was filed against, while the message is still
+   * active, not held and not expired: the current message for the current
+   * revision, otherwise that earlier revision's stored content and time.
+   * Never a later revision and never other content in its place. */
+  private filedRevision(s: State, message: Message & { readonly state: "active" }, revision: number): Message | null {
+    if (revision === message.revision) return structuredClone(message);
+    const source = s.contentHistory.get(message.id)?.get(revision);
+    const at = s.events.find(event => event.messageId === message.id && event.revision === revision)?.at;
+    return revision < message.revision && source !== undefined && at !== undefined
+      ? structuredClone({ ...message, revision, updatedAt: at, content: source.content }) : null;
+  }
+  /** One moderation view per list request (when the host wires one), so a
+   * page does not re-read the moderation journal once per message. */
+  private listModeration(): ((messageId: string) => boolean) | undefined {
+    if (this.options.moderationSnapshot === undefined) return this.options.moderation;
+    const view = this.options.moderationSnapshot();
+    if (typeof view !== "function") throw new Error("Message moderation unavailable");
+    return view;
   }
 }

@@ -174,6 +174,22 @@ test("content rejects an active script URI", () => {
 test("identity description cannot bypass the content restriction", () => {
   const config = quick();
   assertInvalid({ ...config, identity: { ...config.identity, description: "<script>alert(1)</script>" } });
+  // A name or symbol that renders as another token's text is a different string, not that token.
+  for (const name of [
+    "BONK\u200d", "Bon\u200bk\u202e", "Synthetic\u061cProject", "Synthetic\u180e",
+    "Synthetic\u2060Project", "Synthetic\u2066Project", "Synthetic\ufeff", "Synthetic\ufe0f",
+  ]) {
+    assertIssue({ ...config, identity: { ...config.identity, name } }, "identity.name");
+  }
+  for (const symbol of ["BO\u200bNK", "SYN\u202e", "SYN\u200f", "SYN\u2069", "SYN\u{e0100}"]) {
+    assertIssue({ ...config, identity: { ...config.identity, symbol } }, "identity.symbol");
+  }
+  for (const [name, symbol] of [
+    ["Synthetic Project", "TEST"], ["Проект", "ПР"], ["مشروع", "م"], ["प्रोजेक्ट", "प्र"],
+    ["プロジェクト", "プロ"], ["โครงการ", "ก"], ["Synthetic 😀", "SYN"],
+  ]) {
+    assert.deepEqual(validateProjectConfig({ ...config, identity: { ...config.identity, name, symbol } }), []);
+  }
 });
 
 test("fixed supply must be positive and bigint in base units", () => {

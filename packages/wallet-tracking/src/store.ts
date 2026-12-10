@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, encodeCursor } from "@bark/api";
+import { requireReconCompliance } from "@bark/compliance";
 import {
   assertFixtureEvent, createProgramRegistry, createVenueRegistry, decodePipelineEvent, prepareReplay, projectEvents,
   type EventSource, type FixtureEvent,
@@ -12,6 +13,7 @@ import type { TrackedWallet, TrackingChain, TrackingPage, TrackingPageOptions, T
 const MAX_TIME = 253402041599;
 const MAX_PAGE = 200;
 const DEFAULT_CAPACITY = 100000;
+const MAX_RETIREMENT_LISTENERS = 16;
 
 export class WalletTrackingInputError extends Error {
   constructor(readonly code: "bad_request" | "invalid_cursor" | "conflict" | "not_implemented", message: string) {
@@ -135,6 +137,7 @@ export class WalletTrackingStore {
   readonly #namespace = randomUUID();
   readonly #users = new Map<string, UserList>();
   readonly #retries = new Map<string, Retry>();
+  readonly #retirementListeners = new Set<(userId: string, trackingId: string) => void>();
   #revision = 0;
   #sequence = 0;
   #membershipCount = 0;
@@ -198,12 +201,26 @@ export class WalletTrackingStore {
     return this.#users.get(userId)?.byId.get(id)?.record ?? null;
   }
 
+  /** Host-only synthetic lifecycle hook for synchronous retirement of derived
+   * private state. Listeners must be idempotent and cannot enqueue effects.
+   * A failure prevents the membership removal, rather than concealing data. */
+  onRemove(listener: (userId: string, trackingId: string) => void): void {
+    requireReconCompliance("privacy");
+    this.#assertEnabled();
+    if (typeof listener !== "function") throw new WalletTrackingInputError("bad_request", "Invalid retirement listener");
+    if (this.#retirementListeners.has(listener)) return;
+    if (this.#retirementListeners.size >= MAX_RETIREMENT_LISTENERS) this.#capacity();
+    this.#retirementListeners.add(listener);
+  }
+
   remove(userId: string, id: string): boolean {
     this.#assertEnabled();
     requireUser(userId);
     const list = this.#users.get(userId);
     const member = list?.byId.get(id);
     if (!list || !member) return false;
+    if (this.#retirementListeners.size > 0) requireReconCompliance("privacy");
+    for (const listener of this.#retirementListeners) listener(userId, id);
     list.byId.delete(id);
     list.byAddress.delete(member.record.address);
     this.#membershipCount -= 1;

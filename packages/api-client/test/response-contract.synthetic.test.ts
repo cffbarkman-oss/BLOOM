@@ -66,9 +66,12 @@ function example(schema: Schema): unknown {
       for (const record of ["account", "order", "fill"]) {
         if (schema.pattern === "^paper:" + record + ":[A-Za-z0-9:._-]+$") return "paper:" + record + ":synthetic-contract";
       }
+      if (schema.pattern?.startsWith("^paper-trader-")) return "paper-trader-00000000-0000-4000-8000-000000000000";
+      if (schema.pattern?.startsWith("^creator:public:")) return "creator:public:synthetic-contract";
       if (schema.pattern === "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$") return "00000000-0000-4000-8000-000000000000";
       if (schema.pattern === "^[0-9a-f]{64}$") return "a".repeat(64);
-      if (schema.pattern?.startsWith("^/v1/views/") || schema.pattern?.startsWith("^/v1/(wallet-tracking|views/")) return "/v1/views/r1/project/synthetic-project";
+      if (schema.pattern?.startsWith("^/v1/views/") || schema.pattern?.startsWith("^/v1/(wallet-tracking|views/") ||
+          schema.pattern?.startsWith("^/(?:v1/(?:wallet-tracking|views/")) return "/v1/views/r1/project/synthetic-project";
       if (schema.pattern === "^[1-9A-HJ-NP-Za-km-z]{32,44}$") return "1".repeat(32);
       // Support exports and routing reports contain concrete UTC instants and
       // canonical language labels. Keep every nested example nonempty.
@@ -77,6 +80,11 @@ function example(schema: Schema): unknown {
         return "2026-01-01T00:00:00.000Z";
       if (schema.pattern === "^[a-z]{2,8}(?:-[a-z0-9]{1,8}){0,3}$" ||
           schema.pattern === "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}$") return "en";
+      // Help content adds canonical locale and reserved-slug constraints.
+      // Use valid nonempty fixture rows; the existing validator still checks every shape.
+      if (schema.pattern === "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?$(?![\\s\\S])") return "sv-SE";
+      if (schema.pattern === "^(?!(?:search|editor|create)$)[a-z0-9]+(?:-[a-z0-9]+)*$(?![\\s\\S])") return "synthetic-help";
+      if (schema.pattern === "^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$(?![\\s\\S])") return "synthetic-author";
       const candidate = schema.pattern && schema.pattern.includes("[0-9]") ? "9007199254740993123" : "synthetic";
       const padded = candidate.padEnd(schema.minLength ?? 0, "s");
       return padded.slice(0, schema.maxLength ?? padded.length);

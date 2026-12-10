@@ -16,6 +16,8 @@ the main thing this repo tries to preserve: every constant says how confident we
 
 Commands: [docs/commands.md](docs/commands.md) - generated from the CLI, with flags and exit codes.
 Routes: [docs/routes.md](docs/routes.md) - generated from the route table.
+API contract: [reference](docs/api-reference.md), [OpenAPI](docs/openapi.json) and
+[changelog](docs/api-changelog.md) - generated operation documentation, wire schemas and change inventory.
 
 ## Why this exists
 
@@ -36,8 +38,8 @@ So that is what this repo does, and then packages the result as reusable code.
 <!-- packages:start -->
 | Package | What it gives Bark | Runtime deps |
 | --- | --- | --- |
-| [@bark/alerts](packages/alerts) | Alert rules over the event stream: first-touch, value thresholds and throttling. | none |
-| [@bark/api](packages/api) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | none |
+| [@bark/alerts](packages/alerts) | Alert rules over the event stream: first-touch, value thresholds and throttling. | @bark/compliance, @bark/i18n |
+| [@bark/api](packages/api) | The HTTP contract: routes, auth, pagination and rate-limit headers as data. | @bark/i18n |
 | [@bark/api-client](packages/api-client) | Generated standalone typed HTTP client for recorded reads and drafts; financial effects denied locally. | none |
 | [@bark/auth](docs/packages/auth/README.md) | API keys: issue, hash at rest, verify in constant time, scope. | @bark/frontier |
 | [@bark/authenticity](packages/authenticity) | Creator-signed authenticity claims: canonical message, ed25519 verify, staleness. | @bark/txbuilder |
@@ -68,6 +70,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/frontier-solana](docs/packages/frontier-solana/README.md) | Read-only Raydium instruction-data fixtures for F6 qualification. | @bark/frontier-gates, @bark/projection |
 | [@bark/frontier-wallet](docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance |
 | [@bark/harness](packages/harness) | Offline synthetic launchpad scenario harness and fixture checks; no execution authority. | none |
+| [@bark/i18n](packages/i18n) | Server message catalogues, locale negotiation and exact bigint display formatting. | none |
 | [@bark/indexer](packages/indexer) | Reference indexer: RPC transactions in, @bark/stream events out. | @bark/stream |
 | [@bark/integration](packages/integration) | One scenario that runs every path in sequence: index, store, chart, fills, labels, claim, keeper, page. | @bark/authenticity, @bark/bags, @bark/chart, @bark/indexer, @bark/labels, @bark/market-intel, @bark/orders, @bark/pnl, @bark/pumpfun, @bark/pumpswap, @bark/runner, @bark/solana, @bark/stream, @bark/tokenpage, @bark/txbuilder, @bark/venues |
 | [@bark/labels](packages/labels) | Wallet labels with provenance: every label carries a source, a confidence and an evidence link. | @bark/telemetry |
@@ -77,7 +80,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/market](packages/market) | Read-only marketplace discovery, listing, evidence and route preview contracts. | @bark/compliance |
 | [@bark/market-intel](packages/market-intel) | Explainable market-intelligence primitives: holder concentration, wallet clustering, bundle detection, developer history and risk scoring. | @bark/solana, @bark/stream |
 | [@bark/messaging](packages/messaging) | Private pull-only project rooms, gated channels, message requests and auditable DMs. | @bark/api, @bark/community, @bark/evidence, @bark/support, @bark/compliance |
-| [@bark/notify](packages/notify) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | @bark/alerts, @bark/community, @bark/compliance, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support |
+| [@bark/notify](packages/notify) | Synthetic event-to-notification rules, private inbox and disabled delivery outbox. | @bark/alerts, @bark/community, @bark/compliance, @bark/i18n, @bark/ledger, @bark/lifecycle, @bark/projection, @bark/support |
 | [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |
 | [@bark/orders](packages/orders) | Conditional orders: trigger evaluation for price, event, time and trailing stops. | none |
 | [@bark/paper](packages/paper) | Isolated paper accounts, append-only simulated receipts and disclosed reference analytics. | @bark/frontier |
@@ -92,7 +95,7 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/runner](packages/runner) | Single-process runner: index to a file store, compose a token page from it. | @bark/chart, @bark/indexer, @bark/stream, @bark/telemetry, @bark/tokenpage |
 | [@bark/search](packages/search) | Synthetic cross-entity visibility-filtered search index with explainable ranking. | @bark/community, @bark/market, @bark/messaging, @bark/project, @bark/projection, @bark/compliance |
 | [@bark/series](packages/series) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | none |
-| [@bark/server](packages/server) | HTTP server implementing the @bark/api read routes over the file store. | @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks |
+| [@bark/server](packages/server) | HTTP server implementing the @bark/api read routes over the file store. | @bark/i18n, @bark/api, @bark/auth, @bark/chart, @bark/community, @bark/execution, @bark/labels, @bark/market-intel, @bark/pnl, @bark/runner, @bark/stream, @bark/telemetry, @bark/tokenpage, @bark/frontier, @bark/messaging, @bark/notify, @bark/search, @bark/wallet-tracking, @bark/compliance, @bark/webhooks, @bark/alerts, @bark/paper |
 | [@bark/simulate](docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | @bark/solana |
 | [@bark/solana](packages/solana) | Zero-dependency Solana primitives: base58, addresses, program-derived addresses, amount math and a resilient JSON-RPC client. | none |
 | [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |
@@ -100,9 +103,9 @@ So that is what this repo does, and then packages the result as reusable code.
 | [@bark/telemetry](packages/telemetry) | Order timing, redacted structured logs, and bounded in-process operational metrics. | @bark/api, @bark/support |
 | [@bark/tokenpage](packages/tokenpage) | The token page view-model: one typed object every surface renders. | @bark/chart |
 | [@bark/txbuilder](docs/packages/txbuilder/README.md) | Instruction encoding for a Bark launch: create, configure, fund. | @bark/solana |
-| [@bark/venues](packages/venues) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | @bark/solana, @bark/frontier |
+| [@bark/venues](packages/venues) | Venue adapters for Bark: one interface over Jupiter, DexScreener and the closed trading terminals, with their integration status made explicit. | @bark/solana, @bark/frontier, @bark/i18n |
 | [@bark/wallet](docs/packages/wallet/README.md) | Wallet Standard capability checks and wallet selection. | @bark/solana |
-| [@bark/wallet-tracking](packages/wallet-tracking) | Private, synthetic wallet observation lists and read-only activity. | @bark/api, @bark/notify, @bark/projection, @bark/solana |
+| [@bark/wallet-tracking](packages/wallet-tracking) | Private, synthetic wallet observation lists and read-only activity. | @bark/api, @bark/compliance, @bark/notify, @bark/projection, @bark/solana |
 | [@bark/webhooks](packages/webhooks) | Scoped synthetic read-only webhook subscriptions and delivery worker. | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection |
 | [@bark/web](apps/web) | Fixture-only Night Orchard read workspace and accessible presentation components. | @bark/api-client, @bark/frontier-gates, react, react-dom, @bark/community, @bark/evidence, @bark/market, @bark/paper, @bark/project, @bark/projection |
 <!-- packages:end -->
@@ -150,7 +153,7 @@ npm run build
 npm test
 ~~~
 
-All 4122 tests run offline. No API keys, no RPC endpoint, no network.
+All 4312 tests run offline. No API keys, no RPC endpoint, no network.
 The totals are source test declarations (including TODOs), not a claim about the most recent run.
 Regenerate the prose counts with `node scripts/counts.mjs --write` and validate with `--check`.
 

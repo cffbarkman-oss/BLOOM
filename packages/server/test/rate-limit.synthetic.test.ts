@@ -37,6 +37,32 @@ test("shared ceiling preserves its configured refill and retry delay", () => {
   assert.equal(next.allowed, true);
   assert.equal(next.remaining, max - 1);
   assert.equal(next.resetAt, at + 120);
+
+  // CLAUDE-server-api-007: anonymous traffic has its own process-wide share, so a flood spread
+  // over every route template exhausts only that share and verified callers stay answered.
+  const flooded = createRateLimiter(at);
+  let admitted = 0;
+  let ceilingRefusal: ReturnType<typeof flooded.consumeRoute> | undefined;
+  for (const key of Object.keys(LIMIT_POLICY_V1.routes)) {
+    const [method, path] = key.split(" ") as [Method, string];
+    const match = route(method, path.replace(/:[A-Za-z]+/g, "synthetic"));
+    for (let i = 0; i < match.route.rateLimit.max && ceilingRefusal === undefined; i++) {
+      const decision = flooded.consumeRoute(match, null, at);
+      if (decision.allowed) admitted++;
+      else if (decision.limit === max) ceilingRefusal = decision;
+    }
+  }
+  assert.equal(admitted, max);
+  assert.equal(ceilingRefusal?.allowed, false);
+  assert.equal(rateLimitHeaders(ceilingRefusal!)["Retry-After"], "60");
+  const verified = flooded.consumeRoute(route("GET", "/trades"), keySubject("synthetic-verified"), at + 1);
+  assert.equal(verified.allowed, true);
+  assert.equal(verified.remaining, route("GET", "/trades").route.rateLimit.max - 1);
+  // The flood spent nothing from the verified share; the verified request spent one.
+  assert.equal(flooded.consumeGlobal(at + 1).remaining, max - 2);
+  const anonymousAfter = flooded.consumeRoute(route("GET", "/health"), null, at + 1);
+  assert.equal(anonymousAfter.allowed, false);
+  assert.equal(anonymousAfter.limit, max);
 });
 
 test("route template, principal, credential and explicit IP budgets stay distinct", () => {
@@ -54,9 +80,23 @@ test("route template, principal, credential and explicit IP budgets stay distinc
   assert.equal(denied.allowed, false);
   assert.equal(denied.limit, 2);
   assert.equal(denied.retryAfterSeconds, 59);
-  // Different IP doesn't get a fresh principal or key bucket.
-  assert.equal(limiter.consumeRoute(r2, key, at + 1, request(peerB)).remaining, r1.route.rateLimit.max - 2);
+  // Different IP doesn't get a fresh principal or key bucket. The IP refusal above is checked
+  // first, so it spent nothing from the key's route bucket or the process-wide share.
+  assert.equal(limiter.consumeRoute(r2, key, at + 1, request(peerB)).remaining, r1.route.rateLimit.max - 1);
   assert.equal(limiter.consumeRoute(r2, principal, at + 1, request(peerB)).remaining, r1.route.rateLimit.max - 3);
+  assert.equal(limiter.consumeGlobal(at + 1).remaining, LIMIT_POLICY_V1.global.max - 5);
+  // A refused anonymous peer does not drain the shared anonymous route bucket either.
+  const anonymousPeer = createRateLimiter(at, {
+    ipRoutes: { "GET /social/profiles/:principalId": { max: 1, windowSeconds: 60 } },
+    ipHash: address => address === peerA ? digestA : address === peerB ? digestB : null,
+  });
+  assert.equal(anonymousPeer.consumeRoute(r1, null, at, request(peerA)).allowed, true);
+  for (let i = 0; i < 3 * r1.route.rateLimit.max; i++) {
+    const refused = anonymousPeer.consumeRoute(r1, null, at, request(peerA));
+    assert.equal(refused.allowed, false);
+    assert.equal(refused.limit, 1);
+  }
+  assert.equal(anonymousPeer.consumeRoute(r2, null, at, request(peerB)).remaining, r1.route.rateLimit.max - 2);
   assert.throws(() => limiter.consumeRoute(r2, principal, at + 1, request()), /identity unavailable/);
   assert.throws(() => createRateLimiter(at, { ipRoutes: { "GET /health": { max: 1, windowSeconds: 60 } } }), /provider required/);
   assert.throws(() => createRateLimiter(at, { ipRoutes: { "GET /unknown": { max: 1, windowSeconds: 60 } }, ipHash: () => digestA }), /route policy/);
@@ -71,7 +111,8 @@ test("file-backed route quotas survive a limiter restart", t => {
   assert.equal(first.consumeGlobal(at).remaining, LIMIT_POLICY_V1.global.max - 1);
   assert.equal(first.consumeRoute(match, principalSubject("synthetic-caller"), at).remaining, 59);
   const reopened = createRateLimiter(at + 1, { store: new FileBucketStore(path) });
-  assert.equal(reopened.consumeGlobal(at + 1).remaining, LIMIT_POLICY_V1.global.max - 2);
+  // The admitted principal request also spent one from the verified callers' share.
+  assert.equal(reopened.consumeGlobal(at + 1).remaining, LIMIT_POLICY_V1.global.max - 3);
   const current = reopened.consumeRoute(match, principalSubject("synthetic-caller"), at + 1);
   assert.equal(current.remaining, 58);
   assert.equal(current.resetAt, at + 60);

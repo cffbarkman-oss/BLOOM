@@ -25,8 +25,11 @@ function ownData(value: unknown, key: string): unknown {
 }
 
 /**
- * Validate presence and data shape only. Does not compare monetary values, calculate fees,
- * interpret condition text, evaluate freshness, or decide whether an action is authorized.
+ * Validate presence, data shape and sign bounds. No bigint field of this contract is signed:
+ * base units, fraction numerators, block height and preview quantities must be nonnegative,
+ * and a fraction denominator must be positive (a zero or negative one is not a defined number).
+ * Does not compare monetary values, calculate fees, interpret condition text, evaluate
+ * freshness, or decide whether an action is authorized.
  */
 export function validateDisclosure(input: unknown): DisclosureIssue[] {
   const issues: DisclosureIssue[] = [];
@@ -70,6 +73,11 @@ export function validateDisclosure(input: unknown): DisclosureIssue[] {
   };
   const bigint: Check = (value, path) => {
     if (typeof value !== "bigint") reject(path, "expected bigint base units");
+    else if (value < 0n) reject(path, "expected a nonnegative bigint");
+  };
+  const denominator: Check = (value, path) => {
+    if (typeof value !== "bigint") reject(path, "expected bigint base units");
+    else if (value <= 0n) reject(path, "expected a positive bigint denominator");
   };
   const choice = (...values: string[]): Check => (value, path) => {
     if (typeof value !== "string" || !values.includes(value)) {
@@ -104,7 +112,7 @@ export function validateDisclosure(input: unknown): DisclosureIssue[] {
   const amount = record({ asset, units: bigint });
   const moneyList = array(amount, true);
   const costAmounts = orUnknown(array(amount));
-  const exactFraction = record({ numerator: bigint, denominator: bigint });
+  const exactFraction = record({ numerator: bigint, denominator });
   const fee = orUnknown(record({ amount, exactUnits: orUnknown(exactFraction) }));
   const waterfall = record({
     service: fee, creator: fee, restrictedSupport: fee, venueOrLp: fee, provider: fee,

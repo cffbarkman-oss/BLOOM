@@ -9,8 +9,10 @@
  *   failed   - it landed and reverted; funds moved, the trade did not happen
  *   landed   - it committed; settlement still has to be reconciled separately
  *
- * Block height bounds quote validity. A submitted signature needs chain evidence
- * to resolve its outcome even after that height has passed.
+ * Block height bounds quote validity. A signature needs chain evidence to resolve
+ * its outcome even after that height has passed, whether or not its submission
+ * was recorded: the wallet may broadcast it, or the process may stop after the
+ * send and before the record.
  *
  * This module is deliberately network-free: it takes chain status as input, so
  * the same state machine runs in a browser, a server, or a test.
@@ -19,6 +21,7 @@
 import { randomUUID } from "node:crypto";
 import { requireOwnerDecision } from "@bark/frontier";
 import { isDeepStrictEqual } from "node:util";
+import { orderRecordDefect } from "./order-record.js";
 import type { OrderPersister } from "./order-store.js";
 
 export type OrderState =
@@ -231,6 +234,10 @@ export class OrderReconciler {
 
   private commit(next: OrderRecord): OrderRecord {
     this.checkRecovery();
+    // Every registration and transition passes here. Refuse now what the store's loader would
+    // refuse later: one such row makes every stored order unreadable on the next start.
+    const defect = orderRecordDefect(next);
+    if (defect !== null) throw new OrderStateError("Invalid order record: " + defect);
     const record = structuredClone(next);
     try {
       this.persister?.save(structuredClone(record));
@@ -328,6 +335,11 @@ export class OrderReconciler {
    * Applies a chain status lookup.
    *
    * Missing status never proves absence, even beyond the quote deadline.
+   *
+   * Chain status is evidence about a signature. An order with none (quoted, or closed before
+   * signing) has nothing on chain to look up, so a status for it is refused rather than applied:
+   * applied, it would park a never-signed order in reconciliation or mark it landed with no
+   * signature (CLAUDE-execution-010).
    */
   applyChainStatus(
     requestId: string,
@@ -338,6 +350,9 @@ export class OrderReconciler {
     const record = this.get(requestId);
     if (record === null) {
       throw new OrderStateError("Unknown order: " + requestId);
+    }
+    if (record.signature === null) {
+      throw new OrderStateError("Chain status needs a signed order: " + requestId);
     }
     if (isTerminal(record.state)) {
       return record;
@@ -422,7 +437,13 @@ export class OrderReconciler {
     return result;
   }
 
-  /** Expires every order whose quote is no longer valid. */
+  /**
+   * Closes every unsigned quote that is no longer valid, and returns those records.
+   *
+   * Height is evidence about a quote, not about a signature. A signed order past its height may
+   * already have been broadcast, so it is not closed and not returned here: it moves to
+   * reconciliation, where inFlight() lists it and a later chain status can still record a landing.
+   */
   expireStale(currentBlockHeight: bigint, now = Date.now()): OrderRecord[] {
     const expired: OrderRecord[] = [];
     for (const record of this.orders.values()) {
@@ -430,20 +451,23 @@ export class OrderReconciler {
         continue;
       }
       if (currentBlockHeight > record.lastValidBlockHeight) {
-        expired.push(
+        const height = record.lastValidBlockHeight.toString();
+        if (record.state === "signed") {
           this.transition(
             record.requestId,
-            "expired",
+            "unknown-pending-reconciliation",
             now,
-            "quote expired at block " + record.lastValidBlockHeight.toString(),
-          ),
-        );
+            "signed before block " + height + " passed; awaiting reconciliation",
+          );
+          continue;
+        }
+        expired.push(this.transition(record.requestId, "expired", now, "quote expired at block " + height));
       }
     }
     return expired;
   }
 
-  /** Orders still waiting on chain, for a poller to re-check. */
+  /** Orders that may be on chain, for a poller to re-check: sent, or signed and past their height. */
   inFlight(): OrderRecord[] {
     return [...this.orders.values()].filter(
       (record) => record.state === "submitted" || record.state === "pending" || record.state === "unknown-pending-reconciliation",

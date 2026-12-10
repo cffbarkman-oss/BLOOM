@@ -3,7 +3,8 @@
 Two consecutive rounds went red on `commands-doc --check`. Both times the local checklist was green:
 it named fewer gates than CI. The check was right and the shortlist was wrong.
 
-Each CI matrix leg (Node 22 and Node 24) now runs the full local verification sequence:
+The four parallel CI jobs cover the complete local verification sequence on both Node 22
+and Node 24. Run the same sequence in order locally:
 
 ```sh
 npm ci
@@ -15,9 +16,10 @@ node scripts/e2e.mjs
 npm run check
 ```
 
-`scripts/check-all.mjs` (`npm run check`) runs the offline gate list in order, and stops at the first
-failure with the last twenty-five lines of output. `--from <gate>` resumes at a named gate for local
-iteration only. CI always runs the entire list.
+`scripts/check-all.mjs` (`npm run check`) runs the offline gate list in order and keeps going after a
+failure: each failing gate prints its last twenty-five lines of output, every gate runs, and the run
+exits 1 with a final `failed: <name>, ...` line (see [ci.md](ci.md)). `--from <gate>` starts at a named
+gate for local iteration only. CI always runs the entire list.
 
 The verification index expands the aggregate into its individual commands for the reference in
 [verification.md](verification.md). Its check rejects a workflow with missing, duplicated, extra or
@@ -25,16 +27,59 @@ reordered run commands, a changed aggregate entry point, or an undocumented loca
 exercises those drift guards. When adding a gate, change the runner and its verification metadata,
 then regenerate with `node scripts/verify-index.mjs`.
 
-The explicit install, build and typecheck commands are prerequisites, not repeated inside the
-aggregate. The workspace and system suites deliberately run again inside the aggregate (once in
-each phase), and the aggregate retains its offline end-to-end golden-step check. The verification
-index rejects other duplicate commands. The supported Node range is `>=22.12 <25`; `.nvmrc` pins
-the local runner version. The source inventory gate uses `--offline`; the network-dependent
+The common locked install and build run in each job; no compiled output is shared. Typecheck,
+workspace tests, system tests with E2E, and the full aggregate have independent job results.
+Install, build and typecheck are not repeated inside the aggregate. The workspace and system
+suites deliberately run again inside it, and it retains the offline end-to-end golden-step check.
+The verification index rejects unauthorized command repetition or omission. See
+[CI checks and artifacts](ci.md) for required contexts, reports and dispatch-only lanes.
+The supported Node range is `>=22.12 <25`; `.nvmrc` pins the local runner version. The source inventory gate uses `--offline`; the network-dependent
 `npm run check:sources` is a [manual job](sources-check.md), not part of CI or the aggregate.
+
+## Test debt and intermittent outcomes
+
+The [test TODO registry](test-todos.md) records the declared TODO tests, responsible
+owners and outstanding references. Regenerate it with `node scripts/test-todos.mjs --write`;
+the offline aggregate checks it with `--check`. A TODO is not a passing qualification test.
+
+After installing and building, opt in to repeated runs of the root unit suite:
+
+```sh
+BARK_FLAKY=1 node scripts/flaky.mjs                  # three runs by default
+BARK_FLAKY=1 node scripts/flaky.mjs --runs 5 --seed 126
+```
+
+The seed reproduces the shuffled scheduling order. It cannot control other timing
+or execution differences.
+Compare outcomes by test identity, not TAP output order or elapsed duration.
+Report recon differences for investigation and frontier differences for Astra;
+no outcome is silently retried away. A clean sample is not proof of no flakes.
+The repeated suite is deliberately excluded from CI and `npm run check`; only
+the deterministic offline detector selftests run in the aggregate. Use a normal
+Node shell without `NODE_OPTIONS`; unset live RPC, localnet and other extended-run
+opt-ins before invocation (including inherited `BARK_DEVNET_RPC`).
+
+## Repository gate negative controls
+
+After a locked install and build, run the full offline mutation catalogue:
+
+```sh
+BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs
+BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs --gate "counts"
+```
+
+The full run is opt-in: it executes the aggregate's commands against clean and
+mutated disposable copies, including complete test suites. The normal unit
+suite runs three lightweight controls plus case-catalogue and verdict tests.
+A nonzero process exit alone does not establish a catch. A passing clean
+control, a completed mutated process, and its specific rejection diagnostic
+are required. The validator preflight is advisory rather than a failure gate.
+See [gate guarantees and mutation evidence](gates.md). Regenerate the gate
+guide after a manifest or case change with `node scripts/gate-mutations.mjs --write-docs`.
 
 ## History and base ref
 
-CI explicitly fetches `refs/heads/main` with a full-depth checkout, then checks out the exact
+Each CI job explicitly fetches `refs/heads/main` with a full-depth checkout, then checks out the exact
 triggering commit with a second full-depth checkout. Both actions use checkout-managed private
 repository authentication and deliberately do not persist credentials. Before the gates, a
 preflight checks that the repository is not shallow and that `refs/remotes/origin/main` resolves
