@@ -24,7 +24,12 @@ function validate(sheet: FeeSheet) {
   check(ids.every(id => id.trim()) && new Set(ids).size === ids.length, "duplicate or empty charge");
 }
 
-/** Q03 prices every leg on the same trade notional. Stage order remains part of the reviewed sheet. */
+/**
+ * Candidate rule, not approved (owner pick A2, 8 Dec 2026). Nothing selects it: priceTerms prices
+ * with `waterfall` below, the trunk's rule. A66 proposed it for Q03: every leg is priced on the same
+ * trade notional and floored. The rule is chosen with the zero-fee work (F1-F10). Stage order
+ * remains part of the reviewed sheet.
+ */
 export function notionalWaterfall(notional: bigint, sheet: FeeSheet) {
   validate(sheet);
   amount(notional);

@@ -254,13 +254,14 @@ test("Table A exhaustive planning inverses and all four-component small-rate tup
   }
 });
 
-it("Q03 reviewed quote floors notional rates and discloses the residual on service", () => {
+// Owner pick A2 (8 Dec 2026): the trunk's ceiling rule prices the reviewed quote. Hand-worked on 9,999:
+// shares 59.994, 2.9997, 4.9995 and 11.9988; ceil(79.992) = 80 charged; floors 59, 2, 4 and 11 leave 4
+// round-ups, one to each row by largest remainder. The A66 candidate would charge 79 as 62, 2, 4 and 11.
+it("A2: the reviewed quote keeps the trunk's ceiling rule and discloses no residual", () => {
   const review = grant("rounding", "op", 9_999n, 40n, 9_999n).review;
-  assert.equal(review.disclosedResidual, 3n);
-  const diverted = { ...review.terms, recipients: { ...review.terms.recipients, service: "other" } };
-  assert.throws(() => reviewQuote(review.quote, review.scope, diverted), /residual destination/);
-  assert.equal(review.quote.minimumReceipt.units, 9_920n);
-  for (const [category, units] of [["service", 62n], ["creator", 2n], ["restrictedSupport", 4n], ["venueOrLp", 11n]] as const) {
+  assert.equal(review.disclosedResidual, 0n);
+  assert.equal(review.quote.minimumReceipt.units, 9_919n);
+  for (const [category, units] of [["service", 60n], ["creator", 3n], ["restrictedSupport", 5n], ["venueOrLp", 12n]] as const) {
     const row = review.quote.waterfall[category];
     assert.ok(row !== "unknown");
     assert.equal(row.amount.units, units);
@@ -269,7 +270,7 @@ it("Q03 reviewed quote floors notional rates and discloses the residual on servi
 
 // rev12-w-002: a sheet with a 0% Bark service rate is priced on every notional (owner picks F1 B, F2, N6).
 // Expected values are floors written out here; they are not taken from notionalWaterfall.
-it("Q03 notional rule prices a zero Bark service rate on every notional", () => {
+it("Q03 candidate rule (A66, not approved, pick A2) prices a zero Bark service rate on every notional", () => {
   const withRates = (...bps: bigint[]) => ({ ...sheet(), stages: [sheet().stages[0].map((row, i) => ({ ...row, bps: bps[i] }))] });
   assert.deepEqual(sheet().stages[0].map(row => row.category), ["service", "creator", "restrictedSupport", "venueOrLp"]);
   const priced = notionalWaterfall(9_999n, withRates(0n, 30n, 0n, 12n));
@@ -287,13 +288,17 @@ it("Q03 notional rule prices a zero Bark service rate on every notional", () => 
       assert.equal(w.disclosedResidual, 0n);
     }
   }
-  // A reviewed quote on such a sheet is issued and carries no residual.
+  // Under the live trunk rule a reviewed quote on such a sheet is issued, pays the 0% service row nothing and
+  // carries no residual: ceil(41.9958) = 42 is charged as 0, 30, 0 and 12 (largest remainders 0.9988, 0.997).
   const base = grant("zero-service", "op", 9_999n, 40n, 9_999n).review;
   const terms = { ...base.terms, sheet: withRates(0n, 30n, 0n, 12n) };
   const zero = priceTerms(terms);
   assert.equal(zero.disclosedResidual, 0n);
-  assert.equal(zero.minimumReceipt.units, 9_959n);
-  assert.equal(zero.waterfall.service !== "unknown" && zero.waterfall.service.amount.units, 0n);
+  assert.equal(zero.minimumReceipt.units, 9_957n);
+  assert.deepEqual((["service", "creator", "restrictedSupport", "venueOrLp"] as const).map(category => {
+    const row = zero.waterfall[category];
+    return row !== "unknown" && row.amount.units;
+  }), [0n, 30n, 0n, 12n]);
   const { minimumReceipt, waterfall: charges, costs, totalPotentialDebit } = zero;
   const review = reviewQuote({ ...base.quote, minimumReceipt, waterfall: charges, costs, totalPotentialDebit,
     id: "zero-service-quote", idempotencyKey: "review-zero-service-quote" }, base.scope, terms);
@@ -301,4 +306,74 @@ it("Q03 notional rule prices a zero Bark service rate on every notional", () => 
   // With a positive service rate nothing changes: the residual still goes to the service row only.
   const positive = notionalWaterfall(9_999n, sheet());
   assert.deepEqual([positive.total, positive.disclosedResidual, positive.rows.map(row => row.units)], [79n, 3n, [62n, 2n, 4n, 11n]]);
+});
+
+// Owner pick A2 (8 Dec 2026): the trunk's fee rule stays live, and the fold changes no fee amount. This is
+// the trunk's stateless rule (frontier/round3b-2026-12 at f8908e90, waterfall.ts), written out here and not
+// imported. Per stage: charge ceil(basis x stage rate / 10,000), floor each row's exact share, and give the
+// units left one each to the largest positive remainders, in row order on a tie. The next stage's basis is
+// the previous stage's net.
+function trunkRule(gross: bigint, stages: Parameters<typeof waterfall>[1]["stages"]) {
+  let net = gross;
+  const units: bigint[] = [];
+  for (const stage of stages) {
+    const basis = net;
+    const charged = (basis * stage.reduce((sum, row) => sum + row.bps, 0n) + 9_999n) / 10_000n;
+    const exact = stage.map(row => basis * row.bps);
+    const own = exact.map(value => value / 10_000n);
+    let left = charged - own.reduce((sum, value) => sum + value, 0n);
+    const ranked = exact.map((value, i) => [value % 10_000n, i] as const).filter(([rest]) => rest > 0n)
+      .sort(([a, i], [b, j]) => a === b ? i - j : a > b ? -1 : 1);
+    for (const [, i] of ranked) if (left > 0n) { own[i]++; left--; }
+    assert.equal(left, 0n);
+    units.push(...own);
+    net -= charged;
+  }
+  return { units, total: gross - net, net };
+}
+
+test("A2: every fee amount and split equals the trunk's rule on a wide sample, and 0% Bark stays valid", () => {
+  let seed = 0x5eed_a2n;
+  const draw = (bound: bigint) => {
+    seed = (seed * 6_364_136_223_846_793_005n + 1_442_695_040_888_963_407n) & ((1n << 64n) - 1n);
+    return (seed >> 11n) % bound;
+  };
+  const largest = (1n << 64n) - 1n;
+  const fixed = [[60n, 3n, 5n, 12n], [0n, 30n, 0n, 12n], [0n, 3n, 5n, 12n], [0n, 30n, 0n, 0n], [0n, 0n, 0n, 0n],
+    [60n, 0n, 0n, 0n], [0n, 0n, 0n, 1n], [9_999n, 0n, 0n, 0n], [2_500n, 2_500n, 2_499n, 2_499n]];
+  const drawn = Array.from({ length: 40 }, (_, i) => [i % 4 ? draw(2_500n) : 0n, draw(2_500n), draw(2_500n), draw(2_500n)]);
+  const grosses = [...Array.from({ length: 1_201 }, (_, i) => BigInt(i)), 9_999n, 10_000n, 10_001n, 99_999n, 100_000n,
+    1_000_003n, 123_456_789n, (1n << 53n) - 1n, 1n << 53n, 1n << 63n, largest - 1n, largest,
+    ...Array.from({ length: 100 }, () => draw(largest + 1n))];
+  const base = grant("a2-differential").review.terms;
+  const categories = sheet().stages[0].map(row => row.category);
+  let cases = 0, priced = 0, candidateDiffers = 0;
+  for (const rates of [...fixed, ...drawn]) {
+    const rows = categories.map((category, i) => ({ category, bps: rates[i] }));
+    for (const stages of [[rows], [rows.slice(0, 3), rows.slice(3)]]) {
+      const policy = { ...sheet(), stages };
+      for (const [index, gross] of grosses.entries()) {
+        const expected = trunkRule(gross, stages);
+        const live = waterfall(gross, policy);
+        const want = expected.units.join() + " total " + expected.total + " net " + expected.net;
+        assert.equal(live.rows.map(row => row.units).join() + " total " + live.total + " net " + live.net, want, rates + " / " + gross);
+        if (stages.length === 1 && notionalWaterfall(gross, policy).rows.map(row => row.units).join() !== expected.units.join()) candidateDiffers++;
+        cases++;
+        // priceTerms is slower: every rate set and layout, on the first 201 amounts and every 25th one after.
+        if (index > 200 && index % 25) continue;
+        const quote = priceTerms({ ...base, sheet: policy, grossInput: { ...base.grossInput, units: gross } });
+        assert.equal(categories.map(category => {
+          const row = quote.waterfall[category as keyof typeof quote.waterfall];
+          return row !== "unknown" && row.amount.units;
+        }).join() + " total " + quote.costs.potentialCost[0].units + " net " + quote.minimumReceipt.units, want, rates + " / " + gross);
+        assert.equal(quote.disclosedResidual, 0n);
+        // A 0% Bark service rate is valid on every amount, and the service row is paid nothing.
+        if (rates[0] === 0n) assert.equal(expected.units[0], 0n);
+        priced++;
+      }
+    }
+  }
+  // The sample separates the two rules, so pricing with the A66 candidate would fail above.
+  assert.ok(candidateDiffers > 5_000, String(candidateDiffers));
+  assert.ok(cases > 120_000 && priced > 20_000, cases + " / " + priced);
 });

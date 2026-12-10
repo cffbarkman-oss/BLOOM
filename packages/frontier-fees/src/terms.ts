@@ -1,6 +1,6 @@
 import { canonicalJson, type AssetAmount, type FeeWaterfall, type Quote } from "@bark/quote";
 import { amount, check, evidence } from "./guard.js";
-import { notionalWaterfall, waterfall, type FeeSheet } from "./waterfall.js";
+import { waterfall, type FeeSheet } from "./waterfall.js";
 
 export interface SyntheticTerms {
   readonly synthetic: true; readonly profile: "test";
@@ -14,11 +14,15 @@ export interface SyntheticTerms {
 }
 // Lossless single-payer synthetic transfer projection. Native, variable-fill and
 // multi-payer effects require a separately qualified schedule before admission.
+// The live rule is the trunk's: an aggregate ceiling per stage, allocated by largest remainder
+// (owner pick A2, 8 Dec 2026). Every charged unit, round-ups included, is a row's own share, so no
+// unit is a separately disclosed residual. notionalWaterfall is a candidate rule, not approved
+// (owner pick A2, 8 Dec 2026), and nothing here selects it.
 export function priceTerms(terms: SyntheticTerms) {
-  return projectTerms(terms, notionalWaterfall(terms.grossInput.units, terms.sheet));
+  return projectTerms(terms, { ...waterfall(terms.grossInput.units, terms.sheet), disclosedResidual: 0n });
 }
 
-function projectTerms(terms: SyntheticTerms, w: Pick<ReturnType<typeof notionalWaterfall>, "net" | "total" | "rows"> &
+function projectTerms(terms: SyntheticTerms, w: Pick<ReturnType<typeof waterfall>, "net" | "total" | "rows"> &
     { disclosedResidual?: bigint }) {
   check(terms.synthetic === true && terms.profile === "test" && terms.recoveryRecipient.trim(), "unqualified terms");
   const { grossInput, messageFee, accountReserve } = terms;

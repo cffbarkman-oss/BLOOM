@@ -1,3 +1,15 @@
+/**
+ * Exact fee splitting.
+ *
+ * Every venue charges a slightly different combination (Appendix A), and every one of them
+ * has to answer the same question: how do you divide a trade's fee between protocol, creator
+ * and referrer without losing or inventing a lamport?
+ *
+ * The rule here is that integer division floors every share and the remainder goes to the
+ * protocol. That makes the split exact by construction - the parts always sum to the whole -
+ * and it makes the rounding direction explicit instead of accidental.
+ */
+
 import { requireOwnerDecision } from "@bark/frontier";
 import { assertLaunchConfig, type LaunchConfig } from "./config.js";
 
@@ -13,33 +25,9 @@ export interface FeeSplit {
   dust: bigint;
 }
 
-export interface NotionalFeeSplit extends Omit<FeeSplit, "dust"> {
-  disclosedResidual: bigint;
-  /** Absent on a trade-notional split. */
-  dust?: never;
-}
-
-/** Price an explicit notional under Q03. Bare bigint retains the historical
- * test-only collected-fee contract until its pinned audit vector can migrate. */
-export function splitFee(input: { readonly tradeNotional: bigint } | bigint, config: LaunchConfig): NotionalFeeSplit | FeeSplit {
+/** Splits a gross fee according to the launch configuration. */
+export function splitFee(grossLamports: bigint, config: LaunchConfig): FeeSplit {
   if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("Q03", "launch.splitFee");
-  if (typeof input === "bigint") return legacyCollectedFee(input, config);
-  assertLaunchConfig(config);
-  const notional = input.tradeNotional;
-  if (typeof notional !== "bigint" || notional < 0n) throw new RangeError("invalid trade notional");
-  const share = (bps: number) => notional * BigInt(bps) / 10_000n;
-  const protocolBase = share(config.protocolFeeBps);
-  const creator = share(config.creatorFeeBps);
-  const referral = share(config.referralFeeBps);
-  // Only a positive protocol rate may take the rounding residual. With a 0% protocol fee the
-  // residual is not charged: the gross is the sum of the floored legs, on every notional.
-  const disclosedResidual = config.protocolFeeBps
-    ? share(totalPlatformFeeBps(config)) - protocolBase - creator - referral : 0n;
-  const protocol = protocolBase + disclosedResidual;
-  return { gross: protocol + creator + referral, protocol, creator, referral, disclosedResidual };
-}
-
-function legacyCollectedFee(grossLamports: bigint, config: LaunchConfig): FeeSplit {
   if (grossLamports < 0n) {
     throw new Error("fee cannot be negative");
   }
@@ -57,6 +45,34 @@ function legacyCollectedFee(grossLamports: bigint, config: LaunchConfig): FeeSpl
     referral,
     dust,
   };
+}
+
+export interface NotionalFeeSplit extends Omit<FeeSplit, "dust"> {
+  disclosedResidual: bigint;
+  /** Absent on a trade-notional split. */
+  dust?: never;
+}
+
+/**
+ * Candidate rule, not approved (owner pick A2, 8 Dec 2026). Nothing selects it: splitFee above is
+ * the live rule. A66 proposed it for Q03: each share is a floored rate of the trade notional, and
+ * only a positive protocol rate takes the rounding residual. With a 0% protocol fee the residual is
+ * not charged: the gross is the sum of the floored shares, on every notional. The rule is chosen
+ * with the zero-fee work (F1-F10).
+ */
+export function candidateNotionalSplit(input: { readonly tradeNotional: bigint }, config: LaunchConfig): NotionalFeeSplit {
+  if (process.env.BARK_FRONTIER_PROFILE !== "test") requireOwnerDecision("Q03", "launch.candidateNotionalSplit");
+  assertLaunchConfig(config);
+  const notional = input.tradeNotional;
+  if (typeof notional !== "bigint" || notional < 0n) throw new RangeError("invalid trade notional");
+  const share = (bps: number) => notional * BigInt(bps) / 10_000n;
+  const protocolBase = share(config.protocolFeeBps);
+  const creator = share(config.creatorFeeBps);
+  const referral = share(config.referralFeeBps);
+  const disclosedResidual = config.protocolFeeBps
+    ? share(totalPlatformFeeBps(config)) - protocolBase - creator - referral : 0n;
+  const protocol = protocolBase + disclosedResidual;
+  return { gross: protocol + creator + referral, protocol, creator, referral, disclosedResidual };
 }
 
 /** Throws if a split does not sum exactly to its gross amount. */

@@ -31,7 +31,9 @@ export async function runRefusalMatrix(t: TestContext) {
       return consumeConsent(db, request(reviewed), consentPolicy.matrix);
     };
     assert.equal((await consume(reviewed)).kind, "committed");
-    assert.equal(reviewed.review.digest, "0fd5291af5fea45386d473d941781d303649b6c1c58562fde9960c1a9f25e638");
+    // The pin moved with the fee rule (owner pick A2): the A66 amounts (service 7, restricted support 0,
+    // residual 1) give the earlier pin, 0fd5291a.
+    assert.equal(reviewed.review.digest, "794cd0fc0473546f2d540da3ca2558d15d57649164304a5e66e3570553e024bd");
     const matrix = mutations(reviewed.review);
     for (const field of ["cluster", "profile", "sheetHash", "terms.sheet.stages.0.0.bps"])
       assert.ok(matrix.some(([path]) => path === field), field);
@@ -63,19 +65,20 @@ export async function runRefusalMatrix(t: TestContext) {
   });
 
 
-  await t.test("pre-binding floor-priced review remains recoverable and requires fresh consent", async () => {
+  await t.test("pre-binding review remains recoverable and requires fresh consent", async () => {
     const g = grant("binding");
     const { cluster, sheetHash, ...old } = g.review;
-    const legacy = { ...g, review: { ...old, digest: "fd995406f8b1fa6571a7a589c40ee9e123f1102e7ef5bb758bf5d58ded6c7353" } };
+    const legacy = { ...g, review: { ...old, digest: "3f5133a3176abb9d639c38f8ab2e5bd475a3ac562338774671dcad86ad518501" } };
     const db = new InMemorySerializableStore([legacy], g.review.caps, clock);
     await assert.rejects(consumeConsent(db, request(legacy), consentPolicy.matrix), /fresh consent/);
     assert.deepEqual(db.history(), []);
-    // Independent V1 checkpoint from the floor-priced fixture, after one reservation.
+    // V1 checkpoint of this fixture after one reservation. The three pins moved with the fee rule (owner pick A2):
+    // the same digests over the A66 amounts give the earlier pins fd995406, a60a5100 and b46ebc40.
     const snapshot = { synthetic: true, profile: "test", highTime: 189, events: [{
       synthetic: true as const, profile: "test" as const, feeSheetStatus: "provisional", type: "reserve" as const,
       grant: g.id, operation: "op", ordinal: 1n, idempotencyKey: "command-binding", gross: old.gross,
-      fingerprint: "a60a5100c8d2aaabb999ef760fdd800b83301f335c95eebe17983965f8b73a41" }] };
-    const anchor = "b46ebc402a49c5fd03d29f6799880d65482ab0a04091708b09c2eec9537ca624";
+      fingerprint: "37dbf06041a6d5cf4f477fc2b1cd14aabefff681ce38b56a3d875e7c4b00f94f" }] };
+    const anchor = "213394575e724a01743916edfafa1f27fa5d2cebe6a05687bd33f3da9451f580";
     const restarted = new InMemorySerializableStore([legacy], g.review.caps, clock);
     restarted.restore(snapshot, anchor);
     assert.deepEqual(restarted.checkpoint(), { snapshot, anchor });

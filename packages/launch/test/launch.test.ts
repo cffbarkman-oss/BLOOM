@@ -8,7 +8,7 @@ import {
   type LaunchConfig,
 } from "../src/config.js";
 import { feeAtPeriod, isMonotonic, scheduleTable } from "../src/fee-schedule.js";
-import { assertSplitBalances, splitFee, totalPlatformFeeBps } from "../src/fees.js";
+import { assertSplitBalances, candidateNotionalSplit, splitFee, totalPlatformFeeBps } from "../src/fees.js";
 
 function config(overrides: Partial<LaunchConfig> = {}): LaunchConfig {
   return {
@@ -118,19 +118,19 @@ test("AUD-105 refuses non-integral period counts before table expansion", () => 
   }
 });
 
-it("AUD-050 applies rates to explicit trade notional and discloses only Bark's residual", () => {
+it("AUD-050 candidate rule (A66, not approved, pick A2) applies rates to explicit trade notional and discloses only Bark's residual", () => {
   const cfg = config();
-  assert.deepEqual(splitFee({ tradeNotional: 10_000n }, cfg), {
+  assert.deepEqual(candidateNotionalSplit({ tradeNotional: 10_000n }, cfg), {
     gross: 135n, creator: 30n, referral: 10n, protocol: 95n, disclosedResidual: 0n,
   });
-  assert.deepEqual(splitFee({ tradeNotional: 9_999n }, cfg), {
+  assert.deepEqual(candidateNotionalSplit({ tradeNotional: 9_999n }, cfg), {
     gross: 134n, creator: 29n, referral: 9n, protocol: 96n, disclosedResidual: 2n,
   });
   for (const invalid of [-1, 0.5, NaN, Infinity, BOUNDS.maxFeeBps + 1]) {
-    assert.throws(() => splitFee({ tradeNotional: 10_000n }, config({ creatorFeeBps: invalid })));
+    assert.throws(() => candidateNotionalSplit({ tradeNotional: 10_000n }, config({ creatorFeeBps: invalid })));
   }
   for (let notional = 0n; notional < 10_000n; notional++) {
-    const split = splitFee({ tradeNotional: notional }, cfg);
+    const split = candidateNotionalSplit({ tradeNotional: notional }, cfg);
     assert.ok("disclosedResidual" in split);
     assert.equal(split.gross, notional * 135n / 10_000n);
     assert.equal(split.creator, notional * 30n / 10_000n);
@@ -142,16 +142,16 @@ it("AUD-050 applies rates to explicit trade notional and discloses only Bark's r
 });
 
 // rev12-w-002: a 0% protocol fee is a valid configuration on every notional (owner picks F1 B, F2, N6).
-// Expected values are written as floors of each leg, not taken from splitFee.
-it("AUD-050 zero protocol fee never refuses and charges only the floored legs", () => {
-  assert.deepEqual(splitFee({ tradeNotional: 9_999n }, config({ protocolFeeBps: 0 })), {
+// Expected values are written as floors of each leg, not taken from candidateNotionalSplit.
+it("AUD-050 candidate rule (A66, not approved, pick A2): a zero protocol fee never refuses and charges only the floored legs", () => {
+  assert.deepEqual(candidateNotionalSplit({ tradeNotional: 9_999n }, config({ protocolFeeBps: 0 })), {
     gross: 38n, creator: 29n, referral: 9n, protocol: 0n, disclosedResidual: 0n,
   });
   for (const rates of [{ protocolFeeBps: 0 }, { protocolFeeBps: 0, referralFeeBps: 0 },
     { protocolFeeBps: 0, creatorFeeBps: 0 }, { protocolFeeBps: 0, creatorFeeBps: 0, referralFeeBps: 0 }]) {
     const cfg = config(rates);
     for (let notional = 0n; notional < 10_000n; notional++) {
-      const split = splitFee({ tradeNotional: notional }, cfg);
+      const split = candidateNotionalSplit({ tradeNotional: notional }, cfg);
       const creator = notional * BigInt(cfg.creatorFeeBps) / 10_000n;
       const referral = notional * BigInt(cfg.referralFeeBps) / 10_000n;
       assert.deepEqual(split, { gross: creator + referral, creator, referral, protocol: 0n, disclosedResidual: 0n });
@@ -159,5 +159,40 @@ it("AUD-050 zero protocol fee never refuses and charges only the floored legs", 
     }
   }
   const largest = (1n << 64n) - 1n;
-  assert.equal(splitFee({ tradeNotional: largest }, config({ protocolFeeBps: 0 })).gross, largest * 30n / 10_000n + largest * 10n / 10_000n);
+  assert.equal(candidateNotionalSplit({ tradeNotional: largest }, config({ protocolFeeBps: 0 })).gross, largest * 30n / 10_000n + largest * 10n / 10_000n);
+});
+
+// Owner pick A2 (8 Dec 2026): launch.splitFee keeps the trunk's rule. This is the trunk's split
+// (frontier/round3b-2026-12 at f8908e90, fees.ts), written out here and not imported: every share of the
+// collected fee is floored and the remainder goes to the protocol. At a 0% protocol rate the protocol still
+// takes that remainder, as on the trunk (AUD-050 legacy path; owner pick F7 retires it at the import).
+function trunkSplit(gross: bigint, protocolFeeBps: number, creatorFeeBps: number, referralFeeBps: number) {
+  const creator = gross * BigInt(creatorFeeBps) / 10_000n;
+  const referral = gross * BigInt(referralFeeBps) / 10_000n;
+  const dust = gross - creator - referral - gross * BigInt(protocolFeeBps) / 10_000n;
+  return { gross, protocol: gross * BigInt(protocolFeeBps) / 10_000n + dust, creator, referral, dust };
+}
+
+test("A2: splitFee equals the trunk's split on a wide sample and never takes a trade notional", () => {
+  let seed = 0xa2_5eedn;
+  const draw = (bound: bigint) => {
+    seed = (seed * 6_364_136_223_846_793_005n + 1_442_695_040_888_963_407n) & ((1n << 64n) - 1n);
+    return (seed >> 11n) % bound;
+  };
+  const largest = (1n << 64n) - 1n;
+  const rates = [[95, 30, 10], [0, 30, 10], [0, 33, 33], [0, 0, 10], [0, 30, 0], [0, 0, 0], [500, 500, 0],
+    ...Array.from({ length: 30 }, (_, i) => [i % 3 ? Number(draw(501n)) : 0, Number(draw(501n)), Number(draw(501n))])];
+  const grosses = [...Array.from({ length: 3_001 }, (_, i) => BigInt(i)), 9_999n, 10_000n, 10_001n, 1_000_003n,
+    123_456_789n, 1n << 53n, largest - 1n, largest, ...Array.from({ length: 100 }, () => draw(largest + 1n))];
+  let cases = 0;
+  for (const [protocolFeeBps, creatorFeeBps, referralFeeBps] of rates) {
+    const cfg = config({ protocolFeeBps, creatorFeeBps, referralFeeBps });
+    for (const gross of grosses) {
+      assert.deepEqual(splitFee(gross, cfg), trunkSplit(gross, protocolFeeBps, creatorFeeBps, referralFeeBps));
+      cases++;
+    }
+    // The candidate's input shape cannot select it through splitFee.
+    assert.throws(() => splitFee({ tradeNotional: 10_000n } as unknown as bigint, cfg), TypeError);
+  }
+  assert.ok(cases > 100_000, String(cases));
 });
