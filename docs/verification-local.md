@@ -16,9 +16,10 @@ node scripts/e2e.mjs
 npm run check
 ```
 
-`scripts/check-all.mjs` (`npm run check`) runs the offline gate list in order, and stops at the first
-failure with the last twenty-five lines of output. `--from <gate>` resumes at a named gate for local
-iteration only. CI always runs the entire list.
+`scripts/check-all.mjs` (`npm run check`) runs the offline gate list in order and keeps going after a
+failure: each failing gate prints its last twenty-five lines of output, every gate runs, and the run
+exits 1 with a final `failed: <name>, ...` line (see [ci.md](ci.md)). `--from <gate>` starts at a named
+gate for local iteration only. CI always runs the entire list.
 
 The verification index expands the aggregate into its individual commands for the reference in
 [verification.md](verification.md). Its check rejects a workflow with missing, duplicated, extra or

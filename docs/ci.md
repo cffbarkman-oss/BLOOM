@@ -57,6 +57,22 @@ here: `main` pushes then run one at a time, and a newer waiting run replaces
 an older one that has not started). The schema pins exactly this block; a
 cancelled run is evidence for nothing and never counts as a pass.
 
+**Every gate runs (ci-04).** `scripts/check-all.mjs` (`npm run check`) no
+longer stops at the first failing gate. A full run and a `--from <gate>` run
+both execute every selected gate in order, print `ok` or `FAIL` (with the last
+25 output lines) per gate, and record each as `pass` or `fail` in
+`dist/gate-summary.json`. The summary's status stays `running` until the last
+gate ends, then becomes `failed` if any gate failed; the run exits 1 and its
+last stderr line is `failed: <name>, <name>, ...`, every failed gate in order.
+A red gate, such as `protected-regions` on the trunk on 9 Dec 2026, no
+longer hides the 41 gates after it. A failed run now takes as long as a
+passing one, and one gate's failure can leave state that fails a later gate.
+A full run must fit the `gates` job's time limit, which is 60 minutes (owner
+decision on #69, 9 Dec 2026; the other automatic jobs keep 30). All 80 gates
+took about 27 minutes on netcup on 9 Dec 2026. A run cut off at the limit
+prints no `failed:` line and leaves the summary at `running`, so it never
+counts as a pass.
+
 ## Self-hosted runner execution policy (9 Dec 2026)
 
 Recorded on 9 Dec 2026 from the workflow files at commit `97d64975`; line

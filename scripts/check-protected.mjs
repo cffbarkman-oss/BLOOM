@@ -432,6 +432,99 @@ export function mergeResolutionErrors(root, since, checked, recorded = () => fal
   return errors;
 }
 
+// The raw table rows of a register: every line after the table header and
+// separator that starts with "|", as parseApprovals reads them, compared byte
+// for byte (no CRLF normalization of a row). null when the table is missing.
+function tableRows(markdown) {
+  const lines = markdown.split("\n");
+  const plain = line => line.replace(/\r$/, "");
+  const starts = lines.flatMap((line, i) => plain(line) === HEADER ? [i] : []);
+  if (starts.length !== 1 || plain(lines[starts[0] + 1] ?? "") !== "| --- | --- | --- | --- | --- |") return null;
+  return lines.slice(starts[0] + 2).filter(line => line.startsWith("|"));
+}
+
+// The register is append-only against the base the change is checked
+// against (the pull request's base in CI, BARK_COMMIT_SCOPE_BASE): at every
+// merge base of HEAD and `base`, each table row must still be in `markdown`
+// (the register under review) byte for byte, in the same order. A deleted or
+// rewritten row would erase the provenance of a reviewed protected change,
+// and no row, exemption or later commit can restore it.
+// A row that is new since the merge base must follow the merge base's last
+// row. Merge-aware: a merge combines two registers, so rows that a merged
+// side carries (a parent of a merge between the merge base and HEAD that is
+// not itself a descendant of the merge base: the branch's own side when it
+// merges the trunk, or the pull-request head in GitHub's merge checkout) may
+// stand between the merge base's rows; they never displace or change one.
+// Each merged side is judged in turn against its own merge bases with `base`,
+// so a row that side inserted instead of appending is still reported. With no
+// merge base (unrelated histories, the shape of an import) no row predates
+// the history under review, and history imported under a merge is not judged
+// again. Unreadable history throws and fails closed.
+export function appendOnlyRowErrors(root, base, markdown) {
+  const head = tableRows(markdown);
+  if (head === null) return ["protected changes table is missing or malformed"];
+  const rowsAt = revision => {
+    const blob = readGitFile(root, revision, CHANGES);
+    if (blob === null) return [];
+    const rows = tableRows(blob.toString("utf8"));
+    if (rows === null) throw new Error("cannot read the protected changes table at " + revision);
+    return rows;
+  };
+  const errors = [];
+  // Plain arrays, not new collections: the privacy data map pins this
+  // script's allocations, and a register has a few hundred rows at most.
+  const judged = [];
+  // `side` is null for the register under review, else a merged side's commit.
+  const judge = (tip, rows, side) => {
+    const bases = registerGit(root, ["merge-base", "--all", tip, base], undefined, [0, 1])
+      .toString("ascii").trim().split("\n").filter(Boolean);
+    let carried;
+    // Read only when a row stands before a base row: the rows of every merged
+    // side between the merge bases and `tip`, each judged once on its own.
+    const carriedRows = () => {
+      if (carried) return carried;
+      carried = [];
+      const path = registerGit(root, ["rev-list", "--ancestry-path", "--parents", tip, "--not", ...bases])
+        .toString("ascii").trim().split("\n").filter(Boolean).map(line => line.split(" "));
+      const inside = [...bases, ...path.map(([commit]) => commit)];
+      for (const [, ...parents] of path) {
+        if (parents.length < 2) continue;
+        for (const parent of parents.filter(parent => !inside.includes(parent))) {
+          const sideRows = rowsAt(parent);
+          if (!judged.includes(parent)) {
+            judged.push(parent);
+            judge(parent, sideRows, parent);
+          }
+          carried.push(...sideRows);
+        }
+      }
+      return carried;
+    };
+    for (const mergeBase of bases) {
+      const baseRows = rowsAt(mergeBase);
+      if (!baseRows.length) continue;
+      const label = "protected change row of merge base " + mergeBase;
+      const missing = baseRows.filter(row => !rows.includes(row));
+      let last = -1;
+      const moved = missing.length ? undefined : baseRows.find(row => (last = rows.indexOf(row, last + 1)) < 0);
+      // A merged side's deleted or moved rows count only where they are
+      // still missing or moved in the register under review (judged there).
+      if (side === null) {
+        for (const row of missing) errors.push(label + " was deleted or rewritten: " + row);
+        if (moved !== undefined) errors.push(label + " was moved out of its order: " + moved);
+      }
+      if (missing.length || moved !== undefined) continue;
+      const early = rows.slice(0, last).filter(row => !baseRows.includes(row));
+      for (const row of early.length ? early.filter(row => !carriedRows().includes(row)) : []) {
+        errors.push("protected change row was inserted before the last row of merge base " + mergeBase +
+          " instead of appended" + (side === null ? "" : " (in merged side " + side + ")") + ": " + row);
+      }
+    }
+  };
+  judge("HEAD", head, null);
+  return errors;
+}
+
 export function checkProtected({ root, registry, findings, paths, approvals, commitExists,
   requiredPaths = requiredWholePaths(paths), baselineRevision, legacyApprovalAllowed = () => true }) {
   const errors = [];
@@ -584,6 +677,12 @@ export function legacyApprovalPolicy(root, round2Tip = BARK_ROUND2_TIP) {
 
 function main() {
   try {
+    // `--base <ref>` names the rows base directly (as the commit-scope gate's
+    // flag does); otherwise the environment decides, as below.
+    const args = process.argv.slice(2);
+    if (!(args.length === 0 || args.length === 2 && args[0] === "--base" && args[1] && !args[1].startsWith("-"))) {
+      throw new Error("usage: check-protected.mjs [--base <ref>]");
+    }
     const root = process.cwd();
     const json = path => JSON.parse(read(root, path).toString("utf8"));
     const registry = json(REGISTRY);
@@ -599,11 +698,24 @@ function main() {
     if (commitExists(BARK_BASELINE) && baselineRevision !== BARK_BASELINE) {
       throw new Error("Bark protected baseline commit cannot change");
     }
+    const changes = read(root, CHANGES).toString("utf8");
     const errors = checkProtected({
       root, registry, findings: json("docs/audit/findings.json"), paths: repoPaths(root),
-      approvals: parseApprovals(read(root, CHANGES).toString("utf8")),
+      approvals: parseApprovals(changes),
       commitExists, baselineRevision, legacyApprovalAllowed: legacyApprovalPolicy(root),
     });
+    // The same base precedence as the commit-scope gate (CI sets
+    // BARK_COMMIT_SCOPE_BASE to the pull request's base); a base that does not
+    // resolve fails closed.
+    const baseName = args[1] ?? process.env.BARK_COMMIT_SCOPE_BASE ?? process.env.BARK_BASE_REF ?? "origin/main";
+    try {
+      const base = registerGit(root, ["rev-parse", "--verify", "--quiet", "--end-of-options", baseName + "^{commit}"])
+        .toString("ascii").trim();
+      if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(base)) throw new Error("invalid base commit");
+      errors.push(...appendOnlyRowErrors(root, base, changes));
+    } catch (error) {
+      errors.push("cannot check that protected change rows are append-only against " + baseName + ": " + error.message);
+    }
     if (errors.length) throw new Error(errors.join("\n"));
     console.log("protected regions ok: " + registry.regions.length + " regions, " + registry.wholePaths.length + " whole-path protections");
   } catch (error) {

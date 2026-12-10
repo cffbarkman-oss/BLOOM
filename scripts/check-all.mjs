@@ -118,7 +118,12 @@ function summaryWriter(root, synthetic) {
 }
 
 /** The CLI uses the actual manifest and subprocesses. Local tests inject a
- * synthetic manifest and clock; their output is separately labelled. */
+ * synthetic manifest and clock; their output is separately labelled.
+ *
+ * A failing gate does not stop the run: every selected gate runs, so one red
+ * gate cannot hide the result of a later one. The status stays "running" until
+ * the last gate has finished; then it is "failed" if any gate failed, and one
+ * final stderr line names every failed gate in manifest order. */
 export function runChecks({ root = process.cwd(), args = [], gates = GATES, synthetic = false,
   clock = () => performance.now(), stdout = process.stdout, stderr = process.stderr, spawn = spawnSync } = {}) {
   const publish = summaryWriter(root, synthetic);
@@ -136,6 +141,7 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, synt
     return 2;
   }
 
+  const failed = [];
   for (let index = begin; index < gates.length; index++) {
     const [name, command] = gates[index];
     const started = clock();
@@ -148,7 +154,6 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, synt
     const ms = Math.max(0, Math.round(clock() - started));
     const ok = run.status === 0 && !run.error;
     report.gates[index] = { name, status: ok ? "pass" : "fail", elapsedMs: ms };
-    if (!ok) report.status = "failed";
     publish(report);
     if (ok) {
       stdout.write("ok   " + name + " (" + ms + "ms)" + String.fromCharCode(10));
@@ -160,10 +165,16 @@ export function runChecks({ root = process.cwd(), args = [], gates = GATES, synt
     const output = (run.stdout ?? "") + (run.stderr ?? "");
     stdout.write(output.split(String.fromCharCode(10)).slice(-25).join(String.fromCharCode(10)) + String.fromCharCode(10));
     if (run.error) stderr.write("gate process error: " + run.error.message + String.fromCharCode(10));
-    stderr.write("failed: " + name + String.fromCharCode(10));
-    return 1;
+    failed.push(name);
   }
 
+  if (failed.length > 0) {
+    report.status = "failed";
+    publish(report);
+    // One line naming all failed gates; the queue runner parses this line.
+    stderr.write("failed: " + failed.join(", ") + String.fromCharCode(10));
+    return 1;
+  }
   report.status = mode === "full" ? "passed" : "partial";
   publish(report);
   stdout.write("all " + (gates.length - begin) + " gates ok" + String.fromCharCode(10));

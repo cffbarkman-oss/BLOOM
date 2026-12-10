@@ -100,6 +100,13 @@ Base selection is explicit `--base`, then `BARK_COMMIT_SCOPE_BASE`, then
 SHA or the previous pushed SHA for its aggregate run (so a push whose
 remote-tracking ref already equals HEAD is not an empty range).
 
+Local runs should set the base explicitly. Until the import, `origin/main`
+is not an ancestor of the trunk `frontier/round3b-2026-12`, so the default
+range covers trunk commits that are not this branch's. Use
+`BARK_COMMIT_SCOPE_BASE=origin/frontier/round3b-2026-12`. The runbook
+[base ref and trunk](runbooks/base-ref.md) gives the commands, the commit
+subjects this gate accepts and how the queue's areas file is used.
+
 The check uses read-only Git history, real `Prompt` trailers parsed by
 Git, and each commit's parent edges, not the staged changes or net branch
 diff. The historical wave-3 rule is unchanged: commits with a `wave3-`
