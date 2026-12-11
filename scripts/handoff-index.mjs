@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generate the historical handoff inventory from local Markdown and git history.
- * Usage: node scripts/handoff-index.mjs --write | --check
+ * Generate the historical handoff inventory from local Markdown and git history. History only (owner G6, 8 Dec 2026):
+ * not run by npm run check; scripts/history-pins.mjs freezes docs/handoff/. Usage: node scripts/handoff-index.mjs --write | --check
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
