@@ -1,2 +1,9 @@
 * text=auto eol=lf
 *.png binary
+
+# BLOOM import, finding F4 of the import-04 rehearsal: this BLOOM file keeps its
+# CRLF bytes, because its sha256 is pinned in BLOOM
+# phase-a/launchpad/research/CAPSULE-SHA256.json (pinned at BLOOM 53952039).
+# Without this line `git add --renormalize .` would rewrite it to LF.
+# Exact path only; the line is inert until the import adds the file.
+phase-a/launchpad/research/public-docs/raydium-upgrade-notice.txt -text
