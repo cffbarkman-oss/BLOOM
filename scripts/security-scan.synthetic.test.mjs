@@ -576,15 +576,24 @@ test("combined tree: the BLOOM-owned set is the pinned commit's exact listing, o
   const calls = [];
   const present = (answer) => (args) => {
     calls.push(args);
-    return args[1] === "cat-file" ? Buffer.alloc(0) : answer;
+    return ["cat-file", "merge-base"].includes(args[1]) ? Buffer.alloc(0) : answer;
   };
   assert.deepEqual([...bloomOwnedTree(present(listing), pin)], [[names[0], oids[0]], [names[1], oids[1]]]);
   assert.deepEqual(calls, [
     ["--no-replace-objects", "cat-file", "-e", pin.commit + "^{commit}"],
+    ["--no-replace-objects", "merge-base", "--is-ancestor", pin.commit, "HEAD"],
     ["--no-replace-objects", "ls-tree", "-r", "-z", "--full-tree", pin.commit],
   ]);
   // bark-recon alone, or a shallow checkout: no commit, no scope, every gate applies to every file.
   assert.equal(bloomOwnedTree(() => { throw new Error("Git repository read failed"); }, pin).size, 0);
+  // The pinned commit in the object store but not an ancestor of HEAD: no scope, and no listing read.
+  calls.length = 0;
+  const fetchedOnly = (args) => {
+    if (args[1] === "merge-base") throw new Error("Git repository read failed");
+    return present(listing)(args);
+  };
+  assert.equal(bloomOwnedTree(fetchedOnly, pin).size, 0);
+  assert.deepEqual(calls.map((args) => args[1]), ["cat-file"]);
   // A present commit that is not the pinned tree fails the gate instead of widening the scope.
   assert.throws(() => bloomOwnedTree(present(listing), { ...pin, paths: 3 }), /does not match its pin/);
   assert.throws(() => bloomOwnedTree(present(listing), { ...pin, names: digest("another listing") }), /does not match its pin/);
@@ -599,6 +608,74 @@ test("combined tree: the BLOOM-owned set is the pinned commit's exact listing, o
   assert(Number.isSafeInteger(BLOOM_PIN.paths) && BLOOM_PIN.paths > 0 && Object.isFrozen(BLOOM_PIN));
   // In this checkout the pinned commit is either absent or exactly the pinned tree.
   assert([0, BLOOM_PIN.paths].includes(bloomOwnedTree().size));
+});
+
+// A disposable repository holding a synthetic BLOOM commit and a bark-recon
+// commit with no shared history, written as loose objects (no Git writes).
+// HEAD is the bark-recon commit alone, or a merge of both.
+function pinRepository(t, merged) {
+  const root = mkdtempSync(join(tmpdir(), "bark-bloom-pin.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, content) => {
+    const target = join(root, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  };
+  const object = (type, content) => {
+    const bytes = Buffer.concat([Buffer.from(`${type} ${content.length}\0`), content]);
+    const oid = createHash("sha1").update(bytes).digest("hex");
+    write(`.git/objects/${oid.slice(0, 2)}/${oid.slice(2)}`, deflateSync(bytes));
+    return oid;
+  };
+  const tree = (entries) => object("tree", Buffer.concat(entries.map(([mode, name, oid]) =>
+    Buffer.concat([Buffer.from(`${mode} ${name}\0`), Buffer.from(oid, "hex")]))));
+  const commit = (treeId, parents, message) => object("commit", Buffer.from([
+    `tree ${treeId}`, ...parents.map((parent) => `parent ${parent}`),
+    "author Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "committer Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "", message, "",
+  ].join("\n")));
+  const doc = object("blob", Buffer.from("Fetched https://bloom-only.invalid/a and F" + 841 + ".\n"));
+  const docs = tree([["100644", "bloom.synthetic.md", doc]]);
+  const bloom = commit(tree([["40000", "docs", docs]]), [], "Synthetic BLOOM commit");
+  const recon = commit(tree([["40000", "docs", docs]]), [], "Synthetic bark-recon commit");
+  const head = merged ? commit(tree([["40000", "docs", docs]]), [recon, bloom], "Synthetic merge") : recon;
+  write(".git/config", "[core]\nrepositoryformatversion = 0\nbare = false\n");
+  write(".git/HEAD", "ref: refs/heads/synthetic\n");
+  write(".git/refs/heads/synthetic", head + "\n");
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+  const readGit = (args) => {
+    const result = spawnSync("git", args, {
+      cwd: root, env: { ...env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull, GIT_OPTIONAL_LOCKS: "0" },
+    });
+    if (result.error || result.status !== 0) throw new Error("Git repository read failed");
+    return result.stdout;
+  };
+  return { readGit, pin: { commit: bloom, paths: 1, names: digest("docs/bloom.synthetic.md\n") } };
+}
+
+test("combined tree: a pinned commit that is present but not an ancestor of HEAD keeps the gates closed", async (t) => {
+  // Loaded here so the line numbers that docs/review/attack-surface.md cites in this file stay put.
+  const { findingReferences } = await import("./findings-refs-check.mjs");
+  const { urlInventory } = await import("./urls-check.mjs");
+  const planted = "docs/bloom.synthetic.md";
+  const docs = new Map([[planted, "Fetched https://bloom-only.invalid/a and F" + 841 + "."]]);
+  const read = (file) => docs.get(file);
+  const gates = (owned) => ({
+    urls: urlInventory([...docs.keys()], read, new Set(), [], owned).problems,
+    refs: findingReferences([...docs.keys()], read, new Set([1]), owned).problems,
+  });
+  // bark-recon alone with only the pin fetched: the commit is in the object store, HEAD does not contain it.
+  const fetched = pinRepository(t, false);
+  fetched.readGit(["cat-file", "-e", fetched.pin.commit + "^{commit}"]);
+  assert.equal(bloomOwnedTree(fetched.readGit, fetched.pin).size, 0);
+  const closed = gates(bloomOwnedTree(fetched.readGit, fetched.pin));
+  assert.deepEqual(closed.urls, ["bloom-only.invalid is named in " + planted + " but is neither a bibliography host nor an allowlisted exception"]);
+  assert.deepEqual(closed.refs, [planted + " cites F841, which the map does not have"]);
+  // The combined tree (HEAD merges the pin): the same file is BLOOM-owned and out of scope.
+  const combined = pinRepository(t, true);
+  assert.deepEqual([...bloomOwnedTree(combined.readGit, combined.pin).keys()], [planted]);
+  assert.deepEqual(gates(bloomOwnedTree(combined.readGit, combined.pin)), { urls: [], refs: [] });
 });
 
 test("combined tree: a retained BLOOM file leaves the marker gate only while listed and unchanged", () => {
@@ -701,7 +778,9 @@ test("combined tree: BLOOM-owned content rules are decided by content and skip n
     assert.deepEqual(kinds(scanText(path, line)), ["seed-words"], "outside BLOOM-owned paths nothing changes");
     set("CG-S3", line);
     set("CG-S3", "test('" + title.join(" ") + "', () => {});", "phase-a/launchpad/ui/check.synthetic.mjs");
-    set("CG-S3", "const text = `" + title.join(" ").replace(" ", "\n") + "`;");
+    const multiLine = "const text = `" + title.join(" ").replace(" ", "\n") + "`;";
+    assert.deepEqual(kinds(scanText(path, multiLine)), ["seed-words"], "multi-line prose outside BLOOM-owned paths nothing changes");
+    set("CG-S3", multiLine);
     set("CG-S3", Array.from({ length: 12 }, (_, index) => index === 4 ? "of" : "licence").join(" "));
     // Still reported: a run without a two-letter word (a long word alone proves nothing), and other scripts.
     const listShaped = Array.from({ length: 12 }, (_, index) => ["demo", "wordlist", "abc"][index % 3]).join(" ");

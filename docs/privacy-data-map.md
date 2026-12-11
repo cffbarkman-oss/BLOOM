@@ -639,13 +639,13 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `stream, cli-cache` | `scripts/discover-tx.mjs` | `7ee0aca6e66743ec-f20c02ec30a6605d-5b1afc956377d5be-88ca218dc0eaadf5` |
 | `nonstore` | `scripts/e2e.mjs` | `ff3c690a1e30c120-0309856e380c851f-4333bf29aa7b7fb3-1449d16a57472343` |
 | `eval-cache` | `scripts/eval-holdout.mjs` | `30665268e8a0180d-74e9325c0805ed9d-f6e93bf192a6b58c-8b6c0b954e448e81` |
-| `nonstore` | `scripts/findings-refs-check.mjs` | `4bd206de8dd6216c-909c80a6ddf60c5d-823a1e87ee2b4a8d-e68c93e9c9c9f2cb` |
+| `nonstore` | `scripts/findings-refs-check.mjs` | `c980fa09e0a5a49c-b1d5d3bbf820ff71-5cc29fec2caf602a-7ba16e67172cc0fc` |
 | `nonstore` | `scripts/flaky.mjs` | `da1a99a14798a597-d5488c8802217fbf-466dbb7c9123633c-3eab04f1b3935731` |
 | `nonstore` | `scripts/gate-mutations-early.mjs` | `c64a08e448553ae2-5f2c17ea8c4995f7-55c2e103f79968bf-9014d1b168da1b7a` |
 | `nonstore` | `scripts/gate-mutations-late.mjs` | `a453485f95f7296d-c37d2886f8a38abe-a62b4f1b11055a84-6f63b2ab9879fa38` |
 | `nonstore` | `scripts/gate-mutations-middle.mjs` | `350b7918d626e522-7d8652a83b10080e-71bde88a0da21d1a-49d2c977582a79eb` |
 | `nonstore` | `scripts/gate-mutations.mjs` | `299bcdbbe6184688-80f812e3aeb6404c-3210c16b4d96f618-a5c4ffd391c211c8` |
-| `nonstore` | `scripts/forbidden-source-check.mjs` | `fb54c3052d6e3d6e-707f9b7ba8d533c5-bc48f34a639edf1e-1f7d88200f3dec5b` |
+| `nonstore` | `scripts/forbidden-source-check.mjs` | `e5f4f7659aa76303-4d8a22fb7e1ef3e6-15e74c6a2b81800b-709eab92a91b931e` |
 | `nonstore` | `scripts/frontier-status.mjs` | `8daa1d17742bd1c2-04bc42d96d87b6b7-ccaca6683a9f9759-8225d87001f084e6` |
 | `nonstore` | `scripts/frontier-todos.mjs` | `b8f63c8e875235f8-416e37700b269d5b-92fd16fc33ee4491-23a329b7545127a7` |
 | `nonstore` | `scripts/gate-timings.mjs` | `521b00fa04ab9395-b42d10a364b2240e-0219ffd2e54f1079-a55583434881fa7d` |
@@ -698,7 +698,7 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `eval-cache` | `scripts/score-owner-count.mjs` | `bef2465e506ab6e5-82afe72857532bfd-7fbf77d4189c6724-a9893017b221f539` |
 | `eval-cache` | `scripts/score-queue.mjs` | `212f65653d0b9fb6-e074583392994933-7ea18696fbfa4965-49a85b12e116e379` |
 | `eval-cache` | `scripts/score-signals.mjs` | `d652a94ca61b490f-a126f861b7f300af-1efe77943f6feb89-c20569136b4e9e92` |
-| `nonstore` | `scripts/secret-scan.mjs` | `a11e34631fb947e7-b61cb0785ec65b8f-9a1124af6e5893a9-c7adf503d047cd42` |
+| `nonstore` | `scripts/secret-scan.mjs` | `3862c37d162aecd0-d860bada6ae7099d-b8da36dc6b40d905-63d520e1f53fcb94` |
 | `nonstore` | `scripts/security-scan-io.mjs` | `1fa39748ae287b1e-d9f1be38d11fc5f4-01e1e1c7e1b5b187-c05f757c848a5b21` |
 | `project, privacy-requests` | `scripts/seed.mjs` | `0df1f98f0573d7d5-00a569e8dc6493c5-55de5cf808fd2170-fa314c6f2ccf370b` |
 | `nonstore` | `scripts/selftest.mjs` | `09d998125b500091-ff2d940a69809660-1c3998364792731a-9e5f26bda0d09ab7` |
@@ -711,10 +711,10 @@ copy remains in the existing authorized synthetic inbox/outbox rows under
 | `nonstore` | `scripts/source-rows.mjs` | `b6215c77c268ba32-8fad09f2523e1336-3377474b9c49e63e-2a05eeda0f0b006c` |
 | `nonstore` | `scripts/sources-check.mjs` | `3fd60b5b34f2919f-89657fd5dc803501-464f3bf13f1d05c3-7b8ea027972ebab4` |
 | `nonstore` | `scripts/supply-chain-inventory.mjs` | `99ced562dae26b27-10787933e632b175-0ec3a6367920827e-5c03aa2aa511da84` |
-| `nonstore` | `scripts/test-reporter-pinned.mjs` | `15b496cc88117bcd-11b84a5dcb2a225b-ca5a3a617394325a-8ca0335788d628a2` |
+| `nonstore` | `scripts/test-reporter-pinned.mjs` | `1a7516b5aca9894b-bbbe70b749e41943-f30d472d0e8c5b0a-92dabb90b47635c1` |
 | `nonstore` | `scripts/test-todos.mjs` | `2a502ad877fba2ed-aad78b4914e56e93-15f270749da2cb34-1572ab12f998bff1` |
 | `nonstore` | `scripts/unverified.mjs` | `0bab277110d0fd38-c3d9698664c7ab87-3add835d20274170-ab2c9b5c681a4465` |
-| `nonstore` | `scripts/urls-check.mjs` | `ccb3755f5daa9cf6-d28d9a745832807b-60ee8e949e7e8b71-368e1927ac4cc8a8` |
+| `nonstore` | `scripts/urls-check.mjs` | `0a5d33a9ac263255-2f72000caab10a54-dd1276fd6999cbbb-36180117845155d2` |
 | `cli-cache` | `scripts/validator-send.mjs` | `c0e93bf2ab20c309-e29ade59ef2bc1c5-ad4040c39e020a1b-6b3c833521d25c78` |
 | `cli-cache` | `scripts/validator.mjs` | `dc3e2ad7bd8cd70a-30051092f2072686-fe8909a3444120ff-e19883783cbd9646` |
 | `stream, cli-cache` | `scripts/verify-chain.mjs` | `aeb0c2fd21d3230c-787f050fefbdd157-62a016decc82062b-6cdacc62d514aee4` |

@@ -18,7 +18,8 @@ Two principles hold for every rule below:
 - **No blanket.** A rule names an exact set (the pinned BLOOM path list, a list of exact entries) or
   decides on the content in front of it. There is no directory rule, no glob and no file-type skip.
 - **Nothing changes for bark-recon alone.** Every rule needs the pinned BLOOM commit in the local
-  object store. Without it the BLOOM-owned set is empty and the gates behave exactly as before.
+  object store and in the history of `HEAD`. Without both, the BLOOM-owned set is empty and the
+  gates behave exactly as before.
 
 ## How it was measured
 
@@ -64,6 +65,10 @@ gates import that one loader.
 - Commit absent (bark-recon alone, or a shallow checkout without BLOOM history): the set is empty and
   every gate applies to every file. On the combined tree that means red, not silently green. CI must
   fetch full history, as bark-recon's workflows already do.
+- Commit present but not an ancestor of `HEAD` (bark-recon alone with only the pin fetched into its
+  object store): `git merge-base --is-ancestor <commit> HEAD` fails, so the set is empty and every
+  gate applies to every file, exactly as when the commit is absent. A fetch alone never widens the
+  scope; only a tree that has merged the pin does.
 - Commit present but the listing does not match the count and digest, or holds a symlink or
   submodule: the gate fails. Git replacement refs are ignored when the listing is read.
 - `.gitignore` is the only path both repositories have. It is in the list; no rule below changes

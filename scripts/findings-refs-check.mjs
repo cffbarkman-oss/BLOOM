@@ -9,9 +9,9 @@
  * Usage: node scripts/findings-refs-check.mjs
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { bloomOwnedTree } from "./forbidden-source-check.mjs";
 
 function walk(dir) {
@@ -68,4 +68,6 @@ function main() {
     (outside ? " (rule CG-N1: " + outside + " BLOOM-owned file(s) out of scope)" : ""));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+// Run as a script, also through a symlinked path: compare resolved paths, so a
+// link never turns the gate into a silent exit 0 that checked nothing.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) main();

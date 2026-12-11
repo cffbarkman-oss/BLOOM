@@ -18,18 +18,22 @@ const key = (path, finding) => `${path}\0${finding.kind}\0${finding.digest}`;
 // commit, read from the local object store: an exact path list, never a glob.
 // The pin is a code constant on purpose (a trust anchor is never an input).
 // `names` is the SHA-256 of `git ls-tree -r --name-only --full-tree <commit>`.
-// Where that commit is absent (bark-recon alone, or a shallow checkout) the set
-// is empty and every gate applies to every file, exactly as before the import.
+// Where that commit is absent (bark-recon alone, or a shallow checkout), or is
+// only present in the object store without being an ancestor of HEAD (a fetch
+// of the pin into bark-recon alone), the set is empty and every gate applies to
+// every file, exactly as before the import.
 export const BLOOM_PIN = Object.freeze({
   commit: "cacf144db8b71f9cb571747230c5646e76f8843a",
   paths: 7216,
   names: "adf04cec247c261ba3e5984c85474d5ee12d0312219ae8028ea95a7e1b8741e8",
 });
 
-/** Map of BLOOM-owned path to its blob id at the pin; empty without the pinned commit. */
+/** Map of BLOOM-owned path to its blob id at the pin; empty unless the pinned commit is an ancestor of HEAD. */
 export function bloomOwnedTree(readGit = git, pin = BLOOM_PIN) {
   try {
     readGit(["--no-replace-objects", "cat-file", "-e", pin.commit + "^{commit}"]);
+    // Exit 1 (not an ancestor) and any Git error both throw: the scope stays closed.
+    readGit(["--no-replace-objects", "merge-base", "--is-ancestor", pin.commit, "HEAD"]);
   } catch {
     return new Map();
   }
