@@ -15,7 +15,7 @@
     "evidence": "F1 qualification report (docs/handoff, A02)",
     "reviewPolicy": "N7-2026-12",
     "missingReviewers": [
-      "independent non-GPT reviewer",
+      "two reviewers from different Claude models",
       "qualified named human"
     ],
     "reviewScope": "Curve invariants and independent arithmetic oracle",
@@ -29,7 +29,7 @@
     "evidence": "F3 oracle and replay report (docs/handoff, A03)",
     "reviewPolicy": "N7-2026-12",
     "missingReviewers": [
-      "independent non-GPT reviewer",
+      "two reviewers from different Claude models",
       "qualified named human"
     ],
     "reviewScope": "Fee waterfall and consent",
@@ -43,7 +43,7 @@
     "evidence": "F4 model and guard report (docs/handoff, A04)",
     "reviewPolicy": "N7-2026-12",
     "missingReviewers": [
-      "independent non-GPT reviewer",
+      "two reviewers from different Claude models",
       "qualified named human"
     ],
     "reviewScope": "Reconciliation and lifecycle guards",
@@ -57,7 +57,7 @@
     "evidence": "F5 accounting audit (docs/handoff, A05)",
     "reviewPolicy": "N7-2026-12",
     "missingReviewers": [
-      "independent non-GPT reviewer",
+      "two reviewers from different Claude models",
       "qualified named human"
     ],
     "reviewScope": "Claims, backing and accounting",
@@ -79,7 +79,7 @@
     "evidence": "F2/F6/F7/F8 execution evidence (docs/handoff, A08–A10 and A12–A13)",
     "reviewPolicy": "N7-2026-12",
     "missingReviewers": [
-      "independent non-GPT reviewer",
+      "two reviewers from different Claude models",
       "qualified named human"
     ],
     "reviewScope": "Localnet create, trade, graduate and protected principal",
@@ -93,7 +93,7 @@
     "evidence": "F7/F9/F10 audits, F11 evidence and F16 dispositions (docs/handoff, A06–A07, A11–A12 and A14–A15)",
     "reviewPolicy": "N7-2026-12",
     "missingReviewers": [
-      "independent non-GPT reviewer",
+      "two reviewers from different Claude models",
       "qualified named human"
     ],
     "reviewScope": "Funded-use security review and F16 closure",
@@ -115,7 +115,7 @@
     "evidence": "F14 counsel decision and F12 release review (docs/handoff, A16 and A18–A20)",
     "reviewPolicy": "N7-2026-12",
     "missingReviewers": [
-      "independent non-GPT reviewer",
+      "two reviewers from different Claude models",
       "qualified named human"
     ],
     "reviewScope": "Release eligibility and compliance",
@@ -129,7 +129,7 @@
     "evidence": "F13 final dispositions and release record (docs/handoff, A17 and A21)",
     "reviewPolicy": "N7-2026-12",
     "missingReviewers": [
-      "independent non-GPT reviewer",
+      "two reviewers from different Claude models",
       "qualified named human"
     ],
     "reviewScope": "money items",
