@@ -1,7 +1,8 @@
 {
   "name": "@bark/bags",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "bags.fm on-chain surface: instruction shapes and discriminators for its two swap programs, as observed.",
   "type": "module",
   "main": "./dist/src/index.js",

@@ -1,7 +1,8 @@
 {
   "name": "@bark/webhooks",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Scoped synthetic read-only webhook subscriptions and delivery worker.",
   "type": "module",
   "main": "./dist/src/index.js",

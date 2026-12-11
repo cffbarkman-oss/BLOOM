@@ -1,7 +1,8 @@
 {
   "name": "@bark/community",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Offline project community, private-by-default social profiles and posts, and auditable moderation.",
   "type": "module",
   "main": "./dist/src/index.js",

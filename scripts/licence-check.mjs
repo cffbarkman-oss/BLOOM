@@ -12,8 +12,19 @@ import { checkLockfile } from "./lockfile-check.mjs";
 // need review; never infer licence permission from a package name.
 export const ALLOWED_LICENCES = new Set(["MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "0BSD"]);
 
-function requireLicence(value, label) {
-  if (!ALLOWED_LICENCES.has(value)) throw new Error(label + ": missing or disallowed licence");
+// Owner pick Q26 A (10 Dec 2026): Bark's own code is all rights reserved (root
+// LICENSE) and its own manifests say "UNLICENSED" with "private": true. That
+// value is accepted only for an own manifest (the root package.json, a root npm
+// workspace, or a nested root listed below) that is itself private and says
+// UNLICENSED. Every outside package, and any own manifest that is not private,
+// still needs an allow-listed licence. The caller passes `own` only for an own
+// manifest; it is never inferred from a package name.
+export const OWN_LICENCE = "UNLICENSED";
+export const OWN_NESTED_ROOTS = Object.freeze(["docs/oracles/staged"]);
+const ownUnlicensed = (own, value) => own !== undefined && value === OWN_LICENCE && isRecord(own) && own.private === true && own.license === OWN_LICENCE;
+
+function requireLicence(value, label, own) {
+  if (!ALLOWED_LICENCES.has(value) && !ownUnlicensed(own, value)) throw new Error(label + ": missing or disallowed licence");
 }
 
 // Review output must not echo arbitrary package metadata. Only bounded,
@@ -26,8 +37,8 @@ function describeDeclaration(value) {
   return "invalid or custom declaration";
 }
 
-function inspectDeclaration(issues, source, value) {
-  if (!ALLOWED_LICENCES.has(value)) issues.push(source + " licence: " + describeDeclaration(value) + " (not allow-listed)");
+function inspectDeclaration(issues, source, value, own) {
+  if (!ALLOWED_LICENCES.has(value) && !ownUnlicensed(own, value)) issues.push(source + " licence: " + describeDeclaration(value) + " (not allow-listed)");
 }
 
 /**
@@ -48,12 +59,12 @@ export function collectLicenceFindings(root) {
   };
   for (const [path, manifest] of manifests) {
     const issues = [];
-    inspectDeclaration(issues, "manifest", manifest.license);
+    inspectDeclaration(issues, "manifest", manifest.license, manifest);
     const entry = lock.packages[path];
     if (!isRecord(entry)) {
       issues.push("lockfile package declaration unavailable");
     } else {
-      inspectDeclaration(issues, "lockfile", entry.license);
+      inspectDeclaration(issues, "lockfile", entry.license, manifest);
       if (entry.license !== manifest.license) issues.push("manifest/lockfile licence mismatch");
     }
     if (path !== "" && !installed.has("node_modules/" + manifest.name)) issues.push("installed workspace manifest link unavailable");
@@ -455,11 +466,14 @@ function inspectNestedRoot(root, dir, issues) {
     issues.push(dir + "/package.json: nested npm workspaces are not supported");
     return undefined;
   }
+  // Only the top manifest of a listed own nested root may say UNLICENSED;
+  // its locked packages are outside packages and stay strict.
+  const own = OWN_NESTED_ROOTS.includes(dir) ? manifest : undefined;
   // No lock and no dependency field (not even an empty one): only the
   // manifest licence is checked. The SBOM lists it from the manifest.
   if (!lexists(join(root, dir, "package-lock.json")) && LOCK_FREE_ABSENT.every((field) => manifest[field] === undefined)) {
     const finding = [];
-    inspectDeclaration(finding, "manifest", manifest.license);
+    inspectDeclaration(finding, "manifest", manifest.license, own);
     issues.push(...finding.map((text) => dir + "/package.json " + text));
     const top = { name: manifest.name, version: manifest.version, license: manifest.license };
     const lockless = { name: manifest.name, version: manifest.version, lockfileVersion: 3, packages: { "": top } };
@@ -476,7 +490,7 @@ function inspectNestedRoot(root, dir, issues) {
     return undefined;
   }
   const finding = [];
-  inspectDeclaration(finding, "manifest", manifest.license);
+  inspectDeclaration(finding, "manifest", manifest.license, own);
   issues.push(...finding.map((text) => dir + "/package.json " + text));
   const top = lock.packages[""];
   if (lock.name !== manifest.name || lock.version !== manifest.version || top.name !== manifest.name || top.version !== manifest.version || top.license !== manifest.license) {
@@ -651,8 +665,8 @@ export function checkLicences(root) {
   const installed = loadInstalled(root, manifests, workspaces);
   const rows = [];
   for (const [path, manifest] of manifests) {
-    requireLicence(manifest.license, path || "root");
-    requireLicence(lock.packages[path].license, path || "root lockfile");
+    requireLicence(manifest.license, path || "root", manifest);
+    requireLicence(lock.packages[path].license, path || "root lockfile", manifest);
     const linked = path === "" ? undefined : "node_modules/" + manifest.name;
     rows.push({ path: path || "package.json", name: manifest.name, version: manifest.version, licence: manifest.license, installed: linked ?? "root" });
   }
@@ -661,9 +675,12 @@ export function checkLicences(root) {
     const installation = installed.get(path);
     if (installation === undefined) throw new Error(path + ": missing locked package installation; run npm ci");
     const manifest = installation.manifest;
-    requireLicence(manifest.license, path);
+    // A workspace link (shape enforced by checkLockfile) points at an own
+    // manifest; every other lock entry is an outside package.
+    const own = entry.link === true ? manifests.get(entry.resolved) : undefined;
+    requireLicence(manifest.license, path, own);
     const declared = entry.link === true ? lock.packages[entry.resolved] : entry;
-    requireLicence(declared.license, path + " lockfile");
+    requireLicence(declared.license, path + " lockfile", own);
     if ((entry.link === true) !== installation.link || manifest.version !== declared.version || manifest.license !== declared.license) {
       throw new Error(path + ": installed package does not match lockfile");
     }
@@ -693,6 +710,11 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "Missing, unknown, disallowed and compound declarations fail closed; a match is not an independent legal",
     "opinion, source-code provenance review, deployed ABI qualification or release approval.",
     "The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.", "",
+    "This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A its own",
+    "manifests (the root package.json, the root npm workspaces and the own nested roots " + OWN_NESTED_ROOTS.map((dir) => "`" + dir + "`").join(", ") + ")",
+    "say `" + OWN_LICENCE + "` and `\"private\": true`. The gate accepts `" + OWN_LICENCE + "` only for such an own manifest",
+    "that is private; an outside package, or an own manifest that is not private, still needs an allowed",
+    "identifier. The table shows each manifest's field as it stands. Third-party packages keep their own licences.", "",
     "| Manifest/lock path | Package | Version | Licence | Installed path |",
     "| --- | --- | --- | --- | --- |",
     ...rows.map((row) => "| `" + row.path + "` | " + row.name + " | " + row.version + " | " + row.licence + " | `" + row.installed + "` |"), "",
@@ -707,7 +729,8 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "## Combined tree", "",
     "The gate also reads every file of the tree (Git-tracked and untracked files Git does not ignore), not only the",
     "root workspace. Each package.json outside the root workspaces is a nested npm root and needs an allow-listed",
-    "licence and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile",
+    "licence (or, for an own nested root listed above, `" + OWN_LICENCE + "` with `\"private\": true`)",
+    "and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile",
     "declarations only; installed copies of nested roots are not inspected). A nested package.json with no lock",
     "and no dependency field at all (not even an empty one) declares nothing to lock and needs only the licence.",
     "Each Python requirement file (any",

@@ -1,7 +1,8 @@
 {
   "name": "@bark/runner",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Single-process runner: index to a file store, compose a token page from it.",
   "type": "module",
   "main": "./dist/src/index.js",

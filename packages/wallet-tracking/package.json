@@ -1,7 +1,8 @@
 {
   "name": "@bark/wallet-tracking",
   "version": "0.1.0",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "description": "Private, synthetic wallet observation lists and read-only activity.",
   "type": "module",
   "main": "./dist/src/index.js",
