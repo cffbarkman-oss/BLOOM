@@ -158,7 +158,20 @@ export function scanComplianceSites(sources) {
       rows.push({file, scope: scopeOf(node), line, hook, category, selectors: selectorsOf(node)});
     });
   }
-  return rows.sort((a, b) => a.file.localeCompare(b.file, "en") || a.line - b.line);
+  return rows.sort(byKey);
+}
+
+// Rows are keyed by file and enclosing scope, never by line; the line only
+// orders calls within one scope, which are then numbered #1, #2, ... in source order.
+function byKey(a, b) {
+  return a.file.localeCompare(b.file, "en") || (a.scope < b.scope ? -1 : a.scope > b.scope ? 1 : 0) || a.line - b.line;
+}
+function keyOf(row, index, ordered) {
+  const same = other => other && other.file === row.file && other.scope === row.scope;
+  if (!same(ordered[index - 1]) && !same(ordered[index + 1])) return "";
+  let ordinal = 1;
+  while (same(ordered[index - ordinal])) ordinal += 1;
+  return " #" + ordinal;
 }
 
 export function validateComplianceSites(document, sites, requirements = ROUTE_REQUIREMENTS) {
@@ -201,9 +214,14 @@ export function renderComplianceSites(sites, requirements = ROUTE_REQUIREMENTS) 
     ...requirements.map(([method, path, tag, row]) =>
       "| `" + method + " " + path + "` | " + tag + " | " + [row, ...row.additional ?? []].map(site => "`" + site.file + "#" + site.scope + "`").join("; ") + " | " + row.category + " |"),
     "", "## Runtime hook calls", "",
+    "Each call is keyed by file and enclosing scope (named classes, functions and methods, outermost",
+    "first; `<module>` outside them). When one scope holds several calls, `#1`, `#2` and so on number",
+    "them in source order. There are no line numbers or totals, so unrelated line shifts leave this",
+    "register unchanged; search the file for the scope.", "",
     "| Source | Scope | Hook | Category |",
     "| --- | --- | --- | --- |",
-    ...sites.map(row => "| `" + row.file + ":" + row.line + "` | `" + row.scope + "` | `" + row.hook + "` | " + row.category + " |"),
+    ...[...sites].sort(byKey).map((row, index, ordered) => "| `" + row.file + "` | `" + row.scope + "`" + keyOf(row, index, ordered) +
+      " | `" + row.hook + "` | " + row.category + " |"),
     "",
   ].join("\n");
 }
