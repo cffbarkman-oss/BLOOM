@@ -1,3 +1,4 @@
+import { SellRisk, sellExample } from "./sell-risk.synthetic.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { LaunchpadDiscovery } from "@bark/api-client";
 import type { FixtureConsent } from "./transfer-review.synthetic.js";
@@ -43,6 +44,8 @@ function Reference() {
       {name: "Amount display", content: <><p>Synthetic denomination · supplied decimal string</p>
         <Amount value={{status:"observed", decimal:"9007199254740993.000001", asset:"fixture:orchard-credit", decimals:6}}/>
         <p>Fee disclosure · <Amount value={{status:"frontier-pending", item:"F3"}}/></p></>},
+      {name: "Sell risk", content: <section><h3>Sell simulation</h3><p>Synthetic example · Test profile</p>
+        <SellRisk result={sellExample}/></section>},
     ]}/></section>;
 }
 
@@ -142,7 +145,7 @@ export function App({fixtureConsent,archive}: {archive?:ArchivePorts;fixtureCons
         <section className="disclosures" aria-label="Workspace disclosures">{page!=="register" && page!=="reference" &&
           <><div><h2>Identity</h2><p>{showRecords && ["project","lifecycle","claims","community"].includes(page) ? project ?? "No project binding" : "No verified binding"}</p></div>
           <div><h2>Authority</h2><p>Unverified · No spending grant</p></div></>}<div><h2>Access</h2><p>Read only · Disconnected</p></div>
-          <div><h2>Warnings</h2><p>{isReleaseTwo(page) ? "Synthetic observations only · See each read for source qualification." : "Synthetic observations"}</p></div><div><h2>Fees</h2><p><Amount value={{status:"frontier-pending",item:"F3"}}/></p></div></section>
+          <div><h2>Warnings</h2><p>{isReleaseTwo(page) ? "Synthetic observations only · See each read for source qualification." : "Synthetic observations"}</p>{(page==="project" || page==="terminal") && <SellRisk/>}</div><div><h2>Fees</h2><p><Amount value={{status:"frontier-pending",item:"F3"}}/></p></div></section>
         {(page==="paper" || page==="practice") && <PaperBanner/>}
         {offline && <StateBanner state="stale">Offline. Historical synthetic records only. No requests queued.</StateBanner>}
         {page==="terminal" && <p role="note">Non-binding route preview · Simulation only</p>}

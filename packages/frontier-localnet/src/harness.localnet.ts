@@ -8,12 +8,12 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { decodeBase58, encodeBase58 } from "@bark/solana";
 import { requireCluster } from "@bark/frontier-gates/cluster";
-import { requireDecision } from "@bark/frontier-gates/decisions";
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { generateTestSigner } from "@bark/frontier-gates/keys";
 import { profile } from "@bark/frontier-gates/profile";
 import { candidates, select, ToolchainUnavailable } from "./selection.js";
 
-if (profile !== "test") requireDecision("Q01");
+if (profile !== "test") requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
 // Agave's test validator has no RPC bind option: --bind-address covers gossip and TPU only,
 // while JSON-RPC, PubSub and the faucet listen on every interface. The validator therefore
 // runs in its own user and network namespace whose only interface is loopback. This relay
@@ -165,7 +165,7 @@ async function launch(binary: string, fixture: Fixture): Promise<Session> {
       const allowed = a.owner === tokenProgram && [82,165].includes(a.data.length) ||
         a.owner === "11111111111111111111111111111111" && a.data.length === 0 ||
         fixture.settlement && a.owner === settlementFixtureId("settlement") && a.data.length === 200 && a.data.every(byte => byte === 0) ||
-        a.owner === fixture.controller?.program && a.data.length === 224 && a.data.every(byte => byte === 0);
+        a.owner === fixture.controller?.program && a.data.length === 288 && a.data.every(byte => byte === 0);
       if (!allowed) throw Error("Unsupported genesis fixture");
       const file = join(dir, address(a.address)+".localnet.json");
       writeFileSync(file, JSON.stringify({synthetic:true, profile, cluster:"localnet", pubkey:a.address,

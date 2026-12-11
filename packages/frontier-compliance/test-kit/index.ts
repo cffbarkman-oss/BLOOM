@@ -6,7 +6,7 @@ import type { Hook, MatrixSource } from "../src/hooks.js";
 /** Only construct the synthetic rows explicitly requested by an offline test host. */
 export function matrixFixture(...hooks: Hook[]): MatrixSource {
   const assumption = requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
-  if (assumption.profile !== "test" || flagEnabled("F14")) requireDecision("Q05");
+  if (assumption.profile !== "test" || flagEnabled("F14")) requireDecision(requireAssumption("ASSUME-Q05-DENY-EFFECTFUL").question);
   const axes = { country: "synthetic-territory", ageTier: "synthetic-tier", verificationLevel: "synthetic-level" };
   const documentHash = "a".repeat(64);
   const matrix = loadEligibilityMatrix({

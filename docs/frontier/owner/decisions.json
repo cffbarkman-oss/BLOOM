@@ -1,0 +1,391 @@
+{
+  "numbering": "The owner list places N7 at 17 and Q04 at 18, reversing the BREI-4 ranking table.",
+  "decisions": [
+    {
+      "item": 1,
+      "id": "Q01",
+      "qid": "Q01",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "R with venue-exact atomic-unit qualification",
+      "rationale": "exact fractions in the model; balances and venue params in representable units. If a venue needs integer init, compute and disclose the exact difference before admitting the config. Test small trades, the final curve trade and graduation against 1bn max supply / 200m net pool tokens / 25k net quote target.",
+      "retainedApprovals": []
+    },
+    {
+      "item": 2,
+      "id": "N4",
+      "qid": "Q01",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "A per funded launch",
+      "rationale": "protected rights fixed before the first deposit, per funded launch. Keep legitimate migration, claims and recovery, including the approved 11% timed / 89% controller-protected design. Verify upgrade keys and venue authorities.",
+      "retainedApprovals": [
+        "external F7 audit",
+        "named human authority review"
+      ]
+    },
+    {
+      "item": 3,
+      "id": "DEVNET-SOL",
+      "qid": "unmapped",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, start at 5 and cap at 10 free devnet SOL",
+      "rationale": "up to 10 faucet devnet SOL, start at 5, after verifying full address FFJ3H7Dc1ardw88RuG9ErhQtBN5xvNmqJFuFYhjKRHpv and the devnet cluster. No auto-replenishing.",
+      "retainedApprovals": [
+        "verified devnet funding"
+      ]
+    },
+    {
+      "item": 4,
+      "id": "N6",
+      "qid": "unmapped",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B",
+      "rationale": "public read-only data only; keep signature/program ID, slot, finality, observation date; minimise unrelated wallet history; a detected program change pauses the affected integration.",
+      "retainedApprovals": [
+        "mainnet execution"
+      ]
+    },
+    {
+      "item": 5,
+      "id": "Q03",
+      "qid": "Q03",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, publish rounding and preserve earned claims",
+      "rationale": "Bark keeps a disclosed residual only within its own approved allocation; accrued creator/beneficiary claims preserved, including amounts too small to pay out; 0.68% gross stays provisional until a fee sheet is approved.",
+      "retainedApprovals": [
+        "approved fee sheet"
+      ]
+    },
+    {
+      "item": 6,
+      "id": "N2",
+      "qid": "unmapped",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, programme-specific licence clearance",
+      "rationale": "Meteora DBC copy held for legal (non-commercial licence); Raydium per program and version; record licence and artifact hash before copying.",
+      "retainedApprovals": [
+        "Meteora legal clearance",
+        "Raydium licence and artifact hash per program version"
+      ]
+    },
+    {
+      "item": 7,
+      "id": "N1",
+      "qid": "unmapped",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, conclusive reconciliation and fresh consent",
+      "rationale": "show 'Outcome unknown. Don't retry.'; prove it can't still land AND didn't already execute (expiry alone isn't enough); show remaining quantity and cost and ask fresh consent.",
+      "retainedApprovals": [
+        "named human recovery review"
+      ]
+    },
+    {
+      "item": 8,
+      "id": "N5",
+      "qid": "unmapped",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, independent reproduction and named human sign-off",
+      "rationale": "independent reproduction plus named human sign-off.",
+      "retainedApprovals": [
+        "independent reproduction and named human sign-off"
+      ]
+    },
+    {
+      "item": 9,
+      "id": "Q06",
+      "qid": "Q06",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, named human coverage before live operations",
+      "rationale": "Charlie keeps accountability but humans must be named; no agent may be the only on-call backup; payments owner plus independent approver before payments go live.",
+      "retainedApprovals": [
+        "named primary and backup humans",
+        "named payments owner and independent approver"
+      ]
+    },
+    {
+      "item": 10,
+      "id": "Q05",
+      "qid": "Q05",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, existing legal team now",
+      "rationale": "existing legal team, now.",
+      "retainedApprovals": [
+        "counsel approval of the eligibility matrix"
+      ]
+    },
+    {
+      "item": 11,
+      "id": "N3",
+      "qid": "unmapped",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "A, factual reference with attribution and exact licence verification",
+      "rationale": "CC-BY docs as factual reference with attribution and exact licence verification.",
+      "retainedApprovals": []
+    },
+    {
+      "item": 12,
+      "id": "Q07",
+      "qid": "Q07",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, one free independent appeal plus material-error correction",
+      "rationale": "listing moderation only: one free independent appeal plus material-error correction. Separately approved financial-claim and transaction-dispute rights stay.",
+      "retainedApprovals": []
+    },
+    {
+      "item": 13,
+      "id": "SETTLEMENT",
+      "qid": "Q01",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "A, Option 3 primary and Option 2 dormant",
+      "rationale": "Option 3 primary, Option 2 dormant.",
+      "retainedApprovals": [
+        "Option 2 reserve owner"
+      ]
+    },
+    {
+      "item": 14,
+      "id": "Q14",
+      "qid": "Q14",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "A, preserve research, allow informational alerts, defer copy/sniper execution and perps",
+      "rationale": "preserve research code; first-party informational alerts allowed ('your transaction finalized', 'your claim is available'); third-party wallet-following alerts deferred; copy/sniper execution and perps deferred.",
+      "retainedApprovals": []
+    },
+    {
+      "item": 15,
+      "id": "Q08",
+      "qid": "Q08",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B",
+      "rationale": "B (frontier stays in bark-recon frontier packages; MIT UI deps in apps/) -- as proposed.",
+      "retainedApprovals": [
+        "database selection"
+      ]
+    },
+    {
+      "item": 16,
+      "id": "Q02",
+      "qid": "Q02",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, external-wallet pilot and embedded-plus-linked public-release direction",
+      "rationale": "external-wallet pilot first, but approved public release keeps BOTH embedded and linked wallets (differs from our recommendation).",
+      "retainedApprovals": [
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "item": 17,
+      "id": "N7",
+      "qid": "unmapped",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, retain the approved risk-based review policy",
+      "rationale": "December risk-based policy: critical work needs two independent reviewers, at least one from a different model family (Sol+Astra alone is not enough for GPT-authored critical work); qualified humans review fund-moving, authority and recovery boundaries.",
+      "retainedApprovals": [
+        "independent non-GPT reviewer",
+        "qualified named human for fund-moving, authority and recovery"
+      ]
+    },
+    {
+      "item": 18,
+      "id": "Q04",
+      "qid": "Q04",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, use the proposed published conduct list and corroborated enforcement",
+      "rationale": "phishing/wallet-draining links; impersonation/fake official announcements; undisclosed paid promotion or fabricated performance claims; threats, doxxing, targeted harassment; spam, coordinated raids, appeals abuse. Speed, wallet size or buying early alone never counts as misconduct. Corroborated enforcement.",
+      "retainedApprovals": [
+        "public release"
+      ]
+    },
+    {
+      "item": 19,
+      "id": "D-19",
+      "qid": "Q09",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, evaluate Helius and QuickNode with AstraSol outside the v1 critical path",
+      "rationale": "Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.",
+      "retainedApprovals": [
+        "procurement",
+        "mainnet execution",
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "item": 20,
+      "id": "D-20",
+      "qid": "Q10",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, Solana first, then qualify Base and BNB in parallel",
+      "rationale": "Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.",
+      "retainedApprovals": [
+        "procurement",
+        "mainnet execution",
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "item": 21,
+      "id": "D-21",
+      "qid": "Q11",
+      "status": "unanswered",
+      "note": "Owner pick D6 (B), 8 Dec 2026 19:10: Q11 (private alpha) stays unanswered until the full text of the answer is in DECISIONS.md. The 6 Dec reply quoted in this row is kept as recorded and is not counted as an answer to Q11.",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, adopt the proposed private-alpha measures",
+      "rationale": "Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.",
+      "retainedApprovals": [
+        "procurement",
+        "mainnet execution",
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "item": 22,
+      "id": "D-22",
+      "qid": "Q12",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, creators plus active traders and beginners, financial rankings later",
+      "rationale": "Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.",
+      "retainedApprovals": [
+        "procurement",
+        "mainnet execution",
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "item": 23,
+      "id": "D-23",
+      "qid": "Q13",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, accessible dark-first responsive web and original art on key surfaces",
+      "rationale": "Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.",
+      "retainedApprovals": [
+        "procurement",
+        "mainnet execution",
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "item": 24,
+      "id": "D-24",
+      "qid": "Q15",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, gated public milestones",
+      "rationale": "Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.",
+      "retainedApprovals": [
+        "procurement",
+        "mainnet execution",
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "item": 25,
+      "id": "D-25",
+      "qid": "Q16",
+      "status": "unanswered",
+      "note": "Owner pick D6 (B), 8 Dec 2026 19:10: Q16 (incidents) stays unanswered until the full text of the answer is in DECISIONS.md. The 6 Dec reply quoted in this row is kept as recorded and is not counted as an answer to Q16.",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, eligibility and security gates with imminent user harm first in incidents",
+      "rationale": "Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.",
+      "retainedApprovals": [
+        "procurement",
+        "mainnet execution",
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "item": 26,
+      "id": "D-26",
+      "qid": "unmapped",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-06T22:26+01:00",
+      "verbatim": "B, preserve the interfaces needed for the wider Home of DeFi roadmap",
+      "rationale": "Product and research direction. Procurement, mainnet execution, custody and public release retain their existing approvals.",
+      "retainedApprovals": [
+        "procurement",
+        "mainnet execution",
+        "custody",
+        "public release"
+      ]
+    },
+    {
+      "id": "N8",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-05T18:32+01:00",
+      "verbatim": "yes",
+      "rationale": "Independent test-only oracles authored by another model. They are not qualification artefacts in themselves.",
+      "retainedApprovals": []
+    },
+    {
+      "id": "N9",
+      "status": "answered",
+      "source": "Charlie via T3",
+      "date": "2026-12-05T18:32+01:00",
+      "verbatim": "yes",
+      "rationale": "An unattributed sell-simulation revert has high severity, verdict reverts, sellable false and honeypot unattributed. The attribution remains unknown.",
+      "retainedApprovals": []
+    }
+  ],
+  "open": [
+    "Q17 — Specific next initiative, users, terms and acceptance criteria. Item 26 preserves interfaces only.",
+    "Qualified venue, deployment and quote-asset evidence for Q01.",
+    "Qualified providers and measured data coverage for Q09.",
+    "Q11 targets, cohorts, denominators and measurement windows.",
+    "Q15 funded dates and release deadlines."
+  ]
+}

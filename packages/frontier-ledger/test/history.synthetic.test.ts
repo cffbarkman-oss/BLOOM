@@ -1,5 +1,7 @@
+import { checkTradeEarning, type TradeEarning } from "../src/trade-earning.js";
+import { exact } from "../src/exact.js";
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { it } from "node:test";
 import { importSnapshot, openHistory, restoreHistory } from "../src/replay.js";
 import { ClockRollback } from "../src/clock.js";
 import { claim, collection, delivery, grant, price, direction, earning, matrix, occurrence, openSimulation, policy } from "./fixtures.synthetic.js";
@@ -178,4 +180,80 @@ test("R3-G5-002 funded zero-weight closure preserves the pool across replay", ()
     const c = h.checkpoint();
     assert.deepEqual(restoreHistory(p, c.bytes, c.head, now, matrix).snapshot(), after);
   }
+});
+
+it("Q03 creator and beneficiary each carry one earned unit through 32 payout periods", () => {
+  const count = 32n;
+  let now = 0n;
+  const session = openSimulation({ ...policy([direction("Alice", 500000n), direction("Bob", 500000n)]),
+    periodSeconds: 1n, thresholdCents: count }, () => now);
+  const valuation = { ...price, centsPerUnit: { numerator: 1n, denominator: 1n } };
+  for (let period = 0n; period < count; period++) {
+    const event = { ...earning(2n), occurrence: period, ...occurrence("trade-" + period) };
+    session.accrue(event);
+    session.accrue(event);
+    session.collect({ ...collection(2n), ...occurrence("backing-" + period) });
+    now++;
+    session.close({ synthetic: true, project: "P", mint: "M", earningsComplete: true,
+      complete: true, start: period, end: now, supply: 0n, accounts: [], excludedOwners: ["pool"], transfers: [] });
+    for (const owner of ["Alice", "Bob"]) {
+      const request = claim(now, owner);
+      assert.equal(session.canClaim(request, valuation, grant(request)), now === count);
+      const lots = session.snapshot().lots.filter(l => l.instruction === owner);
+      assert.equal(BigInt(lots.length), now);
+      assert.ok(lots.every(l => l.remaining.numerator === 1n && l.remaining.denominator === 1n));
+    }
+  }
+  for (const owner of ["Alice", "Bob"]) {
+    const request = claim(count, owner);
+    session.reserve(request, valuation, grant(request));
+  }
+  assert.equal(session.balance("beneficiary-liabilities", "reserved"), 2n * count);
+  assert.equal(session.balance("bark-operating-money", "available"), 0n);
+});
+
+// Owner pick A2 (8 Dec 2026): F5 records the creator amount an earning carries, as on the trunk. On the
+// reviewed 60/3/5/12 sheet the live rule credits the creator 3 of a 9,999 notional (frontier-fees test
+// "A2: the reviewed quote keeps the trunk's ceiling rule ..."). A66's floor check is a candidate rule,
+// not approved, that nothing calls; it would refuse 3 and accept only 2.
+it("A2: F5 accrues the live creator amount and A66's floor check stays an uncalled candidate", () => {
+  const session = openSimulation(policy(), () => 10n);
+  const trade = { notional: 9_999n, creatorBps: 3n };
+  const live: TradeEarning = { ...earning(3n), trade };
+  session.accrue(live);
+  assert.deepEqual(session.snapshot().lots.map(l => [l.instruction, l.purpose, l.earned]), [["Alice", "creator", exact(3n)]]);
+  assert.throws(() => checkTradeEarning(trade, exact(3n)), /unmatched creator leg/);
+  assert.doesNotThrow(() => checkTradeEarning(trade, exact(2n)));
+});
+
+it("R3-G5-004 a detached snapshot restores a reservation and replays its historical authority tail", async () => {
+  const { openDurableHistory, recoverDurableHistory } = await import("../src/replay.js");
+  let time = 3n;
+  const p = policy(), r = claim(1n), approved = grant(r);
+  const h = openDurableHistory(p, () => time, matrix);
+  h.append({ kind: "accrue", args: [earning(1n)] });
+  h.append({ kind: "collect", args: [collection(1n)] });
+  assert.equal(h.append({ kind: "reserve", args: [r, price, approved] }), "accepted");
+  time--;
+  assert.throws(() => h.snapshot(), ClockRollback);
+  time = 4n;
+  const cut = h.save();
+  assert.equal(h.append({ kind: "handoff", args: [r, price, approved] }), "accepted");
+  const tail = h.tailSince(cut.head);
+  const recovered = recoverDurableHistory(p, cut.bytes, cut.digest, tail.bytes, tail.head, () => time, undefined, matrix);
+  assert.deepEqual(recovered.snapshot(), h.snapshot());
+  assert.equal(recovered.append({ kind: "handoff", args: [r, price, approved] }), "refused");
+  for (const [prefix, digest, suffix, latest] of [
+    [cut.bytes, tail.head, tail.bytes, tail.head], [cut.bytes, cut.digest, tail.bytes, cut.head],
+    [cut.bytes, cut.digest, tail.bytes.subarray(1), tail.head], [cut.bytes, cut.digest, Buffer.alloc(0), tail.head]
+  ] as const) assert.throws(() => recoverDurableHistory(p, prefix, digest, suffix, latest, () => time, undefined, matrix));
+  assert.throws(() => recoverDurableHistory({ ...p, project: "other" }, cut.bytes, cut.digest, tail.bytes, tail.head, () => time));
+  // The current matrix cannot stand in for archived authorization, even if it permits the action.
+  assert.throws(() => recoverDurableHistory(p, cut.bytes, cut.digest, tail.bytes, tail.head, () => time, matrix));
+  const otherEvidence: typeof matrix = (hook, scope) => ({ ...matrix(hook, scope)!, now: 102n });
+  assert.throws(() => recoverDurableHistory(p, cut.bytes, cut.digest, tail.bytes, tail.head, () => time, matrix, otherEvidence));
+  const reordered = Buffer.concat([tail.bytes, tail.bytes]);
+  assert.throws(() => recoverDurableHistory(p, cut.bytes, cut.digest, reordered, tail.head, () => time, matrix, matrix));
+  time--;
+  assert.throws(() => recovered.snapshot(), ClockRollback);
 });

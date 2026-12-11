@@ -5,10 +5,10 @@ import { profile } from "@bark/frontier-gates/profile";
 import type { Projection } from "@bark/projection";
 import { DenyByDefaultFeeDestination, type FeeDestinationPort, type RightsContract } from "./destination.js";
 
-if (profile !== "test" || flagEnabled("F08")) requireDecision("Q01");
+if (profile !== "test" || flagEnabled("F08")) requireDecision(requireAssumption("DECISION-Q01-CURVE-R").question);
 requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
-requireAssumption("ASSUME-Q01-CONFIG-A");
-requireAssumption("ASSUME-Q01-CANDIDATE-A-PROTECTION");
+requireAssumption("DECISION-Q01-CURVE-R");
+requireAssumption("DECISION-Q01-FUNDED-LAUNCH");
 
 export const label = Object.freeze({synthetic: true, profile: "test", genesis: "synthetic-f8"} as const);
 type Label = typeof label;

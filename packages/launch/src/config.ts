@@ -53,6 +53,7 @@ export type ConfigErrorCode =
   | "supply-zero"
   | "on-curve-out-of-range"
   | "target-too-small"
+  | "fee-bps-invalid"
   | "fee-bps-negative"
   | "fee-bps-sum-too-high"
   | "schedule-cliff-out-of-range"
@@ -103,6 +104,9 @@ export function validateLaunchConfig(config: LaunchConfig): ConfigError[] {
   }
 
   const fees = [config.protocolFeeBps, config.creatorFeeBps, config.referralFeeBps];
+  if (!fees.every(Number.isSafeInteger)) {
+    errors.push({ code: "fee-bps-invalid", message: "fee rates must be integer basis points" });
+  }
   if (fees.some((bps) => bps < 0)) {
     errors.push({ code: "fee-bps-negative", message: "fee rates cannot be negative" });
   }

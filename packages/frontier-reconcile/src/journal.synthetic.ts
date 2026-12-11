@@ -1,6 +1,6 @@
 import type { ConsentReservationStore } from "@bark/frontier-fees";
 import { check, classify, digest, label, labelled, result, validateIntent, validateWitness, denomination } from "./model.synthetic.js";
-import { evaluate, admissible, type Proof } from "./guards.synthetic.js";
+import { evaluate, evaluateRestore, admissible, type Proof } from "./guards.synthetic.js";
 import type { GuardName, LifecycleState } from "@bark/lifecycle";
 import type { Intent, Label, Result, Witness } from "./model.synthetic.js";
 
@@ -150,27 +150,23 @@ export class Journal {
     let anchor: LifecycleState = "draft";
     for (const e of this.#entries) if (e.phase === "transition" && e.id === p.project && !hold(e.next)) anchor = e.next;
     const packet = this.#catalog.proofs?.find(row => row.ref === ref)?.packet ?? structuredClone(this.loadProof(ref));
-    if (!packet || !this.currentAuthority(id) || packet.guard !== "restore" || packet.predecessor !== this.revision() ||
-      packet.project !== p.project || packet.binding !== p.binding || packet.path !== p.path || packet.profile !== "test" ||
-      packet.synthetic !== true || packet.genesis !== label.genesis || packet.policy?.config !== p.binding ||
-      !packet.policy.version || packet.policy.timing <= 0n || target !== anchor || packet.recovery?.anchor !== anchor ||
-      packet.recovery.coverage !== "complete" || packet.recovery.reviewed !== true || packet.recovery.obligationsClosed !== true ||
-      packet.recovery.authorityCurrent !== true) return false;
-    if (this.#catalog.plans.some(q => this.#phase(q.id) && this.#related(p,q) &&
-      !["matched","proven-no-dispatch","finalized-no-success"].includes(this.status(q.id).outcome))) return false;
+    if (!packet || !evaluateRestore(this.#guardView(p), anchor, target, packet, this.currentAuthority(id)).allowed) return false;
     this.#append({ ...label,id:p.project,phase:"transition",next:anchor,proof:packet });
     return true;
+  }
+  #guardView(p: Intent) {
+    const plans = this.#catalog.plans.filter(other => this.#phase(other.id) && this.#related(p,other));
+    return { ...label, project: p.project, binding: p.binding, state: this.state(p.project),
+      path: p.path, predecessor: this.revision(), attempts: plans.map(other => ({
+        reservation: other.request.idempotencyKey, step: other.project === p.project ? other.step : "shared-resource", reserved: this.#phase(other.id) === "reserved",
+        outcome: this.status(other.id).outcome,
+      })) };
   }
   transition(id: string, guard: GuardName, ref: string) {
     const p = this.#plan(id);
     this.#writer();
     const proof = this.#catalog.proofs?.find(row => row.ref === ref)?.packet ?? structuredClone(this.loadProof(ref));
-    const plans = this.#catalog.plans.filter(other => this.#phase(other.id) && this.#related(p,other));
-    const decision = evaluate({ ...label, project: p.project, binding: p.binding, state: this.state(p.project),
-      path: p.path, predecessor: this.revision(), attempts: plans.map(other => ({
-        reservation: other.request.idempotencyKey, step: other.project === p.project ? other.step : "shared-resource", reserved: this.#phase(other.id) === "reserved",
-        outcome: this.status(other.id).outcome,
-      })) },guard,proof);
+    const decision = evaluate(this.#guardView(p),guard,proof);
     if (decision.allowed && proof) this.#append({ ...label, id: p.project, phase: "transition", next: decision.next, proof });
     return decision;
   }

@@ -172,7 +172,7 @@ function cohorts(rows: readonly Intent[], provenance: Provenance, candidate?: Co
   };
 }
 export function researchReport(window: Window, trades: readonly RecordedTrade[], assignments: readonly Intent[]) {
-  const assumption = requireAssumption("ASSUME-Q04-NONE");
+  const assumption = requireAssumption("DECISION-Q04-CONDUCT");
   const distinct = new Map<string, Intent>();
   for (const row of assignments) {
     if (!row.id || (row.finalizedSignature !== undefined && (typeof row.finalizedSignature !== "string" || !row.finalizedSignature || row.submitted !== true)) || ![true, false, null].includes(row.eligible) || !validOutcome(row) ||

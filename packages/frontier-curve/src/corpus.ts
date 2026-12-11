@@ -111,7 +111,7 @@ export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
   const failures: Difference[] = [];
   const trades = [];
   const boundaries = { width: false, permission: false, inventoryBeforeThreshold: false,
-    thresholdBeforeInventory: false, belowCap: false, overCap: false };
+    thresholdBeforeInventory: false, belowCap: false, overCap: false, exactCap: false, lastUnit: false, dustRemainder: false, unusedUnit: false };
   const fractionalCeilings = { engineR: 0, engineI: 0 };
   let sells = 0;
   for (const entry of entries) {
@@ -157,9 +157,13 @@ export function runSynthetic(path: Path, entries: readonly SyntheticEntry[]) {
     }
     else if (ix.kind === "trade") {
       if (ix.side === "buy" && observed.post.inventory === 0n && observed.post.raised === pre.threshold) {
+        boundaries.exactCap ||= observed.debit === ix.cap && observed.unused === 0n;
+        boundaries.lastUnit ||= pre.inventory === 1n && observed.receipt === 1n;
+        boundaries.unusedUnit ||= ix.mode === "partial-fill" && observed.unused === 1n;
         count.finalFills++;
         perMode[ix.mode]++;
       }
+      boundaries.dustRemainder ||= ix.side === "buy" && observed.post.inventory === 1n && observed.post.raised < pre.threshold;
       if (ix.side === "sell") sells++;
       // Exact ideal calibration (§4): x0=S²/(S-B), y0=BR/(S-B).
       // At the same sold supply x=x0-sold and y=x0*y0/x. Keep common

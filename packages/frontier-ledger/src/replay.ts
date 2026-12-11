@@ -1,3 +1,7 @@
+import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
+import { profile } from "@bark/frontier-gates/profile";
+import { serialize, deserialize } from "node:v8";
+import { RecoveryClock } from "./recovery-state.synthetic.js";
 import type { MatrixSource } from "@bark/frontier-compliance/hooks";
 import { createHash } from "node:crypto";
 import { check } from "./exact.js";
@@ -38,7 +42,7 @@ function decode(value: string) {
     return v;
   });
 }
-function hash(content: string) {
+function hash(content: string | Uint8Array) {
   return createHash("sha256").update(content).digest("hex");
 }
 
@@ -48,20 +52,65 @@ type Checkpoint = typeof ledgerContract & {
 };
 type Recovery = { expectedHead: string } & ({ bytes: Uint8Array } | { snapshot: Snapshot; checkpoint: Checkpoint });
 
+type Image = typeof ledgerContract & {
+  format: "F5-snapshot-v1"; policy: string; head: string; state: RecoveryClock["state"];
+  highWaterMark: bigint; incidents: TrustedClock["incidents"];
+};
+type HistoricalSource = (hook: Parameters<MatrixSource>[0], scope: unknown, archived: ReturnType<MatrixSource>) => ReturnType<MatrixSource>;
+type Evidence = { hook: Parameters<MatrixSource>[0]; scope: unknown; value: ReturnType<MatrixSource> | null };
+
 /** Recover privately with recorded samples before exposing any live operation. */
-function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource, recovery?: Recovery) {
+function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource, recovery?: Recovery, durable = false, image?: Image, archive?: HistoricalSource) {
   const frames: string[] = [];
-  let head = hash(encode([ledgerContract, policy]));
+  const policyHash = hash(encode([ledgerContract, policy]));
+  const baseHead = image?.head ?? policyHash;
+  let head = baseHead;
+  const offsets = new Map([[baseHead, 0]]);
   let replayTime: bigint | undefined = recovery && 0n;
 
+  let hydrating = !!image;
   function record(event: ClockEvent | { kind: "command"; payload: string; time: bigint; outcome: "accepted" | "refused" }) {
+    if (hydrating) return;
     const frame = encode({ ...ledgerContract, parent: head, ...event }) + "\n";
     head = hash(frame);
     frames.push(frame);
+    if (durable) offsets.set(head, frames.length);
   }
-  const clock = new TrustedClock(() => replayTime ?? now(), record);
-  const session = openSimulation(policy, clock, matrix);
+  const clock = new RecoveryClock(() => replayTime ?? now(), record);
+  if (image) {
+    check(isDeepStrictEqual(
+      [image.synthetic, image.lane, image.profile, image.contractVersion, image.format, image.policy],
+      [true, "synthetic", "test", 1, "F5-snapshot-v1", policyHash]), "snapshot scope mismatch");
+    clock.state = image.state;
+    for (const incident of image.incidents) {
+      replayTime = incident.highWaterMark;
+      clock.read();
+      replayTime = incident.observed;
+      try { clock.read(); } catch (error) { if (!(error instanceof ClockRollback)) throw error; }
+    }
+    replayTime = image.highWaterMark;
+    clock.read();
+    check(isDeepStrictEqual(clock.incidents, image.incidents), "clock fence mismatch");
+    hydrating = false;
+  }
+  let evidence: Evidence[] = [];
+  let historical: Evidence[] | undefined;
+  const authority: MatrixSource = (hook, scope) => {
+    let value;
+    if (historical) {
+      const row = historical[evidence.length];
+      check(row && row.hook === hook && encode(row.scope) === encode(scope), "authority scope mismatch");
+      // Resolve through the historical source so eligibility still checks its loaded-matrix provenance.
+      value = row.value && archive?.(hook, scope, structuredClone(row.value));
+    } else {
+      try { value = matrix?.(hook, scope); } catch { value = undefined; }
+    }
+    evidence.push(structuredClone({ hook, scope, value: value ?? null }));
+    return value ?? undefined;
+  };
+  const session = openSimulation(policy, clock, durable ? authority : matrix);
   function append(command: Command) {
+    evidence = [];
     const payload = encode(command);
     const copy = decode(payload) as Command;
     let outcome: "accepted" | "refused" = "accepted";
@@ -69,7 +118,7 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
       if (error instanceof ClockRollback || error instanceof ClockUnavailable) throw error;
       outcome = "refused";
     }
-    record({ kind: "command", payload, time: clock.highWaterMark, outcome });
+    record({ kind: "command", payload, time: clock.highWaterMark, outcome, ...(durable && { evidence }) });
     return outcome;
   }
   function snapshot() {
@@ -99,7 +148,14 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
           replayTime = BigInt(frame.observed);
           try { clock.read(); } catch (error) { if (!(error instanceof ClockRollback)) throw error; }
           break;
-        case "command": append(decode(frame.payload)); break;
+        case "command":
+          if (durable) {
+            check(Array.isArray(frame.evidence), "missing historical authority");
+            historical = frame.evidence;
+          }
+          append(decode(frame.payload));
+          historical = undefined;
+          break;
         default: throw new Error("unknown frame");
       }
       check(frames.length === start + 1 && frames[start] === raw + "\n", "inconsistent frame");
@@ -115,19 +171,55 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
     }
     replayTime = undefined;
   }
-  return { append, snapshot, checkpoint };
+  function save() {
+    clock.read();
+    const image: Image = { ...ledgerContract, format: "F5-snapshot-v1", policy: policyHash,
+      head, state: clock.state, highWaterMark: clock.highWaterMark, incidents: clock.incidents };
+    const bytes = serialize(image);
+    return { bytes, digest: hash(bytes), head };
+  }
+  function tailSince(parent: string) {
+    clock.read();
+    const start = offsets.get(parent);
+    check(start !== undefined, "unknown journal head");
+    return { bytes: Buffer.from(frames.slice(start).join("")), head };
+  }
+  return { append, snapshot, checkpoint, save, tailSince };
 }
 
 export function openHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource) {
-  return ledgerHistory(policy, now, matrix);
+  const { append, snapshot, checkpoint } = ledgerHistory(policy, now, matrix);
+  return { append, snapshot, checkpoint };
 }
 
 export function restoreHistory(policy: Policy, bytes: Uint8Array, expectedHead: string, now: () => bigint, matrix?: MatrixSource) {
-  return ledgerHistory(policy, now, matrix, { bytes, expectedHead });
+  const h = ledgerHistory(policy, now, matrix, { bytes, expectedHead });
+  return { append: h.append, snapshot: h.snapshot, checkpoint: h.checkpoint };
 }
 
 /** Detached balances require the matching journal and an independently retained head. */
 export function importSnapshot(policy: Policy, snapshot: Snapshot, checkpoint: Checkpoint, expectedHead: string,
   now: () => bigint, matrix?: MatrixSource) {
-  return ledgerHistory(policy, now, matrix, { expectedHead, snapshot, checkpoint });
+  const h = ledgerHistory(policy, now, matrix, { expectedHead, snapshot, checkpoint });
+  return { append: h.append, snapshot: h.snapshot, checkpoint: h.checkpoint };
+}
+
+function durableHandle({ append, snapshot, save, tailSince }: ReturnType<typeof ledgerHistory>) {
+  return { append, snapshot, save, tailSince };
+}
+
+export function openDurableHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource) {
+  return durableHandle(ledgerHistory(policy, now, matrix, undefined, true));
+}
+
+// The caller retains the checkpoint digest and latest acknowledged head independently.
+// Authenticate the entire image before decoding it or admitting any tail command.
+export function recoverDurableHistory(policy: Policy, bytes: Uint8Array, expectedDigest: string,
+  tail: Uint8Array, expectedHead: string, now: () => bigint, matrix?: MatrixSource, archive?: HistoricalSource) {
+  if (profile !== "test") requireDecision(requireAssumption("DECISION-Q03-EARNED-CLAIMS").question);
+  check(hash(bytes) === expectedDigest, "snapshot digest mismatch");
+  const image = deserialize(bytes) as Image;
+  check(image?.state && typeof image.state === "object" && /^[a-f0-9]{64}$/.test(image.head) &&
+    typeof image.highWaterMark === "bigint" && image.highWaterMark >= 0n && Array.isArray(image.incidents), "invalid snapshot");
+  return durableHandle(ledgerHistory(policy, now, matrix, { bytes: tail, expectedHead }, true, image, archive));
 }

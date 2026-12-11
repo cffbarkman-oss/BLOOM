@@ -123,3 +123,28 @@ export function planLaunchLabTrade(action: LaunchAction, indices: AccountIndices
 export function planCpmmBaseInputSwap(indices: AccountIndices<typeof cpmmAccounts[number]>, { amountIn, minimumAmountOut }: SwapArgs) {
   return fixedPlan("swap_base_input", cpmmAccounts, indices, { amountIn, minimumAmountOut });
 }
+
+const swaps = new Map([
+  ["faea0d7bd59c13ec", "buy_exact_in"], ["9527de9bd37c981a", "sell_exact_in"],
+  ["18d3742869039938", "buy_exact_out"], ["5fc8472208090ba6", "sell_exact_out"],
+]);
+
+export function inspectLaunchSwap(program: string, data: Uint8Array, indices: readonly number[]) {
+  requireAssumption("ASSUME-Q01-CANDIDATE-PATHS");
+  if (program !== launchLab || data.length !== 32) return { status: "unsupported" } as const;
+  const bytes = Buffer.from(data);
+  const action = swaps.get(bytes.subarray(0, 8).toString("hex"));
+  if (!action) return { status: "unsupported" } as const;
+  const shareFeeRate = bytes.readBigUInt64LE(24);
+  const roles = [
+    ...launchLabAccounts.map(account => account.role), ...(shareFeeRate ? ["share_fee_receiver"] : []),
+    "system_program", "platform_fee_vault", "creator_fee_vault",
+  ];
+  if (indices.length !== roles.length || !Array.from(indices).every(i => Number.isInteger(i) && i >= 0 && i <= 255)) {
+    return { status: "unsupported" } as const;
+  }
+  const amount = bytes.readBigUInt64LE(8), limit = bytes.readBigUInt64LE(16);
+  const amounts = action.endsWith("_in") ? { amountIn: amount, minimumAmountOut: limit } : { amountOut: amount, maximumAmountIn: limit };
+  return { status: "documented", verification: "unverified", action, amounts, shareFeeRate,
+    accounts: roles.map((role, position) => ({ role, position, accountIndex: indices[position] })) } as const;
+}

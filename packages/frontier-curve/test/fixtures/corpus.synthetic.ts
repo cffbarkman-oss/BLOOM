@@ -55,6 +55,16 @@ export async function generate(path: Path) {
       }
     }
   }
+  // At reserves 2/2 a two-unit input buys one base unit on either venue.
+  // Exercise an intermediate dust balance and a separately backed terminal state.
+  for (const inventory of [2n, 1n]) {
+    const pre = { ...opening(1n), base: 2n, quote: 2n, liquidity: 2n * Q, inventory, raised: 2n - inventory };
+    add(pre, { kind: "trade", side: "buy", mode: "bounded-exact-in", cap: 2n, target: 1n }, {
+      ...effect(pre, "fill"), debit: 2n, receipt: 1n,
+      post: { ...pre, base: 1n, quote: 4n, sqrt: path === "dbc-damm" ? 2n * Q : Q,
+        raised: pre.raised + 2n, inventory: inventory - 1n },
+    });
+  }
   // Scale 42, venue reserves 252/252. Ten base costs ceil(2520/242)
   // quote. The DBC segment ends at ceil(252 * Q / 242).
   const pre = { ...opening(42n), threshold: 252n, inventory: 210n };

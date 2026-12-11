@@ -375,6 +375,51 @@
       "prompt": "astra-A07c",
       "path": "packages/auth/src/binding-store-file.ts",
       "auditId": "AUD-183"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/src/fees.ts",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/src/config.ts",
+      "auditId": "AUD-105"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/test/launch.test.ts",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A65",
+      "path": "packages/execution/src/order-state.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A65",
+      "path": "packages/execution/test/order-state.test.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/src/copy-trade.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/test/copy-trade.test.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/src/sniper.ts",
+      "auditId": "AUD-042"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/test/sniper.test.ts",
+      "auditId": "AUD-042"
     }
   ]
 }

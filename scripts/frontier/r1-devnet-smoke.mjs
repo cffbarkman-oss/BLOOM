@@ -6,7 +6,7 @@ import { flagEnabled } from "@bark/frontier-gates/flags";
 import { profile } from "@bark/frontier-gates/profile";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 
-if (process.env.NODE_ENV === "production" || profile !== "devnet" || !flagEnabled("F12")) requireDecision("Q13");
+if (process.env.NODE_ENV === "production" || profile !== "devnet" || !flagEnabled("F12")) requireDecision(requireAssumption("ASSUME-Q13-NIGHT-ORCHARD-DARK").question);
 requireAssumption("ASSUME-Q13-NIGHT-ORCHARD-DARK");
 requireAssumption("ASSUME-Q05-DENY-EFFECTFUL");
 await requireCluster({async getGenesisHash() {
