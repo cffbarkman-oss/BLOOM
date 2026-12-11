@@ -797,7 +797,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/label-capture.mjs](../../scripts/label-capture.mjs) | `labels.jsonl` |
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `labels.jsonl` |
 | [scripts/ledger-refs-check.mjs](../../scripts/ledger-refs-check.mjs) | `docs/claims.json`, `docs/research/bark-map.md` |
-| [scripts/licence-check.mjs](../../scripts/licence-check.mjs) | `README.md`, `docs/licences.md`, `package.json` |
+| [scripts/licence-check.mjs](../../scripts/licence-check.mjs) | `.licences.json`, `README.md`, `docs/licences-retained.json`, `docs/licences.md`, `package-lock.json`, `package.json` |
 | [scripts/lifecycle-doc.mjs](../../scripts/lifecycle-doc.mjs) | `../docs/lifecycle.md` |
 | [scripts/map-check.mjs](../../scripts/map-check.mjs) | `docs/claims.json`, `docs/package-index.md`, `docs/research/bark-map.md` |
 | [scripts/matrix-check.mjs](../../scripts/matrix-check.mjs) | `docs/research/bark-map.md` |
@@ -834,7 +834,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [scripts/sample-launchpads.mjs](../../scripts/sample-launchpads.mjs) | `labels.jsonl` |
 | [scripts/sample-pools.mjs](../../scripts/sample-pools.mjs) | `labels.jsonl` |
 | [scripts/sample-pump-launches.mjs](../../scripts/sample-pump-launches.mjs) | `labels.jsonl` |
-| [scripts/sbom.mjs](../../scripts/sbom.mjs) | `sbom.cdx.json` |
+| [scripts/sbom.mjs](../../scripts/sbom.mjs) | `package-lock.json`, `sbom.cdx.json` |
 | [scripts/score-authorities.mjs](../../scripts/score-authorities.mjs) | `labels.jsonl` |
 | [scripts/score-combined.mjs](../../scripts/score-combined.mjs) | `labels.jsonl` |
 | [scripts/score-holders.mjs](../../scripts/score-holders.mjs) | `labels.jsonl` |
@@ -1406,7 +1406,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [scripts/label-decay.mjs](../../scripts/label-decay.mjs) | `JSON.parse`, `JSON.stringify` |
 | [scripts/label-observation.mjs](../../scripts/label-observation.mjs) | `.json` |
 | [scripts/ledger-refs-check.mjs](../../scripts/ledger-refs-check.mjs) | `JSON.parse` |
-| [scripts/licence-check.mjs](../../scripts/licence-check.mjs) | `URL` |
+| [scripts/licence-check.mjs](../../scripts/licence-check.mjs) | `URL`, `parseRequirements` |
 | [scripts/lifecycle-doc.mjs](../../scripts/lifecycle-doc.mjs) | `URL` |
 | [scripts/liquidity-watch.mjs](../../scripts/liquidity-watch.mjs) | `.json` |
 | [scripts/lockfile-check.mjs](../../scripts/lockfile-check.mjs) | `Buffer.from` |
