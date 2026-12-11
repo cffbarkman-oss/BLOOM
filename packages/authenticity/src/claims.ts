@@ -107,6 +107,30 @@ export function verifyClaim(
     return { valid: false, reason: "wrong-creator" };
   }
 
+  // CLAUDE-wallet-authority-006: under a public key of small order (the System Program id, 32 zero
+  // bytes, is one) ed25519 verification accepts signatures that need no private key, so such a
+  // creator proves nothing. A signature whose R has small order is refused as well; a signer that
+  // follows the standard never produces one. These are the seven encodings libsodium refuses,
+  // including the non-canonical p and p + 1, compared as bytes with the sign bit cleared (which
+  // covers both signs of each). The list is kept inside this function so that it is part of the
+  // protected region.
+  const smallOrder = [
+    "00".repeat(32),
+    "01" + "00".repeat(31),
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "ec" + "ff".repeat(30) + "7f",
+    "ed" + "ff".repeat(30) + "7f",
+    "ee" + "ff".repeat(30) + "7f",
+  ];
+  for (const point of [Buffer.from(publicKey), Buffer.from(signature.subarray(0, 32))]) {
+    // Both buffers are copies, so clearing the sign bit leaves the key and the signature as given.
+    point[31] = (point[31] as number) & 0x7f;
+    if (smallOrder.some((encoding) => Buffer.from(encoding, "hex").equals(point))) {
+      return { valid: false, reason: "bad-signature" };
+    }
+  }
+
   if (!verifySignature(message, Uint8Array.from(signature), publicKey)) {
     return { valid: false, reason: "bad-signature" };
   }

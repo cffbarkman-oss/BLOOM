@@ -14,7 +14,7 @@ test("AUD-029 failed persistence leaves the published snapshot intact", t => {
   const file = join(dir, "absent", "state.synthetic.json");
   const store = new FileTelegramBindingStore(file, fixture);
   const before = store.toJSON();
-  assert.throws(() => store.issue("chat", "1".repeat(32)), { code: "ENOENT" });
+  assert.throws(() => store.issue("chat", "GmaDrppBC7P5ARKV8g3djiwP89vz1jLK23V2GBjuAEGB"), { code: "ENOENT" }); // public key of the all-7 seed
   assert.deepEqual(store.toJSON(), before);
   mkdirSync(join(dir, "absent"));
   assert.deepEqual(new FileTelegramBindingStore(file, fixture).toJSON(), before);

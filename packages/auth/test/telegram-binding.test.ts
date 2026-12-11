@@ -57,6 +57,12 @@ test("invalid chats and wallets are refused at issue time", () => {
   assert.match(store.issue("", wallet).error ?? "", /chatId/);
   assert.match(store.issue("chat-1", "Mint111").error ?? "", /wallet address/);
   assert.deepEqual(store.confirm("chat-1", "x"), { ok: false, reason: "no-challenge" });
+  // CLAUDE-wallet-authority-006/007: a small-order key nobody controls and an over-long string are
+  // refused before any challenge exists.
+  assert.match(store.issue("chat-1", "1".repeat(32)).error ?? "", /wallet address/);
+  assert.match(store.issue("chat-1", "2".repeat(50_000)).error ?? "", /wallet address/);
+  assert.deepEqual(store.confirm("chat-1", Buffer.concat([Buffer.from([1]), Buffer.alloc(63)]).toString("base64")),
+    { ok: false, reason: "no-challenge" });
 });
 test("a binding and a pending challenge survive a JSON round trip", () => {
   let clock = 1_700_000_000;
@@ -69,15 +75,21 @@ test("a binding and a pending challenge survive a JSON round trip", () => {
   assert.equal(restored.walletFor("chat-1"), wallet);
   assert.equal(restored.walletFor("chat-2"), null);
   assert.equal(typeof restored.toJSON().pending[0]?.challenge.nonce, "string");
+  // A live store is copied as it is (its entries were checked on arrival), independently of it.
+  const copy = TelegramBindingStore.fromJSON(store, { now: () => clock });
+  assert.deepEqual(copy.toJSON(), store.toJSON());
+  assert.equal(copy.unbind("chat-1"), true);
+  assert.equal(store.walletFor("chat-1"), wallet);
 });
 
 test("corrupt stored entries are skipped rather than trusted", () => {
   const restored = TelegramBindingStore.fromJSON({
-    bound: [{ chatId: "ok", wallet }, { chatId: "", wallet }, { chatId: "x", wallet: "Mint111" }, null],
+    bound: [{ chatId: "ok", wallet }, { chatId: "", wallet }, { chatId: "x", wallet: "Mint111" }, { chatId: "zero", wallet: "1".repeat(32) }, null],
     pending: [{ chatId: "p", challenge: { wallet, nonce: "short", issuedAt: 1, expiresAt: 2 } }],
   });
   assert.equal(restored.walletFor("ok"), wallet);
   assert.equal(restored.walletFor("x"), null);
+  assert.equal(restored.walletFor("zero"), null); // a stored small-order binding is not restored
   assert.equal(restored.toJSON().pending.length, 0);
 });
 

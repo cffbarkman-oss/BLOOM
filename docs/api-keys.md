@@ -55,8 +55,11 @@ authentication is not the same as implementation, and the response says which on
 ## What it does not do
 
 - **No rotation.** A key cannot be re-issued in place; you issue a new one and remove the old record.
-- **No revocation list.** Removing a record is revocation, which is correct for an in-memory or
-  file-backed store and insufficient for a distributed one.
+- **No revocation list.** Removing a record is revocation: `KeyStore.revoke(idOrHash)` removes the
+  record with that key id or stored hash, and the key then verifies as `unknown` on that store (the
+  server holds it by reference, so no restart is needed). This is correct for an in-memory or
+  file-backed store and insufficient for a distributed one. `issueKey` refuses the same metadata
+  `add` refuses (an unknown scope, a bad clock, an expiry not after creation).
 - **No per-key rate limit.** The server's limiter is global; per-key quotas need a store the server
   does not have yet.
 - **No UI.** Keys are issued by calling `issueKey` in server code, not from a dashboard.
