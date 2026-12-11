@@ -52,6 +52,7 @@ The newest dated owner decision wins.
 | 9 Dec P6, M6 | BNB rehearsal on local forks and BSC testnet; public EVM testnets count as devnet. |
 | 9 Dec P7 | GPL venues (PancakeSwap v2 periphery, Infinity) are invoke only. No GPL code is copied into Bark. |
 | 9 Dec P8, M8 | Four.meme read-only first. Venues with no testnet are read-only on mainnet. No Bark-deployed venue copies. |
+| 9 Dec B3 | One free Etherscan v2 key (BNB Chain and Base) may be used read-only by research items within the free limits; it never goes into the repository. |
 | 10 Dec Q26 | Bark's own manifests declare `UNLICENSED`; the gate accepts that only for the repository's own manifests and fails closed for every outside package. |
 | 10 Dec OpenFour M3 | Until the legal answer, OpenFour is read only through code hashes, published interfaces and simulation. |
 | 9 Dec 21:29 (t189-6) | The root `LICENSE` is "all rights reserved" (first-party only). |
@@ -104,9 +105,11 @@ A file holds compiled bytecode when it is not Markdown and either:
 - it contains a run of at least 200 hex digits (with or without `0x`, any
   case) that starts with a solc free-memory prologue, matched by
   `^(0x)?60[0-9a-f]{2}(80)?604052` on the run. This covers the plain form
-  `6080604052`, the immutables form `60a0604052` (and `60c0…`, `60e0…`) and
-  the via-IR form `60a080604052`. The run may sit anywhere in the file, for
-  example inside a JSON string or on a line of its own.
+  `6080604052`, the immutables form `60a0604052` (and `60c0…`, `60e0…`),
+  the via-IR form `60a080604052` and the older form `6060604052` of solc
+  before 0.4.22. The rule is not narrowed to exclude that older form: older
+  deployed contracts still use it. The run may sit anywhere in the file,
+  for example inside a JSON string or on a line of its own.
 
 Bytecode is a compiled copy of the whole verified bundle, so its class is
 the strictest class of any file in the bundle (one BUSL-1.1 library blocks
@@ -119,7 +122,6 @@ scope.
 Shapes the content rule does **not** detect, so the gate PR states them as
 known limits rather than claims:
 
-- the older solc prologue `6060604052` (solc before 0.4.22);
 - library runtime code, which starts `73` plus the library address and
   `3014`;
 - Vyper, Huff and hand-written code, whose prologues differ;
@@ -154,8 +156,10 @@ BUSL-1.1 case. No row can clear them: their chains are outside the
 an owner clearance (sections 5.2 and 7.2), which a BUSL-1.1 bundle can
 never have. Once the gate covers the combined tree (O7) these files turn
 it red with no data fix. Proposed handling: remove the seven files from
-BLOOM before the import, and keep the evidence as code hashes (the
-keccak256 of each dump) in the Markdown note that cites them. This spec
+BLOOM before the import, and keep the evidence as hashes in the Markdown note that cites them:
+the code hash of each dump (keccak256 of the bytes, computed with a
+self-tested Keccak implementation; bark-recon has none, and Node's
+`sha3-256` is not Keccak) or the sha256 of its hex text. This spec
 does not add a bytecode exception; the choice is under "Needs Charlie's
 decision" below, and the gate PR needs the answer before it can pass on
 the combined tree (T-37).
@@ -169,8 +173,11 @@ A file is an ABI artefact when either holds:
   `fallback` or `receive`; or
 - it is a code file (`.ts`, `.js`, `.mjs`, `.cjs` and the other code
   extensions the gate already knows) that contains an object literal with a
-  `stateMutability` key or a `type` of `function`, `event` or `error` next to
-  an `inputs` key (the viem `as const` ABI form).
+  `stateMutability` key, or an object literal that has both a `type` of
+  `function`, `event` or `error` and an `inputs` key in the same object
+  literal (the viem `as const` ABI form). A `type` and an `inputs` key in
+  different objects do not count, and neither does an object such as
+  `{ type: "error", message }` with no `inputs` key.
 
 An ABI artefact may hold only these keys: `type`, `name`, `inputs`,
 `outputs`, `stateMutability`, `anonymous`, `indexed`, `components`,
@@ -198,9 +205,27 @@ a choice the implementing PR makes. The package exists when
 
 An EVM SDK package is any installed npm package that is a **direct**
 external dependency of the EVM package (listed in its manifest's
-`dependencies`, `peerDependencies` or `optionalDependencies`), or that ships
-an EVM source file (section 4.1). B8 allows one: viem. Each EVM SDK needs
-an `sdks` row (section 7.3); an EVM SDK with no row fails.
+`dependencies`, `peerDependencies`, `optionalDependencies` or
+`devDependencies`), or that ships an EVM source file (section 4.1). B8
+allows one: viem. Each EVM SDK needs an `sdks` row (section 7.3); an EVM
+SDK with no row fails. A development-only EVM library inside the package
+therefore needs a row too.
+
+**Known EVM client libraries.** The gate PR holds a fixed list of known EVM
+client libraries as a constant (`EVM_CLIENT_LIBRARIES`). It contains at
+least:
+
+- `viem`;
+- `ethers` and every `@ethersproject/*` package;
+- `web3` and every `web3-*` package;
+- `wagmi` and every `@wagmi/*` package.
+
+The gate PR may extend the list; shrinking it is a change to this spec.
+Entries are exact package names, except the three forms written with `*`
+above, which match any package name with that exact prefix (`@ethersproject/`,
+`web3-`, `@wagmi/`). The list is matched against the declared package name,
+not against what the package ships, so a library that ships no `.sol` file
+is still caught.
 
 The existing dependency gate does **not** stop a second EVM SDK:
 `scripts/dependency-check.mjs` accepts any external runtime dependency of
@@ -213,17 +238,20 @@ decision adds a row.
 **No EVM SDK outside the EVM package.** The gate reads every workspace
 manifest and the root manifest, and fails when:
 
-- any manifest other than `packages/frontier-evm/package.json` declares
-  viem, or any package named in an `sdks` row, in `dependencies`,
-  `peerDependencies`, `optionalDependencies` or `devDependencies`. Each such
-  declaration is its own line, naming the manifest and the package; or
+- any manifest other than `packages/frontier-evm/package.json` declares a
+  known EVM client library (the list above, viem included), or any package
+  named in an `sdks` row, in `dependencies`, `peerDependencies`,
+  `optionalDependencies` or `devDependencies`. Each such declaration is its
+  own line, naming the manifest and the package; or
 - such a declaration exists anywhere while `packages/frontier-evm/package.json`
   does not exist (the message names the fixed path, so a package at the
   wrong path fails instead of passing with nothing checked).
 
 So an EVM package at another path (for example `apps/web` or a
 `packages/frontier-*` with another name) never makes the SDK, pin and
-address rules check nothing: its viem declaration fails here.
+address rules check nothing: its viem, ethers, web3 or wagmi declaration
+fails here. A second EVM library inside `packages/frontier-evm` is a direct
+dependency there, so it needs its own `sdks` row and an owner decision.
 
 Transitive dependencies (for example viem's own dependencies) are not EVM
 SDKs because of that link alone, and need no `sdks` row. They are covered by:
@@ -338,11 +366,20 @@ An invoke-only row is allowed only when all of these hold:
 
 An invoke-only row is **not** allowed, and the gate fails, when:
 
-- the contract is not verified anywhere (Four.meme TokenManager1, the
-  PancakeSwap v2 testnet router, the Infinity testnet Vault and Universal
-  Router: finding D14; also the Uniswap V4FeeAdapter, report section 3).
+- the contract has no verified source on record: it is neither on
+  Sourcify nor checked on a block explorer. Finding D14 is this case for
+  Four.meme TokenManager1, the PancakeSwap v2 testnet router and the
+  Infinity testnet Vault and Universal Router: they are not on Sourcify,
+  and the explorer check could not be made (BscScan returned 403 to the
+  research host). The Uniswap V4FeeAdapter (report section 3) is the same.
   Such a contract may be recorded only with posture `unknown`, which
-  allows no ABI, no pin and no call;
+  allows no ABI, no pin and no call. So the P6 BSC-testnet rehearsals
+  that call the PancakeSwap v2 testnet router or the Infinity testnet
+  Vault and Universal Router wait on an explorer check: a read-only
+  research item reads their verified source from a block explorer (the
+  free Etherscan v2 key of B3, within its limits), and only a row with
+  `"kind": "explorer"` evidence from that check lets them be pinned and
+  called. P6 local forks of verified mainnet contracts do not wait on it;
 - it is a proxy and the implementation is not recorded, or is unverified
   without the read-only exception of item 1. The licence of a verified
   proxy shell says nothing about the implementation behind it;
@@ -364,22 +401,36 @@ cannot see it. The gate therefore reads the pins themselves:
   root; the gate PR fixes the exact path as a constant). Adapters load their
   pins from that file. When the package exists and the pin file is missing
   or is not valid JSON, the gate fails. The rule passes with nothing to read
-  only when the package does not exist **and** no manifest declares viem or
-  an `sdks`-row package (section 4.4); a declaration with no package at the
+  only when the package does not exist **and** no manifest declares a known
+  EVM client library or an `sdks`-row package (section 4.4); a declaration with no package at the
   fixed path already fails there.
 - **Every pin has a row.** For each pin, the `contracts` row with the same
   `chain` plus `address` (address compared in lower case) must exist and have
   posture `invoke-only`. A pin with no row fails. A pin whose row has posture
   `unknown` fails (section 6: no pin, no call).
-- **Pin and row agree.** For a proxy pin, `proxy.implementation` must equal
-  the row's `implementation.address`. A pin with `verification.kind`
-  `unverified` fails unless its row uses the read-only exception of
-  section 6 item 1.
-- **No pins outside the file.** Any other non-Markdown file under the EVM
-  package's source directories that contains an EVM address literal
-  (`0x` plus exactly 40 hex digits) fails, so a pin cannot sit in code where
-  the gate does not look. The package's test directory is exempt (test
-  fixtures and local-fork addresses), and so is the pin file itself. Token
+- **Pin and row agree.** All of these must hold, each mismatch its own line:
+  - for a proxy pin, `proxy.implementation` equals the row's
+    `implementation.address`;
+  - the pin's `verification.kind` equals the row's `verification.kind`.
+    Both describe the contract at the pinned address (the shell, for a
+    proxy; `evm-read-adapters.md` section 3.3);
+  - the pin's `licence` equals the class that decides for that contract:
+    the row's `target.licence`, or for a proxy the row's
+    `implementation.target.licence`. Under the read-only exception of
+    section 6 item 1, where the implementation has no target, it is
+    `unknown` (the implementation's licence is not known; the MIT class of
+    the published interface files never stands in for it).
+  - A pin whose `verification.kind` is `unverified` always fails. The
+    read-only exception of section 6 item 1 covers an unverified
+    *implementation* behind a verified shell, and is recorded only on the
+    row's `implementation`; the shell itself, and so the pin, is always
+    verified.
+- **No pins outside the file.** Any other non-Markdown file anywhere under
+  `packages/frontier-evm` (source, `config/`, `data/` or any other
+  directory, JSON included) that contains an EVM address literal (`0x` plus
+  exactly 40 hex digits) fails, so a pin cannot sit in a file where the gate
+  does not look. Only two exemptions exist: the pin file itself, and the
+  package's test directory (test fixtures and local-fork addresses). Token
   and pool addresses reached through a pinned contract (section 6) are
   read at run time, not written in source.
 
@@ -418,6 +469,16 @@ key fails. All three lists are required, even when empty.
 | `evidence` | the report or register and its section, as text, for example `res-bnb-licence-artefacts §5` |
 | `source` | https link to the verifier record (no credentials) |
 | `recordedAt` | ISO-8601 date |
+
+**Fields of an `unknown` row.** A row with posture `unknown` records a
+contract whose source is not verified (section 6), so it has no evidence
+fields. It must have exactly these fields: `id`, `chain`, `address`,
+`venue`, `role`, `posture`, `decisions`, `legal`, `evidence` and
+`recordedAt`, each under the rules above (`decisions` non-empty). Any of
+`verification`, `bundleSha256`, `fileCount`, `spdx`, `target`,
+`implementation` or `source` on an `unknown` row fails, so partial
+evidence never makes an `unknown` row look verified. Every other field in
+the table is required on an `invoke-only` row.
 
 The `id`, `venue`, `role`, `decisions`, `legal` and `evidence` values use
 letters, digits, spaces and `.-_#§()/` only, so they render safely in
@@ -524,12 +585,12 @@ test-inventory rules for where the cases go.
 | T-11 | An ABI JSON array with no row; the same with a row whose contract target is GPL-3.0-or-later | fail, then pass |
 | T-12 | An ABI row whose contract target is `missing` (PancakeSwap v2 shape) | fails |
 | T-13 | An ABI with a `devdoc` key; a Foundry-style artefact with `abi` and `bytecode` | fail (non-interface key), fail (bytecode) |
-| T-14 | A `.ts` file exporting an `as const` ABI literal with `stateMutability`, no row | fails |
+| T-14 | A `.ts` file exporting an `as const` ABI literal with `stateMutability`, no row; a `.ts` object literal with `type: "function"` and `inputs` but no `stateMutability`, no row; a `.ts` file holding `{ type: "error", message }` and, in a different object, an `inputs` key | fail, fail, pass (no `type` and `inputs` in the same object literal) |
 | T-15 | A `.ts` file using only human-readable signatures | passes with no artefact row |
-| T-16 | 200-hex-digit runs starting `0x6080604052`, `60a0604052` (no `0x`, upper case) and `0x60a080604052`, each in its own file; a JSON file with `deployedBytecode`; a 199-digit run starting `6080604052`; a 200-digit run starting `6060604052` | the first four fail as bytecode; the last two pass (below the length, and a documented undetected shape of 4.2) |
+| T-16 | 200-hex-digit runs starting `0x6080604052`, `60a0604052` (no `0x`, upper case) and `0x60a080604052`, each in its own file; a JSON file with `deployedBytecode`; a 199-digit run starting `6080604052`; a 200-digit run starting `6060604052` | the first four fail as bytecode; the 199-digit run passes (below the length); the `6060604052` run fails as bytecode (the pre-0.4.22 form of 4.2) |
 | T-17 | `.bin` files holding a Git index dump and random bytes | pass (extension alone is not bytecode) |
 | T-18 | A Markdown note with a fenced block holding `pragma solidity` | passes (Markdown is out of scope; pins the scope) |
-| T-19 | Register: an invoke-only row with no verification; a proxy row with no implementation; `spdx` counts not adding up to `fileCount`; a target licence not in `spdx`; an upper-case address; a duplicate `chain` plus `address`; chain `eip155:1`; empty `decisions`; an `http:` source; an artefact `path` that does not exist; an unknown top-level key | each fails with its own line |
+| T-19 | Register: an invoke-only row with no verification; a proxy row with no implementation; `spdx` counts not adding up to `fileCount`; a target licence not in `spdx`; an upper-case address; a duplicate `chain` plus `address`; chain `eip155:1`; empty `decisions`; an `http:` source; an artefact `path` that does not exist; an unknown top-level key; an `unknown` row missing `evidence`; three `unknown` rows carrying `bundleSha256`, `spdx` and `source` respectively; then an `unknown` row with exactly the fields of the 7.1 `unknown` list | every case but the last fails with its own line; the last passes |
 | T-20 | A `posture: unknown` row with an ABI artefact pointing at it | fails |
 | T-21 | A proxy row whose shell is MIT and whose implementation target is `ZORA-DELAYED-OSL-v1`, with an ABI artefact | fails: the implementation's class decides |
 | T-22 | A proxy row with an unverified implementation and read-only decisions (Four.meme TokenManager2 shape): an ABI with `from: published-interface` and class MIT; then the same ABI with `from: verified-metadata` | pass, then fail |
@@ -543,12 +604,12 @@ test-inventory rules for where the cases go.
 | T-30 | The trunk tree as it is (no EVM artefacts), including the gate PR's own new test files, and an empty register | passes |
 | T-31 | An EVM package whose pin file has a pin (PancakeSwap v2 router shape, human-readable signatures only, no ABI file) and no `contracts` row for its `chain` plus `address` | fails (G-7) |
 | T-32 | T-31 with a row of posture `unknown`; then with an `invoke-only` row | fail, then pass |
-| T-33 | A proxy pin whose `proxy.implementation` differs from the row's `implementation.address`; a pin marked `unverified` whose row does not use the read-only exception | both fail |
-| T-34 | An EVM package with no pin file, and one whose pin file is not valid JSON; then no EVM package at all and no manifest declaring viem | fail, fail, then pass |
-| T-35 | A `.ts` file in the EVM package's source directory holding a 40-hex-digit address literal; the same file in its test directory | fail, then pass |
-| T-36 | A direct dependency of the EVM package other than viem; a transitive dependency of viem with an allowlisted `license`, no EVM source and no `sdks` row; the same transitive package shipping an MIT `.sol` file | fail, pass, fail (no `sdks` row) |
+| T-33 | A proxy pin whose `proxy.implementation` differs from the row's `implementation.address`; a pin marked `unverified` whose row does not use the read-only exception; a pin marked `unverified` whose row does use it (Four.meme TokenManager2 shape); a pin with `verification.kind` `explorer` whose row says `sourcify`; a pin with `licence` MIT whose row's deciding class (the implementation's target) is GPL-3.0-or-later; then a pin under the read-only exception with `licence` `unknown`, a `sourcify` shell row and a matching implementation address | fail, fail, fail, fail, fail, then pass |
+| T-34 | An EVM package with no pin file, and one whose pin file is not valid JSON; then no EVM package at all and no manifest declaring a known EVM client library | fail, fail, then pass |
+| T-35 | A `.ts` file in the EVM package's source directory holding a 40-hex-digit address literal; a `config/venues.json` and a `data/addresses.txt` in the package holding one each; the same `.ts` file in its test directory; the literal in the pin file; the literal in a Markdown file of the package | fail, fail, fail, then pass, pass, pass |
+| T-36 | A direct dependency of the EVM package other than viem with no `sdks` row, once in `dependencies` and once only in `devDependencies` (`ethers`); a transitive dependency of viem with an allowlisted `license`, no EVM source and no `sdks` row; the same transitive package shipping an MIT `.sol` file | fail in both fields (no `sdks` row), pass, fail (no `sdks` row) |
 | T-37 | The combined tree at the BLOOM import pin: a fixture tree holding the seven `observed-runtime/*.hex` paths of 4.2.1 with synthetic content of the same prologue shapes (five `6080604052`, two `60a080604052`) and lengths, and an empty register; then the same tree with the seven files removed | seven failures, one line each naming the path and `bytecode`; then passes |
-| T-38 | `packages/frontier-evm` declaring viem with an `sdks` row; then viem also declared in `apps/web` (once in `dependencies`, once in `devDependencies`); then a `packages/frontier-other` declaring a package named in an `sdks` row in `peerDependencies` | pass; fail (two lines, naming `apps/web` and viem); fail |
+| T-38 | `packages/frontier-evm` declaring viem with an `sdks` row; then viem also declared in `apps/web` (once in `dependencies`, once in `devDependencies`); then a `packages/frontier-other` declaring a package named in an `sdks` row in `peerDependencies`; then, with viem only in the EVM package, `ethers` declared in `apps/web` `dependencies`, and separately `@ethersproject/providers`, `web3-eth` and `@wagmi/core` each declared in `apps/web` `devDependencies` | pass; fail (two lines, naming `apps/web` and viem); fail; fail (one line naming `apps/web` and `ethers`), then three failures, one line each |
 | T-39 | No `packages/frontier-evm`, and viem declared in `packages/frontier-chain` (an EVM package at the wrong path, with a `pins.json` that has pins); then no workspace declaring viem at all | fails, naming the missing fixed path and the stray declaration; then passes |
 
 ## 10. Open points
