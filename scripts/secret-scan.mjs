@@ -390,7 +390,8 @@ function main() {
     const approvals = validateAllowlist(JSON.parse(readFileSync(allowlistFile, "utf8")));
     const tally = new Map();
     const range = resolveHistoryRange();
-    if (describeHistoryRange(range)) process.stdout.write(describeHistoryRange(range) + "\n");
+    const rangeText = describeHistoryRange(range);
+    if (rangeText) process.stdout.write(rangeText + "\n");
     process.exitCode = checkSecretScan(approvals, repositoryInputs(range), undefined, tally);
     // Say what the combined-tree rules set aside, so a green run is not read as "nothing was found".
     if (tally.size) {
