@@ -117,7 +117,9 @@ provenance; no SDK or programme implementation is thereby licensed for import.
 The gate also reads every file of the tree (Git-tracked and untracked files Git does not ignore), not only the
 root workspace. Each package.json outside the root workspaces is a nested npm root and needs an allow-listed
 licence and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile
-declarations only; installed copies of nested roots are not inspected). Each Python requirement file (any
+declarations only; installed copies of nested roots are not inspected). A nested package.json with no lock
+and no dependency field at all (not even an empty one) declares nothing to lock and needs only the licence.
+Each Python requirement file (any
 `.txt` whose name contains `requirements` or `constraints` in any case, and every `.txt` under a `requirements/`
 or `constraints/` directory; only upper-case prose with a prefix such as `X-REQUIREMENTS.txt` is not one) needs
 exact `name==version` pins with licence data in `<file>.licences.json`; a pin without licence data fails closed.
@@ -130,14 +132,20 @@ excerpts under a directory named like a manifest, with a `license` key, table, c
 the root licence, sit in a vendored NOTICE directory, or be listed in the
 retained, not-shipped register `docs/licences-retained.json`. Anything else fails. The frontier dependency
 register's needs-review findings still describe the root workspace only.
+Archives (zip, jar, whl, gzip, tgz, bzip2, xz, 7z, rar, zstd and tar, by file name or by magic bytes) fail as
+`archive: contents not inspected`, also inside a vendored directory, unless the register lists them with a
+reason: the gate extracts nothing, so an archive could hide licence texts.
 Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes
 unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate
 is therefore not proof that every retained excerpt is registered; register entries should cover whole source
-directories, not only the flagged notice file.
+directories, not only the flagged notice file. Archive contents and member names are never read; a registered
+archive passes on its register entry alone.
 
 ### Nested npm roots
 
-No nested npm roots outside the root workspaces.
+| Manifest/lock path | Package | Version | Licence |
+| --- | --- | --- | --- |
+| `docs/oracles/staged/package.json` | @bark/oracles | 0.1.0 | MIT |
 
 ### Python requirements
 

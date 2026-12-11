@@ -252,6 +252,24 @@ function isManifestCopy(path) {
   const parts = path.split("/");
   return MANIFEST_COPY_NAME.test(parts.at(-1)) || parts.slice(0, -1).some((part) => MANIFEST_DIR.test(part));
 }
+// Archive containers (T3 note, 10 Dec 2026). The gate extracts nothing, so an
+// archive can hide licence texts: each one, recognised by its name or by its
+// magic bytes, fails closed unless the register lists it with a reason.
+const ARCHIVE = "archive: contents not inspected";
+const ARCHIVE_NAME = /\.(?:zip|jar|war|ear|aar|whl|egg|nupkg|vsix|xpi|gz|tgz|taz|bz2|tbz2?|xz|txz|lzma|7z|rar|zst|tzst|tar)$/i;
+const ARCHIVE_MAGIC = [
+  /^PK(?:\x03\x04|\x05\x06|\x07\x08)/, // zip, jar, whl
+  /^\x1f\x8b\x08/, // gzip, tgz
+  /^BZh[1-9](?:\x31\x41\x59\x26\x53\x59|\x17\x72\x45\x38\x50\x90)/, // bzip2
+  /^\xfd7zXZ\x00/, // xz
+  /^7z\xbc\xaf\x27\x1c/, // 7z
+  /^Rar!\x1a\x07/, // rar 4 and 5
+  /^\x28\xb5\x2f\xfd/, // zstd
+  /^[\s\S]{257}ustar/, // tar
+];
+// A nested package.json without any of these fields declares no dependency, so
+// it has nothing to lock (first-party staged stubs such as docs/oracles/staged).
+const LOCK_FREE_ABSENT = [...DEPENDENCY_FIELDS, "bundleDependencies", "bundledDependencies"];
 const UNKNOWN_LICENCE = /^(?:unknown|none|n\/a|noassertion|unlicensed|unverified|tbd|todo)$/i;
 const VERSION_TEXT = /^[0-9A-Za-z][0-9A-Za-z.+!_-]{0,79}$/;
 const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -371,14 +389,16 @@ function namesLicence(path) {
   return parts.some((part) => LICENCE_NAME.test(part.split(".")[0]));
 }
 
-// What makes a file a licence notice by its content: licence text or a
-// licence header, a licence declaration in a copied manifest, or nothing
-// (undefined). The name is kept: the privacy data map pins the scope of
-// these fs calls.
+// What makes a file a licence notice by its content: archive magic bytes,
+// licence text or a licence header, a licence declaration in a copied
+// manifest, or nothing (undefined). The name is kept: the privacy data map
+// pins the scope of these fs calls.
 function carriesLicenceText(root, path) {
   const physical = join(root, path);
   if (!lstatSync(physical).isFile()) return undefined;
   const text = readFileSync(physical).toString("latin1");
+  const head = text.slice(0, 512);
+  if (ARCHIVE_MAGIC.some((magic) => magic.test(head))) return ARCHIVE;
   if (LICENCE_TEXT.some((marker) => marker.test(text))) return "licence text or notice";
   if (isManifestCopy(path) && LICENCE_DECLARATION.test(text)) return "licence declaration in a copied package manifest";
   return undefined;
@@ -434,6 +454,16 @@ function inspectNestedRoot(root, dir, issues) {
   if (manifest.workspaces !== undefined) {
     issues.push(dir + "/package.json: nested npm workspaces are not supported");
     return undefined;
+  }
+  // No lock and no dependency field (not even an empty one): only the
+  // manifest licence is checked. The SBOM lists it from the manifest.
+  if (!lexists(join(root, dir, "package-lock.json")) && LOCK_FREE_ABSENT.every((field) => manifest[field] === undefined)) {
+    const finding = [];
+    inspectDeclaration(finding, "manifest", manifest.license);
+    issues.push(...finding.map((text) => dir + "/package.json " + text));
+    const top = { name: manifest.name, version: manifest.version, license: manifest.license };
+    const lockless = { name: manifest.name, version: manifest.version, lockfileVersion: 3, packages: { "": top } };
+    return { dir, lock: lockless, lockless: true, rows: [{ path: dir + "/package.json", name: manifest.name, version: manifest.version, licence: describeDeclaration(manifest.license) }] };
   }
   try {
     lock = readJson(root, dir + "/package-lock.json");
@@ -576,9 +606,12 @@ export function inspectCombinedTree(root) {
     else if (isUnsupportedManifest(path, name)) dependencyIssues.push(path + ": unsupported package manifest or lock file; its licences cannot be read");
     else if (isRequirements(path, name)) requirementFiles.push(path);
     else if (PYTHON_LICENCE_DATA.test(name)) licenceData.add(path);
-    const kind = namesLicence(path) ? "licence text or notice" : carriesLicenceText(root, path);
+    const kind = ARCHIVE_NAME.test(name) ? ARCHIVE : namesLicence(path) ? "licence text or notice" : carriesLicenceText(root, path);
     if (kind === undefined) continue;
-    if (ROOT_LICENCE.test(path)) notices.push({ path, accounted: "first-party root licence" });
+    // Archives fail even in a vendored directory: a NOTICE row cannot vouch
+    // for contents the gate never reads.
+    if (kind === ARCHIVE) noticeIssues.push(path + ": " + ARCHIVE + " (it can hide licence texts; list it in " + RETAINED_REGISTER + " with a reason)");
+    else if (ROOT_LICENCE.test(path)) notices.push({ path, accounted: "first-party root licence" });
     else if (vendored.some((vendor) => path.startsWith(vendor + "/"))) notices.push({ path, accounted: "vendored NOTICE inventory" });
     else noticeIssues.push(path + ": " + kind + " outside a shipped dependency and not in " + RETAINED_REGISTER);
   }
@@ -607,7 +640,7 @@ function failOnIssues(issues) {
 export function combinedDependencies(root) {
   const result = inspectCombinedTree(root);
   failOnIssues([...result.registerIssues, ...result.dependencyIssues]);
-  return { nested: result.nested.map(({ dir, lock }) => ({ dir, lock })), python: result.python };
+  return { nested: result.nested.map(({ dir, lock, lockless }) => ({ dir, lock, ...(lockless ? { lockless: true } : {}) })), python: result.python };
 }
 
 export function checkLicences(root) {
@@ -672,7 +705,9 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "The gate also reads every file of the tree (Git-tracked and untracked files Git does not ignore), not only the",
     "root workspace. Each package.json outside the root workspaces is a nested npm root and needs an allow-listed",
     "licence and a matching npm v3 lockfile whose every package has an allow-listed licence (lockfile",
-    "declarations only; installed copies of nested roots are not inspected). Each Python requirement file (any",
+    "declarations only; installed copies of nested roots are not inspected). A nested package.json with no lock",
+    "and no dependency field at all (not even an empty one) declares nothing to lock and needs only the licence.",
+    "Each Python requirement file (any",
     "`.txt` whose name contains `requirements` or `constraints` in any case, and every `.txt` under a `requirements/`",
     "or `constraints/` directory; only upper-case prose with a prefix such as `X-REQUIREMENTS.txt` is not one) needs",
     "exact `name==version` pins with licence data in `<file>.licences.json`; a pin without licence data fails closed.",
@@ -685,10 +720,14 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "the root licence, sit in a vendored NOTICE directory, or be listed in the",
     "retained, not-shipped register `" + RETAINED_REGISTER + "`. Anything else fails. The frontier dependency",
     "register's needs-review findings still describe the root workspace only.",
+    "Archives (zip, jar, whl, gzip, tgz, bzip2, xz, 7z, rar, zstd and tar, by file name or by magic bytes) fail as",
+    "`archive: contents not inspected`, also inside a vendored directory, unless the register lists them with a",
+    "reason: the gate extracts nothing, so an archive could hide licence texts.",
     "Not detected: a third-party excerpt that carries no licence text, licence header or licence declaration passes",
     "unregistered, also next to a flagged notice when the register entry names only that notice file. A green gate",
     "is therefore not proof that every retained excerpt is registered; register entries should cover whole source",
-    "directories, not only the flagged notice file.", "",
+    "directories, not only the flagged notice file. Archive contents and member names are never read; a registered",
+    "archive passes on its register entry alone.", "",
     "### Nested npm roots", "",
     ...tableOrNone(["| Manifest/lock path | Package | Version | Licence |", "| --- | --- | --- | --- |"],
       nested.map((row) => "| `" + cell(row.path) + "` | " + cell(row.name) + " | " + cell(row.version) + " | " + cell(row.licence) + " |"),

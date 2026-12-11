@@ -250,3 +250,18 @@ test("SBOM refuses workspace links and invalid locations in a nested root", () =
     assert.throws(() => generateSBOM(fixture(), { nested: [{ dir, lock: nestedLock() }] }), /invalid nested npm root/);
   }
 });
+
+test("SBOM lists a nested root without a lock only when it declares no dependency", () => {
+  const top = { name: "@synthetic/staged", version: "0.1.0", license: "MIT" };
+  const lockless = { lockfileVersion: 3, packages: { "": top } };
+  const bom = generateSBOM(fixture(), { nested: [{ dir: "docs/staged", lock: lockless, lockless: true }] });
+  assert.equal(componentAt(bom, "docs/staged").type, "application");
+  assert.deepEqual(properties(bom, "docs/staged", "lock-status"), ["no-lock-no-dependencies"]);
+  assert.deepEqual(edge(bom, "docs/staged"), []);
+  assert.ok(edge(bom, "root").includes("npm:docs/staged"));
+  // A lock-free root that names a dependency, or carries locked packages, is refused.
+  assert.throws(() => generateSBOM(fixture(), { nested: [{ dir: "phase-x", lock: nestedLock(), lockless: true }] }),
+    /phase-x: a nested npm root without a lock must declare no dependency/);
+  assert.throws(() => generateSBOM(fixture(), { nested: [{ dir: "docs/staged", lock: { lockfileVersion: 3, packages: { "": { ...top, dependencies: {} } } }, lockless: true }] }),
+    /docs\/staged: a nested npm root without a lock must declare no dependency/);
+});

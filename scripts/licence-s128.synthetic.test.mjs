@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import test from "node:test";
+import { deflateRawSync, gzipSync } from "node:zlib";
 import * as licences from "./licence-check.mjs";
 
 function fixture(t) {
@@ -334,7 +335,7 @@ function bloomShape(f) {
   text(f, "phase-a/launchpad/qualification/source-excerpts/license.md/1-54.txt", NONCOMMERCIAL_TEXT);
   text(f, "phase-a/launchpad/overnight/chart-study/notices/NOTICE.txt", "Synthetic notice\n");
   text(f, "docs/bark/engineering/received/sources/synthetic-codex/LICENSE", MIT_TEXT);
-  f.write("docs/bark/engineering/received/sources/synthetic-codex/sdk/package.json", { name: "@synthetic/sdk", version: "1.0.0", license: "Apache-2.0" });
+  f.write("docs/bark/engineering/received/sources/synthetic-codex/sdk/package.json", { name: "@synthetic/sdk", version: "1.0.0", license: "Apache-2.0", dependencies: { "synthetic-dep": "1.0.0" } });
   text(f, "docs/bark/engineering/received/sources/synthetic-codex/sdk/python/pyproject.toml", "[project]\n");
 }
 
@@ -392,4 +393,125 @@ test("combined tree: the BLOOM import shape fails until every item is declared o
   // (inside the register its lock fails: see the installable-lock test).
   nestedRoot(f, "phase-a", { name: "synthetic-phase-a", depLicence: "GPL-3.0-only" });
   assert.throws(() => licences.combinedDependencies(f.root), /phase-a\/node_modules\/synthetic-tool lockfile licence: GPL-3\.0-only/);
+});
+
+// A nested package.json that declares no dependency has nothing to lock
+// (the staged first-party docs/oracles/staged stub on the trunk).
+test("combined tree: a nested package.json without dependency fields needs no lock, one with them does", t => {
+  const stub = { name: "@synthetic/staged", version: "0.1.0", private: true, license: "MIT", type: "module", exports: {} };
+  const f = fixture(t);
+  f.write("docs/staged/package.json", stub);
+  const result = licences.checkLicences(f.root);
+  assert.deepEqual(result.nested.map(row => [row.path, row.licence]), [["docs/staged/package.json", "MIT"]]);
+  const extra = licences.combinedDependencies(f.root);
+  assert.deepEqual(extra.nested.map(row => [row.dir, row.lockless, Object.keys(row.lock.packages)]), [["docs/staged", true, [""]]]);
+  // The licence allowlist and the no-workspaces rule still apply.
+  for (const [manifest, expected] of [
+    [{ ...stub, license: "GPL-3.0-only" }, /docs\/staged\/package\.json manifest licence: GPL-3\.0-only/],
+    [{ ...stub, license: undefined }, /docs\/staged\/package\.json manifest licence: missing/],
+    [{ ...stub, workspaces: ["x/*"] }, /docs\/staged\/package\.json: nested npm workspaces are not supported/],
+  ]) {
+    f.write("docs/staged/package.json", manifest);
+    assert.throws(() => licences.checkLicences(f.root), expected);
+  }
+  // Any dependency field, even an empty one, still needs a lock.
+  for (const field of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "bundleDependencies"]) {
+    f.write("docs/staged/package.json", { ...stub, [field]: field === "bundleDependencies" ? [] : {} });
+    assert.throws(() => licences.checkLicences(f.root), /docs\/staged: nested npm root without a readable package-lock\.json/, field);
+    assert.throws(() => licences.combinedDependencies(f.root), /docs\/staged: nested npm root without a readable package-lock\.json/, field);
+  }
+});
+
+// Archives (T3 note, 10 Dec 2026): synthetic containers built at run time.
+function tarOf(name, body) {
+  const header = Buffer.alloc(512);
+  header.write(name, 0, "latin1");
+  header.write("0000644\0", 100, "latin1");
+  header.write("0000000\0", 108, "latin1");
+  header.write("0000000\0", 116, "latin1");
+  header.write(body.length.toString(8).padStart(11, "0") + "\0", 124, "latin1");
+  header.write("00000000000\0", 136, "latin1");
+  header.write("0", 156, "latin1");
+  header.write("ustar\0" + "00", 257, "latin1");
+  header.fill(0x20, 148, 156);
+  let sum = 0;
+  for (const byte of header) sum += byte;
+  header.write(sum.toString(8).padStart(6, "0") + "\0 ", 148, "latin1");
+  const data = Buffer.alloc(Math.ceil(body.length / 512) * 512);
+  data.write(body, 0, "latin1");
+  return Buffer.concat([header, data, Buffer.alloc(1024)]);
+}
+
+function zipOf(name, body) {
+  const data = deflateRawSync(Buffer.from(body, "latin1"));
+  const header = Buffer.alloc(30);
+  header.writeUInt32LE(0x04034b50, 0);
+  header.writeUInt16LE(20, 4);
+  header.writeUInt16LE(8, 8);
+  header.writeUInt32LE(data.length, 18);
+  header.writeUInt32LE(body.length, 22);
+  header.writeUInt16LE(name.length, 26);
+  return Buffer.concat([header, Buffer.from(name, "latin1"), data]);
+}
+
+const archiveIssue = (path) => new RegExp(path.replace(/[.]/g, "\\.") + ": archive: contents not inspected");
+
+test("combined tree: a .tgz holding a GPL LICENSE fails as an archive whose contents are not inspected", t => {
+  const f = fixture(t);
+  const path = "research/sources/synthetic-sdk-1.0.0.tgz";
+  const archive = gzipSync(tarOf("package/LICENSE", GPL_TEXT));
+  assert.doesNotMatch(archive.toString("latin1"), /GENERAL/, "the compressed text is not visible to the text markers");
+  text(f, path, archive);
+  assert.throws(() => licences.checkLicences(f.root), archiveIssue(path));
+  // The SBOM fails only on dependency and register issues, not on notices.
+  assert.doesNotThrow(() => licences.combinedDependencies(f.root));
+});
+
+test("combined tree: a renamed zip is caught by its magic bytes, other containers by name or magic", t => {
+  const f = fixture(t);
+  const path = "research/bundle.bin";
+  text(f, path, zipOf("LICENSE", GPL_TEXT));
+  assert.throws(() => licences.checkLicences(f.root), archiveIssue(path));
+  // Recognised by magic bytes alone, under a neutral name.
+  for (const [label, head] of [
+    ["gzip", gzipSync(Buffer.from("synthetic"))],
+    ["bzip2", Buffer.concat([Buffer.from("BZh9", "latin1"), Buffer.from([0x31, 0x41, 0x59, 0x26, 0x53, 0x59])])],
+    ["xz", Buffer.from([0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00])],
+    ["7z", Buffer.from([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c])],
+    ["rar", Buffer.from([0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x01, 0x00])],
+    ["zstd", Buffer.from([0x28, 0xb5, 0x2f, 0xfd])],
+    ["tar", tarOf("notes.txt", "synthetic\n")],
+  ]) {
+    const g = fixture(t);
+    text(g, "research/blob-" + label + ".dat", Buffer.concat([head, Buffer.alloc(16)]));
+    assert.throws(() => licences.checkLicences(g.root), archiveIssue("research/blob-" + label + ".dat"), label);
+  }
+  // Recognised by name alone, whatever the bytes.
+  for (const name of ["a.zip", "b.jar", "c.whl", "d.tar.gz", "e.tgz", "f.bz2", "g.xz", "h.7z", "i.rar", "j.zst", "k.tar"]) {
+    const g = fixture(t);
+    text(g, "research/" + name, "synthetic\n");
+    assert.throws(() => licences.checkLicences(g.root), archiveIssue("research/" + name), name);
+  }
+  // An archive in a vendored NOTICE directory still fails.
+  const v = fixture(t);
+  text(v, "packages/frontier-synthetic/vendor/idl.zip", zipOf("idl.json", "{}"));
+  v.write("packages/frontier-synthetic/vendor/NOTICE", { artifacts: [{ path: "idl.zip", source: "https://example.invalid/idl", version: "1.0.0", licence: "MIT" }] });
+  assert.throws(() => licences.checkLicences(v.root), archiveIssue("packages/frontier-synthetic/vendor/idl.zip"));
+  // Plain text that only starts like a magic prefix is not an archive.
+  const p = fixture(t);
+  text(p, "docs/BZh.md", "BZh1 is a bzip2 block size.\n");
+  assert.doesNotThrow(() => licences.checkLicences(p.root));
+});
+
+test("combined tree: a registered archive passes on its register entry", t => {
+  const f = fixture(t);
+  const path = "research/sources/synthetic-sdk-1.0.0.tgz";
+  text(f, path, gzipSync(tarOf("package/LICENSE", GPL_TEXT)));
+  text(f, "research/renamed.bin", zipOf("LICENSE", GPL_TEXT));
+  register(f, [retained(path, "GPL-3.0-only"), retained("research/renamed.bin", "GPL-3.0-only")]);
+  const result = licences.checkLicences(f.root);
+  assert.deepEqual(result.retained.map(row => row.path), ["research/renamed.bin", path]);
+  // A register entry without a reason does not clear it.
+  register(f, [{ ...retained(path, "GPL-3.0-only"), reason: "" }, retained("research/renamed.bin", "GPL-3.0-only")]);
+  assert.throws(() => licences.checkLicences(f.root), /reason required/);
 });

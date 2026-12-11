@@ -201,10 +201,18 @@ export function generateSBOM(lock, { nested = [], python = [] } = {}) {
   assert(isRecord(lock.packages[""]), "missing lockfile root package");
   const graphs = [lockGraph(lock, "", "package-lock.json")];
   const nestedRoots = [];
-  for (const { dir, lock: nestedLock } of [...nested].sort((a, b) => (a.dir < b.dir ? -1 : a.dir > b.dir ? 1 : 0))) {
+  for (const { dir, lock: nestedLock, lockless } of [...nested].sort((a, b) => (a.dir < b.dir ? -1 : a.dir > b.dir ? 1 : 0))) {
     assert(typeof dir === "string" && dir !== "" && !workspacePattern.test(dir) && !dir.split("/").some(part => part === "" || part === "." || part === ".."),
       `invalid nested npm root: ${dir}`);
-    graphs.push(lockGraph(nestedLock, dir, `${dir}/package-lock.json`));
+    const graph = lockGraph(nestedLock, dir, `${dir}/package-lock.json`);
+    if (lockless === true) {
+      // A nested root without a lock: its manifest declares no dependency.
+      const top = nestedLock.packages[""];
+      assert(Object.keys(nestedLock.packages).length === 1 && dependencyFields.every(field => top[field] === undefined),
+        `${dir}: a nested npm root without a lock must declare no dependency`);
+      graph.components.get(dir).properties.push({ name: "bark:npm:lock-status", value: "no-lock-no-dependencies" });
+    }
+    graphs.push(graph);
     nestedRoots.push(dir);
   }
   const components = new Map();
