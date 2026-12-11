@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { keypairFromSeed } from "@bark/txbuilder";
 import { claimMessage, signClaim, verifyClaim, type CreatorClaim } from "../src/claims.js";
@@ -64,6 +65,81 @@ test("a signature by a different key does not verify", () => {
     valid: false,
     reason: "bad-signature",
   });
+
+  // CLAUDE-wallet-authority-006: under a creator key of small order (the System Program id, 32 zero
+  // bytes, is one) plain ed25519 verification accepts signatures made without any private key. The
+  // seven encodings below are refused with either sign bit, as a creator key and as R.
+  const smallOrder = [
+    "00".repeat(32),
+    "01" + "00".repeat(31),
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "ec" + "ff".repeat(30) + "7f", // p - 1
+    "ed" + "ff".repeat(30) + "7f", // p, read as 0
+    "ee" + "ff".repeat(30) + "7f", // p + 1, read as 1
+  ].flatMap((hex) => {
+    const high = Buffer.from(hex, "hex");
+    high[31] = (high[31] as number) | 0x80;
+    return [Buffer.from(hex, "hex"), high];
+  });
+  const address = (bytes: Uint8Array): string => {
+    const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    let zeros = 0;
+    while (zeros < bytes.length && bytes[zeros] === 0) zeros += 1;
+    let num = BigInt("0x" + (Buffer.from(bytes).toString("hex") || "0"));
+    let out = "";
+    for (; num > 0n; num /= 58n) out = ALPHABET[Number(num % 58n)] + out;
+    return "1".repeat(zeros) + out;
+  };
+  const SYSTEM_PROGRAM = "1".repeat(32);
+  assert.equal(address(smallOrder[0] as Buffer), SYSTEM_PROGRAM);
+
+  // Scalars are little-endian. `scalar` is the secret scalar of the fixed test seed, so that
+  // KEYPAIR.publicKey = scalar * B.
+  const ORDER = 2n ** 252n + 27742317777372353535851937790883648493n;
+  const fromLe = (bytes: Uint8Array): bigint => BigInt("0x" + Buffer.from(bytes).reverse().toString("hex"));
+  const toLe = (value: bigint): Buffer => Buffer.from(value.toString(16).padStart(64, "0"), "hex").reverse();
+  const clamped = Buffer.from(createHash("sha512").update(SEED).digest().subarray(0, 32));
+  clamped[0] = (clamped[0] as number) & 248;
+  clamped[31] = ((clamped[31] as number) & 127) | 64;
+  const scalar = fromLe(clamped);
+
+  const refused = { valid: false, reason: "bad-signature" };
+  // Two kinds of forgery, neither of which uses a key the creator address belongs to:
+  // - the review test's inputs: R of small order with S = 0;
+  // - R = S * B for a known S, which verifies whenever the hash times the creator key is the
+  //   identity (at least one message in eight). Here R is an ordinary point, so only the check on
+  //   the creator key can refuse it.
+  const forgeries = [
+    ...smallOrder.map((r) => Buffer.concat([r, Buffer.alloc(32)])),
+    Buffer.concat([KEYPAIR.publicKey, toLe(scalar % ORDER)]),
+  ].map((signature) => signature.toString("base64"));
+  const REVIEW_NOW = 1_800_000_000;
+  for (const key of smallOrder) {
+    const creator = address(key);
+    for (let attempt = 1; attempt <= 64; attempt += 1) {
+      const unsigned = claim({
+        mint: "So11111111111111111111111111111111111111112",
+        creator,
+        name: "Original",
+        symbol: "ORIG",
+        signedAt: REVIEW_NOW - attempt,
+      });
+      for (const signature of forgeries) {
+        assert.deepEqual(verifyClaim({ ...unsigned, signature }, { now: REVIEW_NOW, expectedCreator: creator }), refused);
+      }
+    }
+  }
+
+  // The holder of a real key can still choose a small-order R: with R = identity, S = h * scalar
+  // satisfies the verification equation. Only the check on R refuses this one.
+  const identity = smallOrder[2] as Buffer;
+  const unsigned = claim();
+  const h = fromLe(
+    createHash("sha512").update(identity).update(KEYPAIR.publicKey).update(claimMessage(unsigned)).digest(),
+  );
+  const chosenR = Buffer.concat([identity, toLe(((h % ORDER) * scalar) % ORDER)]).toString("base64");
+  assert.deepEqual(verifyClaim({ ...unsigned, signature: chosenR }, { now: NOW, expectedCreator: unsigned.creator }), refused);
 });
 
 test("pinning the expected creator refuses a valid claim by someone else", () => {

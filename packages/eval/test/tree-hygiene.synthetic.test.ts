@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
@@ -39,12 +39,12 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     ], { cwd: checkout, encoding: "utf8" });
   }
 
-  before(() => {
+  before(async () => {
     scratch = mkdtempSync(join(tmpdir(), "bark-tree-hygiene-"));
     checkout = join(scratch, "checkout");
     mkdirSync(checkout);
-    const archive = execFileSync("git", ["archive", "HEAD"], { cwd: root, maxBuffer: 128 * 1024 * 1024 });
-    execFileSync("tar", ["-x", "-C", checkout], { input: archive });
+    // Stream HEAD without a fixed buffer (see extractHead below).
+    await extractHead(root, checkout);
 
     // Copy ignored compiler outputs, including the current versions of the
     // test harnesses. Workspace links point only into the disposable checkout.
@@ -120,3 +120,28 @@ describe("offline tool tree hygiene", { concurrency: false }, () => {
     });
   }
 });
+
+// Materialize HEAD by streaming `git archive HEAD` into `tar -x`. Git's stdout
+// pipe is handed to tar as its stdin, so the archive passes through a kernel
+// pipe and is never held in memory: no fixed buffer for a large tree to overflow
+// (a combined repository's archive is hundreds of MB). This process closes its
+// copy of the pipe, so a failed tar stops git with SIGPIPE instead of blocking
+// it. `git archive` only reads objects and writes no Git metadata. Both
+// children must exit 0.
+async function extractHead(cwd: string, target: string): Promise<void> {
+  const git = spawn("git", ["archive", "HEAD"], { cwd, stdio: ["ignore", "pipe", "pipe"] });
+  const tar = spawn("tar", ["-x", "-C", target], { stdio: [git.stdout!, "ignore", "pipe"] });
+  git.stdout!.destroy();
+  const exited = (child: ChildProcess, label: string) => {
+    let stderr = "";
+    child.stderr!.setEncoding("utf8").on("data", (chunk: string) => { stderr += chunk; });
+    return new Promise<string | undefined>(done => {
+      child.once("error", error => done(label + ": " + error.message));
+      child.once("close", (code, signal) => done(code === 0 ? undefined
+        : label + " exited with " + (signal ?? code) + ": " + stderr.trim()));
+    });
+  };
+  const failures = (await Promise.all([exited(git, "git archive HEAD"), exited(tar, "tar -x")]))
+    .filter(failure => failure !== undefined);
+  assert.deepEqual(failures, [], "streaming git archive HEAD into tar failed");
+}

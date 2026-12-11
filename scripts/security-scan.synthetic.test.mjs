@@ -2,16 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deflateSync } from "node:zlib";
+import { crc32, deflateSync } from "node:zlib";
 import { secretCorpus } from "../packages/support/dist/test/fixtures/secrets.synthetic.js";
 import { BaseRefNotFoundError, resolveBaseRef } from "./base-ref.mjs";
 import { digest, historyEntries, historyBlobs, parseRawChanges } from "./security-scan-io.mjs";
-import { checkSecretScan, renderSecretFinding, scanBytes, scanRepository, scanText, validateAllowlist } from "./secret-scan.mjs";
-import { scanSource, validateSourceApprovals } from "./forbidden-source-check.mjs";
+import { BLOOM_EXACT, HISTORY_EXACT, checkSecretScan, exactKey, historyKey, renderSecretFinding, scanBytes, scanRepository, scanText, validateAllowlist } from "./secret-scan.mjs";
+import { BLOOM_PIN, RETAINED_FILES, bloomOwnedTree, retainedKey, retainedSource, scanSource, validateSourceApprovals } from "./forbidden-source-check.mjs";
 
 const fixture = {
   synthetic: true,
@@ -561,4 +561,430 @@ test("history blob reader bounds individual Git batches without losing later obj
   for (const [i, entry] of entries.entries()) assert.equal(blobs.get(entry.oid).toString(), "synthetic payload " + i);
   assert.throws(() => historyBlobs(entries, (args, input) =>
     input.toString().includes(entries[64].oid) ? Buffer.from("incomplete") : read(args, input)), /Incomplete/);
+});
+
+// Combined BLOOM + bark-recon tree (docs/bark/recon-import/combined-gate-scope.md).
+// Everything below is invented in the shape of the BLOOM files that failed the
+// rehearsal; no BLOOM file is copied here.
+const blobOf = (bytes) => createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+
+test("combined tree: the BLOOM-owned set is the pinned commit's exact listing, or empty", () => {
+  const names = ["docs/bark/evidence/MANIFEST.synthetic.json", "phase-a/tool.synthetic.mjs"];
+  const oids = names.map((name) => blobOf(Buffer.from(name)));
+  const listing = Buffer.from(`100644 blob ${oids[0]}\t${names[0]}\x00100755 blob ${oids[1]}\t${names[1]}\x00`);
+  const pin = { commit: "c".repeat(40), paths: 2, names: digest(names.map((name) => name + "\n").join("")) };
+  const calls = [];
+  const present = (answer) => (args) => {
+    calls.push(args);
+    return ["cat-file", "merge-base"].includes(args[1]) ? Buffer.alloc(0) : answer;
+  };
+  assert.deepEqual([...bloomOwnedTree(present(listing), pin)], [[names[0], oids[0]], [names[1], oids[1]]]);
+  assert.deepEqual(calls, [
+    ["--no-replace-objects", "cat-file", "-e", pin.commit + "^{commit}"],
+    ["--no-replace-objects", "merge-base", "--is-ancestor", pin.commit, "HEAD"],
+    ["--no-replace-objects", "ls-tree", "-r", "-z", "--full-tree", pin.commit],
+  ]);
+  // bark-recon alone, or a shallow checkout: no commit, no scope, every gate applies to every file.
+  assert.equal(bloomOwnedTree(() => { throw new Error("Git repository read failed"); }, pin).size, 0);
+  // The pinned commit in the object store but not an ancestor of HEAD: no scope, and no listing read.
+  calls.length = 0;
+  const fetchedOnly = (args) => {
+    if (args[1] === "merge-base") throw new Error("Git repository read failed");
+    return present(listing)(args);
+  };
+  assert.equal(bloomOwnedTree(fetchedOnly, pin).size, 0);
+  assert.deepEqual(calls.map((args) => args[1]), ["cat-file"]);
+  // A present commit that is not the pinned tree fails the gate instead of widening the scope.
+  assert.throws(() => bloomOwnedTree(present(listing), { ...pin, paths: 3 }), /does not match its pin/);
+  assert.throws(() => bloomOwnedTree(present(listing), { ...pin, names: digest("another listing") }), /does not match its pin/);
+  const renamed = Buffer.from(listing.toString().replace("tool.synthetic", "other.synthetic"));
+  assert.throws(() => bloomOwnedTree(present(renamed), pin), /does not match its pin/);
+  for (const record of [`120000 blob ${oids[0]}\tlink.synthetic\0`, `160000 commit ${oids[0]}\tmodule.synthetic\0`, "malformed\0"]) {
+    assert.throws(() => bloomOwnedTree(present(Buffer.from(record)), { ...pin, paths: 1 }), /Unsupported BLOOM manifest entry/);
+  }
+  // The committed pin: a full commit id, a path count and a SHA-256 over the names.
+  assert.match(BLOOM_PIN.commit, /^[0-9a-f]{40}$/);
+  assert.match(BLOOM_PIN.names, /^[0-9a-f]{64}$/);
+  assert(Number.isSafeInteger(BLOOM_PIN.paths) && BLOOM_PIN.paths > 0 && Object.isFrozen(BLOOM_PIN));
+  // In this checkout the pinned commit is either absent or exactly the pinned tree.
+  assert([0, BLOOM_PIN.paths].includes(bloomOwnedTree().size));
+});
+
+// A disposable repository holding a synthetic BLOOM commit and a bark-recon
+// commit with no shared history, written as loose objects (no Git writes).
+// HEAD is the bark-recon commit alone, or a merge of both.
+function pinRepository(t, merged) {
+  const root = mkdtempSync(join(tmpdir(), "bark-bloom-pin.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, content) => {
+    const target = join(root, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  };
+  const object = (type, content) => {
+    const bytes = Buffer.concat([Buffer.from(`${type} ${content.length}\0`), content]);
+    const oid = createHash("sha1").update(bytes).digest("hex");
+    write(`.git/objects/${oid.slice(0, 2)}/${oid.slice(2)}`, deflateSync(bytes));
+    return oid;
+  };
+  const tree = (entries) => object("tree", Buffer.concat(entries.map(([mode, name, oid]) =>
+    Buffer.concat([Buffer.from(`${mode} ${name}\0`), Buffer.from(oid, "hex")]))));
+  const commit = (treeId, parents, message) => object("commit", Buffer.from([
+    `tree ${treeId}`, ...parents.map((parent) => `parent ${parent}`),
+    "author Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "committer Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "", message, "",
+  ].join("\n")));
+  const doc = object("blob", Buffer.from("Fetched https://bloom-only.invalid/a and F" + 841 + ".\n"));
+  const docs = tree([["100644", "bloom.synthetic.md", doc]]);
+  const bloom = commit(tree([["40000", "docs", docs]]), [], "Synthetic BLOOM commit");
+  const recon = commit(tree([["40000", "docs", docs]]), [], "Synthetic bark-recon commit");
+  const head = merged ? commit(tree([["40000", "docs", docs]]), [recon, bloom], "Synthetic merge") : recon;
+  write(".git/config", "[core]\nrepositoryformatversion = 0\nbare = false\n");
+  write(".git/HEAD", "ref: refs/heads/synthetic\n");
+  write(".git/refs/heads/synthetic", head + "\n");
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+  const readGit = (args) => {
+    const result = spawnSync("git", args, {
+      cwd: root, env: { ...env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull, GIT_OPTIONAL_LOCKS: "0" },
+    });
+    if (result.error || result.status !== 0) throw new Error("Git repository read failed");
+    return result.stdout;
+  };
+  return { readGit, pin: { commit: bloom, paths: 1, names: digest("docs/bloom.synthetic.md\n") } };
+}
+
+test("combined tree: a pinned commit that is present but not an ancestor of HEAD keeps the gates closed", async (t) => {
+  // Loaded here so the line numbers that docs/review/attack-surface.md cites in this file stay put.
+  const { findingReferences } = await import("./findings-refs-check.mjs");
+  const { urlInventory } = await import("./urls-check.mjs");
+  const planted = "docs/bloom.synthetic.md";
+  const docs = new Map([[planted, "Fetched https://bloom-only.invalid/a and F" + 841 + "."]]);
+  const read = (file) => docs.get(file);
+  const gates = (owned) => ({
+    urls: urlInventory([...docs.keys()], read, new Set(), [], owned).problems,
+    refs: findingReferences([...docs.keys()], read, new Set([1]), owned).problems,
+  });
+  // bark-recon alone with only the pin fetched: the commit is in the object store, HEAD does not contain it.
+  const fetched = pinRepository(t, false);
+  fetched.readGit(["cat-file", "-e", fetched.pin.commit + "^{commit}"]);
+  assert.equal(bloomOwnedTree(fetched.readGit, fetched.pin).size, 0);
+  const closed = gates(bloomOwnedTree(fetched.readGit, fetched.pin));
+  assert.deepEqual(closed.urls, ["bloom-only.invalid is named in " + planted + " but is neither a bibliography host nor an allowlisted exception"]);
+  assert.deepEqual(closed.refs, [planted + " cites F841, which the map does not have"]);
+  // The combined tree (HEAD merges the pin): the same file is BLOOM-owned and out of scope.
+  const combined = pinRepository(t, true);
+  assert.deepEqual([...bloomOwnedTree(combined.readGit, combined.pin).keys()], [planted]);
+  assert.deepEqual(gates(bloomOwnedTree(combined.readGit, combined.pin)), { urls: [], refs: [] });
+});
+
+test("combined tree: a retained BLOOM file leaves the marker gate only while listed and unchanged", () => {
+  const marker = "raydium-" + "sdk-V2";
+  const path = "phase-a/launchpad/research/sources/" + marker + "/index.synthetic.ts";
+  const bytes = Buffer.from("// retained research copy of " + marker + "\nexport const pool = 1;\n");
+  const oid = blobOf(bytes);
+  const found = scanSource(path, bytes.toString()).length;
+  assert.equal(found, 2, "one path marker and one line marker");
+  const owned = new Map([[path, oid]]);
+  const listed = new Set([retainedKey(path, oid, found)]);
+  assert.equal(retainedSource(path, bytes, found, owned, listed), true);
+  // Listing is exact: BLOOM-owned and unchanged is not enough on its own.
+  assert.equal(retainedSource(path, bytes, found, owned), false);
+  assert.equal(retainedSource(path, bytes, found, owned, new Set()), false);
+  // An edit, even one that adds no marker, puts every finding of the file back.
+  const edited = Buffer.concat([bytes, Buffer.from("export const fee = 2;\n")]);
+  assert.equal(retainedSource(path, edited, found, owned, listed), false);
+  // A marker hit the review did not see (a new marker rule) puts the file back.
+  assert.equal(retainedSource(path, bytes, found + 1, owned, listed), false);
+  // The same bytes at any other path, or without the pinned commit, are not retained.
+  assert.equal(retainedSource("packages/copy/index.synthetic.ts", bytes, 1, owned, listed), false);
+  assert.equal(retainedSource(path, bytes, found, new Map(), listed), false);
+  assert.equal(retainedSource(path, bytes, 0, owned, new Set([retainedKey(path, oid, 0)])), false);
+});
+
+test("combined tree: BLOOM-owned content rules are decided by content and skip no file", async (t) => {
+  const path = "docs/bark/workflow-v2/evidence/MANIFEST.synthetic.json";
+  const owned = { owned: true };
+  const kinds = (findings) => findings.map(({ kind }) => kind);
+  const set = (rule, text, file = path) => {
+    const tally = new Map();
+    assert.deepEqual(scanText(file, text, true, tally), [], rule);
+    assert(tally.get(rule) > 0, rule);
+  };
+
+  await t.test("CG-S1: a 64-character lowercase hex run is a digest, not a base58 key", () => {
+    const hex = "a1b2c3d4".repeat(8);
+    const line = '  "sha256": "' + hex + '",';
+    assert.deepEqual(kinds(scanText(path, line)), ["base58"], "outside BLOOM-owned paths nothing changes");
+    set("CG-S1", line);
+    set("CG-S1", hex + "  evidence/log.synthetic.txt");
+    // Still reported on a BLOOM-owned path: other lengths, upper case, real base58, key-like names.
+    assert.deepEqual(kinds(scanText(path, '"sha256": "' + hex + "a1" + '"', true)), ["base58"]);
+    assert.deepEqual(kinds(scanText(path, '"sha256": "' + hex.toUpperCase() + '"', true)), ["base58"]);
+    assert.deepEqual(kinds(scanText(path, fixture.key, true)), ["base58"]);
+    assert.deepEqual(kinds(scanText(path, 'signing_key = "' + hex + '"', true)), ["hex-key"]);
+    // A digest-named file is not a credential-shaped name on a BLOOM-owned path only.
+    const named = "docs/bark/history/" + hex + ".gz.b64";
+    assert.deepEqual(kinds(scanBytes(named, Buffer.from("safe"), new Set())), ["filename"]);
+    assert.deepEqual(scanBytes(named, Buffer.from("safe"), new Set(), owned), []);
+    assert.deepEqual(kinds(scanBytes("docs/bark/" + fixture.key + ".txt", Buffer.from("safe"), new Set(), owned)), ["filename"]);
+  });
+
+  await t.test("CG-S2: a well-formed PNG is image data; every other binary still fails closed", () => {
+    const chunk = (type, data = Buffer.alloc(0)) => {
+      const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+      const frame = Buffer.alloc(8 + body.length);
+      frame.writeUInt32BE(data.length, 0);
+      body.copy(frame, 4);
+      frame.writeUInt32BE(crc32(body), 4 + body.length);
+      return frame;
+    };
+    const signature = Buffer.from("89504e470d0a1a0a", "hex");
+    const header = chunk("IHDR", Buffer.from("00000001000000010800000000", "hex"));
+    const pixels = chunk("IDAT", deflateSync(Buffer.from([0, 0])));
+    const png = (...chunks) => Buffer.concat([signature, header, ...chunks, chunk("IEND")]);
+    const image = png(chunk("tEXt", Buffer.from("Software\0Synthetic renderer", "latin1")), pixels);
+    const tally = new Map();
+    assert.deepEqual(scanBytes("docs/bark/previews/desktop.synthetic.png", image, new Set(), { owned: true, tally }), []);
+    assert.deepEqual([...tally], [["CG-S2", 1]]);
+    assert.deepEqual(kinds(scanBytes("docs/assets/desktop.synthetic.png", image, new Set())), ["binary"], "bark-recon images keep their exact approvals");
+    const rejected = {
+      "bytes after the end chunk": Buffer.concat([image, Buffer.from("appended")]),
+      "missing end chunk": image.subarray(0, image.length - 12),
+      "chunk type outside the list": png(chunk("zTXt", Buffer.from("Comment\0\0x")), pixels),
+      "private chunk": png(chunk("prVt", Buffer.from(fixture.key)), pixels),
+      "wrong checksum": Buffer.concat([signature, header, pixels.subarray(0, pixels.length - 1), Buffer.from([pixels.at(-1) ^ 1]), chunk("IEND")]),
+      "header not first": Buffer.concat([signature, pixels, header, chunk("IEND")]),
+      "second header": png(header, pixels),
+      "key-shaped text chunk": png(chunk("tEXt", Buffer.from("Comment\0" + fixture.key, "latin1")), pixels),
+      "credential in a text chunk": png(chunk("tEXt", Buffer.from("password\0synthetic-" + "x9!".repeat(5), "latin1")), pixels),
+      "larger than the limit": png(chunk("IDAT", Buffer.alloc(1024 * 1024))),
+      "JPEG bytes under a .png name": Buffer.from("ffd8ffe000104a46494600010100ffd9", "hex"),
+      "arbitrary bytes": Buffer.from([0, 1, 2, 255]),
+      "signature only": signature,
+    };
+    for (const [why, bytes] of Object.entries(rejected)) {
+      assert.deepEqual(kinds(scanBytes("docs/bark/previews/desktop.synthetic.png", bytes, new Set(), owned)), ["binary"], why);
+    }
+    // The image rule never hides the env-file rule.
+    assert.deepEqual(kinds(scanBytes("docs/bark/.env", image, new Set(), owned)), ["env-file"]);
+  });
+
+  await t.test("CG-S3: a word run that holds a two-letter word is prose", () => {
+    const words = (...parts) => parts.flatMap((part) => part.split(" "));
+    const title = words("new server and browser restore the exact", "version of an archive directory");
+    assert.equal(title.length, 12);
+    const line = '  "details": "' + title.join(" ") + '",';
+    assert.deepEqual(kinds(scanText(path, line)), ["seed-words"], "outside BLOOM-owned paths nothing changes");
+    set("CG-S3", line);
+    set("CG-S3", "test('" + title.join(" ") + "', () => {});", "phase-a/launchpad/ui/check.synthetic.mjs");
+    const multiLine = "const text = `" + title.join(" ").replace(" ", "\n") + "`;";
+    assert.deepEqual(kinds(scanText(path, multiLine)), ["seed-words"], "multi-line prose outside BLOOM-owned paths nothing changes");
+    set("CG-S3", multiLine);
+    set("CG-S3", Array.from({ length: 12 }, (_, index) => index === 4 ? "of" : "licence").join(" "));
+    // Still reported: a run without a two-letter word (a long word alone proves nothing), and other scripts.
+    const listShaped = Array.from({ length: 12 }, (_, index) => ["demo", "wordlist", "abc"][index % 3]).join(" ");
+    assert.deepEqual(kinds(scanText(path, listShaped, true)), ["seed-words"]);
+    assert.deepEqual(kinds(scanText(path, Array.from({ length: 12 }, (_, index) => index === 4 ? "redistributions" : "licence").join(" "), true)), ["seed-words"]);
+    assert.deepEqual(kinds(scanText(path, '"' + listShaped + '"', true)), ["seed-words"]);
+    const assigned = "mnemonic=" + listShaped;
+    assert.deepEqual(kinds(scanText(path, assigned, true)), ["seed-words"]);
+    const accented = Array.from({ length: 12 }, () => "d\u00e9mo").join(" ") + " \u00e0";
+    assert.equal(accented.split(" ").length, 13);
+    assert.deepEqual(kinds(scanText(path, Array.from({ length: 11 }, () => "d\u00e9mot").join(" ") + " \u00e0b", true)), ["seed-words"]);
+  });
+
+  await t.test("CG-S4: only a block labelled PGP SIGNATURE is public verification data", () => {
+    const begin = "-----BEGIN ";
+    const signature = begin + "PGP SIGNATURE-----";
+    assert.deepEqual(kinds(scanText(path, '"signature": "' + signature + "\\n\\nwsFcBAAB" + '"')), ["pem"], "outside BLOOM-owned paths nothing changes");
+    set("CG-S4", '"signature": "' + signature + "\\n\\nwsFcBAAB" + '"');
+    set("CG-S4", "gpgsig " + signature);
+    for (const label of ["PGP PRIVATE KEY BLOCK-----", "PRIVATE KEY-----", "OPENSSH PRIVATE KEY-----", "PGP SIGNATURE KEY-----", "pgp signature-----"]) {
+      assert.deepEqual(kinds(scanText(path, begin + label, true)), ["pem"], label);
+    }
+    assert.deepEqual(kinds(scanText(path, signature + " " + begin + "PRIVATE KEY-----", true)), ["pem"]);
+  });
+
+  await t.test("CG-S5: an exact entry matches one kind and one content on BLOOM-owned paths", () => {
+    const field = (name, value) => '  "' + name + '": "' + value + '",';
+    const line = field("merge_" + "authorization", "WAITING FOR THE OWNER GATE");
+    const finding = scanBytes(path, Buffer.from(line), new Set(), owned)[0];
+    assert.equal(finding.kind, "credential-assignment");
+    const exact = new Set([exactKey(finding)]);
+    const tally = new Map();
+    assert.deepEqual(scanBytes(path, Buffer.from(line), new Set(), { owned: true, exact, tally }), []);
+    assert.deepEqual([...tally], [["CG-S5", 1]]);
+    // Not listed in the committed entries, so the committed gate reports it.
+    assert.deepEqual(kinds(scanBytes(path, Buffer.from(line), new Set(), owned)), ["credential-assignment"]);
+    // Any other content, kind or owner is reported.
+    assert.deepEqual(kinds(scanBytes(path, Buffer.from(line + " "), new Set(), { owned: true, exact })), ["credential-assignment"]);
+    assert.deepEqual(kinds(scanBytes(path, Buffer.from(line), new Set(), { owned: false, exact })), ["credential-assignment"]);
+    assert.deepEqual(kinds(scanBytes(path, Buffer.from(line), new Set(), { owned: true, exact: new Set([exactKey({ ...finding, kind: "base58" })]) })), ["credential-assignment"]);
+    // A binary entry is the digest of the whole file.
+    const archive = Buffer.from([80, 75, 3, 4, 0, 255]);
+    const pinned = new Set([exactKey(scanBytes("docs/bark/artifacts/plan.synthetic.zip", archive, new Set(), owned)[0])]);
+    assert.deepEqual(scanBytes("docs/bark/artifacts/plan.synthetic.zip", archive, new Set(), { owned: true, exact: pinned }), []);
+    assert.deepEqual(kinds(scanBytes("docs/bark/artifacts/plan.synthetic.zip", Buffer.concat([archive, Buffer.from([1])]), new Set(), { owned: true, exact: pinned })), ["binary"]);
+  });
+
+  await t.test("CG-S6: a history entry matches one path, one blob, one kind and one content", () => {
+    const old = "docs/evidence/capture.synthetic.json";
+    const bytes = Buffer.from('{\n  "signature": "' + fixture.key + '"\n}\n');
+    const oid = blobOf(bytes);
+    const finding = scanBytes(old, bytes, new Set())[0];
+    assert.equal(finding.kind, "base58");
+    const history = new Set([historyKey(old, oid, finding)]);
+    const tally = new Map();
+    assert.deepEqual(scanBytes(old, bytes, new Set(), { oid, history, tally }), []);
+    assert.deepEqual([...tally], [["CG-S6", 1]]);
+    // The working tree (no blob id), another blob, another path and another content are reported.
+    assert.deepEqual(kinds(scanBytes(old, bytes, new Set(), { history })), ["base58"]);
+    assert.deepEqual(kinds(scanBytes(old, bytes, new Set(), { oid: "b".repeat(40), history })), ["base58"]);
+    assert.deepEqual(kinds(scanBytes("docs/evidence/other.synthetic.json", bytes, new Set(), { oid, history })), ["base58"]);
+    assert.deepEqual(kinds(scanBytes(old, Buffer.from(bytes.toString().replace("  ", " ")), new Set(), { oid, history })), ["base58"]);
+    assert.deepEqual(kinds(scanBytes(old, bytes, new Set(), { oid })), ["base58"], "not in the committed entries");
+  });
+});
+
+test("combined tree: the repository scan applies the rules to BLOOM-owned paths in tree and history only", () => {
+  const hex = "9f8e7d6c".repeat(8);
+  const manifest = Buffer.from('{ "sha256": "' + hex + '" }');
+  const older = Buffer.from('{ "sha256": "' + hex + '", "previous": "' + hex.replace("9", "8") + '" }');
+  const ownedPath = "docs/bark/evidence/MANIFEST.synthetic.json";
+  const reconPath = "docs/evidence/manifest.synthetic.json";
+  const input = (bloomOwned) => ({
+    trackedPaths: () => [ownedPath, reconPath],
+    readTreePath: () => manifest,
+    historyEntries: () => [{ path: ownedPath, oid: blobOf(older) }, { path: reconPath, oid: blobOf(older) }],
+    historyBlobs: () => new Map([[blobOf(older), older]]),
+    ...(bloomOwned ? { bloomOwned } : {}),
+  });
+  const summary = (findings) => findings.map(({ path, scope, kind }) => `${scope} ${path} ${kind}`);
+  const before = ["tree " + ownedPath + " base58", "tree " + reconPath + " base58", "history " + ownedPath + " base58", "history " + reconPath + " base58"];
+  // Without the pinned commit (bark-recon alone) and without the new input, nothing changes.
+  assert.deepEqual(summary(scanRepository(new Set(), input())), before);
+  assert.deepEqual(summary(scanRepository(new Set(), input(() => new Map()))), before);
+  const tally = new Map();
+  const combined = scanRepository(new Set(), input(() => new Map([[ownedPath, blobOf(manifest)]])), tally);
+  assert.deepEqual(summary(combined), ["tree " + reconPath + " base58", "history " + reconPath + " base58"]);
+  assert.deepEqual([...tally].sort(), [["CG-0", 1], ["CG-S1", 3]]);
+  let output = "";
+  assert.equal(checkSecretScan(new Set(), input(() => new Map([[ownedPath, blobOf(manifest)], [reconPath, blobOf(manifest)]])), (line) => { output += line; }), 0);
+  assert.equal(output, "");
+  // CG-S6 is a combined-tree rule like the rest: a listed history entry is set aside only with the pin.
+  const listed = new Set([historyKey(reconPath, blobOf(older), scanBytes(reconPath, older, new Set())[0])]);
+  const entry = (bloomOwned) => ({ ...input(bloomOwned), historyExact: listed });
+  assert.deepEqual(summary(scanRepository(new Set(), entry())), before);
+  assert.deepEqual(summary(scanRepository(new Set(), entry(() => new Map()))), before);
+  const pinned = new Map();
+  assert.deepEqual(summary(scanRepository(new Set(), entry(() => new Map([[ownedPath, blobOf(manifest)]])), pinned)), ["tree " + reconPath + " base58"]);
+  assert.equal(pinned.get("CG-S6"), 2, "both runs on the one listed line");
+});
+
+test("combined-gate-scope.md carries the pin, every rule and every exact entry of the gates", () => {
+  const scope = readFileSync(new URL("../docs/bark/recon-import/combined-gate-scope.md", import.meta.url), "utf8");
+  for (const value of [BLOOM_PIN.commit, BLOOM_PIN.names, "| Paths | " + BLOOM_PIN.paths.toLocaleString("en-GB") + " |"]) {
+    assert(scope.includes(value), "pin value missing from the document: " + value);
+  }
+  for (const rule of ["CG-0", "CG-R1", "CG-U1", "CG-N1", "CG-P1", "CG-S1", "CG-S2", "CG-S3", "CG-S4", "CG-S5", "CG-S6"]) {
+    assert.match(scope, new RegExp("^### " + rule + " ", "mu"), rule + " has no section");
+  }
+  const rows = (width) => [...scope.matchAll(new RegExp("^\\| `([0-9a-f]{" + width + "})` \\|", "gmu"))].map((match) => match[1]);
+  // One table row per entry, both ways: nothing set aside without a written reason,
+  // and no written entry the gates do not carry.
+  assert.deepEqual(rows(32).sort(), [...BLOOM_EXACT, ...HISTORY_EXACT].sort());
+  assert.deepEqual(rows(24).sort(), [...RETAINED_FILES].sort());
+  assert.equal(new Set([...BLOOM_EXACT, ...HISTORY_EXACT]).size, BLOOM_EXACT.length + HISTORY_EXACT.length);
+  assert.equal(new Set(RETAINED_FILES).size, RETAINED_FILES.length);
+});
+
+// BLOOM main moving past the pin (import-02c). A disposable repository with
+// three BLOOM commits in a line (the old pin, the BLOOM main that is merged, a
+// later BLOOM commit that is not) and a bark-recon commit; HEAD merges the
+// middle one. Loose objects only, as in pinRepository above.
+function movedPinRepository(t, generations) {
+  const root = mkdtempSync(join(tmpdir(), "bark-bloom-repin.synthetic."));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, content) => {
+    const target = join(root, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  };
+  const object = (type, content) => {
+    const bytes = Buffer.concat([Buffer.from(`${type} ${content.length}\0`), content]);
+    const oid = createHash("sha1").update(bytes).digest("hex");
+    write(`.git/objects/${oid.slice(0, 2)}/${oid.slice(2)}`, deflateSync(bytes));
+    return oid;
+  };
+  const tree = (files) => {
+    const entries = [...files].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, bytes]) =>
+      Buffer.concat([Buffer.from(`100644 ${name}\0`), Buffer.from(object("blob", bytes), "hex")]));
+    const docs = object("tree", Buffer.concat(entries));
+    return object("tree", Buffer.concat([Buffer.from("40000 docs\0"), Buffer.from(docs, "hex")]));
+  };
+  const commit = (files, parents, message) => object("commit", Buffer.from([
+    `tree ${tree(files)}`, ...parents.map((parent) => `parent ${parent}`),
+    "author Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "committer Synthetic Fixture <fixture@example.invalid> 1000000000 +0000",
+    "", message, "",
+  ].join("\n")));
+  const bloom = [];
+  for (const files of generations) bloom.push(commit(files, bloom.slice(-1), "Synthetic BLOOM commit " + bloom.length));
+  const recon = commit([["recon.synthetic.md", Buffer.from("bark-recon\n")]], [], "Synthetic bark-recon commit");
+  const merged = generations[1];
+  const head = commit([...merged, ["recon.synthetic.md", Buffer.from("bark-recon\n")]], [recon, bloom[1]], "Synthetic import merge");
+  write(".git/config", "[core]\nrepositoryformatversion = 0\nbare = false\n");
+  write(".git/HEAD", "ref: refs/heads/synthetic\n");
+  write(".git/refs/heads/synthetic", head + "\n");
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+  const readGit = (args) => {
+    const result = spawnSync("git", args, {
+      cwd: root, env: { ...env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull, GIT_OPTIONAL_LOCKS: "0" },
+    });
+    if (result.error || result.status !== 0) throw new Error("Git repository read failed");
+    return result.stdout;
+  };
+  const pin = (i) => {
+    const names = generations[i].map(([name]) => "docs/" + name).sort();
+    return { commit: bloom[i], paths: names.length, names: digest(names.map((name) => name + "\n").join("")) };
+  };
+  return { readGit, pins: [pin(0), pin(1), pin(2)], head: new Map(merged.map(([name, bytes]) => ["docs/" + name, bytes])) };
+}
+
+test("combined tree: a BLOOM file changed or added after the pin fails the marker gate until re-pinned and re-reviewed", (t) => {
+  const marker = "raydium-" + "sdk-V2";
+  const brief = "docs/BRIEF.synthetic.md", added = "docs/ADDED.synthetic.md";
+  const before = Buffer.from("Licence note: the retained copy of " + marker + " keeps its own licence.\n");
+  const after = Buffer.concat([before, Buffer.from("A revised paragraph with no marker in it.\n")]);
+  const extra = Buffer.from("A new note that names " + marker + " again.\n");
+  const later = Buffer.from("BLOOM kept moving after the import merge.\n");
+  const { readGit, pins: [old, moved, ahead], head } = movedPinRepository(t, [
+    [["BRIEF.synthetic.md", before]],
+    [["BRIEF.synthetic.md", after], ["ADDED.synthetic.md", extra]],
+    [["BRIEF.synthetic.md", after], ["ADDED.synthetic.md", extra], ["LATER.synthetic.md", later]],
+  ]);
+  // The marker gate's own loop over the merged tree (main() in forbidden-source-check.mjs).
+  const gate = (owned, listed) => [...head].flatMap(([path, bytes]) => {
+    const findings = scanSource(path, bytes.toString());
+    return retainedSource(path, bytes, findings.length, owned, listed) ? [] : findings.map(({ line }) => path + ":" + line);
+  }).sort();
+  const reviewedAtOld = new Set([retainedKey(brief, blobOf(before), 1)]);
+  const reviewedAtMoved = new Set([retainedKey(brief, blobOf(after), 1)]);
+  // Old pin, old register: the edited file is not the pinned blob, the new file is not BLOOM-owned.
+  const atOld = bloomOwnedTree(readGit, old);
+  assert.deepEqual([...atOld], [[brief, blobOf(before)]]);
+  assert.deepEqual(gate(atOld, reviewedAtOld), [added + ":1", brief + ":1"]);
+  // A moved commit with the old count and digest is refused: count and digest come from the new listing.
+  assert.throws(() => bloomOwnedTree(readGit, { ...old, commit: moved.commit }), /does not match its pin/);
+  // Moved pin, old register: the old key names the old blob, so the edited file still fails.
+  const atMoved = bloomOwnedTree(readGit, moved);
+  assert.deepEqual([...atMoved.keys()], [added, brief]);
+  assert.deepEqual(gate(atMoved, reviewedAtOld), [added + ":1", brief + ":1"]);
+  // Moved pin, regenerated register: only the reviewed file leaves; the unlisted new file still fails.
+  assert.deepEqual(gate(atMoved, reviewedAtMoved), [added + ":1"]);
+  // The new key does nothing at the old pin, and a pin ahead of the merged BLOOM main closes the scope.
+  assert.deepEqual(gate(atOld, reviewedAtMoved), [added + ":1", brief + ":1"]);
+  assert.equal(bloomOwnedTree(readGit, ahead).size, 0);
+  assert.deepEqual(gate(bloomOwnedTree(readGit, ahead), reviewedAtMoved), [added + ":1", brief + ":1"]);
 });

@@ -66,7 +66,20 @@ export function issueKey(options: {
     createdAt: options.now,
     expiresAt: options.expiresAt ?? null,
   };
+  // CLAUDE-wallet-authority-009: never hand out a key that KeyStore.add would refuse (an unknown
+  // scope, a bad clock, or an expiry that is not after creation).
+  if (!wellFormedKey(record)) throw new Error("invalid key metadata");
   return { key, record };
+}
+
+/** The metadata rules shared by issueKey and KeyStore.add. */
+function wellFormedKey(record: ApiKey): boolean {
+  return Boolean(record) && typeof record.id === "string" && record.id.length > 0 && typeof record.prefix === "string"
+    && record.prefix.length > 0 && typeof record.hash === "string" && /^[0-9a-f]{64}$/.test(record.hash)
+    && typeof record.label === "string" && Array.isArray(record.scopes)
+    && Array.from(record.scopes).every(scope => ["read", "trade", "admin"].includes(scope))
+    && Number.isSafeInteger(record.createdAt) && record.createdAt >= 0
+    && (record.expiresAt === null || (Number.isSafeInteger(record.expiresAt) && record.expiresAt > record.createdAt));
 }
 
 /**
@@ -95,15 +108,21 @@ export class KeyStore {
   }
 
   add(record: ApiKey): void {
-    if (!record || typeof record.id !== "string" || !record.id || typeof record.prefix !== "string"
-      || !record.prefix || typeof record.hash !== "string" || !/^[0-9a-f]{64}$/.test(record.hash)
-      || typeof record.label !== "string" || !Array.isArray(record.scopes)
-      || !Array.from(record.scopes).every(scope => ["read", "trade", "admin"].includes(scope))
-      || !Number.isSafeInteger(record.createdAt) || record.createdAt < 0
-      || (record.expiresAt !== null && (!Number.isSafeInteger(record.expiresAt) || record.expiresAt <= record.createdAt))) {
-      throw new Error("invalid key metadata");
-    }
+    if (!wellFormedKey(record)) throw new Error("invalid key metadata");
     this.byHash.set(record.hash, { ...record, scopes: [...record.scopes] });
+  }
+
+  /**
+   * Revokes by key id or by the stored hash; every record matching either is removed, so the key
+   * then verifies as "unknown". Returns whether anything was removed. Takes effect for the next
+   * verify on this store, which the server holds by reference.
+   */
+  revoke(idOrHash: string): boolean {
+    let removed = false;
+    for (const [hash, record] of [...this.byHash]) {
+      if (record.id === idOrHash || hash === idOrHash) removed = this.byHash.delete(hash) || removed;
+    }
+    return removed;
   }
 
   size(): number {

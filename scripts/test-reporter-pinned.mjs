@@ -2,6 +2,7 @@
 /** Offline lint for literal Node test-runner invocations (not dynamic command analysis). */
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
+import { bloomOwnedTree } from "./forbidden-source-check.mjs";
 import { readTreePath, trackedPaths } from "./security-scan-io.mjs";
 
 const SOURCE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
@@ -73,14 +74,26 @@ export function reporterProblems(path, source) {
   return problems;
 }
 
+// Rule CG-R1 (combined BLOOM + bark-recon tree, see combined-gate-scope.md):
+// this lint keeps the output of bark-recon's own gate and CI entry points
+// readable. A BLOOM-owned file (exact pinned path list, `owned`) is not one of
+// those entry points and no bark-recon gate runs it, so it is out of scope.
+// Anything else, including a new file beside a BLOOM one, is still checked.
+export function reporterScope(paths, owned = new Map()) {
+  return paths.filter(path => !owned.has(path) &&
+    (path === "package.json" || SOURCE.test(path) || path.endsWith(".sh")));
+}
+
 function main() {
-  const problems = trackedPaths()
-    .filter(path => path === "package.json" || SOURCE.test(path) || path.endsWith(".sh"))
-    .flatMap(path => reporterProblems(path, readTreePath(path).toString("utf8")));
+  const paths = trackedPaths();
+  const scope = reporterScope(paths, bloomOwnedTree());
+  const problems = scope.flatMap(path => reporterProblems(path, readTreePath(path).toString("utf8")));
+  const outside = reporterScope(paths).length - scope.length;
   if (problems.length) {
     console.error("test-reporter-pinned failed:\n  - " + problems.join("\n  - "));
     process.exitCode = 1;
-  } else console.log("test-reporter-pinned ok: literal Node test invocations pin a reporter");
+  } else console.log("test-reporter-pinned ok: literal Node test invocations pin a reporter" +
+    (outside ? " (rule CG-R1: " + outside + " BLOOM-owned file(s) out of scope)" : ""));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
