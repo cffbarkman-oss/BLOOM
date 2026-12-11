@@ -1,0 +1,9 @@
+{
+  "name": "@bark/oracles",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Independent synthetic arithmetic oracles for tests only.",
+  "type": "module",
+  "exports": {}
+}

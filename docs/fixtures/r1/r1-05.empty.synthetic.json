@@ -1,0 +1,99 @@
+{
+  "screen": "R1-05",
+  "mode": "demo",
+  "state": "empty",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "receipts": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "items": []
+        },
+        "source": "synthetic-receipts",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "observed"
+      }
+    },
+    "lifecycle": {
+      "evidence": {
+        "state": "unknown",
+        "value": null,
+        "source": null,
+        "observedAt": null,
+        "coverage": "unknown"
+      }
+    },
+    "attemptReference": {
+      "status": "unavailable",
+      "reason": "no scoped effect-attempt detail reader"
+    },
+    "request": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "authorization": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "submission": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "confirmation": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "finality": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "reconciliation": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "quotedTerms": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "sourceDebit": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "inTransit": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "destinationSpendability": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "ownership": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "feesIncurred": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "outstandingObligations": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "amountsSpent": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "unusedReserves": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "history": {
+      "status": "unavailable",
+      "reason": "claim receipt page and current step are not an attempt history"
+    }
+  },
+  "synthetic": true
+}

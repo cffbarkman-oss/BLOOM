@@ -1,0 +1,9 @@
+{
+  "screen": "R2-01",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "error",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": null
+}

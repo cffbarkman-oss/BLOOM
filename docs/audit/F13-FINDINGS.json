@@ -1,0 +1,232 @@
+[
+  {
+    "id": "F13-RECON-001",
+    "severity": "medium",
+    "title": "Synthetic provenance is lost between project replay and discovery serialization",
+    "files": [
+      "packages/projection/src/projection.ts:372",
+      "packages/projection/src/discovery.ts:103",
+      "packages/server/src/routes/launchpad/ports.ts:23",
+      "packages/server/src/routes/launchpad/view.ts:247",
+      "packages/api/src/wire-launchpad.ts:22"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; astra-A27)",
+    "partId": "F13-RECON-001",
+    "statusSource": "docs/handoff/wave4-88-f13-recon-fixes.md",
+    "commit": "self"
+  },
+  {
+    "id": "F13-RECON-002",
+    "severity": "low",
+    "title": "Synthetic replay accepts project IDs that discovery cannot paginate",
+    "files": [
+      "packages/projection/src/source.ts:56",
+      "packages/projection/src/discovery.ts:119",
+      "packages/api/src/pagination.ts:25",
+      "packages/projection/src/pipeline.ts:377"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; astra-A27)",
+    "partId": "F13-RECON-002",
+    "statusSource": "docs/handoff/wave4-88-f13-recon-fixes.md",
+    "commit": "self"
+  },
+  {
+    "id": "F13-ASTRA-001",
+    "severity": "medium",
+    "title": "Ledger session does not share the history wrapper's monotonic clock fence",
+    "files": [
+      "packages/frontier-ledger/src/session.ts:201",
+      "packages/frontier-ledger/src/session.ts:233",
+      "packages/frontier-ledger/src/session.ts:259",
+      "packages/frontier-ledger/src/session.ts:345",
+      "packages/frontier-ledger/src/replay.ts:48"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "F13-ASTRA-001",
+    "statusSource": "docs/handoff/astra-A24-f13-fixes-ledger.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-92)"
+  },
+  {
+    "id": "F13-ASTRA-002",
+    "severity": "medium",
+    "title": "Composed synthetic accounting lacks a continuous balance-history witness",
+    "files": [
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:61",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:66",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:74",
+      "packages/frontier-reconcile/src/model.synthetic.ts:168",
+      "packages/frontier-reconcile/src/journal.synthetic.ts:241"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "F13-ASTRA-002",
+    "statusSource": "docs/handoff/astra-A22c-e2e-engine-reintegration.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic regression only; wave4-91, reconfirmed wave4-100)"
+  },
+  {
+    "id": "F13-ASTRA-003",
+    "severity": "medium",
+    "title": "Synthetic parity deduplication does not retain all case identity bindings",
+    "files": [
+      "packages/frontier-curve/src/corpus.ts:97",
+      "packages/frontier-curve/src/corpus.ts:109"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-003",
+    "statusSource": "docs/handoff/astra-A10c-f2-engine-reintegration.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-93)"
+  },
+  {
+    "id": "F13-ASTRA-004",
+    "severity": "medium",
+    "title": "F11 finalized-position validation is not bidirectional",
+    "files": [
+      "packages/frontier-solana/src/measurement.ts:41",
+      "packages/frontier-solana/src/measurement.ts:52",
+      "packages/frontier-solana/src/measurement.ts:66",
+      "packages/frontier-solana/src/measurement.ts:77"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-004",
+    "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-95)"
+  },
+  {
+    "id": "F13-ASTRA-005",
+    "severity": "medium",
+    "title": "F11 report omits the execution-profile provenance",
+    "files": [
+      "packages/frontier-solana/src/measurement.ts:134",
+      "packages/frontier-solana/src/measurement.ts:147"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-005",
+    "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-95)"
+  },
+  {
+    "id": "F13-ASTRA-006",
+    "severity": "low",
+    "title": "F11 hypothetical fee evidence lacks runtime bigint validation",
+    "files": [
+      "packages/frontier-solana/src/conduct.ts:56",
+      "packages/frontier-solana/src/conduct.ts:70"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-006",
+    "statusSource": "docs/handoff/astra-A25-f13-fixes-f11-measurement.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-95)"
+  },
+  {
+    "id": "F13-ASTRA-007",
+    "severity": "low",
+    "title": "Detached F5 accounting snapshots and history checkpoints lack lane metadata",
+    "files": [
+      "packages/frontier-ledger/src/session.ts:416",
+      "packages/frontier-ledger/src/replay.ts:57",
+      "packages/frontier-ledger/src/replay.ts:62",
+      "packages/frontier-ledger/src/replay.ts:73"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-007",
+    "statusSource": "docs/handoff/astra-A24-f13-fixes-ledger.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (synthetic regression only; wave4-92)"
+  },
+  {
+    "id": "F13-ASTRA-008",
+    "severity": "low",
+    "title": "F3 conflict journal event lacks its own provenance discriminator",
+    "files": [
+      "packages/frontier-fees/src/store.ts:37",
+      "packages/frontier-fees/src/store.ts:121",
+      "packages/frontier-fees/src/store.ts:239"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-008",
+    "statusSource": "docs/handoff/astra-A03c-f3-consent-store-rerecord.md#conflict-provenance",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic regression only; wave4-90, reconfirmed wave4-100)"
+  },
+  {
+    "id": "F13-ASTRA-009",
+    "severity": "low",
+    "title": "R2 fixture response bodies do not consistently preserve synthetic provenance",
+    "files": [
+      "apps/web/src/preview.ts:24",
+      "apps/web/src/release-two-fixture.ts:96",
+      "apps/web/src/release-two-fixture.ts:104",
+      "apps/web/src/release-two-fixture.ts:116",
+      "apps/web/src/release-two.tsx:21"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-009",
+    "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic regression only; wave4-96)"
+  },
+  {
+    "id": "F13-ASTRA-010",
+    "severity": "low",
+    "title": "R2 stale and partial scenarios are not bound to stale and partial data",
+    "files": [
+      "apps/web/src/app.tsx:87",
+      "apps/web/src/app.tsx:140",
+      "apps/web/src/app.tsx:149",
+      "apps/web/src/release-two.tsx:26"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-010",
+    "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic regression only; wave4-96)"
+  },
+  {
+    "id": "F13-ASTRA-011",
+    "severity": "low",
+    "title": "Synthetic terms acceptance receipts lack explicit lane metadata",
+    "files": [
+      "packages/frontier-compliance/src/review.ts:17",
+      "packages/frontier-compliance/src/review.ts:28",
+      "packages/frontier-compliance/src/review.ts:46"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "F13-ASTRA-011",
+    "statusSource": "docs/handoff/astra-A26-f13-fixes-provenance-ui-compliance.md",
+    "commit": "self",
+    "reviewStatus": "independent model review confirmed fixed (original bounded synthetic receipt regression only; wave4-97)"
+  }
+]

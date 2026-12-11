@@ -1,0 +1,28 @@
+{
+  "name": "@bark/alerts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Alert rules over the event stream: first-touch, value thresholds and throttling.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "sql"
+  ],
+  "dependencies": {
+    "@bark/compliance": "0.1.0",
+    "@bark/i18n": "0.1.0"
+  }
+}

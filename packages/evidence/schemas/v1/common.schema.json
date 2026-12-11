@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Bark synthetic AstraSol v1 contract vocabulary",
+  "description": "Local-only structures for a contract fake. Actual provider fields, thresholds and freshness policy remain undecided (Q09).",
+  "$defs": {
+    "subject": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "token"
+            },
+            "mint": {
+              "type": "string",
+              "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+              "description": "Nonblank; subject to Bark's normalized wording policy."
+            }
+          },
+          "required": [
+            "kind",
+            "mint"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "developer"
+            },
+            "wallet": {
+              "type": "string",
+              "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+              "description": "Nonblank; subject to Bark's normalized wording policy."
+            }
+          },
+          "required": [
+            "kind",
+            "wallet"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "examined": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "examined",
+        "total"
+      ],
+      "additionalProperties": false,
+      "description": "Null is unknown. When both counts are known, examined cannot exceed total; runtime checks this relation."
+    },
+    "confidence": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "basis": {
+              "const": "source-reported"
+            },
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "basis",
+            "score"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "basis": {
+              "const": "heuristic"
+            },
+            "level": {
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "required": [
+            "basis",
+            "level"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Source-reported claim confidence, not event probability or independent validation."
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+              "description": "Nonblank; subject to Bark's normalized wording policy."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "type": "string",
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+          "description": "Nonblank; subject to Bark's normalized wording policy."
+        },
+        "observedAt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unix seconds; null when unknown."
+        }
+      },
+      "required": [
+        "source",
+        "method",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact",
+            "interpretation",
+            "risk",
+            "prediction"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+              "description": "Nonblank; subject to Bark's normalized wording policy."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "v1"
+        },
+        "capability": {
+          "enum": [
+            "discovery",
+            "smart-wallets",
+            "social",
+            "risk",
+            "historical",
+            "reasoning",
+            "temporal",
+            "regime"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        }
+      },
+      "required": [
+        "version",
+        "capability",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "v1"
+        },
+        "capability": {
+          "enum": [
+            "discovery",
+            "smart-wallets",
+            "social",
+            "risk",
+            "historical",
+            "reasoning",
+            "temporal",
+            "regime"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "synthetic": {
+          "const": true
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "partial",
+            "degraded",
+            "stale",
+            "error"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "modelVersion": {
+          "type": "string",
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+          "description": "Nonblank; subject to Bark's normalized wording policy."
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+            "description": "Nonblank; subject to Bark's normalized wording policy."
+          }
+        },
+        "output": {
+          "$ref": "#/$defs/output"
+        }
+      },
+      "required": [
+        "version",
+        "capability",
+        "subject",
+        "synthetic",
+        "status",
+        "provenance",
+        "modelVersion",
+        "confidence",
+        "coverage",
+        "limitations",
+        "output"
+      ],
+      "additionalProperties": false,
+      "description": "Runtime additionally binds subject and capability to the request, checks normalized wording and enforces complete known coverage for ok status only among observed states. No freshness threshold is defined by this schema.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "ok",
+                  "partial"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "provenance": {
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+                    "description": "Nonblank; subject to Bark's normalized wording policy."
+                  },
+                  "observedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              "output": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f]*$(?![\\s\\S])",
+                    "description": "Nonblank; subject to Bark's normalized wording policy."
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "confidence": {
+                "type": "null"
+              },
+              "output": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ok"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coverage": {
+                "properties": {
+                  "examined": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

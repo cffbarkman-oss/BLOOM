@@ -1,0 +1,31 @@
+{
+  "source": "archived believe.app coin page, snapshot 2025-10-12",
+  "record": {
+    "ticker": "YAPPER",
+    "name": "Yapper",
+    "status": "LAUNCHED",
+    "statusMsg": null,
+    "verificationStatus": "UNVERIFIED",
+    "mintAddress": "H1aoUqmp2vJu5o8w3o8LjrN6jKyWErS69PtYxGhfoXxf",
+    "dateMinted": "2025-05-14T22:18:32.570Z",
+    "dateCreated": "2025-05-14T22:18:32.627Z",
+    "marketSummary": {
+      "marketCap": 705398.6347915151,
+      "volume": 33592.16633137599,
+      "holder": 4415,
+      "liquidity": 98157.56307915109,
+      "price": 0.0007129140012329919,
+      "percentageChange24h": -6.206764070349798
+    },
+    "tokenPrice": 0.0007117901117488112,
+    "flags": null,
+    "tokenCategory": "PROJECT",
+    "blockCreatorFees": false,
+    "version": 1,
+    "vanityId": "yapper",
+    "totalSupply": 989458242.6092362,
+    "circulatingSupply": 989458242.6092362,
+    "address": "H1aoUqmp2vJu5o8w3o8LjrN6jKyWErS69PtYxGhfoXxf",
+    "holder": 4415
+  }
+}

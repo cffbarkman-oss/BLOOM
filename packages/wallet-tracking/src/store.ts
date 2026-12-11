@@ -1,0 +1,396 @@
+import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import { decodeCursor, encodeCursor } from "@bark/api";
+import { requireReconCompliance } from "@bark/compliance";
+import {
+  assertFixtureEvent, createProgramRegistry, createVenueRegistry, decodePipelineEvent, prepareReplay, projectEvents,
+  type EventSource, type FixtureEvent,
+} from "@bark/projection";
+import { PublicKey } from "@bark/solana";
+import type { TrackedWallet, TrackingChain, TrackingPage, TrackingPageOptions, TrackWalletInput,
+  WalletActivity, WalletActivityPage } from "./types.js";
+
+const MAX_TIME = 253402041599;
+const MAX_PAGE = 200;
+const DEFAULT_CAPACITY = 100000;
+const MAX_RETIREMENT_LISTENERS = 16;
+
+export class WalletTrackingInputError extends Error {
+  constructor(readonly code: "bad_request" | "invalid_cursor" | "conflict" | "not_implemented", message: string) {
+    super(message);
+    this.name = "WalletTrackingInputError";
+  }
+}
+
+/** TODO(Q14): synthetic wallet tracking is deliberately opt-in, not a product release. */
+export function parseWalletTrackingFlag(env: { readonly BARK_WALLET_TRACKING?: string }): boolean {
+  const value = env.BARK_WALLET_TRACKING;
+  if (value === undefined || value === "0") return false;
+  if (value === "1") return true;
+  throw new Error("BARK_WALLET_TRACKING must be 0 or 1");
+}
+
+function identity(...parts: readonly (string | number | null)[]): string {
+  return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
+}
+function occurrenceId(event: FixtureEvent): string {
+  return identity("wallet-tracking-observation", event.chain, event.signature, event.source, event.kind, event.index);
+}
+function sameFinalizedFact(a: FixtureEvent, b: FixtureEvent): boolean {
+  return a.slot === b.slot && a.blockTime === b.blockTime && a.projectId === b.projectId &&
+    a.mint === b.mint && a.programId === b.programId && a.pool === b.pool &&
+    (a.transactionIndex === undefined || b.transactionIndex === undefined || a.transactionIndex === b.transactionIndex) &&
+    isDeepStrictEqual(a.payload, b.payload);
+}
+function validId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value);
+}
+function hexId(value: unknown): value is string {
+  return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+}
+function requireUser(userId: unknown): asserts userId is string {
+  if (!validId(userId)) throw new WalletTrackingInputError("bad_request", "Invalid tracking principal");
+}
+function validTime(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_TIME;
+}
+function validText(value: unknown, max: number): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= max &&
+    value.trim().length > 0 && !/[\p{Cc}\p{Cf}]/u.test(value) &&
+    Buffer.from(value, "utf8").toString("utf8") === value;
+}
+
+/** Address validation proves syntax and decoded length only, never ownership. */
+export function isWalletAddress(value: unknown): value is string {
+  if (typeof value !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) return false;
+  try { return new PublicKey(value).toBase58() === value; } catch { return false; }
+}
+function checkedInput(input: TrackWalletInput): { address: string; label: string } {
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+      (Object.getPrototypeOf(input) !== Object.prototype && Object.getPrototypeOf(input) !== null) ||
+      !Object.keys(input).every(key => ["address", "label", "visibility"].includes(key)) ||
+      !isWalletAddress(input.address) || !validText(input.label, 100) ||
+      (input.visibility !== undefined && input.visibility !== "private")) {
+    throw new WalletTrackingInputError("bad_request", "Invalid tracked wallet record");
+  }
+  return { address: input.address, label: input.label };
+}
+
+interface Membership {
+  readonly record: TrackedWallet;
+  /** Source snapshot generation at subscription creation, never advanced on label edits. */
+  readonly createdRevision: number;
+}
+interface UserList {
+  readonly byId: Map<string, Membership>;
+  readonly byAddress: Map<string, string>;
+}
+interface Retry {
+  readonly id: string;
+  /** Retain digests, not deleted addresses or labels. */
+  readonly fingerprint: string;
+}
+interface Occurrence {
+  readonly fingerprint: string;
+  readonly firstRevision: number;
+  readonly firstObservedAt: string;
+}
+interface Feed {
+  readonly items: readonly WalletActivity[];
+  readonly positions: ReadonlyMap<string, number>;
+}
+
+type FeedCoverage = Pick<WalletActivityPage, "coverage" | "window" | "gaps" | "gapsTruncated" | "attributionCoverage">;
+const unknownCoverage: FeedCoverage = {
+  coverage: "unknown", window: null, gaps: Object.freeze([]), gapsTruncated: false, attributionCoverage: "unknown",
+};
+
+function page<T extends { readonly id: string }>(
+  items: readonly T[], options: TrackingPageOptions, scope: string, position: (id: string) => number | undefined,
+): { items: readonly T[]; nextCursor?: string } {
+  const limit = options.limit ?? 50;
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_PAGE) {
+    throw new WalletTrackingInputError("bad_request", "Invalid page limit");
+  }
+  let from = 0;
+  if (options.cursor !== undefined) {
+    const decoded = decodeCursor(options.cursor, scope);
+    const index = decoded === null || !hexId(decoded) ? undefined : position(decoded);
+    if (index === undefined) throw new WalletTrackingInputError("invalid_cursor", "Invalid or unavailable cursor");
+    from = index + 1;
+  }
+  const slice = items.slice(from, from + limit);
+  return {
+    items: slice,
+    ...(slice.length && from + slice.length < items.length ? { nextCursor: encodeCursor(slice.at(-1)!.id, scope) } : {}),
+  };
+}
+
+/** Single-process synthetic read model. The host is responsible for trusted principal
+ * binding and accepted source snapshots. Lists and retry identities have no public
+ * reverse lookup. TODO(frontier: F14): Q05 identity, private-list retention and
+ * deletion policy before real-purpose processing. TODO(Q08): durable generations and replay. */
+export class WalletTrackingStore {
+  readonly enabled: boolean;
+  readonly chain: TrackingChain;
+  readonly #maxEntries: number;
+  readonly #namespace = randomUUID();
+  readonly #users = new Map<string, UserList>();
+  readonly #retries = new Map<string, Retry>();
+  readonly #retirementListeners = new Set<(userId: string, trackingId: string) => void>();
+  #revision = 0;
+  #sequence = 0;
+  #membershipCount = 0;
+  #occurrences = new Map<string, Occurrence>();
+  #activityById = new Map<string, WalletActivity>();
+  #feeds = new Map<string, Feed>();
+  #coverage: FeedCoverage = unknownCoverage;
+
+  constructor(options: { readonly enabled?: boolean; readonly chain?: TrackingChain; readonly maxEntries?: number } = {}) {
+    this.enabled = options.enabled ?? parseWalletTrackingFlag({ BARK_WALLET_TRACKING: process.env.BARK_WALLET_TRACKING });
+    this.chain = options.chain ?? "solana-localnet";
+    this.#maxEntries = options.maxEntries ?? DEFAULT_CAPACITY;
+    if (typeof this.enabled !== "boolean" || !["solana-localnet", "solana-devnet"].includes(this.chain) ||
+        !Number.isSafeInteger(this.#maxEntries) || this.#maxEntries < 1 || this.#maxEntries > DEFAULT_CAPACITY) {
+      throw new Error("Invalid synthetic wallet tracking options");
+    }
+  }
+
+  #assertEnabled(): void {
+    if (!this.enabled) throw new WalletTrackingInputError("not_implemented", "Wallet tracking is disabled");
+  }
+
+  #capacity(): never {
+    throw new WalletTrackingInputError("conflict", "Synthetic wallet tracking capacity reached");
+  }
+
+  /** A new retry key can edit a label; a retry of a retired generation cannot
+   * recreate it. Existing address records remain private and preserve creation time. */
+  add(userId: string, input: TrackWalletInput, now: number, retryKey: string): TrackedWallet | null {
+    this.#assertEnabled();
+    requireUser(userId);
+    if (!validTime(now) || !validText(retryKey, 200)) throw new WalletTrackingInputError("bad_request", "Invalid tracking request");
+    const { address, label } = checkedInput(input);
+    const key = identity("wallet-tracking-retry", userId, retryKey);
+    const fingerprint = identity(address, label, "private");
+    const user = this.#users.get(userId);
+    const previous = this.#retries.get(key);
+    if (previous !== undefined) {
+      if (previous.fingerprint !== fingerprint) throw new WalletTrackingInputError("conflict", "Tracking retry conflict");
+      return user?.byId.get(previous.id)?.record ?? null;
+    }
+    const previousId = user?.byAddress.get(address);
+    const membership = previousId === undefined ? undefined : user?.byId.get(previousId);
+    if (this.#retries.size >= this.#maxEntries || (!membership && this.#membershipCount >= this.#maxEntries)) this.#capacity();
+    const list: UserList = user ?? { byId: new Map(), byAddress: new Map() };
+    const id = membership?.record.id ?? identity("wallet-tracking-member", this.#namespace, ++this.#sequence);
+    const createdAt = membership?.record.createdAt ?? now;
+    const record: TrackedWallet = Object.freeze({ synthetic: true, id, address, label, visibility: "private", createdAt });
+    list.byId.set(id, { record, createdRevision: membership?.createdRevision ?? this.#revision });
+    list.byAddress.set(address, id);
+    if (!user) this.#users.set(userId, list);
+    if (!membership) this.#membershipCount += 1;
+    this.#retries.set(key, { id, fingerprint });
+    return record;
+  }
+
+  get(userId: string, id: string): TrackedWallet | null {
+    if (!this.enabled) return null;
+    requireUser(userId);
+    if (!hexId(id)) return null;
+    return this.#users.get(userId)?.byId.get(id)?.record ?? null;
+  }
+
+  /** Host-only synthetic lifecycle hook for synchronous retirement of derived
+   * private state. Listeners must be idempotent and cannot enqueue effects.
+   * A failure prevents the membership removal, rather than concealing data. */
+  onRemove(listener: (userId: string, trackingId: string) => void): void {
+    requireReconCompliance("privacy");
+    this.#assertEnabled();
+    if (typeof listener !== "function") throw new WalletTrackingInputError("bad_request", "Invalid retirement listener");
+    if (this.#retirementListeners.has(listener)) return;
+    if (this.#retirementListeners.size >= MAX_RETIREMENT_LISTENERS) this.#capacity();
+    this.#retirementListeners.add(listener);
+  }
+
+  remove(userId: string, id: string): boolean {
+    this.#assertEnabled();
+    requireUser(userId);
+    const list = this.#users.get(userId);
+    const member = list?.byId.get(id);
+    if (!list || !member) return false;
+    if (this.#retirementListeners.size > 0) requireReconCompliance("privacy");
+    for (const listener of this.#retirementListeners) listener(userId, id);
+    list.byId.delete(id);
+    list.byAddress.delete(member.record.address);
+    this.#membershipCount -= 1;
+    if (list.byId.size === 0) this.#users.delete(userId);
+    // Keep bounded retry digests so delayed add retries do not resurrect the list.
+    return true;
+  }
+
+  list(userId: string, options: TrackingPageOptions = {}): TrackingPage {
+    this.#assertEnabled();
+    requireUser(userId);
+    const list = this.#users.get(userId);
+    const items = [...(list?.byId.values() ?? [])].map(member => member.record)
+      .sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const scope = identity("wallet-tracking-list", this.#namespace, userId);
+    return { synthetic: true, ...page(items, options, scope, id => {
+      const index = items.findIndex(item => item.id === id);
+      return index < 0 ? undefined : index;
+    }) };
+  }
+
+  activity(userId: string, id: string, options: TrackingPageOptions = {}): WalletActivityPage | null {
+    this.#assertEnabled();
+    const tracked = this.get(userId, id);
+    if (!tracked) return null;
+    const feed = this.#feeds.get(tracked.address);
+    const scope = identity("wallet-tracking-activity-page", this.#namespace, userId, id);
+    return { synthetic: true, ...structuredClone(this.#coverage),
+      ...page(feed?.items ?? [], options, scope, itemId => feed?.positions.get(itemId)) };
+  }
+
+  /** Alert eligibility binds a current generation and the exact source occurrence.
+   * The read feed may show prior history; an alert never treats it as new activity. */
+  alertEligible(userId: string, trackingId: string, activityId: string): WalletActivity | null {
+    if (!this.enabled) return null;
+    requireUser(userId);
+    const member = this.#users.get(userId)?.byId.get(trackingId);
+    const activity = this.#activityById.get(activityId);
+    const occurrence = this.#occurrences.get(activityId);
+    if (!member || !activity || !occurrence || member.record.address !== activity.address ||
+        occurrence.firstRevision <= member.createdRevision ||
+        activity.blockTime <= member.record.createdAt ||
+        Date.parse(occurrence.firstObservedAt) <= member.record.createdAt * 1000 ||
+        !validTime(Math.floor(Date.parse(occurrence.firstObservedAt) / 1000)) ||
+        Date.parse(occurrence.firstObservedAt) < activity.blockTime * 1000) return null;
+    return activity;
+  }
+
+  /** Read accepted finalized fixture observations; absence and non-attribution
+   * never imply a wallet was inactive. No chain reads, subscriptions or effects.
+   * Replacements are atomic; an inconsistent input throws without changing views. */
+  refresh(source: EventSource): void {
+    this.#assertEnabled();
+    if (!source || source.synthetic !== true) throw new Error("Expected synthetic wallet tracking source");
+    const snapshot = source.read();
+    if (!Array.isArray(snapshot)) throw new Error("Expected synthetic projection events");
+    if (snapshot.length > this.#maxEntries) this.#capacity();
+    const detached = structuredClone(snapshot);
+    // Refuse conflicting finalized duplicates before the normal projection dedupe.
+    // Legacy and qualified IDs refer to the same occurrence, not two observations.
+    // Observation timestamps can differ on retries; retain the earliest source time.
+    const originals = new Map<string, FixtureEvent>();
+    const earliest = new Map<string, string>();
+    for (const event of detached) {
+      assertFixtureEvent(event);
+      if (event.chain !== this.chain || event.commitment !== "finalized") continue;
+      const id = occurrenceId(event);
+      const previous = originals.get(id);
+      if (previous && !sameFinalizedFact(previous, event)) throw new Error("Conflicting finalized wallet activity occurrence");
+      originals.set(id, previous ?? event);
+      const first = earliest.get(id);
+      if (first === undefined || Date.parse(event.observedAt) < Date.parse(first)) earliest.set(id, event.observedAt);
+    }
+    // Scope one chain, never combine slots.
+    const { events, streamCoverage } = prepareReplay(detached);
+    const finalized = events.filter(event => event.chain === this.chain && event.commitment === "finalized");
+    const programRegistry = createProgramRegistry();
+    const venueRegistry = createVenueRegistry();
+    const accepted = finalized.filter(event => decodePipelineEvent("wallet-tracking-source", event, programRegistry,
+      venueRegistry.get(event.programId)).status === "decoded");
+    const acceptedIds = new Set(accepted.map(event => event.id));
+    const projection = projectEvents({ synthetic: true, read: () => accepted }, venueRegistry);
+    const byEvent = new Map<string, string>();
+    for (const { finalized: track } of projection.projects.values()) {
+      if (track.tradeHistory.status === "observed") {
+        for (const trade of track.tradeHistory.value) {
+          if (isWalletAddress(trade.value.trader)) byEvent.set(trade.evidence.id, trade.value.trader);
+        }
+      }
+      for (const migration of track.migrationObservations) {
+        if ("actorAddress" in migration.value && isWalletAddress(migration.value.actorAddress)) {
+          byEvent.set(migration.evidence.id, migration.value.actorAddress);
+        }
+      }
+    }
+    // Store only occurrence identifiers, neutral fields and first-observation timestamps,
+    // never raw financial quantities or holder account lists.
+    const revision = this.#revision + 1;
+    const occurrences = new Map(this.#occurrences);
+    const activities = new Map<string, WalletActivity>();
+    const byAddress = new Map<string, WalletActivity[]>();
+    for (const event of finalized) {
+      let category: WalletActivity["category"] | null = null;
+      let address: string | null = null;
+      const admitted = acceptedIds.has(event.id);
+      if (admitted) switch (event.payload.type) {
+        case "launch":
+          category = "launch";
+          address = isWalletAddress(event.payload.creatorAddress) ? event.payload.creatorAddress : null;
+          break;
+        case "trade": case "pump-trade":
+          category = "trade";
+          address = byEvent.get(event.id) ?? null;
+          break;
+        case "migration":
+          category = "migration";
+          address = byEvent.get(event.id) ?? null;
+          break;
+        default: break;
+      }
+      // Known non-attributed observations also retain replay identity, so a
+      // conflicting retry cannot be treated as new activity for another list.
+      const id = occurrenceId(event);
+      const fingerprint = identity(event.payload.type, admitted ? "decoded" : "unknown", category, address,
+        event.projectId, event.mint, event.programId, event.pool ?? null, event.slot, event.blockTime);
+      let occurrence = occurrences.get(id);
+      if (occurrence && occurrence.fingerprint !== fingerprint) throw new Error("Conflicting wallet activity occurrence");
+      const first = earliest.get(id)!;
+      if (!occurrence) {
+        if (occurrences.size >= this.#maxEntries) this.#capacity();
+        occurrence = { fingerprint, firstRevision: revision, firstObservedAt: first };
+        occurrences.set(id, occurrence);
+      } else if (Date.parse(first) < Date.parse(occurrence.firstObservedAt)) {
+        occurrence = { ...occurrence, firstObservedAt: first };
+        occurrences.set(id, occurrence);
+      }
+      if (category === null || address === null || !validTime(event.blockTime) || !validId(event.projectId) ||
+          !validText(event.id, 1024) || !validText(event.programId, 200)) continue;
+      const activity: WalletActivity = Object.freeze({
+        synthetic: true, id, category, projectId: event.projectId, address, blockTime: event.blockTime,
+        provenance: Object.freeze({ eventId: event.id, source: event.source, programId: event.programId,
+          chain: this.chain, commitment: "finalized", slot: event.slot, observedAt: occurrence.firstObservedAt }),
+        coverage: "observed",
+      });
+      activities.set(id, activity);
+      const items = byAddress.get(address);
+      if (items) items.push(activity);
+      else byAddress.set(address, [activity]);
+    }
+    const feeds = new Map<string, Feed>();
+    for (const [address, items] of byAddress) {
+      items.sort((a, b) => b.provenance.slot - a.provenance.slot || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      feeds.set(address, { items, positions: new Map(items.map((item, index) => [item.id, index])) });
+    }
+    const window = streamCoverage.find(item => item.chain === this.chain && item.commitment === "finalized");
+    const coverage: FeedCoverage = window ? {
+      coverage: "partial", window: window.window,
+      gaps: window.gaps.slice(0, MAX_PAGE).map(({ from, to }) => ({ from, to, status: "unknown" })),
+      gapsTruncated: window.gaps.length > MAX_PAGE, attributionCoverage: "unknown",
+    } : unknownCoverage;
+    this.#coverage = coverage;
+    this.#feeds = feeds;
+    this.#activityById = activities;
+    this.#occurrences = occurrences;
+    this.#revision = revision;
+  }
+}
+
+/** TODO(frontier: F14): Q14/Q05 release scope, tracking consent and retention.
+ * Enabling fixture evaluation cannot qualify production wallet tracking. */
+export function walletTrackingReleaseStatus(): { readonly state: "unavailable"; readonly reason: "frontier-pending" } {
+  return { state: "unavailable", reason: "frontier-pending" };
+}

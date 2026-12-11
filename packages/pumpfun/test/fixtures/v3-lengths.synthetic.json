@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "source": "@pump-fun/pump-sdk 4.3.1, MIT; field order documented in docs/recon/pumpfun-v3.md",
+  "notice": "Original synthetic schema-boundary data, not captured transactions or copied SDK code. Instruction/account discriminators and field sizes follow the MIT IDL.",
+  "hopFees": { "empty": [], "ordinary": [9, 8, 7], "acceptedLimit": 64 },
+  "feeTiers": { "acceptedLimit": 32, "tierBytes": 40 },
+  "u32Boundaries": [2147483648, 4294967295]
+}

@@ -1,0 +1,31 @@
+{
+  "synthetic": true,
+  "id": "unknown-outcome",
+  "name": "SYNTHETIC Unknown outcome blocks a second effect",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "api-unknown-outcome",
+      "expected": {
+        "first": 409,
+        "replay": 409,
+        "firstCode": "reconciliation-required",
+        "replayCode": "reconciliation-required",
+        "draftCalls": 1
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "unknown-transition",
+      "expected": {
+        "fundingRetryInGraph": false
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "provider-effect-quarantine",
+      "expected": "Unknown provider effect blocks any second financial effect, including after restart",
+      "reason": "TODO(frontier: F4): only process-local API quarantine and the declarative lifecycle graph exist"
+    }
+  ]
+}

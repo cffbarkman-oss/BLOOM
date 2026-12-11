@@ -1,0 +1,281 @@
+/**
+ * A server-side candlestick renderer.
+ *
+ * The chart contract (F16) described what a chart should contain but nothing drew one, so item 11
+ * stayed partial. An interactive renderer needs a browser; this does not, which makes it useful for
+ * the places that have no browser at all - link previews, OG images, screenshots and the embed.
+ *
+ * No dependencies, no layout engine, deterministic output: the same candles produce the same bytes,
+ * so a preview that changes between requests looks like a bug to everyone who sees both.
+ */
+
+import type { Candle } from "./candles.js";
+
+export interface RenderOptions {
+  width?: number;
+  height?: number;
+  /** Plot area padding; the bottom strip is reserved for volume. */
+  padding?: number;
+  volumeHeight?: number;
+  /** Solid paints only: hex colours or a supported basic colour name. */
+  upColor?: string;
+  downColor?: string;
+  background?: string;
+  gridColor?: string;
+}
+
+const DEFAULTS = {
+  width: 960,
+  height: 360,
+  padding: 28,
+  volumeHeight: 64,
+  upColor: "#d8b25a",
+  downColor: "#7a6a45",
+  background: "#12100e",
+  gridColor: "#2a2620",
+};
+
+const MIN_DIMENSION = 64;
+const MAX_DIMENSION = 4096;
+const PAINT_NAMES = new Set([
+  "black", "white", "red", "green", "blue", "yellow", "gray", "grey", "silver",
+  "maroon", "purple", "fuchsia", "lime", "olive", "navy", "teal", "aqua",
+  "orange", "transparent", "none",
+]);
+
+function isPaint(value: unknown): value is string {
+  return typeof value === "string" &&
+    (/^#(?:[a-f\d]{3}|[a-f\d]{4}|[a-f\d]{6}|[a-f\d]{8})(?![\s\S])/i.test(value) || PAINT_NAMES.has(value.toLowerCase()));
+}
+
+function paint(value: unknown, fallback: string): string {
+  if (value === undefined) return fallback;
+  if (!isPaint(value)) throw new Error("unsupported chart color");
+  return escape(value);
+}
+
+function clampPixels(value: unknown, fallback: number, min: number, max: number): number {
+  const pixels = typeof value === "number" && Number.isFinite(value) ? value : fallback;
+  return Math.max(min, Math.min(max, Math.round(pixels)));
+}
+
+function escape(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+type AttributeRule = (value: string) => boolean;
+type AttributeRules = Readonly<Record<string, AttributeRule>>;
+
+const numeric = (value: string): boolean =>
+  /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) && Number.isFinite(Number(value));
+const dimension = (value: string): boolean =>
+  numeric(value) && Number(value) >= 0 && Number(value) <= MAX_DIMENSION;
+const rootDimension = (value: string): boolean => dimension(value) && Number(value) > 0;
+const literal = (expected: string): AttributeRule => (value) => value === expected;
+const rootAttributes: AttributeRules = {
+  xmlns: literal("http://www.w3.org/2000/svg"),
+  width: rootDimension,
+  height: rootDimension,
+  viewBox: (value) => {
+    const [x, y, w, h, ...rest] = value.split(" ");
+    return x === "0" && y === "0" && w !== undefined && h !== undefined &&
+      rest.length === 0 && rootDimension(w) && rootDimension(h);
+  },
+  role: literal("img"),
+  "aria-label": literal("price chart"),
+};
+const rectangleAttributes: AttributeRules = {
+  x: numeric, y: numeric, width: dimension, height: dimension, fill: isPaint,
+  opacity: (value) => numeric(value) && Number(value) >= 0 && Number(value) <= 1,
+};
+const lineAttributes: AttributeRules = {
+  x1: numeric, y1: numeric, x2: numeric, y2: numeric, stroke: isPaint, "stroke-width": dimension,
+};
+const textAttributes: AttributeRules = {
+  x: numeric, y: numeric, fill: isPaint, "font-family": literal("ui-monospace, monospace"),
+  "font-size": dimension, "text-anchor": (value) => value === "middle" || value === "end",
+};
+
+function attributesAllowed(source: string, rules: AttributeRules): boolean {
+  const seen = new Set<string>();
+  const attribute = / ([a-zA-Z][a-zA-Z0-9-]*)="([^"<>&]*)"/y;
+  while (attribute.lastIndex < source.length) {
+    const match = attribute.exec(source);
+    if (match === null) return false;
+    const name = match[1]!;
+    if (seen.has(name) || !Object.hasOwn(rules, name) || !rules[name]!(match[2]!)) return false;
+    seen.add(name);
+  }
+  return true;
+}
+
+/**
+ * Validate the deliberately small static chart markup contract before inlining it in HTML.
+ * This is not a general SVG parser or sanitizer: only the renderer's root, shapes and text
+ * are accepted. The empty SVG placeholder is also part of the legacy view contract.
+ */
+export function isStaticChartSvg(value: unknown): value is string {
+  if (typeof value !== "string" || !value.endsWith("</svg>")) return false;
+  const root = /^<svg([^<>]*)>/.exec(value);
+  if (root === null || !attributesAllowed(root[1]!, rootAttributes)) return false;
+  const child = /<(rect|line)([^<>]*)\/>|<text([^<>]*)>([^<>]*)<\/text>/y;
+  const end = value.length - "</svg>".length;
+  child.lastIndex = root[0].length;
+  while (child.lastIndex < end) {
+    const match = child.exec(value);
+    if (match === null) return false;
+    if (match[1] !== undefined) {
+      if (!attributesAllowed(match[2]!, match[1] === "rect" ? rectangleAttributes : lineAttributes)) return false;
+    } else if (!attributesAllowed(match[3]!, textAttributes) ||
+      !/^(?:[a-zA-Z\d .:+-]|&(?:amp|lt|gt|quot|apos);)*$/.test(match[4]!)) return false;
+  }
+  return child.lastIndex === end;
+}
+
+/**
+ * Renders candles to an SVG string.
+ *
+ * An empty series produces a labelled placeholder rather than a blank box, because a blank chart is
+ * indistinguishable from a broken one.
+ */
+export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {}): string {
+  const width = clampPixels(options.width, DEFAULTS.width, MIN_DIMENSION, MAX_DIMENSION);
+  const height = clampPixels(options.height, DEFAULTS.height, MIN_DIMENSION, MAX_DIMENSION);
+  const padding = clampPixels(options.padding, DEFAULTS.padding, 0, Math.floor((Math.min(width, height) - 1) / 2));
+  const volumeHeight = clampPixels(options.volumeHeight, DEFAULTS.volumeHeight, 0, height - 2 * padding - 1);
+  const up = paint(options.upColor, DEFAULTS.upColor);
+  const down = paint(options.downColor, DEFAULTS.downColor);
+  const background = paint(options.background, DEFAULTS.background);
+  const grid = paint(options.gridColor, DEFAULTS.gridColor);
+
+  const plotWidth = width - padding * 2;
+  const plotHeight = height - padding * 2 - volumeHeight;
+
+  const parts: string[] = [];
+  parts.push(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height +
+      '" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="price chart">',
+  );
+  parts.push('<rect width="' + width + '" height="' + height + '" fill="' + background + '"/>');
+
+  if (candles.length === 0) {
+    parts.push(
+      '<text x="' + width / 2 + '" y="' + height / 2 +
+        '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="14" text-anchor="middle">no trades yet</text>',
+    );
+    parts.push("</svg>");
+    return parts.join("");
+  }
+
+  let low = Infinity;
+  let high = -Infinity;
+  let maxVolume = 0n;
+  for (const candle of candles) {
+    if (candle.low < low) low = candle.low;
+    if (candle.high > high) high = candle.high;
+    if (candle.volumeQuote > maxVolume) maxVolume = candle.volumeQuote;
+  }
+  // Valid candle prices are positive and finite, so a varying series has a finite,
+  // positive range. A degenerate range instead maps every price to the midpoint;
+  // inventing bounds would misrepresent the price and might not even change the
+  // underlying floating-point value.
+  const flat = high === low;
+  const range = high - low;
+  const priceToY = (price: number): number => padding + (flat ? 0.5 : (high - price) / range) * plotHeight;
+  const slot = plotWidth / candles.length;
+  const bodyWidth = Math.max(1, Math.min(12, slot * 0.6));
+
+  // A flat scale has one observed price, not artificial upper and lower ticks.
+  // For a varying scale preserve the exact endpoints even for subnormal ranges.
+  const ticks = flat
+    ? [{ fraction: 0.5, label: "Flat price: " + high }]
+    : [
+        { fraction: 0, label: formatPrice(high) },
+        { fraction: 0.5, label: formatPrice(high - range / 2) },
+        { fraction: 1, label: formatPrice(low) },
+      ];
+  for (const { fraction, label } of ticks) {
+    const y = padding + plotHeight * fraction;
+    parts.push(
+      '<line x1="' + padding + '" y1="' + y.toFixed(2) + '" x2="' + (width - padding) + '" y2="' + y.toFixed(2) +
+        '" stroke="' + grid + '" stroke-width="1"/>',
+    );
+    // labels sit inside the plot: anchoring them outside clipped every one on the left edge
+    parts.push(
+      '<text x="' + (padding + 4) + '" y="' + (y + 4).toFixed(2) +
+        '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="10">' +
+        escape(label) + "</text>",
+    );
+  }
+
+  candles.forEach((candle, index) => {
+    const x = padding + slot * index + slot / 2;
+    const rising = candle.close >= candle.open;
+    const color = rising ? up : down;
+    const bodyTop = priceToY(Math.max(candle.open, candle.close));
+    const bodyBottom = priceToY(Math.min(candle.open, candle.close));
+    const bodyHeight = Math.max(1, bodyBottom - bodyTop);
+
+    parts.push(
+      '<line x1="' + x.toFixed(2) + '" y1="' + priceToY(candle.high).toFixed(2) +
+        '" x2="' + x.toFixed(2) + '" y2="' + priceToY(candle.low).toFixed(2) +
+        '" stroke="' + color + '" stroke-width="1"/>',
+    );
+    parts.push(
+      '<rect x="' + (x - bodyWidth / 2).toFixed(2) + '" y="' + bodyTop.toFixed(2) +
+        '" width="' + bodyWidth.toFixed(2) + '" height="' + bodyHeight.toFixed(2) +
+        '" fill="' + color + '"/>',
+    );
+
+    if (maxVolume > 0n) {
+      const barHeight = Number((candle.volumeQuote * BigInt(Math.round(volumeHeight))) / maxVolume);
+      const y = height - padding - Math.min(volumeHeight, Math.max(0, barHeight));
+      parts.push(
+        '<rect x="' + (x - bodyWidth / 2).toFixed(2) + '" y="' + y.toFixed(2) +
+          '" width="' + bodyWidth.toFixed(2) + '" height="' + Math.min(volumeHeight, Math.max(0, barHeight)).toFixed(2) +
+          '" fill="' + color + '" opacity="0.35"/>',
+      );
+    }
+  });
+
+  const first = candles[0]!;
+  const last = candles[candles.length - 1]!;
+  parts.push(
+    '<text x="' + padding + '" y="' + (height - 8) +
+      '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="10">' +
+      escape(formatTime(first.time)) + "</text>",
+  );
+  parts.push(
+    '<text x="' + (width - padding) + '" y="' + (height - 8) +
+      '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="10" text-anchor="end">' +
+      escape(formatTime(last.time)) + "</text>",
+  );
+  parts.push("</svg>");
+  return parts.join("");
+}
+
+/** UTC hour-and-minute, because a unix timestamp in a chart axis is a number nobody reads. */
+export function formatTime(unixSeconds: number): string {
+  const date = new Date(unixSeconds * 1_000);
+  if (Number.isNaN(date.getTime())) return "-";
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  return (
+    pad(date.getUTCMonth() + 1) + "-" + pad(date.getUTCDate()) + " " +
+    pad(date.getUTCHours()) + ":" + pad(date.getUTCMinutes()) + " UTC"
+  );
+}
+
+/** Compact price formatting: enough significant digits to distinguish adjacent candles. */
+export function formatPrice(price: number): string {
+  if (!Number.isFinite(price)) return "-";
+  const abs = Math.abs(price);
+  if (abs >= 1_000) return price.toFixed(0);
+  if (abs >= 1) return price.toFixed(2);
+  if (abs >= 0.01) return price.toFixed(4);
+  return price.toExponential(2);
+}

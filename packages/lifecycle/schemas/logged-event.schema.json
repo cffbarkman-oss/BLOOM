@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bark.example/schemas/lifecycle/logged-event.schema.json",
+  "title": "Append-only lifecycle log line",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "recordedAt": {
+      "$ref": "event-common.schema.json#/$defs/timestamp"
+    },
+    "event": {
+      "oneOf": [
+        {
+          "$ref": "validation-recorded.schema.json"
+        },
+        {
+          "$ref": "funding-started.schema.json"
+        },
+        {
+          "$ref": "publication-observed.schema.json"
+        },
+        {
+          "$ref": "curve-trading-observed.schema.json"
+        },
+        {
+          "$ref": "graduation-pending-observed.schema.json"
+        },
+        {
+          "$ref": "migration-started.schema.json"
+        },
+        {
+          "$ref": "graduation-observed.schema.json"
+        },
+        {
+          "$ref": "direct-pool-observed.schema.json"
+        },
+        {
+          "$ref": "incomplete-recorded.schema.json"
+        },
+        {
+          "$ref": "creator-departure-recorded.schema.json"
+        },
+        {
+          "$ref": "failure-recorded.schema.json"
+        },
+        {
+          "$ref": "reconciliation-required.schema.json"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "recordedAt",
+    "event"
+  ],
+  "additionalProperties": false
+}

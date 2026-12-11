@@ -1,0 +1,25 @@
+{
+  "name": "@bark/frontier-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Synthetic exact fee accrual, holder periods and segregated claim accounting.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/ledger": "0.1.0",
+    "@bark/frontier-compliance": "0.1.0"
+  },
+  "private": true
+}

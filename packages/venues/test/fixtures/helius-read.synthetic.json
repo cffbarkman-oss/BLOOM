@@ -1,0 +1,164 @@
+{
+  "synthetic": true,
+  "getAssetBatch": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": "bark-das",
+    "result": [
+      {
+        "synthetic": true,
+        "id": "synthetic-mint",
+        "interface": "FungibleToken",
+        "authorities": [],
+        "ownership": {
+          "frozen": false,
+          "delegated": false
+        },
+        "content": {
+          "metadata": {
+            "name": "Synthetic fixture",
+            "symbol": "SYNTH"
+          }
+        },
+        "mutable": false,
+        "burnt": false
+      }
+    ]
+  },
+  "getAssetsByOwner": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": "bark-das-owner",
+    "result": {
+      "synthetic": true,
+      "items": [
+        {
+          "synthetic": true,
+          "id": "synthetic-owned-mint",
+          "interface": "FungibleToken",
+          "authorities": [],
+          "ownership": {
+            "owner": "synthetic-owner",
+            "frozen": false,
+            "delegated": false
+          },
+          "mutable": false,
+          "burnt": false
+        }
+      ]
+    }
+  },
+  "getSlot": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": 123
+  },
+  "getAccountInfo": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "synthetic": true,
+      "context": {
+        "slot": 123
+      },
+      "value": null
+    }
+  },
+  "getMultipleAccounts": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "synthetic": true,
+      "context": {
+        "slot": 123
+      },
+      "value": [
+        null,
+        null
+      ]
+    }
+  },
+  "getTransaction": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": null
+  },
+  "getSignaturesForAddress": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": []
+  },
+  "getProgramAccounts": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": []
+  },
+  "getTokenLargestAccounts": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "synthetic": true,
+      "context": {
+        "slot": 123
+      },
+      "value": []
+    }
+  },
+  "getTokenAccountBalance": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "synthetic": true,
+      "context": {
+        "slot": 123
+      },
+      "value": {
+        "synthetic": true,
+        "amount": "7",
+        "decimals": 0
+      }
+    }
+  },
+  "getTokenSupply": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "synthetic": true,
+      "context": {
+        "slot": 123
+      },
+      "value": {
+        "synthetic": true,
+        "amount": "123",
+        "decimals": 0,
+        "uiAmount": 123,
+        "uiAmountString": "123"
+      }
+    }
+  },
+  "getLatestBlockhash": {
+    "synthetic": true,
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "synthetic": true,
+      "context": {
+        "slot": 123
+      },
+      "value": {
+        "synthetic": true,
+        "blockhash": "synthetic-blockhash",
+        "lastValidBlockHeight": 456
+      }
+    }
+  }
+}

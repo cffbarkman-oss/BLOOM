@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bark.example/schemas/lifecycle/publication-observed.schema.json",
+  "title": "Lifecycle event: publication-observed",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "publication-observed"
+    },
+    "launchId": {
+      "$ref": "event-common.schema.json#/$defs/id"
+    },
+    "idempotencyKey": {
+      "$ref": "event-common.schema.json#/$defs/id"
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "$ref": "event-common.schema.json#/$defs/lifecycleEvidenceReference"
+      }
+    },
+    "step": {
+      "$ref": "event-common.schema.json#/$defs/step"
+    },
+    "synthetic": {
+      "const": true
+    }
+  },
+  "required": [
+    "type",
+    "launchId",
+    "idempotencyKey",
+    "evidenceRefs",
+    "step"
+  ],
+  "additionalProperties": false
+}

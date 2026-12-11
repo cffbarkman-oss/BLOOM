@@ -1,0 +1,824 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wave-2 read CLI shared output definitions v1",
+  "$defs": {
+    "unknown": {
+      "type": "object",
+      "properties": {"status": {"const": "unknown"}},
+      "required": ["status"],
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "source": {"type": "string"},
+        "observedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"}
+      },
+      "required": ["id", "source", "observedAt"],
+      "additionalProperties": false
+    },
+    "asset": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "projectToken"},
+            "chain": {"type": "string"},
+            "projectId": {"type": "string"},
+            "decimals": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+          },
+          "required": ["kind", "chain", "projectId", "decimals"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const": "chainAsset"},
+            "chain": {"type": "string"},
+            "assetId": {"type": "string"},
+            "decimals": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+          },
+          "required": ["kind", "chain", "assetId", "decimals"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "baseUnitInteger": {
+      "description": "Exact signed base-unit integer serialized as a canonical decimal string; unit identity and precision belong to its enclosing amount record.",
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]*)$"
+    },
+    "amount": {
+      "description": "Exact base-unit amount with asset identity and precision; an absent observed mint is null.",
+      "type": "object",
+      "properties": {
+        "units": {"$ref": "#/$defs/baseUnitInteger"},
+        "mint": {"oneOf": [{"type": "string"}, {"const": null}]},
+        "decimals": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "asset": {"$ref": "#/$defs/asset"}
+      },
+      "required": ["units", "mint", "decimals", "asset"],
+      "additionalProperties": false
+    },
+    "projectRow": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "creatorId": {"type": "string"},
+        "chain": {"type": "string"},
+        "stageLabel": {
+          "enum": [
+            "draft",
+            "validated",
+            "funding",
+            "published",
+            "curve-trading",
+            "graduation-pending",
+            "migrating",
+            "graduated",
+            "direct-pool-created",
+            "incomplete",
+            "abandoned",
+            "failed",
+            "awaiting-reconciliation"
+          ]
+        },
+        "actualStage": {"$ref": "#/$defs/unknown"},
+        "finality": {"$ref": "#/$defs/unknown"},
+        "tokenId": {
+          "oneOf": [
+            {"$ref": "#/$defs/unknown"},
+            {
+              "type": "object",
+              "properties": {
+                "status": {"const": "observed"},
+                "value": {
+                  "type": "object",
+                  "properties": {"chain": {"type": "string"}, "address": {"type": "string"}},
+                  "required": ["chain", "address"],
+                  "additionalProperties": false
+                },
+                "evidence": {"$ref": "#/$defs/reference"}
+              },
+              "required": ["status", "value", "evidence"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "fixedSupply": {"$ref": "#/$defs/amount"},
+        "supplyBasis": {"const": "requested fixture configuration"},
+        "fundingBalances": {"$ref": "#/$defs/unknown"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/reference"}},
+        "coverage": {"$ref": "#/$defs/unknown"}
+      },
+      "required": [
+        "id",
+        "name",
+        "creatorId",
+        "chain",
+        "stageLabel",
+        "actualStage",
+        "finality",
+        "tokenId",
+        "fixedSupply",
+        "supplyBasis",
+        "fundingBalances",
+        "evidence",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "projectDetail": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "creatorId": {"type": "string"},
+        "chain": {"type": "string"},
+        "stageLabel": {
+          "enum": [
+            "draft",
+            "validated",
+            "funding",
+            "published",
+            "curve-trading",
+            "graduation-pending",
+            "migrating",
+            "graduated",
+            "direct-pool-created",
+            "incomplete",
+            "abandoned",
+            "failed",
+            "awaiting-reconciliation"
+          ]
+        },
+        "actualStage": {"$ref": "#/$defs/unknown"},
+        "finality": {"$ref": "#/$defs/unknown"},
+        "tokenId": {
+          "oneOf": [
+            {"$ref": "#/$defs/unknown"},
+            {
+              "type": "object",
+              "properties": {
+                "status": {"const": "observed"},
+                "value": {
+                  "type": "object",
+                  "properties": {"chain": {"type": "string"}, "address": {"type": "string"}},
+                  "required": ["chain", "address"],
+                  "additionalProperties": false
+                },
+                "evidence": {"$ref": "#/$defs/reference"}
+              },
+              "required": ["status", "value", "evidence"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "fixedSupply": {"$ref": "#/$defs/amount"},
+        "supplyBasis": {"const": "requested fixture configuration"},
+        "fundingBalances": {"$ref": "#/$defs/unknown"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/reference"}},
+        "coverage": {"$ref": "#/$defs/unknown"},
+        "identity": {
+          "type": "object",
+          "properties": {"name": {"type": "string"}, "symbol": {"type": "string"}, "description": {"type": "string"}},
+          "required": ["name", "symbol", "description"],
+          "additionalProperties": false
+        },
+        "templateVersion": {"type": "string"},
+        "warnings": {"$ref": "#/$defs/unknown"},
+        "authority": {
+          "type": "object",
+          "properties": {
+            "creatorMintAuthority": {"const": "none"},
+            "creatorFreezeAuthority": {"const": "none"},
+            "observedMintAuthority": {"$ref": "#/$defs/unknown"},
+            "observedFreezeAuthority": {"$ref": "#/$defs/unknown"}
+          },
+          "required": ["creatorMintAuthority", "creatorFreezeAuthority", "observedMintAuthority", "observedFreezeAuthority"],
+          "additionalProperties": false
+        },
+        "fees": {
+          "type": "object",
+          "properties": {
+            "sheetReference": {"$ref": "#/$defs/unknown"},
+            "description": {"$ref": "#/$defs/unknown"},
+            "referralSource": {"const": "barkServiceContribution"}
+          },
+          "required": ["sheetReference", "description", "referralSource"],
+          "additionalProperties": false
+        },
+        "path": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {"const": "curve"},
+                "quoteReference": {"$ref": "#/$defs/unknown"},
+                "poolId": {"$ref": "#/$defs/unknown"},
+                "lpControl": {"$ref": "#/$defs/unknown"},
+                "curveStateReference": {"$ref": "#/$defs/unknown"},
+                "migrationTime": {"$ref": "#/$defs/unknown"}
+              },
+              "required": ["kind", "quoteReference", "poolId", "lpControl", "curveStateReference", "migrationTime"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {"const": "directPool"},
+                "quoteReference": {"$ref": "#/$defs/unknown"},
+                "poolId": {"$ref": "#/$defs/unknown"},
+                "lpControl": {"$ref": "#/$defs/unknown"}
+              },
+              "required": ["kind", "quoteReference", "poolId", "lpControl"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "beneficiaryInstruction": {"$ref": "#/$defs/unknown"},
+        "claimReceiptReference": {"$ref": "#/$defs/unknown"}
+      },
+      "required": [
+        "id",
+        "name",
+        "creatorId",
+        "chain",
+        "stageLabel",
+        "actualStage",
+        "finality",
+        "tokenId",
+        "fixedSupply",
+        "supplyBasis",
+        "fundingBalances",
+        "evidence",
+        "coverage",
+        "identity",
+        "templateVersion",
+        "warnings",
+        "authority",
+        "fees",
+        "path",
+        "beneficiaryInstruction",
+        "claimReceiptReference"
+      ],
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "examined": {"oneOf": [{"type": "integer", "minimum": 0, "maximum": 9007199254740991}, {"const": null}]},
+        "total": {"oneOf": [{"type": "integer", "minimum": 0, "maximum": 9007199254740991}, {"const": null}]}
+      },
+      "required": ["examined", "total"],
+      "additionalProperties": false
+    },
+    "tokenSubject": {
+      "type": "object",
+      "properties": {"kind": {"const": "token"}, "mint": {"type": "string"}},
+      "required": ["kind", "mint"],
+      "additionalProperties": false
+    },
+    "developerSubject": {
+      "type": "object",
+      "properties": {"kind": {"const": "developer"}, "wallet": {"type": "string"}},
+      "required": ["kind", "wallet"],
+      "additionalProperties": false
+    },
+    "evidenceEntry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "synthetic": {"const": true},
+            "name": {"type": "string"},
+            "source": {"oneOf": [{"type": "string"}, {"const": null}]},
+            "observedAt": {"oneOf": [{"type": "number", "minimum": 0}, {"const": null}]},
+            "method": {"const": "synthetic-fixture"},
+            "coverage": {"$ref": "#/$defs/coverage"},
+            "confidence": {"const": null},
+            "modelCard": {"const": null},
+            "kind": {"const": "fact"},
+            "state": {"const": "observed"},
+            "value": {"type": "string"}
+          },
+          "required": [
+            "synthetic",
+            "name",
+            "source",
+            "observedAt",
+            "method",
+            "coverage",
+            "confidence",
+            "modelCard",
+            "kind",
+            "state",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "synthetic": {"const": true},
+            "name": {"type": "string"},
+            "source": {"oneOf": [{"type": "string"}, {"const": null}]},
+            "observedAt": {"oneOf": [{"type": "number", "minimum": 0}, {"const": null}]},
+            "method": {"const": "synthetic-fixture"},
+            "coverage": {"$ref": "#/$defs/coverage"},
+            "confidence": {"const": null},
+            "modelCard": {"const": null},
+            "kind": {"const": "fact"},
+            "state": {"enum": ["unknown", "unavailable"]},
+            "value": {"const": null}
+          },
+          "required": [
+            "synthetic",
+            "name",
+            "source",
+            "observedAt",
+            "method",
+            "coverage",
+            "confidence",
+            "modelCard",
+            "kind",
+            "state",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "grade": {
+      "type": "object",
+      "properties": {
+        "dataQuality": {
+          "type": "object",
+          "properties": {
+            "observed": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "unknown": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "unavailable": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+          },
+          "required": ["observed", "unknown", "unavailable"],
+          "additionalProperties": false
+        },
+        "method": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+              "method": {"type": "string"},
+              "source": {"oneOf": [{"type": "string"}, {"const": null}]}
+            },
+            "required": ["index", "method", "source"],
+            "additionalProperties": false
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+              "counts": {"$ref": "#/$defs/coverage"},
+              "extent": {"enum": ["complete", "partial", "unknown"]}
+            },
+            "required": ["index", "counts", "extent"],
+            "additionalProperties": false
+          }
+        },
+        "freshness": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+              "observedAt": {"oneOf": [{"type": "number", "minimum": 0}, {"const": null}]},
+              "ageSeconds": {"oneOf": [{"type": "number", "minimum": 0}, {"const": null}]}
+            },
+            "required": ["index", "observedAt", "ageSeconds"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["dataQuality", "method", "coverage", "freshness"],
+      "additionalProperties": false
+    },
+    "tokenBundle": {
+      "type": "object",
+      "properties": {
+        "synthetic": {"const": true},
+        "name": {"type": "string"},
+        "id": {"type": "string"},
+        "asOf": {"type": "number", "minimum": 0},
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/evidenceEntry"}},
+        "grade": {"$ref": "#/$defs/grade"},
+        "subject": {"$ref": "#/$defs/tokenSubject"},
+        "projectId": {"type": "string"}
+      },
+      "required": ["synthetic", "name", "id", "asOf", "entries", "grade", "subject", "projectId"],
+      "additionalProperties": false
+    },
+    "developerBundle": {
+      "type": "object",
+      "properties": {
+        "synthetic": {"const": true},
+        "name": {"type": "string"},
+        "id": {"type": "string"},
+        "asOf": {"type": "number", "minimum": 0},
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/evidenceEntry"}},
+        "grade": {"$ref": "#/$defs/grade"},
+        "subject": {"$ref": "#/$defs/developerSubject"}
+      },
+      "required": ["synthetic", "name", "id", "asOf", "entries", "grade", "subject"],
+      "additionalProperties": false
+    },
+    "ledgerFact": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "synthetic": {"const": true},
+            "name": {"type": "string"},
+            "id": {"type": "string"},
+            "projectId": {"type": "string"},
+            "recordedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"},
+            "evidence": {
+              "oneOf": [
+                {"$ref": "#/$defs/unknown"},
+                {
+                  "type": "object",
+                  "properties": {"status": {"const": "unavailable"}, "reason": {"type": "string"}},
+                  "required": ["status", "reason"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {"status": {"const": "observed"}, "reference": {"$ref": "#/$defs/reference"}},
+                  "required": ["status", "reference"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "asset": {"$ref": "#/$defs/asset"},
+            "amount": {"$ref": "#/$defs/amount"},
+            "idempotencyKey": {"type": "string"},
+            "kind": {"const": "claimReceipt"},
+            "claimRequestId": {"type": "string"},
+            "beneficiaryId": {"type": "string"}
+          },
+          "required": [
+            "synthetic",
+            "id",
+            "projectId",
+            "recordedAt",
+            "evidence",
+            "asset",
+            "amount",
+            "idempotencyKey",
+            "kind",
+            "claimRequestId",
+            "beneficiaryId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "synthetic": {"const": true},
+            "name": {"type": "string"},
+            "id": {"type": "string"},
+            "projectId": {"type": "string"},
+            "recordedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"},
+            "evidence": {
+              "oneOf": [
+                {"$ref": "#/$defs/unknown"},
+                {
+                  "type": "object",
+                  "properties": {"status": {"const": "unavailable"}, "reason": {"type": "string"}},
+                  "required": ["status", "reason"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {"status": {"const": "observed"}, "reference": {"$ref": "#/$defs/reference"}},
+                  "required": ["status", "reference"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "asset": {"$ref": "#/$defs/asset"},
+            "amount": {"$ref": "#/$defs/amount"},
+            "idempotencyKey": {"type": "string"},
+            "kind": {"const": "journalEntry"},
+            "debitAccount": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "fundClass": {"enum": ["user-funds", "restricted-programme-funds", "beneficiary-liabilities", "bark-operating-money"]}
+              },
+              "required": ["id", "fundClass"],
+              "additionalProperties": false
+            },
+            "creditAccount": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "fundClass": {"enum": ["user-funds", "restricted-programme-funds", "beneficiary-liabilities", "bark-operating-money"]}
+              },
+              "required": ["id", "fundClass"],
+              "additionalProperties": false
+            },
+            "beneficiary": {
+              "type": "object",
+              "properties": {"status": {"const": "observed"}, "value": {"type": "string"}, "evidence": {"$ref": "#/$defs/reference"}},
+              "required": ["status", "value", "evidence"],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "synthetic",
+            "id",
+            "projectId",
+            "recordedAt",
+            "evidence",
+            "asset",
+            "amount",
+            "idempotencyKey",
+            "kind",
+            "debitAccount",
+            "creditAccount",
+            "beneficiary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "supportLink": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "receipt",
+            "quote",
+            "consent",
+            "reconciliation",
+            "claim",
+            "moderation",
+            "appeal",
+            "project",
+            "account",
+            "evidence"
+          ]
+        },
+        "id": {"type": "string"}
+      },
+      "required": ["kind", "id"],
+      "additionalProperties": false
+    },
+    "supportEntry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "synthetic": {"const": true},
+            "name": {"type": "string"},
+            "id": {"type": "string"},
+            "caseId": {"type": "string"},
+            "actorId": {"type": "string"},
+            "role": {"enum": ["requester", "support-agent", "reviewer", "system"]},
+            "at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"},
+            "type": {"const": "opened"},
+            "category": {"enum": ["trading", "launch", "claims", "moderation", "account"]},
+            "subjectId": {"type": "string"},
+            "summary": {"type": "string"},
+            "financialImpact": {"enum": ["unknown", "money-related", "not-money-related"]},
+            "references": {"type": "array", "items": {"$ref": "#/$defs/supportLink"}}
+          },
+          "required": [
+            "synthetic",
+            "name",
+            "id",
+            "caseId",
+            "actorId",
+            "role",
+            "at",
+            "type",
+            "category",
+            "subjectId",
+            "summary",
+            "financialImpact",
+            "references"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "synthetic": {"const": true},
+            "name": {"type": "string"},
+            "id": {"type": "string"},
+            "caseId": {"type": "string"},
+            "actorId": {"type": "string"},
+            "role": {"enum": ["requester", "support-agent", "reviewer", "system"]},
+            "at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"},
+            "type": {"const": "note"},
+            "text": {"type": "string"}
+          },
+          "required": ["synthetic", "name", "id", "caseId", "actorId", "role", "at", "type", "text"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "supportCase": {
+      "type": "object",
+      "properties": {
+        "synthetic": {"const": true},
+        "name": {"type": "string"},
+        "id": {"type": "string"},
+        "category": {"enum": ["trading", "launch", "claims", "moderation", "account"]},
+        "subjectId": {"type": "string"},
+        "summary": {"type": "string"},
+        "openedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"},
+        "updatedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"},
+        "financialImpact": {"enum": ["unknown", "money-related", "not-money-related"]},
+        "references": {"type": "array", "items": {"$ref": "#/$defs/supportLink"}},
+        "reconciliations": {"type": "array", "items": {}, "maxItems": 0},
+        "corrections": {"type": "array", "items": {}, "maxItems": 0},
+        "compensations": {"type": "array", "items": {}, "maxItems": 0},
+        "paymentInstructions": {"type": "array", "items": {}, "maxItems": 0},
+        "flags": {"type": "array", "items": {}, "maxItems": 0},
+        "intendedNotifications": {"type": "array", "items": {}, "maxItems": 0},
+        "version": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "status": {"const": "open"},
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/supportEntry"}}
+      },
+      "required": [
+        "synthetic",
+        "name",
+        "id",
+        "category",
+        "subjectId",
+        "summary",
+        "openedAt",
+        "updatedAt",
+        "financialImpact",
+        "references",
+        "reconciliations",
+        "corrections",
+        "compensations",
+        "paymentInstructions",
+        "flags",
+        "intendedNotifications",
+        "version",
+        "status",
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "harnessConfig": {
+      "type": "object",
+      "properties": {
+        "synthetic": {"const": true},
+        "name": {"type": "string"},
+        "seed": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "planning": {
+          "type": "object",
+          "properties": {
+            "status": {"const": "PREFERRED planning values, not final"},
+            "maxSupply": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "saleInventory": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "teamTokens": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "netPoolTokens": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "netQuoteEquivalent": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "serviceBps": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "creatorBps": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "restrictedSupportBps": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "poolBps": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "graduatedPoolFeeNote": {"type": "string"},
+            "openingPrice": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"},
+            "terminalPrice": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"}
+          },
+          "required": [
+            "status",
+            "maxSupply",
+            "saleInventory",
+            "teamTokens",
+            "netPoolTokens",
+            "netQuoteEquivalent",
+            "serviceBps",
+            "creatorBps",
+            "restrictedSupportBps",
+            "poolBps",
+            "graduatedPoolFeeNote",
+            "openingPrice",
+            "terminalPrice"
+          ],
+          "additionalProperties": false
+        },
+        "undecided": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "object",
+              "properties": {"status": {"const": "unknown"}, "todo": {"const": "TODO(Q01)"}},
+              "required": ["status", "todo"],
+              "additionalProperties": false
+            },
+            "quoteAsset": {
+              "type": "object",
+              "properties": {"status": {"const": "unknown"}, "todo": {"const": "TODO(Q01)"}},
+              "required": ["status", "todo"],
+              "additionalProperties": false
+            },
+            "quoteDecimals": {
+              "type": "object",
+              "properties": {"status": {"const": "unknown"}, "todo": {"const": "TODO(Q01)"}},
+              "required": ["status", "todo"],
+              "additionalProperties": false
+            },
+            "antiSnipePolicy": {
+              "type": "object",
+              "properties": {"status": {"const": "unknown"}, "todo": {"const": "TODO(Q04)"}},
+              "required": ["status", "todo"],
+              "additionalProperties": false
+            },
+            "feeSheet": {
+              "type": "object",
+              "properties": {"status": {"const": "unknown"}, "todo": {"const": "TODO(Q03)"}},
+              "required": ["status", "todo"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["provider", "quoteAsset", "quoteDecimals", "antiSnipePolicy", "feeSheet"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["synthetic", "name", "seed", "planning", "undecided"],
+      "additionalProperties": false
+    },
+    "frontierStep": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "frontier"},
+        "action": {"type": "string"},
+        "expected": {"type": "string"},
+        "reason": {"type": "string"}
+      },
+      "required": ["kind", "action", "expected", "reason"],
+      "additionalProperties": false
+    },
+    "scenarioResult": {
+      "type": "object",
+      "properties": {
+        "synthetic": {"const": true},
+        "id": {"type": "string"},
+        "status": {"enum": ["passed", "not-covered"]},
+        "assertions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {"type": "string"},
+              "observed": {
+                "type": "object",
+                "minProperties": 1,
+                "description": "Action-specific synthetic assertion fields; not a financial observation."
+              }
+            },
+            "required": ["action", "observed"],
+            "additionalProperties": false
+          }
+        },
+        "notCovered": {"type": "array", "items": {"$ref": "#/$defs/frontierStep"}}
+      },
+      "required": ["synthetic", "id", "status", "assertions", "notCovered"],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"status": {"const": "passed"}, "notCovered": {"type": "array", "maxItems": 0}}
+        },
+        {
+          "type": "object",
+          "properties": {"status": {"const": "not-covered"}, "notCovered": {"type": "array", "minItems": 1}}
+        }
+      ]
+    },
+    "frontierRow": {
+      "type": "object",
+      "properties": {
+        "site": {"type": "string"},
+        "item": {"type": "string", "pattern": "^F(?:[1-9]|1[0-7])$"},
+        "title": {"type": "string"},
+        "questions": {"type": "string"},
+        "design": {"type": "string"}
+      },
+      "required": ["site", "item", "title", "questions", "design"],
+      "additionalProperties": false
+    }
+  }
+}

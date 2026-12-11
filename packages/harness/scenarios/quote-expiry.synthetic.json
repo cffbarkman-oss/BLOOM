@@ -1,0 +1,30 @@
+{
+  "synthetic": true,
+  "id": "quote-expiry",
+  "name": "SYNTHETIC Quote expires before consent",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "quote-disclosure",
+      "expected": {
+        "complete": true,
+        "incompleteRejected": true,
+        "feeSheetUnknown": true
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "expired-quote",
+      "expected": {
+        "syntheticQuote": true,
+        "clockPastScriptedExpiry": true
+      }
+    },
+    {
+      "kind": "frontier",
+      "action": "expiry-consent",
+      "expected": "Reject expired quote for the specific expiry reason before granting consent",
+      "reason": "TODO(frontier: F3): consent validation always denies and consumption throws; no expiry policy"
+    }
+  ]
+}

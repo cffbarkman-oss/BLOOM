@@ -1,0 +1,34 @@
+{
+  "name": "@bark/frontier-migration",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "description": "Provider-neutral synthetic migration coordination and fenced recovery.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./destination": {
+      "types": "./dist/src/destination.d.ts",
+      "default": "./dist/src/destination.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/projection": "0.1.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@bark/frontier-curve": "0.1.0",
+    "@bark/frontier-liquidity": "0.1.0",
+    "@bark/frontier-localnet": "0.1.0",
+    "@bark/solana": "0.1.0",
+    "@bark/txbuilder": "0.1.0"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "records": [
+    ["0000000000000000000000000000000000000011", "astra-A01(example): resumed successfully", "astra-A01", "G6", "pass"],
+    ["0000000000000000000000000000000000000012", "astra-A02(example): fixture work only", "astra-A02", "G7 + G8 external", "pass-with-limitations"],
+    ["0000000000000000000000000000000000000013", "astra-A03(example): STOP-RECORDED missing offline document", "astra-A03", "G7", ""],
+    ["0000000000000000000000000000000000000014", "astra-A04(example): prerequisites absent", "astra-A04", "G9", "blocked"],
+    ["0000000000000000000000000000000000000015", "astra-A05(example): owner decisions absent", "astra-A05", "G10", "decision-needed"],
+    ["0000000000000000000000000000000000000016", "wave3-81(example): unrelated implementation", "wave3-81", "", ""],
+    ["0000000000000000000000000000000000000017", "astra-A01(example): prior stop", "astra-A01", "G6", "stop"]
+  ],
+  "handoffs": [
+    {
+      "file": "astra-A01-example.md",
+      "text": "# Synthetic handoff A01\n\n**Disposition: PASS — offline checks now complete.**\n"
+    },
+    {
+      "file": "astra-A02-example.md",
+      "text": "# Synthetic handoff A02\n\nDisposition: pass-with-limitations — offline evidence only.\n"
+    },
+    {
+      "file": "astra-A03-example.md",
+      "text": "# Synthetic handoff A03\n\n**Disposition: STOP — required offline document absent.**\n\nblocked: offline artifact unavailable\n"
+    },
+    {
+      "file": "astra-A04-example.md",
+      "text": "# Synthetic handoff A04\n\nDisposition: blocked — synthetic prerequisites absent.\n\n- blocked: Q03 prerequisite unavailable\n- blocked: Q03 second prerequisite | still pending\n"
+    },
+    {
+      "file": "astra-A05-example.md",
+      "text": "# Synthetic handoff A05\n\nDisposition: decision-needed — explicit owner choices.\n\n- decision-needed: Q03 choose test label\n- decision-needed: Q17 choose test scope\n"
+    }
+  ],
+  "assumptions": "# Frontier assumption register\n\n| ID | Replacement decision | Profiles | Assumed value or scope | Source | Restriction |\n| --- | --- | --- | --- | --- | --- |\n| ASSUME-Q03-SYNTHETIC-LABEL | Q03 | test | Placeholder label | Synthetic fixture | Test only |\n| ASSUME-Q17-UNUSED | Q17 | test | Unused | Synthetic fixture | Test only |\n\n| Prompt | Invoked assumptions | Disposition |\n| --- | --- | --- |\n| [A02](../handoff/astra-A02-example.md) | ASSUME-Q03-SYNTHETIC-LABEL | Offline only. |\n| [A05](../handoff/astra-A05-example.md) | None | Owner decision pending. |\n"
+}

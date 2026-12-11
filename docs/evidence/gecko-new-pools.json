@@ -1,0 +1,165 @@
+{
+  "source": "GeckoTerminal new_pools page 1, 2026-11-23",
+  "pools": [
+    {
+      "pool": "DpSo9UhQ4iJDbNeyjkddHxTrP2xuXb6eFtg9dUhdG8SN",
+      "name": "speedrun / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "1692.8924",
+      "createdAt": "2026-11-23T15:36:43Z",
+      "baseMint": "CQJPW6wiskRsx4SB6cHWLss7ZPPKuVppKk5NYaZ1pump"
+    },
+    {
+      "pool": "5XmRURBnZ5Kn8aD5KmftpbkyMAwT4ZLGt4c4b3uQUmsq",
+      "name": "CULTURE / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "2360.9095",
+      "createdAt": "2026-11-23T15:36:42Z",
+      "baseMint": "9qLhtYZf1YeZLpqdAjuSPMJvezpnQU2NJUahh2shpump"
+    },
+    {
+      "pool": "C1wTsir3PvEK6e4jMLRxU3rPAV2HpJzZjfo74DK4V1iu",
+      "name": "sexcoin / SOL",
+      "dex": "meteora-damm-v2",
+      "reserveUsd": "0.0076",
+      "createdAt": "2026-11-23T15:36:38Z",
+      "baseMint": "ES5AwwNQep7aXG9VxwKgSVxTMvrqWESCaJB9Ngz6baPL"
+    },
+    {
+      "pool": "22FqXirUCtcKXDJY6S1inyXxa7F3SgW98CuTsjaGUHYV",
+      "name": "sexcoin / SOL",
+      "dex": "meteora-dbc",
+      "reserveUsd": "0.0",
+      "createdAt": "2026-11-23T15:36:38Z",
+      "baseMint": "ES5AwwNQep7aXG9VxwKgSVxTMvrqWESCaJB9Ngz6baPL"
+    },
+    {
+      "pool": "7gCa5VRc3E42ksSFhi6Kf3xtXVPu3RX9HGMeHQcDbkw7",
+      "name": "SC / AAPLx",
+      "dex": "stonkfun",
+      "reserveUsd": "2154.71944463776",
+      "createdAt": "2026-11-23T15:36:34Z",
+      "baseMint": "4LHnMx3ZDpvaJSBd5P4rggNtUJFWkUen5B92MtZaVFgU"
+    },
+    {
+      "pool": "FSxxGt3NnhUV6GDAtJdYf827pEmGSrT8522DNgDvmfRz",
+      "name": "PUSSY / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "1811.34857299212",
+      "createdAt": "2026-11-23T15:36:34Z",
+      "baseMint": "7pmCMqaE7vTrVT7aM5rEQsD3CUuRvN9gJSDg36Ekpump"
+    },
+    {
+      "pool": "2x2sMvTRTukjnUc1SGPyKDi6ygQfemkgbdLtDZ1554pG",
+      "name": "SHIFT / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "1686.36266762809",
+      "createdAt": "2026-11-23T15:36:33Z",
+      "baseMint": "9WehDreFYaDwS98cvgntQHFZXxRuJp6CtCfDdTbERBSQ"
+    },
+    {
+      "pool": "DsuLa4rT32moKnfAw87kUEoWiqffGRycnxNmUG2Ktji1",
+      "name": "lovecoin / sexcoin",
+      "dex": "pump-fun",
+      "reserveUsd": "1499.98",
+      "createdAt": "2026-11-23T15:36:33Z",
+      "baseMint": "8R123ACTQ3vBSwuAqdXuEhoPmUNXybodu85H2bJwpump"
+    },
+    {
+      "pool": "EazvJ8fEw2k2KezGVDWDoa7rAdvedH5xLtEZLwvfouPc",
+      "name": "SHIFT / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "2874.5093",
+      "createdAt": "2026-11-23T15:36:32Z",
+      "baseMint": "BmXZ82xhi5d7bj5gbsSYkqeiJ1DQsXjU44qSR9B5pump"
+    },
+    {
+      "pool": "2hF8Gh8cejTcgwWDByTvFPo13Qzvw3esJQmn3S5eg6Yr",
+      "name": "sex / NVDAx",
+      "dex": "pump-fun",
+      "reserveUsd": "3004.2644",
+      "createdAt": "2026-11-23T15:36:30Z",
+      "baseMint": "4sqw8avK4BZdmHjVLJ321nDrGEK1iZtpmZHVTT8A8DeJ"
+    },
+    {
+      "pool": "CV6paxuQvk7vgdj6xBXyK491UsSEJt9vcgb5bD5EvMc4",
+      "name": "NINO / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "1689.9678",
+      "createdAt": "2026-11-23T15:36:30Z",
+      "baseMint": "E4zT6X8z6FUJqnzQSJhCinmL27rFnCkBgL23sdpKpump"
+    },
+    {
+      "pool": "Eb6k8vfcofoq4G1zodStQ6kuzy8z1mwQK2GS4EazoHSL",
+      "name": "$TURB / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "552.9055",
+      "createdAt": "2026-11-23T15:36:29Z",
+      "baseMint": "8FZi6mmEs4U6HNEiPHwbNcbnxP1LDWKJrx3fq5Nbpump"
+    },
+    {
+      "pool": "AF2uufBk3PBKLwhhLxQPgaAhFaoU3CmdoPyedz6sMcgi",
+      "name": "CINO / NVDAx",
+      "dex": "pump-fun",
+      "reserveUsd": "2514.6864",
+      "createdAt": "2026-11-23T15:36:29Z",
+      "baseMint": "3ZmaLGXZTaYT4nSVoVFvAGpzf1bhjaNyyZt2fG3vBf4H"
+    },
+    {
+      "pool": "6FMJfkziN9noSdH7HM194QnTTccq12HsCoYD3QRxanMS",
+      "name": "BOXERS / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "1593.5254",
+      "createdAt": "2026-11-23T15:36:28Z",
+      "baseMint": "EU5YEWiMESDhTDgw5mRmQvRnS4M4dFL9DwU5S9tpump"
+    },
+    {
+      "pool": "4NBJGseR37LqFv5oZYUHaEjEGcaqfP573bWoceD7hZN4",
+      "name": "BTC NI / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "3238.6219",
+      "createdAt": "2026-11-23T15:36:26Z",
+      "baseMint": "Ao7We2nErZdLEUZ8hqykcsvgKBWoyf6ZPgmNF4qupump"
+    },
+    {
+      "pool": "EzezyguuL4yLgkNqtRe8CJ86dQRb2qhNggQ1gnbbdPhf",
+      "name": "JACKET / SOL",
+      "dex": "meteora-dbc",
+      "reserveUsd": "113883.0902",
+      "createdAt": "2026-11-23T15:36:24Z",
+      "baseMint": "67W2Fxong8tDoBShrs9Ta96XJAhMAQ8R3ydZJev8a1Nf"
+    },
+    {
+      "pool": "PKUWu6TLWyYgmeVN4j3HgUf9mGz34XepEZMwqo6CGZz",
+      "name": "doge / USDC",
+      "dex": "pump-fun",
+      "reserveUsd": "3178.9124",
+      "createdAt": "2026-11-23T15:36:21Z",
+      "baseMint": "A924RBS6re9W5rsH74HyBkKfVGNQAdWhkgtxyfG4pump"
+    },
+    {
+      "pool": "FJ6VaiH8WC9R8qkjdf6RJnbsBbXdLBupLjxHn7xzJcfp",
+      "name": "SCRVAN / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "804.3704",
+      "createdAt": "2026-11-23T15:36:21Z",
+      "baseMint": "8bCJX7Vcutr9nowK9F69AA7J1oCSy7umbbgJfXnRpump"
+    },
+    {
+      "pool": "4X7u7QQegtDBEQP32KUgpvnov2MptXbNBtnXyrYNYPm3",
+      "name": "PUSSY / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "4190.0639",
+      "createdAt": "2026-11-23T15:36:20Z",
+      "baseMint": "3SA5uWiWkfx8LSDPTtRsQht1i5diCnnAhJxr4n9Bpump"
+    },
+    {
+      "pool": "CZgAnh6HK2JaiGBvK2LSBnkfgaQtLjiVwRWAnz7LHUpV",
+      "name": "MEMOCHRAT / SOL",
+      "dex": "pump-fun",
+      "reserveUsd": "855.0604",
+      "createdAt": "2026-11-23T15:36:20Z",
+      "baseMint": "B8sRRLqKgTesLmnqF1QPo5p7nQUzxUj7PQbEF5Zjpump"
+    }
+  ]
+}

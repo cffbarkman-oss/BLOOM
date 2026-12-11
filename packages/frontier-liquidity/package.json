@@ -1,0 +1,27 @@
+{
+  "name": "@bark/frontier-liquidity",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "description": "Synthetic fee-only controller custody and prefix verification.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0",
+    "@bark/solana": "0.1.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@bark/txbuilder": "0.1.0",
+    "@bark/frontier-localnet": "0.1.0"
+  }
+}

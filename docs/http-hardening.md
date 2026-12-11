@@ -1,0 +1,188 @@
+# HTTP server hardening
+
+Wave 4 S116 hardens the Node HTTP boundary in
+[`@bark/server`](../packages/server/src/server.ts). These are defensive,
+local/synthetic-tested transport controls, not release or production security
+qualification. They do not alter the authorization, principal binding,
+idempotency, compliance or frontier-owner decisions of any route. A permitted
+method or CORS grant is not permission to execute an operation.
+
+## Response policy
+
+The common response writer attaches the following headers to all HTTP
+responses, including refusals and JSON errors. Parser-level errors receive
+the same security policy when an independent response can be written safely.
+
+| Header | Policy |
+| --- | --- |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `no-referrer` |
+| `Cross-Origin-Resource-Policy` | `same-origin` |
+| `Permissions-Policy` | Disallow accelerometer, camera, display capture, geolocation, gyroscope, magnetometer, microphone, payment and USB |
+| `X-Frame-Options` | `DENY` |
+| `Content-Security-Policy` | Default deny; explicitly disable scripts, objects, forms, base URLs and framing; permit only the exact legacy stylesheet by SHA-256 hash |
+| `Strict-Transport-Security` | `max-age=31536000`, only with explicit `httpSecurity.tlsTerminated: true` |
+| `Vary` | `Origin`; OPTIONS also varies on the two CORS request headers |
+
+The legacy token-page HTML contains static chart markup and one literal
+stylesheet. Its CSP permits the existing stylesheet's exact bytes, without
+`unsafe-inline` or `unsafe-eval`; the SVG renderer uses presentation
+attributes rather than script or external style resources. No UI change is
+needed. Text escaping covers both quotes, ampersands, angle brackets and
+the text representation of interpolated venue counts and spread endpoints.
+The static chart validation remains in force. The CSP hash regression
+checks the actual rendered document; a future deliberate change of the
+stylesheet must also change the pinned hash and preserve the default-deny
+policy.
+
+HSTS is a trusted **host configuration**, not an inference from a request.
+The server itself is HTTP; a host should enable it only when external
+requests are consistently served via trusted TLS termination. Do not enable
+it on plain HTTP local development, and do not infer it from
+`X-Forwarded-Proto`, `Host` or other caller-supplied headers. The policy
+does not assert authority over all subdomains or opt into browser preload.
+
+## Browser origins and methods
+
+Configure the server with `ServerOptions.httpSecurity`:
+
+- `tlsTerminated?: boolean` (default false).
+- `cors?: { allowedOrigins: readonly string[]; credentials?: boolean }`.
+  Absent configuration or an empty list denies all cross-origin grants.
+  Origins must be exact canonical HTTP(S) origins, including scheme and
+  non-default port where applicable. Wildcards, patterns, null/opaque origins,
+  paths, trailing slashes and query/fragment components are refused during
+  configuration. Credentials default to off and can be enabled only with
+  explicit origins; there is no wildcard mode.
+- The policy is captured at server construction. A later mutation of the
+  supplied configuration object does not widen it.
+
+A single matching `Origin` receives `Access-Control-Allow-Origin` equal
+to that origin and, if opted in, `Access-Control-Allow-Credentials: true`.
+Only explicit operational response headers (request ID, quota and retry
+headers, authentication challenge and bounded-history metadata) are
+exposed to the browser. Absent, unknown and ambiguous repeated origins
+receive no CORS allow headers. No origin is automatically trusted because
+it is local, same-site or passed by a proxy. The lack of CORS grants is
+a browser read restriction; CORS is **not** server-side authentication,
+authorization, CSRF protection or a general request firewall.
+
+The canonical `@bark/api` route table supplies the allow-list. Only
+declared GET and POST methods dispatch, using static-path precedence over
+less-specific parameter routes and existing parameter validation. A wrong
+method for a known path returns 405 with its declared methods in `Allow`;
+an unknown path returns 404. HEAD is not implicitly enabled. The server
+provides no tunnel or protocol-upgrade handler; connection-level refusals
+need not produce an HTTP response.
+
+OPTIONS does not dispatch application handlers. A CORS preflight is
+admitted only for an exact configured origin, a valid concrete path,
+a matching requested method, no framed body, and a list containing only
+supported request-header names: `Authorization`, `Content-Type`,
+`Idempotency-Key` (case-insensitive). A successful preflight returns a
+bodyless 204 with the requested method and allowed header names, and
+`Cache-Control: no-store`. Unknown paths, unmatched methods and refused
+preflights return 404, 405 or 403 respectively, subject to transport and quota
+admission. No denied preflight emits a method/header grant. A successful
+preflight does not establish identity or guarantee that the actual request
+will pass authentication, route policy or owner gates.
+
+## Transport limits
+
+Host options `ServerOptions.httpLimits` may tighten these defaults;
+limits are positive safe integers and cannot be increased or disabled.
+The header timeout cannot exceed the request timeout.
+
+| Limit option | Default | Enforcement |
+| --- | ---: | --- |
+| `bodyBytes` | 65,536 bytes (64 KiB) | Declared and streamed body bounds |
+| `headerBytes` | 16,384 bytes (16 KiB) | Node parser header-size ceiling |
+| `headersTimeoutMs` | 10,000 ms | Total incoming header deadline |
+| `requestTimeoutMs` | 30,000 ms | Node total incoming request timeout; separate response deadline from dispatch admission |
+| `idleTimeoutMs` | 10,000 ms | Socket inactivity timeout |
+| `keepAliveTimeoutMs` | 5,000 ms | Idle time between requests on a reused connection |
+
+The parser timeout scan checks at `min(1000, headersTimeoutMs,
+requestTimeoutMs)` milliseconds. Header and request deadlines bound total
+input time independently of incremental socket activity. The strict parser
+is retained; the finite byte limit bounds headers without relying on a
+silently truncating header-count cutoff.
+
+After quota admission, an excessive declared Content-Length returns a 413
+before dispatch. The shared bounded JSON body reader also measures received
+bytes; a stream crossing the cap is rejected with 413, and the connection
+is closed instead of draining unbounded input. The legacy bodyless routes
+refuse framed request bodies. Early responses to an incomplete framed body
+close that connection; ordinary bodyless reads retain keep-alive. Unsupported Expect headers return 417; Node's
+automatic interim 100 response is disabled.
+
+A request that times out can receive 408 when the server can safely write
+a response; otherwise the socket closes. An absolute response deadline
+limits the asynchronous HTTP exchange independently of data progress and of
+the injected quota clock. A timed-out/closed exchange does not receive a
+second reply if an asynchronous operation returns later. An expired body
+read cannot subsequently dispatch a handler operation. These timers depend
+on the event loop and timeout scan, and a response deadline is **not**
+cancellation of an injected port or proof that an operation did not happen.
+
+## Quotas, errors and deployment boundary
+
+S116 reuses the [wave-3 rate-limit service](rate-limits.md): the
+process-wide 6,000-per-minute safety ceiling, the 120-per-minute unmatched
+budget for wrong methods, unknown routes, preflights and early declared
+body/expectation rejections, and existing caller/route quotas. Admitted
+specialized adapters retain their existing verified-credential, principal
+and anonymous quota selection. A transport refusal is not a new quota
+namespace. Standard 429 responses retain the quota and Retry-After headers.
+Failures at the HTTP parser before a trustworthy request exists cannot be
+attributed to a route or principal and do not enter application quota
+dispatch.
+
+Unexpected sync or async application failures have a fixed `internal`
+error with a request-correlated public envelope rather than a stack trace,
+path or exception text. Transport denials use public `bad_request`
+envelopes at the appropriate HTTP status (including 413, 417, 405 and 408).
+Parser failures receive a generic 400, 431 for oversized headers or 408
+for a parsed timeout, with common security headers and connection closure
+when safe to send; otherwise the socket is destroyed. No raw parser bytes
+or exception data are reflected in these envelopes. Existing typed domain
+errors and missing/frontier denials retain their public contract.
+
+S123 localizes server-generated public error messages using the
+[@bark/i18n catalogues](../packages/i18n/README.md). A host may provide
+`localePreference(req)` on `ServerOptions`, a synchronous lookup of the
+already verified user's preference. It must not trust an asserted identity
+or add an authorization grant. If no supported preference is available,
+the weighted `Accept-Language` header is used, then English. The locale
+is scoped to the request, including asynchronous adapter work. Error
+responses carry `Content-Language`, append `Accept-Language` to `Vary` and
+remain non-cacheable. Parser-level errors have no trusted request and use
+English. Public error codes, request-correlation contracts, statuses and
+denials are not translated. Stored idempotent errors use canonical
+English; only known public messages are rendered for the current request.
+Swedish text is a machine draft, awaiting editorial review.
+
+The example `scripts/serve.mjs` is a localhost development assembly;
+defaults are deny CORS, no HSTS, and the finite transport bounds. A host
+composing `createServer` can set the above options explicitly in its
+trusted configuration. Reverse proxies must preserve these controls,
+enforce comparable or tighter limits on their own request stream, preserve
+`Vary` when caching, provide their own safe errors for requests refused
+before reaching Bark, and not insert wildcard or conflicting CORS headers
+or strip CSP. Connection/concurrency capacity across processes, fleet quota
+coordination, TLS operation, end-to-end timeout behavior and resource
+sizing require separate deployment evidence. No production readiness is
+inferred from these tests.
+
+## Verification
+
+Offline unit and loopback HTTP tests in `packages/server/test/` cover the
+header policy, CSP, configuration validation, CORS, canonical method
+resolution, body/header/time bounds, error envelopes and quota interactions.
+The renderer's text-escaping regressions are in
+`packages/tokenpage/test/html-hardening.synthetic.test.ts`. All are included
+in the normal compiled `npm test` suite and use synthetic fixtures; none
+is qualification evidence for a live service. Existing API and route
+contract tests remain part of the check. See
+[S116 handoff](handoff/wave4-116-server-security-hardening.md) for the exact
+tests and verification disposition.

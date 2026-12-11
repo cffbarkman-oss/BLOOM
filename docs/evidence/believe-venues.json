@@ -1,0 +1,41 @@
+{
+  "source": "GeckoTerminal token and pools endpoints, 2026-11-23",
+  "pools": [
+    {
+      "mint": "H1aoUqmp2vJu5o8w3o8LjrN6jKyWErS69PtYxGhfoXxf",
+      "symbol": "YAPPER",
+      "pool": "YAPPER / SOL",
+      "dex": "meteora-damm-v2",
+      "reserveUsd": 0.6313,
+      "volume24hUsd": 0.001741383242,
+      "createdAt": "2025-06-18T00:35:22Z"
+    },
+    {
+      "mint": "H1aoUqmp2vJu5o8w3o8LjrN6jKyWErS69PtYxGhfoXxf",
+      "symbol": "YAPPER",
+      "pool": "YAPPER / SOL",
+      "dex": "meteora",
+      "reserveUsd": 13735.2374,
+      "volume24hUsd": 0,
+      "createdAt": "2025-05-14T22:19:10Z"
+    },
+    {
+      "mint": "H1aoUqmp2vJu5o8w3o8LjrN6jKyWErS69PtYxGhfoXxf",
+      "symbol": "YAPPER",
+      "pool": "BOBAOPPA / YAPPER",
+      "dex": "meteora",
+      "reserveUsd": 15356.2715,
+      "volume24hUsd": 0,
+      "createdAt": "2025-05-15T01:02:29Z"
+    },
+    {
+      "mint": "2twY88tGFchfPXpEMwJh7iLzYtUWx53EJLvQ2XanrBLV",
+      "symbol": "TT",
+      "pool": "TT / SOL",
+      "dex": "meteora-dbc",
+      "reserveUsd": 37048.8458,
+      "volume24hUsd": 0,
+      "createdAt": "2025-08-18T05:16:40Z"
+    }
+  ]
+}

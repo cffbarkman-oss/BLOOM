@@ -1,0 +1,327 @@
+#!/usr/bin/env node
+import { SolanaRpc } from "@bark/solana";
+import { JupiterSwapV2Venue } from "@bark/venues";
+import { renderOrder } from "./providers.js";
+import { fail, type Args } from "./commands/shared.js";
+import { commandResolve } from "./commands/resolve.js";
+import { commandPage } from "./commands/page.js";
+import { commandSentiment } from "./commands/sentiment.js";
+import { commandPnlcard } from "./commands/pnlcard.js";
+import { commandLeaderboard } from "./commands/leaderboard.js";
+import { commandLiqalert } from "./commands/liqalert.js";
+import { commandBelieve } from "./commands/believe.js";
+import { commandAlerts } from "./commands/alerts.js";
+import { commandLabel } from "./commands/label.js";
+import { commandLag } from "./commands/lag.js";
+import { commandBasis } from "./commands/basis.js";
+import { commandCapture } from "./commands/capture.js";
+import { commandCurve } from "./commands/curve.js";
+import { commandPrices } from "./commands/prices.js";
+import { commandLaunchlab } from "./commands/launchlab.js";
+import { commandMoonshot } from "./commands/moonshot.js";
+import { commandOrigin } from "./commands/origin.js";
+import { commandDemo } from "./commands/demo.js";
+import { commandHolders } from "./commands/holders.js";
+import { commandRisk } from "./commands/risk.js";
+import { commandPool } from "./commands/pool.js";
+import { commandWatch } from "./commands/watch.js";
+
+const USAGE = [
+  "bark-recon - inspect pump.fun activity on Solana",
+  "",
+  "Usage:",
+  "  bark-recon capture <signature> [--rpc <url>] [--json]",
+  "  bark-recon curve <mint-or-curve-address> [--rpc <url>] [--account <file>] [--json]",
+  "  bark-recon holders <mint> [--rpc <url>] [--full] [--fixture <file>] [--json]",
+  "  bark-recon prices SOL/USDC   four on-chain venue prices with the spread",
+  "  bark-recon launchlab <pool> [--fixture <file>] [--json]   graduation progress",
+  "  bark-recon moonshot <curve> [--fixture <file>] [--json]   curve supply and sold share",
+  "  bark-recon origin <address> [--pages 3] [--json]   oldest reachable programs",
+  "  bark-recon demo [--mint <mint>] [--wallet <address>] [--server URL] [--out file]   thin demo page",
+  "  bark-recon pool <pool-address> [--rpc <url>] [--json]",
+  "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
+  "  bark-recon risk <mint> [--json]",
+  "  bark-recon watch [--seconds 30] [--json]",
+  "  bark-recon basis <pair> [--chain] [--watch 60] [--out <path>]  e.g. SOL/USDC",
+  "  bark-recon basis --summary <file.jsonl>        summarise a recorded series",
+  "  bark-recon lag [--server http://127.0.0.1:8080] [--watch 60] [--out lag.jsonl]",
+  "  bark-recon lag --summary <file.jsonl>",
+  "  bark-recon label add <mint> --verdict rug|survivor|unclear --notes <text> [--file labels.jsonl]",
+  "  bark-recon label status [--file labels.jsonl] [--target 200]",
+  "  bark-recon label export --store events.jsonl --labels labels.jsonl [--out dataset.jsonl]",
+  "  bark-recon label audit --dataset dataset.jsonl",
+  "  bark-recon label cost [--file labels.jsonl] [--target 200]",
+  "  bark-recon alerts --rules rules.json --store events.jsonl [--json]   dry run, no delivery",
+  "  bark-recon alerts from <mint> [--rpc URL | --holders h.json] [--labels l.json] [--out rules.json]",
+  "  bark-recon page <mint> [--store events.jsonl] [--launch l.json] [--risks r.json] [--holders h.json] [--venues-file pairs.json] [--out chart.svg] [--html page.html]",
+  "  bark-recon believe <record.json> [--out page.html] [--json]   coin page from an observed record",
+  "  bark-recon liqalert <mint> [--state f] [--fixture pairs.json] [--min-drop-bps 3000] [--recover-baseline] [--json]",
+  "  bark-recon leaderboard <fills.jsonl> [--top 10] [--json]   wallets ranked by realized PnL",
+  "  bark-recon sentiment <posts.jsonl> [--min-followers 0] [--since 0] [--json]",
+  "  bark-recon pnlcard <fills.jsonl> --wallet <w> [--out card.svg]   PnL card from fills",
+  "  bark-recon resolve <symbol> [--chain <name>] [--assets <file>] [--cache <file>] [--max-age 3600]",
+  "",
+  "Environment:",
+  "  SOLANA_RPC_URL   endpoint to use when --rpc is omitted",
+  "",
+  "Exit codes: 0 ok, 1 request failed, 2 usage error",
+].join(String.fromCharCode(10));
+
+function parseArgs(argv: string[]): Args {
+  const positional: string[] = [];
+  let rpcUrl = process.env.SOLANA_RPC_URL ?? "";
+  let json = false;
+  let seconds = 30;
+  let taker = "11111111111111111111111111111111";
+  let watchSeconds = 0;
+  let outPath = "";
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i] as string;
+    if (arg === "--json") {
+      json = true;
+      continue;
+    }
+    if (arg === "--rpc") {
+      rpcUrl = argv[i + 1] ?? "";
+      i += 1;
+      continue;
+    }
+    if (arg === "--seconds") {
+      seconds = Number(argv[i + 1] ?? "30");
+      i += 1;
+      continue;
+    }
+    if (arg === "--watch") {
+      watchSeconds = Number(argv[i + 1] ?? "60");
+      i += 1;
+      continue;
+    }
+    if (arg === "--out") {
+      outPath = argv[i + 1] ?? "";
+      i += 1;
+      continue;
+    }
+    if (arg === "--taker") {
+      taker = argv[i + 1] ?? taker;
+      i += 1;
+      continue;
+    }
+    if (arg === "--help" || arg === "-h") {
+      positional.push("help");
+      continue;
+    }
+    positional.push(arg);
+  }
+
+  return {
+    command: positional[0] ?? "help",
+    target: positional[1] ?? "",
+    extra: positional.slice(2),
+    rpcUrl,
+    json,
+    seconds: Number.isFinite(seconds) && seconds > 0 ? seconds : 30,
+    taker,
+    watchSeconds: Number.isFinite(watchSeconds) && watchSeconds > 0 ? watchSeconds : 0,
+    outPath,
+  };
+}
+
+// TODO(frontier: F16) AUD-033: the protected quote adapter below still uses
+// its legacy exact-string formatting. The read-only command modules use
+// serializeJson from commands/shared; quote must join that path only after
+// the protected quote response and denomination contract is reviewed.
+async function runQuote(
+  inputMint: string,
+  outputMint: string,
+  amount: string,
+  taker: string,
+  json: boolean,
+): Promise<void> {
+  const venue = new JupiterSwapV2Venue();
+  const order = await venue.order({
+    inputMint,
+    outputMint,
+    amount: BigInt(amount),
+    taker,
+    slippageBps: 50,
+  });
+  if (json) {
+    process.stdout.write(JSON.stringify({
+      inAmount: order.inAmount.toString(),
+      outAmount: order.outAmount.toString(),
+      otherAmountThreshold: order.otherAmountThreshold.toString(),
+      priceImpact: order.priceImpact,
+      swapMode: order.swapMode,
+      inputMint: order.inputMint,
+      outputMint: order.outputMint,
+      feeSubtotalLamports: order.totalLamportCost.toString(),
+      nativeFundedLamports: order.nativeFundedLamports?.toString() ?? null,
+      totalLamportCost: order.totalLamportCost.toString(),
+      lastValidBlockHeight: order.lastValidBlockHeight.toString(),
+      route: order.routePlan.map((step) => step.label),
+    }, null, 2) + String.fromCharCode(10));
+    return;
+  }
+  process.stdout.write(renderOrder(order, null) + String.fromCharCode(10));
+}
+
+async function main(): Promise<void> {
+  const args = parseArgs(process.argv.slice(2));
+
+  // the CLI used to ignore unrecognized flags, which turns a typo into a default value and a
+  // plausible run; the guard lists what it does know so the mistake is one line away from fixed
+  if (args.command !== "help") {
+    const known = new Set(["--account", "--assets", "--believe", "--state", "--recover-baseline", "--min-drop-bps", "--top", "--min-followers", "--since", "--cache", "--chain", "--dataset", "--file", "--fixture", "--full", "--holders", "--html", "--json", "--labels", "--launch", "--max-age", "--notes", "--channel", "--chat", "--webhook", "--alert-bps", "--mint", "--wallet", "--iterations", "--pages", "--out", "--risks", "--rpc", "--rules", "--seconds", "--server", "--store", "--summary", "--taker", "--target", "--venues", "--venues-file", "--verdict", "--watch"]);
+    const unknown: string[] = [];
+    for (let index = 2; index < process.argv.length; index += 1) {
+      const argument = process.argv[index] ?? "";
+      if (!argument.startsWith("--") || argument === "--") continue;
+      if (!known.has(argument)) unknown.push(argument);
+    }
+    if (unknown.length > 0) {
+      process.stderr.write("unknown flag(s): " + unknown.join(", ") + String.fromCharCode(10));
+      process.stderr.write("known flags: " + [...known].join(" ") + String.fromCharCode(10));
+      process.exit(2);
+    }
+  }
+
+  const needsTarget = !["watch", "help", "lag", "label", "alerts"].includes(args.command);
+  if (args.command === "help" || (needsTarget && args.target.length === 0)) {
+    process.stdout.write(USAGE + String.fromCharCode(10));
+    if (args.command !== "help") {
+      process.exit(2);
+    }
+    return;
+  }
+
+  // basis needs no RPC: it is a public venue read, so it runs before any endpoint is chosen
+  if (args.command === "resolve") {
+    await commandResolve(args);
+    return;
+  }
+
+  if (args.command === "page") {
+    await commandPage(args);
+    return;
+  }
+
+  if (args.command === "sentiment") {
+    await commandSentiment(args);
+    return;
+  }
+
+  if (args.command === "pnlcard") {
+    await commandPnlcard(args);
+    return;
+  }
+
+  if (args.command === "leaderboard") {
+    await commandLeaderboard(args);
+    return;
+  }
+
+  if (args.command === "liqalert") {
+    await commandLiqalert(args);
+    return;
+  }
+
+  if (args.command === "believe") {
+    await commandBelieve(args);
+    return;
+  }
+
+  if (args.command === "alerts") {
+    await commandAlerts(args);
+    return;
+  }
+
+  if (args.command === "label") {
+    await commandLabel(args);
+    return;
+  }
+
+  if (args.command === "lag") {
+    await commandLag(args);
+    return;
+  }
+
+  if (args.command === "basis") {
+    await commandBasis(args);
+    return;
+  }
+
+  const rpcUrl = args.rpcUrl.length > 0 ? args.rpcUrl : "https://api.mainnet-beta.solana.com";
+  const rpc = new SolanaRpc({
+    endpoint: rpcUrl,
+    maxRetries: 3,
+    requestsPerSecond: 4,
+  });
+
+  try {
+    if (args.command === "capture") {
+      await commandCapture(args, rpc);
+      return;
+    }
+    if (args.command === "curve") {
+      await commandCurve(args, rpc);
+      return;
+    }
+    if (args.command === "prices") {
+      await commandPrices(args, rpc);
+      return;
+    }
+    if (args.command === "launchlab") {
+      await commandLaunchlab(args, rpc);
+      return;
+    }
+    if (args.command === "moonshot") {
+      await commandMoonshot(args, rpc);
+      return;
+    }
+    if (args.command === "origin") {
+      await commandOrigin(args, rpc);
+      return;
+    }
+    if (args.command === "demo") {
+      await commandDemo(args);
+      return;
+    }
+    if (args.command === "holders") {
+      await commandHolders(args, rpc);
+      return;
+    }
+    if (args.command === "quote") {
+      const inputMint = args.target;
+      const outputMint = args.extra[0] ?? "";
+      const amount = args.extra[1] ?? "";
+      if (outputMint === "" || amount === "") {
+        fail("usage: bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>]", 2);
+      }
+      await runQuote(inputMint, outputMint, amount, args.taker, args.json);
+      return;
+    }
+    if (args.command === "risk") {
+      await commandRisk(args);
+      return;
+    }
+    if (args.command === "pool") {
+      await commandPool(args, rpc);
+      return;
+    }
+    if (args.command === "watch") {
+      await commandWatch(args);
+      return;
+    }
+    fail("unknown command: " + args.command + String.fromCharCode(10) + USAGE, 2);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const hint = message.includes("429")
+      ? String.fromCharCode(10) +
+        "hint: the public RPC throttles holder and account queries. Point SOLANA_RPC_URL or --rpc at your own endpoint."
+      : "";
+    fail(message + hint, 1);
+  }
+}
+
+void main();

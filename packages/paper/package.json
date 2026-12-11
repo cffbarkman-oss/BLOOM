@@ -1,0 +1,34 @@
+{
+  "name": "@bark/paper",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Isolated paper accounts, append-only simulated receipts and disclosed reference analytics.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "sql"
+  ],
+  "dependencies": {
+    "@bark/frontier": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/pnl": "0.1.0",
+    "@bark/orderentry": "0.1.0",
+    "@bark/execution": "0.1.0",
+    "@bark/rewards": "0.1.0",
+    "@bark/project": "0.1.0"
+  }
+}

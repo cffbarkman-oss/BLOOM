@@ -1,0 +1,56 @@
+{
+  "screen": "R1-09",
+  "mode": "demo",
+  "state": "error",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "projectId": "synthetic-project-01",
+    "snapshot": {
+      "evidence": {
+        "state": "unavailable",
+        "value": null,
+        "source": null,
+        "observedAt": null,
+        "coverage": "unknown"
+      }
+    },
+    "authorAttribution": {
+      "status": "unavailable",
+      "reason": "no-approved-public-author"
+    },
+    "permissions": {
+      "status": "unavailable",
+      "reason": "no-reviewed-posting-transport"
+    },
+    "continuation": {
+      "status": "unavailable",
+      "reason": "no-reviewed-private-cursor-transport"
+    },
+    "unread": {
+      "status": "unavailable",
+      "reason": "no-unread-state"
+    },
+    "report": {
+      "status": "unavailable",
+      "reason": "no-reviewed-report-transport"
+    },
+    "reputation": {
+      "status": "unavailable",
+      "reason": "not-qualified"
+    },
+    "performance": {
+      "status": "unavailable",
+      "reason": "not-qualified"
+    },
+    "subscription": {
+      "status": "unavailable",
+      "reason": "not-qualified"
+    },
+    "eligibility": {
+      "status": "frontier-pending",
+      "item": "F14"
+    }
+  },
+  "synthetic": true
+}

@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "id": "missing-evidence",
+  "name": "SYNTHETIC Unknown evidence and paper disclosure",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "missing-evidence",
+      "expected": {
+        "state": "unknown",
+        "value": null,
+        "confidence": null,
+        "coverage": {
+          "examined": null,
+          "total": null
+        }
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "paper-disclosure",
+      "expected": {
+        "mode": "paper",
+        "verification": "not-verified",
+        "deterministic": true
+      }
+    }
+  ]
+}

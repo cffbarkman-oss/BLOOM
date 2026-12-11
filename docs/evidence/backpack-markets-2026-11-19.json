@@ -1,0 +1,36 @@
+{
+  "id": "backpack-markets-2026-11-19",
+  "capturedAt": "2026-11-19T13:51:21.497Z",
+  "endpoint": "https://api.backpack.exchange/api/v1/markets",
+  "latencyMs": 297,
+  "markets": 192,
+  "skipped": 0,
+  "byType": {
+    "SPOT": 88,
+    "PERP": 104
+  },
+  "solMarkets": [
+    {
+      "symbol": "SOL_USDC",
+      "type": "SPOT",
+      "fundingInterval": null
+    },
+    {
+      "symbol": "SOL_USDC_PERP",
+      "type": "PERP",
+      "fundingInterval": 3600000
+    }
+  ],
+  "sampleFields": [
+    "symbol",
+    "baseSymbol",
+    "quoteSymbol",
+    "marketType",
+    "createdAt",
+    "fundingInterval",
+    "fundingRateLowerBound",
+    "fundingRateUpperBound",
+    "imfFunction",
+    "priceFilter"
+  ]
+}

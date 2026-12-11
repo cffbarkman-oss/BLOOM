@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "generatedFrom": "docs/research/bark-map.md - Final synthesis, top 25",
+  "items": [
+    {
+      "rank": 1,
+      "title": "Own the decoder layer",
+      "status": "built",
+      "packages": [
+        "pumpfun",
+        "pumpswap",
+        "bags"
+      ],
+      "evidence": "one published rate shown before signing; per-venue attribution capability enforced by checkFee",
+      "tests": [
+        "reproduces the captured buy including its output"
+      ]
+    },
+    {
+      "rank": 2,
+      "title": "Managed data slice: Helius + Jupiter V2 + GoPlus",
+      "status": "partial-deploy",
+      "packages": [
+        "venues"
+      ],
+      "evidence": "adapters exist; no key, so live calls are unverified end to end",
+      "tests": [
+        "parses a live V2 order with fees and expiry"
+      ]
+    },
+    {
+      "rank": 3,
+      "title": "Configurable launch parameters",
+      "status": "built",
+      "packages": [
+        "launch"
+      ],
+      "evidence": "launch config with named validation errors, plus an economic-risk assessment of extractive choices",
+      "tests": [
+        "bounds reject the configurations that make a launch unfair"
+      ]
+    },
+    {
+      "rank": 4,
+      "title": "Execution state machine + settlement reconciliation",
+      "status": "built",
+      "packages": [
+        "execution"
+      ],
+      "evidence": "order lifecycle with pending reconciliation, settlement reconciliation, seven pre-submission gates, and a builder that refuses v1",
+      "tests": [
+        "an expired blockhash is refused before submission"
+      ]
+    },
+    {
+      "rank": 5,
+      "title": "Concentration, clustering, bundle detection",
+      "status": "built",
+      "packages": [
+        "market-intel"
+      ],
+      "evidence": "HHI, top-N, union-find clusters, bundle heuristics",
+      "tests": [
+        "measures bundled share of total tokens"
+      ]
+    },
+    {
+      "rank": 6,
+      "title": "Decaying fee schedule",
+      "status": "built",
+      "packages": [
+        "launch"
+      ],
+      "evidence": "fixed, linear and exponential with floor convergence",
+      "tests": [
+        "a linear schedule starts at the cliff and lands exactly on the floor"
+      ]
+    },
+    {
+      "rank": 7,
+      "title": "Reserved supply with staged release",
+      "status": "built",
+      "packages": [
+        "launch"
+      ],
+      "evidence": "rounds summing to 10000 bps, floored once",
+      "tests": [
+        "the final round releases exactly the reserved amount"
+      ]
+    },
+    {
+      "rank": 8,
+      "title": "Milestone-based creator fees",
+      "status": "built",
+      "packages": [
+        "rewards"
+      ],
+      "evidence": "monotonic rates capped at 10%",
+      "tests": [
+        "creator fee rises as volume crosses milestones"
+      ]
+    },
+    {
+      "rank": 9,
+      "title": "Creator + holder fee routes",
+      "status": "partial-code",
+      "packages": [
+        "launch"
+      ],
+      "evidence": "instruction encoding, plan order, signing, and a full launch executed on a local validator with on-chain assertions",
+      "tests": [
+        "payouts sum exactly to the fee, with dust in the protocol share"
+      ]
+    },
+    {
+      "rank": 10,
+      "title": "Order entry: pre-computed orders, total cost",
+      "status": "partial-code",
+      "packages": [
+        "orderentry",
+        "orders"
+      ],
+      "evidence": "order state machine, expiry guard, cost preview, four triggers, keeper, and a file-backed order store served over HTTP",
+      "tests": [
+        "an expired quote cannot be signed, and cancels instead"
+      ]
+    },
+    {
+      "rank": 11,
+      "title": "Charting on lightweight-charts",
+      "status": "partial-code",
+      "packages": [
+        "chart"
+      ],
+      "evidence": "data contract plus a dependency-free SVG renderer for previews, OG images and embeds; interactive renderer still needed",
+      "tests": [
+        "candles carry open, high, low, close and volume"
+      ]
+    },
+    {
+      "rank": 12,
+      "title": "Referral graph + tiered cashback",
+      "status": "built",
+      "packages": [
+        "rewards"
+      ],
+      "evidence": "tiers, three-level split with ceiling, dust to platform",
+      "tests": [
+        "referral splits a fee across three levels, exactly"
+      ]
+    },
+    {
+      "rank": 13,
+      "title": "Wallet labels with provenance",
+      "status": "partial-code",
+      "packages": [
+        "labels"
+      ],
+      "evidence": "provenance, kind-scoped conflicts, staleness, a store, launch and trade-derived sources, and a wallet route that serves them",
+      "tests": [
+        "an unsourced label is rejected before it reaches the file"
+      ]
+    },
+    {
+      "rank": 14,
+      "title": "Live launch discovery",
+      "status": "built",
+      "packages": [
+        "pumpfun"
+      ],
+      "evidence": "watch command over websocket",
+      "tests": [
+        "derives the curve address seen in the launch event"
+      ]
+    },
+    {
+      "rank": 15,
+      "title": "Graduated-token coverage via PumpSwap",
+      "status": "built",
+      "packages": [
+        "pumpswap"
+      ],
+      "evidence": "pool model reproduces captured trades to one lamport",
+      "tests": [
+        "decodes a live buy event"
+      ]
+    },
+    {
+      "rank": 16,
+      "title": "Authenticity: lookalike + signed claims",
+      "status": "partial-code",
+      "packages": [
+        "market-intel",
+        "authenticity"
+      ],
+      "evidence": "lookalike detector plus creator-signed claims verified against the deployer key",
+      "tests": [
+        "tampering with any signed field breaks verification"
+      ]
+    },
+    {
+      "rank": 17,
+      "title": "PnL from balance deltas",
+      "status": "partial-deploy",
+      "packages": [
+        "execution",
+        "pnl"
+      ],
+      "evidence": "FIFO cost basis, portfolio aggregation, fills from events and a pump.fun adapter exposing trader and side",
+      "tests": [
+        "events without a trader or side are counted, not invented"
+      ]
+    },
+    {
+      "rank": 18,
+      "title": "Public explainable metrics API",
+      "status": "partial-code",
+      "packages": [
+        "api",
+        "server"
+      ],
+      "evidence": "eleven served read routes including wallet PnL from fills, launches, markers, search, metrics and SVG charts, plus keys",
+      "tests": [
+        "the envelope has items and a cursor only when more remain"
+      ]
+    },
+    {
+      "rank": 19,
+      "title": "Honeypot detection via sell simulation",
+      "status": "partial-deploy",
+      "packages": [
+        "simulate"
+      ],
+      "evidence": "request builder and classifier built; live run needs a funded account",
+      "tests": [
+        "an unattributed custom error reverts and is not attributed to the token program",
+        "AUD-044 attributes a direct token failure only at the verified instruction index"
+      ]
+    },
+    {
+      "rank": 20,
+      "title": "Instrument the four latency gaps",
+      "status": "partial-deploy",
+      "packages": [
+        "telemetry"
+      ],
+      "evidence": "span schema, percentiles, budgets, /metrics, /health with lastBatch, and first live route latencies",
+      "tests": [
+        "each interval is measured between the right pair of moments"
+      ]
+    },
+    {
+      "rank": 21,
+      "title": "Wallet Standard integration",
+      "status": "partial-code",
+      "packages": [
+        "wallet"
+      ],
+      "evidence": "capability checks and deterministic selection built; host integration not wired",
+      "tests": [
+        "a wallet missing a required feature is incompatible and says which"
+      ]
+    },
+    {
+      "rank": 22,
+      "title": "Embedded wallets for onboarding",
+      "status": "partial-deploy",
+      "packages": [
+        "embedded"
+      ],
+      "evidence": "requirements, deterministic selection, and a published-terms cost model ranking vendors by trading intensity",
+      "tests": [
+        "the per-user vendor is free where the per-signature vendor is not"
+      ]
+    },
+    {
+      "rank": 23,
+      "title": "Risk factors inline",
+      "status": "built",
+      "packages": [
+        "venues"
+      ],
+      "evidence": "GoPlus factors, one per authority",
+      "tests": [
+        "security factors name each authority separately"
+      ]
+    },
+    {
+      "rank": 24,
+      "title": "Own indexer + ClickHouse",
+      "status": "partial-code",
+      "packages": [
+        "stream",
+        "indexer",
+        "runner",
+        "server"
+      ],
+      "evidence": "indexer, store, scheduler, decoders, RPC client, and a serve run against mainnet that stored and served real trades",
+      "tests": [
+        "a failed transaction is skipped, not indexed as a trade"
+      ]
+    },
+    {
+      "rank": 25,
+      "title": "Publish a labelled benchmark",
+      "status": "partial-human",
+      "packages": [
+        "eval"
+      ],
+      "evidence": "282 rule-based labels (235 decidable) across five sources on three market days, integrity-tested with 27 untimed early rows documented, a tested decay selector run at the horizon, a 174-record matrix snapshot superseded by a 172-of-235 re-score in the evening RPC window (share 94.6% precision, owners cohort-dependent), and a blind 30-record audit protocol; the human audit has not happened and 63 decidable records remain unscored",
+      "tests": [
+        "a detector that flags everything has perfect recall and useless precision"
+      ]
+    }
+  ]
+}

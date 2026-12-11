@@ -1,0 +1,212 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/solana"
+    },
+    {
+      "path": "./packages/rpc"
+    },
+    {
+      "path": "./packages/series"
+    },
+    {
+      "path": "./packages/pumpfun"
+    },
+    {
+      "path": "./packages/pumpswap"
+    },
+    {
+      "path": "./packages/bags"
+    },
+    {
+      "path": "./packages/execution"
+    },
+    {
+      "path": "./packages/launch"
+    },
+    {
+      "path": "./packages/rewards"
+    },
+    {
+      "path": "./packages/eval"
+    },
+    {
+      "path": "./packages/embed"
+    },
+    {
+      "path": "./packages/chart"
+    },
+    {
+      "path": "./packages/stream"
+    },
+    {
+      "path": "./packages/i18n"
+    },
+    {
+      "path": "./packages/tokenpage"
+    },
+    {
+      "path": "./packages/api"
+    },
+    {
+      "path": "./packages/auth"
+    },
+    {
+      "path": "./packages/simulate"
+    },
+    {
+      "path": "./packages/telemetry"
+    },
+    {
+      "path": "./packages/wallet"
+    },
+    {
+      "path": "./packages/labels"
+    },
+    {
+      "path": "./packages/embedded"
+    },
+    {
+      "path": "./packages/costs"
+    },
+    {
+      "path": "./packages/orderentry"
+    },
+    {
+      "path": "./packages/txbuilder"
+    },
+    {
+      "path": "./packages/indexer"
+    },
+    {
+      "path": "./packages/runner"
+    },
+    {
+      "path": "./packages/server"
+    },
+    {
+      "path": "./packages/orders"
+    },
+    {
+      "path": "./packages/pnl"
+    },
+    {
+      "path": "./packages/authenticity"
+    },
+    {
+      "path": "./packages/integration"
+    },
+    {
+      "path": "./packages/alerts"
+    },
+    {
+      "path": "./packages/market-intel"
+    },
+    {
+      "path": "./packages/venues"
+    },
+    {
+      "path": "./packages/cli"
+    },
+    {
+      "path": "./packages/project"
+    },
+    {
+      "path": "./packages/curve"
+    },
+    {
+      "path": "./packages/quote"
+    },
+    {
+      "path": "./packages/lifecycle"
+    },
+    {
+      "path": "./packages/projection"
+    },
+    {
+      "path": "./packages/ledger"
+    },
+    {
+      "path": "./packages/community"
+    },
+    {
+      "path": "./packages/support"
+    },
+    {
+      "path": "./packages/evidence"
+    },
+    {
+      "path": "./packages/market"
+    },
+    {
+      "path": "./packages/paper"
+    },
+    {
+      "path": "./packages/harness"
+    },
+    {
+      "path": "./packages/frontier"
+    },
+    {
+      "path": "./packages/messaging"
+    },
+    {
+      "path": "./packages/api-client"
+    },
+    {
+      "path": "./packages/frontier-gates"
+    },
+    {
+      "path": "./packages/frontier-reconcile"
+    },
+    {
+      "path": "./packages/frontier-fees"
+    },
+    {
+      "path": "./packages/frontier-ledger"
+    },
+    {
+      "path": "./packages/frontier-solana"
+    },
+    {
+      "path": "./packages/frontier-wallet"
+    },
+    {
+      "path": "./packages/frontier-compliance"
+    },
+    {
+      "path": "./packages/compliance"
+    },
+    {
+      "path": "./packages/notify"
+    },
+    {
+      "path": "./packages/search"
+    },
+    {
+      "path": "./packages/wallet-tracking"
+    },
+    {
+      "path": "./packages/frontier-curve"
+    },
+    {
+      "path": "./packages/frontier-migration"
+    },
+    {
+      "path": "./packages/frontier-liquidity"
+    },
+    {
+      "path": "./packages/frontier-e2e"
+    },
+    {
+      "path": "./packages/frontier-localnet"
+    },
+    {
+      "path": "./packages/frontier-settlement"
+    },
+    {
+      "path": "./packages/webhooks"
+    }
+  ]
+}

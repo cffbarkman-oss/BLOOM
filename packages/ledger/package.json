@@ -1,0 +1,37 @@
+{
+  "name": "@bark/ledger",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Append-only ledger record contracts, evidence-qualified claim status and fail-closed policy stubs.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
+    },
+    "./harness": {
+      "types": "./dist/src/harness.d.ts",
+      "default": "./dist/src/harness.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations",
+    "sql"
+  ],
+  "dependencies": {
+    "@bark/frontier": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/launch": "0.1.0",
+    "@bark/rewards": "0.1.0",
+    "@bark/project": "0.1.0"
+  }
+}

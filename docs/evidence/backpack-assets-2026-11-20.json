@@ -1,0 +1,96 @@
+{
+  "id": "backpack-assets-2026-11-20",
+  "capturedAt": "2026-11-20T14:59:18.875Z",
+  "latencyMs": 1224,
+  "assets": 7403,
+  "skipped": 0,
+  "chains": 30,
+  "perChain": {
+    "solana": 1243,
+    "ethereum": 33,
+    "sui": 8,
+    "arbitrum": 3,
+    "base": 3,
+    "optimism": 3,
+    "polygon": 3,
+    "sei": 3
+  },
+  "duplicateSymbols": 0,
+  "resolutions": [
+    {
+      "symbol": "SOL",
+      "chain": "solana",
+      "result": {
+        "status": "found",
+        "symbol": "SOL",
+        "chain": "solana",
+        "contractAddress": "So1",
+        "coingeckoId": "solana"
+      }
+    },
+    {
+      "symbol": "SOL",
+      "chain": "ethereum",
+      "result": {
+        "status": "missing",
+        "symbol": "SOL",
+        "chain": "ethereum",
+        "reason": "symbol exists, but not on that chain"
+      }
+    },
+    {
+      "symbol": "USDC",
+      "chain": "solana",
+      "result": {
+        "status": "found",
+        "symbol": "USDC",
+        "chain": "solana",
+        "contractAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "coingeckoId": "usd-coin"
+      }
+    },
+    {
+      "symbol": "USDC",
+      "chain": "base",
+      "result": {
+        "status": "found",
+        "symbol": "USDC",
+        "chain": "base",
+        "contractAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "coingeckoId": "usd-coin"
+      }
+    },
+    {
+      "symbol": "BONK",
+      "chain": "solana",
+      "result": {
+        "status": "found",
+        "symbol": "BONK",
+        "chain": "solana",
+        "contractAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "coingeckoId": "bonk"
+      }
+    },
+    {
+      "symbol": "WIF",
+      "chain": "solana",
+      "result": {
+        "status": "found",
+        "symbol": "WIF",
+        "chain": "solana",
+        "contractAddress": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+        "coingeckoId": "dogwifcoin"
+      }
+    },
+    {
+      "symbol": "USDC",
+      "chain": "no-such-chain",
+      "result": {
+        "status": "missing",
+        "symbol": "USDC",
+        "chain": "no-such-chain",
+        "reason": "symbol exists, but not on that chain"
+      }
+    }
+  ]
+}

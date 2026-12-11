@@ -1,0 +1,15 @@
+{
+  "finding": "R3-G7a-002",
+  "gate": "G7",
+  "status": "pending external reviewer",
+  "productionAdmission": false,
+  "qualifyingExecutions": 0,
+  "fieldVerificationDefault": "unverified",
+  "sampleScopedMatches": "packages/frontier-solana/test/fixtures/recorded/devnet/launchlab-layout.recorded.json",
+  "requiredEvidence": [
+    {"id":"account-fields","required":"Obtain independent slot-bound initialization, configuration update, trade, vesting and claim observations with account pre/post bytes and token movements. Match each remaining packed field, fee, privilege and authority. Include non-symmetric config index bytes."},
+    {"id":"swap-coverage","required":"Reproduce finalized exact-output buys and sells and nonzero referral trades, including the receiver, fee debits and net proceeds. Cover both token programs, distinct pools and payers and release-specific vault derivations."},
+    {"id":"deployment","required":"Independently reproduce the loader, ProgramData, upgrade authority and executable-to-release binding at the evidence slots. Revalidate on program change before any admission."},
+    {"id":"review","required":"Complete N5 independent reproduction and named qualified human review of authority, funds and recovery. Obtain two independent reviewers under N7 including another model family. Sol and Astra together count as at most one."}
+  ]
+}

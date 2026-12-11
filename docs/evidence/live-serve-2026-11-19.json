@@ -1,0 +1,58 @@
+{
+  "id": "live-serve-2026-11-19",
+  "capturedAt": "2026-11-19T13:13:25.813Z",
+  "endpoint": "https://solana-rpc.publicnode.com",
+  "note": "scripts/serve.mjs with the RPC fetcher, run for ~40 seconds against mainnet. Store, scheduler and server in one process; requests issued from localhost.",
+  "health": {
+    "status": "ok",
+    "events": 7,
+    "lastEventAt": 1795094003,
+    "indexer": {
+      "running": true,
+      "runs": 3,
+      "consecutiveFailures": 0,
+      "lastSuccessAt": 1795094004628,
+      "lagSeconds": 0,
+      "lastError": null,
+      "lastBatch": {
+        "seen": 10,
+        "indexed": 4,
+        "failed": 4,
+        "unclassified": 2,
+        "deduped": 0,
+        "stored": 4,
+        "duplicates": 0,
+        "unverifiedMint": 0,
+        "versions": {}
+      }
+    }
+  },
+  "requests": {
+    "total": 37,
+    "byRoute": {
+      "/health": {
+        "count": 13,
+        "errors": 0,
+        "p50Ms": 0.11854200000016135,
+        "p99Ms": 19.482833999998547
+      },
+      "/trades": {
+        "count": 12,
+        "errors": 0,
+        "p50Ms": 0.10300000000097498,
+        "p99Ms": 0.44416699999965203
+      },
+      "/tokens/search": {
+        "count": 12,
+        "errors": 0,
+        "p50Ms": 0.10220799999842711,
+        "p99Ms": 24.078333000001294
+      }
+    }
+  },
+  "limits": [
+    "localhost client, no concurrency",
+    "small dataset (single-digit events)",
+    "one 40-second window, not a day"
+  ]
+}

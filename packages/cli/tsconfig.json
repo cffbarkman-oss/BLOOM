@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "references": [{ "path": "../tokenpage" }, { "path": "../series" }, 
+    { "path": "../solana" },
+    { "path": "../pumpfun" },
+    { "path": "../market-intel" },
+    { "path": "../pumpswap" }, { "path": "../stream" }, { "path": "../projection" }, { "path": "../harness" }, { "path": "../frontier" }, { "path": "../project" }, { "path": "../community" }, { "path": "../api" }, { "path": "../notify" }, { "path": "../search" }, { "path": "../support" }, { "path": "../compliance" }
+  ]
+}

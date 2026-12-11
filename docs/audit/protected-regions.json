@@ -1,0 +1,1261 @@
+{
+  "version": 1,
+  "baselineCommit": "245cc88",
+  "normalization": "CRLF-to-LF only",
+  "wholePaths": [
+    {
+      "id": "whole:packages/execution/",
+      "path": "packages/execution/",
+      "sha256": "36d18efad17c30a42e8bca28f45fb99dc688d3f10fe34abd307de13090e1dc47"
+    },
+    {
+      "id": "whole:packages/txbuilder/",
+      "path": "packages/txbuilder/",
+      "sha256": "c46866dc6eea45b259f04e370aa81901593d8b2133a1da05df6b8d385df3c074"
+    },
+    {
+      "id": "whole:packages/wallet/",
+      "path": "packages/wallet/",
+      "sha256": "5e963bee1e59820ed1dc47fc20fe13523cfd2b9118f60b104e4001f4ec29d42e"
+    },
+    {
+      "id": "whole:packages/launch/",
+      "path": "packages/launch/",
+      "sha256": "25a979985fe615d0fd778b3652a85ef01c740991690ac493b3b9a3c0cfd75e66"
+    },
+    {
+      "id": "whole:packages/rewards/",
+      "path": "packages/rewards/",
+      "sha256": "588559053a9ee863f8cdbb0cf8d6bcb689a0ed1fd3339b9745ce9bd722db1b00"
+    },
+    {
+      "id": "whole:packages/simulate/",
+      "path": "packages/simulate/",
+      "sha256": "c12d959c178c9409bb58c7ea8aebce2d88b97a075a61cf0960e9ba530d2bb2a2"
+    },
+    {
+      "id": "whole:packages/embedded/",
+      "path": "packages/embedded/",
+      "sha256": "3f7f6c6704bf1147eba944944c88f3fd6429b58e2c5d1bcb4d644d8099f346d8"
+    },
+    {
+      "id": "whole:packages/auth/",
+      "path": "packages/auth/",
+      "sha256": "5ae1587d59965d16ce3c3879428a2ced2c783622cc861a17e161413bff523f8d"
+    },
+    {
+      "id": "whole:packages/orders/src/keeper.ts",
+      "path": "packages/orders/src/keeper.ts",
+      "sha256": "75dbebfc3ddcddcd20a427c94601c6c57fdfbbe1665e1afda59c6385d16e487d"
+    },
+    {
+      "id": "whole:packages/runner/src/market.ts",
+      "path": "packages/runner/src/market.ts",
+      "sha256": "02d60455b3d4c305799eaab32d22ffe07ec6b5a3ab8e8d785ce477a8c7c53c20"
+    },
+    {
+      "id": "whole:apps/web/",
+      "path": "apps/web/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-compliance/",
+      "path": "packages/frontier-compliance/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-curve/",
+      "path": "packages/frontier-curve/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-e2e/",
+      "path": "packages/frontier-e2e/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-fees/",
+      "path": "packages/frontier-fees/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-gates/",
+      "path": "packages/frontier-gates/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-ledger/",
+      "path": "packages/frontier-ledger/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-liquidity/",
+      "path": "packages/frontier-liquidity/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-migration/",
+      "path": "packages/frontier-migration/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-reconcile/",
+      "path": "packages/frontier-reconcile/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-solana/",
+      "path": "packages/frontier-solana/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-wallet/",
+      "path": "packages/frontier-wallet/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:programs/bark-liquidity-controller/",
+      "path": "programs/bark-liquidity-controller/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-localnet/",
+      "path": "packages/frontier-localnet/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:programs/bark-wallet-receipt/",
+      "path": "programs/bark-wallet-receipt/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:packages/frontier-settlement/",
+      "path": "packages/frontier-settlement/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "whole:programs/bark-settlement/",
+      "path": "programs/bark-settlement/",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "regions": [
+    {
+      "id": "docs/execution-gates.md## Execution gates",
+      "file": "docs/execution-gates.md",
+      "selector": {
+        "kind": "range",
+        "name": "# Execution gates",
+        "start": "# Execution gates",
+        "end": "without gates *\"submits everything it can sign\"*."
+      },
+      "auditIds": [
+        "AUD-160"
+      ],
+      "sha256": "ed511f42e53b6753e59d81c91d449860aec93f177fccd663ee4c23198c4dd2f9"
+    },
+    {
+      "id": "docs/execution-gates.md### Seven gates",
+      "file": "docs/execution-gates.md",
+      "selector": {
+        "kind": "range",
+        "name": "## Seven gates",
+        "start": "## Seven gates",
+        "end": "Each rejection names its gate, so a message can be specific rather than \"invalid order\"."
+      },
+      "auditIds": [
+        "AUD-160"
+      ],
+      "sha256": "5bbeb753aa59cd1da9476deca72fc82986c24c53646f84d457ed3392744a7ff5"
+    },
+    {
+      "id": "docs/execution-gates.md### What it does not do",
+      "file": "docs/execution-gates.md",
+      "selector": {
+        "kind": "range",
+        "name": "## What it does not do",
+        "start": "## What it does not do",
+        "end": "- **No venue knowledge.** Slippage and fee limits are supplied, not inferred from a venue."
+      },
+      "auditIds": [
+        "AUD-006"
+      ],
+      "sha256": "36cefc3a460bdccbeab2d0175bacb6b3e16278ac786baa2276e73d67854fecf1"
+    },
+    {
+      "id": "docs/order-store.md### Tests",
+      "file": "docs/order-store.md",
+      "selector": {
+        "kind": "range",
+        "name": "## Tests",
+        "start": "## Tests",
+        "end": "route outcomes and exact string encoding."
+      },
+      "auditIds": [
+        "AUD-158"
+      ],
+      "sha256": "13b7cb9ac59313629c26e1e5128dad8b12c5df310b0ee1923ff68503d95564cb"
+    },
+    {
+      "id": "docs/recon/telegram-wallet-binding.md### The flow",
+      "file": "docs/recon/telegram-wallet-binding.md",
+      "selector": {
+        "kind": "range",
+        "name": "## The flow",
+        "start": "## The flow",
+        "end": "   signature, now)`, which returns `ok` or a reason: bad wallet, bad nonce, expired, bad signature, bad public key."
+      },
+      "auditIds": [
+        "AUD-183"
+      ],
+      "sha256": "7691b8f540e09b4c5108858893930840406c425beba3684d693da15499341945"
+    },
+    {
+      "id": "docs/recon/telegram-wallet-binding.md### What is still missing",
+      "file": "docs/recon/telegram-wallet-binding.md",
+      "selector": {
+        "kind": "range",
+        "name": "## What is still missing",
+        "start": "## What is still missing",
+        "end": "- The transport itself. None of these are faked here."
+      },
+      "auditIds": [
+        "AUD-184"
+      ],
+      "sha256": "2b2e15d4179795b953fca2c801f572bf2e450615e1d9b13b13aa641bdef1cf3d"
+    },
+    {
+      "id": "docs/recon/telegram-wallet-binding.md### Why the nonce and the expiry are in the message",
+      "file": "docs/recon/telegram-wallet-binding.md",
+      "selector": {
+        "kind": "range",
+        "name": "## Why the nonce and the expiry are in the message",
+        "start": "## Why the nonce and the expiry are in the message",
+        "end": "not at storage - the check is in the function that returns `ok`."
+      },
+      "auditIds": [
+        "AUD-183"
+      ],
+      "sha256": "9c43f9211d7955072665b9155aeb6ffc25d9a16c17bd8486d5911d9c43db28e7"
+    },
+    {
+      "id": "packages/auth/src/binding-store-file.ts#FileTelegramBindingStore",
+      "file": "packages/auth/src/binding-store-file.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "FileTelegramBindingStore"
+      },
+      "auditIds": [
+        "AUD-029",
+        "AUD-184"
+      ],
+      "sha256": "0a36dd8de433b260b61ca8c7d3245fbaaf122d8a13e61f4fdca952fde98d074d"
+    },
+    {
+      "id": "packages/auth/src/keys.ts#issueKey",
+      "file": "packages/auth/src/keys.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "issueKey"
+      },
+      "auditIds": [
+        "AUD-086"
+      ],
+      "sha256": "dbe3ce30567911976ddb5166ead083f08d06ca5264ab07e388990c67651dd70f"
+    },
+    {
+      "id": "packages/auth/src/keys.ts#KeyStore",
+      "file": "packages/auth/src/keys.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "KeyStore"
+      },
+      "auditIds": [
+        "AUD-086"
+      ],
+      "sha256": "f20aa9b911cde382eee5404fd4fe666ee49883e74baabffd76f88728af4f27c1"
+    },
+    {
+      "id": "packages/auth/src/telegram-binding.ts#TelegramBindingStore",
+      "file": "packages/auth/src/telegram-binding.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "TelegramBindingStore"
+      },
+      "auditIds": [
+        "AUD-087",
+        "AUD-183"
+      ],
+      "sha256": "12b8a06c0cc67e8b79f5f54f8bcaba7667084d1ae8df459ace8f54567e8714e8"
+    },
+    {
+      "id": "packages/auth/src/wallet-proof.ts#bindingMessage",
+      "file": "packages/auth/src/wallet-proof.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "bindingMessage"
+      },
+      "auditIds": [
+        "AUD-183"
+      ],
+      "sha256": "755f9e36198a79172d3d4369490b06a0f652dd35cb526a757f190e13d28b2efd"
+    },
+    {
+      "id": "packages/auth/src/wallet-proof.ts#createBindingChallenge",
+      "file": "packages/auth/src/wallet-proof.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "createBindingChallenge"
+      },
+      "auditIds": [
+        "AUD-183"
+      ],
+      "sha256": "efe58651eb44ddca9793dc00ffb48a20aba5acb9a880c43176482c4e5d073f37"
+    },
+    {
+      "id": "packages/auth/src/wallet-proof.ts#verifyBindingProof",
+      "file": "packages/auth/src/wallet-proof.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "verifyBindingProof"
+      },
+      "auditIds": [
+        "AUD-183"
+      ],
+      "sha256": "f85ff1729d96089f25f5ae5afacb9aca9658a65aab5d64be55c470d712545875"
+    },
+    {
+      "id": "packages/auth/test/telegram-binding.test.ts#a restored pending challenge still verifies and still expires",
+      "file": "packages/auth/test/telegram-binding.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "a restored pending challenge still verifies and still expires"
+      },
+      "auditIds": [
+        "AUD-087"
+      ],
+      "sha256": "b3adb5ddb234ce01397ddcec0d1165ff12b4aee6536689a1fddc3ad24a4f3ee9"
+    },
+    {
+      "id": "packages/auth/test/telegram-binding.test.ts#an expired challenge is refused and an unbind removes only the binding",
+      "file": "packages/auth/test/telegram-binding.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "an expired challenge is refused and an unbind removes only the binding"
+      },
+      "auditIds": [
+        "AUD-087"
+      ],
+      "sha256": "3661bb8d12ef8cc79dc6ccee1f98a7fe750ef37eb73fcdabae77c535497ab97f"
+    },
+    {
+      "id": "packages/authenticity/src/claims.ts#verifyClaim",
+      "file": "packages/authenticity/src/claims.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "verifyClaim"
+      },
+      "auditIds": [
+        "AUD-110"
+      ],
+      "sha256": "0480a27424ae36e4aa2e9b497b05aae040b9167b142eb827e4525609aadac5be"
+    },
+    {
+      "id": "packages/authenticity/test/claims.test.ts#a signed claim verifies against its own creator",
+      "file": "packages/authenticity/test/claims.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "a signed claim verifies against its own creator"
+      },
+      "auditIds": [
+        "AUD-110"
+      ],
+      "sha256": "a63582ede410335a8bbcbb3c7c7fe5c295523b6f434413d49c721c9e683dd6e1"
+    },
+    {
+      "id": "packages/cli/src/main.ts#quote-dispatch",
+      "file": "packages/cli/src/main.ts",
+      "selector": {
+        "kind": "branch",
+        "name": "quote-dispatch",
+        "symbol": "main",
+        "condition": "args.command === \"quote\""
+      },
+      "auditIds": [
+        "AUD-048"
+      ],
+      "sha256": "26808eb442a1cd3fb193093f1db1ed5ec12eb53ec412135fd6ab39c07f31d47c"
+    },
+    {
+      "id": "packages/cli/src/main.ts#runQuote",
+      "file": "packages/cli/src/main.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "runQuote"
+      },
+      "auditIds": [
+        "AUD-048"
+      ],
+      "sha256": "2020cfebc56c964b2b058c08bae81c01e658d0848d1f0180e3dcd085a08bb9f6"
+    },
+    {
+      "id": "packages/cli/src/providers.ts#renderOrder",
+      "file": "packages/cli/src/providers.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "renderOrder"
+      },
+      "auditIds": [
+        "AUD-048",
+        "AUD-102",
+        "AUD-103"
+      ],
+      "sha256": "eb1d108ff40f4a459a3dd29aaadf161119e5b393074ee9d8759f8acb84e2ad92"
+    },
+    {
+      "id": "packages/embedded/src/cost.ts#estimateMonthlyCost",
+      "file": "packages/embedded/src/cost.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "estimateMonthlyCost"
+      },
+      "auditIds": [
+        "AUD-111"
+      ],
+      "sha256": "542cbda0c8c7fb11ba28d48af7985062694fbdc193e962750311f4e1b2411234"
+    },
+    {
+      "id": "packages/execution/src/copy-trade.ts#CopyDecision",
+      "file": "packages/execution/src/copy-trade.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "CopyDecision"
+      },
+      "auditIds": [
+        "AUD-041"
+      ],
+      "sha256": "d74b4f995ab44695cda752e2f944e586a63d3b6bef00f8120474581e5642e85c"
+    },
+    {
+      "id": "packages/execution/src/copy-trade.ts#planCopyTrade",
+      "file": "packages/execution/src/copy-trade.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "planCopyTrade"
+      },
+      "auditIds": [
+        "AUD-041"
+      ],
+      "sha256": "62bafc9a5b7de350ad70ffeaa89f18cd645b598ada654e9b89242a9aebab7396"
+    },
+    {
+      "id": "packages/execution/src/dca.ts#planDca",
+      "file": "packages/execution/src/dca.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "planDca"
+      },
+      "auditIds": [
+        "AUD-100"
+      ],
+      "sha256": "0b848e01f19c2f2bb7d6e63c11cf219e3aa8554d01a57d09af17ff94a658cefd"
+    },
+    {
+      "id": "packages/execution/src/gates.ts#evaluateGates",
+      "file": "packages/execution/src/gates.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "evaluateGates"
+      },
+      "auditIds": [
+        "AUD-160"
+      ],
+      "sha256": "2902b1c9fcb774bd860bb3440b11d765ca46cfc52bd0dd6ca87c904819a01ca8"
+    },
+    {
+      "id": "packages/execution/src/gates.ts#GateContext",
+      "file": "packages/execution/src/gates.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "GateContext"
+      },
+      "auditIds": [
+        "AUD-160"
+      ],
+      "sha256": "c5f672271af2db2c2de002c405ac85282f3c3dc2eccefe21b7b024bc05f38257"
+    },
+    {
+      "id": "packages/execution/src/order-state.ts#isTerminal",
+      "file": "packages/execution/src/order-state.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "isTerminal"
+      },
+      "auditIds": [
+        "AUD-151"
+      ],
+      "sha256": "5d5ac9012307c03078fb82113d1d5b2c8867a12b64dc501569ff61ea94f8c95e"
+    },
+    {
+      "id": "packages/execution/src/order-state.ts#OrderReconciler",
+      "file": "packages/execution/src/order-state.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "OrderReconciler"
+      },
+      "auditIds": [
+        "AUD-006",
+        "AUD-007",
+        "AUD-009",
+        "AUD-151",
+        "AUD-152",
+        "AUD-157"
+      ],
+      "sha256": "4a503c21e4e44d9b5df9bc8f512c5db4440dcc4d302b684ec32d69f8dbddc813"
+    },
+    {
+      "id": "packages/execution/src/order-store.ts#FileOrderStore",
+      "file": "packages/execution/src/order-store.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "FileOrderStore"
+      },
+      "auditIds": [
+        "AUD-007",
+        "AUD-009",
+        "AUD-152",
+        "AUD-157",
+        "AUD-158"
+      ],
+      "sha256": "add2f3462371a646ae8c469e5fc93656773ee1526b28c0fb47d5cfd85cd84bf6"
+    },
+    {
+      "id": "packages/execution/src/settlement.ts#reconcileSwap",
+      "file": "packages/execution/src/settlement.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "reconcileSwap"
+      },
+      "auditIds": [
+        "AUD-040"
+      ],
+      "sha256": "3dbf3f40a82d57d009efc9cb7d98730de822e7f7f357cbfe65545b19bdb6512c"
+    },
+    {
+      "id": "packages/execution/src/sniper.ts#planMultiBuy",
+      "file": "packages/execution/src/sniper.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "planMultiBuy"
+      },
+      "auditIds": [
+        "AUD-042"
+      ],
+      "sha256": "b8fdaeee788ee5854e86f2326d3b6b11f04f10143ce5e337341e558570ea07c2"
+    },
+    {
+      "id": "packages/launch/src/config.ts#LaunchConfig",
+      "file": "packages/launch/src/config.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "LaunchConfig"
+      },
+      "auditIds": [
+        "AUD-050"
+      ],
+      "sha256": "47aeb058084fca91661367016bdcfeb40779abf834bc11d31052b9d1da645685"
+    },
+    {
+      "id": "packages/launch/src/config.ts#validateLaunchConfig",
+      "file": "packages/launch/src/config.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "validateLaunchConfig"
+      },
+      "auditIds": [
+        "AUD-050",
+        "AUD-105"
+      ],
+      "sha256": "adfef40688272ae77574005e56e28b1d6585f1dc8f1da3bbeba12e20e29cdc47"
+    },
+    {
+      "id": "packages/launch/src/fee-schedule.ts#clampPeriod",
+      "file": "packages/launch/src/fee-schedule.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "clampPeriod"
+      },
+      "auditIds": [
+        "AUD-105"
+      ],
+      "sha256": "ce9f066c21e09b89b4c0973dbdabf32c7807cfc7a30e1e15c5e152bf550bee25"
+    },
+    {
+      "id": "packages/launch/src/fee-schedule.ts#feeAtPeriod",
+      "file": "packages/launch/src/fee-schedule.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "feeAtPeriod"
+      },
+      "auditIds": [
+        "AUD-105"
+      ],
+      "sha256": "1320f658ba435231ce3c3e5b2b9e5c3c8e71e8f422d8ddb089785f02a806b99f"
+    },
+    {
+      "id": "packages/launch/src/fee-schedule.ts#isMonotonic",
+      "file": "packages/launch/src/fee-schedule.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "isMonotonic"
+      },
+      "auditIds": [
+        "AUD-105"
+      ],
+      "sha256": "266efdb3ad5e35b0c354fce654978be554f2cfc7b67da74aa53132f13c89acf8"
+    },
+    {
+      "id": "packages/launch/src/fee-schedule.ts#scheduleTable",
+      "file": "packages/launch/src/fee-schedule.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "scheduleTable"
+      },
+      "auditIds": [
+        "AUD-105"
+      ],
+      "sha256": "a9f0f908acb4003756839078e31687a8e4f4e49c4326c364ac955e5993856995"
+    },
+    {
+      "id": "packages/launch/src/fees.ts#assertSplitBalances",
+      "file": "packages/launch/src/fees.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "assertSplitBalances"
+      },
+      "auditIds": [
+        "AUD-050"
+      ],
+      "sha256": "b676ed6b212b45076bb92f2e3843f7559b5c805bb6c3199f529355c70cad44bd"
+    },
+    {
+      "id": "packages/launch/src/fees.ts#FeeSplit",
+      "file": "packages/launch/src/fees.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "FeeSplit"
+      },
+      "auditIds": [
+        "AUD-050"
+      ],
+      "sha256": "14ab18b558109e361bf6d6691b4bbf8091c8670a72678f65813e4830246fcc15"
+    },
+    {
+      "id": "packages/launch/src/fees.ts#splitFee",
+      "file": "packages/launch/src/fees.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "splitFee"
+      },
+      "auditIds": [
+        "AUD-050"
+      ],
+      "sha256": "645b3761342c680b26034b19b8b86ac522740b5c98f87246784c3dc23fe53269"
+    },
+    {
+      "id": "packages/launch/src/fees.ts#totalPlatformFeeBps",
+      "file": "packages/launch/src/fees.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "totalPlatformFeeBps"
+      },
+      "auditIds": [
+        "AUD-050"
+      ],
+      "sha256": "cc2aaf378c4511bf29f401dc3e93fd92f5ebb6aabd49fc4ae44ff13876e143aa"
+    },
+    {
+      "id": "packages/launch/src/migration.ts#MigrationInput",
+      "file": "packages/launch/src/migration.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "MigrationInput"
+      },
+      "auditIds": [
+        "AUD-099"
+      ],
+      "sha256": "cc19590ed4e86c2ab135c733019d242f3023ecc57c87345c18454eafef61d4d5"
+    },
+    {
+      "id": "packages/launch/src/migration.ts#MigrationPlan",
+      "file": "packages/launch/src/migration.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "MigrationPlan"
+      },
+      "auditIds": [
+        "AUD-099"
+      ],
+      "sha256": "7e3814d9b05f4bf44310c7d6e71a682df73f17a89be1d28e8756bcc3a95a944a"
+    },
+    {
+      "id": "packages/launch/src/migration.ts#planBalances",
+      "file": "packages/launch/src/migration.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "planBalances"
+      },
+      "auditIds": [
+        "AUD-099"
+      ],
+      "sha256": "d44e4b34ad9c78db13f6b5e4c08fb09cda8f346232a4199ec1e13c0c943c4dc1"
+    },
+    {
+      "id": "packages/launch/src/migration.ts#planMigration",
+      "file": "packages/launch/src/migration.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "planMigration"
+      },
+      "auditIds": [
+        "AUD-099"
+      ],
+      "sha256": "ab41a6b6d6135c4663c405d81889b89eb0fdb13f7c9487d83042542c22c32d1f"
+    },
+    {
+      "id": "packages/launch/test/launch.test.ts#fee splitting is exact for awkward amounts",
+      "file": "packages/launch/test/launch.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "fee splitting is exact for awkward amounts"
+      },
+      "auditIds": [
+        "AUD-050"
+      ],
+      "sha256": "903c220912d68e1e4295dd31eb7e6f2505e20bd03d5ebdc97f43cafeeccd9dc3"
+    },
+    {
+      "id": "packages/launch/test/launch.test.ts#rounding dust is assigned to the protocol, never lost",
+      "file": "packages/launch/test/launch.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "rounding dust is assigned to the protocol, never lost"
+      },
+      "auditIds": [
+        "AUD-050"
+      ],
+      "sha256": "f6bf768dade7b3d1141d6aa40b979b278fb48aa97f41f7e1cae1060a4ffa9a3c"
+    },
+    {
+      "id": "packages/launch/test/launch.test.ts#total platform fee is the sum of the three takes",
+      "file": "packages/launch/test/launch.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "total platform fee is the sum of the three takes"
+      },
+      "auditIds": [
+        "AUD-050"
+      ],
+      "sha256": "14c806404c926553b86e9b511f7cf6df8a9deaf82e98c5ff786275f248f9d583"
+    },
+    {
+      "id": "packages/launch/test/migration.test.ts#the plan accounts for every lamport and base unit",
+      "file": "packages/launch/test/migration.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "the plan accounts for every lamport and base unit"
+      },
+      "auditIds": [
+        "AUD-099"
+      ],
+      "sha256": "8752ba04580234e9e93eca1caeb816cd1cb31b8a677eeb243a8ed7e80c45474b"
+    },
+    {
+      "id": "packages/orderentry/src/entry.ts#OrderEntry",
+      "file": "packages/orderentry/src/entry.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "OrderEntry"
+      },
+      "auditIds": [
+        "AUD-008"
+      ],
+      "sha256": "d53fa2b58984d0988c595aeb6c637256057df836a4259ff641e9e222552d9b5b"
+    },
+    {
+      "id": "packages/orderentry/src/entry.ts#preview",
+      "file": "packages/orderentry/src/entry.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "preview"
+      },
+      "auditIds": [
+        "AUD-101"
+      ],
+      "sha256": "7a9b828d103cbbdf4b496adc039bce6c4472297e65eb1fdd6c7e60521b34389c"
+    },
+    {
+      "id": "packages/orders/src/keeper.ts#tick",
+      "file": "packages/orders/src/keeper.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "tick"
+      },
+      "auditIds": [
+        "AUD-045",
+        "AUD-046"
+      ],
+      "sha256": "8a06504944e7b5465381aabd6fee39608ecef82d43546912fba1e69647de93cf"
+    },
+    {
+      "id": "packages/orders/src/orders.ts#evaluate",
+      "file": "packages/orders/src/orders.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "evaluate"
+      },
+      "auditIds": [
+        "AUD-045",
+        "AUD-047",
+        "AUD-106"
+      ],
+      "sha256": "f72f53a30d65b1421c86e15040f66fffb420260e74a0a00c05ac61205cfbbd3a"
+    },
+    {
+      "id": "packages/orders/src/orders.ts#evaluateTrailing",
+      "file": "packages/orders/src/orders.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "evaluateTrailing"
+      },
+      "auditIds": [
+        "AUD-046"
+      ],
+      "sha256": "07992d8533366614e52e06b0fca721f7d6c786e92b94dc19846142fe21093711"
+    },
+    {
+      "id": "packages/orders/src/orders.ts#Market",
+      "file": "packages/orders/src/orders.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "Market"
+      },
+      "auditIds": [
+        "AUD-047"
+      ],
+      "sha256": "13b86208308386e0e91288791cb3f2ea8afd284d2da21da18e5b5d43b7d25d5b"
+    },
+    {
+      "id": "packages/orders/src/orders.ts#Trigger",
+      "file": "packages/orders/src/orders.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "Trigger"
+      },
+      "auditIds": [
+        "AUD-106"
+      ],
+      "sha256": "81054480e7158f1131e4185c235ecea240e5440818673bfa809552b4e08a138c"
+    },
+    {
+      "id": "packages/orders/src/orders.ts#validateOrder",
+      "file": "packages/orders/src/orders.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "validateOrder"
+      },
+      "auditIds": [
+        "AUD-052"
+      ],
+      "sha256": "4f68fbbb75278aaec599598cce6c98bbfe5728cbe674fba00fded46beace229f"
+    },
+    {
+      "id": "packages/orders/test/keeper.test.ts#a trailing stop without a price waits rather than firing",
+      "file": "packages/orders/test/keeper.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "a trailing stop without a price waits rather than firing"
+      },
+      "auditIds": [
+        "AUD-045"
+      ],
+      "sha256": "3d03f44a514fb68934cdcfa3f31a196b65eb08f8199422a79210e9a90ed63013"
+    },
+    {
+      "id": "packages/pumpfun/src/watch.ts#PumpLaunchWatcher.constructor",
+      "file": "packages/pumpfun/src/watch.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "PumpLaunchWatcher.constructor"
+      },
+      "auditIds": [
+        "AUD-149"
+      ],
+      "sha256": "6e71f1b2e11289f3fe6fa18e99c81151a34b0911254b580477e888337c4327ad"
+    },
+    {
+      "id": "packages/pumpfun/src/watch.ts#PumpLaunchWatcher.handle",
+      "file": "packages/pumpfun/src/watch.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "PumpLaunchWatcher.handle"
+      },
+      "auditIds": [
+        "AUD-149"
+      ],
+      "sha256": "8c3c037ebe5c3b1d982122b68f0e1499c5b74ea696f3fec1fed8b465f4e40bac"
+    },
+    {
+      "id": "packages/runner/src/market.ts#latestEventOf",
+      "file": "packages/runner/src/market.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "latestEventOf"
+      },
+      "auditIds": [
+        "AUD-106",
+        "AUD-159"
+      ],
+      "sha256": "8b938d0a144468b7a3f150a7a81f1d2b86532daa433d84be7f638f3de0eb1079"
+    },
+    {
+      "id": "packages/runner/src/market.ts#marketFromStore",
+      "file": "packages/runner/src/market.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "marketFromStore"
+      },
+      "auditIds": [
+        "AUD-047",
+        "AUD-106",
+        "AUD-159"
+      ],
+      "sha256": "31e70cf4ece7f62261cfb472007537d720347811bce9605f141e88698c9a71cb"
+    },
+    {
+      "id": "packages/runner/src/market.ts#MarketSnapshot",
+      "file": "packages/runner/src/market.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "MarketSnapshot"
+      },
+      "auditIds": [
+        "AUD-047"
+      ],
+      "sha256": "0c7439f6f6281d76823272f9fadb0ca4f397d6941c88ab762e3c0fae5d4f6eee"
+    },
+    {
+      "id": "packages/simulate/src/honeypot.ts#classifySimulation",
+      "file": "packages/simulate/src/honeypot.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "classifySimulation"
+      },
+      "auditIds": [
+        "AUD-043",
+        "AUD-044"
+      ],
+      "sha256": "f440ab470593263826fa306e5b7079cfcdf2ab432d9f5ddcb6185073b07907dc"
+    },
+    {
+      "id": "packages/simulate/src/honeypot.ts#customCode",
+      "file": "packages/simulate/src/honeypot.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "customCode"
+      },
+      "auditIds": [
+        "AUD-044"
+      ],
+      "sha256": "ac2d7000605e2c41d950bb326b3e7f2630e7df644481fee12aa17c3eb2d52963"
+    },
+    {
+      "id": "packages/simulate/src/honeypot.ts#honeypotFactor",
+      "file": "packages/simulate/src/honeypot.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "honeypotFactor"
+      },
+      "auditIds": [
+        "AUD-043"
+      ],
+      "sha256": "890e316c5fcb12f420b4526a84cb182cccd3d41d46eceaf99e12a33c5ab30a52"
+    },
+    {
+      "id": "packages/simulate/src/honeypot.ts#SimulationResponse",
+      "file": "packages/simulate/src/honeypot.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "SimulationResponse"
+      },
+      "auditIds": [
+        "AUD-043"
+      ],
+      "sha256": "774c87c39ffbfc3ef3dc0f8eaf59a302322bd7fe404174fb2dda078b3b80362e"
+    },
+    {
+      "id": "packages/solana/src/ws.ts#LogsSubscriber.handleMessage",
+      "file": "packages/solana/src/ws.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "LogsSubscriber.handleMessage"
+      },
+      "auditIds": [
+        "AUD-149"
+      ],
+      "sha256": "06f96d74370e1892edde2ceaf6c071f91268cf5a48b588196f70fd6f94725caf"
+    },
+    {
+      "id": "packages/solana/src/ws.ts#LogsSubscriber.open",
+      "file": "packages/solana/src/ws.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "LogsSubscriber.open"
+      },
+      "auditIds": [
+        "AUD-149"
+      ],
+      "sha256": "d10a315eda2630176ee43ab7642f9a5edeab2810fe81271023c969bb6a9b42f1"
+    },
+    {
+      "id": "packages/stream/src/events.ts#EventEnvelope",
+      "file": "packages/stream/src/events.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "EventEnvelope"
+      },
+      "auditIds": [
+        "AUD-159"
+      ],
+      "sha256": "1490e89e2a964a2ce245d4120f5e96cb284911f30be228b2518514493661b982"
+    },
+    {
+      "id": "packages/stream/src/events.ts#EventKind",
+      "file": "packages/stream/src/events.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "EventKind"
+      },
+      "auditIds": [
+        "AUD-106"
+      ],
+      "sha256": "60ce62ea11f37789d5ce8bae9132fc4a0e404e005bd2f456b2444974e2f9c4f2"
+    },
+    {
+      "id": "packages/stream/src/events.ts#KINDS",
+      "file": "packages/stream/src/events.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "KINDS"
+      },
+      "auditIds": [
+        "AUD-106"
+      ],
+      "sha256": "ed871b74ac4290d9aaac1fd5638a80a65a88c99ec88634738676942c36285d27"
+    },
+    {
+      "id": "packages/stream/src/events.ts#validateEvent",
+      "file": "packages/stream/src/events.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "validateEvent"
+      },
+      "auditIds": [
+        "AUD-106",
+        "AUD-159"
+      ],
+      "sha256": "8b9fa334ecad5b5cbc7ae924cdf4c4c9a015f219f0a0b2d2395c3c0a6a312c77"
+    },
+    {
+      "id": "packages/txbuilder/src/instructions.ts#pubkeyBytes",
+      "file": "packages/txbuilder/src/instructions.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "pubkeyBytes"
+      },
+      "auditIds": [
+        "AUD-104"
+      ],
+      "sha256": "951d263af80e5d9eabd1ac92cb843a577df39ad705d5d90326166359159763e8"
+    },
+    {
+      "id": "packages/txbuilder/src/message.ts#compileMessage",
+      "file": "packages/txbuilder/src/message.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "compileMessage"
+      },
+      "auditIds": [
+        "AUD-104"
+      ],
+      "sha256": "b7a8bd8addadfd5cef0ea2d1a8bf2e27a46cc32248a14dddf9632064ea1c00cf"
+    },
+    {
+      "id": "packages/venues/src/http.ts#JsonHttpClient",
+      "file": "packages/venues/src/http.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "JsonHttpClient"
+      },
+      "auditIds": [
+        "AUD-049",
+        "AUD-168"
+      ],
+      "sha256": "54175abf787e66e505bc243f665987d23b655f99f1833d150b3b0ba0d8b3a07a"
+    },
+    {
+      "id": "packages/venues/src/jupiter-swap-v2.ts#isExpired",
+      "file": "packages/venues/src/jupiter-swap-v2.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "isExpired"
+      },
+      "auditIds": [
+        "AUD-102"
+      ],
+      "sha256": "36a29a0b993a40bf6d22dd7c765f1ade6795c5e01703bf305f75383e2b66b17c"
+    },
+    {
+      "id": "packages/venues/src/jupiter-swap-v2.ts#JupiterSwapV2Venue.execute",
+      "file": "packages/venues/src/jupiter-swap-v2.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "JupiterSwapV2Venue.execute"
+      },
+      "auditIds": [
+        "AUD-049"
+      ],
+      "sha256": "80f6cc8f18f283445873fd245e0a51274b9fa26426c0c65f6c862c8524c931a6"
+    },
+    {
+      "id": "packages/venues/src/jupiter-swap-v2.ts#JupiterSwapV2Venue.order",
+      "file": "packages/venues/src/jupiter-swap-v2.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "JupiterSwapV2Venue.order"
+      },
+      "auditIds": [
+        "AUD-048",
+        "AUD-103"
+      ],
+      "sha256": "f46162b02adfd234506f14ce82becc2a561311d55fb3e1532ad0289ca8462bd2"
+    },
+    {
+      "id": "packages/venues/src/jupiter-swap-v2.ts#JupiterV2Order",
+      "file": "packages/venues/src/jupiter-swap-v2.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "JupiterV2Order"
+      },
+      "auditIds": [
+        "AUD-048",
+        "AUD-102",
+        "AUD-103"
+      ],
+      "sha256": "8e156c93514cfd6eafb6b824a22a262ec57abfece614c4cded2ce4439f512ce2"
+    },
+    {
+      "id": "packages/venues/src/jupiter-swap-v2.ts#JupiterV2OrderRequest",
+      "file": "packages/venues/src/jupiter-swap-v2.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "JupiterV2OrderRequest"
+      },
+      "auditIds": [
+        "AUD-103"
+      ],
+      "sha256": "a7b5b2b4a59fa91824ef8b313c39cb942c2f05af11195eaff5b5dcd74b27646f"
+    },
+    {
+      "id": "packages/venues/src/jupiter-swap-v2.ts#parseOrder",
+      "file": "packages/venues/src/jupiter-swap-v2.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "parseOrder"
+      },
+      "auditIds": [
+        "AUD-048",
+        "AUD-103"
+      ],
+      "sha256": "921550ee4c8d74bc769289b38f78586b52acab5b4abafc9c0568e9dd9d316968"
+    },
+    {
+      "id": "packages/venues/test/providers.test.ts#parses a live V2 order with fees and expiry",
+      "file": "packages/venues/test/providers.test.ts",
+      "selector": {
+        "kind": "test",
+        "name": "parses a live V2 order with fees and expiry"
+      },
+      "auditIds": [
+        "AUD-048"
+      ],
+      "sha256": "06b486c6bb92660900a87d3039f7f720f73638073f8bb407ef9348c0a2c03034"
+    },
+    {
+      "id": "packages/wallet/src/standard.ts#validateWallet",
+      "file": "packages/wallet/src/standard.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "validateWallet"
+      },
+      "auditIds": [
+        "AUD-104"
+      ],
+      "sha256": "c614d5ba15cb415b0c6e4b335f492df095ce4703b93e39ee0c6954631ff24f48"
+    },
+    {
+      "id": "packages/wallet/src/standard.ts#WalletError",
+      "file": "packages/wallet/src/standard.ts",
+      "selector": {
+        "kind": "symbol",
+        "name": "WalletError"
+      },
+      "auditIds": [
+        "AUD-104"
+      ],
+      "sha256": "3c704e7a89c638df5d3fd42bdbbe5db12b7d8671ea60d99a46c4ce1912ea2b0e"
+    },
+    {
+      "id": "scripts/serve.mjs#development credential display",
+      "file": "scripts/serve.mjs",
+      "selector": {
+        "kind": "range",
+        "name": "development credential display",
+        "start": "console.log(\"  dev key   : \" + devKey.key);",
+        "end": "console.log(\"  not persisted; a restart issues a new key. Do not use this key outside localhost.\");"
+      },
+      "auditIds": [
+        "AUD-126"
+      ],
+      "sha256": "e63f466797ba744fcd6a7f67e1310741bc6439fe8ead9d15869e87aa2a6cc61e"
+    },
+    {
+      "id": "scripts/serve.mjs#development credential issuance",
+      "file": "scripts/serve.mjs",
+      "selector": {
+        "kind": "range",
+        "name": "development credential issuance",
+        "start": "// One dev key, printed once. It is not persisted, so a restart issues a new one - which is correct",
+        "end": "const keys = new KeyStore([devKey.record]);"
+      },
+      "auditIds": [
+        "AUD-126"
+      ],
+      "sha256": "3f77ef654ed5f9ac0264531acb0677942efa9a9c57f22051e6d34b3f4193aea1"
+    },
+    {
+      "id": "scripts/verify-chain.mjs#write-path evidence flow",
+      "file": "scripts/verify-chain.mjs",
+      "selector": {
+        "kind": "range",
+        "name": "write-path evidence flow",
+        "start": "const ROOT = process.cwd();",
+        "end": "console.log(\"write path ok in \" + evidence.durationMs + \"ms; evidence written\");"
+      },
+      "auditIds": [
+        "AUD-114"
+      ],
+      "sha256": "309df3384986b16d52fbd2877689fcfb461aeea3a43456042b4e71df7bfc459d"
+    }
+  ]
+}

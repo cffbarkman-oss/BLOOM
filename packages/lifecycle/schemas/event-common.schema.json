@@ -1,0 +1,719 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bark.example/schemas/lifecycle/event-common.schema.json",
+  "title": "Shared lifecycle event definitions",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "units": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]*)(?![\\s\\S])"
+    },
+    "evidenceReference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    },
+    "lifecycleEvidenceReference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "purpose": {
+          "enum": [
+            "draft-validation",
+            "funding-authorization",
+            "source-debit",
+            "in-transit",
+            "destination-spendability",
+            "publication",
+            "curve-trading",
+            "graduation-threshold",
+            "final-fill",
+            "net-reserves",
+            "protected-successor-liquidity",
+            "funded-pool",
+            "ownership",
+            "reconciliation",
+            "failure",
+            "incomplete-stage",
+            "creator-departure",
+            "protected-principal",
+            "provider-policy"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "observedAt",
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "stage": {
+      "enum": [
+        "draft",
+        "validated",
+        "funding",
+        "published",
+        "curve-trading",
+        "graduation-pending",
+        "migrating",
+        "graduated",
+        "direct-pool-created"
+      ]
+    },
+    "reviewAction": {
+      "enum": [
+        "inspect-record",
+        "inspect-evidence",
+        "review-recovery",
+        "request-reconciliation"
+      ]
+    },
+    "assetIdentity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "projectToken"
+            },
+            "projectId": {
+              "$ref": "#/$defs/id"
+            },
+            "chain": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decimals": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "projectId",
+            "chain",
+            "decimals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "chainAsset"
+            },
+            "assetId": {
+              "$ref": "#/$defs/id"
+            },
+            "chain": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decimals": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "assetId",
+            "chain",
+            "decimals"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "amount": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/assetIdentity"
+        },
+        "units": {
+          "$ref": "#/$defs/units"
+        }
+      },
+      "required": [
+        "asset",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "amountReceipt": {
+      "type": "object",
+      "properties": {
+        "receiptId": {
+          "$ref": "#/$defs/id"
+        },
+        "accountId": {
+          "$ref": "#/$defs/id"
+        },
+        "amount": {
+          "$ref": "#/$defs/amount"
+        }
+      },
+      "required": [
+        "receiptId",
+        "accountId",
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "ownershipRecord": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/assetIdentity"
+        },
+        "ownerId": {
+          "$ref": "#/$defs/id"
+        },
+        "control": {
+          "$ref": "#/$defs/controlEvidence"
+        }
+      },
+      "required": [
+        "asset",
+        "ownerId",
+        "control"
+      ],
+      "additionalProperties": false
+    },
+    "stageEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "observed"
+            },
+            "value": {
+              "$ref": "#/$defs/stage"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "confirmationEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "observed"
+            },
+            "value": {
+              "const": "confirmed"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "finalityEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "observed"
+            },
+            "value": {
+              "const": "finalized"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "controlEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "observed"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ownershipEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "observed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ownershipRecord"
+              }
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "amountsEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "observed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/amount"
+              }
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "receiptEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "observed"
+            },
+            "value": {
+              "$ref": "#/$defs/amountReceipt"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "actionsEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "observed"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/reviewAction"
+              }
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidenceReference"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "transferReceipts": {
+      "type": "object",
+      "properties": {
+        "sourceDebit": {
+          "$ref": "#/$defs/receiptEvidence"
+        },
+        "inTransit": {
+          "$ref": "#/$defs/receiptEvidence"
+        },
+        "destinationSpendability": {
+          "$ref": "#/$defs/receiptEvidence"
+        }
+      },
+      "required": [
+        "sourceDebit",
+        "inTransit",
+        "destinationSpendability"
+      ],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/id"
+        },
+        "actualStage": {
+          "$ref": "#/$defs/stageEvidence"
+        },
+        "confirmation": {
+          "$ref": "#/$defs/confirmationEvidence"
+        },
+        "finality": {
+          "$ref": "#/$defs/finalityEvidence"
+        },
+        "ownership": {
+          "$ref": "#/$defs/ownershipEvidence"
+        },
+        "amountsSpent": {
+          "$ref": "#/$defs/amountsEvidence"
+        },
+        "unusedReserves": {
+          "$ref": "#/$defs/amountsEvidence"
+        },
+        "receipts": {
+          "$ref": "#/$defs/transferReceipts"
+        },
+        "permittedNextActions": {
+          "$ref": "#/$defs/actionsEvidence"
+        }
+      },
+      "required": [
+        "stepId",
+        "actualStage",
+        "confirmation",
+        "finality",
+        "ownership",
+        "amountsSpent",
+        "unusedReserves",
+        "receipts",
+        "permittedNextActions"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

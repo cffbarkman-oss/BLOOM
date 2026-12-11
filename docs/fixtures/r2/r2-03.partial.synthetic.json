@@ -1,0 +1,291 @@
+{
+  "screen": "R2-03",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "partial",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "projectId": "synthetic-project",
+    "address": {
+      "kind": "fact",
+      "state": "observed",
+      "value": {
+        "chain": "solana-localnet",
+        "address": "synthetic-token"
+      },
+      "source": "synthetic-fixture",
+      "observedAt": 1700000000,
+      "method": "synthetic.measurement",
+      "coverage": {
+        "examined": 1,
+        "total": null
+      },
+      "confidence": {
+        "basis": "source-reported",
+        "score": 0.65
+      },
+      "modelCard": null
+    },
+    "commitment": "confirmed",
+    "listing": {
+      "kind": "fact",
+      "state": "observed",
+      "value": {
+        "status": "listed",
+        "admission": {
+          "state": "admitted",
+          "reason": "bark-origin-observed",
+          "evidenceReferences": [
+            {
+              "id": "synthetic-reference",
+              "source": "synthetic-fixture",
+              "observedAt": "2023-11-14T22:13:20.000Z"
+            }
+          ]
+        },
+        "originState": "observed",
+        "delistReason": null,
+        "history": [
+          {
+            "action": "admission",
+            "at": "2023-11-14T22:13:20.000Z",
+            "reason": "bark-origin-observed",
+            "status": "listed"
+          }
+        ]
+      },
+      "source": "synthetic-fixture",
+      "observedAt": 1700000000,
+      "method": "market.listing",
+      "coverage": {
+        "examined": 1,
+        "total": null
+      },
+      "confidence": {
+        "basis": "source-reported",
+        "score": 0.65
+      },
+      "modelCard": null
+    },
+    "research": {
+      "subject": {
+        "kind": "token",
+        "mint": "synthetic-token"
+      },
+      "asOf": 1700000060,
+      "projectionAge": {
+        "observedAt": 1700000000,
+        "asOf": 1700000060,
+        "ageSeconds": 60,
+        "freshness": "unknown",
+        "limitSeconds": null
+      },
+      "quality": {
+        "observed": 1,
+        "unknown": 1,
+        "unavailable": 0
+      },
+      "facts": [
+        {
+          "observation": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "market.evidence",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "ageSeconds": null
+        }
+      ],
+      "interpretations": [],
+      "risks": [
+        {
+          "observation": {
+            "kind": "risk",
+            "state": "observed",
+            "value": [
+              {
+                "id": "liquidity",
+                "severity": 0.6,
+                "weight": 1
+              }
+            ],
+            "source": "synthetic-fixture",
+            "observedAt": 1700000000,
+            "method": "market-intel.assessRisk",
+            "coverage": {
+              "examined": 1,
+              "total": null
+            },
+            "confidence": {
+              "basis": "source-reported",
+              "score": 0.65
+            },
+            "modelCard": {
+              "detector": "market-intel.assessRisk",
+              "labels": {
+                "total": 282,
+                "rug": 213,
+                "unclear": 47,
+                "survivor": 22
+              },
+              "heldOutValidated": false,
+              "calibrationReference": null,
+              "caveats": [
+                "Historical rule-based skewed labels",
+                "No held-out validation established",
+                "No calibrated probability"
+              ]
+            }
+          },
+          "ageSeconds": 60
+        }
+      ],
+      "sourceState": "observed",
+      "coverage": {
+        "examined": null,
+        "total": null
+      }
+    },
+    "holders": {
+      "snapshot": {
+        "kind": "fact",
+        "state": "observed",
+        "value": {
+          "snapshotReference": "synthetic-snapshot",
+          "population": "token-accounts",
+          "truncated": true,
+          "accounts": [
+            {
+              "address": "synthetic-token-account",
+              "rawBaseUnits": "9007199254740993123"
+            }
+          ],
+          "observedRawBaseUnits": "9007199254740993123"
+        },
+        "source": "synthetic-fixture",
+        "observedAt": 1700000000,
+        "method": "projection.holders",
+        "coverage": {
+          "examined": 1,
+          "total": null
+        },
+        "confidence": {
+          "basis": "source-reported",
+          "score": 0.65
+        },
+        "modelCard": null
+      },
+      "totalSupply": {
+        "kind": "fact",
+        "state": "observed",
+        "value": "10000000000000000000",
+        "source": "synthetic-fixture",
+        "observedAt": 1700000000,
+        "method": "synthetic.measurement",
+        "coverage": {
+          "examined": 1,
+          "total": null
+        },
+        "confidence": {
+          "basis": "source-reported",
+          "score": 0.65
+        },
+        "modelCard": null
+      },
+      "supplyCoverage": {
+        "kind": "fact",
+        "state": "observed",
+        "value": {
+          "numerator": "9007199254740993123",
+          "denominator": "10000000000000000000"
+        },
+        "source": "synthetic-fixture",
+        "observedAt": 1700000000,
+        "method": "synthetic.measurement",
+        "coverage": {
+          "examined": 1,
+          "total": null
+        },
+        "confidence": {
+          "basis": "source-reported",
+          "score": 0.65
+        },
+        "modelCard": null
+      },
+      "holderCount": {
+        "kind": "fact",
+        "state": "unknown",
+        "value": null,
+        "source": null,
+        "observedAt": null,
+        "method": "synthetic.measurement",
+        "coverage": {
+          "examined": null,
+          "total": null
+        },
+        "confidence": null,
+        "modelCard": null
+      },
+      "projectionAge": {
+        "observedAt": 1700000000,
+        "asOf": 1700000060,
+        "ageSeconds": 60,
+        "freshness": "unknown",
+        "limitSeconds": null
+      },
+      "fieldAges": {
+        "snapshot": {
+          "observedAt": 1700000000,
+          "asOf": 1700000060,
+          "ageSeconds": 60,
+          "freshness": "unknown",
+          "limitSeconds": null
+        },
+        "totalSupply": {
+          "observedAt": 1700000000,
+          "asOf": 1700000060,
+          "ageSeconds": 60,
+          "freshness": "unknown",
+          "limitSeconds": null
+        },
+        "supplyCoverage": {
+          "observedAt": 1700000000,
+          "asOf": 1700000060,
+          "ageSeconds": 60,
+          "freshness": "unknown",
+          "limitSeconds": null
+        },
+        "holderCount": {
+          "observedAt": null,
+          "asOf": null,
+          "ageSeconds": null,
+          "freshness": "unknown",
+          "limitSeconds": null
+        }
+      }
+    },
+    "intelHolders": null,
+    "denomination": {
+      "status": "unavailable",
+      "reason": "raw token base units only; decimal precision not established"
+    },
+    "developerHistory": {
+      "status": "unavailable",
+      "reason": "not available under current disclosure policy; Q05"
+    },
+    "attribution": {
+      "status": "unavailable",
+      "reason": "not available under current disclosure policy; Q05"
+    },
+    "disclosure": "observations-and-interpretations-not-verdicts"
+  }
+}

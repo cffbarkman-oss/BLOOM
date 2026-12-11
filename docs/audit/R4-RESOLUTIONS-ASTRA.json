@@ -1,0 +1,207 @@
+[
+  {
+    "id": "AUD-044",
+    "status": "fixed (pending independent review)",
+    "disposition": "fixed (decision N9 recorded)",
+    "evidence": ["docs/frontier/BLOCKING-QUESTIONS.md", "packages/simulate/test/honeypot.test.ts", "apps/web/test/screens.test.ts", "apps/web/src/app.tsx"],
+    "commit": "self"
+  },
+  {
+    "id": "Q01/O3",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "packages/frontier-curve/test/qualification.synthetic.test.ts",
+      "docs/frontier/F1-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "AUD-050",
+    "status": "open: A66's notional rule is a candidate only, not approved (owner pick A2, 8 Dec 2026), so nothing in this round fixes the finding at a protocol rate above 0%. There the live launch.splitFee is the trunk's split of a collected fee, the behaviour this finding reports; it stays live until owner fee pick 7 retires it at the import, and the zero-fee work chooses the rule with Charlie's sign-off. At a 0% protocol rate the protocol is paid nothing and the remainder is not charged (owner decision, Charlie, 10 Dec 2026), so at that rate the remainder this finding reports no longer reaches the protocol. priceTerms and the frontier ledger keep the trunk's rule as well",
+    "evidence": ["packages/launch/test/launch.test.ts", "packages/frontier-fees/test/waterfall.synthetic.test.ts", "packages/frontier-ledger/test/history.synthetic.test.ts", "docs/frontier/fees-and-consent.md", "docs/frontier/F3-QUALIFICATION.json"],
+    "commit": "self"
+  },
+  {
+    "id": "AUD-006",
+    "status": "partially fixed: evidence adapter outstanding. The order state machine holds and refuses, but the two absence proofs (no matching debit, no matching credit) are values the caller supplies; nothing derives them from finalized chain history yet (docs/frontier/AUD-006-QUALIFICATION.json, finalized evidence)",
+    "evidence": [
+      "packages/execution/src/order-state.ts",
+      "packages/execution/test/order-state.test.ts",
+      "docs/frontier/AUD-006-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G11-001",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "packages/execution/src/order-state.ts",
+      "packages/execution/test/order-state.test.ts",
+      "docs/frontier/AUD-006-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G7b-001",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "programs/bark-liquidity-controller/properties.synthetic.c",
+      "packages/frontier-liquidity/test/controller.localnet.mjs"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G7b-002",
+    "status": "partially fixed: native custody history and attributable fee qualification outstanding",
+    "evidence": [
+      "packages/frontier-liquidity/src/controller.synthetic.ts",
+      "docs/frontier/F7-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "AUD-041",
+    "status": "fixed (pending independent review)",
+    "disposition": "fixed (decision Q14 recorded)",
+    "evidence": [
+      "packages/execution/test/copy-trade.test.ts",
+      "docs/frontier/Q14-ALERTS.md"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "AUD-042",
+    "status": "fixed (pending independent review)",
+    "disposition": "fixed (decision Q14 recorded)",
+    "evidence": [
+      "packages/execution/test/sniper.test.ts",
+      "docs/frontier/Q14-ALERTS.md"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G7a-002",
+    "status": "partially fixed: deployment binding, remaining field and swap witnesses, independent reproduction and named human review outstanding",
+    "evidence": [
+      "docs/frontier/F6-LAUNCHLAB-OBSERVED.md",
+      "docs/frontier/F6-LAUNCHLAB-QUALIFICATION.json",
+      "packages/frontier-solana/test/launchlab-layout.recorded.test.ts",
+      "packages/frontier-solana/test/launchlab-layout.synthetic.test.ts"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G2-002",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "packages/frontier-curve/test/engine.synthetic.test.ts",
+      "docs/frontier/F1-QUALIFICATION.json",
+      "docs/handoff/astra-A42-f1-property-floor.md"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G3-001",
+    "status": "partially fixed: approved V2 schema and independent binding qualification outstanding",
+    "evidence": [
+      "packages/frontier-fees/src/quote.ts",
+      "packages/frontier-fees/test/refusal.synthetic.ts",
+      "packages/frontier-fees/README.md",
+      "docs/frontier/F3-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G3-002",
+    "status": "partially fixed: selected-store qualification and independent history review outstanding",
+    "evidence": [
+      "scripts/frontier/store-durability.synthetic.test.mjs",
+      "scripts/frontier/store-durability.synthetic.mjs",
+      "docs/frontier/F3-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G4-001",
+    "status": "partially fixed: independent V2 and native contract qualification outstanding",
+    "evidence": [
+      "packages/frontier-reconcile/test/guard-matrix.synthetic.test.ts",
+      "scripts/frontier-reconcile-kit.synthetic.mjs",
+      "docs/frontier/F4-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G4-003",
+    "status": "partially fixed: P13 recon projection integration outstanding",
+    "evidence": [
+      "packages/frontier-e2e/test/flow.synthetic.test.ts",
+      "packages/frontier-e2e/test/history.synthetic.ts",
+      "docs/frontier/F4-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G4-004",
+    "status": "partially fixed: selected-store qualification and independent review outstanding",
+    "evidence": [
+      "packages/frontier-e2e/test/flow.synthetic.test.ts",
+      "packages/frontier-e2e/harness/recovery-harness.synthetic.mjs",
+      "docs/frontier/F5-RECOVERY-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G5-004",
+    "status": "partially fixed: selected-store qualification and independent review outstanding",
+    "evidence": [
+      "packages/frontier-ledger/src/replay.ts",
+      "packages/frontier-ledger/test/history.synthetic.test.ts",
+      "packages/frontier-e2e/harness/recovery-harness.synthetic.mjs",
+      "docs/frontier/F5-RECOVERY-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G5-003",
+    "status": "partially fixed: authenticated authority, evidence sources and independent matrix review outstanding",
+    "evidence": [
+      "packages/frontier-ledger/test/access.synthetic.test.ts",
+      "packages/frontier-settlement/test/settlement.localnet.mjs",
+      "docs/frontier/F5-ROLE-DELIVERY-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G5-005",
+    "status": "partially fixed: real F10, API/F12 and P13 parity outstanding",
+    "evidence": [
+      "packages/frontier-ledger/test/access.synthetic.test.ts",
+      "packages/frontier-settlement/test/settlement.localnet.mjs",
+      "docs/frontier/F5-ROLE-DELIVERY-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G7a-003",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "packages/frontier-curve/test/fixtures/corpus.synthetic.ts",
+      "packages/frontier-curve/src/corpus.ts",
+      "packages/frontier-curve/test/parity.synthetic.test.ts",
+      "docs/frontier/F2-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  },
+  {
+    "id": "R3-G7a-004",
+    "status": "fixed (pending independent review)",
+    "evidence": [
+      "scripts/frontier/f2-inventory.recorded.mjs",
+      "scripts/frontier/f2-parity.synthetic.mjs",
+      "scripts/frontier/corpus-lane.recorded.test.mjs",
+      "docs/frontier/F2-QUALIFICATION.json"
+    ],
+    "commit": "self"
+  }
+]

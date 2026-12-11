@@ -1,0 +1,80 @@
+{
+  "synthetic": true,
+  "projectId": "synthetic-project",
+  "drafts": [
+    {
+      "synthetic": true,
+      "projectId": "synthetic-project",
+      "version": 1,
+      "createdAt": 1700000000,
+      "metadata": {
+        "name": "Synthetic Fox",
+        "ticker": "FOX",
+        "description": "Local fixture only",
+        "links": [
+          {
+            "label": "Synthetic project site",
+            "url": "https://synthetic.invalid"
+          }
+        ],
+        "mediaIds": [
+          "media-a7d78ef25897b6c5d85ebf22122d718c130d63f48cf20e329283358a8dfe3ad1"
+        ]
+      },
+      "validation": {
+        "status": "valid",
+        "policy": "local-planning-Q04",
+        "issues": []
+      }
+    },
+    {
+      "synthetic": true,
+      "projectId": "synthetic-project",
+      "version": 2,
+      "createdAt": 1700000001,
+      "metadata": {
+        "name": "Synthetic Fox",
+        "ticker": "F0X",
+        "description": "Local fixture only",
+        "links": [
+          {
+            "label": "Synthetic project site",
+            "url": "https://synthetic.invalid"
+          }
+        ],
+        "mediaIds": [
+          "media-a7d78ef25897b6c5d85ebf22122d718c130d63f48cf20e329283358a8dfe3ad1"
+        ]
+      },
+      "validation": {
+        "status": "invalid",
+        "policy": "local-planning-Q04",
+        "issues": [
+          {
+            "field": "ticker",
+            "code": "confusable-ticker"
+          }
+        ]
+      }
+    }
+  ],
+  "media": [
+    {
+      "synthetic": true,
+      "id": "media-a7d78ef25897b6c5d85ebf22122d718c130d63f48cf20e329283358a8dfe3ad1",
+      "sha256": "9d0ffc73fc890b9653d24d16379cbb5e54543facd23e3dc1c58b38604b09b777",
+      "mimeType": "image/png",
+      "sizeBytes": 640
+    }
+  ],
+  "launchRequests": [
+    {
+      "synthetic": true,
+      "projectId": "synthetic-project",
+      "id": "request-376b5b51d754568a78ac4f08c767a2a72698173214c08428e6c6fdf66f8ce694",
+      "draftVersion": 1,
+      "createdAt": 1700000001,
+      "status": "frontier-pending (F6/F8/F9)"
+    }
+  ]
+}

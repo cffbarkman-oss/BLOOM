@@ -1,0 +1,26 @@
+{
+  "name": "@bark/wallet-tracking",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Private, synthetic wallet observation lists and read-only activity.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/api": "0.1.0",
+    "@bark/compliance": "0.1.0",
+    "@bark/notify": "0.1.0",
+    "@bark/projection": "0.1.0",
+    "@bark/solana": "0.1.0"
+  }
+}

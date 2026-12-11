@@ -1,0 +1,128 @@
+import type { Channel } from "./alerts.js";
+import type { AlertChannel, Delivery, DeliveryResult } from "./delivery.js";
+
+/**
+ * Network alert channels: Telegram, Discord and a generic webhook.
+ *
+ * Payloads are built by pure functions so they can be asserted without a token, and the HTTP call is
+ * injected so a test can prove both the success and the failure path. No credentials are read here and
+ * no message is sent by this module on its own.
+ *
+ * Limits that are part of the platforms, not preferences: Telegram caps a message at 4096 characters,
+ * Discord at 2000, and Telegram MarkdownV2 requires sixteen characters to be escaped. Truncating
+ * instead of failing is deliberate - a trimmed alert beats a silent one.
+ */
+
+export const TELEGRAM_MAX = 4096;
+export const DISCORD_MAX = 2000;
+
+export function escapeTelegramMarkdownV2(text: string): string {
+  return text.replace(/[_*[\]()~`>#+\-=|{}.!\\]/g, (match) => "\\" + match);
+}
+
+export function clampMessage(text: string, max: number): string {
+  return clampEncodedMessage(text, max, value => value);
+}
+
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** Keep whole code points (and their combining marks), conservatively budgeting UTF-16 units. */
+function clampEncodedMessage(text: string, max: number, encode: (value: string) => string): string {
+  if (!Number.isSafeInteger(max) || max < 0) throw new Error("message limit must be a nonnegative integer");
+  if (max === 0) return "";
+  const encoded = encode(text);
+  if (encoded.length <= max) return encoded;
+  let prefix = "";
+  for (const { segment } of graphemes.segment(text)) {
+    const token = encode(segment);
+    // Encode whole segments, so Markdown escape prefixes cannot be detached either.
+    if (prefix.length + token.length > max - 1) break;
+    prefix += token;
+  }
+  return prefix + "…";
+}
+
+export interface TelegramRequest {
+  method: "sendMessage";
+  chatId: string;
+  body: { chat_id: string; text: string; parse_mode: "MarkdownV2"; disable_web_page_preview: true };
+}
+
+export function telegramRequest(chatId: string, delivery: Delivery): TelegramRequest {
+  if (chatId.trim().length === 0) throw new Error("a Telegram channel needs a chat id");
+  const text = clampEncodedMessage(delivery.message, TELEGRAM_MAX, escapeTelegramMarkdownV2);
+  return { method: "sendMessage", chatId, body: { chat_id: chatId, text, parse_mode: "MarkdownV2", disable_web_page_preview: true } };
+}
+
+export interface DiscordRequest {
+  url: string;
+  body: { content: string; allowed_mentions: { parse: [] } };
+}
+
+export function discordRequest(webhookUrl: string, delivery: Delivery): DiscordRequest {
+  if (!/^https:\/\/discord(app)?\.com\/api\/webhooks\//.test(webhookUrl)) throw new Error("not a Discord webhook URL");
+  return { url: webhookUrl, body: { content: clampMessage(delivery.message, DISCORD_MAX), allowed_mentions: { parse: [] } } };
+}
+
+export interface WebhookRequest {
+  url: string;
+  body: { ruleId: string; mint: string; message: string; at: number; channels: Channel[] };
+}
+
+export function webhookRequest(url: string, delivery: Delivery): WebhookRequest {
+  if (!/^https:\/\//.test(url)) throw new Error("a webhook needs an https URL");
+  return { url, body: { ruleId: delivery.ruleId, mint: delivery.mint, message: delivery.message, at: delivery.at, channels: delivery.channels } };
+}
+
+/** A dry-run preview may be shared or logged. Do not include destination details beyond the origin.
+ * Syntax/redaction only: does not qualify a URL for live endpoint access or network egress. */
+export function webhookPreviewOrigin(destination: string): string {
+  try {
+    const url = new URL(destination);
+    if (url.protocol !== "https:" || url.hostname.length === 0) throw new Error();
+    return url.origin;
+  } catch {
+    // Do not leak unparsed URL text through an error diagnostic either.
+    throw new Error("not a valid HTTPS webhook URL");
+  }
+}
+
+export type FetchLike = (input: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ status: number; text(): Promise<string> }>;
+
+export interface HttpChannelOptions {
+  /** Where the JSON body is posted. */
+  url: string;
+  /** Optional channel-specific transform, e.g. a Telegram bot URL. */
+  build?: (delivery: Delivery) => { url: string; body: unknown };
+  fetch: FetchLike;
+}
+
+/**
+ * A channel that POSTs JSON and reports the status it got. The response body is included on failure,
+ * trimmed, because "failed with 403" without the platform's sentence is a support ticket, not a report.
+ */
+export function httpChannel(channel: Channel, options: HttpChannelOptions): AlertChannel {
+  return {
+    channel,
+    async send(delivery: Delivery): Promise<DeliveryResult> {
+      let request: { url: string; body: unknown };
+      try {
+        request = options.build ? options.build(delivery) : { url: options.url, body: delivery };
+      } catch (error) {
+        return { channel, ok: false, error: error instanceof Error ? error.message : String(error) };
+      }
+      try {
+        const response = await options.fetch(request.url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(request.body),
+        });
+        if (response.status >= 200 && response.status < 300) return { channel, ok: true, error: null };
+        const text = await response.text();
+        return { channel, ok: false, error: "HTTP " + response.status + ": " + clampMessage(text, 200) };
+      } catch (error) {
+        return { channel, ok: false, error: error instanceof Error ? error.message : String(error) };
+      }
+    },
+  };
+}

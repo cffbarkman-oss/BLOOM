@@ -1,0 +1,298 @@
+[
+  {
+    "synthetic": true,
+    "profile": "test",
+    "digest": "4afbc995719088a4410183abc9f7f771030945496f2f9bc78f8a1595def54d80",
+    "input": "300",
+    "rows": [
+      [
+        "Action and route",
+        "transfer · other / route"
+      ],
+      [
+        "Quote ID",
+        "transfer-300"
+      ],
+      [
+        "Quote hash",
+        "8baa8dec862509e6d6197e6d4066be15e2b593af367348a4b8399311be133f16"
+      ],
+      [
+        "Bound review digest",
+        "4afbc995719088a4410183abc9f7f771030945496f2f9bc78f8a1595def54d80"
+      ],
+      [
+        "Operation and scope",
+        "transfer-example · owner · generation 1"
+      ],
+      [
+        "Requested gross input",
+        "300 base units · synthetic-chain / X · 0 decimals"
+      ],
+      [
+        "Payer and source",
+        "payer · [\"payer\",\"synthetic-chain\",\"X\",0] / [\"payer\",\"synthetic-chain\",\"G\",0]"
+      ],
+      [
+        "Maximum gross debit",
+        "300 base units · synthetic-chain / X · 0 decimals + 40 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Minimum net spendable receipt",
+        "recipient · 297 base units · synthetic-chain / X · 0 decimals"
+      ],
+      [
+        "Fee sheet and rounding",
+        "synthetic-v1 · provisional · grouped ceiling, largest remainder in sheet order"
+      ],
+      [
+        "Service",
+        "2 base units · synthetic-chain / X · 0 decimals · exact 18000/10000 base units · 60 bps of gross to service"
+      ],
+      [
+        "Creator",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 900/10000 base units · 3 bps of gross to creator"
+      ],
+      [
+        "Restricted support",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 1500/10000 base units · 5 bps of gross to restricted"
+      ],
+      [
+        "Venue or LP",
+        "1 base units · synthetic-chain / X · 0 decimals · exact 3600/10000 base units · 12 bps of gross to lp"
+      ],
+      [
+        "Provider",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 0/1 base units"
+      ],
+      [
+        "Gas",
+        "10 base units · synthetic-chain / G · 0 decimals · exact 10/1 base units"
+      ],
+      [
+        "Bridge",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 0/1 base units"
+      ],
+      [
+        "Spread or impact",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 0/1 base units"
+      ],
+      [
+        "Financing",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 0/1 base units"
+      ],
+      [
+        "Potential expense",
+        "3 base units · synthetic-chain / X · 0 decimals + 10 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Failure exposure",
+        "Message fee · 10 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Incurred expense",
+        "No reconciled charge recorded"
+      ],
+      [
+        "Recoverable reserve",
+        "30 base units · synthetic-chain / G · 0 decimals · payer"
+      ],
+      [
+        "Cancellation conditions",
+        "synthetic pre-dispatch proof"
+      ],
+      [
+        "Recovery conditions",
+        "synthetic original payer only"
+      ],
+      [
+        "Original aggregate retry cap",
+        "9007199254740993 base units · synthetic-chain / X · 0 decimals + 50 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Remaining aggregate retry cap before first use",
+        "9007199254740993 base units · synthetic-chain / X · 0 decimals + 50 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Maximum attempts, including failures",
+        "2"
+      ],
+      [
+        "Quoted at",
+        "1970-01-01T00:01:40.000Z"
+      ],
+      [
+        "Quote expires",
+        "1970-01-01T00:03:20.000Z"
+      ],
+      [
+        "Evidence expires",
+        "1970-01-01T00:03:15.000Z"
+      ],
+      [
+        "Consent expires",
+        "1970-01-01T00:03:10.000Z"
+      ],
+      [
+        "Test clock and remaining validity",
+        "1970-01-01T00:03:09.000Z · 1 second"
+      ],
+      [
+        "Last valid block height",
+        "500"
+      ],
+      [
+        "Creation and graduation funding",
+        "Outside this transfer schedule"
+      ]
+    ]
+  },
+  {
+    "synthetic": true,
+    "profile": "test",
+    "digest": "9f99638e3849d535ddac0dcfcdd04612e382c4195e744febada8a931db8b782b",
+    "input": "9007199254740993",
+    "rows": [
+      [
+        "Action and route",
+        "transfer · other / route"
+      ],
+      [
+        "Quote ID",
+        "transfer-9007199254740993"
+      ],
+      [
+        "Quote hash",
+        "13ddae9ce10461110a6265da31f4e0c52d6af120af5b5059374d6dde59869553"
+      ],
+      [
+        "Bound review digest",
+        "9f99638e3849d535ddac0dcfcdd04612e382c4195e744febada8a931db8b782b"
+      ],
+      [
+        "Operation and scope",
+        "transfer-example · owner · generation 1"
+      ],
+      [
+        "Requested gross input",
+        "9007199254740993 base units · synthetic-chain / X · 0 decimals"
+      ],
+      [
+        "Payer and source",
+        "payer · [\"payer\",\"synthetic-chain\",\"X\",0] / [\"payer\",\"synthetic-chain\",\"G\",0]"
+      ],
+      [
+        "Maximum gross debit",
+        "9007199254740993 base units · synthetic-chain / X · 0 decimals + 40 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Minimum net spendable receipt",
+        "recipient · 8935141660703065 base units · synthetic-chain / X · 0 decimals"
+      ],
+      [
+        "Fee sheet and rounding",
+        "synthetic-v1 · provisional · grouped ceiling, largest remainder in sheet order"
+      ],
+      [
+        "Service",
+        "54043195528446 base units · synthetic-chain / X · 0 decimals · exact 540431955284459580/10000 base units · 60 bps of gross to service"
+      ],
+      [
+        "Creator",
+        "2702159776422 base units · synthetic-chain / X · 0 decimals · exact 27021597764222979/10000 base units · 3 bps of gross to creator"
+      ],
+      [
+        "Restricted support",
+        "4503599627371 base units · synthetic-chain / X · 0 decimals · exact 45035996273704965/10000 base units · 5 bps of gross to restricted"
+      ],
+      [
+        "Venue or LP",
+        "10808639105689 base units · synthetic-chain / X · 0 decimals · exact 108086391056891916/10000 base units · 12 bps of gross to lp"
+      ],
+      [
+        "Provider",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 0/1 base units"
+      ],
+      [
+        "Gas",
+        "10 base units · synthetic-chain / G · 0 decimals · exact 10/1 base units"
+      ],
+      [
+        "Bridge",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 0/1 base units"
+      ],
+      [
+        "Spread or impact",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 0/1 base units"
+      ],
+      [
+        "Financing",
+        "0 base units · synthetic-chain / X · 0 decimals · exact 0/1 base units"
+      ],
+      [
+        "Potential expense",
+        "72057594037928 base units · synthetic-chain / X · 0 decimals + 10 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Failure exposure",
+        "Message fee · 10 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Incurred expense",
+        "No reconciled charge recorded"
+      ],
+      [
+        "Recoverable reserve",
+        "30 base units · synthetic-chain / G · 0 decimals · payer"
+      ],
+      [
+        "Cancellation conditions",
+        "synthetic pre-dispatch proof"
+      ],
+      [
+        "Recovery conditions",
+        "synthetic original payer only"
+      ],
+      [
+        "Original aggregate retry cap",
+        "9007199254740993 base units · synthetic-chain / X · 0 decimals + 50 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Remaining aggregate retry cap before first use",
+        "9007199254740993 base units · synthetic-chain / X · 0 decimals + 50 base units · synthetic-chain / G · 0 decimals"
+      ],
+      [
+        "Maximum attempts, including failures",
+        "2"
+      ],
+      [
+        "Quoted at",
+        "1970-01-01T00:01:40.000Z"
+      ],
+      [
+        "Quote expires",
+        "1970-01-01T00:03:20.000Z"
+      ],
+      [
+        "Evidence expires",
+        "1970-01-01T00:03:15.000Z"
+      ],
+      [
+        "Consent expires",
+        "1970-01-01T00:03:10.000Z"
+      ],
+      [
+        "Test clock and remaining validity",
+        "1970-01-01T00:03:09.000Z · 1 second"
+      ],
+      [
+        "Last valid block height",
+        "500"
+      ],
+      [
+        "Creation and graduation funding",
+        "Outside this transfer schedule"
+      ]
+    ]
+  }
+]

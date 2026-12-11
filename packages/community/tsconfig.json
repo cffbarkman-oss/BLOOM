@@ -1,0 +1,30 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "test-kit/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../compliance"
+    },
+    {
+      "path": "../project"
+    },
+    {
+      "path": "../api"
+    },
+    {
+      "path": "../auth"
+    },
+    {
+      "path": "../stream"
+    }
+  ]
+}

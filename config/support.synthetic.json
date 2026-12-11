@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "routing": {
+    "synthetic": true,
+    "queues": ["wallet-review", "fees-review", "claims-review", "account-review", "abuse-review", "language-review"],
+    "rules": [
+      {"category":"wallet","queueId":"wallet-review"},
+      {"category":"fees","queueId":"fees-review"},
+      {"category":"claims","queueId":"claims-review"},
+      {"category":"account","queueId":"account-review"},
+      {"category":"abuse","queueId":"abuse-review"},
+      {"category":"account","language":"sv","queueId":"language-review"}
+    ]
+  },
+  "sla": {
+    "windowMs": 604800000,
+    "responseTargetsMs": {"wallet":86400000,"fees":86400000,"claims":86400000,"account":86400000,"abuse":86400000},
+    "resolutionTargetsMs": {"wallet":259200000,"fees":259200000,"claims":259200000,"account":259200000,"abuse":259200000}
+  },
+  "retention": {"retentionMs":null,"deletion":"frontier-pending"}
+}

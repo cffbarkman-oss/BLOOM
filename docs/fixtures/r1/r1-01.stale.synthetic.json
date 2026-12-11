@@ -1,0 +1,104 @@
+{
+  "screen": "R1-01",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "stale",
+  "freshness": "stale",
+  "action": "blocked",
+  "data": {
+    "commitment": "confirmed",
+    "projects": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "items": [
+            {
+              "id": "synthetic-project-01",
+              "commitment": "confirmed",
+              "facts": {
+                "stage": {
+                  "state": "observed",
+                  "value": "curve-trading",
+                  "source": "synthetic-projection",
+                  "observedAt": "2026-12-03T09:15:00.000Z",
+                  "coverage": "observed"
+                },
+                "tokenId": {
+                  "state": "observed",
+                  "value": {
+                    "chain": "solana:localnet",
+                    "address": "synthetic-token-address"
+                  },
+                  "source": "synthetic-projection",
+                  "observedAt": "2026-12-03T09:15:00.000Z",
+                  "coverage": "observed"
+                },
+                "curveId": {
+                  "state": "observed",
+                  "value": "synthetic-curve",
+                  "source": "synthetic-projection",
+                  "observedAt": "2026-12-03T09:15:00.000Z",
+                  "coverage": "observed"
+                },
+                "curveProgramId": {
+                  "state": "observed",
+                  "value": "synthetic-program",
+                  "source": "synthetic-projection",
+                  "observedAt": "2026-12-03T09:15:00.000Z",
+                  "coverage": "observed"
+                },
+                "poolId": {
+                  "state": "unknown",
+                  "value": null,
+                  "source": null,
+                  "observedAt": null,
+                  "coverage": "unknown"
+                },
+                "poolProgramId": {
+                  "state": "unknown",
+                  "value": null,
+                  "source": null,
+                  "observedAt": null,
+                  "coverage": "unknown"
+                },
+                "migrationTime": {
+                  "state": "unknown",
+                  "value": null,
+                  "source": null,
+                  "observedAt": null,
+                  "coverage": "unknown"
+                },
+                "lastObservedActivity": {
+                  "state": "observed",
+                  "value": "2026-12-03T09:00:00.000Z",
+                  "source": "synthetic-projection",
+                  "observedAt": "2026-12-03T09:15:00.000Z",
+                  "coverage": "observed"
+                }
+              },
+              "interpretation": {
+                "group": "new"
+              }
+            }
+          ]
+        },
+        "source": "synthetic-discovery",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "partial"
+      }
+    },
+    "identityMetadata": {
+      "status": "unavailable",
+      "reason": "discovery projection does not expose name or symbol"
+    },
+    "pricesAndVolume": {
+      "status": "frontier-pending",
+      "item": "F1"
+    },
+    "protection": {
+      "status": "unavailable",
+      "reason": "discovery stage is not protection evidence"
+    }
+  }
+}

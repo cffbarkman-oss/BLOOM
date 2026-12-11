@@ -1,0 +1,63 @@
+{
+  "synthetic": true,
+  "address": "synthetic-watched-address",
+  "responses": [
+    {
+      "method": "getSlot",
+      "params": [{"commitment": "finalized"}],
+      "status": 200,
+      "body": {"jsonrpc": "2.0", "id": 1, "result": 21}
+    },
+    {
+      "method": "getSignaturesForAddress",
+      "params": ["synthetic-watched-address", {"commitment": "finalized", "limit": 50}],
+      "status": 200,
+      "body": {
+        "jsonrpc": "2.0", "id": 1,
+        "result": [
+          {"signature": "synthetic-signature-future", "slot": 21, "blockTime": 1800000021, "err": null, "confirmationStatus": "finalized"},
+          {"signature": "synthetic-signature-v1", "slot": 20, "blockTime": 1800000020, "err": null, "confirmationStatus": "finalized"},
+          {"signature": "synthetic-signature-v0", "slot": 20, "blockTime": 1800000020, "err": null, "confirmationStatus": "finalized"}
+        ]
+      }
+    },
+    {
+      "method": "getTransaction",
+      "params": ["synthetic-signature-future", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 1}],
+      "status": 200,
+      "body": {"jsonrpc": "2.0", "id": 1, "result": {
+        "slot": 21, "blockTime": 1800000021, "version": 2,
+        "transaction": {"signatures": ["synthetic-signature-future"], "message": {"accountKeys": ["synthetic-watched-address"]}},
+        "meta": {"err": null}
+      }}
+    },
+    {
+      "method": "getTransaction",
+      "params": ["synthetic-signature-v1", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 1}],
+      "status": 200,
+      "body": {"jsonrpc": "2.0", "id": 1, "result": {
+        "slot": 20, "blockTime": 1800000020, "version": 1,
+        "transaction": {"signatures": ["synthetic-signature-v1"], "message": {
+          "accountKeys": ["synthetic-payer", "synthetic-watched-address", "synthetic-program"]
+        }},
+        "meta": {"err": null}
+      }}
+    },
+    {
+      "method": "getBlock",
+      "params": [20, {"commitment": "finalized", "transactionDetails": "signatures", "rewards": false, "maxSupportedTransactionVersion": 1}],
+      "status": 200,
+      "body": {"jsonrpc": "2.0", "id": 1, "result": {"signatures": ["synthetic-signature-v0", "synthetic-signature-v1"]}}
+    },
+    {
+      "method": "getTransaction",
+      "params": ["synthetic-signature-v0", {"commitment": "finalized", "encoding": "json", "maxSupportedTransactionVersion": 1}],
+      "status": 200,
+      "body": {"jsonrpc": "2.0", "id": 1, "result": {
+        "slot": 20, "blockTime": 1800000020, "version": 0,
+        "transaction": {"signatures": ["synthetic-signature-v0"], "message": {"accountKeys": ["synthetic-watched-address"]}},
+        "meta": {"err": null}
+      }}
+    }
+  ]
+}
