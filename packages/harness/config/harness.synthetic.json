@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "name": "SYNTHETIC preferred Configuration A harness",
+  "seed": 13,
+  "planning": "configuration-a",
+  "undecided": {
+    "provider": { "status": "unknown", "todo": "TODO(Q01)" },
+    "quoteAsset": { "status": "unknown", "todo": "TODO(Q01)" },
+    "quoteDecimals": { "status": "unknown", "todo": "TODO(Q01)" },
+    "antiSnipePolicy": { "status": "unknown", "todo": "TODO(Q04)" },
+    "feeSheet": { "status": "unknown", "todo": "TODO(Q03)" }
+  }
+}

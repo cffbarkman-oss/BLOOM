@@ -1,0 +1,26 @@
+{
+  "name": "@bark/frontier-curve",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "description": "Test-profile final-fill parity and synthetic integer comparisons.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@bark/curve": "0.1.0",
+    "@bark/harness": "0.1.0"
+  }
+}

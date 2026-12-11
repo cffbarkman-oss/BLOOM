@@ -1,0 +1,865 @@
+/**
+ * A file-backed event store.
+ *
+ * The point of this class is not persistence - it is *proving the loop* without choosing a
+ * database. Once an indexer can write events and a page can read trades back out of them, a
+ * Postgres or ClickHouse decision becomes an optimisation instead of a prerequisite.
+ *
+ * Format: JSONL, one envelope per line, appended in order. Bigints are encoded as decimal strings
+ * because JSON has no integer type wide enough for lamports, and a store that silently rounds
+ * token amounts is worse than no store.
+ *
+ * Requires a single writer instance per path. Reopening deduplicates persisted events but does
+ * not coordinate overlapping writers. Readers refresh the append-only path without writing to it.
+ */
+
+import { appendFileSync, closeSync, constants, fstatSync, mkdirSync, openSync,
+  readSync, statSync, type BigIntStats } from "node:fs";
+import { dirname } from "node:path";
+import { createHash, type Hash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import { canonicalEventId, compareEvents, mergeReplayOccurrence, transactionPosition, validateEvent, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
+import type { Interval, Trade } from "@bark/chart";
+import { HistoryReadIndex, type CandleHistoryPage, type HistoryPage } from "./history-read.js";
+export { MAX_HISTORY_ITEMS } from "./history-read.js";
+export type { CandleHistoryPage, HistoryPage } from "./history-read.js";
+import { PageIdentityMismatch, type PageSubject } from "@bark/tokenpage";
+import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
+import { appendGapJournal, clearPendingMarker, isRecord, isSlot, readGapJournal, readPendingMarker,
+  replacePendingMarker, unknownIntervals, type HistoryGap, type HistoryStatus } from "./history.js";
+export type { HistoryGap, HistoryGapReason, HistoryStatus, UnknownInterval } from "./history.js";
+
+export interface AppendResult {
+  added: number;
+  duplicates: number;
+}
+
+/** Non-monetary facts for the legacy discovery routes, derived from the accepted view. */
+export interface TradeObservationSummary {
+  mint: string;
+  trades: number;
+  firstTradeAt: number;
+  lastTradeAt: number;
+  /** Legacy search starts its latest-time comparison at zero, independently of launches. */
+  searchLastTradeAt: number;
+  creator: string | null;
+  sources: string[];
+}
+
+export interface EventStoreTelemetry {
+  logger?: Logger;
+  metrics?: ObservabilityMetrics;
+}
+
+type StoreOperation = "load" | "recover" | "append" | "decode_failures" | "history_gaps" | "pending_batch" | "clear_pending" | "history_status";
+type StoreEvent = "write-failed" | "read-failed" | "poisoned" | "recovered";
+
+/** Identifies a transaction to refetch/redecode, not a trade or an on-chain failure. */
+export interface DecodeFailure {
+  source: EventSource;
+  signature: string;
+  slot: number;
+  reason: "decode-error";
+  attempts: number;
+}
+
+function encode(event: EventEnvelope): string {
+  const payload = event.payload;
+  return JSON.stringify(!isRecord(payload) ? event : {
+    ...event,
+    payload: {
+      ...payload,
+      ...(typeof payload.baseSize === "bigint" ? { baseSize: payload.baseSize.toString() } : {}),
+      ...(typeof payload.quoteSize === "bigint" ? { quoteSize: payload.quoteSize.toString() } : {}),
+    },
+  });
+}
+
+function envelope(value: unknown): value is EventEnvelope {
+  if (!isRecord(value) || typeof value.id !== "string" || typeof value.signature !== "string"
+    || typeof value.kind !== "string" || typeof value.source !== "string"
+    || !isSlot(value.slot) || !isSlot(value.index)
+    || (value.transactionIndex !== undefined && !isSlot(value.transactionIndex))
+    || typeof value.blockTime !== "number" || !Object.hasOwn(value, "payload")
+    || (value.mint !== undefined && typeof value.mint !== "string")
+    || (value.pool !== undefined && typeof value.pool !== "string")) return false;
+  // validateEvent's typed signature is checked above; it also guards source/kind and all ordinals.
+  return validateEvent(value as unknown as EventEnvelope).length === 0;
+}
+
+function exactAmount(value: unknown): bigint {
+  if (typeof value === "string" && /^-?(0|[1-9]\d*)$/.test(value)) return BigInt(value);
+  // Older JSONL may use a numeric amount. Only its safely representable subset is exact.
+  if (typeof value === "number" && Number.isSafeInteger(value)) return BigInt(value);
+  throw new Error("invalid stored amount");
+}
+
+function decode(value: unknown): EventEnvelope {
+  if (!envelope(value)) throw new Error("invalid persisted envelope");
+  const payload = value.payload;
+  if (!isRecord(payload)) return value;
+  return {
+    ...value,
+    payload: {
+      ...payload,
+      ...(payload.baseSize === undefined ? {} : { baseSize: exactAmount(payload.baseSize) }),
+      ...(payload.quoteSize === undefined ? {} : { quoteSize: exactAmount(payload.quoteSize) }),
+    },
+  };
+}
+
+// A running reader must not block on unlimited growth. Startup/recovery may scan the
+// whole journal, but need only a fixed read buffer and the longest individual row.
+const MAX_REFRESH_BYTES = 16 * 1024 * 1024;
+const REPLAY_CHUNK_BYTES = 1024 * 1024;
+type FileStamp = BigIntStats | null;
+
+function fileStamp(path: string): FileStamp {
+  try { return statSync(path, { bigint: true }); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+function sameIdentity(a: BigIntStats, b: BigIntStats): boolean {
+  return a.dev === b.dev && a.ino === b.ino;
+}
+
+function sameStamp(a: FileStamp | undefined, b: FileStamp): boolean {
+  if (a === undefined) return false;
+  return a === null || b === null ? a === b :
+    sameIdentity(a, b) && a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
+}
+
+function eventView() {
+  return {
+    events: [] as EventEnvelope[],
+    eventsById: new Map<string, EventEnvelope>(),
+    readHistory: new HistoryReadIndex(),
+    // Retain append-order buckets; query sorting also supports historical backfill.
+    tradesByMint: new Map<string, EventEnvelope[]>(),
+    // Lazy derived facts of this exact retained view, invalidated on accepted changes only.
+    observationSummaries: undefined as TradeObservationSummary[] | undefined,
+    malformedRows: 0,
+    malformedExtent: false,
+    problemSlots: new Set<number>(),
+    conflictingOccurrences: new Set<string>(),
+    conflictingRows: 0,
+    lastAppendedAt: null as number | null,
+    newestEventTime: null as number | null,
+  };
+}
+
+type EventView = ReturnType<typeof eventView>;
+type EventStoreHealth = "ok" | "degraded" | "unknown" | "stale-unknown";
+
+export class FileEventStore {
+  private readonly path: string;
+  private view = eventView();
+  private stamp: FileStamp | undefined;
+  // Incremental digest of the verified journal image. Never expose this local integrity state.
+  private verifiedHash: Hash | undefined;
+  private stale = false;
+  private writeUncertain = false;
+  private readonly logger: Logger;
+  private readonly metrics: ObservabilityMetrics;
+  private readonly failedWrites = new Set<StoreOperation>();
+  private sidecarMalformedRows = 0;
+
+  constructor(path: string, telemetry: EventStoreTelemetry = {}) {
+    this.path = path;
+    this.logger = telemetry.logger ?? createLogger("event-store");
+    this.metrics = telemetry.metrics ?? observabilityMetrics;
+    try {
+      const before = fileStamp(path);
+      if (before === null) {
+        this.stamp = null;
+        this.verifiedHash = createHash("sha256");
+      } else {
+        const replay = this.readReplay(before);
+        if (replay !== undefined) {
+          this.view = replay.view;
+          this.stamp = before;
+          this.verifiedHash = replay.hash;
+          // Defer tail recovery until the next append so read-only opens remain read-only.
+          this.writeUncertain = replay.unterminated;
+          const conflicts = this.view.conflictingRows;
+          if (conflicts > 0) {
+            process.emitWarning(`FileEventStore ignored ${conflicts} conflicting persisted duplicate event(s); kept first occurrence.`);
+          }
+        } else {
+          // Never publish an unstable startup image as a verified snapshot. Recheck on read.
+          this.stale = true;
+        }
+      }
+    } catch (error) {
+      this.observe("read-failed", "load");
+      throw error;
+    }
+    if (this.writeUncertain || this.view.malformedRows > 0 || this.view.conflictingOccurrences.size > 0) {
+      this.observe("poisoned", "load", {
+        malformedRows: this.view.malformedRows, conflicts: this.view.conflictingOccurrences.size,
+      });
+    }
+  }
+
+  /** Refresh only an ordinary append of the same file. Replacement/truncation, an incomplete
+   * concurrent append, oversized images and failed observations retain the last known view
+   * and report stale-unknown. No writer repair or journal changes occur on this path. */
+  private refresh(): void {
+    // A local failed write retains acknowledged events until the writer's existing recovery
+    // path reconciles complete rows. Readers must not implicitly acknowledge that failed write.
+    if (this.failedWrites.has("append") || this.failedWrites.has("recover")) return;
+    try {
+      const before = fileStamp(this.path);
+      if (sameStamp(this.stamp, before)) {
+        this.stale = false;
+        return;
+      }
+      if (before === null || !before.isFile() || before.size > BigInt(MAX_REFRESH_BYTES) ||
+          (this.stamp != null && (!sameIdentity(this.stamp, before) || before.size <= this.stamp.size))) {
+        this.stale = true;
+        return;
+      }
+
+      // Open and read exactly the bounded number of observed bytes. Checking the descriptor
+      // and path both before and after the read avoids blessing a changing or replaced file.
+      const fd = openSync(this.path, constants.O_RDONLY | constants.O_NONBLOCK);
+      let content: Buffer;
+      try {
+        if (!sameStamp(before, fstatSync(fd, { bigint: true }))) {
+          this.stale = true;
+          return;
+        }
+        content = Buffer.alloc(Number(before.size));
+        if (readSync(fd, content, 0, content.length, 0) !== content.length ||
+            !sameStamp(before, fstatSync(fd, { bigint: true })) ||
+            !sameStamp(before, fileStamp(this.path)) ||
+            (content.length > 0 && content.at(-1) !== 10)) {
+          this.stale = true;
+          return;
+        }
+      } finally { closeSync(fd); }
+
+      // The existing fixed byte budget also bounds prefix verification. Decode/index only
+      // the newly appended complete records when the retained prefix matches exactly.
+      const prefixLength = Number(this.stamp?.size ?? 0n);
+      const previousHash = this.verifiedHash;
+      if (previousHash !== undefined) {
+        const observedPrefix = createHash("sha256").update(content.subarray(0, prefixLength)).digest("hex");
+        if (previousHash.copy().digest("hex") !== observedPrefix) {
+          this.stale = true;
+          return;
+        }
+      }
+      if (previousHash !== undefined && !this.writeUncertain) {
+        const delta = this.parse(content.subarray(prefixLength).toString("utf8").split("\n"), this.view);
+        this.applyDelta(delta);
+      } else {
+        // First observation, lost stamp, or healed unterminated tail: rebuild the bounded
+        // candidate. No partial parse is published until the captured image is stable.
+        const candidate = this.parse(content.toString("utf8").split("\n"));
+        if (this.view.newestEventTime !== null &&
+            (candidate.newestEventTime === null || candidate.newestEventTime < this.view.newestEventTime)) {
+          this.stale = true;
+          return;
+        }
+        this.view = candidate;
+      }
+      this.verifiedHash = previousHash === undefined
+        ? createHash("sha256").update(content)
+        : previousHash.update(content.subarray(prefixLength));
+      this.stamp = before;
+      this.stale = false;
+      this.writeUncertain = false;
+      if (this.view.malformedRows > 0 || this.view.conflictingOccurrences.size > 0) {
+        this.observe("poisoned", "load", {
+          malformedRows: this.view.malformedRows, conflicts: this.view.conflictingOccurrences.size,
+        });
+      }
+    } catch {
+      this.stale = true;
+      this.observe("read-failed", "load");
+    }
+  }
+
+  /** Acknowledge an own append/recovery without rereading the journal (single-writer only).
+   * A failed stamp probe does not turn an acknowledged disk write into a failed write. */
+  private rememberStamp(before: FileStamp, content: string): void {
+    try {
+      const after = fileStamp(this.path);
+      if (after !== null && after.isFile() && (before === null || sameIdentity(before, after)) &&
+          after.size === (before?.size ?? 0n) + BigInt(Buffer.byteLength(content))) {
+        this.verifiedHash?.update(content);
+        this.stamp = after;
+        this.stale = false;
+        return;
+      }
+    } catch { /* refresh remains responsible for the changed view */ }
+    this.verifiedHash = undefined;
+    this.stale = true;
+  }
+
+  /** Diagnostics are aggregate, best-effort, and never include paths, rows or exception text. */
+  private observe(event: StoreEvent, operation: StoreOperation, counts: Record<string, number> = {}): void {
+    try { void Promise.resolve(this.metrics.store("event", event)).catch(() => {}); } catch {}
+    try {
+      void Promise.resolve(this.logger.log(
+        event === "recovered" ? "info" : event === "poisoned" ? "warn" : "error",
+        "store." + event.replace("-", "_"), { store: "event", operation, ...counts },
+      )).catch(() => {});
+    } catch {}
+  }
+
+  private attemptWrite(operation: StoreOperation, write: () => void): void {
+    try {
+      write();
+    } catch (error) {
+      this.failedWrites.add(operation);
+      this.observe("write-failed", operation);
+      if (this.writeUncertain) this.observe("poisoned", operation);
+      throw error;
+    }
+    const wasFailed = this.failedWrites.delete(operation);
+    if (operation === "recover") {
+      this.failedWrites.delete("append");
+      this.observe("recovered", operation);
+    } else if (wasFailed) {
+      this.observe("recovered", operation);
+    }
+  }
+
+  /** Health of the local observed read/write view, not a chain completeness attestation. */
+  private observedHealth(history: HistoryStatus): EventStoreHealth {
+    if (this.stale) return "stale-unknown";
+    if (this.failedWrites.size > 0) return "degraded";
+    if (this.writeUncertain) return "degraded";
+    return this.view.malformedRows > 0 || this.view.conflictingOccurrences.size > 0 ||
+      history.malformedRows > 0 || history.conflicts > 0 ? "degraded" : "ok";
+  }
+
+  healthState(history?: HistoryStatus): EventStoreHealth {
+    if (this.failedWrites.size > 0) {
+      this.refresh();
+      return this.stale ? "stale-unknown" : "degraded";
+    }
+    try {
+      if (history !== undefined) this.refresh();
+      return this.observedHealth(history ?? this.historyStatus());
+    } catch {
+      this.observe("read-failed", "history_status");
+      return "degraded";
+    }
+  }
+
+  /** One refreshed synchronous observation; health never mixes an older count with newer
+   * recency or presents a retained stale snapshot as the current durable journal. */
+  healthObservation(): { state: EventStoreHealth; history: HistoryStatus | null;
+    events: number | null; lastAppendedAt: number | null; newestEventTime: number | null } {
+    const history = this.historyStatus();
+    const state = this.observedHealth(history);
+    if (state === "stale-unknown") {
+      return { state, history: null, events: null, lastAppendedAt: null, newestEventTime: null };
+    }
+    return {
+      state, history, events: this.view.events.length,
+      lastAppendedAt: this.view.lastAppendedAt, newestEventTime: this.view.newestEventTime,
+    };
+  }
+
+  private index(event: EventEnvelope, view: EventView): void {
+    if (event.kind !== "trade" || event.mint === undefined) return;
+    const bucket = view.tradesByMint.get(event.mint);
+    if (bucket === undefined) {
+      view.tradesByMint.set(event.mint, [event]);
+    } else {
+      bucket.push(event);
+    }
+  }
+
+  /** Publish a persisted observation, retaining its first display ID and append position. */
+  private publish(event: EventEnvelope, view: EventView, valid = true): void {
+    if (valid) {
+      view.lastAppendedAt = event.blockTime;
+      view.newestEventTime = Math.max(view.newestEventTime ?? event.blockTime, event.blockTime);
+    }
+    const id = canonicalEventId(event);
+    const previous = view.eventsById.get(id);
+    if (previous === undefined) {
+      view.events.push(event);
+      view.eventsById.set(id, event);
+      this.index(event, view);
+      return;
+    }
+    // The objects are private; updating an indexed occurrence in place also updates its
+    // position metadata in the mint bucket. Replay may supply a previously absent mint
+    // or kind. A stable suffix can also replace a prior malformed typed observation
+    // that parse() did not use as merge evidence; maintain bucket membership in either case.
+    const previousMint = previous.kind === "trade" ? previous.mint : undefined;
+    Object.defineProperties(previous, Object.getOwnPropertyDescriptors(event));
+    const nextMint = previous.kind === "trade" ? previous.mint : undefined;
+    if (previousMint !== nextMint) {
+      const bucket = previousMint === undefined ? undefined : view.tradesByMint.get(previousMint);
+      if (bucket !== undefined) {
+        const index = bucket.indexOf(previous);
+        if (index >= 0) bucket.splice(index, 1);
+        if (bucket.length === 0) view.tradesByMint.delete(previousMint!);
+      }
+      this.index(previous, view);
+    }
+  }
+
+  private malformed(value: unknown, view: EventView): void {
+    view.malformedRows++;
+    if (isRecord(value) && isSlot(value.slot)) view.problemSlots.add(value.slot);
+    else view.malformedExtent = true;
+  }
+
+  private parse(lines: Iterable<string>, prior?: EventView): EventView {
+    const view = eventView();
+    for (const line of lines) {
+      if (line.trim().length === 0) continue;
+      let raw: unknown;
+      let event: EventEnvelope;
+      try {
+        raw = JSON.parse(line);
+        event = decode(raw);
+      } catch {
+        this.malformed(raw, view);
+        continue;
+      }
+      const id = canonicalEventId(event);
+      const priorEvent = prior?.eventsById.get(id);
+      const previous = view.eventsById.get(id) ?? (priorEvent !== undefined && envelope(priorEvent) ? priorEvent : undefined);
+      if (previous !== undefined) {
+        const merged = mergeReplayOccurrence(previous, event);
+        if (merged.conflictFields.length > 0) {
+          view.conflictingRows++;
+          view.conflictingOccurrences.add(id);
+          view.problemSlots.add(previous.slot);
+          view.problemSlots.add(event.slot);
+          continue;
+        }
+        event = merged.event;
+      }
+      this.publish(event, view);
+    }
+    if (prior === undefined) view.readHistory = new HistoryReadIndex(view.events);
+    return view;
+  }
+
+  /** A parsed suffix is staged without modifying the current view; only after parsing succeeds
+   * publish its accepted observations and diagnostics, preserving append recency separately. */
+  private applyDelta(delta: EventView): void {
+    this.publishIndexed(delta.events);
+    if (delta.lastAppendedAt !== null) this.view.lastAppendedAt = delta.lastAppendedAt;
+    this.view.malformedRows += delta.malformedRows;
+    this.view.malformedExtent ||= delta.malformedExtent;
+    this.view.conflictingRows += delta.conflictingRows;
+    for (const slot of delta.problemSlots) this.view.problemSlots.add(slot);
+    for (const id of delta.conflictingOccurrences) this.view.conflictingOccurrences.add(id);
+  }
+
+  private publishIndexed(events: readonly EventEnvelope[]): void {
+    const affectedMints = new Set<string>();
+    // Replacement/recovery create a fresh EventView. An accepted suffix or acknowledged
+    // append invalidates this view's cached summary before mutating any indexed row.
+    if (events.length > 0) this.view.observationSummaries = undefined;
+    for (const event of events) {
+      const valid = envelope(event);
+      if (!valid) this.malformed(event, this.view);
+      const id = canonicalEventId(event);
+      const previous = this.view.eventsById.get(id);
+      // Remove before publication mutates replay order in place.
+      if (previous !== undefined && envelope(previous)) {
+        if (previous.kind === "trade" && previous.mint !== undefined) affectedMints.add(previous.mint);
+        this.view.readHistory.remove(previous);
+      }
+      this.publish(event, this.view, valid);
+      // Invalid typed appends remain in the existing diagnostics/read view, but cannot
+      // enter a replay-order index whose binary searches require valid total-order keys.
+      if (valid) {
+        this.view.readHistory.add(this.view.eventsById.get(id)!);
+        if (event.kind === "trade" && event.mint !== undefined) affectedMints.add(event.mint);
+      }
+    }
+    this.view.readHistory.prepare(affectedMints);
+  }
+
+  /** Scan exactly one observed journal generation. Byte-level newline splitting preserves
+   * UTF-8 even when a multibyte character spans reads. Carry only the unfinished record,
+   * and hash the actual bytes (including malformed records and an unterminated tail).
+   * The retained event view itself still scales with accepted events and index entries.
+   */
+  private readReplay(before: BigIntStats): { view: EventView; hash: Hash; unterminated: boolean } | undefined {
+    if (!before.isFile()) throw Object.assign(new Error("event store is not a regular file"),
+      { code: before.isDirectory() ? "EISDIR" : "EINVAL" });
+    const fd = openSync(this.path, constants.O_RDONLY | constants.O_NONBLOCK);
+    try {
+      if (!sameStamp(before, fstatSync(fd, { bigint: true }))) return undefined;
+      const hash = createHash("sha256");
+      let remaining = before.size;
+      let unterminated = false;
+      function* lines(): Generator<string> {
+        const buffer = Buffer.allocUnsafe(REPLAY_CHUNK_BYTES);
+        let pending: Buffer[] = [];
+        while (remaining > 0n) {
+          const bytes = readSync(fd, buffer, 0, Number(remaining < BigInt(buffer.length) ? remaining : BigInt(buffer.length)), null);
+          if (bytes === 0) return;
+          remaining -= BigInt(bytes);
+          const chunk = buffer.subarray(0, bytes);
+          hash.update(chunk);
+          let start = 0;
+          for (let end = chunk.indexOf(10); end >= 0; end = chunk.indexOf(10, start)) {
+            if (pending.length === 0) yield chunk.toString("utf8", start, end);
+            else {
+              pending.push(chunk.subarray(start, end));
+              yield Buffer.concat(pending).toString("utf8");
+              pending = [];
+            }
+            start = end + 1;
+          }
+          // The next read reuses buffer; only an unfinished row needs a surviving copy.
+          if (start < bytes) pending.push(Buffer.from(chunk.subarray(start)));
+        }
+        unterminated = pending.length > 0;
+        if (unterminated) yield Buffer.concat(pending).toString("utf8");
+      }
+      // Stage the view and all diagnostics until the file identity, length and times
+      // have been verified again. An unstable scan cannot establish current evidence.
+      const view = this.parse(lines());
+      if (remaining !== 0n || !sameStamp(before, fstatSync(fd, { bigint: true })) ||
+          !sameStamp(before, fileStamp(this.path))) return undefined;
+      return { view, hash, unterminated };
+    } finally { closeSync(fd); }
+  }
+
+  /** Recover both reopened unterminated tails and uncertain writes in this process. */
+  private recoverWrite(): void {
+    const before = fileStamp(this.path);
+    const replay = before === null
+      ? { view: eventView(), hash: createHash("sha256"), unterminated: false }
+      : this.readReplay(before);
+    if (replay === undefined || !sameStamp(before, fileStamp(this.path))) {
+      throw new Error("event store changed during replay; retry recovery");
+    }
+    // Isolate any incomplete final record before writing more JSONL. Keep recovery pending
+    // if this itself fails. Like normal appends, recovery assumes a single writer.
+    if (replay.unterminated) appendFileSync(this.path, "\n", "utf8");
+    this.view = replay.view;
+    this.verifiedHash = replay.hash;
+    this.writeUncertain = false;
+    if (before === null) {
+      this.stamp = null;
+      this.stale = false;
+    } else {
+      this.rememberStamp(before, replay.unterminated ? "\n" : "");
+    }
+  }
+
+  /** Appends new occurrences and compatible enrichments. Duplicates count attempts, not rows.
+   * Direct typed callers own envelope validity (as the bundled indexer does); malformed imports
+   * are rejected before deduplication on load, and malformed typed appends mark history unknown.
+   * Conflicts are recorded separately and do not overwrite the prior observation. */
+  append(incoming: EventEnvelope[]): AppendResult {
+    if (this.stale && !this.writeUncertain) {
+      this.refresh();
+      if (this.stale) {
+        // If the journal has never existed, a directory at its path is a write
+        // obstruction, not a second writer's journal. Preserve the ordinary
+        // EISDIR failure and uncertain-write retry path in that case.
+        const obstruction = this.stamp === null ? fileStamp(this.path) : null;
+        if (!obstruction?.isDirectory()) throw new Error("event store view is stale; reopen before writing");
+      }
+    }
+    if (this.writeUncertain) this.attemptWrite("recover", () => this.recoverWrite());
+    const staged = new Map<string, EventEnvelope>();
+    const writes: EventEnvelope[] = [];
+    const conflicts: HistoryGap[] = [];
+    let duplicates = 0;
+    let added = 0;
+    for (const event of incoming) {
+      const id = canonicalEventId(event);
+      const previous = staged.get(id) ?? this.view.eventsById.get(id);
+      let next: EventEnvelope;
+      if (previous !== undefined) {
+        duplicates++;
+        const merged = mergeReplayOccurrence(previous, event);
+        if (merged.conflictFields.length > 0) {
+          for (const slot of new Set([previous.slot, event.slot])) {
+            conflicts.push({ source: previous.source, signature: previous.signature,
+              slot: isSlot(slot) ? slot : null, reason: "conflicting-occurrence",
+              occurrenceId: id, conflictFields: merged.conflictFields });
+          }
+          continue;
+        }
+        // Omitted optional fields and explicit undefined have the same JSON representation.
+        if (isDeepStrictEqual(merged.event, previous) || encode(merged.event) === encode(previous)) continue;
+        next = structuredClone(merged.event);
+      } else {
+        added++;
+        // Never append a new ambiguous legacy ID from a complete legacy envelope producer.
+        next = structuredClone(id === event.id ? event : { ...event, id });
+      }
+      staged.set(id, next);
+      writes.push(next);
+    }
+    // A failed diagnostic append must fail the operation rather than conceal the conflict.
+    this.recordHistoryGaps(conflicts);
+    if (conflicts.length > 0) {
+      this.observe("poisoned", "history_gaps", { conflicts: new Set(conflicts.map(gap => gap.occurrenceId)).size });
+    }
+    if (writes.length > 0) {
+      this.attemptWrite("append", () => {
+        mkdirSync(dirname(this.path), { recursive: true });
+        const content = writes.map((event) => encode(event) + "\n").join("");
+        this.writeUncertain = true;
+        // A second writer is unsupported; never bless evidence of a changed generation just
+        // because our append succeeded. Do not alter the existing retry/dedupe semantics.
+        let before: FileStamp | undefined;
+        try { before = fileStamp(this.path); } catch { /* refresh will verify */ }
+        appendFileSync(this.path, content, "utf8");
+        this.writeUncertain = false;
+        if (before !== undefined && sameStamp(this.stamp, before) && !this.stale) {
+          this.rememberStamp(before, content);
+        } else {
+          this.verifiedHash = undefined;
+          this.stale = true;
+        }
+      });
+      const malformedBefore = this.view.malformedRows;
+      this.publishIndexed(writes);
+      if (this.view.malformedRows > malformedBefore) {
+        this.observe("poisoned", "append", { malformedRows: this.view.malformedRows });
+      }
+    }
+    return { added, duplicates };
+  }
+
+  /** Preserve compatibility with the original AUD-150 decoder quarantine sidecar. */
+  recordDecodeFailures(failures: readonly DecodeFailure[]): void {
+    if (failures.length > 0) {
+      this.attemptWrite("decode_failures", () => appendGapJournal(this.path + ".decode-failures.jsonl", failures));
+    }
+  }
+
+  recordHistoryGaps(gaps: readonly HistoryGap[]): void {
+    if (gaps.length > 0) {
+      this.attemptWrite("history_gaps", () => appendGapJournal(this.path + ".history-gaps.jsonl", gaps));
+    }
+  }
+
+  /** Mark fetched work before attempting decode/write. On restart, any prior marker is unknown
+   * history, so preserve its diagnostic before atomically replacing it with the new batch. */
+  recordPendingBatch(gaps: readonly HistoryGap[]): void {
+    if (gaps.length === 0) return;
+    const path = this.path + ".pending.json";
+    const prior = readPendingMarker(path);
+    const preserved = [...prior.gaps];
+    if (prior.malformedRows > 0) preserved.push({
+      source: gaps[0]!.source, slot: null, reason: "unpersisted-batch",
+    });
+    this.recordHistoryGaps(preserved);
+    this.attemptWrite("pending_batch", () => replacePendingMarker(path, gaps));
+  }
+
+  clearPendingBatch(): void {
+    this.attemptWrite("clear_pending", () => clearPendingMarker(this.path + ".pending.json"));
+  }
+
+  /** Aggregate-only status: never expose raw signatures/diagnostic payloads to the HTTP surface. */
+  historyStatus(additionalGaps: readonly HistoryGap[] = []): HistoryStatus {
+    this.refresh();
+    const slots = new Set(this.view.problemSlots);
+    const conflicts = new Set(this.view.conflictingOccurrences);
+    const quarantined = new Set<string>();
+    let malformedRows = this.view.malformedRows;
+    let unknownExtent = this.stale || this.view.malformedExtent;
+    const evidence = [
+      readGapJournal(this.path + ".decode-failures.jsonl"),
+      readGapJournal(this.path + ".history-gaps.jsonl"),
+      readPendingMarker(this.path + ".pending.json"),
+      { gaps: additionalGaps, malformedRows: 0 },
+    ];
+    const sidecarMalformedRows = evidence.reduce((sum, item) => sum + item.malformedRows, 0);
+    if (sidecarMalformedRows > 0 && sidecarMalformedRows !== this.sidecarMalformedRows) {
+      this.observe("poisoned", "history_status", { malformedRows: sidecarMalformedRows });
+    }
+    this.sidecarMalformedRows = sidecarMalformedRows;
+    for (const item of evidence) {
+      malformedRows += item.malformedRows;
+      if (item.malformedRows > 0) unknownExtent = true;
+      for (const gap of item.gaps) {
+        if (gap.slot === null) unknownExtent = true;
+        else slots.add(gap.slot);
+        if (gap.reason === "decode-error") quarantined.add(JSON.stringify([gap.source, gap.signature]));
+        if (gap.reason === "conflicting-occurrence") conflicts.add(gap.occurrenceId ?? JSON.stringify([gap.source, gap.signature]));
+      }
+    }
+    return {
+      status: "unknown", finality: "unverified",
+      unknownIntervals: unknownIntervals(slots), unknownExtent, malformedRows,
+      conflicts: conflicts.size, quarantined: quarantined.size,
+      orderingUncertain: this.view.events.some(event => transactionPosition(event) === "unknown-position"),
+    };
+  }
+
+  /** Mint-local indication of uncertain ordering among observed trades (not completeness).
+   * TODO(frontier: F17) The protected keeper-facing adapter still requires independent
+   * acceptance of chronology, denomination and freshness; this diagnostic is not execution evidence. */
+  orderingUncertainFor(mint: string): boolean {
+    this.refresh();
+    return this.view.tradesByMint.get(mint)?.some(event => transactionPosition(event) === "unknown-position") ?? false;
+  }
+
+  all(): EventEnvelope[] {
+    this.refresh();
+    return structuredClone(this.view.events);
+  }
+
+  /**
+   * A point-in-time, detached snapshot for read-only callers. Copy the envelopes and their
+   * payloads as well as the array: TypeScript's readonly array alone cannot protect the index
+   * or persisted record from edits by another consumer.
+   */
+  snapshot(): readonly EventEnvelope[] {
+    return this.all();
+  }
+
+  /** Detached trade observations for one mint, in index order, not a chronology claim.
+   * Keep incomplete/malformed payloads just as the full snapshot does: consumers own
+   * evidence validation and ordering. Avoid copying unrelated mints' events. */
+  tradeSnapshotFor(mint: string): EventEnvelope[] {
+    this.refresh();
+    return structuredClone(this.view.tradesByMint.get(mint) ?? []);
+  }
+
+  /** Detached discovery facts from one observed journal view. Build once on first read
+   * after an accepted change (including replay enrichment); repeated requests copy only
+   * the per-mint summaries. Replay can enrich an older launch, so the original append
+   * positions, not replay-time order, still determine the last known creator per mint.
+   * As with snapshot(), a rejected refresh returns the retained facts, not a new view. */
+  tradeObservationSummaries(): TradeObservationSummary[] {
+    this.refresh();
+    if (this.view.observationSummaries === undefined) {
+      type Draft = Omit<TradeObservationSummary, "sources"> & { sources: Set<string> };
+      const byMint = new Map<string, Draft>();
+      const creators = new Map<string, string>();
+      for (const event of this.view.events) {
+        if (event.mint === undefined) continue;
+        if (event.kind === "trade") {
+          let draft = byMint.get(event.mint);
+          if (draft === undefined) {
+            draft = { mint: event.mint, trades: 0, firstTradeAt: event.blockTime,
+              lastTradeAt: event.blockTime, searchLastTradeAt: 0, creator: null, sources: new Set<string>() };
+            byMint.set(event.mint, draft);
+          }
+          draft.trades++;
+          draft.sources.add(event.source);
+          if (event.blockTime < draft.firstTradeAt) draft.firstTradeAt = event.blockTime;
+          if (event.blockTime > draft.lastTradeAt) draft.lastTradeAt = event.blockTime;
+          if (event.blockTime > draft.searchLastTradeAt) draft.searchLastTradeAt = event.blockTime;
+        } else if (event.kind === "launch") {
+          const payload = event.payload as { creator?: string } | undefined;
+          if (payload?.creator !== undefined) creators.set(event.mint, payload.creator);
+        }
+      }
+      this.view.observationSummaries = [...byMint.values()].map(draft => ({
+        ...draft, creator: creators.get(draft.mint) ?? null, sources: [...draft.sources],
+      }));
+    }
+    return structuredClone(this.view.observationSummaries);
+  }
+
+  /** Bounded read-only history windows over indexed positions, not complete snapshots. */
+  tradeHistoryPage(mint: string | undefined, limit: number, position?: string): HistoryPage<EventEnvelope> {
+    this.refresh();
+    const page = this.view.readHistory.tradePage(mint, limit, position === undefined ? undefined : this.view.eventsById.get(position));
+    return { ...page, ...(this.stale ? { stale: true } : {}) };
+  }
+
+  markerHistoryPage(mint: string, limit: number, position?: string): HistoryPage<EventEnvelope> {
+    this.refresh();
+    const page = this.view.readHistory.markerPage(mint, limit, position === undefined ? undefined : this.view.eventsById.get(position));
+    return { ...page, ...(this.stale ? { stale: true } : {}) };
+  }
+
+  candleHistoryPage(mint: string, interval: Interval, limit: number, position?: string, pageSubject = false): CandleHistoryPage {
+    this.refresh();
+    const page = this.view.readHistory.candlePage(mint, interval, limit, position, pageSubject);
+    return { ...page, ...(this.stale ? { stale: true } : {}) };
+  }
+
+  /** Last distinct event in append order, detached; not the maximum event time. */
+  lastEvent(): EventEnvelope | undefined {
+    this.refresh();
+    const event = this.view.events[this.view.events.length - 1];
+    return event === undefined ? undefined : structuredClone(event);
+  }
+
+  /** Event time (Unix seconds) on the last accepted persisted row, not the ingest clock.
+   * Compatible enrichments and persisted replay rows count; an unwritten duplicate does not. */
+  lastAppendedAt(): number | null {
+    this.refresh();
+    return this.stale ? null : this.view.lastAppendedAt;
+  }
+
+  /** Monotonic maximum accepted event time over the append-only journal. */
+  newestEventTime(): number | null {
+    this.refresh();
+    return this.stale ? null : this.view.newestEventTime;
+  }
+
+  /** Number of indexed trades for a mint, without building the Trade objects. */
+  tradeCountFor(mint: string): number {
+    this.refresh();
+    return this.view.tradesByMint.get(mint)?.length ?? 0;
+  }
+
+  private tradeRowsFor(mint: string): EventEnvelope[] {
+    this.refresh();
+    const bucket = this.view.tradesByMint.get(mint) ?? [];
+    return [...bucket].sort(compareEvents);
+  }
+
+  private chartTrades(rows: readonly EventEnvelope[]): Trade[] {
+    return rows.map((event) => {
+      const payload = event.payload as TradePayload | { price: null };
+      if (payload.price === null) throw new Error("trade has an unknown quote price");
+      return {
+        timestamp: event.blockTime,
+        price: payload.price,
+        baseSize: payload.baseSize,
+        quoteSize: payload.quoteSize,
+        ...(payload.quoteMint === undefined ? {} : { quoteMint: payload.quoteMint }),
+        ...(payload.quoteDecimals === undefined ? {} : { quoteDecimals: payload.quoteDecimals }),
+      };
+    });
+  }
+
+  /** Trades for one mint in replay order, in the shape the chart contract expects. */
+  tradesFor(mint: string): Trade[] {
+    return this.chartTrades(this.tradeRowsFor(mint));
+  }
+
+  /** A legacy Solana page's series and asserted source subject from the same observed view.
+   * Check the rows before converting to chart trades, which no longer carry their mint.
+   * A chain declaration on an imported row may not contradict the Solana-only stream.
+   */
+  pageTradeSeries(mint: string): { subject: PageSubject; trades: Trade[] } {
+    const subject = { mint, chain: "solana" };
+    const rows = this.tradeRowsFor(mint);
+    for (const row of rows) {
+      if (row.mint !== mint || ("chain" in row && row.chain !== undefined && row.chain !== subject.chain)) {
+        throw new PageIdentityMismatch();
+      }
+    }
+    return { subject, trades: this.chartTrades(rows) };
+  }
+
+  size(): number {
+    this.refresh();
+    return this.view.events.length;
+  }
+}

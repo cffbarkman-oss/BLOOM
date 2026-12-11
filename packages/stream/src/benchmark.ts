@@ -1,0 +1,78 @@
+/**
+ * Lag and throughput for an event stream.
+ *
+ * A market-data feed is judged by two numbers a provider will not publish: how many events per second it
+ * delivers, and how old each event already was when it arrived. This computes both from arrival samples,
+ * with the definition written down because "lag" otherwise means three different things.
+ *
+ * lag = receivedAt - eventTime. Negative lag means the two clocks disagree or the event was stamped ahead
+ * of the wall clock; those samples are counted separately rather than folded into a percentile.
+ */
+
+export interface ArrivalSample {
+  /** Timestamp carried by the event itself, ms. */
+  eventTimeMs: number;
+  /** Local receive time, ms. */
+  receivedAtMs: number;
+}
+
+export interface StreamBenchmark {
+  count: number;
+  durationMs: number;
+  eventsPerSecond: number;
+  lagP50Ms: number;
+  lagP95Ms: number;
+  lagMaxMs: number;
+  /** Samples whose lag was negative. */
+  clockSkewCount: number;
+  /** Largest gap between consecutive receipts, ms. */
+  maxGapMs: number;
+}
+
+function percentile(sorted: number[], p: number): number {
+  if (sorted.length === 0) return 0;
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1));
+  return sorted[index] as number;
+}
+
+export function summarizeStream(samples: ArrivalSample[]): StreamBenchmark {
+  if (samples.length === 0) throw new Error("a benchmark needs at least one sample");
+  const ordered = [...samples].sort((a, b) => a.receivedAtMs - b.receivedAtMs);
+  const first = ordered[0]!.receivedAtMs;
+  const last = ordered[ordered.length - 1]!.receivedAtMs;
+  const durationMs = last - first;
+  const lags = ordered.map((sample) => sample.receivedAtMs - sample.eventTimeMs);
+  const clockSkewCount = lags.filter((lag) => lag < 0).length;
+  const nonNegative = lags.filter((lag) => lag >= 0).sort((a, b) => a - b);
+  let maxGapMs = 0;
+  for (let index = 1; index < ordered.length; index += 1) {
+    maxGapMs = Math.max(maxGapMs, (ordered[index]!.receivedAtMs) - (ordered[index - 1]!.receivedAtMs));
+  }
+  return {
+    count: ordered.length,
+    durationMs,
+    eventsPerSecond: durationMs === 0 ? 0 : ((ordered.length - 1) / durationMs) * 1_000,
+    lagP50Ms: percentile(nonNegative, 50),
+    lagP95Ms: percentile(nonNegative, 95),
+    lagMaxMs: nonNegative.length === 0 ? 0 : (nonNegative[nonNegative.length - 1] as number),
+    clockSkewCount,
+    maxGapMs,
+  };
+}
+
+export class ThroughputMeter {
+  private readonly samples: ArrivalSample[] = [];
+
+  record(eventTimeMs: number, receivedAtMs: number): void {
+    if (!Number.isFinite(eventTimeMs) || !Number.isFinite(receivedAtMs)) throw new Error("timestamps must be finite");
+    this.samples.push({ eventTimeMs, receivedAtMs });
+  }
+
+  get size(): number {
+    return this.samples.length;
+  }
+
+  summary(): StreamBenchmark {
+    return summarizeStream(this.samples);
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "screen": "R2-08",
+  "mode": "paper",
+  "synthetic": true,
+  "state": "loading",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "simulator": "ReferenceSimulator",
+    "model": "reference-naive",
+    "simulated": true,
+    "verification": "not-verified",
+    "statement": "Simulated results only; not live or verified performance.",
+    "quoteAsset": "paper-usd-cent",
+    "disclosure": {
+      "status": "unknown"
+    },
+    "calibration": {
+      "status": "frontier-pending",
+      "item": "F15"
+    },
+    "accountStatus": "unknown",
+    "account": {
+      "status": "unknown"
+    },
+    "balance": {
+      "status": "unknown"
+    },
+    "orders": {
+      "status": "unknown"
+    },
+    "fills": {
+      "status": "unknown"
+    },
+    "receipts": {
+      "status": "unknown"
+    },
+    "equity": {
+      "status": "unknown"
+    },
+    "performance": {
+      "status": "unknown"
+    },
+    "rank": {
+      "qualificationMethod": {
+        "status": "unknown"
+      },
+      "thresholds": {
+        "status": "unknown"
+      },
+      "rank": {
+        "status": "unknown"
+      }
+    },
+    "leaderboard": "unassigned",
+    "liveRewards": "ineligible",
+    "resetAllocation": {
+      "status": "unknown"
+    },
+    "reset": {
+      "status": "unavailable",
+      "reason": "no-approved-paper-reset-transport"
+    },
+    "recordedThroughMs": {
+      "status": "unknown"
+    }
+  }
+}

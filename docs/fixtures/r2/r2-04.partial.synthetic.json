@@ -1,0 +1,77 @@
+{
+  "screen": "R2-04",
+  "mode": "paper",
+  "synthetic": true,
+  "state": "partial",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "lists": [
+      {
+        "id": "synthetic-list",
+        "coverage": "partial",
+        "projects": [
+          {
+            "projectId": "synthetic-watched-project",
+            "name": {
+              "state": "observed",
+              "value": "Synthetic project",
+              "source": "synthetic-capture",
+              "observedAt": "1700000000",
+              "confidence": null,
+              "coverage": {
+                "examined": "1",
+                "total": null
+              },
+              "method": "fixture.name",
+              "kind": "fact",
+              "modelCard": null
+            },
+            "address": {
+              "state": "unknown",
+              "value": null,
+              "source": null,
+              "observedAt": null,
+              "confidence": null,
+              "coverage": {
+                "examined": null,
+                "total": null
+              },
+              "method": "market.address",
+              "kind": "fact",
+              "modelCard": null
+            },
+            "listingStatus": {
+              "state": "observed",
+              "value": "delisted",
+              "source": "synthetic-capture",
+              "observedAt": "1700000000",
+              "confidence": null,
+              "coverage": {
+                "examined": "1",
+                "total": null
+              },
+              "method": "fixture.listing",
+              "kind": "fact",
+              "modelCard": null
+            }
+          }
+        ]
+      }
+    ],
+    "coverage": "partial",
+    "alertRules": {
+      "status": "unavailable",
+      "reason": "alert rules are not configured"
+    },
+    "dryRun": {
+      "status": "unavailable",
+      "reason": "no stored dry-run results"
+    },
+    "delivery": {
+      "status": "frontier-pending",
+      "item": "F14"
+    },
+    "disclosure": "Watching does not place orders. Rule matched is not notification delivered."
+  }
+}

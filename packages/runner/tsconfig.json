@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildInfo"
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "references": [
+    { "path": "../stream" },
+    { "path": "../chart" },
+    { "path": "../tokenpage" },
+    { "path": "../indexer" },
+    { "path": "../telemetry" }
+  ]
+}

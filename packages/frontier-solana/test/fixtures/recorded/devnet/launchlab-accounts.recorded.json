@@ -1,0 +1,236 @@
+{
+  "recorded": true,
+  "synthetic": false,
+  "cluster": "devnet",
+  "profile": "devnet",
+  "commitment": "finalized",
+  "sourceHost": "api.devnet.solana.com",
+  "transactions": [
+    {
+      "transactionSha256": "sha256:a7947ada6163b6f6fabc21254ef7c541800d722f80364d8a64b6dbb529345ee1",
+      "accounts": [
+        {
+          "identity": 0,
+          "signer": true,
+          "writable": true,
+          "ownerProgram": null
+        },
+        {
+          "identity": 1,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": null
+        },
+        {
+          "identity": 2,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": null
+        },
+        {
+          "identity": 3,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 4,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 5,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 6,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 7,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 8,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 9,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 10,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 11,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 12,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 13,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 14,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 15,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 16,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 17,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        }
+      ]
+    },
+    {
+      "transactionSha256": "sha256:f676208b260944f9a952325d4b9b3e82b4b3e6d41d8bf5a43a1e5edbbfe5f5ce",
+      "accounts": [
+        {
+          "identity": 0,
+          "signer": true,
+          "writable": true,
+          "ownerProgram": null
+        },
+        {
+          "identity": 18,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": null
+        },
+        {
+          "identity": 2,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": null
+        },
+        {
+          "identity": 3,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 4,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 5,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 6,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 7,
+          "signer": false,
+          "writable": true,
+          "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "identity": 8,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 9,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 10,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 11,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 12,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 13,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 14,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 15,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 16,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        },
+        {
+          "identity": 17,
+          "signer": false,
+          "writable": false,
+          "ownerProgram": null
+        }
+      ]
+    }
+  ]
+}

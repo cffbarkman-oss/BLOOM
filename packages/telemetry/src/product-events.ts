@@ -1,0 +1,139 @@
+import { isProxy } from "node:util/types";
+
+/** Closed product surfaces, not dynamic paths, labels or user-supplied names. */
+export type ProductViewId = "home" | "launch" | "market" | "claims" | "support";
+
+export type ProductEvent =
+  | { readonly kind: "page_view"; readonly page: ProductViewId }
+  | { readonly kind: "screen_view"; readonly screen: ProductViewId }
+  | { readonly kind: "launch"; readonly step: "started" | "details_viewed" | "review_viewed" }
+  | { readonly kind: "trade_intent"; readonly step: "started" | "review_viewed" }
+  | { readonly kind: "claim_view" }
+  | { readonly kind: "support"; readonly step: "opened" | "request_started" };
+
+/** The only address-bearing shape; transient at the trusted ingestion boundary. */
+export type ProductAnalyticsInput = ProductEvent & {
+  readonly synthetic: true;
+  readonly walletAddress?: string;
+};
+
+/**
+ * Minimized stored event. The hour is assigned at ingestion, not client-supplied.
+ * A wallet hash is still a sensitive pseudonym, not an anonymous identity.
+ */
+export type ProductAnalyticsRecord = ProductEvent & {
+  readonly schemaVersion: 1;
+  readonly synthetic: true;
+  readonly hour: string;
+  readonly walletHash?: string;
+};
+
+const VIEW_IDS = ["home", "launch", "market", "claims", "support"] as const;
+const LAUNCH_STEPS = ["started", "details_viewed", "review_viewed"] as const;
+const TRADE_INTENT_STEPS = ["started", "review_viewed"] as const;
+const SUPPORT_STEPS = ["opened", "request_started"] as const;
+
+function allowed<T extends string>(value: unknown, values: readonly T[]): value is T {
+  return typeof value === "string" && (values as readonly string[]).includes(value);
+}
+
+/** Read only own enumerable data descriptors. Never invoke a user accessor or proxy. */
+function plainFields(input: unknown, maxKeys: number): Record<string, unknown> | null {
+  if (typeof input !== "object" || input === null || isProxy(input)) return null;
+  const prototype = Object.getPrototypeOf(input);
+  if (prototype !== Object.prototype && prototype !== null) return null;
+  const keys = Reflect.ownKeys(input);
+  if (keys.length > maxKeys) return null;
+
+  const fields: Record<string, unknown> = Object.create(null);
+  for (const key of keys) {
+    if (typeof key !== "string") return null;
+    const descriptor = Object.getOwnPropertyDescriptor(input, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) return null;
+    fields[key] = descriptor.value;
+  }
+  return fields;
+}
+
+function eventFromFields(fields: Record<string, unknown>): ProductEvent | null {
+  switch (fields.kind) {
+    case "page_view":
+      return allowed(fields.page, VIEW_IDS) ? { kind: "page_view", page: fields.page } : null;
+    case "screen_view":
+      return allowed(fields.screen, VIEW_IDS) ? { kind: "screen_view", screen: fields.screen } : null;
+    case "launch":
+      return allowed(fields.step, LAUNCH_STEPS) ? { kind: "launch", step: fields.step } : null;
+    case "trade_intent":
+      return allowed(fields.step, TRADE_INTENT_STEPS) ? { kind: "trade_intent", step: fields.step } : null;
+    case "claim_view":
+      return { kind: "claim_view" };
+    case "support":
+      return allowed(fields.step, SUPPORT_STEPS) ? { kind: "support", step: fields.step } : null;
+    default:
+      return null;
+  }
+}
+
+function onlyKnownFields(fields: Record<string, unknown>, event: ProductEvent, envelopeKeys: readonly string[]): boolean {
+  const known = [...Object.keys(event), ...envelopeKeys];
+  return Object.keys(fields).every(key => known.includes(key));
+}
+
+const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+/** Canonical base58 representation of exactly 32 bytes, not proof of ownership. */
+function isAddress(value: unknown): value is string {
+  if (typeof value !== "string" || value.length < 32 || value.length > 44) return false;
+  let leadingZeros = 0;
+  while (value[leadingZeros] === "1") leadingZeros += 1;
+  let body = 0n;
+  for (let i = leadingZeros; i < value.length; i += 1) {
+    const digit = BASE58.indexOf(value[i]!);
+    if (digit < 0) return false;
+    body = body * 58n + BigInt(digit);
+  }
+  // No padded nonzero bodies. Leading '1' characters supply the zero bytes.
+  const bytes = body === 0n ? 0 : Math.ceil(body.toString(16).length / 2);
+  return leadingZeros + bytes === 32;
+}
+
+/** A canonical UTC whole hour, with calendar validity (not just lexical shape). */
+export function isProductAnalyticsHour(value: unknown): value is string {
+  if (typeof value !== "string" || value.length !== 24 || !/^\d{4}-\d{2}-\d{2}T\d{2}:00:00\.000Z$/.test(value)) return false;
+  const time = new Date(value);
+  return Number.isFinite(time.getTime()) && time.toISOString() === value;
+}
+
+function isWalletHash(value: unknown): value is string {
+  return typeof value === "string" && value.length === 74 && /^wallet:v1:[0-9a-f]{64}$/.test(value);
+}
+
+/** Strict v1 ingress schema: unknown keys, variants and metadata are rejected, not logged. */
+export function validateProductAnalyticsInput(input: unknown): ProductAnalyticsInput | null {
+  const fields = plainFields(input, 4);
+  if (!fields || fields.synthetic !== true) return null;
+  const event = eventFromFields(fields);
+  if (!event || !onlyKnownFields(fields, event, ["synthetic", "walletAddress"])) return null;
+  if (Object.hasOwn(fields, "walletAddress")) {
+    if (!isAddress(fields.walletAddress)) return null;
+    return Object.freeze({ synthetic: true, ...event, walletAddress: fields.walletAddress });
+  }
+  return Object.freeze({ synthetic: true, ...event });
+}
+
+/**
+ * Revalidate and reconstruct sink/read inputs. Hash shape alone does not prove
+ * that the trusted ingestion pipeline generated a hash or checked consent.
+ */
+export function validateProductAnalyticsRecord(input: unknown): ProductAnalyticsRecord | null {
+  const fields = plainFields(input, 6);
+  if (!fields || fields.synthetic !== true || fields.schemaVersion !== 1 || !isProductAnalyticsHour(fields.hour)) return null;
+  const event = eventFromFields(fields);
+  if (!event || !onlyKnownFields(fields, event, ["schemaVersion", "synthetic", "hour", "walletHash"])) return null;
+  const envelope = { schemaVersion: 1 as const, synthetic: true as const, hour: fields.hour, ...event };
+  if (Object.hasOwn(fields, "walletHash")) {
+    if (!isWalletHash(fields.walletHash)) return null;
+    return Object.freeze({ ...envelope, walletHash: fields.walletHash });
+  }
+  return Object.freeze(envelope);
+}

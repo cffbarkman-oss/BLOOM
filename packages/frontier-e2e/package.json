@@ -1,0 +1,32 @@
+{
+  "name": "@bark/frontier-e2e",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "description": "Test-profile synthetic curve-to-claim composition.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier-gates": "0.1.0"
+  },
+  "private": true,
+  "imports": {
+    "#ports": "./test-kit/ports.synthetic.mjs"
+  },
+  "devDependencies": {
+    "@bark/frontier-curve": "0.1.0",
+    "@bark/frontier-fees": "0.1.0",
+    "@bark/frontier-reconcile": "0.1.0",
+    "@bark/frontier-ledger": "0.1.0",
+    "@bark/frontier-migration": "0.1.0"
+  }
+}

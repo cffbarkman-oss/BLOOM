@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "reportDate": "2026-12-04",
+  "labelFile": {
+    "path": "labels.jsonl",
+    "commit": "c57b3822ac5a53bbac21f94eb1183e99f685d823",
+    "sha256": "7547342005962eee1337e7c3dadac1a7f5d890d2589d100e5895a2b68c300b50"
+  },
+  "signalCache": {
+    "path": "docs/evidence/signals-cache.jsonl",
+    "commit": "23e37ada55aca1b073020d576f36ff7517df6db6",
+    "sha256": "32479eff6d266faddb8f87dea35e6793dff59ff56a68d08bd3993a12db0558aa"
+  },
+  "split": {
+    "trainFraction": 0.7,
+    "seed": 20261204,
+    "temporal": "launch-slot",
+    "missingLaunchSlot": "exclude",
+    "stratified": "verdict-and-source"
+  },
+  "labelClasses": ["rug", "unclear", "survivor"],
+  "binary": {
+    "positive": "rug",
+    "negative": "survivor",
+    "exclude": ["unclear"]
+  },
+  "threshold": {
+    "method": "max-f1",
+    "minPrecision": 0.5
+  },
+  "uncertainty": "wilson-95",
+  "calibration": "not-calibrated"
+}

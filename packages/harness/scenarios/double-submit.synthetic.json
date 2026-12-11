@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "id": "double-submit",
+  "name": "SYNTHETIC Double-submit with one Idempotency-Key",
+  "steps": [
+    {
+      "kind": "assert",
+      "action": "api-double-submit",
+      "expected": {
+        "first": 201,
+        "replay": 201,
+        "sameResponse": true,
+        "conflict": 409,
+        "draftCalls": 1
+      }
+    },
+    {
+      "kind": "assert",
+      "action": "api-scope",
+      "expected": {
+        "draft": 403,
+        "consent": 403,
+        "claim": 403,
+        "draftCalls": 0
+      }
+    }
+  ]
+}

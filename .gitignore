@@ -1,7 +1,22 @@
+node_modules/
+dist/
+*.tsbuildinfo
 .DS_Store
+# Environment files: .env, .env.* and any *.env file (prod.env, config/prod.env),
+# at any depth. The tracked template is the only exception.
 .env
 .env.*
+*.env
 !.env.example
-node_modules/
+coverage/
+# Key material: Solana CLI keypair files and private key files are never committed.
+# id.json is the solana-keygen default; keypair*.json and *-keypair.json are the
+# common named forms; *keypair*.json catches the remaining variants.
+id.json
+keypair*.json
+*-keypair.json
+*keypair*.json
+*.key
+*.pem
 .next/
 *.log

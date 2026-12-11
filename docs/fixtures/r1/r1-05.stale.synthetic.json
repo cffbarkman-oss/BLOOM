@@ -1,0 +1,154 @@
+{
+  "screen": "R1-05",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "stale",
+  "freshness": "stale",
+  "action": "blocked",
+  "data": {
+    "receipts": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "items": [
+            {
+              "id": "synthetic-receipt",
+              "kind": "claimReceipt",
+              "recordedAt": "2026-12-03T09:00:00.000Z",
+              "amount": {
+                "status": "frontier-pending",
+                "item": "F5"
+              },
+              "synthetic": true
+            }
+          ]
+        },
+        "source": "synthetic-receipts",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "unknown"
+      }
+    },
+    "lifecycle": {
+      "synthetic": true,
+      "evidence": {
+        "state": "observed",
+        "value": {
+          "state": "graduation-pending",
+          "step": {
+            "stepId": "synthetic-step",
+            "actualStage": {
+              "state": "observed",
+              "value": "graduation-pending",
+              "source": "synthetic-lifecycle",
+              "observedAt": "2026-12-03T09:15:00.000Z",
+              "coverage": "observed"
+            },
+            "confirmation": {
+              "state": "observed",
+              "value": "confirmed",
+              "source": "synthetic-lifecycle",
+              "observedAt": "2026-12-03T09:15:00.000Z",
+              "coverage": "observed"
+            },
+            "finality": {
+              "state": "unknown",
+              "value": null,
+              "source": null,
+              "observedAt": null,
+              "coverage": "unknown"
+            },
+            "amountsSpent": {
+              "status": "frontier-pending",
+              "item": "F4"
+            },
+            "unusedReserves": {
+              "status": "frontier-pending",
+              "item": "F4"
+            },
+            "permittedNextActions": {
+              "state": "observed",
+              "value": [
+                "inspect-record"
+              ],
+              "source": "synthetic-lifecycle",
+              "observedAt": "2026-12-03T09:15:00.000Z",
+              "coverage": "observed"
+            }
+          }
+        },
+        "source": "synthetic-lifecycle",
+        "observedAt": "2026-12-03T09:15:00.000Z",
+        "coverage": "partial"
+      }
+    },
+    "attemptReference": {
+      "status": "unavailable",
+      "reason": "no scoped effect-attempt detail reader"
+    },
+    "request": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "authorization": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "submission": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "confirmation": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "finality": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "reconciliation": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "quotedTerms": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "sourceDebit": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "inTransit": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "destinationSpendability": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "ownership": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "feesIncurred": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "outstandingObligations": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "amountsSpent": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "unusedReserves": {
+      "status": "frontier-pending",
+      "item": "F4"
+    },
+    "history": {
+      "status": "unavailable",
+      "reason": "claim receipt page and current step are not an attempt history"
+    }
+  }
+}

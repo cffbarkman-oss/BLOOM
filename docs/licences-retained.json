@@ -1,0 +1,11 @@
+{
+  "description": "Retained, not-shipped third-party material (owner pick O7, 9 Dec 2026). Each entry: path (a directory ends with '/'), licence, https source and reason. Only Charlie's merge changes this register. Listing is not a licence clearance. Recon-only for now; BLOOM's retained excerpts are added in the import.",
+  "entries": [
+    {
+      "path": "packages/frontier-solana/LICENSE.raydium-docs-v1",
+      "licence": "MIT",
+      "source": "https://github.com/raydium-io/raydium-docs-v1/blob/2d040c47b2a5c8117c030102798c9ed9660b7f22/LICENSE",
+      "reason": "Licence notice kept next to the frontier decoder whose instruction layouts come from the raydium-docs-v1 IDLs (packages/frontier-solana/src/instruction-data.ts); the IDL files themselves are vendored with a NOTICE record under packages/venues/idl. Same text as packages/venues/idl/LICENSE.raydium-docs-v1."
+    }
+  ]
+}

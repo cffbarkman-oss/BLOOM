@@ -1,0 +1,10 @@
+{
+  "status": "PREFERRED planning values, not final",
+  "maxChatLength": 1000,
+  "maxAnnouncementLength": 4000,
+  "maxLinks": 2,
+  "maxPostsPerWindow": 5,
+  "rateWindowSeconds": 60,
+  "duplicateWindowSeconds": 120,
+  "allowedHosts": []
+}

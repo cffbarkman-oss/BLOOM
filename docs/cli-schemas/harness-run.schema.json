@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "harness run JSON output v1",
+  "type": "object",
+  "properties": {
+    "synthetic": {"const": true},
+    "label": {"const": "synthetic harness result, not provider qualification"},
+    "config": {"$ref": "common.schema.json#/$defs/harnessConfig"},
+    "scenarioCount": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "passes": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "checkedAssertions": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "results": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/scenarioResult"}},
+    "notCovered": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "steps": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/frontierStep"}}},
+        "required": ["id", "steps"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["synthetic", "label", "config", "scenarioCount", "passes", "checkedAssertions", "results", "notCovered"],
+  "additionalProperties": false
+}

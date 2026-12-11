@@ -1,0 +1,209 @@
+{
+  "synthetic": true,
+  "cluster": "localnet",
+  "profile": "test",
+  "genesis": "62vN6JqHobkaDiqsn5SgEZ7q1cC8VesaWtNdu41sSt1N",
+  "validatorVersion": "solana-test-validator 2.3.13 (src:5466f459; feat:2142755730, client:Agave)",
+  "validatorSha256": "d1825e82b9bb65752f6adfe03881077686eaf7b9e153a4530a1496eece744df4",
+  "controller": "JE3MUiPdbLoFpDQEghisY2D8g9Vz19UomyXzqYyegk1T",
+  "settlement": "3ynozbKQigygdfvR14nWkJbZMX32uBUKtc4GzHLT3PhX",
+  "project": "E5yc77YWXaJv9DJDat1urSbaESdYE9Hc4wh5VTxGK3wn",
+  "state": "By6PxLYcZdhEk8f7n5bv7VbsnHciYH8mnbgpgu3SUeQy",
+  "feeMint": "phVrVBJmQPBYiRZrRuooDQi43LxtPV7mJDTvjbCUNE6",
+  "vaultAccount": "HDPV6RgHaW3cXzqgrNZ4J812SZ1TtYZBxsxzrQUj3Wyx",
+  "creatorAccount": "9FXgzDvn4ibGHRv2q1D2vRnezEL69GBJuncp979sYBen",
+  "stages": [
+    {
+      "stage": "seal controller",
+      "slot": 2,
+      "err": null,
+      "signatureTextSha256": "491b4a07c67000145838fb658188238e2575d7490eab42765d7cc838dd20d557"
+    },
+    {
+      "stage": "admit project",
+      "slot": 3,
+      "err": null,
+      "signatureTextSha256": "aecc2af9a29d3a9e39d3b606a84bcee86962056361e3f926b89b5747ecadbb0d"
+    },
+    {
+      "stage": "fund synthetic fee lot",
+      "slot": 4,
+      "err": null,
+      "signatureTextSha256": "b404ab733d026396f259e7cb41bf2e9e37f21418fcadd218b3ebac0c40161758"
+    },
+    {
+      "stage": "seal F5 commitment",
+      "slot": 5,
+      "err": null,
+      "signatureTextSha256": "d7523e6e1b501949219ebbc51c46497acafac0569877e3432ddfe3706263d0f1"
+    },
+    {
+      "stage": "double seal",
+      "slot": 6,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6
+          }
+        ]
+      },
+      "bank": {
+        "feeReserve": "10",
+        "intakeUnits": "0",
+        "vaultUnits": "0",
+        "creatorUnits": "0",
+        "protectedUnits": "100",
+        "cursor": "0",
+        "available": "0",
+        "paid": "0"
+      },
+      "signatureTextSha256": "6ed1e65440cd444fdf2ffb8e9fbe3e5a09573df8700f13c6fe890c553fd4f098"
+    },
+    {
+      "stage": "non-controller deposit",
+      "slot": 7,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 8
+          }
+        ]
+      },
+      "bank": {
+        "feeReserve": "10",
+        "intakeUnits": "0",
+        "vaultUnits": "0",
+        "creatorUnits": "0",
+        "protectedUnits": "100",
+        "cursor": "0",
+        "available": "0",
+        "paid": "0"
+      },
+      "signatureTextSha256": "761df616342378fd76a44bf1c1b5e41a8b8ecf5df07281c78247ef9f26b12449"
+    },
+    {
+      "stage": "deposit three",
+      "slot": 8,
+      "err": null,
+      "bank": {
+        "feeReserve": "7",
+        "intakeUnits": "0",
+        "vaultUnits": "3",
+        "creatorUnits": "0",
+        "protectedUnits": "100",
+        "cursor": "0",
+        "available": "3",
+        "paid": "0"
+      },
+      "signatureTextSha256": "f5157aad54abd46e60a72e63869edabddf5a03e428325aad8eb82e4c5191596f"
+    },
+    {
+      "stage": "overdraw with valid claim",
+      "slot": 9,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 12
+          }
+        ]
+      },
+      "bank": {
+        "feeReserve": "7",
+        "intakeUnits": "0",
+        "vaultUnits": "3",
+        "creatorUnits": "0",
+        "protectedUnits": "100",
+        "cursor": "0",
+        "available": "3",
+        "paid": "0"
+      },
+      "signatureTextSha256": "d2fc6d3969e184c43017f20ce4cd89e2bcbd177c443293897513173b354927b2"
+    },
+    {
+      "stage": "deposit seven",
+      "slot": 10,
+      "err": null,
+      "bank": {
+        "feeReserve": "0",
+        "intakeUnits": "0",
+        "vaultUnits": "10",
+        "creatorUnits": "0",
+        "protectedUnits": "100",
+        "cursor": "0",
+        "available": "10",
+        "paid": "0"
+      },
+      "signatureTextSha256": "88a54b085342d0ead1acc0e9c7a4329849595e73092020e2ff161bcd4612b77b"
+    },
+    {
+      "stage": "altered claim",
+      "slot": 11,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 11
+          }
+        ]
+      },
+      "bank": {
+        "feeReserve": "0",
+        "intakeUnits": "0",
+        "vaultUnits": "10",
+        "creatorUnits": "0",
+        "protectedUnits": "100",
+        "cursor": "0",
+        "available": "10",
+        "paid": "0"
+      },
+      "signatureTextSha256": "85d5c4b32286a9ad9dcf0e903a3b3cf6b845e9425fff4e2169ad9a8b3c8833c3"
+    },
+    {
+      "stage": "pay creator",
+      "slot": 12,
+      "err": null,
+      "bank": {
+        "feeReserve": "0",
+        "intakeUnits": "0",
+        "vaultUnits": "4",
+        "creatorUnits": "6",
+        "protectedUnits": "100",
+        "cursor": "1",
+        "available": "4",
+        "paid": "6"
+      },
+      "signatureTextSha256": "ddf6483ac98443acc5d4c9302b15a74ea55e77423fc55b8723232f016b5dba92"
+    },
+    {
+      "stage": "claim replay",
+      "slot": 13,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 10
+          }
+        ]
+      },
+      "bank": {
+        "feeReserve": "0",
+        "intakeUnits": "0",
+        "vaultUnits": "4",
+        "creatorUnits": "6",
+        "protectedUnits": "100",
+        "cursor": "1",
+        "available": "4",
+        "paid": "6"
+      },
+      "signatureTextSha256": "e100f7204888ae50729922b301bdae4d412c2103b4509b4baf67d2251aad14b0"
+    }
+  ],
+  "journal": "bf0b919c903a219b629c126c1b90f060a078accdc82816735a19c2e764708b94",
+  "liabilities": "10",
+  "vault": "4",
+  "paid": "6",
+  "qualification": false
+}

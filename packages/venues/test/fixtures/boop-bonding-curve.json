@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "address": "117pAGKngQjaXogSXNzhNPMucMGammcUZNrFGiG8Jxf",
+  "program": "boop8hVGQGqehUK2iVEMEnMrL5RbjywRzHKBmBE7ry4",
+  "mintDecimals": 9,
+  "mint": "JsdAu467RcKvhiP9GhV6JYHiV4DBgwJUitrW7NDboop",
+  "source": "api.mainnet-beta.solana.com getProgramAccounts (dataSize 125 + discriminator); mint decimals from getAccountInfo",
+  "capturedAt": "2026-11-21"
+ },
+ "dataBase64": "F7f4N2DYrGBrl7vXv0IRDmfI5HA+664zLkJCOhDme+pkitWW5PJptwSUHTQq+vjMs0Wsal0zWduWkfsVYOiNBif9/BReOYRD2Bgh7AYAAAAAAGSns7bgDQDc/wUUAAAAALygZQEAAAAAAAAAAAAAAAAAZKeztuANH2T0AQA="
+}

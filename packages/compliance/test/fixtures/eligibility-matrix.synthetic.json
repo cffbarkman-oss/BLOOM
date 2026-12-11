@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-matrix-not-legal-advice",
+  "synthetic": true,
+  "generation": "4",
+  "effectiveAt": "100",
+  "expiresAt": "200",
+  "sourceDocumentHash": "51222b8042c071aa432ce426cb2be30bd175e4159b1712c63d9a99b318de7499",
+  "approval": {
+    "approvedBy": "counsel",
+    "documentHash": "51222b8042c071aa432ce426cb2be30bd175e4159b1712c63d9a99b318de7499",
+    "ownerApprovalRef": "synthetic-owner-ref-not-an-approval"
+  },
+  "rows": [
+    {
+      "service": "synthetic-service-a",
+      "country": "synthetic-territory-a",
+      "ageTier": "synthetic-tier-a",
+      "verificationLevel": "synthetic-verification-a",
+      "disposition": "permit"
+    },
+    {
+      "service": "synthetic-service-a",
+      "country": "synthetic-territory-b",
+      "ageTier": "synthetic-tier-a",
+      "verificationLevel": "synthetic-verification-a",
+      "disposition": "deny"
+    },
+    {
+      "service": "synthetic-service-b",
+      "country": "synthetic-territory-a",
+      "ageTier": "synthetic-tier-b",
+      "verificationLevel": "synthetic-verification-b",
+      "disposition": "review-required"
+    }
+  ]
+}

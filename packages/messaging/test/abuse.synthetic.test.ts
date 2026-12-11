@@ -1,0 +1,236 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { FileCommunityRepository, InMemoryCommunityRepository, SocialBackend,
+  type AbusePolicy, type CommunityIdentity } from "@bark/community";
+import { MessagingBackend } from "../src/backend.js";
+import { MessagingDenied, MessagingInputError, MessagingRateLimited, MessagingService } from "../src/service.js";
+import type { MessageModerationPort, MessagingOptions, MessagingRecord } from "../src/types.js";
+
+const fixture = {
+  synthetic: true,
+  at: 100,
+  policy: {
+    synthetic: true,
+    windowSeconds: 20, duplicateWindowSeconds: 20, massMentionMin: 3,
+    addressEdgeLength: 4, shortenerHosts: ["fixture-short.invalid"], protectedHosts: ["fixture-safe.invalid"],
+    roomMax: 10, newAccountSeconds: 10, newAccountMax: 10, slowModeSeconds: 1,
+  } satisfies AbusePolicy,
+} as const;
+const actor = (principalId: string, credentialId = "fixture-read"): CommunityIdentity =>
+  ({ principalId, credential: { id: credentialId, scopes: ["read"] }, roles: [], chatProjects: [] });
+const owner = actor("fixture-owner");
+const member = actor("fixture-member"), third = actor("fixture-third"), outsider = actor("fixture-outsider");
+const staff: CommunityIdentity = { ...actor("fixture-staff"), roles: [{ role: "bark-moderator" }] };
+const mentionText = "Fixture @alice @bob @carol";
+
+function setup(overrides: Partial<MessagingOptions> = {}) {
+  let at: number = fixture.at;
+  let port: MessageModerationPort | undefined;
+  const hidden = new Set<string>();
+  const blocked = new Set<string>();
+  const repo = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
+  const clock = () => at;
+  const options: MessagingOptions = {
+    retentionSeconds: 120, windowSeconds: 20, accountMax: 100, roomMax: 100, requestMax: 2,
+    abuse: fixture.policy, allowedHosts: ["fixture-short.invalid", "fixture-safe.invalid", "fixture-safee.invalid"],
+    relationship: (_identity, peerId) => blocked.has(peerId) ? "blocked" : "others",
+    eligibility: () => ({ eligible: true, reason: "eligible" }),
+    moderation: id => hidden.has(id),
+    ...overrides,
+    captureModerationPort: value => { port = value; },
+  };
+  const make = (newOptions: Partial<MessagingOptions> = {}) => new MessagingService(repo, clock, { ...options, ...newOptions });
+  return { service: make(), make, repo, options, clock, hidden, blocked, move: (delta: number) => { at += delta; },
+    get port() { return port!; } };
+}
+function room(s: MessagingService) {
+  const id = s.createRoom(owner, { kind: "group", title: "Fixture room" }).id;
+  for (const participant of [member, third]) {
+    s.setMembership(owner, id, participant.principalId, true);
+    s.setMembership(participant, id, participant.principalId, true);
+  }
+  return { kind: "room", id } as const;
+}
+
+test("abuse hold stays private and pending across replay", () => {
+  const f = setup(), scope = room(f.service);
+  const message = f.service.send(member, scope, mentionText);
+  assert.equal(message.state, "active"); // accepted author submission; no delete or public safety verdict
+  const journalEntry = f.repo.all().at(-1);
+  assert.ok(journalEntry?.kind === "sent");
+  assert.equal(journalEntry.abuse?.synthetic, true);
+  assert.ok(journalEntry.abuse?.assessment.reasons.includes("mass-mention"));
+  for (const s of [f.service, f.make(), f.make({ abuse: undefined })]) {
+    for (const viewer of [owner, member]) {
+      assert.deepEqual(s.messages(viewer, scope).items, []);
+      assert.deepEqual(s.events(viewer, scope).items, []);
+    }
+    assert.throws(() => s.edit(member, scope, message.id, "changed content"), MessagingDenied);
+    assert.throws(() => s.appealAbuse(outsider, message.id, "Fixture mistake"), MessagingDenied);
+    assert.throws(() => s.abuseReviewExport(owner));
+    assert.deepEqual(s.ownAbuseHolds(owner), []);
+    assert.equal(s.ownAbuseHolds(member)[0].messageId, message.id);
+    const exported = s.abuseReviewExport(staff);
+    assert.ok(JSON.stringify(exported).includes("mass-mention"));
+    assert.ok(!JSON.stringify(exported).includes(mentionText));
+    assert.ok(!JSON.stringify(exported).includes(message.id));
+    assert.ok(!JSON.stringify(exported).includes(member.principalId));
+    assert.equal(s.abuseMetrics(staff).counts["mass-mention"], 1);
+    assert.equal(f.port.reportTarget(owner, message.id), null);
+    assert.equal(f.port.reportedMessage(message.id, 1), null);
+  }
+  const withoutPolicy = f.make({ abuse: undefined });
+  assert.throws(() => withoutPolicy.send(member, scope, "No configuration"), MessagingDenied);
+  f.service.setMembership(member, scope.id, member.principalId, false);
+  const rotated = actor(member.principalId, "fixture-rotated");
+  const pending = f.service.appealAbuse(rotated, message.id, "Fixture mistaken hold");
+  assert.equal(pending.state, "pending");
+  const reopened = f.make();
+  assert.deepEqual(reopened.ownAbuseAppeals(member), [pending]);
+  assert.equal(reopened.ownAbuseHolds(member)[0].evidence.appeal, "pending");
+  assert.throws(() => reopened.appealAbuse(member, message.id, "Duplicate appeal"), MessagingDenied);
+  assert.deepEqual(reopened.ownAbuseAppeals(owner), []);
+  assert.equal(reopened.abuseMetrics(staff).pendingAppeals, 1);
+  assert.deepEqual(reopened.messages(owner, scope).items, []);
+  // Author withdrawal remains possible; it cannot be used to republish.
+  reopened.setDeleted(member, scope, message.id, true);
+  reopened.setMembership(owner, scope.id, member.principalId, true);
+  reopened.setMembership(member, scope.id, member.principalId, true);
+  assert.throws(() => reopened.setDeleted(member, scope, message.id, false), MessagingDenied);
+  f.move(120);
+  assert.deepEqual(reopened.messages(owner, scope).items, []);
+  assert.deepEqual(reopened.events(owner, scope).items, []);
+});
+
+test("room throttle evidence coalesces across rotation and replay", () => {
+  const f = setup({ abuse: { ...fixture.policy, roomMax: 3, newAccountMax: 2, slowModeSeconds: 2 },
+    accountCreatedAt: principal => principal === owner.principalId ? 1 : null });
+  const first = room(f.service), second = room(f.service);
+  const delay = (seconds: number) => (error: unknown) =>
+    error instanceof MessagingRateLimited && error.retryAfterSeconds === seconds;
+  f.service.send(member, first, "Fixture first note");
+  assert.throws(() => f.service.send(member, first, "Fixture second note"), delay(2));
+  const denialCount = f.repo.all().filter(r => r.kind === "abuse-throttled").length;
+  const rotated = actor(member.principalId, "fixture-rotated");
+  assert.throws(() => f.make().send(rotated, first, "Fixture retry note"), delay(2));
+  assert.equal(f.repo.all().filter(r => r.kind === "abuse-throttled").length, denialCount);
+  f.service.send(member, second, "Fixture isolated room note");
+  f.move(2);
+  f.service.send(third, first, "Fixture third note");
+  assert.throws(() => f.service.send(rotated, first, "Fixture new account note"), MessagingRateLimited);
+  f.service.send(owner, first, "Fixture established account note");
+  assert.throws(() => f.service.send(owner, first, "Fixture room limit note"), MessagingRateLimited);
+  const counts = f.make().abuseMetrics(staff).counts;
+  assert.ok(counts["slow-mode"] >= 1);
+  assert.ok(counts["new-account-raid"] >= 1);
+  assert.ok(counts["room-raid"] >= 1);
+  assert.ok(f.repo.all().filter(r => r.kind === "abuse-throttled").every(r =>
+    !Object.hasOwn(r, "message") && !Object.hasOwn(r, "original")));
+  f.move(20);
+  assert.doesNotThrow(() => f.make().send(rotated, first, "Fixture next window note"));
+});
+
+test("room heuristic links do not weaken structural admission", () => {
+  const f = setup(), scope = room(f.service);
+  const deniedCount = f.repo.all().length;
+  assert.throws(() => f.service.send(owner, scope, "[Fixture](https://unlisted.invalid/path)"), MessagingInputError);
+  assert.throws(() => f.service.send(owner, scope, "https://fixture-short.invalid/path"), MessagingInputError);
+  assert.equal(f.repo.all().length, deniedCount);
+  const short = f.service.send(owner, scope, "[Fixture](https://fixture-short.invalid/path)");
+  f.move(1);
+  const lookalike = f.service.send(owner, scope, "[Fixture](https://fixture-safee.invalid/path)");
+  f.move(1);
+  const clear = f.service.send(owner, scope, "[Fixture](https://fixture-safe.invalid/path)");
+  const visible = f.service.messages(member, scope).items;
+  assert.deepEqual(visible.map(m => m.id), [clear.id]);
+  const holds = f.service.ownAbuseHolds(owner);
+  assert.ok(holds.find(h => h.messageId === short.id)?.evidence.assessment.reasons.includes("link-shortener"));
+  assert.ok(holds.find(h => h.messageId === lookalike.id)?.evidence.assessment.reasons.includes("lookalike-domain"));
+});
+
+test("unrelated rooms, hidden records and private DMs do not enter review", () => {
+  const f = setup(), first = room(f.service), second = room(f.service);
+  const text = "Fixture content echoed";
+  const original = f.service.send(member, first, text);
+  f.move(1);
+  const isolated = f.service.send(member, second, text);
+  assert.equal(f.service.messages(owner, second).items[0]?.id, isolated.id);
+  f.hidden.add(original.id);
+  const unrelated = f.service.send(member, first, text);
+  assert.equal(f.service.messages(owner, first).items[0]?.id, unrelated.id);
+  f.move(1);
+  const repeated = f.service.send(member, first, "  Fixture content  echoed  ");
+  assert.ok(f.service.ownAbuseHolds(member).find(h => h.messageId === repeated.id)?.evidence.assessment.reasons.includes("repeated-content"));
+  const request = f.service.request(owner, outsider.principalId);
+  const conversationId = "fixture-private";
+  f.service.decideRequest(outsider, request.id, "accepted", conversationId);
+  const dm = { kind: "dm", id: conversationId } as const;
+  const originalEvidenceCount = f.service.abuseMetrics(staff).total;
+  const privateMessage = f.service.send(owner, dm, mentionText);
+  assert.deepEqual(f.service.messages(outsider, dm).items, [privateMessage]);
+  assert.equal(f.service.abuseMetrics(staff).total, originalEvidenceCount);
+});
+
+test("edit undo and restore cannot bypass a newly configured room guard", () => {
+  const f = setup({ abuse: undefined }), scope = room(f.service);
+  // Historical content was structurally accepted before this optional guard.
+  const old = f.service.send(member, scope, mentionText);
+  f.service.edit(member, scope, old.id, "Fixture edited note");
+  const deleted = f.service.send(third, scope, mentionText);
+  f.service.setDeleted(third, scope, deleted.id, true);
+  f.move(1);
+  const guarded = f.make({ abuse: fixture.policy });
+  const reverted = guarded.revertEdit(member, scope, old.id, 1);
+  assert.equal(reverted.revision, 3);
+  guarded.setDeleted(third, scope, deleted.id, false);
+  f.move(1);
+  const ordinary = guarded.send(member, scope, "Fixture original note");
+  f.move(1);
+  guarded.edit(member, scope, ordinary.id, mentionText);
+  assert.deepEqual(guarded.messages(owner, scope).items, []);
+  assert.deepEqual(f.make({ abuse: fixture.policy }).events(owner, scope).items, []);
+  for (const id of [old.id, ordinary.id]) assert.throws(() => guarded.revertEdit(member, scope, id, 1), MessagingDenied);
+  assert.throws(() => guarded.edit(third, scope, deleted.id, "Fixture change"), MessagingDenied);
+});
+
+test("file replay rejects malformed or omitted adopted guard evidence", () => {
+  const f = setup(), dir = mkdtempSync(join(tmpdir(), "messaging-abuse.synthetic."));
+  const path = join(dir, "domain.synthetic.jsonl");
+  try {
+    const first = MessagingService.file(path, f.clock, f.options), scope = room(first);
+    first.send(member, scope, mentionText);
+    const old = MessagingService.file(path, f.clock, { ...f.options, abuse: undefined });
+    assert.deepEqual(old.messages(owner, scope).items, []);
+    const repo = new FileCommunityRepository<MessagingRecord>(path, () => new Date(f.clock() * 1000).toISOString());
+    const sent = repo.all().at(-1)!;
+    assert.equal(sent.kind, "sent");
+    if (sent.kind !== "sent") throw new Error("Fixture sent expected");
+    const bypass = { ...sent, id: "fixture-bypass", message: { ...sent.message, id: "fixture-other" } };
+    const { abuse: _unused, ...omitted } = bypass;
+    repo.append(omitted);
+    assert.throws(() => MessagingService.file(path, f.clock, f.options), /Invalid messaging journal/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("room abuse backend remains synthetic-only", t => {
+  const f = setup();
+  // Exercise the trusted backend option, not request-provided state.
+  const social = SocialBackend.memory(f.clock);
+  const options = { ...f.options, holderFreshnessSeconds: 60, subscriptionFreshnessSeconds: 60 };
+  const composed = MessagingBackend.memory(social, f.clock, options);
+  const scope = room(composed.service);
+  composed.service.send(member, scope, mentionText);
+  assert.deepEqual(composed.service.messages(owner, scope).items, []);
+  const previous = process.env.BARK_FRONTIER_PROFILE;
+  t.after(() => {
+    if (previous === undefined) delete process.env.BARK_FRONTIER_PROFILE;
+    else process.env.BARK_FRONTIER_PROFILE = previous;
+  });
+  process.env.BARK_FRONTIER_PROFILE = "devnet";
+  assert.throws(() => MessagingBackend.memory(social, f.clock, options), { code: "compliance-pending" });
+  assert.throws(() => composed.service.messages(owner, scope), { code: "compliance-pending" });
+  assert.throws(() => composed.service.abuseReviewExport(staff), { code: "compliance-pending" });
+});

@@ -1,0 +1,38 @@
+{
+  "recorded": true,
+  "synthetic": false,
+  "cluster": "devnet",
+  "profile": "devnet",
+  "commitment": "finalized",
+  "sourceHost": "api.devnet.solana.com",
+  "capturedAt": "2026-12-05T11:27:15.746Z",
+  "programId": "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb",
+  "transactionIndex": 16,
+  "slot": "529727164",
+  "status": "succeeded",
+  "transactionSha256": "sha256:24ece55b1f93c7c4a3169569ade6342fc01f386c9652e3b7963ebaf5d462fc79",
+  "instructions": [
+    {
+      "outerIndex": 0,
+      "innerIndex": null,
+      "action": "swap_base_input",
+      "dataBase64": "j75a2sQeM96j90DzAQAAAAQXnyMAAAAA",
+      "accountIndices": [
+        0,
+        10,
+        11,
+        1,
+        2,
+        3,
+        4,
+        5,
+        12,
+        12,
+        8,
+        9,
+        6
+      ],
+      "remainingAccounts": []
+    }
+  ]
+}

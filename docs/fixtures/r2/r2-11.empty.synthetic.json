@@ -1,0 +1,53 @@
+{
+  "screen": "R2-11",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "empty",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "distribution": {
+      "status": "frontier-pending",
+      "item": "F14"
+    },
+    "publicRelease": "not-approved",
+    "observations": {
+      "identity": {
+        "state": "observed",
+        "value": {
+          "chain": "solana-localnet",
+          "address": "synthetic-chart-mint"
+        },
+        "source": "synthetic-capture",
+        "observedAt": "1700000000",
+        "confidence": null,
+        "coverage": {
+          "examined": "1",
+          "total": null
+        },
+        "method": "fixture.address",
+        "kind": "fact",
+        "modelCard": null
+      },
+      "chart": {
+        "state": "observed",
+        "value": {
+          "interval": "1m",
+          "candles": []
+        },
+        "source": "synthetic-capture",
+        "observedAt": "1700000000",
+        "confidence": null,
+        "coverage": {
+          "examined": "1",
+          "total": null
+        },
+        "method": "fixture.chart",
+        "kind": "fact",
+        "modelCard": null
+      },
+      "chartCoverage": "partial"
+    },
+    "disclosure": "Synthetic chart observations may be incomplete; no account or trading actions."
+  }
+}

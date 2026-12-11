@@ -1,0 +1,15 @@
+{
+  "status": "PREFERRED planning values, not final",
+  "freshnessSeconds": {
+    "market-intel.assessRisk": null,
+    "projection.developerHistory": null,
+    "projection.launch": null,
+    "projection.graduation": null,
+    "lifecycle.recordedAbandonment": null,
+    "projection.lastActivity": null,
+    "projection.holderDistribution": null,
+    "projection.holderExclusion": null,
+    "projection.holders.totalSupply": null,
+    "projection.venueFacts": null
+  }
+}

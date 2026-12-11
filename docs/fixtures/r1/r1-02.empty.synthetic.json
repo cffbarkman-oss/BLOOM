@@ -1,0 +1,56 @@
+{
+  "screen": "R1-02",
+  "mode": "demo",
+  "state": "empty",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "draft": {
+      "evidence": {
+        "state": "unknown",
+        "value": null,
+        "source": null,
+        "observedAt": null,
+        "coverage": "unknown"
+      }
+    },
+    "presentation": "requested-configuration",
+    "disclosures": {
+      "regions": [
+        "identity",
+        "warnings",
+        "authority",
+        "fees"
+      ],
+      "warnings": {
+        "status": "unavailable",
+        "reason": "reviewed warning disclosure not supplied by the draft reader"
+      },
+      "authority": {
+        "status": "unavailable",
+        "reason": "requested and observed authority disclosure not supplied"
+      },
+      "fees": {
+        "status": "frontier-pending",
+        "item": "F3"
+      }
+    },
+    "configurationPolicy": {
+      "status": "unavailable",
+      "reason": "advanced configuration and field constraints are not exposed"
+    },
+    "contentAndLayout": {
+      "status": "unavailable",
+      "reason": "draft reader does not supply reviewed content, links or template layout"
+    },
+    "creatorBuy": {
+      "status": "frontier-pending",
+      "item": "F3"
+    },
+    "protection": {
+      "status": "frontier-pending",
+      "item": "F7"
+    }
+  },
+  "synthetic": true
+}

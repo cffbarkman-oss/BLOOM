@@ -1,0 +1,23 @@
+{
+  "name": "@bark/telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Order timing, redacted structured logs, and bounded in-process operational metrics.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/api": "0.1.0",
+    "@bark/support": "0.1.0"
+  }
+}

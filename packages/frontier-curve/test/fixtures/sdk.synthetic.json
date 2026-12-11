@@ -1,0 +1,42 @@
+{
+  "synthetic": true,
+  "profile": "test",
+  "source": "synthetic-sdk-model",
+  "rows": [
+    {
+      "n": 1,
+      "debit": "4",
+      "sqrt": "30744573456182586026",
+      "receipt": "2",
+      "successorReceipt": "2"
+    },
+    {
+      "n": 42,
+      "debit": "45",
+      "sqrt": "21740805515443400118",
+      "receipt": "38",
+      "successorReceipt": "38"
+    },
+    {
+      "n": 314159,
+      "debit": "314162",
+      "sqrt": "21521230778257641465",
+      "receipt": "269281",
+      "successorReceipt": "269281"
+    },
+    {
+      "n": 20261203,
+      "debit": "20261206",
+      "sqrt": "21521201874551127257",
+      "receipt": "17366747",
+      "successorReceipt": "17366747"
+    },
+    {
+      "n": 2147483647,
+      "debit": "2147483650",
+      "sqrt": "21521201423622777516",
+      "receipt": "1840700271",
+      "successorReceipt": "1840700271"
+    }
+  ]
+}

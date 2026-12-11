@@ -1,0 +1,340 @@
+#!/usr/bin/env node
+/** S127: offline synthetic negative controls for the actual aggregate gate commands.
+ * Full suite: BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs
+ * Build and install first. No checkout, Git write, network probe, key or funded action.
+ */
+import { spawnSync } from "node:child_process";
+import { constants, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { GATES } from "./check-all.mjs";
+import { CASES as early } from "./gate-mutations-early.mjs";
+import { CASES as middle } from "./gate-mutations-middle.mjs";
+import { CASES as late } from "./gate-mutations-late.mjs";
+
+export const CASES = [...early, ...middle, ...late];
+export const DEFAULT_GATES = ["lockfile integrity", "counts", "frontier TODO registry"];
+const MAX_OUTPUT = 16 * 1024 * 1024, COMMAND_TIMEOUT_MS = 240_000;
+const COPY = constants.COPYFILE_FICLONE;
+
+export function validateCases(cases = CASES, gates = GATES) {
+  const names = cases.map(item => item.gate);
+  const expected = gates.map(([name]) => name);
+  if (new Set(names).size !== names.length || JSON.stringify(names) !== JSON.stringify(expected)) {
+    throw new Error("mutation manifest must match the ordered aggregate exactly");
+  }
+  for (const item of cases) {
+    if (typeof item.description !== "string" || !item.description.trim() ||
+        typeof item.mutate !== "function" || !(item.expect instanceof RegExp) ||
+        item.expect.global || item.expect.sticky ||
+        (item.expectedStatus !== undefined && item.expectedStatus !== 0) ||
+        (item.expectedStatus === 0 && !item.advisory) ||
+        (item.command && !item.evidence)) {
+      throw new Error("invalid mutation case: " + item.gate);
+    }
+  }
+}
+
+function readGit(root, args) {
+  const run = spawnSync("git", args, {
+    cwd: root, encoding: "utf8", maxBuffer: MAX_OUTPUT,
+    env: { PATH: process.env.PATH, GIT_OPTIONAL_LOCKS: "0", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ALLOW_PROTOCOL: "", GIT_NO_LAZY_FETCH: "1" },
+  });
+  if (run.status !== 0 || run.error) throw new Error("read-only Git inventory failed");
+  return run.stdout;
+}
+
+/** Copy only versioned/prospective regular files plus installed dependencies and
+ * build outputs. No ignored local data, user home, environment file or Git
+ * database is copied. Never hard-link mutable files to the checkout. */
+function copyTree(source, root) {
+  const listed = readGit(source, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]).split("\0").filter(Boolean);
+  const paths = [...new Set(listed)];
+  for (const path of paths) {
+    const src = resolve(source, path);
+    const rel = relative(source, src);
+    if (isAbsolute(rel) || rel === ".." || rel.startsWith(".." + sep) || rel !== path ||
+        !lstatSync(src).isFile()) throw new Error("unsupported mutation-copy path: " + path);
+    for (let parent = dirname(src); parent !== source; parent = dirname(parent)) {
+      if (!lstatSync(parent).isDirectory()) throw new Error("unsupported mutation-copy parent: " + path);
+    }
+    const target = join(root, path);
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(src, target, COPY);
+  }
+  // These builds are required by the aggregate gate manifest: node_modules and the dist beside every package
+  // manifest below the root. Keep workspace links relative so imports resolve exclusively to the copy's packages.
+  if (!existsSync(join(source, "node_modules"))) throw new Error("run npm ci and npm run build before gate mutations");
+  const outputs = ["node_modules", ...paths.filter(path => /\/package\.json$/.test(path))
+    .map(path => dirname(path) + "/dist")];
+  for (const path of outputs) {
+    const src = join(source, path);
+    if (existsSync(src)) cpSync(src, join(root, path), { recursive: true, mode: COPY, verbatimSymlinks: true });
+  }
+  // npm workspace symlinks may refer to other paths in the copy, never back
+  // to the checkout or to a different directory. Reject all escaping links.
+  for (const path of outputs) {
+    const target = join(root, path);
+    if (!existsSync(target)) continue;
+    if (!lstatSync(target).isDirectory()) throw new Error("invalid copied output: " + path);
+    for (const entry of readdirSync(target, { withFileTypes: true, recursive: true })) {
+      if (!entry.isSymbolicLink()) continue;
+      const linked = realpathSync(join(entry.parentPath, entry.name));
+      const rel = relative(root, linked);
+      if (isAbsolute(rel) || rel === ".." || rel.startsWith(".." + sep)) throw new Error("escaping copied dependency link");
+    }
+  }
+  // The repository gate commands use Git only for read-only inventory and base
+  // history. This pointer is local to the copy; neither it nor the runner
+  // changes the source Git metadata. Optional index locking is disabled.
+  const gitDir = readGit(source, ["rev-parse", "--absolute-git-dir"]).trim();
+  if (!isAbsolute(gitDir)) throw new Error("Git directory must resolve absolutely");
+  writeFileSync(join(root, ".git"), "gitdir: " + gitDir + "\n");
+}
+
+function childEnvironment(home) {
+  // Do not inherit live/localnet/long-suite opt-ins, credentials, NODE_OPTIONS,
+  // or output paths outside the disposable directory.
+  const settings = {
+    PATH: process.env.PATH,
+    HOME: home,
+    BARK_BASE_REF: process.env.BARK_BASE_REF,
+    BARK_COMMIT_SCOPE_BASE: process.env.BARK_COMMIT_SCOPE_BASE,
+    BARK_COMMIT_SCOPE_AUTHORIZATION_FILE: process.env.BARK_COMMIT_SCOPE_AUTHORIZATION_FILE,
+    GIT_OPTIONAL_LOCKS: "0",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_ALLOW_PROTOCOL: "",
+    GIT_NO_LAZY_FETCH: "1",
+  };
+  return Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined));
+}
+
+function invoke(command, cwd, settings) {
+  const [file, ...args] = command;
+  const run = spawnSync(file === "node" ? process.execPath : file, args, {
+    cwd, env: settings, encoding: "utf8", timeout: COMMAND_TIMEOUT_MS, maxBuffer: MAX_OUTPUT,
+  });
+  return {
+    status: run.status,
+    error: run.error?.code ?? run.signal,
+    output: (run.stdout ?? "") + "\n" + (run.stderr ?? ""),
+  };
+}
+
+/** A nonzero status alone is not evidence: control must succeed and the
+ * mutated command must finish with its expected, case-specific diagnostic. */
+export function assessMutation(control, mutated, item) {
+  if (control.error || control.status !== 0) return { result: "error", reason: "clean control did not pass" };
+  if (mutated.error || mutated.status === null) return { result: "error", reason: "mutated process did not complete" };
+  const statusMatches = item.expectedStatus === 0 ? mutated.status === 0 : mutated.status !== 0;
+  if (!statusMatches || !item.expect.test(mutated.output)) {
+    return { result: "missed", reason: "exit/diagnostic did not match the planted case" };
+  }
+  return { result: item.expectedStatus === 0 ? "advisory" : "caught" };
+}
+
+export function runMutation(item, { source = process.cwd() } = {}) {
+  source = resolve(source);
+  const command = item.command ?? GATES.find(([name]) => name === item.gate)?.[1];
+  if (!command) throw new Error("gate missing from manifest: " + item.gate);
+  const temp = mkdtempSync(join(tmpdir(), "bark-gate-mutation.synthetic."));
+  const root = join(temp, "repo");
+  const home = join(temp, "home");
+  try {
+    mkdirSync(root);
+    mkdirSync(home);
+    copyTree(source, root);
+    const settings = childEnvironment(home);
+    const control = invoke(command, root, settings);
+    if (control.error || control.status !== 0) {
+      return { gate: item.gate, ...assessMutation(control, {}, item), controlStatus: control.status,
+        diagnostic: control.output.split("\n").slice(-12).join("\n") };
+    }
+    item.mutate(root, settings);
+    const mutated = invoke(command, root, { ...settings, ...item.env?.(root) });
+    const verdict = assessMutation(control, mutated, item);
+    return { gate: item.gate, ...verdict, controlStatus: control.status, mutationStatus: mutated.status,
+      ...(verdict.result === "missed" || verdict.result === "error" ?
+        { diagnostic: mutated.output.split("\n").slice(-12).join("\n") } : {}) };
+  } catch (error) {
+    return { gate: item.gate, result: "error", reason: error.message };
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+const cell = value => String(value).replaceAll("|", "\\|").replaceAll("\n", " ");
+export function renderGateGuide(root = process.cwd()) {
+  validateCases();
+  const metadata = JSON.parse(readFileSync(join(root, "docs/verification.json"), "utf8")).entries;
+  const rows = GATES.map(([name, command], index) => {
+    const item = CASES[index];
+    const entry = metadata.find(candidate => candidate.command === command.join(" "));
+    if (!entry) throw new Error("verification metadata missing for " + name);
+    const evidence = item.expectedStatus === 0 ? "Advisory (exit 0)" : "Nonzero exit";
+    return "| " + [name, entry.proves, item.description, evidence + "; " + (item.evidence ?? "actual gate command")].map(cell).join(" | ") + " |";
+  });
+  return [
+    "# Repository gate mutation evidence",
+    "",
+    "Generated from the aggregate manifest, verification metadata and S127 synthetic case catalogue by",
+    "`node scripts/gate-mutations.mjs --write-docs`. Do not edit this file by hand.",
+    "",
+    "These are repository checks, not the independent frontier release gates G1–G11.",
+    "A successful clean command followed by a case-specific rejection in a fresh disposable copy",
+    "provides one negative control; it does not prove completeness, authorization, or production readiness.",
+    "The validator preflight is deliberately advisory and must not be reported as a failing gate.",
+    "",
+    "After `npm ci && npm run build`, run the full offline suite:",
+    "",
+    "```sh",
+    "BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs",
+    "```",
+    "",
+    "The full suite is opt-in because it runs every clean and mutated command, including the unit and system suites.",
+    "The default `npm test` subset runs " + DEFAULT_GATES.map(name => "`" + name + "`").join(", ") +
+      " plus manifest, guide and verdict assertions.",
+    "Each case runs the real gate unless a narrower evidence path is explicitly identified.",
+    "Selftest-group mutations verify assertion-failure propagation, not a second independent audit of every assertion.",
+    "The runner distinguishes caught, missed, infrastructure errors and advisory evidence; a miss/error exits nonzero.",
+    "It uses copied files and read-only Git history, strips live/extended options, and removes the copy in a finally block.",
+    "No planted violation is written into the working checkout; expected diagnostics are matched, not just exit status.",
+    "See the S127 [handoff](handoff/wave4-127-gate-mutation-tests.md) for the full-suite result recorded on 7 Dec 2026.",
+    "", ...cadenceGuide(), "", "## Gates and planted violations", "",
+    "| Gate | What the gate checks | Synthetic planted violation | Required mutation evidence |",
+    "| --- | --- | --- | --- |",
+    ...rows, "", ...openGaps(),
+    "",
+  ].join("\n");
+}
+
+function main() {
+  validateCases();
+  const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === "--write-docs") {
+    writeFileSync("docs/gates.md", renderGateGuide());
+    return;
+  }
+  if (args.length === 1 && args[0] === "--check") {
+    if (readFileSync("docs/gates.md", "utf8") !== renderGateGuide()) throw new Error("docs/gates.md is stale");
+    return;
+  }
+  if (process.env.BARK_GATE_MUTATIONS !== "1") {
+    throw new Error("full gate mutations require BARK_GATE_MUTATIONS=1");
+  }
+  // A named single case is useful for targeted diagnosis without rerunning all suites.
+  const selected = args.length === 0 ? CASES :
+    args.length === 2 && args[0] === "--gate" ? CASES.filter(item => item.gate === args[1]) : [];
+  if (!selected.length) throw new Error("usage: BARK_GATE_MUTATIONS=1 node scripts/gate-mutations.mjs [--gate <name>]");
+  const results = [];
+  for (const item of selected) {
+    const verdict = runMutation(item);
+    results.push(verdict);
+    console.log(verdict.result.toUpperCase() + " " + verdict.gate +
+      " (control=" + (verdict.controlStatus ?? "unknown") + ", mutant=" + (verdict.mutationStatus ?? "unknown") + ")");
+    if (verdict.reason) console.error("  " + verdict.reason + (verdict.diagnostic ? "\n" + verdict.diagnostic : ""));
+  }
+  const count = kind => results.filter(row => row.result === kind).length;
+  console.log("synthetic gate mutations: " + count("caught") + " caught, " + count("advisory") +
+    " advisory, " + count("missed") + " missed, " + count("error") + " errors (" + results.length + " cases)");
+  if (count("missed") || count("error")) process.exitCode = 1;
+}
+
+/** The hand-written sections of the generated guide: when the full suite is run
+ * and what it leaves open. A gate named in them must exist in the manifest, so a
+ * renamed or removed gate fails the guide check instead of leaving a stale line. */
+function gateNumber(name) {
+  const position = GATES.map(([gate]) => gate).indexOf(name) + 1;
+  if (position === 0) throw new Error("gate guide names an unknown gate: " + name);
+  return position;
+}
+function gateRef(name) {
+  return "`" + name + "` (gate " + gateNumber(name) + ")";
+}
+
+function cadenceGuide() {
+  return [
+    "## When to run the full suite",
+    "",
+    "Nothing runs the full suite automatically. CI and `npm run check` run only the default subset",
+    "(" + DEFAULT_GATES.length + " of the " + CASES.length + " cases), inside `npm test`. Run the full suite by hand at two points:",
+    "",
+    "- **Before every gate-changing merge**, on the head of the pull request, and again if that head moves.",
+    "  A pull request is gate-changing when it changes the gate list in `scripts/check-all.mjs`, a script that a",
+    "  gate command runs or a module that script imports, a mutation case or this runner",
+    "  (`scripts/gate-mutations*.mjs`), or a CI workflow file or its schema (`scripts/ci-workflow-schema.mjs`).",
+    "- **Weekly**, on the trunk head, whether or not a gate changed. A case or its clean control can stop working",
+    "  because of a change elsewhere: a moved anchor, a renamed file, a reworded diagnostic, or a new build",
+    "  output that the copy lacks.",
+    "",
+    "[Local verification](verification-local.md#repository-gate-negative-controls) has the commands, the",
+    "preconditions and what to do with each verdict.",
+    "",
+    "This cadence is a working rule, not a required check. No workflow or gate in this repository enforces it,",
+    "and making it a required check is an owner decision. A run is evidence for one commit on one machine.",
+    "Report its final summary line with the commit and the Node version: in the pull request text before a",
+    "gate-changing merge, and to the maintainer for the weekly run. The repository keeps no log of runs.",
+    "",
+    "Keep three states apart for each gate:",
+    "",
+    "- **Observed.** The gate has a `CAUGHT`, `ADVISORY` or `MISSED` line in a run at that commit. That verdict",
+    "  holds for that gate at that commit.",
+    "- **Unavailable.** The gate has an `ERROR` line, or the run stopped before reaching it. There is no verdict:",
+    "  it is neither a catch nor a miss.",
+    "- **Unknown.** No run was made at that commit. A run at another commit does not carry over.",
+    "",
+    "A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing.",
+  ];
+}
+
+function openGaps() {
+  const others = ["commit scope", "protected-regions", "audit-status"].map(gateNumber);
+  return [
+    "## Open items",
+    "",
+    "Recorded on 10 Dec 2026 by queue item gates-04-mutation-suite-cadence. Every gate in the aggregate has",
+    "exactly one case: the manifest check rejects a missing, extra or reordered case, and `npm test` runs that",
+    "check. No gate is without a case. What remains open:",
+    "",
+    "1. **No automatic run and no CI lane.** A dispatch-only lane for the full suite is not in place.",
+    "   `scripts/ci-workflow-schema.mjs` pins every field and job of `.github/workflows/ci-optional.yml`, so a",
+    "   new lane has to change that schema and its selftests in the same pull request. The lane list in",
+    "   `docs/ci.md` changes with it, and so does one generated row of `docs/review/attack-surface.md` if the",
+    "   lane sets the opt-in in a step's `env`. The schema also gives every optional job ten minutes, and a full",
+    "   run takes longer. That is a gate change with its own review. Until it lands, both runs in the cadence",
+    "   above are local runs.",
+    "2. **" + gateRef("validator") + " has no rejection case.** The gate exits zero when its toolchain is missing,",
+    "   so its case can only show the `SKIPPED` line. Nothing planted makes this gate fail.",
+    "3. **One case per gate.** The manifest check allows exactly one case for each gate, so a gate with several",
+    "   rules has only one of them planted here. Rules with no case:",
+    "   - " + gateRef("commit scope") + ": a path outside a queue item's declared areas. The runner passes neither",
+    "     the areas file nor the CI flag to the copy, so this rule cannot run under the suite as it is.",
+    "   - " + gateRef("protected-regions") + ": a change row that is deleted, rewritten, moved or inserted out of",
+    "     order; a merge that drops a recorded protected change; an edit inside a named region.",
+    "   - " + gateRef("audit-status") + ": a changed frozen status table; a fixed row that cites an unmerged or",
+    "     unknown pull request.",
+    "   - " + gateRef("secret scan") + ": every shape except the one base58 marker, and a finding that is only in",
+    "     the branch history.",
+    "   - " + gateRef("verification index") + ": a changed CI workflow. Only a stale generated index is planted.",
+    "",
+    "   These rules are tested elsewhere, not by a case in this suite: in the selftest gates that run those",
+    "   scripts' own test files and, for the workflow, in `scripts/selftest.mjs`. On 10 Dec 2026 other queue",
+    "   items were changing gates " + others.slice(0, -1).join(", ") + " and " + others.at(-1) + ", so no case was added for them.",
+    "4. **CI commands outside the aggregate.** The case list must equal the aggregate's gate list, so nothing is",
+    "   planted against the commands the CI jobs run directly: `npm run typecheck`, the full",
+    "   `node scripts/e2e.mjs`, the pre-install `node scripts/lockfile-check.mjs` and the history preflight. The",
+    "   dispatch-only lanes are not covered either.",
+    "5. **CI-only modes.** Each copy gets a minimal environment, so " + gateRef("perf-budgets") + " runs here",
+    "   without its measurement mode (`BARK_PERF_RUN=1`), which CI sets.",
+    "6. **A fixed time limit.** Each command gets " + COMMAND_TIMEOUT_MS / 1000 + " seconds; the aggregate sets no limit per gate. A slow",
+    "   gate on a busy host can exceed the limit and is then reported as `ERROR`, with no verdict.",
+    "7. **No result file.** The runner only prints its verdicts. Its output names neither the commit nor the",
+    "   Node version, so whoever runs it has to record them.",
+  ];
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try { main(); } catch (error) { console.error("gate mutations: " + error.message); process.exitCode = 1; }
+}

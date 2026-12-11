@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "allow": [
+    {
+      "prompt": "wave4-84",
+      "path": "scripts/frontier-reconcile-mutations.synthetic.mjs",
+      "reason": "S84 step 1 explicitly permits pinning the mutation child test reporter."
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/package.json",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/copy-trade.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/dca.ts",
+      "auditId": "AUD-100"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/gates.ts",
+      "auditId": "AUD-160"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/order-state.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/order-store.ts",
+      "auditId": "AUD-158"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/settlement.ts",
+      "auditId": "AUD-040"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/src/sniper.ts",
+      "auditId": "AUD-042"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/copy-trade.test.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/dca.test.ts",
+      "auditId": "AUD-100"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/gates.test.ts",
+      "auditId": "AUD-160"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/order-state.test.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/order-store.test.ts",
+      "auditId": "AUD-158"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/settlement.test.ts",
+      "auditId": "AUD-040"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/test/sniper.test.ts",
+      "auditId": "AUD-042"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/execution/tsconfig.json",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orderentry/src/entry.ts",
+      "auditId": "AUD-008"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orderentry/test/entry.test.ts",
+      "auditId": "AUD-008"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orders/src/keeper.ts",
+      "auditId": "AUD-045"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orders/src/orders.ts",
+      "auditId": "AUD-052"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orders/test/keeper.test.ts",
+      "auditId": "AUD-045"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/orders/test/orders.test.ts",
+      "auditId": "AUD-052"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/runner/src/market.ts",
+      "auditId": "AUD-159"
+    },
+    {
+      "prompt": "astra-A06c",
+      "path": "packages/runner/test/market.test.ts",
+      "auditId": "AUD-159"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/package.json",
+      "auditId": "AUD-087"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/src/keys.ts",
+      "auditId": "AUD-086"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/src/telegram-binding.ts",
+      "auditId": "AUD-087"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/src/wallet-proof.ts",
+      "auditId": "AUD-183"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/test/binding-store-file.test.ts",
+      "auditId": "AUD-087"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/test/keys.test.ts",
+      "auditId": "AUD-086"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/test/persistence.synthetic.test.ts",
+      "auditId": "AUD-087"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/test/telegram-binding.test.ts",
+      "auditId": "AUD-087"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/tsconfig.json",
+      "auditId": "AUD-087"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/authenticity/src/claims.ts",
+      "auditId": "AUD-110"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/authenticity/test/claims.test.ts",
+      "auditId": "AUD-110"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/cli/src/main.ts",
+      "auditId": "AUD-048"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/cli/src/providers.ts",
+      "auditId": "AUD-103"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/cli/test/order-display.synthetic.test.ts",
+      "auditId": "AUD-103"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/embedded/src/cost.ts",
+      "auditId": "AUD-111"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/embedded/test/cost.test.ts",
+      "auditId": "AUD-111"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/package.json",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/src/config.ts",
+      "auditId": "AUD-105"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/src/fee-schedule.ts",
+      "auditId": "AUD-105"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/src/fees.ts",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/src/migration.ts",
+      "auditId": "AUD-099"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/test/fee-basis.synthetic.test.ts",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/test/launch.test.ts",
+      "auditId": "AUD-105"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/test/migration.test.ts",
+      "auditId": "AUD-099"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/launch/tsconfig.json",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/pumpfun/src/watch.ts",
+      "auditId": "AUD-149"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/pumpfun/test/watch.test.ts",
+      "auditId": "AUD-149"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/rewards/src/cashback-precise.ts",
+      "auditId": "AUD-112"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/rewards/test/cashback-precise.test.ts",
+      "auditId": "AUD-112"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/simulate/package.json",
+      "auditId": "AUD-044"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/simulate/src/honeypot.ts",
+      "auditId": "AUD-044"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/simulate/test/honeypot.test.ts",
+      "auditId": "AUD-044"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/simulate/tsconfig.json",
+      "auditId": "AUD-044"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/solana/src/units.ts",
+      "auditId": "AUD-073"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/solana/test/units.test.ts",
+      "auditId": "AUD-073"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/txbuilder/package.json",
+      "auditId": "AUD-104"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/txbuilder/src/instructions.ts",
+      "auditId": "AUD-104"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/txbuilder/test/txbuilder.test.ts",
+      "auditId": "AUD-104"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/txbuilder/tsconfig.json",
+      "auditId": "AUD-104"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/venues/package.json",
+      "auditId": "AUD-049"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/venues/src/http.ts",
+      "auditId": "AUD-049"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/venues/src/jupiter-swap-v2.ts",
+      "auditId": "AUD-048"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/venues/test/http.test.ts",
+      "auditId": "AUD-168"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/venues/test/providers.test.ts",
+      "auditId": "AUD-049"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/venues/tsconfig.json",
+      "auditId": "AUD-049"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/wallet/package.json",
+      "auditId": "AUD-104"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/wallet/src/standard.ts",
+      "auditId": "AUD-104"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/wallet/test/wallet.test.ts",
+      "auditId": "AUD-104"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/wallet/tsconfig.json",
+      "auditId": "AUD-104"
+    },
+    {
+      "prompt": "astra-A07c",
+      "path": "packages/auth/src/binding-store-file.ts",
+      "auditId": "AUD-183"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/src/fees.ts",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/src/config.ts",
+      "auditId": "AUD-105"
+    },
+    {
+      "prompt": "astra-A66",
+      "path": "packages/launch/test/launch.test.ts",
+      "auditId": "AUD-050"
+    },
+    {
+      "prompt": "astra-A65",
+      "path": "packages/execution/src/order-state.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A65",
+      "path": "packages/execution/test/order-state.test.ts",
+      "auditId": "AUD-006"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/src/copy-trade.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/test/copy-trade.test.ts",
+      "auditId": "AUD-041"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/src/sniper.ts",
+      "auditId": "AUD-042"
+    },
+    {
+      "prompt": "astra-A68",
+      "path": "packages/execution/test/sniper.test.ts",
+      "auditId": "AUD-042"
+    }
+  ]
+}

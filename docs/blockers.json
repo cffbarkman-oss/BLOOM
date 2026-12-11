@@ -1,0 +1,40 @@
+{
+  "claims": [
+    {
+      "id": "provider-keys",
+      "planItem": "#2 managed data slice",
+      "whatUnblocks": "one API key or paid endpoint (Helius, Birdeye or Triton) that serves getTokenLargestAccounts",
+      "evidence": "packages/venues"
+    },
+    {
+      "id": "latency",
+      "planItem": "#17 live fills, #20 real latency, #24 production indexer",
+      "whatUnblocks": "a deployment that runs for days and receives real traffic",
+      "evidence": "docs/live-serve.md"
+    },
+    {
+      "id": "funded-wallet",
+      "planItem": "#19 honeypot at signing",
+      "whatUnblocks": "a funded wallet with rent on a live cluster",
+      "evidence": "packages/simulate"
+    },
+    {
+      "id": "detector-accuracy",
+      "planItem": "#25 the labelled benchmark",
+      "whatUnblocks": "200 hand-labelled launches and a pre-registered sampling rule",
+      "evidence": "scripts/calibration.mjs"
+    }
+  ],
+  "planOnly": [
+    {
+      "id": "embedded-wallet",
+      "planItem": "#22 embedded wallet",
+      "why": "a procurement decision; no capability is claimed in the ledger, so there is nothing to verify yet"
+    },
+    {
+      "id": "fee-route-program",
+      "planItem": "#9 fee routes on chain",
+      "why": "the program is not written; the claim would come after it exists"
+    }
+  ]
+}

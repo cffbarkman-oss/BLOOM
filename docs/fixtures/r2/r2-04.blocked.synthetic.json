@@ -1,0 +1,25 @@
+{
+  "screen": "R2-04",
+  "mode": "paper",
+  "synthetic": true,
+  "state": "blocked",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "lists": null,
+    "coverage": "unknown",
+    "alertRules": {
+      "status": "unavailable",
+      "reason": "alert rules are not configured"
+    },
+    "dryRun": {
+      "status": "unavailable",
+      "reason": "no stored dry-run results"
+    },
+    "delivery": {
+      "status": "frontier-pending",
+      "item": "F14"
+    },
+    "disclosure": "Watching does not place orders. Rule matched is not notification delivered."
+  }
+}

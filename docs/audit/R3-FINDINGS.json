@@ -1,0 +1,1119 @@
+[
+  {
+    "id": "R3-G2-001",
+    "severity": "medium",
+    "title": "Capped F1 quotes lose the reserve-stage rounding and cap-excess witness",
+    "files": [
+      "packages/frontier-curve/src/engine.ts:12",
+      "packages/frontier-curve/src/engine.ts:145",
+      "packages/frontier-curve/src/engine.ts:150",
+      "docs/frontier/curve-engine-and-final-fill.md:270"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G2-001",
+    "statusSource": "docs/audit/R3-REVIEW-G2.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": "97ed2ee3f195c8357e10d2350160aa1175b53a79",
+    "reviewStatus": "S100 — Original finite reproduction and regression pass; archival pre-A28 reserveStage assertion failed. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G2-002",
+    "severity": "medium",
+    "title": "F1 property coverage and independent floor optimality are not enforced",
+    "files": [
+      "packages/frontier-curve/test/engine.synthetic.test.ts:89",
+      "packages/frontier-curve/test/engine.synthetic.test.ts:105",
+      "packages/frontier-curve/test/engine.synthetic.test.ts:115",
+      "scripts/frontier-curve-contract.synthetic.mjs:28"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G2-002",
+    "statusSource": "docs/audit/R3-REVIEW-G2.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G2-003",
+    "severity": "medium",
+    "title": "The F1 suite does not pin the complete design boundary and differential vectors",
+    "files": [
+      "packages/frontier-curve/test/engine.synthetic.test.ts:36",
+      "packages/frontier-curve/test/engine.synthetic.test.ts:64",
+      "packages/frontier-curve/test/engine.synthetic.test.ts:135",
+      "docs/frontier/F1-POLICY-COMPARISON.md:24",
+      "docs/frontier/curve-engine-and-final-fill.md:389"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G2-003",
+    "statusSource": "docs/audit/R3-REVIEW-G2.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": "97ed2ee3f195c8357e10d2350160aa1175b53a79",
+    "reviewStatus": "S100 — Original finite and boundary reproductions and regression pass; archival pre-A28 dust request assertion failed. Provider qualification and broader G2-002 remain open. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G3-001",
+    "severity": "medium",
+    "title": "Incomplete independent F3 review binding and refusal matrix",
+    "files": [
+      "packages/frontier-fees/src/quote.ts:29",
+      "packages/frontier-fees/src/terms.ts:36",
+      "packages/frontier-fees/test/fixtures.synthetic.ts:35",
+      "packages/frontier-fees/test/store.synthetic.test.ts:68"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-001",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G3-002",
+    "severity": "medium",
+    "title": "Incomplete F3 concurrent history and durable recovery qualification",
+    "files": [
+      "packages/frontier-fees/src/store.ts:135",
+      "packages/frontier-fees/test/store-contract.synthetic.ts:6",
+      "packages/frontier-fees/test/store.synthetic.test.ts:14",
+      "docs/frontier/fees-and-consent.md:755"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-002",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; in-process race/expiry/recovery controls pass; non-test fees module refuses; selected-store independent workers and durable cuts absent."
+  },
+  {
+    "id": "R3-G3-003",
+    "severity": "medium",
+    "title": "F3 SQL reservation template does not express full lifecycle and durable parity",
+    "files": [
+      "packages/frontier-fees/sql/0001_f3_consent.sql:70",
+      "packages/frontier-fees/src/store.ts:188"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-003",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; non-test fees module refuses; SQL template not selected/executed; full durable lifecycle parity absent."
+  },
+  {
+    "id": "R3-G3-004",
+    "severity": "medium",
+    "title": "Incomplete independent Table A–D witness and qualification coverage",
+    "files": [
+      "packages/frontier-fees/test/waterfall.synthetic.test.ts:9",
+      "packages/frontier-fees/test/vectors.synthetic.ts:1",
+      "packages/frontier-fees/test/fixtures.synthetic.ts:23",
+      "scripts/frontier-fees-kit.synthetic.mjs:9",
+      "docs/frontier/fees-and-consent.md:665"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G3-004",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G3-005",
+    "severity": "medium",
+    "title": "Table C expense projection omits separately borne withheld output expense",
+    "files": [
+      "packages/frontier-fees/src/outcome.ts:27",
+      "packages/frontier-fees/test/waterfall.synthetic.test.ts:53",
+      "docs/frontier/fees-and-consent.md:722"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G3-005",
+    "statusSource": "docs/audit/R3-REVIEW-G3.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": "97ed2ee3f195c8357e10d2350160aa1175b53a79",
+    "reviewStatus": "S100 — Independent typed Table C five-branch reproduction and regression pass; archival pre-A28 withheld expense assertion failed. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G4-001",
+    "severity": "medium",
+    "title": "Full F4 deterministic vector, V2 and contract matrix incomplete",
+    "files": [
+      "packages/frontier-reconcile/test/guard-matrix.synthetic.test.ts:32",
+      "packages/frontier-reconcile/test/reconciliation-vectors.synthetic.test.ts:63",
+      "scripts/frontier-reconcile-kit.synthetic.mjs:13",
+      "docs/frontier/reconciliation.md:556"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G4-001",
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G4-002",
+    "severity": "medium",
+    "title": "F4 independent full-state model and scheduled prefix qualification incomplete",
+    "files": [
+      "packages/frontier-reconcile/test/reference-model.synthetic.test.ts:14",
+      "packages/frontier-reconcile/test/reference-model.synthetic.test.ts:36",
+      "packages/frontier-reconcile/test/guard-matrix.synthetic.test.ts:41",
+      "docs/frontier/reconciliation.md:597"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G4-002",
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G4-003",
+    "severity": "medium",
+    "title": "Composition lane boundary and P13 integration evidence incomplete",
+    "files": [
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:48",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:297",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:324",
+      "docs/frontier/reconciliation.md:610"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G4-003",
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G4-004",
+    "severity": "medium",
+    "title": "Composed continuous balance witness lacks selected-store process-loss qualification",
+    "files": [
+      "packages/frontier-e2e/test/history.synthetic.ts:15",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:292",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:353",
+      "docs/frontier/E2E-SYNTHETIC.md:15"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G4-004",
+    "statusSource": "docs/audit/R3-REVIEW-G4.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; synthetic in-process cut and non-test import denials pass; fresh-process selected-store recovery absent."
+  },
+  {
+    "id": "R3-G5-001",
+    "severity": "medium",
+    "title": "F5 contract-kit leaves twelve accounting and authority witnesses deferred",
+    "files": [
+      "packages/ledger/test-kit/index.ts:169",
+      "scripts/frontier-ledger-kit.synthetic.mjs:73",
+      "docs/frontier/claims-ledger.md:594",
+      "docs/frontier/claims-ledger.md:674",
+      "packages/ledger/test/stubs.test.ts:56"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-001",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G5-002",
+    "severity": "medium",
+    "title": "Incomplete independent F5 conservation, period-edge and full-history qualification",
+    "files": [
+      "packages/frontier-ledger/src/session.ts:205",
+      "packages/frontier-ledger/src/session.ts:238",
+      "packages/frontier-ledger/test/accounting.test.ts:60",
+      "packages/frontier-ledger/test/accounting.test.ts:98",
+      "packages/frontier-ledger/test/oracle.synthetic.test.ts:12",
+      "docs/frontier/claims-ledger.md:630",
+      "docs/frontier/claims-ledger.md:674"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-002",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G5-003",
+    "severity": "medium",
+    "title": "F5 independent state-changing role and qualified evidence matrix incomplete",
+    "files": [
+      "packages/frontier-ledger/src/session.ts:130",
+      "packages/frontier-ledger/src/session.ts:178",
+      "packages/frontier-ledger/src/session.ts:310",
+      "packages/frontier-ledger/src/session.ts:353",
+      "packages/frontier-ledger/test/compliance.synthetic.test.ts:6",
+      "packages/frontier-ledger/test/payment-review.synthetic.test.ts:9",
+      "docs/frontier/claims-ledger.md:594"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-003",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q06; fixture matrix rechecks and non-test decision denials pass; approved roles and historical recognition absent."
+  },
+  {
+    "id": "R3-G5-004",
+    "severity": "medium",
+    "title": "F5 snapshot-plus-tail and durable authority recovery contract incomplete",
+    "files": [
+      "packages/frontier-ledger/src/replay.ts:51",
+      "packages/frontier-ledger/src/replay.ts:94",
+      "packages/frontier-ledger/src/replay.ts:124",
+      "packages/frontier-ledger/src/session.ts:423",
+      "packages/frontier-ledger/test/history.synthetic.test.ts:26",
+      "docs/frontier/claims-ledger.md:529"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-004",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#2026-12-06--s100-closure-verdict-a28",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; synthetic snapshot/history recovery controls and non-test denial pass; selected durable checkpoint/tail/latest-head authority absent."
+  },
+  {
+    "id": "R3-G5-005",
+    "severity": "medium",
+    "title": "F5 full scoped-read and F10 delivery qualification absent",
+    "files": [
+      "packages/frontier-ledger/src/delivery.synthetic.ts:10",
+      "packages/frontier-ledger/src/session.ts:364",
+      "scripts/frontier-ledger-kit.synthetic.mjs:60",
+      "packages/ledger/src/status.ts:1",
+      "packages/frontier-e2e/test/flow.synthetic.test.ts:309",
+      "docs/frontier/claims-ledger.md:674"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G5-005",
+    "statusSource": "docs/audit/R3-REVIEW-G5.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7a-001",
+    "severity": "medium",
+    "title": "Meteora recorded structural observations do not establish action-specific deployed ABI binding",
+    "files": [
+      "scripts/frontier/meteora-diff.mjs:73",
+      "scripts/frontier/meteora-probe.mjs:55",
+      "docs/frontier/F6-METEORA-IDL-DIFF.md:140"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7a-001",
+    "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7a-002",
+    "severity": "medium",
+    "title": "Raydium fixed-prefix evidence does not establish full account and deployment qualification",
+    "files": [
+      "packages/frontier-solana/src/instruction-data.ts:80",
+      "packages/frontier-solana/src/instruction-data.ts:113",
+      "packages/frontier-solana/test/parity.test.ts:9",
+      "docs/frontier/DEPENDENCIES.md:34"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7a-002",
+    "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7a-003",
+    "severity": "medium",
+    "title": "F2 default cohort lacks nonzero ceiling witnesses and full boundary coverage",
+    "files": [
+      "packages/frontier-curve/test/fixtures/corpus.synthetic.ts:26",
+      "packages/frontier-curve/test/parity.synthetic.test.ts:85",
+      "packages/frontier-curve/src/parity.synthetic.ts:65",
+      "docs/frontier/curve-engine-and-final-fill.md:355"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7a-003",
+    "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7a-004",
+    "severity": "medium",
+    "title": "F2 recorded discovery inventory unscanned and native case admission incomplete",
+    "files": [
+      "scripts/frontier/f2-parity.synthetic.mjs:8",
+      "scripts/frontier/recorded-candidates.mjs:6",
+      "packages/frontier-curve/src/corpus.ts:33",
+      "docs/frontier/curve-engine-and-final-fill.md:403"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7a-004",
+    "statusSource": "docs/audit/R3-REVIEW-G7a.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-001",
+    "severity": "medium",
+    "title": "Controller runtime failure atomicity and integer/authority boundary coverage incomplete",
+    "files": [
+      "programs/bark-liquidity-controller/controller.localnet.c:80",
+      "programs/bark-liquidity-controller/controller.localnet.c:90",
+      "programs/bark-liquidity-controller/controller.localnet.c:98",
+      "programs/bark-liquidity-controller/properties.synthetic.c:84",
+      "packages/frontier-liquidity/test/controller.localnet.mjs:48"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-001",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-002",
+    "severity": "medium",
+    "title": "F7 fixture history and fee lot do not establish native principal or earned-fee qualification",
+    "files": [
+      "programs/bark-liquidity-controller/controller.localnet.c:80",
+      "packages/frontier-liquidity/src/controller.synthetic.ts:36",
+      "packages/frontier-liquidity/src/controller.synthetic.ts:88",
+      "docs/frontier/F7-AUDIT-PACKET.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-002",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-003",
+    "severity": "medium",
+    "title": "Localnet initial program path confinement does not attest session-wide program provenance",
+    "files": [
+      "packages/frontier-localnet/src/harness.localnet.ts:45",
+      "packages/frontier-localnet/src/harness.localnet.ts:104",
+      "packages/frontier-localnet/src/harness.localnet.ts:140",
+      "packages/frontier-localnet/src/selection.ts:6",
+      "programs/bark-liquidity-controller/build.localnet.sh:3"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-003",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-004",
+    "severity": "medium",
+    "title": "F8 durable chain-derived migration recovery and consumer deduplication not demonstrated",
+    "files": [
+      "packages/frontier-migration/src/coordinator.synthetic.ts:104",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:140",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:179",
+      "packages/frontier-migration/test/fixture.synthetic.ts:31",
+      "docs/frontier/migration.md:675"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-004",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#2026-12-06--s100-closure-verdict-a29",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; non-test migration import and native ports refuse; in-memory journal tests pass; selected durable chain-derived recovery and dedup absent."
+  },
+  {
+    "id": "R3-G7b-005",
+    "severity": "medium",
+    "title": "F8 per-prefix post-effect protection proof not bound to retained receipt history",
+    "files": [
+      "packages/frontier-migration/src/coordinator.synthetic.ts:33",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:47",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:160",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:211",
+      "packages/frontier-liquidity/src/controller.synthetic.ts:89"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-005",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G7b-006",
+    "severity": "medium",
+    "title": "Validator infrastructure ephemeral key retention differs from application signer closure",
+    "files": [
+      "packages/frontier-gates/src/keys.ts:65",
+      "packages/frontier-localnet/src/harness.localnet.ts:79",
+      "packages/frontier-localnet/src/harness.localnet.ts:89",
+      "packages/frontier-localnet/src/harness.localnet.ts:124",
+      "docs/frontier/LOCALNET.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G7b-006",
+    "statusSource": "docs/audit/R3-REVIEW-G7b.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G8-001",
+    "severity": "medium",
+    "title": "F9 independent human-review, exact display and wallet custody qualification incomplete",
+    "files": [
+      "packages/frontier-wallet/src/gate.ts:36",
+      "packages/frontier-wallet/src/gate.ts:94",
+      "packages/frontier-wallet/test/scenario.synthetic.ts:53",
+      "docs/frontier/wallet-signing.md:838"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-001",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G8-002",
+    "severity": "medium",
+    "title": "F9 single fixture reservation does not qualify shared durable authorization and recovery",
+    "files": [
+      "packages/frontier-wallet/src/reservation.ts:11",
+      "packages/frontier-wallet/src/reservation.ts:41",
+      "packages/frontier-wallet/src/gate.ts:29",
+      "docs/frontier/wallet-signing.md:840"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-002",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#2026-12-06--s100-closure-verdict-a29",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q08; F14 current matrix and non-test wallet/hook denials pass; shared durable reservation/budget/lost-ack recovery absent."
+  },
+  {
+    "id": "R3-G8-003",
+    "severity": "medium",
+    "title": "F10 executable settlement and independent authority/funding qualification unavailable",
+    "files": [
+      "packages/frontier-migration/src/destination.ts:23",
+      "packages/frontier-migration/src/coordinator.synthetic.ts:51",
+      "docs/frontier/F10-DESTINATION-CONTRACT.md",
+      "docs/handoff/astra-A14-f10-onchain-settlement.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-003",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G8-004",
+    "severity": "medium",
+    "title": "F11 fixture agreement does not independently attest outcome, coverage or efficacy",
+    "files": [
+      "packages/frontier-solana/src/measurement.ts:43",
+      "packages/frontier-solana/src/measurement.ts:103",
+      "packages/frontier-solana/src/measurement.ts:174",
+      "packages/frontier-solana/src/measurement.ts:191",
+      "docs/frontier/anti-snipe-mev.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G8-004",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G8-005",
+    "severity": "low",
+    "title": "F11 detached window is outside the full provenance validation matrix",
+    "files": [
+      "packages/frontier-solana/src/measurement.ts:17",
+      "packages/frontier-solana/src/measurement.ts:192",
+      "packages/frontier-solana/src/measurement.ts:224"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G8-005",
+    "statusSource": "docs/audit/R3-REVIEW-G8.md#2026-12-06--s100-closure-verdict-a29",
+    "commit": "3a1c4ce4f777fb8924fbf56ee28a0fad4a0ef462",
+    "reviewStatus": "S100 — Independent detached window serialization metadata assertion failed before and passed after A29; five measurement tests pass. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G9-001",
+    "severity": "medium",
+    "title": "R1 freshness and partial read labels are not consistently bound to scoped observations",
+    "files": [
+      "apps/web/src/app.tsx:85",
+      "apps/web/src/app.tsx:143",
+      "apps/web/src/read-status.tsx:18",
+      "apps/web/src/read-status.tsx:22",
+      "apps/web/src/screens.tsx:59",
+      "apps/web/src/lifecycle.tsx:53"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G9-001",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Current scoped project row and illustrative conditions verified; Node unobserved-project/condition tests and R1 journeys pass. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G9-002",
+    "severity": "medium",
+    "title": "Route and replacement controls lack complete focus and status continuity",
+    "files": [
+      "apps/web/src/app.tsx:98",
+      "apps/web/index.html:2",
+      "apps/web/src/transfer-review.synthetic.tsx:17",
+      "apps/web/src/case-trail.tsx:27",
+      "docs/frontier/UI-SPEC.md"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "reopened",
+    "partId": "R3-G9-002",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Reopened: independent synthetic keyboard Marketplace Back journey loses prior invoker focus, query and scroll; R1 targeted regressions pass but do not cover this. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G9-003",
+    "severity": "medium",
+    "title": "Compact card tables omit visible column labels",
+    "files": [
+      "apps/web/style.css:62",
+      "apps/web/src/app.tsx:46",
+      "apps/web/src/screens.tsx:82",
+      "apps/web/src/release-two.tsx:105",
+      "apps/web/src/release-two.tsx:191"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G9-003",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Visible compact labels confirmed at 320px/100% and 200% text on all three affected tables; human AT/400% zoom remain separate. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G9-004",
+    "severity": "medium",
+    "title": "R2 verified fixture profile and unqualified observation state not consistently displayed",
+    "files": [
+      "apps/web/src/fixture-envelope.synthetic.ts:25",
+      "apps/web/src/release-two.tsx:24",
+      "apps/web/src/release-two.tsx:44",
+      "apps/web/src/app.tsx:121",
+      "apps/web/src/app.tsx:139",
+      "apps/web/style.css:19"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G9-004",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Validated per-panel profile or absent/unknown observation and separate simulation mode confirmed in Chromium compact/scenario tests. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G9-005",
+    "severity": "medium",
+    "title": "R2 aggregate coverage and scope-specific orthogonal read states incomplete",
+    "files": [
+      "apps/web/src/release-two.tsx:42",
+      "apps/web/src/release-two.tsx:68",
+      "apps/web/src/release-two.tsx:214",
+      "apps/web/src/observation.synthetic.ts:24",
+      "apps/web/src/release-two-fixture.ts:123"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G9-005",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Catalog-only scenarios, independent age/coverage, rate-limited retry and unknown denominator confirmed in synthetic Chromium journeys. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G9-006",
+    "severity": "low",
+    "title": "R2 search and preview validation errors lack programmatic field association",
+    "files": [
+      "apps/web/src/release-two.tsx:61",
+      "apps/web/src/release-two.tsx:66",
+      "apps/web/src/release-two.tsx:82",
+      "apps/web/src/release-two.tsx:84"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G9-006",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Associated invalid field guidance and focus confirmed in compact browser regression with no search read for invalid field. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G9-007",
+    "severity": "medium",
+    "title": "Money-adjacent R1 inspection controls precede complete risk explanation",
+    "files": [
+      "apps/web/src/app.tsx:136",
+      "apps/web/src/screens.tsx:73",
+      "apps/web/src/screens.tsx:85",
+      "apps/web/src/screens.tsx:94",
+      "apps/web/src/screens.tsx:109"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "closed (model review)",
+    "partId": "R3-G9-007",
+    "statusSource": "docs/audit/R3-REVIEW-G9.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": "59a7f8d81c245b5d0eed00c9dcc0bc71984a55a1",
+    "reviewStatus": "S100 — Risk disclosure before creation/trade/claim inspection confirmed by Node ordering test; human wording/comprehension review remains separate. Bounded synthetic/test only."
+  },
+  {
+    "id": "R3-G10-001",
+    "severity": "medium",
+    "title": "Standalone synthetic eligibility evaluator lacks ambient-profile admission",
+    "files": [
+      "packages/compliance/src/evaluate.ts",
+      "packages/compliance/src/types.ts",
+      "packages/frontier-compliance/src/hooks.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-001",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G10-002",
+    "severity": "high",
+    "title": "Direct recon publication and read paths lack integrated current-policy hooks",
+    "files": [
+      "packages/frontier-compliance/src/publication.ts",
+      "packages/market/src/listing.ts",
+      "packages/community/src/posting.ts",
+      "packages/server/src/routes/listing/http.ts",
+      "packages/server/src/routes/creator/http.ts",
+      "packages/server/src/routes/search/http.ts"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-002",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G10-003",
+    "severity": "high",
+    "title": "Privacy composition lacks complete scoped approval and schedule-generation binding",
+    "files": [
+      "packages/frontier-compliance/src/privacy.ts",
+      "packages/compliance/src/privacy.ts",
+      "packages/server/src/routes/privacy/http.ts",
+      "packages/frontier-compliance/src/review.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-003",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G10-004",
+    "severity": "high",
+    "title": "Complete scoped evidence and shared revocation fence unqualified",
+    "files": [
+      "packages/frontier-compliance/src/hooks.ts",
+      "packages/compliance/src/types.ts",
+      "packages/frontier-fees/src/store.ts",
+      "packages/frontier-wallet/src/gate.ts",
+      "packages/frontier-ledger/src/session.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-004",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q05; F14 non-test admission and missing evidence deny; authenticated complete scope/shared revocation unqualified."
+  },
+  {
+    "id": "R3-G10-005",
+    "severity": "medium",
+    "title": "Frontier identity and migration output lack separately qualified F14 scope",
+    "files": [
+      "packages/frontier-wallet/src/session.ts",
+      "packages/frontier-wallet/src/connection.ts",
+      "packages/frontier-migration/src/coordinator.synthetic.ts",
+      "packages/frontier-migration/src/destination.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-005",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q05; no money path admitted, migration denied and rehearsal matrix checks pass; separate internal wallet association purpose is not qualified, so blanket fail-closed not confirmed."
+  },
+  {
+    "id": "R3-G10-006",
+    "severity": "medium",
+    "title": "Adjacent notification/reporting and legacy host compositions have no blanket F14 admission",
+    "files": [
+      "packages/notify/src/engine.ts",
+      "packages/alerts/src/delivery.ts",
+      "packages/alerts/src/network-channels.ts",
+      "packages/embed/src/embed.ts",
+      "packages/orderentry/src/entry.ts",
+      "packages/server/src/routes/launchpad/http.ts"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G10-006",
+    "statusSource": "docs/audit/R3-REVIEW-G10.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-001",
+    "severity": "medium",
+    "title": "Recovery completeness is not mandatory for supplied order persisters",
+    "files": [
+      "packages/execution/src/order-state.ts",
+      "packages/execution/src/order-store.ts",
+      "packages/execution/test/order-store.test.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-001",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-002",
+    "severity": "medium",
+    "title": "Keeper replay lacks mandatory freshness, chronology and denomination evidence",
+    "files": [
+      "packages/orders/src/orders.ts",
+      "packages/orders/src/keeper.ts",
+      "packages/runner/src/market.ts",
+      "packages/integration/src/scenario.ts",
+      "scripts/e2e.mjs"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-002",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-003",
+    "severity": "medium",
+    "title": "Offline E2E does not pin the N9 unattributed verdict contract",
+    "files": [
+      "scripts/e2e.mjs",
+      "packages/simulate/src/honeypot.ts",
+      "packages/simulate/test/honeypot.test.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-003",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-004",
+    "severity": "medium",
+    "title": "Quote normalization and display do not preserve all missing monetary evidence",
+    "files": [
+      "packages/venues/src/jupiter-swap-v2.ts",
+      "packages/cli/src/providers.ts",
+      "packages/cli/src/main.ts",
+      "docs/providers.md"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-004",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-005",
+    "severity": "medium",
+    "title": "Migration inventory completeness is not established by optional pool amount",
+    "files": [
+      "packages/launch/src/migration.ts",
+      "packages/launch/test/migration.test.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-005",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-006",
+    "severity": "low",
+    "title": "Expired binding retention is only pruned in the in-memory or next-write contract",
+    "files": [
+      "packages/auth/src/telegram-binding.ts",
+      "packages/auth/src/binding-store-file.ts",
+      "packages/auth/test/telegram-binding.test.ts"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-006",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#2026-12-06--s100-closure-verdict-a30",
+    "commit": null,
+    "reviewStatus": "S100 decision-needed Q05; non-test file binding denies before path read, fixture expiry pruning passes; durable idle-file cleanup and retention policy absent."
+  },
+  {
+    "id": "R3-G11-007",
+    "severity": "low",
+    "title": "Fee schedule preview lacks affirmative runtime mode admission",
+    "files": [
+      "packages/launch/src/fee-schedule.ts",
+      "packages/launch/src/config.ts",
+      "packages/launch/test/launch.test.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-007",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-008",
+    "severity": "low",
+    "title": "Adjacent rewards documentation retains inconsistent rate terminology",
+    "files": [
+      "packages/rewards/src/cashback-precise.ts",
+      "packages/rewards/test/axiom-programs.test.ts",
+      "docs/recon/trojan-telegram.md",
+      "docs/recon/bonkbot-telegram.md",
+      "docs/research/bark-map.md"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-008",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-G11-009",
+    "severity": "medium",
+    "title": "F15 calibration report lacks native cohort binding and qualification provenance",
+    "files": [
+      "packages/frontier-curve/src/calibration.synthetic.ts",
+      "scripts/frontier/f15-calibration.synthetic.mjs",
+      "scripts/frontier/recorded-candidates.mjs",
+      "packages/paper/src/simulator.ts"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "astra",
+    "status": "open",
+    "partId": "R3-G11-009",
+    "statusSource": "docs/audit/R3-REVIEW-G11-frontier.md#findings-and-required-follow-up",
+    "commit": null
+  },
+  {
+    "id": "R3-RECON-001",
+    "severity": "high",
+    "title": "Scope exceptions rely on the candidate commit for their authority",
+    "files": [
+      "scripts/check-commit-scope.mjs:98",
+      "scripts/check-commit-scope.mjs:144",
+      "scripts/check-commit-scope.mjs:310"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "fixed (pending independent review)",
+    "partId": "R3-RECON-001",
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#2-gate-hardening",
+    "commit": "self"
+  },
+  {
+    "id": "R3-RECON-002",
+    "severity": "medium",
+    "title": "The boundary scan does not follow every local re-export reachable from recon",
+    "files": [
+      "scripts/check-frontier-boundary.mjs:14",
+      "scripts/check-frontier-boundary.mjs:140",
+      "scripts/check-frontier-boundary.mjs:195"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "fixed (pending independent review)",
+    "partId": "R3-RECON-002",
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#2-gate-hardening",
+    "commit": "self"
+  },
+  {
+    "id": "R3-RECON-003",
+    "severity": "medium",
+    "title": "Capture does not establish runner authorization for the requested cluster",
+    "files": [
+      "scripts/capture-tx.mjs:19",
+      "scripts/check-recorded-fixtures.mjs:161",
+      "scripts/discover-tx.mjs:151"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "fixed (pending independent review)",
+    "partId": "R3-RECON-003",
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
+    "commit": "self"
+  },
+  {
+    "id": "R3-RECON-004",
+    "severity": "medium",
+    "title": "Direct capture accepts credential-bearing URL paths",
+    "files": [
+      "scripts/capture-tx.mjs:23",
+      "scripts/capture-tx.mjs:39",
+      "scripts/discover-tx.mjs:154"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "fixed (pending independent review)",
+    "partId": "R3-RECON-004",
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
+    "commit": "self"
+  },
+  {
+    "id": "R3-RECON-005",
+    "severity": "medium",
+    "title": "Drift uses a tool-specific mainnet flag without the runner permission",
+    "files": [
+      "scripts/program-drift.mjs:141",
+      "scripts/program-drift.mjs:337",
+      "scripts/program-drift.synthetic.test.mjs:327"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "fixed (pending independent review)",
+    "partId": "R3-RECON-005",
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
+    "commit": "self"
+  },
+  {
+    "id": "R3-RECON-006",
+    "severity": "low",
+    "title": "Recorded fixture provenance is missing from detached filenames",
+    "files": [
+      "scripts/recorded-corpus.mjs:21",
+      "scripts/recorded-corpus.mjs:142",
+      "scripts/capture-tx.mjs:356"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "owner": "sol",
+    "status": "fixed (pending independent review)",
+    "partId": "R3-RECON-006",
+    "statusSource": "docs/handoff/wave4-99-fix-r3-recon-findings.md#3-capture-drift-and-projection",
+    "commit": "self"
+  }
+]

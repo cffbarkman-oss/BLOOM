@@ -1,0 +1,40 @@
+{
+  "name": "@bark/market",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Read-only marketplace discovery, listing, evidence and route preview contracts.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./test-kit": {
+      "types": "./dist/test-kit/index.d.ts",
+      "default": "./dist/test-kit/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations",
+    "sql"
+  ],
+  "dependencies": {
+    "@bark/compliance": "0.1.0"
+  },
+  "devDependencies": {
+    "@bark/api": "0.1.0",
+    "@bark/projection": "0.1.0",
+    "@bark/project": "0.1.0",
+    "@bark/evidence": "0.1.0",
+    "@bark/tokenpage": "0.1.0",
+    "@bark/venues": "0.1.0",
+    "@bark/chart": "0.1.0",
+    "@bark/pnl": "0.1.0",
+    "@bark/solana": "0.1.0",
+    "@bark/alerts": "0.1.0"
+  }
+}

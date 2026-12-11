@@ -1,0 +1,53 @@
+{
+  "screen": "R2-09",
+  "mode": "paper",
+  "synthetic": true,
+  "state": "frontier-pending",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "simulator": "ReferenceSimulator",
+    "model": "reference-naive",
+    "simulated": true,
+    "verification": "not-verified",
+    "statement": "Simulated results only; not live or verified performance.",
+    "quoteAsset": "paper-usd-cent",
+    "disclosure": {
+      "status": "unknown"
+    },
+    "calibration": {
+      "status": "frontier-pending",
+      "item": "F15"
+    },
+    "accountStatus": "unknown",
+    "account": {
+      "status": "unknown"
+    },
+    "balance": {
+      "status": "unknown"
+    },
+    "quote": {
+      "status": "frontier-pending",
+      "item": "F15"
+    },
+    "review": {
+      "status": "frontier-pending",
+      "item": "F15"
+    },
+    "simulate": {
+      "status": "frontier-pending",
+      "item": "F15"
+    },
+    "recordState": "idle",
+    "receipt": {
+      "status": "unknown"
+    },
+    "settlement": {
+      "status": "unavailable",
+      "reason": "simulation-only-no-chain-settlement"
+    },
+    "recordedThroughMs": {
+      "status": "unknown"
+    }
+  }
+}

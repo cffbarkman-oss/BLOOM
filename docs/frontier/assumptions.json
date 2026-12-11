@@ -1,0 +1,264 @@
+[
+  {
+    "id": "DECISION-Q01-CURVE-R",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q01",
+    "assumed": "R with venue-exact atomic-unit qualification",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet",
+    "decision": "Q01",
+    "supersedes": "ASSUME-Q01-CONFIG-A"
+  },
+  {
+    "id": "ASSUME-Q01-CANDIDATE-PATHS",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision [PREFERRED] \u00a75A; curve, liquidity and migration docs",
+    "assumed": "DBC \u2192 DAMM v2 first, LaunchLab \u2192 CPMM second",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet",
+    "decision": "Q01",
+    "supersedes": "DECISION-Q01-VENUE-QUALIFICATION"
+  },
+  {
+    "id": "DECISION-Q01-FUNDED-LAUNCH",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) N4",
+    "assumed": "A per funded launch",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet",
+    "decision": "N4",
+    "supersedes": "ASSUME-Q01-CANDIDATE-A-PROTECTION"
+  },
+  {
+    "id": "ASSUME-Q01-QUOTE-ASSET",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision [PREFERRED] \u00a75A; curve, liquidity and migration docs",
+    "assumed": "parameter (devnet wSOL, test USDC)",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet",
+    "decision": "Q01",
+    "supersedes": "DECISION-Q01-VENUE-UNITS"
+  },
+  {
+    "id": "ASSUME-Q01-GRAD-CROSSING",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision [PREFERRED] \u00a75A; curve, liquidity and migration docs",
+    "assumed": "doc's proposed graduation-crossing policy",
+    "restriction": "Every value is a config parameter with no production default; `requireDecision(\"Q01\")` outside test, localnet and devnet",
+    "decision": "Q01",
+    "supersedes": "DECISION-Q01-FINAL-TRADE"
+  },
+  {
+    "id": "DECISION-Q02-WALLET-PILOT",
+    "question": "Q02",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q02",
+    "assumed": "B, external-wallet pilot and embedded-plus-linked public-release direction",
+    "restriction": "Only the internal synthetic embedded contract fixture can rehearse in test; custody and delegation remain held; binding (AUD-183/184) disabled",
+    "decision": "Q02",
+    "supersedes": "ASSUME-Q02-EXTERNAL-WALLET"
+  },
+  {
+    "id": "ASSUME-Q03-SYNTHETIC-FEE-SHEET",
+    "question": "Q03",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q03",
+    "assumed": "Synthetic fee sheet only. The gross rate is provisional pending the approved sheet.",
+    "restriction": "Quotes marked provisional; consent refused outside test and devnet",
+    "decision": "Q03"
+  },
+  {
+    "id": "ASSUME-Q03-ZERO-FEE-PLANNING",
+    "question": "Q03",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "fees-and-consent.md \u00a78 and claims-ledger.md \u00a78",
+    "assumed": "Zero fees for F1 planning only",
+    "restriction": "Quotes marked provisional; consent refused outside test and devnet",
+    "decision": "Q03",
+    "supersedes": "DECISION-Q03-ROUNDING"
+  },
+  {
+    "id": "DECISION-Q04-CONDUCT",
+    "question": "Q04",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q04",
+    "assumed": "B, use the proposed published conduct list and corroborated enforcement",
+    "restriction": "`requireDecision(\"Q04\")` to enable any control",
+    "decision": "Q04",
+    "supersedes": "ASSUME-Q04-NONE"
+  },
+  {
+    "id": "ASSUME-Q05-DENY-EFFECTFUL",
+    "question": "Q05",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "compliance.md, wallet-signing.md O7",
+    "assumed": "option 1, deny effectful use until counsel approves",
+    "restriction": "`@bark/compliance` evaluates to deny",
+    "decision": "Q05",
+    "supersedes": "DECISION-Q05-COUNSEL"
+  },
+  {
+    "id": "ASSUME-Q06-UNASSIGNED",
+    "question": "Q06",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q06",
+    "assumed": "Operations and payments remain unassigned until the required humans are named.",
+    "restriction": "Incidents block the scope; top-ups and payments disabled",
+    "decision": "Q06"
+  },
+  {
+    "id": "ASSUME-Q07-BARK-LAUNCHED-ONLY",
+    "question": "Q07",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Frontier README, Q07 Admission and P11 marketplace",
+    "assumed": "Admit only Bark-launched assets",
+    "restriction": "Non-Bark assets rejected as `policy-pending`",
+    "decision": "Q07",
+    "supersedes": "DECISION-Q07-LISTING-APPEAL"
+  },
+  {
+    "id": "ASSUME-Q08-ACID-STORE",
+    "question": "Q08",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Frontier README, Q08 integration and the F3/F4 store seam ([A03 store assessment](../handoff/astra-A03-f3-fees-consent.md), [A03b synthetic contract](../handoff/astra-A03b-f3-atomic-consent-store.md))",
+    "assumed": "(in-memory transactional fake plus SQL text); frontier code on branch `frontier/astra-2026-12` in `packages/frontier-*`, `programs/*`, `apps/*`",
+    "restriction": "No host or driver; nothing merges to main or Core",
+    "decision": "Q08",
+    "supersedes": "DECISION-Q08-FRONTIER-PACKAGES"
+  },
+  {
+    "id": "ASSUME-Q09-NO-CALIBRATION-SOURCE",
+    "question": "Q09",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Frontier README, F15 small boundary items",
+    "assumed": "Calibration unavailable, standard devnet RPC, AstraSol fake",
+    "restriction": "Calibrated views unavailable; thresholds are placeholders",
+    "decision": "D-19",
+    "supersedes": "DECISION-Q09-PROVIDER-EVALUATION"
+  },
+  {
+    "id": "ASSUME-Q13-NIGHT-ORCHARD-DARK",
+    "question": "Q13",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "ui.md \u00a78 and UI-SPEC.md",
+    "assumed": "dark only, responsive web, placeholder art",
+    "restriction": "Light mode and native apps not built",
+    "decision": "D-23",
+    "supersedes": "DECISION-Q13-DARK-FIRST"
+  },
+  {
+    "id": "DECISION-Q14-INFORMATIONAL-ALERTS",
+    "question": "Q14",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q14",
+    "assumed": "A, preserve research, allow informational alerts, defer copy/sniper execution and perps",
+    "restriction": "`requireDecision(\"Q14\")`",
+    "decision": "Q14",
+    "supersedes": "ASSUME-Q14-OFF"
+  },
+  {
+    "id": "ASSUME-SETTLEMENT-OPTION-3",
+    "question": "Q01",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Vision \u00a75A and onchain-settlement.md \u00a78",
+    "assumed": "Qualify segregated earned-fee settlement. Option 2 is the exactly funded fallback.",
+    "restriction": "Synthetic qualification only. Devnet is the only public cluster before G8. Actual fee sheets require Q03.",
+    "decision": "SETTLEMENT",
+    "supersedes": "DECISION-SETTLEMENT-OPTION-3"
+  },
+  {
+    "id": "DECISION-Q03-EARNED-CLAIMS",
+    "question": "Q03",
+    "decision": "Q03",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q03",
+    "assumed": "B, publish rounding and preserve earned claims",
+    "restriction": "Synthetic fee sheet only."
+  },
+  {
+    "id": "DECISION-Q06-HUMAN-COVERAGE",
+    "question": "Q06",
+    "decision": "Q06",
+    "profiles": [
+      "test",
+      "localnet",
+      "devnet"
+    ],
+    "source": "Charlie via T3, [owner record](BLOCKING-QUESTIONS.md) Q06",
+    "assumed": "B, named human coverage before live operations",
+    "restriction": "Operations and payments require named humans."
+  }
+]

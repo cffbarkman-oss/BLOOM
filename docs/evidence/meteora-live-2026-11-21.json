@@ -1,0 +1,16 @@
+{
+  "pool": {
+    "address": "116cRswGYgRiGHUhQRHttYkUYrKZTMSqDYKfFCwSGjA",
+    "program": "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG",
+    "source": "api.mainnet-beta.solana.com getAccountInfo (base64)",
+    "capturedAt": "2026-11-20T20:21:09.880344Z",
+    "fixture": "packages/bags/test/fixtures/meteora-damm-v2-pool.json"
+  },
+  "vpool": {
+    "address": "11Vg7fgd5LCmEkfcssTdigicnRu36VKET2wjCpxaes",
+    "program": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",
+    "source": "api.mainnet-beta.solana.com getAccountInfo (base64)",
+    "capturedAt": "2026-11-20T20:21:09.880344Z",
+    "fixture": "packages/bags/test/fixtures/meteora-dbc-virtual-pool.json"
+  }
+}

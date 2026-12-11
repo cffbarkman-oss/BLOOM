@@ -1,0 +1,44 @@
+{
+  "name": "@bark/frontier-gates",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Profile, cluster, key and owner-decision guards for isolated frontier composition.",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./decisions": {
+      "types": "./dist/src/decisions.d.ts",
+      "default": "./dist/src/decisions.js"
+    },
+    "./flags": {
+      "types": "./dist/src/flags.d.ts",
+      "default": "./dist/src/flags.js"
+    },
+    "./cluster": {
+      "types": "./dist/src/cluster.d.ts",
+      "default": "./dist/src/cluster.js"
+    },
+    "./keys": {
+      "types": "./dist/src/keys.d.ts",
+      "default": "./dist/src/keys.js"
+    },
+    "./profile": {
+      "types": "./dist/src/profile.d.ts",
+      "default": "./dist/src/profile.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@bark/frontier": "0.1.0",
+    "@bark/solana": "0.1.0"
+  },
+  "private": true
+}

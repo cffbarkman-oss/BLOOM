@@ -1,0 +1,2364 @@
+{
+  "routes": {
+    "/health": {
+      "cli": null,
+      "why": "liveness is a deployment concern; the CLI has no server to ask"
+    },
+    "/tokens/:mint": {
+      "cli": "page",
+      "why": "same page, terminal rendering"
+    },
+    "/tokens/:mint/page": {
+      "cli": "page",
+      "why": "same page, document rendering; --html writes a file"
+    },
+    "/tokens/:mint/candles": {
+      "cli": null,
+      "why": "page builds candles from a store file rather than over HTTP"
+    },
+    "/metrics": {
+      "cli": null,
+      "why": "a running server's counters"
+    },
+    "/tokens/:mint/metrics": {
+      "cli": null,
+      "why": "derived from stored trades the page command reads directly"
+    },
+    "/tokens/:mint/chart.svg": {
+      "cli": "page",
+      "why": "--out writes the same svg"
+    },
+    "/tokens/:mint/markers": {
+      "cli": null,
+      "why": "markers are computed from a store the page command reads directly"
+    },
+    "/tokens/search": {
+      "cli": null,
+      "why": "search is a server-side index; resolve answers symbol-to-contract instead"
+    },
+    "/trades": {
+      "cli": null,
+      "why": "trades are read from a store path, not a query"
+    },
+    "/launches": {
+      "cli": null,
+      "why": "watch observes live launches; this route lists stored ones"
+    },
+    "/wallets/:address": {
+      "cli": null,
+      "why": "wallet labels are pipeline output, not a CLI surface yet"
+    },
+    "/orders": {
+      "cli": null,
+      "why": "placing an order needs an authenticated client"
+    },
+    "/orders/:requestId": {
+      "cli": null,
+      "why": "order status needs an authenticated client"
+    },
+    "/launchpad/projects": {
+      "cli": null,
+      "why": "draft creation uses the account-scoped launchpad scaffold, not the inspector CLI",
+      "method": "POST",
+      "scope": "launchpad:draft",
+      "idempotencyRequired": true,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded draft configuration (not issued supply) or null"
+    },
+    "/launchpad/projects/:projectId": {
+      "cli": null,
+      "why": "account-scoped drafts are read through the launchpad scaffold",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded draft configuration (not issued supply) or null"
+    },
+    "/launchpad/projects/:projectId/quote": {
+      "cli": null,
+      "why": "account-scoped recorded quote is distinct from the CLI's Jupiter venue quote",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded quote, expiry, amounts and evidence-qualified fee/cost fields (not consent) or null"
+    },
+    "/launchpad/projects/:projectId/lifecycle": {
+      "cli": null,
+      "why": "recorded launchpad lifecycle observations have no CLI reader",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is recorded state and evidence-qualified stage, confirmation, finality, amounts, reserves and review actions or null"
+    },
+    "/launchpad/discovery": {
+      "cli": null,
+      "why": "evidence-qualified launchpad discovery is distinct from the CLI's live watch feed",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {items, nextCursor?}; each item contains project ID, commitment, observed facts and interpretation or null"
+    },
+    "/launchpad/projects/:projectId/claim-status": {
+      "cli": null,
+      "why": "account-scoped claim record status has no CLI counterpart",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {facts}; scoped journal/receipt record presence with per-record amount evidence, not eligibility or claimability or null"
+    },
+    "/launchpad/projects/:projectId/receipts": {
+      "cli": null,
+      "why": "account-scoped receipt records have no CLI counterpart",
+      "method": "GET",
+      "scope": "launchpad:read",
+      "idempotencyRequired": false,
+      "status": "scaffold",
+      "evidenceShape": "{mode, synthetic?, evidence: {state, value, source, observedAt, coverage}}; evidence.value is {items, nextCursor?}; scoped receipts with per-record amount evidence or null"
+    },
+    "/launchpad/projects/:projectId/consent": {
+      "cli": null,
+      "why": "consent submission remains a frontier-pending scaffold; no CLI effect submission",
+      "method": "POST",
+      "scope": "launchpad:consent",
+      "idempotencyRequired": true,
+      "status": "frontier-pending",
+      "evidenceShape": "{mode, error: {code: \"frontier-pending\", message, requestId}}; no financial result or evidence"
+    },
+    "/launchpad/projects/:projectId/claims": {
+      "cli": null,
+      "why": "claim requests are frontier-pending; no CLI claim submission",
+      "method": "POST",
+      "scope": "launchpad:claim",
+      "idempotencyRequired": true,
+      "status": "frontier-pending",
+      "evidenceShape": "{mode, error: {code: \"frontier-pending\", message, requestId}}; no financial result or evidence"
+    },
+    "/v1/market/:asset/candles": {
+      "cli": null,
+      "why": "projection-derived display candles and statistics are scoped to listed assets",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic display-only observations with decimal-string OHLC, exact price ratios, nullable unknowns, explicit gaps and finality; 24h base-unit volume and count, USD unavailable, snapshot-bound pagination"
+    },
+    "/market/discovery": {
+      "cli": null,
+      "why": "listed project discovery and observation coverage are marketplace-specific",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{query, sort, ordering, rankingInputs, total, results, state, coverage}; listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group, projectionAge and per-field fieldAges; total is local match count"
+    },
+    "/market/search": {
+      "cli": null,
+      "why": "marketplace listing search uses disclosed data ranking, not the CLI's symbol resolver",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{query, sort, ordering, rankingInputs, total, results, state, coverage}; matched listed results carry identity, ranking, listing, stage and streamCoverage observations plus commitment/group, projectionAge and per-field fieldAges; total is local match count"
+    },
+    "/market/projects/:projectId": {
+      "cli": null,
+      "why": "marketplace project and listing status are distinct from the store-based page command",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "MarketProjectPage; identity, ranking inputs, listing, stage, streamCoverage, priceUsd, liquidityUsd, chart and history are evidence-qualified observations; projectionAge and fieldAges disclose observation age; retained listing history omits actor IDs"
+    },
+    "/market/projects/:projectId/holders": {
+      "cli": null,
+      "why": "recorded holder observations with coverage are distinct from the CLI's chain query",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{projectId, snapshot, totalSupply, supplyCoverage, holderCount, listing, projectionAge, fieldAges}; observations distinguish capped token accounts from independent owner count"
+    },
+    "/market/projects/:projectId/evidence": {
+      "cli": null,
+      "why": "source coverage and project evidence are marketplace-specific",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{projectId, state, coverage, bundle, listing, projectionAge}; bundle entries carry per-field provenance, freshness, coverage and model limitations; bundle may be null"
+    },
+    "/market/projects/:projectId/quote": {
+      "cli": null,
+      "why": "read-only marketplace route preview is distinct from the CLI's Jupiter quote",
+      "method": "GET",
+      "scope": "public",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{projectId, listing, state, coverage, preview}; preview may be null, otherwise request and individually evidence-qualified quote, fees and expiry; read-only"
+    },
+    "/market/projects/:projectId/admission": {
+      "cli": null,
+      "why": "listing admission decisions require the configured marketplace admin policy; no CLI counterpart",
+      "method": "POST",
+      "scope": "admin",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "recorded listing detail/history, origin state, decision reason/evidence references, state and coverage; administrative metadata only"
+    },
+    "/market/projects/:projectId/delist": {
+      "cli": null,
+      "why": "authorized listing removal is marketplace administration; no CLI counterpart",
+      "method": "POST",
+      "scope": "admin",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "recorded listing detail/history, delist reason and retained admission evidence references, state and coverage; administrative metadata only"
+    },
+    "/intel/tokens/:mint/evidence": {
+      "cli": null,
+      "why": "private synthetic intelligence snapshot only; no CLI provider acquisition",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, chain, commitment, asOf, bundle: EvidenceBundle, page}; selected entries and matching grade, independent field metadata and model cards"
+    },
+    "/intel/creators/:address/history": {
+      "cli": null,
+      "why": "private synthetic intelligence snapshot only; no CLI provider acquisition",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, chain, commitment, asOf, subject, history: Evidence<DeveloperLaunch[]>, page}; address-scoped launch and outcome facts, pagination within configured maximum"
+    },
+    "/intel/tokens/:mint/holders": {
+      "cli": null,
+      "why": "private synthetic intelligence snapshot only; no CLI provider acquisition",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, chain, commitment, asOf, subject, holders: Evidence<HolderDistribution>, page}; full snapshot coverage, exact supply fractions, labelled exclusions and paged token account rows"
+    },
+    "/social/profiles/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered Profile or 404; owner-declared opted-in wallet associations only, not wallet ownership proof"
+    },
+    "/social/profile": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/profile/wallet": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; no wallet proof or financial authority"
+    },
+    "/social/relations": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own following and friendship records (including pending requests)"
+    },
+    "/social/follows/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/friendships/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/preferences/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/posts": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with new post id only"
+    },
+    "/social/posts/:postId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered Post or 404; evidence references are not verification"
+    },
+    "/social/posts/:postId/edit": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/posts/:postId/history": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owner-only Post revisions, not publicly visible"
+    },
+    "/social/feed/home": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered {items, nextCursor?}; own list-scoped cursor"
+    },
+    "/social/feed/profile/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered {items, nextCursor?}; profile-scoped cursor"
+    },
+    "/social/feed/asset/:assetId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-filtered {items, nextCursor?}; asset-scoped cursor"
+    },
+    "/social/posts/:postId/consent": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; not publication approval"
+    },
+    "/social/posts/:postId/consents": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owner-only {current, history}; consent is not publication authority"
+    },
+    "/social/moderation/actions": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with action id only; requires Bark moderator role"
+    },
+    "/social/moderation": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Affected-user-only moderation records"
+    },
+    "/social/moderation/:actionId/reversal": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; requires Bark moderator role"
+    },
+    "/social/moderation/:actionId/appeal": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with appeal id only"
+    },
+    "/social/appeals": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own appeal records only"
+    },
+    "/social/appeals/:appealId": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Assigned independent reviewer-only case metadata"
+    },
+    "/social/appeals/:appealId/decision": {
+      "cli": null,
+      "why": "Private viewer-bound social service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; requires assigned independent reviewer"
+    },
+    "/social/rooms/create": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created room id"
+    },
+    "/social/rooms/list": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer's own room metadata"
+    },
+    "/social/rooms/:roomId/eligibility": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Eligibility state and reason, never wallet or subscription grant records"
+    },
+    "/social/rooms/:roomId/memberships": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Room owner sees room memberships; others see own membership only"
+    },
+    "/social/rooms/:roomId/memberships/:principalId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/:roomId/messages": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Paged message projections or tombstones; current eligibility required"
+    },
+    "/social/rooms/:roomId/messages/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created message id"
+    },
+    "/social/rooms/:roomId/messages/:messageId/edit": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; append authored edit or restore prior content revision"
+    },
+    "/social/rooms/:roomId/messages/:messageId/deletion": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/:roomId/events": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Paged event metadata without message content; current eligibility required"
+    },
+    "/social/dm/conversations": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Participant-scoped conversation metadata"
+    },
+    "/social/dm/conversations/open": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created conversation id"
+    },
+    "/social/dm/conversations/:conversationId/messages": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Paged message projections or tombstones; participants only"
+    },
+    "/social/dm/conversations/:conversationId/messages/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created message id"
+    },
+    "/social/dm/conversations/:conversationId/messages/:messageId/edit": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only; append authored edit or restore prior content revision"
+    },
+    "/social/dm/conversations/:conversationId/messages/:messageId/deletion": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/dm/conversations/:conversationId/events": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Paged event metadata without message content; participants only"
+    },
+    "/social/dm/requests": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Participant-scoped request states without message content"
+    },
+    "/social/dm/requests/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with created request id"
+    },
+    "/social/dm/requests/:requestId/decision": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/reports/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with report id and closed moderation ground"
+    },
+    "/social/rooms/reports/:reportId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Report-specific metadata and eligible reported revision only; access recorded"
+    },
+    "/social/rooms/moderation/actions": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with action id"
+    },
+    "/social/rooms/moderation": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own affected moderation metadata only"
+    },
+    "/social/rooms/moderation/:actionId/reversal": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/moderation/:actionId/appeal": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with appeal id"
+    },
+    "/social/rooms/appeals": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own appeal metadata only"
+    },
+    "/social/rooms/appeals/:appealId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Assigned reviewer case metadata only"
+    },
+    "/social/rooms/appeals/:appealId/decision": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/dm/reports/send": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with report id and closed moderation ground"
+    },
+    "/social/dm/reports/:reportId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Report-specific metadata and eligible reported revision only; access recorded"
+    },
+    "/social/dm/moderation/actions": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with action id"
+    },
+    "/social/dm/moderation": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own affected moderation metadata only"
+    },
+    "/social/dm/moderation/:actionId/reversal": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/dm/moderation/:actionId/appeal": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement with appeal id"
+    },
+    "/social/dm/appeals": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own appeal metadata only"
+    },
+    "/social/dm/appeals/:appealId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Assigned reviewer case metadata only"
+    },
+    "/social/dm/appeals/:appealId/decision": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Mutation acknowledgement only"
+    },
+    "/social/rooms/:roomId": {
+      "cli": null,
+      "why": "Private viewer-bound messaging service; no CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Viewer-scoped room metadata or access denial"
+    },
+    "/v1/views/r1/discovery": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/studio/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/project/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/quote-review/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/activity/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/lifecycle/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/claims/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/account": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/community/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r1/support": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R1 screen state and scoped evidence; financial fields frontier-pending; requires explicit launchpad:read account grant"
+    },
+    "/v1/views/r2/marketplace": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/terminal/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/intelligence/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/watchlist": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/community/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/profile/:principalId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/moderation": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/paper/account": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/paper/trade": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/listing-ops/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "admin",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/v1/views/r2/embed/:projectId": {
+      "cli": null,
+      "why": "Private synthetic screen view; no operator CLI counterpart",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic R2 read-only screen observations; actions blocked; optional conditional features default off"
+    },
+    "/notifications/inbox": {
+      "cli": null,
+      "why": "private inbox reads require a configured synthetic service and bound user",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic: true, items: [recipient-scoped notification summary, no amounts], nextCursor?}"
+    },
+    "/notifications/inbox/:notificationId/ack": {
+      "cli": null,
+      "why": "private inbox acknowledgement requires explicit trusted host write grant",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic: true, acknowledged: true, id, acknowledgedAt}; idempotent by own notification ID"
+    },
+    "/v1/alerts/watchlists": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own synthetic watchlists and rule metadata only."
+    },
+    "/v1/alerts/watchlists/create": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+watchlist-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "New private synthetic watchlist and server-assigned rule identifiers."
+    },
+    "/v1/alerts/watchlists/:watchlistId": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Own synthetic watchlist and rule metadata only."
+    },
+    "/v1/alerts/watchlists/:watchlistId/update": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+watchlist-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Replaced private synthetic rules with new identifiers."
+    },
+    "/v1/alerts/watchlists/:watchlistId/delete": {
+      "cli": null,
+      "why": "Private synthetic watchlist management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+watchlist-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic deletion receipt with own watchlist identifier."
+    },
+    "/v1/webhooks/subscriptions": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Read host-bound owner metadata only; no delivery secrets."
+    },
+    "/v1/webhooks/subscriptions/create": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+webhook-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic subscription and one-time generated signing secret. No dispatch."
+    },
+    "/v1/webhooks/subscriptions/:subscriptionId": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Current owner-scoped subscription metadata, no secret or verifier."
+    },
+    "/v1/webhooks/subscriptions/:subscriptionId/update": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+webhook-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Replace current owner-scoped destination and permitted scopes."
+    },
+    "/v1/webhooks/subscriptions/:subscriptionId/delete": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "POST",
+      "scope": "read+webhook-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic owned-subscription removal receipt only."
+    },
+    "/v1/webhooks/subscriptions/:subscriptionId/deliveries": {
+      "cli": null,
+      "why": "Private synthetic webhook management requires a configured host and current owner grant.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Current owner-scoped delivery attempt statuses, no payload or receiver content."
+    },
+    "/v1/search": {
+      "cli": null,
+      "why": "Synthetic viewer-scoped search requires a trusted host binding.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Visible-only matches and suggestions; versioned ranking components; null means unknown."
+    },
+    "/v1/wallet-tracking": {
+      "cli": null,
+      "why": "Private wallet tracking needs a bound user and synthetic opt-in",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Private tracked address records with scoped pagination"
+    },
+    "/v1/wallet-tracking/track": {
+      "cli": null,
+      "why": "Synthetic tracking metadata writes require explicit host authority",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Private tracking record, no wallet action"
+    },
+    "/v1/wallet-tracking/:trackingId/delete": {
+      "cli": null,
+      "why": "Synthetic tracking metadata writes require explicit host authority",
+      "method": "POST",
+      "scope": "read+social-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Private tracking record deletion acknowledgement"
+    },
+    "/v1/wallet-tracking/:trackingId/activity": {
+      "cli": null,
+      "why": "Private activity needs an active owned tracking record",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Finalized synthetic observations with partial or unknown coverage and unknown gaps"
+    },
+    "/v1/wallet-tracking/:trackingId/portfolio": {
+      "cli": null,
+      "why": "Private indicative holdings require an active owned tracking record and injected synthetic model",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Indicative synthetic observed holdings; priced subtotal, timestamps, staleness and excluded count; unknown is explicit"
+    },
+    "/v1/wallet-tracking/:trackingId/portfolio/history": {
+      "cli": null,
+      "why": "Private history: active owned tracking generation and injected synthetic model required.",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Bounded indicative synthetic candle-close holdings snapshots for the current tracking generation"
+    },
+    "/v1/moderation/reports": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+reporter-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, id} acknowledgement only; no reporter or evidence identity"
+    },
+    "/v1/moderation/queue": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "GET",
+      "scope": "read+moderation-queue",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, items: [redacted case], nextCursor?}; staff or assigned independent review, area/severity filters"
+    },
+    "/v1/moderation/cases": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "GET",
+      "scope": "read+moderation-own",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, items: [redacted case], nextCursor?}; affected principal decisions and appeals only"
+    },
+    "/v1/moderation/reports/:reportId/decision": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+moderation-decision",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "redacted case; policy version, reviewer and action; escalation has no market effect"
+    },
+    "/v1/moderation/reports/:reportId/appeal": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+reporter-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, id}; affected principal only"
+    },
+    "/v1/moderation/reports/:reportId/appeal-decision": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+appeal-review",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "redacted case; assigned independent reviewer, original actor excluded"
+    },
+    "/v1/moderation/escalate-overdue": {
+      "cli": null,
+      "why": "workspace routes use current scoped host binding; CLI verifies local audit only",
+      "method": "POST",
+      "scope": "read+moderation-staff",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "{synthetic, recorded: true}; local status only, no page"
+    },
+    "/v1/creator/projects/:projectId/content": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "GET",
+      "scope": "read+creator",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owned synthetic metadata versions, validation reports, media descriptors and pending request references"
+    },
+    "/v1/creator/projects/:projectId/drafts": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Local metadata version and explicit validation report; not identity verification or launch authorization"
+    },
+    "/v1/creator/projects/:projectId/media": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Local hash, MIME and byte-size declaration; no upload or media inspection"
+    },
+    "/v1/creator/projects/:projectId/submit": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Immutable metadata-version request; frontier-pending (F6/F8/F9) only"
+    },
+    "/v1/creator/projects/:projectId/announcements/:announcementId": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "GET",
+      "scope": "read+creator",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owned announcement revisions, current schedule and moderation admission, local publication marker or null"
+    },
+    "/v1/creator/projects/:projectId/announcements/:announcementId/revisions": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owned announcement revision history; no automatic publication"
+    },
+    "/v1/creator/projects/:projectId/announcements/:announcementId/publish": {
+      "cli": null,
+      "why": "Private content records require a current trusted host-bound creator principal",
+      "method": "POST",
+      "scope": "read+creator-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Owned announcement history and local publication marker; no outward delivery"
+    },
+    "/v1/support/cases/:caseId/export": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "GET",
+      "scope": "read+support-owner",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Redacted owner export; no private text, payment data or identifiers of other actors"
+    },
+    "/v1/support/admin/cases/:caseId/export": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "GET",
+      "scope": "read+support-admin",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Redacted admin export; no payment authority or private attachment content"
+    },
+    "/v1/support/cases/:caseId/attachments": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "POST",
+      "scope": "read+support-owner-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Bounded screened synthetic attachment intake; hash, size, MIME type and version only"
+    },
+    "/v1/support/admin/cases/:caseId/assignment": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "POST",
+      "scope": "read+support-admin-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Versioned route and reassignment metadata history"
+    },
+    "/v1/support/admin/queues": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "GET",
+      "scope": "read+support-admin",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic assigned and unassigned cases by queue"
+    },
+    "/v1/support/admin/sla": {
+      "cli": null,
+      "why": "Private synthetic support requires current host binding and scoped access",
+      "method": "GET",
+      "scope": "read+support-admin",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Configured observation window and elapsed-time category statistics; reporting only"
+    },
+    "/v1/listing/queue": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "GET",
+      "scope": "admin+listing-reviewer",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,items,nextCursor?}; private request queue",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "GET",
+      "scope": "admin+listing-principal",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "private synthetic request snapshot with policy, removal and appeal records",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-requester",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded request receipt",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/review": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-reviewer",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded start of review",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/decide": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-reviewer",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded configured admission policy decision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/remove": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-reviewer",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded removal",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/appeal": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-requester",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded appeal",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/requests/:requestId/appeal-decision": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "POST",
+      "scope": "admin+listing-independent-reviewer",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,id}; recorded independent appeal outcome without relist",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/listing/projects/:projectId/removal-notice": {
+      "cli": null,
+      "why": "listing operations require an explicitly configured synthetic workflow rather than local inspector CLI",
+      "method": "GET",
+      "scope": "public-notice",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "{synthetic,projectId,asset,reason,at}; redacted public notice record",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "POST",
+      "scope": "read+paper-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "recorded new local account acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "owner-scoped simulated account and balance summary through latest ledger receipt",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/orders": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "cursor-paged paper order records and status history",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/orders/create": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "POST",
+      "scope": "read+paper-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "recorded paper intent acknowledgement; no simulation or funds reservation",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/orders/:orderId/cancel": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "POST",
+      "scope": "read+paper-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "recorded paper cancellation acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/reset": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "POST",
+      "scope": "read+paper-write",
+      "idempotencyRequired": true,
+      "status": "requires-configuration",
+      "evidenceShape": "recorded new paper account and retired archive acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/archive": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "retired local paper account snapshot",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/export": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "disclosed JSON or CSV export with exact decimal amounts",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/performance": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "reporting-only observed paper performance or unavailable observation",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/accounts/:accountId/rules": {
+      "cli": null,
+      "why": "private paper record service requires explicit synthetic host binding and no execution authority",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "unavailable competition and leaderboard policy",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/paper/leaderboard": {
+      "cli": null,
+      "why": "Synthetic reporting requires a current host-bound principal and paper competition remains unapproved",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "opted-in simulated paper activity rankings and period",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/creators/rankings": {
+      "cli": null,
+      "why": "Synthetic observed public facts only; requires a current host-bound principal",
+      "method": "GET",
+      "scope": "read",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "creator rankings from observed public projects with coverage or unavailable",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/privacy/requests": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "POST",
+      "scope": "read+privacy-owner-write",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic request metadata only; coalesces active requests"
+    },
+    "/v1/privacy/requests/:requestId": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "GET",
+      "scope": "read+privacy-owner",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic own request status and per-store retention disposition"
+    },
+    "/v1/privacy/requests/:requestId/bundle": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "GET",
+      "scope": "read+privacy-owner",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic own completed unexpired export; SHA-256 manifest and store payloads"
+    },
+    "/v1/privacy/admin/requests/:requestId": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "GET",
+      "scope": "admin+privacy-review",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic request status and per-store disposition; no subject reference or export data"
+    },
+    "/v1/privacy/admin/requests/:requestId/run": {
+      "cli": null,
+      "why": "Private host-bound rights requests do not have a CLI counterpart",
+      "method": "POST",
+      "scope": "admin+privacy-run",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      },
+      "evidenceShape": "Synthetic request execution status, unavailable or retained where policy unresolved"
+    },
+    "/v1/help-content": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published localized articles and checklists",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/search": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published locale-scoped search hits and suggestions",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-reader",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Published current revision without editorial identities",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/editor": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-editor",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Role-scoped current revisions",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/editor/:slug": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "GET",
+      "scope": "read+help-editor",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Role-scoped immutable revision history",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/create": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "New synthetic draft revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/update": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Updated synthetic draft revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/review": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Submitted synthetic review revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/publish": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-reviewer",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Independently reviewed synthetic publication revision",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    },
+    "/v1/help-content/:slug/delete": {
+      "cli": null,
+      "why": "Requires an explicitly configured synthetic host and current role-bound editorial or reader grant",
+      "method": "POST",
+      "scope": "read+help-author",
+      "idempotencyRequired": false,
+      "status": "requires-configuration",
+      "evidenceShape": "Synthetic deletion acknowledgement",
+      "whenUnconfigured": {
+        "status": 501,
+        "code": "not_implemented"
+      }
+    }
+  }
+}

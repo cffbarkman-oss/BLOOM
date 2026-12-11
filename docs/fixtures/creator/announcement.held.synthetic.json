@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "projectId": "synthetic-project",
+  "announcementId": "synthetic-announcement",
+  "moderationTargetId": "creator-announcement-f77c2b7db0a3b2de42ecb6e90dec12477a8897e7a8fcb065893ef6fff4a162ef",
+  "revisions": [
+    {
+      "version": 1,
+      "createdAt": 1700000000,
+      "text": "Synthetic private draft",
+      "publishAt": null
+    },
+    {
+      "version": 2,
+      "createdAt": 1700000001,
+      "text": "Synthetic scheduled announcement",
+      "publishAt": 1700000010
+    }
+  ],
+  "publication": null,
+  "status": "held",
+  "admission": "unavailable"
+}

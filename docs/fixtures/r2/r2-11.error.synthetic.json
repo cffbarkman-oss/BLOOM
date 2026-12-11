@@ -1,0 +1,17 @@
+{
+  "screen": "R2-11",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "error",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "distribution": {
+      "status": "frontier-pending",
+      "item": "F14"
+    },
+    "publicRelease": "not-approved",
+    "observations": null,
+    "disclosure": "Synthetic chart observations may be incomplete; no account or trading actions."
+  }
+}

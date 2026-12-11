@@ -1,0 +1,469 @@
+import { ByteReader, PublicKey } from "@bark/solana";
+import { DISCRIMINATORS, matchesDiscriminator } from "./programs.js";
+import { describeUnknownTail, type UnknownTail } from "./layout.js";
+
+/**
+ * Anchor event decoders.
+ *
+ * Historical extended-layout captures have a 383-byte sell body and a
+ * 382-byte buy body (the only difference is one character in ixName).
+ * BR-2026-12-01-015 reports the appended block0_fee field. The fixtures
+ * check known lengths, and unknown bytes beyond decoded fields are retained.
+ *
+ * Two traps this module exists to avoid:
+ *
+ * 1. Offset 153 is fee_basis_points, not a fee *amount*, in both supported layouts.
+ *    Code reading that slot as an amount reports a 95-lamport fee on every trade.
+ * 2. The event carries both SOL and quote reserve pairs. For a SOL-quoted
+ *    curve they are equal; for a USDC-quoted curve they are not, and using the
+ *    SOL pair would report the wrong price.
+ */
+
+/**
+ * Historical TradeEvent from the pinned May 8, 2025 IDL (excluding the
+ * 8-byte discriminator):
+ * https://github.com/pump-fun/pump-public-docs/blob/e2b66e4fce2fc130955912315167dc41e56956ad/idl/pump.json#L2863
+ *
+ * Field                     Borsh type      Bytes
+ * mint                      pubkey              32
+ * sol_amount                u64                  8
+ * token_amount              u64                  8
+ * is_buy                    bool                 1
+ * user                      pubkey              32
+ * timestamp                 i64                  8
+ * virtual_sol_reserves      u64                  8
+ * virtual_token_reserves    u64                  8
+ * real_sol_reserves         u64                  8
+ * real_token_reserves       u64                  8
+ * fee_recipient             pubkey              32
+ * fee_basis_points          u64                  8
+ * fee                       u64                  8
+ * creator                   pubkey              32
+ * creator_fee_basis_points  u64                  8
+ * creator_fee               u64                  8
+ * -----------------------------------------------
+ * v1 total                                      217
+ */
+export const TRADE_EVENT_V1_BODY_LENGTH = 217;
+
+/**
+ * The pinned May 2025 IDL ends at creator_fee. The later extension below is
+ * documented in docs/pumpfun.md and checked by the extended-layout fixtures.
+ * Its minimum assumes an empty ix_name and an empty shareholders vector.
+ *
+ * Field                     Borsh type      Bytes (minimum)
+ * v1 prefix                                     217
+ * track_volume              bool                 1
+ * total_unclaimed_tokens    u64                  8
+ * total_claimed_tokens      u64                  8
+ * current_sol_volume        u64                  8
+ * last_update_timestamp     i64                  8
+ * ix_name                   string               4 + UTF-8 byte length
+ * mayhem_mode               bool                 1
+ * cashback_fee_basis_points u64                  8
+ * cashback                  u64                  8
+ * buyback_fee_basis_points  u64                  8
+ * buyback_fee               u64                  8
+ * shareholders              vec<(pubkey,u16)>    4 + 34 per shareholder
+ * quote_mint                pubkey              32
+ * quote_amount              u64                  8
+ * virtual_quote_reserves    u64                  8
+ * real_quote_reserves       u64                  8
+ * holder_rewards_bps        u64                  8
+ * holder_rewards            u64                  8
+ * creator_fee_unclaimed     u64                  8
+ * -----------------------------------------------
+ * v2 minimum                                    371
+ *
+ * 375 is the minimum through creator_fee_unclaimed only for "sell" with
+ * no shareholders; "buy" takes 374. Optional quote_transfer_fee and
+ * block0_fee each add eight bytes when present.
+ */
+export const TRADE_EVENT_V2_MIN_BODY_LENGTH = 371;
+
+export interface TradeEventBase {
+  mint: PublicKey;
+  /** Quote moved by the trade in lamports, before fees. */
+  solAmount: bigint;
+  /** Tokens moved by the trade in base units. */
+  tokenAmount: bigint;
+  isBuy: boolean;
+  user: PublicKey;
+  timestamp: number;
+  virtualSolReserves: bigint;
+  virtualTokenReserves: bigint;
+  realSolReserves: bigint;
+  realTokenReserves: bigint;
+  feeRecipient: PublicKey;
+}
+
+/** Legacy 217-byte body, projected onto the original v1 interface. */
+export interface TradeEventV1 extends TradeEventBase {
+  layout: "v1";
+  feeAmount: bigint;
+  creatorFee: bigint;
+}
+
+export interface Shareholder {
+  address: PublicKey;
+  shareBps: number;
+}
+
+/** A complete known prefix is distinguishable from that prefix plus unknown bytes. */
+type EventLayout<T extends string> =
+  | { layout: T; prefixLayout?: never; unknownTail?: never }
+  | { layout: "extended-unknown"; prefixLayout: T; unknownTail: UnknownTail };
+
+function eventLayout<T extends string>(known: T, trailing: Uint8Array): EventLayout<T> {
+  return trailing.length === 0
+    ? { layout: known }
+    : { layout: "extended-unknown", prefixLayout: known, unknownTail: describeUnknownTail(trailing) };
+}
+
+/** Decoded known fields of the extended trade payload. */
+export type TradeEventV2 = TradeEventBase & EventLayout<"v2"> & {
+  feeBasisPoints: number;
+  fee: bigint;
+  creator: PublicKey;
+  creatorFeeBasisPoints: number;
+  creatorFee: bigint;
+  trackVolume: boolean;
+  totalUnclaimedTokens: bigint;
+  totalClaimedTokens: bigint;
+  currentSolVolume: bigint;
+  lastUpdateTimestamp: number;
+  /** "buy" or "sell" - the instruction that produced this event. */
+  ixName: string;
+  mayhemMode: boolean;
+  cashbackFeeBasisPoints: number;
+  cashback: bigint;
+  buybackFeeBasisPoints: number;
+  buybackFee: bigint;
+  shareholders: Shareholder[];
+  /** Zeroed for SOL-quoted curves. */
+  quoteMint: PublicKey | null;
+  quoteAmount: bigint;
+  virtualQuoteReserves: bigint;
+  realQuoteReserves: bigint;
+  holderRewardsBps: number;
+  holderRewards: bigint;
+  creatorFeeUnclaimed: bigint;
+  /** Null when this field was absent in a historical payload. */
+  quoteTransferFee: bigint | null;
+  /** @deprecated No authoritative numeric Block-0 fee observation is available. */
+  block0Fee: null;
+  /** Raw bytes of the reported field, null when absent; no fee interpretation. */
+  block0FeeRaw: Uint8Array | null;
+  /** Bytes beyond the known layout, kept for forward compatibility. */
+  trailing: Uint8Array;
+};
+
+export type TradeEvent = TradeEventV1 | TradeEventV2;
+
+export class EventDecodeError extends Error {
+  public override readonly name = "EventDecodeError";
+}
+
+/** Preserve the public decoder error contract for bounds-checked reads. */
+function withEventDecodeError<T>(decode: () => T): T {
+  try {
+    return decode();
+  } catch (error) {
+    if (error instanceof RangeError) {
+      throw new EventDecodeError(error.message, { cause: error });
+    }
+    throw error;
+  }
+}
+
+function readCommon(reader: ByteReader): TradeEventBase {
+  return {
+    mint: new PublicKey(reader.bytes(32)),
+    solAmount: reader.u64(),
+    tokenAmount: reader.u64(),
+    isBuy: reader.bool(),
+    user: new PublicKey(reader.bytes(32)),
+    timestamp: Number(reader.i64()),
+    virtualSolReserves: reader.u64(),
+    virtualTokenReserves: reader.u64(),
+    realSolReserves: reader.u64(),
+    realTokenReserves: reader.u64(),
+    feeRecipient: new PublicKey(reader.bytes(32)),
+  };
+}
+
+function readString(reader: ByteReader): string {
+  const length = reader.u32();
+  return new TextDecoder().decode(reader.bytes(length));
+}
+
+function isZero(bytes: Uint8Array): boolean {
+  for (const byte of bytes) {
+    if (byte !== 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function readOptionalU64(reader: ByteReader, field: string): bigint | null {
+  if (reader.remaining === 0) {
+    return null;
+  }
+  if (reader.remaining < 8) {
+    throw new EventDecodeError("TradeEvent has a partial " + field + " field");
+  }
+  return reader.u64();
+}
+
+function readOptionalRaw8(reader: ByteReader, field: string): Uint8Array | null {
+  if (reader.remaining === 0) return null;
+  if (reader.remaining < 8) {
+    throw new EventDecodeError("TradeEvent has a partial " + field + " field");
+  }
+  return Uint8Array.from(reader.bytes(8));
+}
+
+/**
+ * Decodes a TradeEvent payload including its 8-byte discriminator.
+ *
+ * Layout is selected from the payload length so historical and current
+ * transactions decode through one call site. The shared discriminator and
+ * length alone cannot distinguish an exact historical body from a truncated
+ * newer event of the same size.
+ */
+export function decodeTradeEvent(data: Uint8Array): TradeEvent {
+  return withEventDecodeError(() => readTradeEvent(data));
+}
+
+function readTradeEvent(data: Uint8Array): TradeEvent {
+  if (!matchesDiscriminator(data, DISCRIMINATORS.tradeEvent)) {
+    throw new EventDecodeError("Not a pump.fun TradeEvent");
+  }
+
+  const reader = new ByteReader(data);
+  reader.skip(8);
+  const base = readCommon(reader);
+  const bodyLength = data.length - 8;
+
+  if (bodyLength === TRADE_EVENT_V1_BODY_LENGTH) {
+    reader.skip(8); // fee_basis_points
+    const feeAmount = reader.u64();
+    reader.skip(32 + 8); // creator and creator_fee_basis_points
+    return { ...base, layout: "v1", feeAmount, creatorFee: reader.u64() };
+  }
+
+  if (bodyLength < TRADE_EVENT_V2_MIN_BODY_LENGTH) {
+    throw new EventDecodeError(
+      "TradeEvent body length " + bodyLength + " matches no known layout",
+    );
+  }
+
+  const feeBasisPoints = Number(reader.u64());
+  const fee = reader.u64();
+  const creator = new PublicKey(reader.bytes(32));
+  const creatorFeeBasisPoints = Number(reader.u64());
+  const creatorFee = reader.u64();
+  const trackVolume = reader.bool();
+  const totalUnclaimedTokens = reader.u64();
+  const totalClaimedTokens = reader.u64();
+  const currentSolVolume = reader.u64();
+  const lastUpdateTimestamp = Number(reader.i64());
+  const ixName = readString(reader);
+  const mayhemMode = reader.bool();
+  const cashbackFeeBasisPoints = Number(reader.u64());
+  const cashback = reader.u64();
+  const buybackFeeBasisPoints = Number(reader.u64());
+  const buybackFee = reader.u64();
+
+  const shareholderCount = reader.u32();
+  const shareholders: Shareholder[] = [];
+  for (let i = 0; i < shareholderCount; i += 1) {
+    shareholders.push({
+      address: new PublicKey(reader.bytes(32)),
+      shareBps: reader.u16(),
+    });
+  }
+
+  const quoteMintBytes = reader.bytes(32);
+  const event = {
+    ...base,
+    feeBasisPoints,
+    fee,
+    creator,
+    creatorFeeBasisPoints,
+    creatorFee,
+    trackVolume,
+    totalUnclaimedTokens,
+    totalClaimedTokens,
+    currentSolVolume,
+    lastUpdateTimestamp,
+    ixName,
+    mayhemMode,
+    cashbackFeeBasisPoints,
+    cashback,
+    buybackFeeBasisPoints,
+    buybackFee,
+    shareholders,
+    quoteMint: isZero(quoteMintBytes) ? null : new PublicKey(quoteMintBytes),
+    quoteAmount: reader.u64(),
+    virtualQuoteReserves: reader.u64(),
+    realQuoteReserves: reader.u64(),
+    holderRewardsBps: Number(reader.u64()),
+    holderRewards: reader.u64(),
+    creatorFeeUnclaimed: reader.u64(),
+    quoteTransferFee: readOptionalU64(reader, "quote_transfer_fee"),
+    // TODO(frontier: F3) The reported Block-0 bytes do not establish fee or tax meaning.
+    block0Fee: null,
+    block0FeeRaw: readOptionalRaw8(reader, "block0_fee"),
+  };
+
+  // ByteReader.rest copies the remaining bytes, including for Buffer inputs.
+  const trailing = reader.rest();
+  return { ...event, ...eventLayout("v2", trailing), trailing };
+}
+
+/** Emitted once when a curve is created. */
+export type CreateEvent = EventLayout<"known"> & {
+  name: string;
+  symbol: string;
+  uri: string;
+  mint: PublicKey;
+  bondingCurve: PublicKey;
+  user: PublicKey;
+  creator: PublicKey;
+  timestamp: number;
+  virtualTokenReserves: bigint;
+  virtualSolReserves: bigint;
+  realTokenReserves: bigint;
+  tokenTotalSupply: bigint;
+  tokenProgram: PublicKey;
+  isMayhemMode: boolean;
+  isCashbackEnabled: boolean;
+  quoteMint: PublicKey | null;
+  virtualQuoteReserves: bigint;
+  creatorFeeBps: bigint;
+  isHolderReward: boolean;
+  depth: number;
+  trailing: Uint8Array;
+};
+
+/** Emitted when a curve graduates and liquidity migrates. */
+export type CompleteEvent = EventLayout<"known"> & {
+  user: PublicKey;
+  mint: PublicKey;
+  bondingCurve: PublicKey;
+  timestamp: number;
+  quoteMint: PublicKey | null;
+  trailing: Uint8Array;
+};
+
+export function decodeCreateEvent(data: Uint8Array): CreateEvent {
+  return withEventDecodeError(() => readCreateEvent(data));
+}
+
+function readCreateEvent(data: Uint8Array): CreateEvent {
+  if (!matchesDiscriminator(data, DISCRIMINATORS.createEvent)) {
+    throw new EventDecodeError("Not a pump.fun CreateEvent");
+  }
+  const reader = new ByteReader(data);
+  reader.skip(8);
+
+  const name = readString(reader);
+  const symbol = readString(reader);
+  const uri = readString(reader);
+  const mint = new PublicKey(reader.bytes(32));
+  const bondingCurve = new PublicKey(reader.bytes(32));
+  const user = new PublicKey(reader.bytes(32));
+  const creator = new PublicKey(reader.bytes(32));
+  const timestamp = Number(reader.i64());
+  const virtualTokenReserves = reader.u64();
+  const virtualSolReserves = reader.u64();
+  const realTokenReserves = reader.u64();
+  const tokenTotalSupply = reader.u64();
+  const tokenProgram = new PublicKey(reader.bytes(32));
+  const isMayhemMode = reader.bool();
+  const isCashbackEnabled = reader.bool();
+  const quoteMintBytes = reader.bytes(32);
+  const virtualQuoteReserves = reader.u64();
+  const creatorFeeBps = reader.u64();
+  const isHolderReward = reader.bool();
+  const depth = reader.u8();
+  const trailing = reader.rest();
+
+  return {
+    name,
+    symbol,
+    uri,
+    mint,
+    bondingCurve,
+    user,
+    creator,
+    timestamp,
+    virtualTokenReserves,
+    virtualSolReserves,
+    realTokenReserves,
+    tokenTotalSupply,
+    tokenProgram,
+    isMayhemMode,
+    isCashbackEnabled,
+    quoteMint: isZero(quoteMintBytes) ? null : new PublicKey(quoteMintBytes),
+    virtualQuoteReserves,
+    creatorFeeBps,
+    isHolderReward,
+    depth,
+    ...eventLayout("known", trailing),
+    trailing,
+  };
+}
+
+export function decodeCompleteEvent(data: Uint8Array): CompleteEvent {
+  return withEventDecodeError(() => readCompleteEvent(data));
+}
+
+function readCompleteEvent(data: Uint8Array): CompleteEvent {
+  if (!matchesDiscriminator(data, DISCRIMINATORS.completeEvent)) {
+    throw new EventDecodeError("Not a pump.fun CompleteEvent");
+  }
+  const reader = new ByteReader(data);
+  reader.skip(8);
+  const user = new PublicKey(reader.bytes(32));
+  const mint = new PublicKey(reader.bytes(32));
+  const bondingCurve = new PublicKey(reader.bytes(32));
+  const timestamp = Number(reader.i64());
+  const quoteMintBytes = reader.bytes(32);
+  const trailing = reader.rest();
+  return {
+    user,
+    mint,
+    bondingCurve,
+    timestamp,
+    quoteMint: isZero(quoteMintBytes) ? null : new PublicKey(quoteMintBytes),
+    ...eventLayout("known", trailing),
+    trailing,
+  };
+}
+
+export type PumpEvent =
+  | { kind: "trade"; event: TradeEvent }
+  | { kind: "create"; event: CreateEvent }
+  | { kind: "complete"; event: CompleteEvent }
+  | { kind: "unknown"; discriminator: string };
+
+/** Dispatches a raw event payload to the right decoder. */
+export function decodePumpEvent(data: Uint8Array): PumpEvent {
+  if (matchesDiscriminator(data, DISCRIMINATORS.tradeEvent)) {
+    return { kind: "trade", event: decodeTradeEvent(data) };
+  }
+  if (matchesDiscriminator(data, DISCRIMINATORS.createEvent)) {
+    return { kind: "create", event: decodeCreateEvent(data) };
+  }
+  if (matchesDiscriminator(data, DISCRIMINATORS.completeEvent)) {
+    return { kind: "complete", event: decodeCompleteEvent(data) };
+  }
+  let hex = "";
+  for (let i = 0; i < Math.min(8, data.length); i += 1) {
+    hex += (data[i] as number).toString(16).padStart(2, "0");
+  }
+  return { kind: "unknown", discriminator: hex };
+}

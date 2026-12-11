@@ -1,0 +1,305 @@
+{
+  "screen": "R2-01",
+  "mode": "demo",
+  "synthetic": true,
+  "state": "frontier-pending",
+  "freshness": "not-established",
+  "action": "blocked",
+  "data": {
+    "query": "",
+    "sort": "recency",
+    "ordering": [
+      "exact-address",
+      "selected-data-desc",
+      "prefix",
+      "approximate-prefix",
+      "project-id-asc"
+    ],
+    "rankingInputs": [
+      "recency",
+      "volume",
+      "holders",
+      "graduationProgress"
+    ],
+    "sourceState": "observed",
+    "coverage": {
+      "examined": 3,
+      "total": null
+    },
+    "resultLimit": 50,
+    "localResultCount": 1,
+    "matchingCount": 1,
+    "results": [
+      {
+        "id": "synthetic-project",
+        "name": {
+          "kind": "fact",
+          "state": "observed",
+          "value": "Synthetic Token",
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        },
+        "symbol": {
+          "kind": "fact",
+          "state": "observed",
+          "value": "SYN",
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        },
+        "address": {
+          "kind": "fact",
+          "state": "observed",
+          "value": {
+            "chain": "solana-localnet",
+            "address": "synthetic-token"
+          },
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        },
+        "rankingInputs": {
+          "recency": {
+            "kind": "fact",
+            "state": "observed",
+            "value": 1700000000,
+            "source": "synthetic-fixture",
+            "observedAt": 1700000000,
+            "method": "synthetic.measurement",
+            "coverage": {
+              "examined": 1,
+              "total": null
+            },
+            "confidence": {
+              "basis": "source-reported",
+              "score": 0.65
+            },
+            "modelCard": null
+          },
+          "volume": {
+            "kind": "fact",
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "observedAt": null,
+            "method": "synthetic.measurement",
+            "coverage": {
+              "examined": null,
+              "total": null
+            },
+            "confidence": null,
+            "modelCard": null
+          },
+          "holders": {
+            "kind": "fact",
+            "state": "observed",
+            "value": 0,
+            "source": "synthetic-fixture",
+            "observedAt": 1700000000,
+            "method": "synthetic.measurement",
+            "coverage": {
+              "examined": 1,
+              "total": null
+            },
+            "confidence": {
+              "basis": "source-reported",
+              "score": 0.65
+            },
+            "modelCard": null
+          },
+          "graduationProgress": {
+            "kind": "fact",
+            "state": "observed",
+            "value": 0,
+            "source": "synthetic-fixture",
+            "observedAt": 1700000000,
+            "method": "synthetic.measurement",
+            "coverage": {
+              "examined": 1,
+              "total": null
+            },
+            "confidence": {
+              "basis": "source-reported",
+              "score": 0.65
+            },
+            "modelCard": null
+          }
+        },
+        "listing": {
+          "kind": "fact",
+          "state": "observed",
+          "value": {
+            "status": "listed",
+            "admission": {
+              "state": "admitted",
+              "reason": "bark-origin-observed",
+              "evidenceReferences": [
+                {
+                  "id": "synthetic-reference",
+                  "source": "synthetic-fixture",
+                  "observedAt": "2023-11-14T22:13:20.000Z"
+                }
+              ]
+            },
+            "originState": "observed",
+            "delistReason": null,
+            "history": [
+              {
+                "action": "admission",
+                "at": "2023-11-14T22:13:20.000Z",
+                "reason": "bark-origin-observed",
+                "status": "listed"
+              }
+            ]
+          },
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "market.listing",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        },
+        "commitment": "confirmed",
+        "stage": {
+          "kind": "fact",
+          "state": "observed",
+          "value": "published",
+          "source": "synthetic-fixture",
+          "observedAt": 1700000000,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": 1,
+            "total": null
+          },
+          "confidence": {
+            "basis": "source-reported",
+            "score": 0.65
+          },
+          "modelCard": null
+        },
+        "group": "new",
+        "streamCoverage": {
+          "kind": "fact",
+          "state": "unknown",
+          "value": null,
+          "source": null,
+          "observedAt": null,
+          "method": "synthetic.measurement",
+          "coverage": {
+            "examined": null,
+            "total": null
+          },
+          "confidence": null,
+          "modelCard": null
+        },
+        "projectionAge": {
+          "observedAt": 1700000000,
+          "asOf": 1700000060,
+          "ageSeconds": 60,
+          "freshness": "unknown",
+          "limitSeconds": null
+        },
+        "fieldAges": {
+          "name": {
+            "observedAt": 1700000000,
+            "asOf": 1700000060,
+            "ageSeconds": 60,
+            "freshness": "unknown",
+            "limitSeconds": null
+          },
+          "symbol": {
+            "observedAt": 1700000000,
+            "asOf": 1700000060,
+            "ageSeconds": 60,
+            "freshness": "unknown",
+            "limitSeconds": null
+          },
+          "address": {
+            "observedAt": 1700000000,
+            "asOf": 1700000060,
+            "ageSeconds": 60,
+            "freshness": "unknown",
+            "limitSeconds": null
+          },
+          "stage": {
+            "observedAt": 1700000000,
+            "asOf": 1700000060,
+            "ageSeconds": 60,
+            "freshness": "unknown",
+            "limitSeconds": null
+          },
+          "rankingInputs": {
+            "recency": {
+              "observedAt": 1700000000,
+              "asOf": 1700000060,
+              "ageSeconds": 60,
+              "freshness": "unknown",
+              "limitSeconds": null
+            },
+            "volume": {
+              "observedAt": null,
+              "asOf": null,
+              "ageSeconds": null,
+              "freshness": "unknown",
+              "limitSeconds": null
+            },
+            "holders": {
+              "observedAt": 1700000000,
+              "asOf": 1700000060,
+              "ageSeconds": 60,
+              "freshness": "unknown",
+              "limitSeconds": null
+            },
+            "graduationProgress": {
+              "observedAt": 1700000000,
+              "asOf": 1700000060,
+              "ageSeconds": 60,
+              "freshness": "unknown",
+              "limitSeconds": null
+            }
+          }
+        },
+        "match": "browse"
+      }
+    ],
+    "listingMeaning": "administrative-not-endorsement",
+    "watchlist": {
+      "status": "unavailable",
+      "reason": "conditional extension; Q14"
+    }
+  }
+}

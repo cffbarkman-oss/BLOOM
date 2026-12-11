@@ -1,0 +1,141 @@
+[
+  {
+    "id": "rational.reduce",
+    "synthetic": true,
+    "oracle": {
+      "denominator": {
+        "$bigint": "3"
+      },
+      "numerator": {
+        "$bigint": "2"
+      }
+    },
+    "implementation": {
+      "denominator": {
+        "$bigint": "3"
+      },
+      "numerator": {
+        "$bigint": "2"
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "rational.zero",
+    "synthetic": true,
+    "oracle": {
+      "denominator": {
+        "$bigint": "1"
+      },
+      "numerator": {
+        "$bigint": "0"
+      }
+    },
+    "implementation": {
+      "denominator": {
+        "$bigint": "1"
+      },
+      "numerator": {
+        "$bigint": "0"
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "rational.opening-base",
+    "synthetic": true,
+    "oracle": {
+      "denominator": {
+        "$bigint": "3"
+      },
+      "numerator": {
+        "$bigint": "3200000000000000"
+      }
+    },
+    "implementation": {
+      "denominator": {
+        "$bigint": "3"
+      },
+      "numerator": {
+        "$bigint": "3200000000000000"
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "rational.opening-quote",
+    "synthetic": true,
+    "oracle": {
+      "denominator": {
+        "$bigint": "3"
+      },
+      "numerator": {
+        "$bigint": "25000000000"
+      }
+    },
+    "implementation": {
+      "denominator": {
+        "$bigint": "3"
+      },
+      "numerator": {
+        "$bigint": "25000000000"
+      }
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "rational.terminal-floor",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "266666666"
+    },
+    "implementation": {
+      "$bigint": "266666666"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "rational.terminal-ceil",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "266666667"
+    },
+    "implementation": {
+      "$bigint": "266666667"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "rational.u64-floor",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "9223372036854775807"
+    },
+    "implementation": {
+      "$bigint": "9223372036854775807"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "rational.u64-ceil",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "9223372036854775808"
+    },
+    "implementation": {
+      "$bigint": "9223372036854775808"
+    },
+    "verdict": "agree"
+  },
+  {
+    "id": "rational.exact-ceil",
+    "synthetic": true,
+    "oracle": {
+      "$bigint": "3"
+    },
+    "implementation": {
+      "$bigint": "3"
+    },
+    "verdict": "agree"
+  }
+]

@@ -1,0 +1,164 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { composeTokenPage, fairnessVerdict, type TokenPageInput } from "../src/page.js";
+import { buildCandles, type Trade } from "@bark/chart";
+
+function trade(timestamp: number, price: number): Trade {
+  return { timestamp, price, baseSize: 10n, quoteSize: 10n };
+}
+
+function input(overrides: Partial<TokenPageInput> = {}): TokenPageInput {
+  const candles = buildCandles([trade(60, 1), trade(120, 2), trade(180, 3)], "1m");
+  return {
+    identity: { mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", symbol: "BONK", name: "Bonk", decimals: 5 },
+    tradeSubject: { mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", chain: "solana" },
+    candles,
+    markers: [
+      { time: 180, kind: "graduation", label: "graduated" },
+      { time: 60, kind: "launch", label: "launch" },
+      { time: 9_999, kind: "fee-change", label: "far future" },
+    ],
+    cost: { platformFeeBps: 95, priorityLamports: 1_000n, rentLamports: 2_000n, totalLamports: 3_000n },
+    risks: [
+      { id: "mint-authority", severity: "medium", sentence: "mint authority is live" },
+      { id: "top10", severity: "high", sentence: "top ten wallets hold 41% of supply" },
+      { id: "lookalike", severity: "low", sentence: "symbol collides with an older token" },
+    ],
+    concentration: { holders: 1_020_153, top10Bps: 4_100, hhi: 0.08 },
+    flow: { lateBuyerNetLamports: -5_000n, earlyBuyerNetLamports: 12_000n, topClusterVolumeBps: 1_800 },
+    launch: { targetLamports: 85_000_000_000n, raisedLamports: 85_500_000_000n, reservedReleasedBps: 2_000 },
+    authenticity: { verified: false, warnings: ["creator claim not signed"] },
+    now: 1_700_000_000,
+    ...overrides,
+  };
+}
+
+test("the page composes and derives the graduated phase", () => {
+  const page = composeTokenPage(input());
+  assert.equal(page.phase, "graduated");
+  assert.equal(page.identity.symbol, "BONK");
+  assert.equal(page.generatedAt, 1_700_000_000);
+});
+
+test("a launch below its target is still on the curve", () => {
+  const page = composeTokenPage(
+    input({ launch: { targetLamports: 85_000_000_000n, raisedLamports: 40_000_000_000n, reservedReleasedBps: 0 } }),
+  );
+  assert.equal(page.phase, "curve");
+});
+
+test("markers are windowed to the candles and sorted", () => {
+  const page = composeTokenPage(input());
+  assert.deepEqual(page.markers.map((m) => m.kind), ["launch", "graduation"]);
+});
+
+test("risks are ordered by severity and the highest is surfaced", () => {
+  const page = composeTokenPage(input());
+  assert.deepEqual(page.risks.map((r) => r.severity), ["high", "medium", "low"]);
+  assert.equal(page.highestRisk?.id, "top10");
+});
+
+test("a page with no risks has no highest risk", () => {
+  const page = composeTokenPage(input({ risks: [] }));
+  assert.equal(page.highestRisk, null);
+});
+
+test("invalid candles are refused before composition", () => {
+  const broken = buildCandles([trade(60, 1)], "1m");
+  const impossible = [{ ...broken[0]!, high: 0, low: 10 }];
+  assert.throws(() => composeTokenPage(input({ candles: impossible })), /high is below its low/);
+});
+
+test("impossible costs are refused", () => {
+  assert.throws(
+    () => composeTokenPage(input({ cost: { platformFeeBps: 20_000, priorityLamports: 1n, rentLamports: 1n, totalLamports: 2n } })),
+    /platform fee/,
+  );
+});
+
+test("negative priority cost is refused even when rent offsets it", () => {
+  const cost = { ...input().cost, priorityLamports: -1n };
+  assert.throws(() => composeTokenPage(input({ cost })), /cost components cannot be negative/);
+});
+
+test("negative rent is refused even when priority cost offsets it", () => {
+  const cost = { ...input().cost, rentLamports: -1n };
+  assert.throws(() => composeTokenPage(input({ cost })), /cost components cannot be negative/);
+});
+
+test("negative total cost is refused", () => {
+  const cost = { ...input().cost, totalLamports: -1n };
+  assert.throws(() => composeTokenPage(input({ cost })), /total/);
+});
+
+test("total cost cannot be below the sum of its known components", () => {
+  const cost = { ...input().cost, totalLamports: 2_999n };
+  assert.throws(() => composeTokenPage(input({ cost })), /total/);
+});
+
+test("platform fee must be a finite integer within the basis-point range", () => {
+  for (const platformFeeBps of [NaN, 95.5, Infinity, -Infinity, -1, 10_001]) {
+    const cost = { ...input().cost, platformFeeBps };
+    assert.throws(() => composeTokenPage(input({ cost })), /platform fee/, String(platformFeeBps));
+  }
+});
+
+test("valid cost boundaries and totals above the known components are preserved", () => {
+  const zero = { platformFeeBps: 0, priorityLamports: 0n, rentLamports: 0n, totalLamports: 0n };
+  const extra = { ...input().cost, platformFeeBps: 10_000, totalLamports: 4_000n };
+  assert.deepEqual(composeTokenPage(input({ cost: zero })).cost, zero);
+  assert.deepEqual(composeTokenPage(input({ cost: extra })).cost, extra);
+});
+
+test("the fairness verdict states the flow instead of scoring it", () => {
+  const page = composeTokenPage(input());
+  assert.equal(fairnessVerdict(page), "late buyers are net down 5000 lamports");
+  const flat = composeTokenPage(input({ flow: { lateBuyerNetLamports: 0n, earlyBuyerNetLamports: 0n, topClusterVolumeBps: 0 } }));
+  assert.equal(fairnessVerdict(flat), "no late-buyer flow recorded yet");
+});
+
+test("AUD-171: page composition requires one exact trade and identity subject", () => {
+  const base = {
+    ...input({ candles: [] }), synthetic: true,
+    identity: { mint: "synthetic-mint", symbol: "TST", name: "Synthetic", decimals: 6 },
+  };
+  const matching = { ...base, tradeSubject: { mint: base.identity.mint, chain: "solana" } };
+  assert.equal(composeTokenPage(matching).identity.mint, base.identity.mint);
+  for (const tradeSubject of [
+    { mint: "synthetic-other-mint", chain: "solana" },
+    { mint: base.identity.mint, chain: "ethereum" },
+    { mint: "", chain: "solana" },
+  ]) {
+    const candidate = { ...matching, tradeSubject };
+    assert.throws(() => composeTokenPage(candidate), /identity-mismatch/);
+  }
+  const { tradeSubject: _unused, ...unscoped } = matching;
+  assert.throws(() => composeTokenPage(unscoped as unknown as TokenPageInput), /identity-mismatch/);
+  for (const candidate of [
+    { ...matching, tradeSubject: null },
+    { ...matching, identity: null },
+  ]) {
+    assert.throws(() => composeTokenPage(candidate as unknown as TokenPageInput), /identity-mismatch/);
+  }
+});
+
+test("AUD-172: the complete page composer rejects absent or invalid launch evidence", () => {
+  const ordinary = { ...input(), synthetic: true };
+  for (const [launch, field] of [
+    [{ ...ordinary.launch, targetLamports: 0n }, "targetLamports"],
+    [{ ...ordinary.launch, targetLamports: 100 }, "targetLamports"],
+    [{ ...ordinary.launch, raisedLamports: undefined }, "raisedLamports"],
+    [{ ...ordinary.launch, raisedLamports: -1n }, "raisedLamports"],
+    [{ ...ordinary.launch, raisedLamports: "0" }, "raisedLamports"],
+    [{ ...ordinary.launch, reservedReleasedBps: -1 }, "reservedReleasedBps"],
+    [{ ...ordinary.launch, reservedReleasedBps: 10_001 }, "reservedReleasedBps"],
+    [{ ...ordinary.launch, reservedReleasedBps: NaN }, "reservedReleasedBps"],
+  ] as const) {
+    assert.throws(
+      () => composeTokenPage({ ...ordinary, launch } as unknown as TokenPageInput),
+      new RegExp(field),
+    );
+  }
+  const positive = { ...ordinary, launch: { targetLamports: 100n, raisedLamports: 0n, reservedReleasedBps: 10_000 } };
+  assert.equal(composeTokenPage(positive).phase, "curve");
+});

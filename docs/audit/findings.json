@@ -1,0 +1,3158 @@
+[
+  {
+    "id": "AUD-001",
+    "severity": "medium",
+    "title": "RPC poll loses transactions fetched before a transient failure",
+    "files": [
+      "packages/rpc/src/fetcher.ts:194",
+      "scripts/fetcher-rpc.mjs:20"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-001",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:132",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-002",
+    "severity": "medium",
+    "title": "Backfill checkpoint can survive without the events it covers",
+    "files": [
+      "packages/stream/src/backfill-run.ts:29",
+      "packages/stream/src/backfill-progress.ts:20",
+      "packages/stream/src/backfill-progress.ts:42"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-003",
+    "statusSource": "docs/audit/FIX-STATUS.md:8",
+    "commit": "6dcc2fe"
+  },
+  {
+    "id": "AUD-003",
+    "severity": "medium",
+    "title": "Event and label stores advance duplicate state before write success",
+    "files": [
+      "packages/runner/src/store.ts:110",
+      "packages/runner/src/runner.ts:35",
+      "packages/runner/src/scheduler.ts:108",
+      "packages/labels/src/store.ts:66"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-005",
+    "statusSource": "docs/audit/FIX-STATUS.md:9",
+    "commit": "f428ee2"
+  },
+  {
+    "id": "AUD-004",
+    "severity": "medium",
+    "title": "Torn JSONL tail consumes the next valid append",
+    "files": [
+      "packages/runner/src/store.ts:92",
+      "packages/runner/src/store.ts:122",
+      "packages/runner/test/runner.test.ts:65",
+      "packages/labels/src/store.ts:39",
+      "packages/labels/src/store.ts:75"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-004",
+    "statusSource": "docs/audit/FIX-STATUS.md:10",
+    "commit": "ab87cfb"
+  },
+  {
+    "id": "AUD-005",
+    "severity": "medium",
+    "title": "Null RPC transaction is remembered as processed",
+    "files": [
+      "packages/rpc/src/fetcher.ts:194",
+      "packages/rpc/src/fetcher.ts:223"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-002",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:133",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-006",
+    "severity": "medium",
+    "title": "Processed transaction is incorrectly expired and cannot reconcile",
+    "files": [
+      "packages/execution/src/order-state.ts:194",
+      "packages/execution/src/order-state.ts:230",
+      "docs/execution-gates.md:43"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "PLN-001",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:385",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-007",
+    "severity": "medium",
+    "title": "Failed order persistence still advances in-memory state",
+    "files": [
+      "packages/execution/src/order-state.ts:108",
+      "packages/execution/src/order-state.ts:137",
+      "packages/execution/src/order-store.ts:64"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-003",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:386",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-008",
+    "severity": "medium",
+    "title": "Delayed quote response is mistaken for a newer request",
+    "files": [
+      "packages/orderentry/src/entry.ts:74",
+      "packages/orderentry/src/entry.ts:122"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-004",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:387",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-009",
+    "severity": "medium",
+    "title": "Reconciler does not restore outstanding orders on restart",
+    "files": [
+      "packages/execution/src/order-state.ts:82",
+      "packages/execution/src/order-state.ts:256",
+      "packages/execution/src/order-store.ts:40",
+      "packages/execution/src/order-store.ts:78"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-002",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:388",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-010",
+    "severity": "medium",
+    "title": "Provider failures become rug labels in capture, sampling and decay",
+    "files": [
+      "scripts/label-decay.mjs:29",
+      "scripts/label-capture.mjs:54",
+      "scripts/sample-launchlab.mjs:55",
+      "scripts/sample-launchpads.mjs:63",
+      "scripts/sample-pools.mjs:66",
+      "scripts/sample-pump-launches.mjs:60",
+      "packages/eval/src/capture.ts:30",
+      "packages/eval/src/decay.ts:36",
+      "scripts/label-capture.mjs:55",
+      "packages/eval/src/capture.ts:58",
+      "scripts/label-capture.mjs:23"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-014",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:344",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-011",
+    "severity": "medium",
+    "title": "Missing GoPlus authority evidence is reported as revoked authority",
+    "files": [
+      "packages/venues/src/goplus.ts:79",
+      "packages/venues/src/goplus.ts:109",
+      "packages/venues/src/goplus.ts:126",
+      "packages/cli/src/main.ts:933"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-007",
+    "statusSource": "docs/audit/FIX-STATUS.md:17",
+    "commit": "11a699a"
+  },
+  {
+    "id": "AUD-012",
+    "severity": "medium",
+    "title": "FIFO PnL drops sale proceeds when one fill consumes multiple lots",
+    "files": [
+      "packages/pnl/src/pnl.ts:73"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-001",
+    "statusSource": "docs/audit/FIX-STATUS.md:18",
+    "commit": "01df892"
+  },
+  {
+    "id": "AUD-013",
+    "severity": "medium",
+    "title": "Threshold selection's “flag nothing” fallback actually flags maximum scores",
+    "files": [
+      "packages/eval/src/split.ts:42",
+      "packages/eval/src/split.ts:64",
+      "packages/eval/src/metrics.ts:17",
+      "packages/eval/src/metrics.ts:41",
+      "packages/eval/test/threshold.test.ts:38"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-006",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:186",
+    "commit": "bbcc18f"
+  },
+  {
+    "id": "AUD-014",
+    "severity": "medium",
+    "title": "Unsorted trades produce reversed open and close prices",
+    "files": [
+      "packages/chart/src/candles.ts:49",
+      "packages/chart/src/candles.ts:68"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-012",
+    "statusSource": "docs/audit/FIX-STATUS.md:20",
+    "commit": "a6bb2e0"
+  },
+  {
+    "id": "AUD-015",
+    "severity": "medium",
+    "title": "Graceful shutdown does not bound indexer stop and uses multiple deadlines",
+    "files": [
+      "packages/runner/src/scheduler.ts:104",
+      "packages/runner/src/scheduler.ts:139",
+      "packages/server/src/shutdown.ts:42",
+      "packages/server/src/shutdown.ts:61",
+      "scripts/serve.mjs:153"
+    ],
+    "area": "planners",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "PLN-019",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:134",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-016",
+    "severity": "medium",
+    "title": "Trade ordinal is not transaction position within a slot",
+    "files": [
+      "packages/indexer/src/indexer.ts:16",
+      "packages/indexer/src/indexer.ts:142",
+      "packages/stream/src/events.ts:28",
+      "packages/stream/src/events.ts:121",
+      "packages/stream/src/backfill.ts:52",
+      "packages/runner/src/store.ts:156",
+      "packages/chart/src/candles.ts:57"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "frontier",
+    "partId": "DEC-006",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:445",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-017",
+    "severity": "medium",
+    "title": "Independent venue decodes can collide on event ID",
+    "files": [
+      "packages/indexer/src/indexer.ts:13",
+      "packages/indexer/src/indexer.ts:58",
+      "packages/indexer/src/indexer.ts:142",
+      "packages/stream/src/events.ts:22",
+      "packages/stream/src/events.ts:60",
+      "packages/runner/src/store.ts:111"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-007",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:136",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-018",
+    "severity": "medium",
+    "title": "Non-final history cannot be corrected when a slot changes",
+    "files": [
+      "packages/rpc/src/fetcher.ts:120",
+      "packages/rpc/src/fetcher.ts:194",
+      "packages/indexer/src/indexer.ts:16",
+      "packages/indexer/src/indexer.ts:142",
+      "packages/runner/src/store.ts:110",
+      "scripts/fetcher-rpc.mjs:20",
+      "scripts/serve.mjs:81"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-008",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:137",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-019",
+    "severity": "medium",
+    "title": "Inner-instruction event fallback uses the wrong encoding",
+    "files": [
+      "packages/pumpfun/src/parse.ts:288",
+      "packages/pumpswap/src/parse.ts:123",
+      "packages/solana/src/rpc.ts:242"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-009",
+    "statusSource": "docs/audit/FIX-STATUS.md:25",
+    "commit": "89b22de"
+  },
+  {
+    "id": "AUD-020",
+    "severity": "medium",
+    "title": "Coarse event deduplication collapses distinct trades",
+    "files": [
+      "packages/pumpfun/src/parse.ts:225",
+      "packages/pumpswap/src/parse.ts:92"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-011",
+    "statusSource": "docs/audit/FIX-STATUS.md:26",
+    "commit": "375d099"
+  },
+  {
+    "id": "AUD-021",
+    "severity": "medium",
+    "title": "Non-SOL quote trades are indexed with the SOL field",
+    "files": [
+      "packages/pumpfun/src/index-trades.ts:30",
+      "packages/pumpfun/src/events.ts:15",
+      "packages/pumpfun/src/events.ts:73",
+      "packages/pumpfun/src/events.ts:194",
+      "packages/stream/src/trades.ts:13"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "partial",
+    "partId": "DEC-014",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:435",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-022",
+    "severity": "medium",
+    "title": "Buy reconciliation uses the sell cost formula",
+    "files": [
+      "packages/pumpfun/src/settlement.ts:59",
+      "packages/cli/src/main.ts:615"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-015",
+    "statusSource": "docs/audit/FIX-STATUS.md:28",
+    "commit": "847caf0"
+  },
+  {
+    "id": "AUD-023",
+    "severity": "medium",
+    "title": "Native u64 balances lose precision before conversion to bigint",
+    "files": [
+      "packages/solana/src/types.ts:9",
+      "packages/solana/src/types.ts:68",
+      "packages/solana/src/rpc.ts:180",
+      "packages/pumpfun/src/settlement.ts:45"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-016",
+    "statusSource": "docs/audit/FIX-STATUS.md:29",
+    "commit": "b6732ef"
+  },
+  {
+    "id": "AUD-024",
+    "severity": "medium",
+    "title": "Dataset loader counts every mint-bearing event as a trade",
+    "files": [
+      "packages/eval/src/dataset.ts:38",
+      "packages/eval/src/dataset.ts:81",
+      "packages/stream/src/events.ts:18",
+      "packages/cli/src/main.ts:424"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-019",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:187",
+    "commit": "bbcc18f"
+  },
+  {
+    "id": "AUD-025",
+    "severity": "medium",
+    "title": "Early-buyer labels include sellers",
+    "files": [
+      "packages/labels/src/from-trades.ts:15",
+      "packages/labels/src/from-trades.ts:42",
+      "packages/stream/src/trades.ts:20",
+      "docs/labels.md:86"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-020",
+    "statusSource": "docs/audit/FIX-STATUS.md:31",
+    "commit": "0ed633b"
+  },
+  {
+    "id": "AUD-026",
+    "severity": "medium",
+    "title": "Public and authenticated request budgets are not isolated",
+    "files": [
+      "packages/server/src/server.ts:148",
+      "packages/server/src/server.ts:192",
+      "packages/server/src/server.ts:539",
+      "packages/server/src/server.ts:607",
+      "packages/api/src/routes.ts:36",
+      "packages/api/src/routes.ts:96",
+      "packages/api/src/routes.ts:116"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-001",
+    "statusSource": "docs/audit/FIX-STATUS.md:32",
+    "commit": "267080a"
+  },
+  {
+    "id": "AUD-027",
+    "severity": "medium",
+    "title": "Candle interval and input validation can produce invalid series",
+    "files": [
+      "packages/server/src/server.ts:332",
+      "packages/server/src/server.ts:522",
+      "packages/chart/src/candles.ts:12",
+      "packages/chart/src/candles.ts:42",
+      "packages/chart/src/candles.ts:54",
+      "packages/chart/src/candles.ts:120"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-002",
+    "statusSource": "docs/audit/FIX-STATUS.md:33",
+    "commit": "a9ee5ff"
+  },
+  {
+    "id": "AUD-028",
+    "severity": "medium",
+    "title": "Route telemetry retains a distinct bucket for each unmatched path",
+    "files": [
+      "packages/server/src/server.ts:124",
+      "packages/server/src/server.ts:176",
+      "packages/server/src/server.ts:222",
+      "packages/server/src/metrics.ts:53"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-003",
+    "statusSource": "docs/audit/FIX-STATUS.md:34",
+    "commit": "d8c5891"
+  },
+  {
+    "id": "AUD-029",
+    "severity": "medium",
+    "title": "Wallet binding state mutates before persistence succeeds",
+    "files": [
+      "packages/auth/src/binding-store-file.ts:17",
+      "packages/auth/src/binding-store-file.ts:28",
+      "packages/auth/src/binding-store-file.ts:54"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "status": "frontier",
+    "partId": "INP-006",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:375",
+    "commit": null
+  },
+  {
+    "id": "AUD-030",
+    "severity": "medium",
+    "title": "Label export silently overwrites output when sources are missing",
+    "files": [
+      "packages/cli/src/main.ts:424"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-007",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:345",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-031",
+    "severity": "medium",
+    "title": "Wrong-type alert threshold silently disables filtering in dry-run",
+    "files": [
+      "packages/cli/src/main.ts:325",
+      "packages/cli/src/main.ts:349",
+      "packages/alerts/src/alerts.ts:85"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-008",
+    "statusSource": "docs/audit/FIX-STATUS.md:37",
+    "commit": "74301f8"
+  },
+  {
+    "id": "AUD-032",
+    "severity": "medium",
+    "title": "Unsafe JSON numbers silently round holder balances before bigint conversion",
+    "files": [
+      "packages/cli/src/main.ts:267",
+      "packages/cli/src/chart-page.ts:232",
+      "packages/cli/src/chart-page.ts:265"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-009",
+    "statusSource": "docs/audit/FIX-STATUS.md:38",
+    "commit": "726d094"
+  },
+  {
+    "id": "AUD-033",
+    "severity": "medium",
+    "title": "JSON CLI output cannot serialize normal captured/quote amounts",
+    "files": [
+      "packages/cli/src/main.ts:592",
+      "packages/cli/src/main.ts:610",
+      "packages/pumpfun/src/parse.ts:34",
+      "packages/venues/src/jupiter-swap.ts:29"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "partial",
+    "partId": "INP-010",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:436",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-034",
+    "severity": "medium",
+    "title": "Dataset audit counts an unsupported label as a survivor",
+    "files": [
+      "packages/cli/src/main.ts:458",
+      "packages/eval/src/dataset.ts:132"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-011",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:189",
+    "commit": "bbcc18f"
+  },
+  {
+    "id": "AUD-035",
+    "severity": "medium",
+    "title": "Token page accepts negative cost components and invalid fee bps",
+    "files": [
+      "packages/tokenpage/src/page.ts:50",
+      "packages/tokenpage/src/page.ts:110",
+      "packages/tokenpage/src/page.ts:131",
+      "packages/server/src/server.ts:591"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-013",
+    "statusSource": "docs/audit/FIX-STATUS.md:41",
+    "commit": "e41e2e7"
+  },
+  {
+    "id": "AUD-036",
+    "severity": "medium",
+    "title": "Telemetry accepts negative intervals and invalid lifecycle traces",
+    "files": [
+      "packages/telemetry/src/spans.ts:39",
+      "packages/telemetry/src/spans.ts:81"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-015",
+    "statusSource": "docs/audit/FIX-STATUS.md:42",
+    "commit": "6be3975"
+  },
+  {
+    "id": "AUD-037",
+    "severity": "medium",
+    "title": "Nonfinite telemetry silently passes latency budgets",
+    "files": [
+      "packages/telemetry/src/percentiles.ts:19",
+      "packages/telemetry/src/percentiles.ts:51"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-016",
+    "statusSource": "docs/audit/FIX-STATUS.md:43",
+    "commit": "5cbec0f"
+  },
+  {
+    "id": "AUD-038",
+    "severity": "medium",
+    "title": "Audit agreement silently accepts a partially completed sheet",
+    "files": [
+      "scripts/audit-agree.mjs:19",
+      "packages/eval/src/audit.ts:73"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-017",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:190",
+    "commit": "bbcc18f"
+  },
+  {
+    "id": "AUD-039",
+    "severity": "medium",
+    "title": "Non-numeric polling interval is accepted as a near-zero delay",
+    "files": [
+      "scripts/liquidity-watch.mjs:19",
+      "scripts/liquidity-watch.mjs:77"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-018",
+    "statusSource": "docs/audit/FIX-STATUS.md:45",
+    "commit": "b378b74"
+  },
+  {
+    "id": "AUD-040",
+    "severity": "medium",
+    "title": "Settlement labels unexpected input expenditure as a successful fill",
+    "files": [
+      "packages/execution/src/settlement.ts:65",
+      "packages/execution/src/settlement.ts:101"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-005",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:389",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-041",
+    "severity": "medium",
+    "title": "Copy-trade affordability check omits fees",
+    "files": [
+      "packages/execution/src/copy-trade.ts:53"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "PLN-006",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:390",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-042",
+    "severity": "medium",
+    "title": "Multi-wallet split has fractional base-unit allocations",
+    "files": [
+      "packages/execution/src/sniper.ts:73"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "PLN-007",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:391",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-043",
+    "severity": "medium",
+    "title": "Incomplete simulation response is reported as sellable",
+    "files": [
+      "packages/simulate/src/honeypot.ts:48",
+      "packages/simulate/src/honeypot.ts:87",
+      "packages/simulate/src/honeypot.ts:127"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "frontier",
+    "partId": "PLN-008",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:376",
+    "commit": null
+  },
+  {
+    "id": "AUD-044",
+    "severity": "medium",
+    "title": "Unattributed program error is classified as token rejection",
+    "files": [
+      "packages/simulate/src/honeypot.ts:66",
+      "packages/simulate/src/honeypot.ts:111"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "PLN-009",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:410",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-045",
+    "severity": "medium",
+    "title": "Trailing orders ignore their expiry in the keeper",
+    "files": [
+      "packages/orders/src/keeper.ts:47",
+      "packages/orders/src/keeper.ts:73",
+      "packages/orders/src/orders.ts:86",
+      "packages/orders/test/keeper.test.ts:69"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-010",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:392",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-046",
+    "severity": "medium",
+    "title": "Invalid market reading permanently corrupts trailing high-water",
+    "files": [
+      "packages/orders/src/orders.ts:140",
+      "packages/orders/src/keeper.ts:53"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-011",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:393",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-047",
+    "severity": "medium",
+    "title": "Market adapter loses the age of the price it provides",
+    "files": [
+      "packages/runner/src/market.ts:16",
+      "packages/runner/src/market.ts:30",
+      "packages/orders/src/orders.ts:45",
+      "packages/orders/src/orders.ts:98"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "PLN-012",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:394",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-048",
+    "severity": "medium",
+    "title": "Jupiter V2 total required lamports omits SOL principal",
+    "files": [
+      "packages/venues/src/jupiter-swap-v2.ts:54",
+      "packages/venues/src/jupiter-swap-v2.ts:196",
+      "packages/venues/test/providers.test.ts:32",
+      "packages/cli/src/providers.ts:14",
+      "packages/cli/src/main.ts:918"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-013",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:411",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-049",
+    "severity": "medium",
+    "title": "Transport automatically retries writes after ambiguous outcomes",
+    "files": [
+      "packages/venues/src/http.ts:43",
+      "packages/venues/src/http.ts:57",
+      "packages/venues/src/http.ts:74",
+      "packages/venues/src/http.ts:91",
+      "packages/venues/src/jupiter-swap-v2.ts:164"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "PLN-014",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:412",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-050",
+    "severity": "medium",
+    "title": "Fee split reports almost the entire fee as rounding dust",
+    "files": [
+      "packages/launch/src/config.ts:37",
+      "packages/launch/src/config.ts:102",
+      "packages/launch/src/fees.ts:17",
+      "packages/launch/src/fees.ts:48",
+      "packages/launch/test/launch.test.ts:85"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "PLN-016",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:413",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-051",
+    "severity": "medium",
+    "title": "Liquidity watcher corrupts state and cannot evaluate repeated zero liquidity",
+    "files": [
+      "packages/alerts/src/liquidity-watch.ts:88",
+      "packages/alerts/src/liquidity-watch.ts:115",
+      "packages/alerts/src/liquidity-drop.ts:31",
+      "packages/alerts/src/liquidity-drop.ts:74",
+      "packages/cli/src/main.ts:1131"
+    ],
+    "area": "planners",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "PLN-017",
+    "statusSource": "docs/audit/FIX-STATUS.md:57",
+    "commit": "04de945"
+  },
+  {
+    "id": "AUD-052",
+    "severity": "medium",
+    "title": "Conditional-order validator accepts invalid numeric domains",
+    "files": [
+      "packages/orders/src/orders.ts:63"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-018",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:395",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-053",
+    "severity": "medium",
+    "title": "FIFO order uses signature text rather than actual fill order for equal block times",
+    "files": [
+      "packages/pnl/src/pnl.ts:21",
+      "packages/pnl/src/pnl.ts:49",
+      "packages/pnl/src/fills.ts:13",
+      "packages/pnl/src/fills.ts:67",
+      "packages/stream/src/events.ts:22",
+      "packages/server/src/server.ts:365"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "partial",
+    "partId": "XCT-002",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:437",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-054",
+    "severity": "medium",
+    "title": "Fill extraction invents a zero quote cost for missing trade amounts",
+    "files": [
+      "packages/pnl/src/fills.ts:44",
+      "packages/pnl/src/pnl.ts:64",
+      "packages/server/src/server.ts:369"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "partial",
+    "partId": "XCT-003",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:438",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-055",
+    "severity": "medium",
+    "title": "Bundle detector counts transactions from one wallet as several distinct wallets",
+    "files": [
+      "packages/market-intel/src/bundles.ts:67",
+      "packages/market-intel/src/bundles.ts:116",
+      "packages/market-intel/src/bundles.ts:161",
+      "packages/market-intel/src/risk.ts:78"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-004",
+    "statusSource": "docs/audit/FIX-STATUS.md:61",
+    "commit": "c1f9ecd"
+  },
+  {
+    "id": "AUD-056",
+    "severity": "medium",
+    "title": "Invalid sample timestamp silently disappears from train/test split",
+    "files": [
+      "packages/eval/src/split.ts:17",
+      "packages/eval/src/metrics.ts:13"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-005",
+    "statusSource": "docs/audit/FIX-STATUS.md:62",
+    "commit": "010507a"
+  },
+  {
+    "id": "AUD-057",
+    "severity": "medium",
+    "title": "GoPlus total supply passes through an inexact Number conversion",
+    "files": [
+      "packages/venues/src/goplus.ts:62",
+      "packages/venues/src/goplus.ts:93",
+      "packages/cli/src/main.ts:1162"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-008",
+    "statusSource": "docs/audit/FIX-STATUS.md:63",
+    "commit": "247d311"
+  },
+  {
+    "id": "AUD-058",
+    "severity": "medium",
+    "title": "Zero or negative USD price participates in venue spread calculation",
+    "files": [
+      "packages/venues/src/dexscreener-pairs.ts:37",
+      "packages/venues/src/dexscreener-pairs.ts:67",
+      "packages/venues/src/dexscreener-pairs.ts:94",
+      "packages/cli/src/venues-cmd.ts:32"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-009",
+    "statusSource": "docs/audit/FIX-STATUS.md:64",
+    "commit": "12b716a"
+  },
+  {
+    "id": "AUD-059",
+    "severity": "medium",
+    "title": "Nonfinite risk evidence propagates to an invalid score",
+    "files": [
+      "packages/market-intel/src/risk.ts:42",
+      "packages/market-intel/src/risk.ts:105",
+      "packages/market-intel/src/risk.ts:141"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-010",
+    "statusSource": "docs/audit/FIX-STATUS.md:65",
+    "commit": "00cac4e"
+  },
+  {
+    "id": "AUD-060",
+    "severity": "medium",
+    "title": "Reward configuration validators accept rates that later cannot be represented as bigint",
+    "files": [
+      "packages/rewards/src/cashback.ts:40",
+      "packages/rewards/src/cashback.ts:79",
+      "packages/rewards/src/referral.ts:36",
+      "packages/rewards/src/referral.ts:80",
+      "packages/rewards/src/milestones.ts:45"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-012",
+    "statusSource": "docs/audit/FIX-STATUS.md:66",
+    "commit": "331942e"
+  },
+  {
+    "id": "AUD-061",
+    "severity": "medium",
+    "title": "Decay model gives a definitive label despite an unknown elapsed time",
+    "files": [
+      "packages/eval/src/decay.ts:36",
+      "packages/eval/src/decay.ts:64"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-013",
+    "statusSource": "docs/audit/FIX-STATUS.md:67",
+    "commit": "9c7b3cc"
+  },
+  {
+    "id": "AUD-062",
+    "severity": "medium",
+    "title": "First-touch alert state is evaluated in different event orders across rules",
+    "files": [
+      "packages/alerts/src/engine.ts:62",
+      "packages/alerts/src/alerts.ts:94"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-014",
+    "statusSource": "docs/audit/FIX-STATUS.md:68",
+    "commit": "882bfc9"
+  },
+  {
+    "id": "AUD-063",
+    "severity": "medium",
+    "title": "Event-store reload counts duplicate persisted events twice",
+    "files": [
+      "packages/runner/src/store.ts:72",
+      "packages/runner/src/store.ts:92",
+      "packages/runner/src/store.ts:110"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-015",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:138",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-064",
+    "severity": "medium",
+    "title": "Token metrics' open and last prices follow append order rather than time",
+    "files": [
+      "packages/market-intel/src/metrics.ts:46",
+      "packages/market-intel/src/metrics.ts:60",
+      "packages/market-intel/src/metrics.ts:111",
+      "packages/runner/src/store.ts:124",
+      "packages/runner/src/store.ts:142",
+      "packages/server/src/server.ts:495"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "partial",
+    "partId": "XCT-016",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:439",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-065",
+    "severity": "medium",
+    "title": "Malformed trade is counted as attributed while price remains nonfinite",
+    "files": [
+      "packages/market-intel/src/metrics.ts:46",
+      "packages/market-intel/src/metrics.ts:53",
+      "packages/market-intel/src/metrics.ts:88",
+      "packages/market-intel/src/metrics.ts:101",
+      "packages/server/src/server.ts:495"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-017",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:193",
+    "commit": "bbcc18f"
+  },
+  {
+    "id": "AUD-066",
+    "severity": "medium",
+    "title": "Alert dry run treats non-trade events as trade notifications",
+    "files": [
+      "packages/cli/src/main.ts:352",
+      "packages/alerts/src/alerts.ts:65",
+      "packages/alerts/src/dry-run.ts:50"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-018",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:357",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-067",
+    "severity": "low",
+    "title": "Event fallback ignores CPI occurrences when any log event is present",
+    "files": [
+      "packages/pumpfun/src/parse.ts:261",
+      "packages/pumpswap/src/parse.ts:113"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-010",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:13",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-068",
+    "severity": "low",
+    "title": "Program attribution is not established before decoding log events",
+    "files": [
+      "packages/pumpfun/src/parse.ts:261",
+      "packages/pumpfun/src/decode-transaction.ts:96",
+      "packages/pumpfun/src/watch.ts:90",
+      "packages/pumpswap/src/parse.ts:113",
+      "packages/pumpswap/src/decode-transaction.ts:83",
+      "packages/pumpswap/src/markers.ts:56"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "partial",
+    "partId": "DEC-012",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:446",
+    "commit": "Prompt: wave3-46"
+  },
+  {
+    "id": "AUD-069",
+    "severity": "low",
+    "title": "Account data callers omit program/type validation",
+    "files": [
+      "packages/cli/src/main.ts:625",
+      "packages/cli/src/main.ts:865",
+      "packages/solana/src/token-account.ts:29",
+      "packages/venues/src/onchain-price.ts:49",
+      "packages/venues/src/onchain-price.ts:88",
+      "packages/venues/src/chain-prices.ts:43",
+      "packages/venues/src/bonkswap.ts:86",
+      "packages/market-intel/src/full-holders.ts:63"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-013",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:447",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-070",
+    "severity": "low",
+    "title": "Fee-config and V3 length readers interpret u32 as signed",
+    "files": [
+      "packages/pumpfun/src/v3.ts:71",
+      "packages/pumpfun/src/v3.ts:108"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-017",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:326",
+    "commit": "Prompt: wave3-46"
+  },
+  {
+    "id": "AUD-071",
+    "severity": "low",
+    "title": "WebSocket unsubscribe acknowledgement restores subscribed state",
+    "files": [
+      "packages/solana/src/ws.ts:129",
+      "packages/solana/src/ws.ts:157",
+      "packages/solana/src/ws.ts:179"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "partial",
+    "partId": "DEC-021",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:448",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-072",
+    "severity": "low",
+    "title": "Missing metadata reports a successful empty decode reason",
+    "files": [
+      "packages/pumpfun/src/decode-transaction.ts:64",
+      "packages/pumpfun/src/decode-transaction.ts:130"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-022",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:18",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-073",
+    "severity": "low",
+    "title": "Exact numeric one-lamport input fails decimal conversion",
+    "files": [
+      "packages/solana/src/units.ts:21",
+      "packages/solana/src/units.ts:84"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-023",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:414",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-074",
+    "severity": "low",
+    "title": "Zero-decimal formatting emits a fractional digit",
+    "files": [
+      "packages/solana/src/units.ts:67"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-024",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:20",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-075",
+    "severity": "low",
+    "title": "Overlapping backfill ranges count and fetch duplicate work",
+    "files": [
+      "packages/stream/src/backfill.ts:31",
+      "packages/stream/src/backfill-run.ts:29"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-025",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:21",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-076",
+    "severity": "low",
+    "title": "Lookup-table addresses omitted from mint diagnostics",
+    "files": [
+      "packages/rpc/src/fetcher.ts:109",
+      "packages/rpc/src/fetcher.ts:122",
+      "packages/rpc/src/fetcher.ts:130",
+      "packages/solana/src/types.ts:63",
+      "packages/indexer/src/indexer.ts:75",
+      "packages/indexer/src/indexer.ts:126"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-026",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:22",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-077",
+    "severity": "low",
+    "title": "Lag JSONL round-trip drops event count",
+    "files": [
+      "packages/cli/src/lag.ts:71",
+      "packages/series/src/index.ts:42"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-027",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:23",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-078",
+    "severity": "low",
+    "title": "Sampling reports callback failures as both measured and failed",
+    "files": [
+      "packages/series/src/index.ts:203",
+      "packages/cli/src/main.ts:514",
+      "packages/cli/src/main.ts:581"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-028",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:24",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-079",
+    "severity": "low",
+    "title": "Time series with unspecified zone gives host-dependent gaps",
+    "files": [
+      "packages/series/src/index.ts:20",
+      "packages/series/src/index.ts:38",
+      "packages/series/src/index.ts:61",
+      "packages/series/src/index.ts:90",
+      "packages/series/src/index.ts:119"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-029",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:25",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-080",
+    "severity": "low",
+    "title": "FileLabelStore instances do not share current duplicate state",
+    "files": [
+      "packages/labels/src/store.ts:27",
+      "packages/labels/src/store.ts:66"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-030",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:26",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-081",
+    "severity": "low",
+    "title": "Label store retains mutable aliases to persisted records",
+    "files": [
+      "packages/labels/src/store.ts:71",
+      "packages/labels/src/store.ts:91",
+      "packages/labels/src/labels.ts:119"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-031",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:27",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-082",
+    "severity": "low",
+    "title": "Human label parser accepts ambiguous non-ISO dates",
+    "files": [
+      "packages/eval/src/labelling.ts:71",
+      "packages/eval/src/labelling.ts:153"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "DEC-033",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:28",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-083",
+    "severity": "low",
+    "title": "Request-target parsing is outside the request exception boundary",
+    "files": [
+      "packages/server/src/server.ts:159",
+      "packages/server/src/server.ts:266",
+      "packages/api/src/routes.ts:154"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-004",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:54",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-084",
+    "severity": "low",
+    "title": "Internal error text returned to clients and public health probes",
+    "files": [
+      "packages/server/src/server.ts:266",
+      "packages/server/src/server.ts:287",
+      "packages/runner/src/scheduler.ts:131",
+      "packages/server/test/server.test.ts:79"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-005",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:55",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-085",
+    "severity": "low",
+    "title": "Incomplete cache rows are treated as scored evidence",
+    "files": [
+      "scripts/matrix-offline.mjs:27",
+      "scripts/matrix-offline.mjs:55",
+      "scripts/score-signals.mjs:56",
+      "scripts/score-signals.mjs:103"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-019",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:56",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-086",
+    "severity": "low",
+    "title": "Loaded key metadata is not validated at runtime",
+    "files": [
+      "packages/auth/src/keys.ts:51",
+      "packages/auth/src/keys.ts:90",
+      "packages/auth/src/keys.ts:110"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "INP-020",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:415",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-087",
+    "severity": "low",
+    "title": "Expired pending bindings are retained in storage",
+    "files": [
+      "packages/auth/src/telegram-binding.ts:25",
+      "packages/auth/src/telegram-binding.ts:37",
+      "packages/auth/src/telegram-binding.ts:68",
+      "packages/auth/src/telegram-binding.ts:89",
+      "packages/auth/test/telegram-binding.test.ts:49",
+      "packages/auth/test/telegram-binding.test.ts:90"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "INP-021",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:416",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-088",
+    "severity": "low",
+    "title": "Asset cache mishandles invalid roots, TTL boundaries and future timestamps",
+    "files": [
+      "packages/cli/src/asset-cache.ts:34",
+      "packages/cli/src/main.ts:199",
+      "packages/cli/src/asset-cache.ts:43"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-023",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:57",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-089",
+    "severity": "low",
+    "title": "Label writer accepts a record the label reader rejects",
+    "files": [
+      "packages/cli/src/main.ts:407",
+      "packages/eval/src/labelling.ts:59"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-024",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:306",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-090",
+    "severity": "low",
+    "title": "Health parser accepts impossible negative lag and counters",
+    "files": [
+      "packages/cli/src/lag.ts:44",
+      "packages/cli/src/lag.ts:75",
+      "packages/cli/src/main.ts:505"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-025",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:59",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-091",
+    "severity": "low",
+    "title": "Explicit invalid series watch duration falls back silently",
+    "files": [
+      "packages/cli/src/series-cli.ts:19",
+      "packages/cli/src/main.ts:1196",
+      "packages/cli/src/main.ts:1258"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-026",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:60",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-092",
+    "severity": "low",
+    "title": "Cursor decoder does not enforce its malformed-input contract",
+    "files": [
+      "packages/api/src/pagination.ts:19",
+      "packages/api/src/pagination.ts:48"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-027",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:61",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-093",
+    "severity": "low",
+    "title": "SVG rendering trusts arbitrary style attributes and unchecked dimensions",
+    "files": [
+      "packages/chart/src/svg.ts:52",
+      "packages/chart/src/svg.ts:104",
+      "packages/chart/src/svg.ts:118",
+      "packages/tokenpage/src/html.ts:63"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-028",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:62",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-094",
+    "severity": "low",
+    "title": "Demo page link construction mishandles apostrophes and base URL components",
+    "files": [
+      "packages/tokenpage/src/demo.ts:30",
+      "packages/tokenpage/src/demo.ts:65",
+      "packages/cli/src/main.ts:1361",
+      "packages/cli/src/main.ts:1383"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-029",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:63",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-095",
+    "severity": "low",
+    "title": "Demo alert delivery JSON fails for bigint data",
+    "files": [
+      "packages/tokenpage/src/demo.ts:14",
+      "packages/tokenpage/src/demo.ts:55"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-030",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:64",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-096",
+    "severity": "low",
+    "title": "Alert previews echo complete configured webhook destinations",
+    "files": [
+      "packages/cli/src/main.ts:380",
+      "packages/cli/src/main.ts:391"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-031",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:307",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-097",
+    "severity": "low",
+    "title": "Scheduler and server startup accept invalid intervals and missing flag values",
+    "files": [
+      "scripts/serve.mjs:32",
+      "scripts/serve.mjs:54",
+      "scripts/serve.mjs:60",
+      "packages/runner/src/scheduler.ts:74",
+      "packages/runner/src/scheduler.ts:125",
+      "packages/runner/src/scheduler.ts:127",
+      "packages/runner/src/scheduler.ts:136",
+      "packages/runner/src/scheduler.ts:140",
+      "scripts/serve.mjs:57",
+      "scripts/serve.mjs:81"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-034",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:308",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-098",
+    "severity": "low",
+    "title": "Believe view accepts impossible negative supply and fractional counts",
+    "files": [
+      "packages/tokenpage/src/believe-record.ts:53",
+      "packages/tokenpage/src/believe-record.ts:75",
+      "packages/tokenpage/src/believe-page.ts:20",
+      "packages/tokenpage/src/believe-page.ts:32"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-035",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:67",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-099",
+    "severity": "low",
+    "title": "Migration plan describes the same base units twice",
+    "files": [
+      "packages/launch/src/migration.ts:79",
+      "packages/launch/src/migration.ts:116",
+      "packages/launch/src/migration.ts:139",
+      "packages/launch/test/migration.test.ts:61"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-015",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:417",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-100",
+    "severity": "low",
+    "title": "DCA plan contains zero-amount tranches",
+    "files": [
+      "packages/execution/src/dca.ts:31"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-020",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:396",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-101",
+    "severity": "low",
+    "title": "Confirmation preview rounds allowed slippage down",
+    "files": [
+      "packages/orderentry/src/entry.ts:46"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-021",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:397",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-102",
+    "severity": "low",
+    "title": "Jupiter CLI and order helper disagree about the expiry boundary",
+    "files": [
+      "packages/venues/src/jupiter-swap-v2.ts:59",
+      "packages/venues/src/jupiter-swap-v2.ts:228",
+      "packages/cli/src/providers.ts:21"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-022",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:418",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-103",
+    "severity": "low",
+    "title": "ExactOut quote is rendered with an ExactIn minimum-output label",
+    "files": [
+      "packages/venues/src/jupiter-swap-v2.ts:39",
+      "packages/venues/src/jupiter-swap-v2.ts:70",
+      "packages/venues/src/jupiter-swap-v2.ts:208",
+      "packages/cli/src/providers.ts:9"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-023",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:419",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-104",
+    "severity": "low",
+    "title": "Public-key length validation is inconsistent across wallet and builder",
+    "files": [
+      "packages/txbuilder/src/instructions.ts:46",
+      "packages/txbuilder/src/message.ts:106",
+      "packages/wallet/src/standard.ts:37",
+      "packages/wallet/src/standard.ts:47"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-024",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:420",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-105",
+    "severity": "low",
+    "title": "Fractional schedule period count validates but table never reaches floor",
+    "files": [
+      "packages/launch/src/config.ts:120",
+      "packages/launch/src/fee-schedule.ts:19",
+      "packages/launch/src/fee-schedule.ts:31",
+      "packages/launch/src/fee-schedule.ts:52"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "PLN-025",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:421",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-106",
+    "severity": "low",
+    "title": "Migration-trigger order cannot be satisfied by the supplied event adapter",
+    "files": [
+      "packages/orders/src/orders.ts:18",
+      "packages/orders/src/orders.ts:107",
+      "packages/runner/src/market.ts:46",
+      "packages/runner/src/market.ts:54",
+      "packages/stream/src/events.ts:18",
+      "packages/stream/src/events.ts:51"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-026",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:398",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-107",
+    "severity": "low",
+    "title": "Diagnostic callback failure stops the scheduler",
+    "files": [
+      "packages/runner/src/scheduler.ts:131"
+    ],
+    "area": "planners",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "PLN-028",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:94",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-108",
+    "severity": "low",
+    "title": "Liquidity-alert cooldown disappears across persistence",
+    "files": [
+      "packages/alerts/src/liquidity-watch.ts:32",
+      "packages/alerts/src/liquidity-watch.ts:52",
+      "packages/alerts/src/liquidity-watch.ts:100",
+      "packages/cli/src/main.ts:1115",
+      "packages/cli/src/main.ts:1135"
+    ],
+    "area": "planners",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "PLN-029",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:95",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-109",
+    "severity": "low",
+    "title": "Unconfigured requested alert channel is silently omitted",
+    "files": [
+      "packages/alerts/src/delivery.ts:82",
+      "packages/alerts/src/engine.ts:74"
+    ],
+    "area": "planners",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "PLN-030",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:96",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-110",
+    "severity": "low",
+    "title": "Authenticity verification optional clock defaults to epoch",
+    "files": [
+      "packages/authenticity/src/claims.ts:74",
+      "packages/authenticity/src/claims.ts:109",
+      "packages/authenticity/test/claims.test.ts:37"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-031",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:422",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-111",
+    "severity": "low",
+    "title": "Embedded wallet cost estimate treats negative observation duration as free usage",
+    "files": [
+      "packages/embedded/src/cost.ts:63"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "PLN-032",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:423",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-112",
+    "severity": "low",
+    "title": "Precise cashback rate name and denominator disagree by a factor of ten",
+    "files": [
+      "packages/rewards/src/cashback-precise.ts:2",
+      "packages/rewards/src/cashback-precise.ts:62",
+      "packages/rewards/test/cashback-precise.test.ts:22",
+      "docs/recon/axiom-cashback-referral.md:38",
+      "docs/recon/axiom-cashback-referral.md:53"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-011",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:424",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-113",
+    "severity": "low",
+    "title": "Transport exceptions retain unsanitized endpoint and provider response details",
+    "files": [
+      "packages/venues/src/http.ts:14",
+      "packages/venues/src/http.ts:88",
+      "packages/venues/src/http.ts:107",
+      "packages/venues/src/http.ts:136",
+      "packages/solana/src/rpc.ts:172",
+      "packages/venues/src/helius.ts:49",
+      "packages/cli/src/main.ts:100",
+      "packages/cli/src/main.ts:1418"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "partial",
+    "partId": "XCT-019",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:449",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-114",
+    "severity": "low",
+    "title": "Write-path evidence may persist confidential endpoint diagnostics in a tracked file",
+    "files": [
+      "scripts/verify-chain.mjs:19",
+      "scripts/verify-chain.mjs:35",
+      "scripts/verify-chain.mjs:56",
+      "scripts/verify-chain.mjs:67"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "XCT-020",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:425",
+    "commit": null
+  },
+  {
+    "id": "AUD-115",
+    "severity": "low",
+    "title": "Empty normalized symbol matches every nonempty multi-character symbol",
+    "files": [
+      "packages/market-intel/src/lookalike.ts:73",
+      "packages/market-intel/src/lookalike.ts:143",
+      "packages/market-intel/src/lookalike.ts:170",
+      "packages/market-intel/src/lookalike.ts:193"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-021",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:98",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-116",
+    "severity": "low",
+    "title": "JSONL human-label parser aborts rather than reporting a null record",
+    "files": [
+      "packages/eval/src/labelling.ts:34"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-022",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:99",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-117",
+    "severity": "low",
+    "title": "Whale count uses a floored, inexact threshold for an inclusive share",
+    "files": [
+      "packages/market-intel/src/holders.ts:124",
+      "packages/market-intel/src/holders.ts:144"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-023",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:100",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-118",
+    "severity": "low",
+    "title": "Alert truncation splits Unicode surrogate pairs",
+    "files": [
+      "packages/alerts/src/network-channels.ts:23",
+      "packages/alerts/src/network-channels.ts:34",
+      "packages/alerts/src/network-channels.ts:45"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-024",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:101",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-119",
+    "severity": "low",
+    "title": "Duplicate alert identifiers silently share first-touch state",
+    "files": [
+      "packages/alerts/src/engine.ts:53",
+      "packages/alerts/src/engine.ts:74",
+      "packages/alerts/src/alerts.ts:89",
+      "packages/alerts/src/from-context.ts:50",
+      "packages/alerts/src/from-context.ts:63",
+      "packages/alerts/src/from-context.ts:83"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-025",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:102",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-120",
+    "severity": "low",
+    "title": "Repeated registry records turn a unique token identity into an ambiguous lookup",
+    "files": [
+      "packages/venues/src/backpack.ts:311",
+      "packages/venues/src/backpack.ts:378",
+      "packages/venues/src/backpack.ts:453"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-026",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:103",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-121",
+    "severity": "low",
+    "title": "RPC response shape errors escape the typed RpcError contract",
+    "files": [
+      "packages/rpc/src/fetcher.ts:51",
+      "packages/rpc/src/fetcher.ts:91"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-027",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:104",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-122",
+    "severity": "low",
+    "title": "DexScreener missing response field is indistinguishable from a missing token",
+    "files": [
+      "packages/venues/src/dexscreener.ts:82",
+      "packages/venues/src/dexscreener.ts:106",
+      "packages/venues/src/dexscreener-pairs.ts:46"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-028",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:105",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-123",
+    "severity": "low",
+    "title": "Large offline measurement batches exceed JavaScript's spread-argument limit",
+    "files": [
+      "packages/telemetry/src/percentiles.ts:27",
+      "packages/eval/src/split.ts:32",
+      "packages/cli/src/chart-page.ts:28",
+      "packages/cli/src/chart-page.ts:97",
+      "packages/market-intel/src/bundles.ts:90",
+      "packages/venues/src/chain-prices.ts:31",
+      "packages/venues/src/chain-prices.ts:63"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-029",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:106",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-124",
+    "severity": "low",
+    "title": "Response telemetry observer has no failure isolation",
+    "files": [
+      "packages/server/src/server.ts:176"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-030",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:68",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-125",
+    "severity": "low",
+    "title": "DAS adapter does not distinguish HTTP failure from an empty result",
+    "files": [
+      "packages/venues/src/helius.ts:62",
+      "packages/venues/src/helius.ts:79"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "XCT-031",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:107",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-126",
+    "severity": "info",
+    "title": "Development server credential is intentionally printed to stdout",
+    "files": [
+      "scripts/serve.mjs:63",
+      "scripts/serve.mjs:137"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "status": "open",
+    "partId": "INP-032",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:426",
+    "commit": null
+  },
+  {
+    "id": "AUD-127",
+    "severity": "info",
+    "title": "Documentation URL checker has no redirect destination or response-size policy",
+    "files": [
+      "scripts/sources-check.mjs:30",
+      "scripts/sources-check.mjs:79",
+      "scripts/sources-check.mjs:103",
+      "scripts/sources-check.mjs:120"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "INP-033",
+    "statusSource": "docs/audit/WAVE2-STATUS.md:69",
+    "commit": "7498586"
+  },
+  {
+    "id": "AUD-128",
+    "severity": "medium",
+    "title": "Legacy Pump.fun TradeEvent layout is unreachable",
+    "files": [
+      "packages/pumpfun/src/events.ts:20",
+      "packages/pumpfun/src/events.ts:39",
+      "packages/pumpfun/src/events.ts:91",
+      "packages/pumpfun/src/events.ts:127",
+      "packages/pumpfun/test/index-trades.test.ts:75"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-001",
+    "round": 2,
+    "statusSource": "docs/audit/FIX-STATUS.md:73",
+    "commit": "2036cd0"
+  },
+  {
+    "id": "AUD-129",
+    "severity": "medium",
+    "title": "Event envelope validation accepts ordinals that canonical identity cannot represent",
+    "files": [
+      "packages/stream/src/events.ts:81",
+      "packages/stream/src/events.ts:98",
+      "packages/stream/src/events.ts:129",
+      "packages/stream/src/events.ts:163"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-002",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:139",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-130",
+    "severity": "medium",
+    "title": "DexScreener price and identity can refer to a different base token",
+    "files": [
+      "packages/venues/src/dexscreener.ts:30",
+      "packages/venues/src/dexscreener.ts:106",
+      "packages/venues/src/dexscreener-pairs.ts:60",
+      "packages/cli/src/main.ts:297",
+      "packages/cli/src/main.ts:1291"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-003",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:348",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-131",
+    "severity": "medium",
+    "title": "Holder snapshot permits observed balances above total supply",
+    "files": [
+      "packages/cli/src/chart-page.ts:240",
+      "packages/market-intel/src/holders.ts:109",
+      "packages/market-intel/src/holders.ts:153",
+      "packages/cli/src/main.ts:273"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-004",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:196",
+    "commit": "bbcc18f"
+  },
+  {
+    "id": "AUD-132",
+    "severity": "medium",
+    "title": "RPC-derived wallet alert rules target token accounts instead of owners",
+    "files": [
+      "packages/cli/src/holders-data.ts:15",
+      "packages/cli/src/main.ts:172",
+      "packages/alerts/src/from-context.ts:65",
+      "packages/alerts/src/alerts.ts:64"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-005",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:358",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-133",
+    "severity": "medium",
+    "title": "Largest-holder JSON fixture bypasses the exact amount guard",
+    "files": [
+      "packages/cli/src/main.ts:867",
+      "packages/cli/src/holders.ts:25",
+      "packages/cli/src/chart-page.ts:225"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-006",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:359",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-134",
+    "severity": "medium",
+    "title": "Persisted wallet-label import bypasses provenance validation",
+    "files": [
+      "packages/labels/src/store.ts:45",
+      "packages/labels/src/store.ts:80",
+      "packages/labels/src/store.ts:123",
+      "packages/labels/src/labels.ts:56",
+      "packages/labels/src/labels.ts:107"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-007",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:349",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-135",
+    "severity": "low",
+    "title": "Pyth incomplete or unrepresentable observations appear as usable reference prices",
+    "files": [
+      "packages/venues/src/pyth.ts:89"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-008",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:29",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-136",
+    "severity": "low",
+    "title": "Equal prices at two venues are reported as insufficient spread coverage",
+    "files": [
+      "packages/venues/src/dexscreener-pairs.ts:88",
+      "packages/cli/src/venues-cmd.ts:32"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-009",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:30",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-137",
+    "severity": "low",
+    "title": "Moonshot sold-share report accepts contradictory inventory",
+    "files": [
+      "packages/venues/src/moonshot.ts:67",
+      "packages/cli/src/main.ts:759",
+      "packages/cli/src/main.ts:781"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-010",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:31",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-138",
+    "severity": "low",
+    "title": "Tolerant decoded tails alias Buffer input despite the byte-copy contract",
+    "files": [
+      "packages/solana/src/bytes.ts:1",
+      "packages/solana/src/bytes.ts:151",
+      "packages/pumpswap/src/pool.ts:77"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-011",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:32",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-139",
+    "severity": "low",
+    "title": "Hex parser silently accepts a partially invalid byte pair",
+    "files": [
+      "packages/solana/src/bytes.ts:41"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-012",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:33",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-140",
+    "severity": "low",
+    "title": "Backfill checkpoint restoration accepts unsafe integer slot ranges",
+    "files": [
+      "packages/stream/src/backfill-progress.ts:11",
+      "packages/stream/src/backfill-progress.ts:46",
+      "packages/stream/src/backfill.ts:27"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-013",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:34",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-141",
+    "severity": "low",
+    "title": "Full-holder output can claim complete coverage without a full scan",
+    "files": [
+      "packages/cli/src/main.ts:867",
+      "packages/market-intel/src/full-holders.ts:60"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-014",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:309",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-142",
+    "severity": "low",
+    "title": "Backpack basis labels a mismatched ticker as the requested market",
+    "files": [
+      "packages/venues/src/backpack.ts:101",
+      "packages/venues/src/backpack.ts:144",
+      "packages/venues/src/backpack.ts:179"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-015",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:35",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-143",
+    "severity": "low",
+    "title": "Blank contract address is accepted as a resolved asset",
+    "files": [
+      "packages/venues/src/backpack.ts:263",
+      "packages/venues/src/backpack.ts:311"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-016",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:36",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-144",
+    "severity": "low",
+    "title": "GoPlus holder count converts unknown and invalid values into measurements",
+    "files": [
+      "packages/venues/src/goplus.ts:93",
+      "packages/cli/src/providers.ts:42"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-017",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:37",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-145",
+    "severity": "low",
+    "title": "Finite input series can produce nonfinite or changed summary values",
+    "files": [
+      "packages/series/src/index.ts:44",
+      "packages/series/src/index.ts:74"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-018",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:38",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-146",
+    "severity": "low",
+    "title": "Unavailable basis leg can be stored as a measured flat spread",
+    "files": [
+      "packages/cli/src/basis.ts:65",
+      "packages/cli/src/basis.ts:107",
+      "packages/cli/src/basis.ts:167",
+      "packages/cli/src/main.ts:630"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-019",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:310",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-147",
+    "severity": "low",
+    "title": "Label cost CLI silently reports estimates from a malformed label file",
+    "files": [
+      "packages/cli/src/main.ts:504",
+      "packages/cli/src/main.ts:531",
+      "packages/eval/src/labelling.ts:35"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-020",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:311",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-148",
+    "severity": "low",
+    "title": "Unclear labels are incorrectly listed as unlabelled backlog",
+    "files": [
+      "packages/eval/src/dataset.ts:24",
+      "packages/eval/src/dataset.ts:90",
+      "packages/eval/src/dataset.ts:123"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R2-021",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:39",
+    "commit": "8536837"
+  },
+  {
+    "id": "AUD-149",
+    "severity": "low",
+    "title": "Launch watcher lacks an event-decode failure isolation boundary",
+    "files": [
+      "packages/pumpfun/src/watch.ts:52",
+      "packages/pumpfun/src/watch.ts:90",
+      "packages/solana/src/ws.ts:104",
+      "packages/solana/src/ws.ts:171"
+    ],
+    "area": "decoders",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "R2-022",
+    "round": 2,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:427",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-150",
+    "severity": "medium",
+    "title": "Deterministic decoder failure indefinitely retains an entire scheduler batch",
+    "files": [
+      "packages/runner/src/scheduler.ts:129",
+      "packages/runner/src/scheduler.ts:151",
+      "packages/indexer/src/indexer.ts:112",
+      "packages/runner/src/runner.ts:35"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-001",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:140",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-151",
+    "severity": "medium",
+    "title": "Unconfirmed chain error prematurely becomes a terminal order failure",
+    "files": [
+      "packages/execution/src/order-state.ts:65",
+      "packages/execution/src/order-state.ts:194",
+      "packages/execution/src/order-state.ts:216"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "R3-002",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:399",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-152",
+    "severity": "medium",
+    "title": "Mutable order history can diverge from the durable record without a transition",
+    "files": [
+      "packages/execution/src/order-state.ts:108",
+      "packages/execution/src/order-state.ts:137",
+      "packages/execution/src/order-state.ts:257",
+      "packages/execution/src/order-store.ts:64",
+      "packages/execution/src/order-store.ts:78"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "R3-003",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:400",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-153",
+    "severity": "medium",
+    "title": "Historical alert dry-run mixes append order with event-time throttling",
+    "files": [
+      "packages/cli/src/main.ts:371",
+      "packages/alerts/src/alerts.ts:89"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-004",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:360",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-154",
+    "severity": "medium",
+    "title": "Concurrent liquidity-state writers silently lose successful observations",
+    "files": [
+      "scripts/liquidity-watch.mjs:49",
+      "scripts/liquidity-watch.mjs:60",
+      "scripts/liquidity-watch.mjs:88",
+      "packages/cli/src/main.ts:1184",
+      "packages/cli/src/main.ts:1197",
+      "docs/recon/liquidity-drop-alert.md:173"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-005",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:141",
+    "commit": "d008e1b"
+  },
+  {
+    "id": "AUD-155",
+    "severity": "low",
+    "title": "Overlapping RPC fetcher polls corrupt remembered-signature bookkeeping",
+    "files": [
+      "packages/rpc/src/fetcher.ts:207",
+      "packages/rpc/src/fetcher.ts:221",
+      "packages/rpc/src/fetcher.ts:290"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-006",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:108",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-156",
+    "severity": "low",
+    "title": "Event store retains mutable aliases to indexed and persisted records",
+    "files": [
+      "packages/runner/src/store.ts:155",
+      "packages/runner/src/store.ts:178",
+      "packages/runner/src/store.ts:203"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-007",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:109",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-157",
+    "severity": "low",
+    "title": "Identical pending status polls append history and rewrite the store",
+    "files": [
+      "packages/execution/src/order-state.ts:121",
+      "packages/execution/src/order-state.ts:198",
+      "packages/execution/src/order-state.ts:230",
+      "packages/execution/src/order-store.ts:64"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "R3-008",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:401",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-158",
+    "severity": "low",
+    "title": "Wrong-schema JSON root aborts order-store restore",
+    "files": [
+      "packages/execution/src/order-store.ts:46",
+      "docs/order-store.md:47"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "R3-009",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:402",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-159",
+    "severity": "low",
+    "title": "Market snapshots attribute an unattributed graduation to every requested mint",
+    "files": [
+      "packages/runner/src/market.ts:23",
+      "packages/runner/src/market.ts:46",
+      "packages/stream/src/events.ts:22",
+      "packages/stream/src/events.ts:99"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "R3-010",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:403",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-160",
+    "severity": "low",
+    "title": "Execution gate lacks an explicit unknown-clock and height observation policy",
+    "files": [
+      "packages/execution/src/gates.ts:31",
+      "packages/execution/src/gates.ts:58",
+      "docs/execution-gates.md:7"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "R3-011",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:404",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-161",
+    "severity": "low",
+    "title": "Overlapping liquidity polls publish observations backwards in time",
+    "files": [
+      "packages/alerts/src/liquidity-watch.ts:88",
+      "packages/alerts/src/liquidity-watch.ts:109"
+    ],
+    "area": "planners",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-012",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:110",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-162",
+    "severity": "low",
+    "title": "First-touch marker retention is unbounded despite bounded event dedupe",
+    "files": [
+      "packages/alerts/src/alerts.ts:40",
+      "packages/alerts/src/alerts.ts:94",
+      "packages/alerts/src/engine.ts:53",
+      "packages/alerts/src/engine.ts:78",
+      "packages/alerts/src/seen-set.ts:38"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-013",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:111",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-163",
+    "severity": "low",
+    "title": "Liquidity watcher current-round total includes stale failed observations",
+    "files": [
+      "scripts/liquidity-watch.mjs:69",
+      "packages/alerts/src/liquidity-watch.ts:115",
+      "docs/recon/liquidity-drop-alert.md:53"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-014",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:112",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-164",
+    "severity": "low",
+    "title": "Bounded sampler starts another read after its duration has elapsed",
+    "files": [
+      "packages/series/src/index.ts:177",
+      "packages/series/src/index.ts:194",
+      "packages/cli/src/main.ts:563",
+      "packages/cli/src/main.ts:627"
+    ],
+    "area": "crosscutting",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-015",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:329",
+    "commit": "Prompt: wave3-46"
+  },
+  {
+    "id": "AUD-165",
+    "severity": "low",
+    "title": "Lag watch reuses a previous event count when the current count is unavailable",
+    "files": [
+      "packages/cli/src/main.ts:560",
+      "packages/cli/src/lag.ts:29",
+      "packages/cli/src/lag.ts:44",
+      "packages/cli/src/lag.ts:71"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-016",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:312",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-166",
+    "severity": "low",
+    "title": "Looking up an unknown wallet cluster creates a new cluster",
+    "files": [
+      "packages/market-intel/src/clusters.ts:40",
+      "packages/market-intel/src/clusters.ts:97",
+      "packages/market-intel/src/clusters.ts:135"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-017",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:114",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-167",
+    "severity": "low",
+    "title": "Funding cluster aggregation counts the same observed funding edge again on replay",
+    "files": [
+      "packages/market-intel/src/clusters.ts:13",
+      "packages/market-intel/src/clusters.ts:77",
+      "packages/market-intel/src/clusters.ts:110"
+    ],
+    "area": "decoders",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R3-018",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:115",
+    "commit": "de8cb41"
+  },
+  {
+    "id": "AUD-168",
+    "severity": "low",
+    "title": "JSON HTTP transport waits for a retry after exhausting its retry budget",
+    "files": [
+      "packages/venues/src/http.ts:91",
+      "packages/venues/src/http.ts:107"
+    ],
+    "area": "planners",
+    "moneyMoving": true,
+    "status": "fixed",
+    "partId": "R3-019",
+    "round": 3,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:428",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-169",
+    "severity": "medium",
+    "title": "A separate event-store writer is never reflected by the running read server",
+    "files": [
+      "packages/runner/src/store.ts:86",
+      "packages/runner/src/store.ts:205",
+      "packages/runner/src/store.ts:247",
+      "packages/server/src/server.ts:59",
+      "packages/server/src/server.ts:287",
+      "packages/server/src/server.ts:320",
+      "docs/health.md:17"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-001",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:258",
+    "commit": "Prompt: wave3-42"
+  },
+  {
+    "id": "AUD-170",
+    "severity": "medium",
+    "title": "Health reports a stopped or not-yet-successful indexer as ok",
+    "files": [
+      "packages/server/src/server.ts:287",
+      "packages/runner/src/scheduler.ts:101",
+      "docs/health.md:15"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-002",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:259",
+    "commit": "Prompt: wave3-42"
+  },
+  {
+    "id": "AUD-171",
+    "severity": "medium",
+    "title": "Registered token page can combine one mint's trades with another mint's identity and risk evidence",
+    "files": [
+      "packages/server/src/server.ts:45",
+      "packages/server/src/server.ts:556",
+      "packages/server/src/server.ts:580",
+      "packages/server/src/server.ts:607",
+      "packages/server/src/server.ts:624",
+      "packages/runner/src/runner.ts:92",
+      "packages/tokenpage/src/page.ts:129"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-003",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:273",
+    "commit": "Prompt: wave3-43"
+  },
+  {
+    "id": "AUD-172",
+    "severity": "medium",
+    "title": "CLI launch config rounds exact amounts and fabricates missing raised evidence",
+    "files": [
+      "packages/cli/src/main.ts:245",
+      "packages/cli/src/main.ts:284",
+      "packages/tokenpage/src/page.ts:89",
+      "docs/token-page-cli.md:57"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-004",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:290",
+    "commit": "Prompt: wave3-44"
+  },
+  {
+    "id": "AUD-173",
+    "severity": "medium",
+    "title": "CLI fill import accepts unknown direction and silently rounds unsafe numeric amounts",
+    "files": [
+      "packages/cli/src/main.ts:1153",
+      "packages/cli/src/main.ts:1182",
+      "packages/pnl/src/pnl.ts:126",
+      "docs/commands.md:205"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-005",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:291",
+    "commit": "Prompt: wave3-44"
+  },
+  {
+    "id": "AUD-174",
+    "severity": "medium",
+    "title": "Liquidity CLI discards an unreadable baseline file even without a new observation",
+    "files": [
+      "packages/cli/src/main.ts:1213",
+      "packages/alerts/src/liquidity-watch.ts:63",
+      "packages/alerts/src/liquidity-watch.ts:88",
+      "packages/alerts/src/liquidity-state-file.ts:34",
+      "scripts/liquidity-watch.mjs:59",
+      "scripts/liquidity-watch.mjs:69"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-006",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:292",
+    "commit": "Prompt: wave3-44"
+  },
+  {
+    "id": "AUD-175",
+    "severity": "low",
+    "title": "Health lastEventAt moves backwards when older history is appended",
+    "files": [
+      "packages/server/src/server.ts:297",
+      "packages/runner/src/store.ts:180",
+      "packages/runner/src/store.ts:220",
+      "docs/server.md:15"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-007",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:260",
+    "commit": "Prompt: wave3-42"
+  },
+  {
+    "id": "AUD-176",
+    "severity": "low",
+    "title": "Launch discovery advertises pagination and status filtering without implementing them",
+    "files": [
+      "packages/api/src/routes.ts:109",
+      "packages/server/src/server.ts:412",
+      "packages/server/src/server.ts:458",
+      "docs/http-api.md:22",
+      "docs/read-routes.md:49"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-008",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:274",
+    "commit": "Prompt: wave3-43"
+  },
+  {
+    "id": "AUD-177",
+    "severity": "low",
+    "title": "History response limits do not bound the underlying synchronous read work",
+    "files": [
+      "packages/server/src/server.ts:320",
+      "packages/server/src/server.ts:332",
+      "packages/server/src/server.ts:514",
+      "packages/server/src/server.ts:535",
+      "packages/server/src/server.ts:580",
+      "packages/runner/src/store.ts:231",
+      "packages/chart/src/candles.ts:79"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-009",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:361",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-178",
+    "severity": "low",
+    "title": "Valid flat candle series can render a misleading price scale or invalid SVG coordinates",
+    "files": [
+      "packages/chart/src/svg.ts:81",
+      "packages/chart/src/svg.ts:101",
+      "packages/chart/src/svg.ts:119",
+      "packages/chart/src/candles.ts:79",
+      "packages/chart/src/candles.ts:153"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-010",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:350",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-179",
+    "severity": "low",
+    "title": "HTML token page omits supplied authenticity cautions without identifying the omission",
+    "files": [
+      "packages/server/src/server.ts:573",
+      "packages/server/src/server.ts:597",
+      "packages/server/src/server.ts:624",
+      "packages/tokenpage/src/html.ts:47",
+      "packages/tokenpage/src/html.ts:100",
+      "packages/server/test/page-html-contract.test.ts:44"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-011",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:275",
+    "commit": "Prompt: wave3-43"
+  },
+  {
+    "id": "AUD-180",
+    "severity": "low",
+    "title": "Page JSON output becomes unparseable when a document output is also requested",
+    "files": [
+      "packages/cli/src/main.ts:284",
+      "docs/commands.md:178",
+      "docs/cli-check.md:65"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-012",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:313",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-181",
+    "severity": "low",
+    "title": "Liquidity alert no-pair exit status differs between JSON and text output",
+    "files": [
+      "packages/cli/src/main.ts:1237",
+      "docs/commands.md:193"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-013",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:314",
+    "commit": "Prompt: wave3-45"
+  },
+  {
+    "id": "AUD-182",
+    "severity": "low",
+    "title": "Embed boundary lacks a complete runtime input and clock validity contract",
+    "files": [
+      "packages/embed/src/embed.ts:34",
+      "packages/embed/src/embed.ts:67",
+      "packages/embed/src/embed.ts:84"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-014",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:351",
+    "commit": "Prompt: wave3-47"
+  },
+  {
+    "id": "AUD-183",
+    "severity": "low",
+    "title": "Binding challenge restore and issuance have inconsistent time-domain contracts",
+    "files": [
+      "packages/auth/src/wallet-proof.ts:45",
+      "packages/auth/src/wallet-proof.ts:57",
+      "packages/auth/src/telegram-binding.ts:95",
+      "docs/recon/telegram-wallet-binding.md:8",
+      "docs/recon/telegram-wallet-binding.md:36"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "status": "partial",
+    "partId": "R4-015",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:429",
+    "commit": "self"
+  },
+  {
+    "id": "AUD-184",
+    "severity": "low",
+    "title": "Binding store treats a read error as absent state",
+    "files": [
+      "packages/auth/src/binding-store-file.ts:17",
+      "packages/auth/src/binding-store-file.ts:54",
+      "docs/recon/telegram-wallet-binding.md:50"
+    ],
+    "area": "surface",
+    "moneyMoving": true,
+    "status": "frontier",
+    "partId": "R4-016",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:379",
+    "commit": null
+  },
+  {
+    "id": "AUD-185",
+    "severity": "low",
+    "title": "Serve loads venue snapshots but never configures pages that can display them",
+    "files": [
+      "scripts/serve.mjs:90",
+      "scripts/serve.mjs:122",
+      "packages/server/src/server.ts:146",
+      "packages/server/src/server.ts:556",
+      "packages/server/src/server.ts:606",
+      "docs/serve.md:100"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-017",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:276",
+    "commit": "Prompt: wave3-43"
+  },
+  {
+    "id": "AUD-186",
+    "severity": "low",
+    "title": "Unauthorized responses omit the HTTP authentication challenge",
+    "files": [
+      "packages/server/src/server.ts:131",
+      "packages/server/src/server.ts:247",
+      "packages/auth/src/keys.ts:79"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-018",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:277",
+    "commit": "Prompt: wave3-43"
+  },
+  {
+    "id": "AUD-187",
+    "severity": "info",
+    "title": "Future embed integration guidance needs a server-only verifier and browser-enforced framing policy",
+    "files": [
+      "docs/embed-widget.md:33",
+      "docs/embed-widget.md:47",
+      "docs/embed-widget.md:83",
+      "packages/embed/src/embed.ts:23",
+      "packages/embed/src/embed.ts:84",
+      "packages/api/src/routes.ts:36",
+      "packages/server/src/server.ts:103"
+    ],
+    "area": "surface",
+    "moneyMoving": false,
+    "status": "fixed",
+    "partId": "R4-019",
+    "round": 4,
+    "statusSource": "docs/audit/WAVE2-STATUS.md:352",
+    "commit": "Prompt: wave3-47"
+  }
+]

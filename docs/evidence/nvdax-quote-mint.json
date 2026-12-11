@@ -1,0 +1,18 @@
+{
+  "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+  "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+  "decimals": 8,
+  "supply": "52892878811902",
+  "mintAuthority": "7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj",
+  "extensions": [
+    "metadataPointer",
+    "permanentDelegate",
+    "defaultAccountState",
+    "scaledUiAmountConfig",
+    "pausableConfig",
+    "confidentialTransferMint",
+    "transferHook",
+    "tokenMetadata"
+  ],
+  "observedVia": "getAccountInfo jsonParsed, api.mainnet-beta.solana.com, 2026-11-23"
+}
