@@ -9,9 +9,11 @@ opinion, source-code provenance review, deployed ABI qualification or release ap
 The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.
 
 This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A its own
-manifests (the root package.json, the root npm workspaces and the own nested roots `docs/oracles/staged`)
-say `UNLICENSED` and `"private": true`. The gate accepts `UNLICENSED` only for such an own manifest
-that is private; an outside package, or an own manifest that is not private, still needs an allowed
+manifests outside the protected paths (the root package.json, the other root npm workspaces and the own nested roots `docs/oracles/staged`)
+say `UNLICENSED` and `"private": true`. The own manifests under protected paths (`apps/web`,
+`packages/{auth,embedded,execution,launch,rewards,simulate,txbuilder,wallet}` and `packages/frontier-*`) still
+show their old field until a separate follow-up (lic-02c) changes them. The gate accepts `UNLICENSED` only for
+an own manifest that is private; an outside package, or an own manifest that is not private, still needs an allowed
 identifier. The table shows each manifest's field as it stands. Third-party packages keep their own licences.
 
 | Manifest/lock path | Package | Version | Licence | Installed path |

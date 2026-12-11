@@ -13,7 +13,9 @@ import { checkLockfile } from "./lockfile-check.mjs";
 export const ALLOWED_LICENCES = new Set(["MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "0BSD"]);
 
 // Owner pick Q26 A (10 Dec 2026): Bark's own code is all rights reserved (root
-// LICENSE) and its own manifests say "UNLICENSED" with "private": true. That
+// LICENSE) and its own manifests outside the protected paths say "UNLICENSED"
+// with "private": true (the manifests under protected paths keep their old field
+// until the follow-up lic-02c changes them). That
 // value is accepted only for an own manifest (the root package.json, a root npm
 // workspace, or a nested root listed below) that is itself private and says
 // UNLICENSED. Every outside package, and any own manifest that is not private,
@@ -711,9 +713,11 @@ export function renderLicences({ rows, vendored, nested = [], python = [], retai
     "opinion, source-code provenance review, deployed ABI qualification or release approval.",
     "The frontier dependency register lists package declaration findings as needs-review; reporting them does not waive either gate.", "",
     "This repository's own code is all rights reserved (root `LICENSE`). Under owner pick Q26 A its own",
-    "manifests (the root package.json, the root npm workspaces and the own nested roots " + OWN_NESTED_ROOTS.map((dir) => "`" + dir + "`").join(", ") + ")",
-    "say `" + OWN_LICENCE + "` and `\"private\": true`. The gate accepts `" + OWN_LICENCE + "` only for such an own manifest",
-    "that is private; an outside package, or an own manifest that is not private, still needs an allowed",
+    "manifests outside the protected paths (the root package.json, the other root npm workspaces and the own nested roots " + OWN_NESTED_ROOTS.map((dir) => "`" + dir + "`").join(", ") + ")",
+    "say `" + OWN_LICENCE + "` and `\"private\": true`. The own manifests under protected paths (`apps/web`,",
+    "`packages/{auth,embedded,execution,launch,rewards,simulate,txbuilder,wallet}` and `packages/frontier-*`) still",
+    "show their old field until a separate follow-up (lic-02c) changes them. The gate accepts `" + OWN_LICENCE + "` only for",
+    "an own manifest that is private; an outside package, or an own manifest that is not private, still needs an allowed",
     "identifier. The table shows each manifest's field as it stands. Third-party packages keep their own licences.", "",
     "| Manifest/lock path | Package | Version | Licence | Installed path |",
     "| --- | --- | --- | --- | --- |",
